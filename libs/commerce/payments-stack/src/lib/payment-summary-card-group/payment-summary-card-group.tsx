@@ -29,17 +29,20 @@ export const PaymentSummaryCardGroup: React.FC<
       case PaymentPaymentSummaryStatus.Total_Succesfull_Payments:
         return {
           text: PaymentPaymentSummaryStatus.Total_Succesfull_Payments,
-          color: theme.status.success,
+          // color: theme.status.success,
+          color: '#2ABB7F',
         };
       case PaymentPaymentSummaryStatus.Total_Failed_Payment:
         return {
           text: PaymentPaymentSummaryStatus.Total_Failed_Payment,
-          color: theme.status.danger,
+          // color: theme.status.danger,
+          color: '#DD360C',
         };
       case PaymentPaymentSummaryStatus.Total_Pending_Payments:
         return {
           text: PaymentPaymentSummaryStatus.Total_Pending_Payments,
-          color: theme.status.danger,
+          // color: theme.status.danger,
+          color: '#FFAB00',
         };
       default:
         return { text: '', color: '' };

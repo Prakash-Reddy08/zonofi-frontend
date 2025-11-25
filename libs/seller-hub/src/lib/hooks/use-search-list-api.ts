@@ -84,7 +84,7 @@ export const useSearchListApi = ({
         ({
           workspaceId: sellerWorkspaceId,
           searchKey: searchKey,
-        } as InvoiceRequest),
+        }) as InvoiceRequest,
     },
     productVariantIds: {
       api: fetchProductSearchApi,

@@ -4,8 +4,12 @@ import { colors, globalStyles } from '../../../styles';
 import { AnimatedTextInput } from '../../../common';
 import { Strings } from '../../../locales';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
-import { isIos, valueRequired } from '@zonofi/common';
-import { formatToIndianCurrency } from '../../../helpers';
+import {
+  amountValidate,
+  getCurrencySign,
+  isIos,
+  valueRequired,
+} from '@zonofi/common';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 
@@ -29,9 +33,9 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
     {
       key: 'amount',
       ref: amountRef,
-      value: formatToIndianCurrency(state.amount),
+      value: state.amount,
       label: ` ${Strings.AMOUNT} `,
-      prefix: `${Strings.RUPEE_SIGN} `,
+      prefix: `${getCurrencySign()} `,
       maxLength: 16,
       placeholder: Strings.ENTER_AMOUNT,
       onChangeText: (text: string) => onChangeText('amount', text),
@@ -51,6 +55,7 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
         { color: colors['lightTheme'].danger },
       ],
       containerStyleAdditions: [globalStyles.mB30, globalStyles.height50],
+      validateInput: amountValidate,
     },
     {
       key: 'notes',
@@ -121,6 +126,9 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
               displayErrorTop={field.displayErrorTop}
               errorTextStyle={field.errorTextStyle}
               multiline={field.multiline}
+              validateInput={
+                field.key === 'amount' ? field.validateInput : undefined
+              }
             />
           )}
         </React.Fragment>

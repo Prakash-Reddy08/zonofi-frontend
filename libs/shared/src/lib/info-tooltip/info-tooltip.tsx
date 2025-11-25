@@ -1,9 +1,8 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { tooltipClasses } from '@mui/material/Tooltip';
 import { Tooltip } from '../tool-tip/tool-tip';
 import { SHARED_SVGS } from '../assets';
-import { I18nNamespace } from '@zonofi/i18n';
+import { I18nNamespace, i18nService } from '@zonofi/i18n';
 
 interface InfoTooltipProps {
   path: string[];
@@ -16,8 +15,8 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
   title,
   namespace,
 }) => {
-  const { t } = useTranslation(namespace);
-  const translationKey = [...path, 'tooltips', title].join('.');
+  const t = i18nService.createScopedTranslator(namespace);
+  const translationKey = [...path, 'tooltips', title];
 
   const value = t(translationKey, title);
 

@@ -3,6 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/cs-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@nx/vite:build",
@@ -45,6 +46,7 @@
       }
     },
     "preview": {
+      "dependsOn": ["build"],
       "executor": "@nx/vite:preview-server",
       "defaultConfiguration": "development",
       "options": {
@@ -66,6 +68,5 @@
         "lintFilePatterns": ["apps/cs-app/**/*.{ts,tsx,js,jsx}"]
       }
     }
-  },
-  "tags": []
+  }
 }

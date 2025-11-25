@@ -18,6 +18,8 @@ import {
   getTourDataFromFirbase,
   useOrgsUpdateCustomersMutation,
   getIsTourActive,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -30,10 +32,6 @@ import {
 import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 import { appendCountryCode } from '@zonofi/common';
 
 interface CustomerAddDrawerV2Props {
@@ -339,17 +337,20 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   function cleanObject(obj: any): any {
     if (!_.isPlainObject(obj)) return obj;
 
-    return Object.entries(obj).reduce((acc, [key, value]) => {
-      if (_.isPlainObject(value)) {
-        const cleanedValue = cleanObject(value);
-        if (!_.isEmpty(cleanedValue)) {
-          acc[key] = cleanedValue;
+    return Object.entries(obj).reduce(
+      (acc, [key, value]) => {
+        if (_.isPlainObject(value)) {
+          const cleanedValue = cleanObject(value);
+          if (!_.isEmpty(cleanedValue)) {
+            acc[key] = cleanedValue;
+          }
+        } else if (!_.isNil(value) && value !== '') {
+          acc[key] = value;
         }
-      } else if (!_.isNil(value) && value !== '') {
-        acc[key] = value;
-      }
-      return acc;
-    }, {} as Record<string, any>);
+        return acc;
+      },
+      {} as Record<string, any>
+    );
   }
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
@@ -364,38 +365,41 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
           )
         : [];
-      const customAttributes = customFields?.reduce((acc, item) => {
-        const id = item?.id || '';
-        const value = item?.value;
+      const customAttributes = customFields?.reduce(
+        (acc, item) => {
+          const id = item?.id || '';
+          const value = item?.value;
 
-        const hasValue =
-          value !== null &&
-          value !== undefined &&
-          (typeof value === 'string' ? value.trim() !== '' : true);
+          const hasValue =
+            value !== null &&
+            value !== undefined &&
+            (typeof value === 'string' ? value.trim() !== '' : true);
 
-        if (!item?.isRequired && !hasValue) {
+          if (!item?.isRequired && !hasValue) {
+            return acc;
+          }
+
+          if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
+            const selectedOptions = (value as AttributeOptionValue[])
+              ?.filter((option) => option?.isSelected)
+              .map((option) => option?.textOptionValue);
+
+            if (item?.isRequired || selectedOptions.length > 0) {
+              acc[id] = selectedOptions;
+            }
+          } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
+            const numericValue = Number(value);
+            if (item?.isRequired || !isNaN(numericValue)) {
+              acc[id] = isNaN(numericValue) ? 0 : numericValue;
+            }
+          } else {
+            acc[id] = (value as string) || '';
+          }
+
           return acc;
-        }
-
-        if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
-          const selectedOptions = (value as AttributeOptionValue[])
-            ?.filter((option) => option?.isSelected)
-            .map((option) => option?.textOptionValue);
-
-          if (item?.isRequired || selectedOptions.length > 0) {
-            acc[id] = selectedOptions;
-          }
-        } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
-          const numericValue = Number(value);
-          if (item?.isRequired || !isNaN(numericValue)) {
-            acc[id] = isNaN(numericValue) ? 0 : numericValue;
-          }
-        } else {
-          acc[id] = (value as string) || '';
-        }
-
-        return acc;
-      }, {} as Record<string, string | string[] | number>);
+        },
+        {} as Record<string, string | string[] | number>
+      );
 
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',

@@ -18,6 +18,14 @@
     background-color: #fff;
     cursor: pointer;
 
+    &:hover {
+      border-color: #000;
+    }
+
+    &.open {
+      border-color: #000;
+    }
+
     .fs-input {
       flex: 1;
       border: none;
@@ -47,6 +55,7 @@
       font-size: 14px;
       border: 1px solid #e0e0e0;
       border-radius: 4px;
+
       &:focus {
         border-color: #999;
       }
@@ -61,12 +70,15 @@
         &.level-0 {
           padding-left: 0;
         }
+
         &.level-1 {
           padding-left: 16px;
         }
+
         &.level-2 {
           padding-left: 32px;
         }
+
         &.level-3 {
           padding-left: 48px;
         }
@@ -98,4 +110,20 @@
       }
     }
   }
+}
+
+.fs-list-container li.MuiListItem-root.MuiListItem-gutters.MuiListItem-padding.fs-list-item.css-1p823my-MuiListItem-root:hover {
+  background-color: #EBF6Fd !important;
+}
+
+.fs-list-container .fs-node.level-1 {
+  padding-left: 0;
+}
+
+.fs-list-container .fs-node.level-2 {
+  padding-left: 0;
+}
+
+.fs-list-container .fs-node.level-2 li.MuiListItem-root.MuiListItem-gutters.MuiListItem-padding.fs-list-item.css-1p823my-MuiListItem-root {
+  padding-left: 32px;
 }

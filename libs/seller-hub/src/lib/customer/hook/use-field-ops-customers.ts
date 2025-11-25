@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import moment from 'moment';
 import {
   FieldOpsCustomerListData,
@@ -7,32 +8,98 @@ import {
   getWorkspaceId,
   useAppSelector,
   getUserData,
+  dispatch,
+  updateSelectedItemIds,
+  useLazyGetRouteScheduleQuery,
+  RouteScheduleResponse,
+  Route,
+  updateExtraDetails,
+  addCatalogDownloadItems,
+  getAllCustomerProfileSynced,
+  updateCustomerProfileDownloadStatus,
+  updateAllCustomerProfileSynced,
+  getCatalogDownloadStatus,
 } from '@zonofi/zono-money-store';
-import { usePaginatedList, useUrlDateRange } from '../../hooks';
+import { useLoadAllApiData } from '../../hooks';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { FIELD_OPS_ROUTES, SortDirection } from '../../constants';
+import { useNotificationToast } from '../../notification';
+import { DisplayNotificationObject } from '../../types';
+import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
+import {
+  customerProfileSummaryRequestQueue,
+  RequestPriority,
+} from '../../helper/request-queue';
 
 export const useFieldOpsCustomers = () => {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramTab = Number(searchParams?.get('tab'));
   const [showCalender, setShowCalender] = useState(false);
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const [selectedTab, setSelectedTab] = useState<number>(paramTab || 0);
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
 
-  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
+  const { onShowToast, onCloseToast } = useNotificationToast();
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData).inviteId;
+  const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
+  const allCustomerProfilesSynced = useAppSelector(getAllCustomerProfileSynced);
 
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
     useLazyGetBeatPlanCustomerListQuery();
 
+  const [getFieldOpsRouteListAPI, getFieldOpsRouteListAPIResponse] =
+    useLazyGetRouteScheduleQuery();
+
+  const { fetchProfileLowPriority, fetchProfileHighPriority } =
+    useCustomerProfileFetcher();
+
+  const displayNotification = useCallback(
+    (payload: { title: string; body: string }) => {
+      const data = payload as unknown as DisplayNotificationObject;
+
+      onShowToast({
+        body: data.body,
+        title: data.title,
+      });
+
+      setTimeout(() => {
+        onCloseToast();
+      }, 8000);
+    },
+    []
+  );
+
   const fetchFieldOpsCustomerList = useCallback(
-    (params: { pageNo: number; pageSize: number; refresh?: boolean }) => {
+    (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
       getFieldOpsCustomerListApi({
         sellerWorkspaceId: sellerWorkspaceId,
         teamMemberId: teamMemberId || '',
         pageNo: params.refresh ? 1 : params.pageNo,
-        pageSize: params.pageSize,
+        pageSize: params.maxPageSize,
       });
     },
-    [appliedDateRange]
+    []
+  );
+
+  const fetchFieldOpsRouteList = useCallback(
+    (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
+      getFieldOpsRouteListAPI({
+        sellerWorkspaceId: sellerWorkspaceId,
+        teamMemberId: teamMemberId || '',
+        pageNo: params.refresh ? 1 : params.pageNo,
+        pageSize: params.maxPageSize,
+      });
+    },
+    []
+  );
+
+  const totalCustomers = useMemo(
+    () => getFieldOpsCustomerListResponse?.data?.pagination?.totalItems,
+    [getFieldOpsCustomerListResponse?.data?.pagination?.totalItems]
   );
 
   const memoizedCustomersList = useMemo(
@@ -40,24 +107,37 @@ export const useFieldOpsCustomers = () => {
     [getFieldOpsCustomerListResponse?.data?.data]
   );
 
+  const memoizedRouteList = useMemo(
+    () => getFieldOpsRouteListAPIResponse?.data ?? [],
+    [getFieldOpsRouteListAPIResponse?.data]
+  );
+
+  const tabs: { id: number; name: string }[] = useMemo(
+    () => [
+      {
+        id: 0,
+        name: 'All Customers',
+      },
+      {
+        id: 1,
+        name: 'Sort By Route',
+      },
+    ],
+    []
+  );
+
   const {
     data: fieldOpsCustomer,
-    lastItemRef,
-    resetAll,
-    pageNo,
-    onScroll,
     isPageLoading,
-    isEndOfList,
-  } = usePaginatedList<FieldOpsCustomerListData>({
+    resetAll,
+  } = useLoadAllApiData<FieldOpsCustomerListData>({
     fetchDataApiCall: fetchFieldOpsCustomerList,
     apiResponseData: memoizedCustomersList,
     isLoading: getFieldOpsCustomerListResponse.isLoading,
     isError: getFieldOpsCustomerListResponse.isError,
     uniqueKey: 'id',
-    dependencies: [
-      appliedDateRange?.startDate.toString(),
-      appliedDateRange?.endDate.toString(),
-    ],
+    maxPageSize: 100,
+    dependencies: [selectedTab],
     paginationMeta: {
       startRecord:
         getFieldOpsCustomerListResponse?.data?.pagination?.startIndex || 0,
@@ -65,6 +145,25 @@ export const useFieldOpsCustomers = () => {
         getFieldOpsCustomerListResponse?.data?.pagination?.endIndex || 0,
       totalCount:
         getFieldOpsCustomerListResponse?.data?.pagination?.totalItems || 0,
+    },
+  });
+
+  const {
+    data: routeData,
+    isPageLoading: isPageLoadingRoute,
+    resetAll: resetAllRoute,
+  } = useLoadAllApiData<RouteScheduleResponse>({
+    fetchDataApiCall: fetchFieldOpsRouteList,
+    apiResponseData: memoizedRouteList,
+    isLoading: getFieldOpsRouteListAPIResponse.isLoading,
+    isError: getFieldOpsRouteListAPIResponse.isError,
+    uniqueKey: 'id',
+    maxPageSize: 100,
+    dependencies: [selectedTab],
+    paginationMeta: {
+      startRecord: 0,
+      endRecord: 0,
+      totalCount: 0,
     },
   });
 
@@ -77,31 +176,180 @@ export const useFieldOpsCustomers = () => {
     setDateRangeSelection(newRange);
   };
 
-  const applyNewDateRange = () => {
+  const applyNewDateRange = useCallback(() => {
     if (dateRangeSelection) {
-      updateRange(dateRangeSelection);
       setShowCalender(false);
-      resetAll();
+      selectedTab === 0 ? resetAll() : resetAllRoute();
     }
+  }, [selectedTab, dateRangeSelection]);
+
+  const onClickCustomer = (
+    customerId: string,
+    customerName: string,
+    companyName: string,
+    mobile?: string
+  ) => {
+    customerProfileSummaryRequestQueue.cancelTaskById(customerId);
+    fetchProfileHighPriority(customerId)
+      .then(() => {
+        dispatch(
+          updateCustomerProfileDownloadStatus({
+            customerId: customerId,
+            status: true,
+          })
+        );
+      })
+      .catch((err) => {
+        console.error(
+          'Error fetching customer profile (bulk sync): ' + customerId,
+          err
+        );
+      });
+    dispatch(
+      updateExtraDetails({
+        customerId: customerId,
+        customerName: customerName,
+        companyName: companyName,
+        ...(mobile && { mobile: mobile }),
+      })
+    );
+    navigate(
+      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
+    );
   };
+
+  const onCartClick = () => {
+    navigate(FIELD_OPS_ROUTES.OFFLINE_CART_LIST);
+  };
+
+  const onClickRoute = (route: Route) => {
+    navigate(
+      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}`
+    );
+  };
+
+  const onSelectItem = (id: string) => {
+    dispatch(updateSelectedItemIds(id));
+  };
+
+  const isEmptyData = useMemo(() => {
+    if (selectedTab === 0) {
+      return fieldOpsCustomer?.length === 0;
+    }
+    return routeData?.length === 0;
+  }, [routeData, fieldOpsCustomer]);
+
+  useEffect(() => {
+    setSearchParams({ tab: `${selectedTab}` });
+  }, [selectedTab]);
+
+  useEffect(() => {
+    if (selectedTab === 0) {
+      dispatch(
+        addCatalogDownloadItems(
+          memoizedCustomersList.map((customer) => customer.id)
+        )
+      );
+    }
+    // if (selectedTab === 1) {
+    //   dispatch(
+    //     addCatalogDownloadItems(memoizedRouteList.map((route) => route.id))
+    //   );
+    // }
+  }, [memoizedCustomersList, memoizedRouteList]);
+
+  useEffect(() => {
+    if (
+      selectedTab === 0 &&
+      totalCustomers === fieldOpsCustomer.length &&
+      !allCustomerProfilesSynced
+    ) {
+      const fieldOpsCustomerListForProfileDownload =
+        Object.entries(catalogDownloadStatusMap)
+          .filter(([_, value]) => {
+            return value.profile === false;
+          })
+          ?.map(([key, _]) => ({
+            id: key,
+          })) || fieldOpsCustomer;
+
+      // LOW PRIORITY fetch queue
+      const profileCalls = fieldOpsCustomerListForProfileDownload.map(
+        (customer) =>
+          fetchProfileLowPriority(customer.id)
+            .then(() => {
+              dispatch(
+                updateCustomerProfileDownloadStatus({
+                  customerId: customer.id,
+                  status: true,
+                })
+              );
+            })
+            .catch((err) => {
+              console.error(
+                'Error fetching customer profile (bulk sync): ' + customer.id,
+                err
+              );
+            })
+      );
+
+      displayNotification({
+        title: 'Download : Customer Profiles',
+        body:
+          `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? 'all' : 'remaining'} ` +
+          fieldOpsCustomerListForProfileDownload?.length +
+          ` customer${fieldOpsCustomerListForProfileDownload?.length === 1 ? '' : 's'}.`,
+      });
+
+      Promise.all(profileCalls)
+        .then(() => {
+          dispatch(updateAllCustomerProfileSynced(true));
+
+          displayNotification({
+            title: 'Download Success',
+            body:
+              'Successfully downloaded profiles for all ' +
+              totalCustomers +
+              ' customers.',
+          });
+
+          console.log('Fetched Customer Profile Data Successfully');
+        })
+        .catch((err) => {
+          console.error('Error fetching one or more profiles: ', err);
+        });
+    }
+  }, [
+    selectedTab,
+    totalCustomers,
+    fieldOpsCustomer,
+    allCustomerProfilesSynced,
+  ]);
 
   return {
     showCalender,
     setShowCalender,
-    dateRangeSelection: dateRangeSelection ?? appliedDateRange,
     handleSelect,
     applyNewDateRange,
     fieldOpsCustomer,
-    lastItemRef,
     isPageLoading,
     fetchFieldOpsCustomerList,
     setDateRangeSelection,
-    pageNo,
-    onScroll,
     isLoading:
-      pageNo === 1 &&
-      (getFieldOpsCustomerListResponse.isUninitialized ||
-        getFieldOpsCustomerListResponse.isLoading),
-    isEndOfList,
+      getFieldOpsCustomerListResponse.isUninitialized ||
+      getFieldOpsCustomerListResponse.isLoading,
+    selectedTab,
+    setSelectedTab,
+    showCheckboxes,
+    setShowCheckboxes,
+    tabs,
+    onClickCustomer,
+    onSelectItem,
+    routeData,
+    isEmptyData,
+    isPageLoadingRoute,
+    onClickRoute,
+    onCartClick,
+    displayNotification,
   };
 };

@@ -53,9 +53,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
       {tabs.map((tab, index) => (
         <div
           key={index}
-          className={`swicth-tab-button ${
-            selectedTab === index ? 'swicth-active-tab-button' : ''
-          }`}
+          className={`swicth-tab-button ${selectedTab === index ? 'swicth-active-tab-button' : ''}`}
           style={{
             ...tabButtonStyle,
             marginRight: viewportWidth > 600 ? tabButtonStyle?.marginRight : 0,

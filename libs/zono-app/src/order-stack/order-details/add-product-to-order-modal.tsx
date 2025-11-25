@@ -8,7 +8,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AnimatedSearchBar,
   BottomSheetModalWrapper,
@@ -43,8 +42,6 @@ export const AddProductToOrderModal = forwardRef(
       cfaId,
     } = props;
     const snapPoints = React.useMemo(() => ['96%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
 
     const onClose = () => {
       ref?.current?.close();
@@ -56,7 +53,6 @@ export const AddProductToOrderModal = forwardRef(
         snapPoints={snapPoints}
         index={0}
         hasBlur={true}
-        topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
         onDismiss={onClose}
         enablePanDownToClose={false}

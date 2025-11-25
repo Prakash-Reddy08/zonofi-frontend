@@ -9,7 +9,7 @@ export interface ConversationListRequest {
   endDate?: string; // End date for filtering (ISO string)
   assignedToMe?: boolean;
   conversationId?: string;
-  startKey?: StartKeyCursor;
+  startKey?: string;
 }
 
 export interface ConversationListResponse {
@@ -58,14 +58,7 @@ interface ConversationPagination {
 
 interface NextCursor {
   lastMessageAt: string;
-  startKey: StartKeyCursor;
-}
-
-export interface StartKeyCursor {
-  createdAt: string;
-  workspaceId: string;
-  customerId: string;
-  lastMessageAt: string;
+  startKey: string;
 }
 
 export interface UpdateConversationStatusRequest {

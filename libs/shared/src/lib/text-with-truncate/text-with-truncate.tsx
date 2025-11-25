@@ -35,8 +35,8 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
     fontStyle === 'bold'
       ? theme.fontConfig.bold
       : fontStyle === 'semibold'
-      ? theme.fontConfig.semiBold
-      : theme.fontConfig.regular;
+        ? theme.fontConfig.semiBold
+        : theme.fontConfig.regular;
 
   return title?.length > truncateValue ? (
     <CustomPopUp

@@ -1,0 +1,92 @@
+.customer-list-card {
+  display: flex;
+  background-color: var(--white);
+  padding-top: 10px;
+  padding-right: 6px;
+  padding-left: 8px;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.5s ease;
+
+  &.disabled {
+    cursor: not-allowed;
+    background-color: var(--gray-200);
+  }
+
+  &.first-card {
+    padding-top: 12px;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+  }
+
+  &.last-card {
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+
+    .customer-details {
+      border-bottom: none;
+    }
+  }
+
+  &-content {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    align-items: center;
+  }
+
+  .last-card-margin {
+    margin-bottom: 12px;
+  }
+
+  .customer-selection {
+    display: flex;
+    align-items: center;
+  }
+
+  .customer-details {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 8px;
+
+    &-card {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+    }
+
+    &-name {
+      font-size: 13px;
+      color: var(--black);
+      max-width: 180px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    &-phone {
+      font-size: 12px;
+      color: var(--gray-600);
+      display: flex;
+      gap: 2px;
+      align-items: normal;
+    }
+
+    &-actions {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      align-items: center;
+    }
+  }
+
+  .divider-view {
+    width: 70vw;
+    align-self: flex-end;
+    margin-top: 12px;
+  }
+}

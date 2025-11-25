@@ -83,8 +83,6 @@ interface SmartFilterProps {
   highlight?: boolean;
   setHighlight?: (state: boolean) => void;
   baseColor?: string;
-  open?: boolean;
-  setOpen?: (state: boolean) => void;
   iconSize?: number;
   SiftScreenType?: SiftScreenEnum;
 }
@@ -101,8 +99,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   highlight,
   setHighlight,
   baseColor,
-  open,
-  setOpen,
   iconSize = 24,
   SiftScreenType,
 }) => {
@@ -120,6 +116,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [localSearchKey, setLocalSearchkey] = useState('');
+
+  const [open, setOpen] = useState(false);
+  const [hoverColor, setHoverColor] = useState(false);
 
   let filtersToRenderFromSift: any;
   if (SiftScreenType) {
@@ -1376,6 +1375,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           SiftScreenEnum.SUPPLY_TRACKER,
           SiftScreenEnum.CAMPAIGN_ATTEMPTS,
           SiftScreenEnum.PRICE_LIST_SCREEN,
+          SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
           SiftScreenEnum.TYPEBOT_USER_RESPONSES,
         ].includes(SiftScreenType)
       ) {
@@ -1441,13 +1441,15 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
         ref={ref}
         trigger={
           <div
+            onMouseEnter={() => setHoverColor && setHoverColor(true)}
+            onMouseLeave={() => !open && setHoverColor && setHoverColor(false)}
             style={{
               ...styles.filterButton,
-              ...(highlight
+              ...(highlight || open || hoverColor
                 ? theme.filterButton.selected
                 : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected),
+                  ? { backgroundColor: baseColor, borderColor: baseColor }
+                  : theme.filterButton.unselected),
               paddingLeft: '5px',
               paddingRight: '5px',
               paddingTop: '5px',
@@ -1460,7 +1462,10 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : '#262626',
+                  fill:
+                    highlight || open || hoverColor
+                      ? theme.filter.highlight
+                      : '#262626',
                 }}
               />
             )}
@@ -1473,12 +1478,14 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
         onOpen={() => {
           setOpen && setOpen(true);
           setHighlight && setHighlight(true);
+          setHoverColor && setHoverColor(true);
         }}
         onClose={() => {
           setTimeout(() => {
             setOpen && setOpen(false);
-          }, 140);
-          setHighlight && setHighlight(false);
+            setHighlight && setHighlight(false);
+            setHoverColor && setHoverColor(false);
+          }, 150);
         }}
         contentStyle={{
           zIndex: 150000,
@@ -1495,14 +1502,23 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               <span
                 className="closeFilter"
                 onClick={() => {
+                  dispatch(clearAppliedFilter());
+                  if (SiftScreenType) {
+                    const currentPath = location.pathname;
+                    navigate({ pathname: currentPath, search: '' });
+                    dispatch(
+                      clearAppliedFiltersByScreen({ screen: SiftScreenType })
+                    );
+                  }
                   ref?.current?.close();
                   setOpen && setOpen(false);
                   setHighlight && setHighlight(false);
+                  setHoverColor && setHoverColor(false);
                 }}
                 style={{ cursor: 'pointer' }}
               >
                 <img
-                  src={SHARED_SVGS?.CrossIcon}
+                  src={SHARED_SVGS?.CloseWhiteIcon}
                   alt="close Icon"
                   width={16}
                   height={16}
@@ -1577,6 +1593,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   );
                 }
                 ref?.current?.close();
+                setOpen && setOpen(false);
+                setHighlight && setHighlight(false);
+                setHoverColor && setHoverColor(false);
               }}
               style={{ ...theme.fontConfig.semiBold }}
             >

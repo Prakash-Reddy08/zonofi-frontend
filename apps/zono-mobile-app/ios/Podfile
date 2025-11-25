@@ -1,11 +1,4 @@
-project 'ZoTok.xcodeproj'
-
 # Resolve react_native_pods.rb with node to allow for hoisting
-# require Pod::Executable.execute_command('node', ['-p',
-#   'require.resolve(
-#     "react-native/scripts/react_native_pods.rb",
-#     {paths: [process.argv[1]]},
-#   )', __dir__]).strip
 def node_require(script)
   # Resolve script with node to allow for hoisting
   require Pod::Executable.execute_command('node', ['-p',
@@ -61,9 +54,6 @@ setup_permissions([
 target 'ZoTok' do
   config = use_native_modules!
 
-  # Flags change depending on the env values.
-  flags = get_default_flags()
-
   use_react_native!(
     :path => config[:reactNativePath],
     # Hermes is now enabled by default. Disable by setting this flag to false.
@@ -95,10 +85,9 @@ target 'ZoTok' do
     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
     react_native_post_install(
       installer,
-      # Set `mac_catalyst_enabled` to `true` in order to apply patches
-      # necessary for Mac Catalyst builds
       config[:reactNativePath],
-      :mac_catalyst_enabled => true
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
     )
 
     __apply_Xcode_12_5_M1_post_install_workaround(installer)

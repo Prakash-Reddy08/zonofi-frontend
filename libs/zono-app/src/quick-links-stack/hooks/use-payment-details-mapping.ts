@@ -8,8 +8,8 @@ import {
   defaultPaymentDetails,
   paymentTypeFields,
 } from '../../seller-action-stack';
-import { Strings } from '../../locales';
-import { formatTo12Hour, formatToIndianCurrency } from '../../helpers';
+import { formatTo12Hour } from '../../helpers';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProcessedPaymentData {
   paymentDetails: MappedPaymentDetailsState;
@@ -59,12 +59,12 @@ export const usePaymentDetailsData = () => {
     const modeKey = Object.keys(PaymentModeType).find(
       (key) => key === paymentData.paymentMode.toUpperCase()
     ) as keyof typeof PaymentModeType;
-    const mode = PaymentModeType[modeKey];
+    const mode = PaymentModeType[modeKey] || paymentData?.paymentMode;
 
     // Extract and format time from paymentDate
     let paymentTime = 'N/A';
     if (paymentData.paymentDate) {
-      const timePart = paymentData.paymentDate.split(' ')[1];
+      const timePart = paymentData.paymentDate?.split(/T| /)[1]?.split('.')[0];
       if (timePart) {
         paymentTime = formatTo12Hour(timePart);
       }
@@ -83,17 +83,15 @@ export const usePaymentDetailsData = () => {
         field.key === PaymentFieldKeys.PAYMENT_TIME
           ? paymentTime
           : responseKey
-          ? paymentData[responseKey as keyof OfflinePaymentDetails]
-          : 'N/A';
+            ? paymentData[responseKey as keyof OfflinePaymentDetails]
+            : 'N/A';
 
       switch (field.key) {
         case PaymentFieldKeys.PAYMENT_MODE:
           value = String(mode);
           break;
         case PaymentFieldKeys.AMOUNT_PAID:
-          value = `${Strings.RUPEE_SIGN} ${formatToIndianCurrency(
-            String(value)
-          )}`;
+          value = getFormattedAmount(value, true);
           break;
         case PaymentFieldKeys.PAYMENT_DATE: {
           let formattedDate = 'N/A';

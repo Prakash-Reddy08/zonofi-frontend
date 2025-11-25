@@ -65,16 +65,3 @@ export const getLedgerDocType = (type: string) => {
       return '';
   }
 };
-
-export const getPaymentStatusName = (status: string) => {
-  switch (status) {
-    case PaymentStatusCode.PAID:
-      return 'PAID';
-    case PaymentStatusCode.Settled:
-      return 'SETTLED';
-    case PaymentStatusCode.CONFIRMED:
-      return 'CONFIRMED';
-    default:
-      return '';
-  }
-};

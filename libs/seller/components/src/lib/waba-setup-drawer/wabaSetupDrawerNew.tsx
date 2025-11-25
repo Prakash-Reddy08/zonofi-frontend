@@ -14,7 +14,7 @@ import {
   updateIsWabaSetupDrawerOpen,
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
-import { Modal, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { useSearchParams } from 'react-router-dom';
 import { useWabaSetupDrawerNew } from './components/useWabaSetupDrawerNew';
 

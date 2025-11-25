@@ -10,40 +10,28 @@ export const useContinueButtonState = ({
   campaignName,
   mediaFile,
   bodyPartKeysData,
-  ctwaInfo,
-  isCTWAEnabled,
 }: {
   campaignName: string;
   mediaFile: { path: string; type: string } | null;
-  bodyPartKeysData: Array<{ key: string; value: string }>;
-  ctwaInfo: { adId: string; postId: string };
-  isCTWAEnabled: boolean;
+  bodyPartKeysData: Array<{ key: string; value: string; label: string }>;
 }) => {
   const templateType = useAppSelector(getTemplateCampaignType);
 
   return useMemo(() => {
-    const hasEmptyBodyPartValues = bodyPartKeysData.some((part) =>
-      isEmpty(part.value)
-    );
-    const hasEmptyCtwaInfo = isCTWAEnabled
-      ? isEmpty(ctwaInfo.adId) || isEmpty(ctwaInfo.postId)
-      : false;
+    const hasEmptyBodyPartValues = bodyPartKeysData.some((part) => {
+      if (isEmpty(part.value)) return true;
+      if (part.value === 'custom_message' && isEmpty(part.label)) return true;
+
+      return false;
+    });
+
     const shouldCheckMediaFile = templateType === TemplateTypeEnum.ONE_FORM;
 
     return (
       !campaignName ||
       (shouldCheckMediaFile && !mediaFile) ||
       hasEmptyBodyPartValues ||
-      hasEmptyCtwaInfo ||
       campaignName.length < 3
     );
-  }, [
-    bodyPartKeysData,
-    isCTWAEnabled,
-    ctwaInfo.adId,
-    ctwaInfo.postId,
-    templateType,
-    campaignName,
-    mediaFile,
-  ]);
+  }, [bodyPartKeysData, templateType, campaignName, mediaFile]);
 };

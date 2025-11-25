@@ -103,9 +103,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
               {upiAccounts.map((upi) => (
                 <div
                   key={upi.id}
-                  className={`upiItem ${
-                    selectedUPI === upi.id ? 'selected' : ''
-                  }`}
+                  className={`upiItem ${selectedUPI === upi.id ? 'selected' : ''}`}
                 >
                   <div className="upiDetails" onClick={() => setUpi(upi.id)}>
                     <div
@@ -148,9 +146,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
               {bankAccounts.map((bank) => (
                 <div
                   key={bank.id}
-                  className={`bankItem ${
-                    selectedBank === bank.id ? 'selected' : ''
-                  }`}
+                  className={`bankItem ${selectedBank === bank.id ? 'selected' : ''}`}
                 >
                   <div className="bankDetails" onClick={() => setBank(bank.id)}>
                     <div

@@ -1,10 +1,11 @@
-import { StatusVariants, fontConfig } from '@zonofi/shared';
-import React from 'react';
-import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import {
+  StatusVariants,
+  fontConfig,
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+} from '@zonofi/shared';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../colors/colors';
 /* eslint-disable-next-line */
 export interface TagProps {

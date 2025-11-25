@@ -8,7 +8,7 @@ import { HeaderProps } from '../header/header';
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 
 export interface FilterProps {
-  chipFilters: React.ReactNode;
+  chipFilters?: React.ReactNode;
   selectCheckbox?: React.ReactNode;
 }
 

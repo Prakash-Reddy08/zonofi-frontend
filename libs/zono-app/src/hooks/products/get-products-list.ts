@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react';
 import {
   useGetProductsListMutation,
   useGetCfaProductsListMutation,
@@ -13,8 +14,11 @@ import {
   SortDirection,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
-import { useEffect, useMemo } from 'react';
-import { getSelectedFilterIds } from '../../smart-filter';
+import {
+  getSelectedFilterIds,
+  getProcessedTreeFilterStatus,
+} from '../../smart-filter';
+import { shallowEqual } from 'react-redux';
 
 interface GetProductsRequest {
   pageNo?: number;
@@ -51,8 +55,16 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.PRODUCTS)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PRODUCTS),
+    shallowEqual
   );
+
+  const treeFilter = appliedFilters?.treeFilter;
+  const restFilters = useMemo(() => {
+    if (!appliedFilters) return {};
+    const { treeFilter, ...rest } = appliedFilters;
+    return rest;
+  }, [appliedFilters]);
 
   const isByCustomer =
     (!isUndefined(props?.customerId) ||
@@ -64,43 +76,62 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
   const customerId = props?.customerId || selectedPrincipal?.inviteId;
 
-  const selectedSortField = appliedFilters?.sortFilter;
-  const cfaFilter = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
+  const selectedSortField = restFilters?.sortFilter;
+  const cfaFilter = getSelectedFilterIds(restFilters, ListFilterKeys.Cfa);
   const divisionFilter = getSelectedFilterIds(
-    appliedFilters,
+    restFilters,
     ListFilterKeys.Divisions
   );
   const statusFilter = getSelectedFilterIds(
-    appliedFilters,
+    restFilters,
     ListFilterKeys.Status
   )?.[0];
   const schemeTypeFilter = getSelectedFilterIds(
-    appliedFilters,
+    restFilters,
     ListFilterKeys.SchemeType
   );
-  const categoryCodes = getSelectedFilterIds(
+  const treeFilterType = getSelectedFilterIds(
     appliedFilters,
-    TreeFilterKeys.Categories
+    TreeFilterKeys.ProductStatus
+  );
+  const treeFilterStatus = getProcessedTreeFilterStatus(
+    treeFilter?.[TreeFilterKeys.ProductStatus]
   );
 
   const fetch = isByCustomer ? fetchProductsByCustomer : fetchProducts;
   const response = isByCustomer ? productsByCustomerResponse : productsResponse;
 
-  const getProducts = () => {
-    const filters = {
+  const filters = useMemo(() => {
+    const segmentIds =
+      treeFilterStatus?.type === 'segment' ? treeFilterStatus.ids : undefined;
+    const categoryCodes =
+      treeFilterStatus?.type === 'category' ? treeFilterStatus.ids : undefined;
+
+    return {
       cfaIds: orderCfaId ? orderCfaId : cfaFilter,
       divisionIds: divisionFilter,
       schemeType: schemeTypeFilter,
       statusFilter,
       skuCode: '',
-      categoryCodes: categoryCodes,
+      ...(segmentIds ? { segmentIds } : {}),
+      ...(categoryCodes ? { categoryCodes } : {}),
     };
+  }, [
+    cfaFilter?.join(','),
+    divisionFilter?.join(','),
+    schemeTypeFilter?.join(','),
+    statusFilter,
+    treeFilterStatus?.type,
+    treeFilterStatus?.ids?.join(''),
+  ]);
+
+  const getProducts = () => {
     fetch({
       params: {
         ...(isByCustomer ? { customerId } : {}),
-        pageNo: pageNo,
-        pageSize: pageSize,
-        sellerWorkspaceId: sellerWorkspaceId,
+        pageNo,
+        pageSize,
+        sellerWorkspaceId,
       },
       workspaceId: sellerWorkspaceId,
       body: {
@@ -113,9 +144,9 @@ export const useGetProductsList = (props: GetProductsRequest) => {
         ...(isByCustomer ? { customerId } : {}),
         ...(productVariantId ? { productVariantId } : filters),
       },
-      dispatchFilter: Object.values(filters).every(
-        (x) => isUndefined(x) || isEmpty(x)
-      ),
+      dispatchFilter:
+        Object.values(filters).every((x) => isUndefined(x) || isEmpty(x)) &&
+        isEmpty(treeFilterType),
     });
   };
 
@@ -129,11 +160,8 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       },
       params: {
         ...(isSearchPaginated
-          ? { pageNo: pageNo, pageSize: pageSize }
-          : {
-              pageNo: 1,
-              pageSize: 200,
-            }),
+          ? { pageNo, pageSize }
+          : { pageNo: 1, pageSize: 200 }),
       },
     });
   };
@@ -145,30 +173,32 @@ export const useGetProductsList = (props: GetProductsRequest) => {
         const { isActiveForOrderCfaIds, cfas = [] } = pv;
         const cfaId =
           orderCfaId?.[0] || (loggedInUserType === 'cfa' && cfas?.[0]?.cfaId);
-
         const isLocked = !!cfaId && !isActiveForOrderCfaIds?.includes?.(cfaId);
-        return { ...pv, isLocked: isLocked };
+        return { ...pv, isLocked };
       });
     return { ...response, data: { ...response?.data, products: products } };
   }, [response]);
 
   useEffect(() => {
-    if (pageNo !== 1) {
-      resetPageNo && resetPageNo();
-    }
-  }, [appliedFilters]);
-
-  useEffect(() => {
-    if (searchKey?.length && isSearchPaginated) resetPageNo && resetPageNo();
-  }, [searchKey]);
-
-  useEffect(() => {
-    if (searchKey) {
-      if (searchKey.length > 2 && needApiCall) getProductsSearch();
-    } else if (needApiCall) {
+    if (!needApiCall) return;
+    if (searchKey?.length > 2) {
+      getProductsSearch();
+    } else {
       getProducts();
     }
-  }, [searchKey, pageNo, appliedFilters, needApiCall]);
+  }, [searchKey, pageNo, filters, needApiCall]);
+
+  useEffect(() => {
+    if (pageNo !== 1) {
+      resetPageNo?.();
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    if (searchKey?.length && isSearchPaginated) {
+      resetPageNo?.();
+    }
+  }, [searchKey, isSearchPaginated]);
 
   return {
     getProducts,

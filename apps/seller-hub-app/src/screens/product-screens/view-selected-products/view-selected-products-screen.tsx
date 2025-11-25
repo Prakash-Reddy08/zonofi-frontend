@@ -2,8 +2,6 @@ import './view-selected-products-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import {
   SELLER_WEBAPP_SHARE_ROUTES,
-  Text,
-  View,
   ViewSelectedShare,
 } from '@zonofi/seller-hub';
 import { SVGS } from '@zonofi/seller-hub';
@@ -32,29 +30,29 @@ export const ViewSelectedProductsScreen = () => {
           },
         }}
       >
-        <View className="view-selected-share-pdf-header">
-          <View className="view-selected-share-pdf-header-content">
+        <div className="view-selected-share-pdf-header">
+          <div className="view-selected-share-pdf-header-content">
             <img src={SVGS.PdfIcon} alt="pdf-icon" width={24} height={24} />
-            <Text className="view-selected-share-pdf-header-content-text font-bold">
+            <span className="view-selected-share-pdf-header-content-text font-bold">
               Share as PDF
-            </Text>
-          </View>
-        </View>
+            </span>
+          </div>
+        </div>
         <ViewSelectedShare />
       </ScreenWrapper>
       {selectedProducts.length > 0 && (
-        <View className="view-selected-share-footer">
-          <View
+        <div className="view-selected-share-footer">
+          <div
             className="view-selected-share-footer-btn"
-            onPress={() => {
+            onClick={() => {
               navigate(SELLER_WEBAPP_SHARE_ROUTES.SELECT_SHARE_TEMPLATE);
             }}
           >
-            <Text className="view-selected-share-footer-btn-text font-semibold">
+            <span className="view-selected-share-footer-btn-text font-semibold">
               Select Template
-            </Text>
-          </View>
-        </View>
+            </span>
+          </div>
+        </div>
       )}
     </>
   );

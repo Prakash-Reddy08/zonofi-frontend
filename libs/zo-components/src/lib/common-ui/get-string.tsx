@@ -38,8 +38,8 @@ export const GetString: React.FC<getStringProps> = ({
     fontStyle === 'bold'
       ? 'primary-font-bold'
       : fontStyle === 'semibold'
-      ? 'primary-font-semibold'
-      : 'primary-font-regular';
+        ? 'primary-font-semibold'
+        : 'primary-font-regular';
   return (
     <div
       className={className && className}

@@ -144,9 +144,7 @@ export const AssignCfaScreen: React.FC<
       >
         <GradientButton
           onPress={onAssignCfasPress}
-          text={`${Strings.ASSIGN} ${getMetricValue(
-            allSelectedItems?.length
-          )} ${Strings.CFAS}`}
+          text={`${Strings.ASSIGN} ${getMetricValue(allSelectedItems?.length)} ${Strings.CFAS}`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={allSelectedItems?.length === 0}
           isLoading={false}

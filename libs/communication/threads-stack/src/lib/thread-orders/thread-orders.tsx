@@ -154,18 +154,14 @@ export const getThreadOrderItem = (
                 ...theme.fontConfig.semiBold,
                 color: '#676769',
               }}
-            >{`Order No: ${
-              order?.orderMetaData?.refOrderNumber ?? '<Not Available>'
-            }`}</div>
+            >{`Order No: ${order?.orderMetaData?.refOrderNumber ?? '<Not Available>'}`}</div>
             <div
               className="comms-font-size-semi-regular thread-orders-items-font"
               style={{
                 ...theme.fontConfig.regular,
                 color: '#676769',
               }}
-            >{`${moment(order.documentDate).format('Do MMM')} • SKU's: ${
-              order?.skucount
-            }`}</div>
+            >{`${moment(order.documentDate).format('Do MMM')} • SKU's: ${order?.skucount}`}</div>
           </div>
         </div>
 

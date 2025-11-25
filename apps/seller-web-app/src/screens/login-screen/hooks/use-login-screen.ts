@@ -24,8 +24,8 @@ import {
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
+  getAgentFlowProgress,
 } from '@zonofi/seller-rtk-store';
-import { getAgentFlowProgress } from '@zonofi/seller-tour-stack';
 import {
   ALL_ROUTES,
   SUPER_ADMIN_ROUTES,

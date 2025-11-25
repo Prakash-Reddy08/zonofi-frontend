@@ -16,7 +16,7 @@ import {
   Product,
   CampaignItem,
 } from '@zonofi/seller-rtk-store';
-import { ImageUploadModalContent } from './views';
+import { ImageUploadModalContent } from './views/image-upload-modal-content';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
 import { CampaignProductUploadDrawer } from './views/campaign-products-upload-drawer';
@@ -315,10 +315,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           actionType === CampaignActionType.TEMPLATE_VIEW
             ? 'Discard Creating Campaign'
             : actionType === CampaignActionType.CAMPAIGN_EDIT
-            ? 'Discard Campaign Edit'
-            : actionType === CampaignActionType.CUSTOMER_EDIT
-            ? 'Discard Customer Edit'
-            : 'Discard Product Edit'
+              ? 'Discard Campaign Edit'
+              : actionType === CampaignActionType.CUSTOMER_EDIT
+                ? 'Discard Customer Edit'
+                : 'Discard Product Edit'
         }
         content={
           actionType === CampaignActionType.CREATE_CAMPAIGN

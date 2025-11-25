@@ -1,14 +1,14 @@
 import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
-  LoadingSpinner,
   ProductQuantityInfo,
   ThemeContext,
   colors,
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { NativeSyntheticEvent } from 'react-native';
 import {
   FlexAlignType,
   Pressable,
@@ -17,13 +17,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { Z_SVGS } from '../assets';
 
 interface AddToOrderProps {

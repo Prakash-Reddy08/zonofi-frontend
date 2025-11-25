@@ -7,11 +7,11 @@ import {
   getCustomerLoaderState,
   getShowDivisionIds,
   useAppSelector,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { globalStyles, colors } from '../styles';
 import { Text } from '../common';
 import { Strings } from '../locales';
-import { useGetIsUserPermitted } from '../hooks';
 import { SVGS } from '../assets';
 
 interface CFADivisonListItem {

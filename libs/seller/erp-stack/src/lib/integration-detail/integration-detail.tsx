@@ -91,9 +91,9 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     setOpenConfigSettings,
     onDownloadZosync,
     selectedMaster,
-    openInvoicePdfUpload,
-    showInvoicePdfParser,
-    setShowInvoicePdfParser,
+    openPdfUpload,
+    showPdfParser,
+    setShowPdfParser,
     isPreview,
     setIsPreview,
     onClickGenerateSftpCredentials,
@@ -102,6 +102,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     getSFTPCredentialsAPIResponse,
     generateSFTPPasswordAPIResponse,
     triggerToastMessage,
+    onOpenPdfPreview,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -114,10 +115,10 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   });
   return (
     <>
-      {showInvoicePdfParser &&
+      {showPdfParser &&
       [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) ? (
         <InvoicePdfViewer
-          onBack={() => setShowInvoicePdfParser(false)}
+          onBack={() => setShowPdfParser(false)}
           isPreview={isPreview}
           setIsPreview={setIsPreview}
         />
@@ -235,14 +236,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
               <ZoSyncInstallView
                 onFileUpload={onFileUpload}
                 onZoSyncDownload={onDownloadZosync}
-                onClickInvoiceUpload={
-                  isInvoiceUploaded
-                    ? () => {
-                        setShowInvoicePdfParser(true);
-                        setIsPreview(true);
-                      }
-                    : openInvoicePdfUpload
-                }
+                onOpenPdfPreview={onOpenPdfPreview}
+                openPdfUpload={openPdfUpload}
                 isInvoiceUploaded={isInvoiceUploaded}
                 onClickGenerateSftpCredentials={onClickGenerateSftpCredentials}
                 getSFTPCredentialsAPIResponse={getSFTPCredentialsAPIResponse}

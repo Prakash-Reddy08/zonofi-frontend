@@ -164,9 +164,7 @@ export const ZonoDigitalHome: React.FC = () => {
           {
             key: '0',
             heading: 'Total Returns',
-            value: `${
-              cumulativeReturnsResponse.data?.totalReturns ?? 0
-            } Claims`,
+            value: `${cumulativeReturnsResponse.data?.totalReturns ?? 0} Claims`,
             textColor: colors.electricViolet.color,
           },
           {

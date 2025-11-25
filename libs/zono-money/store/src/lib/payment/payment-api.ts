@@ -1,5 +1,5 @@
 import { camelCase, startCase } from 'lodash';
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   FilterRoute,
   FilterValue,

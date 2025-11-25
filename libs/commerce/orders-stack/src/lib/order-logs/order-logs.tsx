@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Modal, View, Text, Image, StyleSheet, ScrollView } from 'react-native';
-import Drawer from 'react-modern-drawer';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import Drawer from '@mui/material/Drawer';
 import { CustomSvg, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   useGetOrdersLogsMutation,
@@ -40,7 +40,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
 
   const customerWorkspaceId =
     loggedInUserType === 'distributor'
-      ? selectedPrincipalWorkspaceId ?? ''
+      ? (selectedPrincipalWorkspaceId ?? '')
       : workspaceId;
 
   const [isHovered, setIsHovered] = useState(false);
@@ -233,73 +233,72 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   );
 
   return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
-        onClose={closeDrawer}
-        direction="right"
-        style={{
+    <Drawer
+      open={open}
+      onClose={closeDrawer}
+      anchor="right"
+      PaperProps={{
+        sx: {
           backgroundColor: theme.drawer.background,
           width: '35%',
           zIndex: 999999,
           display: 'flex',
           flexDirection: 'column',
-        }}
-        overlayOpacity={0.2}
-      >
-        {auditLogsResponse?.isLoading ? (
-          <View
-            // @ts-ignore
-            style={{ height: '100vh' }}
+        },
+      }}
+    >
+      {auditLogsResponse?.isLoading ? (
+        <View
+          // @ts-ignore
+          style={{ height: '100vh' }}
+        >
+          {renderHeader()}
+          <LoadingSpinner size={'large'} />
+        </View>
+      ) : !_.isEmpty(auditLogsResponse?.data) ? (
+        <View
+          // @ts-ignore
+          style={{ height: '100vh' }}
+        >
+          {renderHeader()}
+          <ScrollView
+            showsVerticalScrollIndicator={true}
+            contentContainerStyle={Styles.container}
           >
-            {renderHeader()}
-            <LoadingSpinner size={'large'} />
+            {auditLogsResponse?.data &&
+              Object.keys(auditLogsResponse?.data)?.map((x) => (
+                <View style={Styles.flexColumn}>
+                  <Text
+                    style={[
+                      Styles.text10,
+                      fontStyles,
+                      {
+                        marginTop: 6,
+                        marginBottom: 3,
+                        fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      },
+                    ]}
+                  >
+                    {x ?? ''}
+                  </Text>
+                  {auditLogsResponse?.data?.[x]?.map((y: Audit) =>
+                    renderLogItem(y)
+                  )}
+                </View>
+              ))}
+          </ScrollView>
+        </View>
+      ) : (
+        <>
+          {renderHeader()}
+          <View style={Styles.emptyView}>
+            <Text style={[fontStyles, { fontSize: 16 }]}>
+              No Order Logs Found..
+            </Text>
           </View>
-        ) : !_.isEmpty(auditLogsResponse?.data) ? (
-          <View
-            // @ts-ignore
-            style={{ height: '100vh' }}
-          >
-            {renderHeader()}
-            <ScrollView
-              showsVerticalScrollIndicator={true}
-              contentContainerStyle={Styles.container}
-            >
-              {auditLogsResponse?.data &&
-                Object.keys(auditLogsResponse?.data)?.map((x) => (
-                  <View style={Styles.flexColumn}>
-                    <Text
-                      style={[
-                        Styles.text10,
-                        fontStyles,
-                        {
-                          marginTop: 6,
-                          marginBottom: 3,
-                          fontFamily: theme.fontConfig.semiBold.fontFamily,
-                        },
-                      ]}
-                    >
-                      {x ?? ''}
-                    </Text>
-                    {auditLogsResponse?.data?.[x]?.map((y: Audit) =>
-                      renderLogItem(y)
-                    )}
-                  </View>
-                ))}
-            </ScrollView>
-          </View>
-        ) : (
-          <>
-            {renderHeader()}
-            <View style={Styles.emptyView}>
-              <Text style={[fontStyles, { fontSize: 16 }]}>
-                No Order Logs Found..
-              </Text>
-            </View>
-          </>
-        )}
-      </Drawer>
-    </Modal>
+        </>
+      )}
+    </Drawer>
   );
 };
 

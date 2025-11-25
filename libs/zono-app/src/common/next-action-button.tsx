@@ -1,23 +1,30 @@
-import { TouchableOpacity, View } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  TouchableOpacityProps,
+  ViewStyle,
+} from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../styles';
 import { Text } from './text';
 
-interface NextActionButtonProps {
+interface NextActionButtonProps extends TouchableOpacityProps {
   leftText?: string;
   rightActionText: string;
   onNextActionPress: () => void;
+  touchableStyle?: ViewStyle;
   showLoader?: boolean;
 }
 
-export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
-  const {
-    leftText = '',
-    rightActionText,
-    onNextActionPress,
-    showLoader = false,
-  } = props;
+export const NextActionButton: React.FC<NextActionButtonProps> = ({
+  leftText = '',
+  rightActionText,
+  onNextActionPress,
+  touchableStyle,
+  showLoader = false,
+  ...touchableProps
+}) => {
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -27,9 +34,13 @@ export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
         globalStyles.borderRd12,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pV16,
-        { backgroundColor: colors['lightTheme'].black },
+        {
+          backgroundColor: colors['lightTheme'].black,
+          ...touchableStyle,
+        },
       ]}
       onPress={onNextActionPress}
+      {...touchableProps}
     >
       <Text
         style={[
@@ -39,6 +50,7 @@ export const NextActionButton: React.FC<NextActionButtonProps> = (props) => {
       >
         {leftText}
       </Text>
+
       {showLoader ? (
         <ActivityIndicator size={20} color={colors['lightTheme'].white} />
       ) : (

@@ -13,6 +13,7 @@ export interface AvatarProps {
   icon?: React.ReactNode;
   iconColor?: string;
   fontSize?: string;
+  iconBgColor?: string;
 }
 
 const avatarRandomColors = [
@@ -39,6 +40,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   icon,
   iconColor = '#000',
   fontSize = '14px',
+  iconBgColor,
 }) => {
   const initials = getNameInitials(title || '') || '#';
   const backgroundColor =
@@ -56,7 +58,7 @@ export const Avatar: React.FC<AvatarProps> = ({
     <MUIAvatar
       sx={{
         ...mergedStyle,
-        backgroundColor: 'transparent',
+        backgroundColor: iconBgColor || 'transparent',
         color: iconColor,
       }}
     >

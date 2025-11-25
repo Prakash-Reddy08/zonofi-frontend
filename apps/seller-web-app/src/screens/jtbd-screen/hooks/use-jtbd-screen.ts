@@ -18,10 +18,10 @@ import {
   updateIsTourActive,
   useAppSelector,
   useFetchEventsMutation,
+  getTourProgress,
 } from '@zonofi/seller-rtk-store';
-import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_PNGS } from '@zonofi/shared';
-import { CHECKLIST_NAV_MAP } from 'apps/seller-web-app/src/navigation/sidebar/helpers/checklist-nav-map';
+import { CHECKLIST_NAV_MAP } from '../../../navigation/sidebar/helpers/checklist-nav-map';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -94,8 +94,8 @@ export const useJTBDScreen = () => {
       status: tourData?.every((item) => item?.status === 'completed')
         ? 'completed'
         : tourData?.every((item) => item?.status === 'pending')
-        ? 'not-started'
-        : 'in-progress',
+          ? 'not-started'
+          : 'in-progress',
       onBtnClick: campaignJtbdClick,
     },
     {
@@ -110,10 +110,10 @@ export const useJTBDScreen = () => {
         ?.every((item) => item?.isCompleted)
         ? 'completed'
         : jtbdDataFromFirebase?.[0]?.groups
-            .flatMap((group) => group.items)
-            ?.every((item) => !item?.isCompleted)
-        ? 'not-started'
-        : 'in-progress',
+              .flatMap((group) => group.items)
+              ?.every((item) => !item?.isCompleted)
+          ? 'not-started'
+          : 'in-progress',
       onBtnClick: orderManagementJtbdClick,
     },
     {

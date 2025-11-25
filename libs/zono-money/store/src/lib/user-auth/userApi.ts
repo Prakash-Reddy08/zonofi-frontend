@@ -17,17 +17,24 @@ import {
   VerifyOTPRequest,
   Workspace,
 } from './userAuth.interface';
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   getWorkspaceId,
   getUserAuthId,
   logOut,
   updateLogInTracked,
   updateUserRoles,
-  userAuthSlice,
+  OnGuestUserAuthenticated,
+  authenticate,
+  onAuthSuccess,
+  onSendOTPSuccess,
+  onResendOTPSuccess,
+  onRefreshToken,
+  updateUserPermissions,
+  updateUser,
 } from './userAuth.slice';
 import { AppName, DevicePlatform } from '@zonofi/common/types/enum';
-import { RootState } from '../root/ReduxStore.store';
+import { RootState } from '../root/root-types';
 
 export const userApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
@@ -45,10 +52,9 @@ export const userApi = zonoApi.injectEndpoints({
           const { data } = await queryFulfilled;
 
           if (data?.temptoken) {
-            dispatch(
-              userAuthSlice.actions.OnGuestUserAuthenticated(data.temptoken)
-            );
+            dispatch(OnGuestUserAuthenticated(data.temptoken));
           }
+          dispatch(onSendOTPSuccess(data));
         } catch (error) {
           console.error('Error during sendOTP:', error);
         }
@@ -61,6 +67,11 @@ export const userApi = zonoApi.injectEndpoints({
           body: ResendOTPRequest,
           method: 'POST',
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((res) => dispatch(onResendOTPSuccess(res.data)))
+          .catch((e) => console.error('resendOTP', e));
       },
     }),
     verifyOTP: build.mutation<UserData, VerifyOTPRequest>({
@@ -76,9 +87,11 @@ export const userApi = zonoApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
 
-          if (data) {
-            dispatch(userAuthSlice.actions.authenticate());
-            dispatch(userAuthSlice.actions.onAuthSuccess(data));
+          if (
+            !(data.attemptsLeft === 0 || data?.alertMessage || data?.message)
+          ) {
+            dispatch(authenticate());
+            dispatch(onAuthSuccess(data));
           }
         } catch (error) {
           console.error('Error during verifyOTP:', error);
@@ -92,6 +105,11 @@ export const userApi = zonoApi.injectEndpoints({
           method: 'GET',
           params: args,
         };
+      },
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((res) => dispatch(updateUser(res.data)))
+          .catch((e) => console.log('getUser', e));
       },
     }),
     regenerateToken: build.mutation<
@@ -110,6 +128,7 @@ export const userApi = zonoApi.injectEndpoints({
           .then((response) => {
             response?.data?.workspaceRoles &&
               dispatch(updateUserRoles(response?.data?.workspaceRoles));
+            dispatch(onRefreshToken(response.data));
           })
           .catch((x) => {
             console.error(x);
@@ -165,12 +184,15 @@ export const userApi = zonoApi.injectEndpoints({
           method: 'GET',
         };
       },
-      async onQueryStarted(arg, { dispatch }) {
+      async onQueryStarted(arg, { dispatch, queryFulfilled }) {
         dispatch(
           userApi.endpoints.trackEvent.initiate({
             eventType: 'log_in',
           })
         );
+        queryFulfilled
+          .then((res) => dispatch(updateUserPermissions(res.data)))
+          .catch((e) => console.error('getUserPermissions', e));
       },
     }),
     trackEvent: build.mutation<void, { eventType: 'log_in' | 'log_out' }>({

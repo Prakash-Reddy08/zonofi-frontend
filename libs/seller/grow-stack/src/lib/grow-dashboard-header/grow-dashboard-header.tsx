@@ -1,24 +1,6 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React from 'react';
 import './grow-dashboard-header.scss';
-import {
-  SHARED_SVGS,
-  globalStyles,
-  CustomSvg,
-  useOuterClick,
-} from '@zonofi/shared';
-import {
-  DragDropContext,
-  Droppable,
-  Draggable,
-  DropResult,
-} from '@hello-pangea/dnd';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
-import {
-  useUpdateCustomerFunnelGroupMutation,
-  useUpdateFunnelMutation,
-} from '@zonofi/seller-rtk-store';
-import Popup from 'reactjs-popup';
-import { PopupActions } from 'reactjs-popup/dist/types';
+import { SHARED_SVGS, globalStyles, CustomSvg } from '@zonofi/shared';
 
 export interface GrowDashboardTabs {
   id: string;
@@ -30,17 +12,11 @@ interface GrowDashboardHeaderProps {
   setActiveTabId: (val: string) => void;
   setActiveTabName: (val: string) => void;
   tabs: GrowDashboardTabs[];
-  onDragEnd: (result: DropResult) => void;
   setIsListView: (val: boolean) => void;
   isListView: boolean;
   showViewType: boolean;
-  createNewFunnel: (name: string) => void;
-  updateFunnelResponse: ReturnType<typeof useUpdateFunnelMutation>[1];
-  editFunnelAPIResponse: ReturnType<
-    typeof useUpdateCustomerFunnelGroupMutation
-  >[1];
-  updateFunnel: (id: string, name: string) => void;
-  deleteFunnel: (funnelId: string) => void;
+  pinnedFunnelId?: string;
+  onPinnedFunnelClick: (id: string) => void;
 }
 
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
@@ -48,39 +24,23 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   setActiveTabId,
   setActiveTabName,
   tabs,
-  onDragEnd,
   isListView,
   setIsListView,
   showViewType,
-  createNewFunnel,
-  updateFunnelResponse,
-  updateFunnel,
-  deleteFunnel,
-  editFunnelAPIResponse,
+  pinnedFunnelId,
+  onPinnedFunnelClick,
 }) => {
-  const [showManageTabs, setShowManageTabs] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [showAddFunnelInput, setShowAddFunnelInput] = useState(false);
-  const [funnelName, setFunnelName] = useState('');
-  const [editFunnelId, setEditFunnelId] = useState('');
-  const [deleteInputText, setDeleteInputText] = useState('');
-  const popupRef = useRef<PopupActions>(null);
-
-  useEffect(() => {
-    if (updateFunnelResponse.isSuccess || editFunnelAPIResponse.isSuccess) {
-      setEditFunnelId('');
-      setFunnelName('');
-    }
-  }, [updateFunnelResponse, editFunnelAPIResponse]);
+  const [showPinTab, setShowPinTab] = React.useState(false);
+  const [showIcon, setShowIcon] = React.useState(false);
   return (
     <div className="grow-dashboard-header">
       <div
         className="grow-dashboard-header-options"
         onMouseEnter={() => {
-          setShowSettings(true);
+          setShowIcon(true);
         }}
         onMouseLeave={() => {
-          setShowSettings(false);
+          setShowIcon(false);
         }}
       >
         <div className="grow-dashboard-header-options-tabs">
@@ -94,44 +54,45 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               onClick={() => {
                 setActiveTabId(tab.id);
                 setActiveTabName(tab?.name);
+                if (tab.name === 'Conversations') {
+                  setIsListView?.(true);
+                } else {
+                  setIsListView?.(false);
+                }
               }}
             >
               {tab.name}
             </div>
           ))}
         </div>
-
         <div
           className={`grow-dashboard-header-settings ${
-            showSettings || showManageTabs ? 'show' : ''
+            showIcon || showPinTab ? 'show' : ''
           }`}
         >
-          <SHARED_SVGS.SettingsIconComponent
-            className={`grow-dashboard-header-settings-button ${
-              showManageTabs ? 'selected' : ''
-            }`}
+          <CustomSvg
+            svg={SHARED_SVGS.PinComponent}
+            colors={{
+              fill: showPinTab || showPinTab ? '#32a7e8' : '#000',
+            }}
             width={20}
             height={20}
             onClick={() => {
-              setShowManageTabs((prev) => !prev);
-              setFunnelName('');
-              setActiveTabId('');
-              setShowAddFunnelInput(false);
+              setShowPinTab((prev) => !prev);
             }}
           />
-
-          {showManageTabs && (
+          {showPinTab && (
             <React.Fragment>
               <div className="grow-dashboard-header-manage-tabs">
                 <div className="grow-dashboard-header-manage-tabs-header">
                   <div className="grow-dashboard-header-manage-tabs-header-title primary-font-semibold">
-                    Manage Funnels
+                    Pin Funnel
                   </div>
                   <img
                     src={SHARED_SVGS.CloseWhiteIcon}
                     className={`grow-dashboard-header-manage-tabs-header-close-button`}
                     onClick={() => {
-                      setShowManageTabs(false);
+                      setShowPinTab(false);
                     }}
                     width={16}
                     alt=""
@@ -140,265 +101,37 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
 
                 <div className="grow-dashboard-header-manage-tabs-middle primary-font-regular seller-font-size-small">
                   <img src={SHARED_SVGS.InfoIcon} alt="" width={16} />
-                  Drag to reorder tabs
+                  Pin any funnel to make it as first tab
                 </div>
-
-                <DragDropContext onDragEnd={onDragEnd}>
-                  <Droppable droppableId="tabs-list" direction="vertical">
-                    {(provided) => (
-                      <div
-                        className="grow-dashboard-header-manage-tabs-list primary-font-regular seller-font-size-regular"
-                        ref={provided.innerRef}
-                        {...provided.droppableProps}
-                      >
-                        {tabs.map((tab, index) => (
-                          <Draggable
-                            key={tab.id}
-                            draggableId={tab.id}
-                            index={index}
-                            isDragDisabled={showAddFunnelInput}
-                          >
-                            {(provided, snapshot) => (
-                              <div
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                {...provided.dragHandleProps}
-                                className={`grow-dashboard-header-manage-tabs-list-item ${
-                                  (index !== tabs.length - 1 ||
-                                    showAddFunnelInput) &&
-                                  'border-bottom'
-                                }`}
-                                style={{
-                                  ...provided.draggableProps.style,
-                                }}
-                              >
-                                <img
-                                  src={SHARED_SVGS.GroupIcon}
-                                  alt=""
-                                  width={12}
-                                  height={12}
-                                />
-                                {editFunnelId === tab.id ? (
-                                  <>
-                                    <input
-                                      name="new-funnel-name"
-                                      placeholder="Add new funnel"
-                                      className="add-new-funnel-input"
-                                      onChange={(e) => {
-                                        setFunnelName(e.target.value);
-                                      }}
-                                      value={funnelName}
-                                      autoFocus
-                                    />
-                                    <img
-                                      alt=""
-                                      src={SHARED_SVGS.AcceptTick}
-                                      onClick={() => {
-                                        if (!funnelName) return;
-                                        updateFunnel(tab.id, funnelName);
-                                      }}
-                                      style={{
-                                        width: 16,
-                                        marginRight: 8,
-                                        cursor: 'pointer',
-                                      }}
-                                    />
-                                    <img
-                                      alt=""
-                                      src={SHARED_SVGS.CloseBlackOutlineCircle}
-                                      onClick={() => {
-                                        setEditFunnelId('');
-                                        setFunnelName('');
-                                      }}
-                                      style={{
-                                        width: 16,
-                                        cursor: 'pointer',
-                                      }}
-                                    />
-                                  </>
-                                ) : (
-                                  <>
-                                    {tab.name}
-                                    {tab.name !== 'Conversations' && (
-                                      <div className="edit-funnel-container">
-                                        <img
-                                          alt=""
-                                          src={SHARED_SVGS.EditIconBlack}
-                                          onClick={() => {
-                                            setShowAddFunnelInput(false);
-                                            setEditFunnelId(tab.id);
-                                            setFunnelName(tab.name);
-                                          }}
-                                          className="edit-funnel-icon"
-                                        />
-                                        <Popup
-                                          ref={popupRef}
-                                          trigger={
-                                            <span
-                                              style={{
-                                                cursor: 'pointer',
-                                                display: 'inline-flex',
-                                              }}
-                                            >
-                                              <CustomSvg
-                                                svg={SHARED_SVGS.DeleteIcon}
-                                                className="delete-funnel-icon"
-                                                colors={{ fill: 'red' }}
-                                                width={16}
-                                                height={16}
-                                              />
-                                            </span>
-                                          }
-                                          position="right center"
-                                          arrow={true}
-                                          contentStyle={{ zIndex: 100000 }}
-                                        >
-                                          <div className="delete-funnel-container">
-                                            <div className="delete-funnel-container-header">
-                                              <span className="delete-funnel-container-header-title primary-font-semibold">
-                                                Delete Funnel
-                                              </span>
-                                              <span className="delete-funnel-container-header-subtitle primary-font-regular">
-                                                Are you sure you want to delete{' '}
-                                                <strong>"{tab?.name}"</strong>{' '}
-                                                funnel?
-                                              </span>
-                                            </div>
-                                            <ZoInputText
-                                              title="Please enter funnel name to confirm"
-                                              name="delete"
-                                              placeholder=""
-                                              required={true}
-                                              value={deleteInputText}
-                                              onBlur={() => {}}
-                                              inputFieldProps={{
-                                                onChange: (e) =>
-                                                  setDeleteInputText(
-                                                    e?.target.value
-                                                  ),
-                                                style: { padding: '7px 0px' },
-                                              }}
-                                            />
-                                            <div className="delete-funnel-container-actions">
-                                              <ZoButton
-                                                label="Cancel"
-                                                onClick={() => {
-                                                  setDeleteInputText('');
-                                                  popupRef.current?.close();
-                                                }}
-                                                variant="secondary"
-                                                style={{
-                                                  width: '124px',
-                                                  height: '32px',
-                                                }}
-                                              />
-                                              <ZoButton
-                                                label={'Delete'}
-                                                onClick={() => {
-                                                  deleteFunnel(tab.id);
-                                                  setDeleteInputText('');
-                                                  popupRef.current?.close();
-                                                }}
-                                                variant="primaryDanger"
-                                                style={{
-                                                  width: '124px',
-                                                  height: '32px',
-                                                }}
-                                                disabled={
-                                                  deleteInputText !== tab?.name
-                                                }
-                                              />
-                                            </div>
-                                          </div>
-                                        </Popup>
-                                      </div>
-                                    )}
-                                  </>
-                                )}
-                              </div>
-                            )}
-                          </Draggable>
-                        ))}
-                        {showAddFunnelInput && (
-                          <div
-                            className={`grow-dashboard-header-manage-tabs-list-item`}
-                          >
-                            <img
-                              src={SHARED_SVGS.GroupIcon}
-                              alt=""
-                              width={12}
-                              height={12}
-                              style={{
-                                opacity: 0.4,
-                              }}
-                            />
-                            <input
-                              name="new-funnel-name"
-                              placeholder="Add new funnel"
-                              className="add-new-funnel-input"
-                              onChange={(e) => {
-                                setFunnelName(e.target.value);
-                              }}
-                              value={funnelName}
-                              autoFocus
-                            />
-                            <img
-                              alt=""
-                              src={SHARED_SVGS.AcceptTick}
-                              onClick={() => {
-                                if (!funnelName) return;
-                                createNewFunnel(funnelName);
-                              }}
-                              style={{
-                                width: 16,
-                                marginRight: 8,
-                              }}
-                            />
-                            <img
-                              alt=""
-                              src={SHARED_SVGS.CloseBlackOutlineCircle}
-                              onClick={() => {
-                                setShowAddFunnelInput(false);
-                                setFunnelName('');
-                              }}
-                              style={{
-                                width: 16,
-                              }}
-                            />
-                          </div>
-                        )}
-                        {provided.placeholder}
-                      </div>
-                    )}
-                  </Droppable>
-                </DragDropContext>
-                {!showAddFunnelInput && (
-                  <ZoButton
-                    size="small"
-                    onClick={() => {
-                      setShowAddFunnelInput(true);
-                    }}
-                    variant="secondary"
-                    label="Add New"
-                    startIcon={
-                      <img src={SHARED_SVGS.AddCircleBlueOutlined} alt="" />
-                    }
-                    style={{
-                      marginBottom: '10px',
-                      marginLeft: '10px',
-                      border: 'none',
-                      width: 'max-content',
-                    }}
-                  />
-                )}
+                <div className="grow-dashboard-header-manage-tabs-list primary-font-regular seller-font-size-regular">
+                  {tabs.map((tab, index) => (
+                    <div
+                      className={`grow-dashboard-header-manage-tabs-list-item ${
+                        index !== tabs.length - 1 && 'border-bottom'
+                      }`}
+                      key={tab.id}
+                      onClick={() => onPinnedFunnelClick(tab.id)}
+                    >
+                      <img
+                        src={
+                          pinnedFunnelId === tab.id
+                            ? SHARED_SVGS.PinnedIcon
+                            : SHARED_SVGS.PaperPinBlack
+                        }
+                        alt=""
+                        width={16}
+                        height={16}
+                      />
+                      {tab.name}
+                    </div>
+                  ))}
+                </div>
               </div>
               <div
                 className="grow-dashboard-header-backdrop"
                 onClick={() => {
-                  setShowSettings(false);
-                  setShowManageTabs(false);
-                  setShowAddFunnelInput(false);
-                  setFunnelName('');
+                  setShowPinTab(false);
+                  setShowIcon(false);
                   setActiveTabId('');
                 }}
               />
@@ -420,7 +153,12 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               border: '1px solid #D9D9D9',
               backgroundColor: !isListView ? '#32A7E8' : 'transparent',
             }}
-            onClick={() => setIsListView && setIsListView(false)}
+            onClick={() => {
+              setIsListView && setIsListView(false);
+              const tab = tabs[0].name !== 'Conversations' ? tabs[0] : tabs[1];
+              setActiveTabId(tab.id);
+              setActiveTabName(tab.name);
+            }}
           >
             <img
               src={
@@ -442,7 +180,13 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
               border: '1px solid #D9D9D9',
               backgroundColor: isListView ? '#32A7E8' : 'transparent',
             }}
-            onClick={() => setIsListView && setIsListView(true)}
+            onClick={() => {
+              setIsListView && setIsListView(true);
+              const tab = tabs.find((tab) => tab.name === 'Conversations');
+              if (!tab) return;
+              setActiveTabId(tab?.id);
+              setActiveTabName(tab?.name);
+            }}
           >
             <CustomSvg
               svg={SHARED_SVGS.ListViewComp}

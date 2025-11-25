@@ -2,7 +2,9 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import { lazy } from 'react';
 
 const SettingsLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.SettingsLayout }))
+  import('../../../screens/Settings/settings-layout').then((m) => ({
+    default: m.SettingsLayout,
+  }))
 );
 
 const noAuthRoutes = [

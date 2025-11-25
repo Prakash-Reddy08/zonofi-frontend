@@ -11,7 +11,7 @@ import {
   MultiToastType,
   getChannelById,
 } from '@zonofi/seller-rtk-store';
-import i18next from 'i18next';
+import { i18nService } from '@zonofi/i18n';
 
 export type ChatActions =
   | 'image'
@@ -104,34 +104,34 @@ export const useGetChatActions = (
 
   const CHAT_ACTION_BUTTONS: Partial<Record<ChatActions, ChatActionOptions>> = {
     media: {
-      title: i18next.t('chats:UPLOAD_MEDIA'),
+      title: i18nService.t('chats:UPLOAD_MEDIA'),
       icon: 'UploadArrow',
       onPress: actionEvents?.media || (() => {}),
       color: colors.gainsboro,
     },
     image: {
-      title: i18next.t('chats:PHOTOS'),
+      title: i18nService.t('chats:PHOTOS'),
       icon: 'Photos',
       onPress: actionEvents?.image || (() => {}),
       color: colors.aquaMist,
       eventType: TrackEventType.ADD_PHOTO,
     },
     camera: {
-      title: i18next.t('chats:CAMERA'),
+      title: i18nService.t('chats:CAMERA'),
       icon: 'Camera',
       onPress: actionEvents?.camera || (() => {}),
       color: colors.cloudedPearl,
       eventType: TrackEventType.ADD_CAMERA,
     },
     file: {
-      title: i18next.t('chats:FILES'),
+      title: i18nService.t('chats:FILES'),
       icon: 'Files',
       onPress: actionEvents?.file || (() => {}),
       color: colors.cerulean,
       eventType: TrackEventType.ADD_FILES,
     },
     checkout: {
-      title: i18next.t('chats:CHECK_OUT'),
+      title: i18nService.t('chats:CHECK_OUT'),
       icon: 'GreenTickCheckIn',
       onPress: actionEvents?.checkout || (() => {}),
       color: colors.lavender,
@@ -139,7 +139,7 @@ export const useGetChatActions = (
       hideInMobile: loggedInUser !== 'sales',
     },
     createOrder: {
-      title: i18next.t('chats:CREATE_ORDER'),
+      title: i18nService.t('chats:CREATE_ORDER'),
       icon: 'CreateOrder',
       onPress:
         actionEvents?.createOrder ||
@@ -152,7 +152,7 @@ export const useGetChatActions = (
       eventType: TrackEventType.CLICKS_CREATE_ORDER,
     },
     uploadInvoice: {
-      title: i18next.t('chats:UPLOAD_INVOICE'),
+      title: i18nService.t('chats:UPLOAD_INVOICE'),
       icon: 'UploadInvoice',
       onPress: () => actionPress(ChatActionType.CREATE_INVOICE_ACTION),
       color: colors.sereneBlue,
@@ -161,43 +161,43 @@ export const useGetChatActions = (
     },
     dispatch: {
       title: isWeb()
-        ? i18next.t('chats:UPLOAD_DISPATCH_NOTE')
-        : i18next.t('chats:UPLOAD_DISPATCH'),
+        ? i18nService.t('chats:UPLOAD_DISPATCH_NOTE')
+        : i18nService.t('chats:UPLOAD_DISPATCH'),
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.veryPaleOrange,
       disabled: isMember,
     },
     sendDispatch: {
-      title: i18next.t('chats:SEND_DISPATCH_NOTE'),
+      title: i18nService.t('chats:SEND_DISPATCH_NOTE'),
       icon: 'DispatchNote',
       onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
       color: colors.buttermilk,
       disabled: isMember,
     },
     sendOrderReceipt: {
-      title: i18next.t('chats:SEND_ORDER_RECEIPT'),
+      title: i18nService.t('chats:SEND_ORDER_RECEIPT'),
       icon: 'OrderReceipt',
       onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
       color: colors.lavender,
       disabled: isMember,
     },
     sendPaymentReceipt: {
-      title: i18next.t('chats:SEND_PAYMENT_RECEIPT'),
+      title: i18nService.t('chats:SEND_PAYMENT_RECEIPT'),
       icon: 'PaymentReceipt',
       onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
       color: colors.softCyan,
       disabled: isMember,
     },
     invoice: {
-      title: i18next.t('chats:SEND_INVOICES'),
+      title: i18nService.t('chats:SEND_INVOICES'),
       icon: 'Invoice',
       onPress: () => actionPress(ChatActionType.SEND_INVOICES),
       color: colors.pinkLace,
       disabled: isMember,
     },
     template: {
-      title: i18next.t('chats:SEND_TEMPLATE'),
+      title: i18nService.t('chats:SEND_TEMPLATE'),
       icon: 'Template',
       onPress: () => actionPress(ChatActionType.SEND_TEMPLATE),
       color: colors.paleSpringBud,
@@ -205,7 +205,7 @@ export const useGetChatActions = (
       hideInMobile: true,
     },
     ledger: {
-      title: i18next.t('chats:SEND_LEDGER'),
+      title: i18nService.t('chats:SEND_LEDGER'),
       icon: 'Ledger',
       onPress: () => {
         if (isLockedCustomer) {
@@ -220,7 +220,7 @@ export const useGetChatActions = (
       hideInWeb: true,
     },
     paymentRequest: {
-      title: i18next.t('chats:SEND_PAYMENT_REQUEST'),
+      title: i18nService.t('chats:SEND_PAYMENT_REQUEST'),
       icon: 'Payment',
       onPress: () => actionPress(ChatActionType.SEND_PAYMENT_REQUEST),
       color: colors.lemonChiffon,
@@ -228,7 +228,7 @@ export const useGetChatActions = (
       eventType: TrackEventType.SEND_PAYMENT_REQUEST,
     },
     campaign: {
-      title: i18next.t('chats:SEND_CAMPAIGN'),
+      title: i18nService.t('chats:SEND_CAMPAIGN'),
       icon: 'Campaign',
       onPress: () => actionPress(ChatActionType.SEND_CAMPAIGNS),
       color: colors.azureishWhite,
@@ -249,8 +249,8 @@ export const useGetChatActions = (
 
     uploadPayment: {
       title: isWeb()
-        ? i18next.t('chats:UPLOAD_PAYMENT')
-        : i18next.t('chats:COLLECT_PAYMENT'),
+        ? i18nService.t('chats:UPLOAD_PAYMENT')
+        : i18nService.t('chats:COLLECT_PAYMENT'),
       icon: isWeb() ? 'Payment' : 'CollectPayment',
       onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),
       color: colors.sereneBlue,

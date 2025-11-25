@@ -8,7 +8,6 @@ import {
   useGetCampaignProductsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_WIDTH,
   CampaignStackNavProps,
   colors,
   EmptyStateView,
@@ -33,7 +32,6 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import React, { useEffect } from 'react';
 import { ActivityIndicator } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignOrderScreen: React.FC<
   CampaignStackNavProps<'CampaignOrderScreen'>
@@ -68,16 +66,11 @@ export const CampaignOrderScreen: React.FC<
     resetPageNo: resetPageNo,
     customerId: currentChannel?.customerId,
   });
-  const bottomInsets = useSafeAreaInsets().bottom;
 
   // data manipulation
   const subHeaderText = React.useMemo(
     () =>
-      `for ${
-        currentChannel?.channelName ||
-        currentChannel?.customerInfo?.name ||
-        '....'
-      }`,
+      `for ${currentChannel?.channelName || currentChannel?.customerInfo?.name || '....'}`,
     [currentChannel]
   );
 
@@ -186,7 +179,6 @@ export const CampaignOrderScreen: React.FC<
         headerText={startCase(camelCase(Strings.CREATE_ORDER))}
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
-        subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onCartClick={navigateToCart}
         onSearchClick={handleSearch}
         onImageSearchClick={handleImageSearch}
@@ -205,7 +197,7 @@ export const CampaignOrderScreen: React.FC<
           renderItem={({ item, index }) => {
             return <ProductCard key={item.productVariantId} item={item} />;
           }}
-          keyExtractor={(item) => item.id?.toString()}
+          keyExtractor={(item) => item?.id?.toString()}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.3}
           contentContainerStyle={{

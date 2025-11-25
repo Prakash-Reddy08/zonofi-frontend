@@ -25,8 +25,9 @@ import {
   limit,
 } from 'firebase/firestore';
 import { getActiveItemIndex } from './utilities';
+import { getConfigValue } from '@zonofi/common';
 
-const IS_PROD_ENV = process.env.NX_APP_ENV === 'PROD';
+const IS_PROD_ENV = getConfigValue('APP_ENV') === 'PROD';
 
 // Tour JTBD Flow
 /** Initializes the user's workspace details in users_<env>/<userId>/workspaces for a user in firebase */
@@ -329,7 +330,7 @@ export const initializeAgentFlow = async (userId: string) => {
       return []; // Or return existing agent flow if needed
     }
 
-    let agentFlowUpdatedItems = [];
+    const agentFlowUpdatedItems = [];
     for (const agentFlowItem of agentFlowItems) {
       const agentFlowItemDoc = await addDoc(agentFlowItemsRef, {
         title: agentFlowItem?.title,
@@ -415,6 +416,30 @@ export const updateAgentFlowProgress = async (order: number) => {
     });
 
     getAgentFlowProgress();
+  }
+};
+
+export const updateTourItemsThroughNormalFlow = (
+  isTourActive: boolean,
+  tourDataFromFirebase: FirebaseTourProgress[],
+  order: number
+) => {
+  if (!isTourActive && tourDataFromFirebase) {
+    console.log('completing step 1 through normal flow');
+    const reviewCustomerListItem = tourDataFromFirebase?.find(
+      (item) => item?.order === order
+    );
+    if (
+      reviewCustomerListItem &&
+      reviewCustomerListItem?.status === 'pending'
+    ) {
+      console.log('found review customer list item : ', reviewCustomerListItem);
+      updateTourProgress(reviewCustomerListItem?.id);
+    } else {
+      console.log(
+        'no need to update review customer list already completed through normal flow'
+      );
+    }
   }
 };
 

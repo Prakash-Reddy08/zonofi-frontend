@@ -3,6 +3,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  gap: 8px;
+  scrollbar-width: thin;
+  -ms-overflow-style: none;
 
   &-main-conatiner {
     display: flex;
@@ -103,24 +106,16 @@
     overflow: scroll;
     scrollbar-width: none;
     flex: 1;
+    -ms-overflow-style: none;
 
     &::-webkit-scrollbar {
       display: none;
     }
-
-    -ms-overflow-style: none;
   }
-
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 
   &::-webkit-scrollbar {
     display: none;
   }
-
-  scrollbar-width: thin;
-  -ms-overflow-style: none;
 
   &-card {
     flex-direction: column;
@@ -128,6 +123,8 @@
     background-color: white;
     display: flex;
     gap: 8px;
+    border-radius: 12px;
+    border: 1px solid #d9d9d9;
 
     &-title {
       font-family: 'Segoe-UI-VF';
@@ -136,9 +133,6 @@
       color: #8c8c8c;
       margin-bottom: 16px;
     }
-
-    border-radius: 12px;
-    border: 1px solid #d9d9d9;
   }
 
   &-card-content {
@@ -178,16 +172,16 @@
 }
 
 .campaign-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: scroll;
+
   &-wrapper {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: scroll;
 
   &-card {
     flex-direction: column;
@@ -201,7 +195,9 @@
 
   &-card-content {
     border-radius: 4px;
-    border: 1px solid, #d9d9d9;
+    border:
+      1px solid,
+      #d9d9d9;
     background: #fff;
     min-height: 64px;
     width: 100%;
@@ -263,13 +259,12 @@
     justify-content: space-between;
     gap: 16px;
     margin-top: 16px;
-    border: 1px solid #F0F0F0;
+    border: 1px solid #f0f0f0;
     padding: 8px;
   }
 }
 
 .campaign-dynamic-segments-screen {
-
   .swicth-tab-button,
   .swicth-active-tab-button {
     min-width: auto !important;
@@ -278,7 +273,6 @@
     padding-right: 8px;
   }
 }
-
 
 .campaign-dynamic-segments-table-view {
   display: flex;
@@ -715,7 +709,7 @@
     margin-left: 4px;
     margin-right: 4px;
     margin-top: 4px;
-    background-color: #F5F5F5;
+    background-color: #f5f5f5;
     display: flex;
     align-items: center;
     border: 0px dashed #cfd3d8;
@@ -942,7 +936,6 @@
   line-height: 14px;
 }
 
-
 .campaign-adSource-button {
   border-radius: 50px;
   height: 24px;
@@ -1007,7 +1000,7 @@
     border-radius: 6px;
     padding: 10px 14px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    border: 1px solid #D9D9D9;
+    border: 1px solid #d9d9d9;
   }
 
   &__text {
@@ -1036,7 +1029,6 @@
     }
   }
 }
-
 
 .campaign-adSource {
   &__instructions {
@@ -1086,4 +1078,3 @@
     }
   }
 }
-

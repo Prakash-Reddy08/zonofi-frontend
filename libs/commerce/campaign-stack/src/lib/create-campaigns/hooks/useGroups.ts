@@ -55,8 +55,8 @@ export const useGroups = (props: GroupsProps) => {
         selectedTab === 1
           ? ['SEGMENT']
           : selectedTab === 2
-          ? ['ROUTE']
-          : ['CUSTOMER_LIFE_CYCLE'],
+            ? ['ROUTE']
+            : ['CUSTOMER_LIFE_CYCLE'],
     });
   };
 

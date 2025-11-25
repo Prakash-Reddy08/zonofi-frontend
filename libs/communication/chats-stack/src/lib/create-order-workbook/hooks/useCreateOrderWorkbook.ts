@@ -17,13 +17,13 @@ import {
   useGetCfaProductsListMutation,
   usePublishToBotMutation,
   useUpdateActiveOrderItemMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined, set } from 'lodash';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { v4 as uuidv4 } from 'uuid';
 import { ChatActionType, toMinorCurrency } from '@zonofi/common';
 
@@ -161,12 +161,12 @@ export const useCreateOrderWorkbook = ({
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId || actionDrawer?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
-    [actionDrawer, currentChannel, currentPage, selectedCustomer]
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
+    [currentChannel, currentPage, selectedCustomer]
   );
   const currentPoNumber = useMemo(
     () =>

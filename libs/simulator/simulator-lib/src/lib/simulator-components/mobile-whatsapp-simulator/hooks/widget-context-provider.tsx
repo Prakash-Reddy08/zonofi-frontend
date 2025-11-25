@@ -394,8 +394,8 @@ export const WidgetContextProvider = ({
     typebotCustomerId
       ? previewApiCall(message)
       : gotCustomerDetails
-      ? chatApiCall(message, contextId)
-      : initChatApiCall(message);
+        ? chatApiCall(message, contextId)
+        : initChatApiCall(message);
   };
 
   const groupedMessages: (string | WidgetMessageEnvelope)[] = useMemo(() => {
