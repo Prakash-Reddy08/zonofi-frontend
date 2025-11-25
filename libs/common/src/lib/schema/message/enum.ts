@@ -109,6 +109,7 @@ export enum ChatActionType {
   NONE = 'None',
   VIEW_WHATSAPP_GROUP_MESSAGES = 'View Whatsapp Group Messages',
   TAG_MANAGEMENT = 'Modify Tags',
+  ADD_TAGS = 'Add Tags',
   REVIEW_AND_ACCEPT_PAYMENT = 'Review and Accept Payment',
   SURVAY_FORM_ANSWERS = 'Survey Form Answers',
 }
