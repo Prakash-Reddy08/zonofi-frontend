@@ -33,7 +33,7 @@ import {
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const paramTab = Number(searchParams?.get('tab'));
   const [showCalender, setShowCalender] = useState(false);
   const [showCheckboxes, setShowCheckboxes] = useState(false);
@@ -132,7 +132,7 @@ export const useFieldOpsCustomers = () => {
     resetAll,
   } = useLoadAllApiData<FieldOpsCustomerListData>({
     fetchDataApiCall: fetchFieldOpsCustomerList,
-    apiResponseData: memoizedCustomersList,
+    apiResponseData: getFieldOpsCustomerListResponse?.data?.data ?? [],
     isLoading: getFieldOpsCustomerListResponse.isLoading,
     isError: getFieldOpsCustomerListResponse.isError,
     uniqueKey: 'id',
@@ -154,17 +154,13 @@ export const useFieldOpsCustomers = () => {
     resetAll: resetAllRoute,
   } = useLoadAllApiData<RouteScheduleResponse>({
     fetchDataApiCall: fetchFieldOpsRouteList,
-    apiResponseData: memoizedRouteList,
+    apiResponseData: getFieldOpsRouteListAPIResponse?.data ?? [],
     isLoading: getFieldOpsRouteListAPIResponse.isLoading,
     isError: getFieldOpsRouteListAPIResponse.isError,
     uniqueKey: 'id',
     maxPageSize: 100,
     dependencies: [selectedTab],
-    paginationMeta: {
-      startRecord: 0,
-      endRecord: 0,
-      totalCount: 0,
-    },
+    paginationMeta: undefined,
   });
 
   const handleSelect = (ranges: any) => {
@@ -232,36 +228,32 @@ export const useFieldOpsCustomers = () => {
     dispatch(updateSelectedItemIds(id));
   };
 
-  const isEmptyData = useMemo(() => {
-    if (selectedTab === 0) {
-      return fieldOpsCustomer?.length === 0;
-    }
-    return routeData?.length === 0;
-  }, [routeData, fieldOpsCustomer]);
-
   useEffect(() => {
-    setSearchParams({ tab: `${selectedTab}` });
-  }, [selectedTab]);
-
-  useEffect(() => {
-    if (selectedTab === 0) {
+    if (
+      selectedTab === 0 &&
+      getFieldOpsCustomerListResponse?.data &&
+      fieldOpsCustomer &&
+      getFieldOpsCustomerListResponse?.data?.pagination?.totalItems ===
+        fieldOpsCustomer.length
+    ) {
       dispatch(
         addCatalogDownloadItems(
-          memoizedCustomersList.map((customer) => customer.id)
+          fieldOpsCustomer?.map((customer) => customer?.id) || []
         )
       );
     }
-    // if (selectedTab === 1) {
-    //   dispatch(
-    //     addCatalogDownloadItems(memoizedRouteList.map((route) => route.id))
-    //   );
-    // }
-  }, [memoizedCustomersList, memoizedRouteList]);
+  }, [
+    fieldOpsCustomer,
+    getFieldOpsCustomerListResponse?.data?.pagination?.totalItems,
+    selectedTab,
+  ]);
 
   useEffect(() => {
     if (
       selectedTab === 0 &&
-      totalCustomers === fieldOpsCustomer.length &&
+      !isPageLoading &&
+      totalCustomers &&
+      fieldOpsCustomer.length === totalCustomers &&
       !allCustomerProfilesSynced
     ) {
       const fieldOpsCustomerListForProfileDownload =
@@ -294,36 +286,38 @@ export const useFieldOpsCustomers = () => {
       );
 
       displayNotification({
-        title: 'Download : Customer Profiles',
+        title: 'Downloading : Customer Profiles',
         body:
           `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? 'all' : 'remaining'} ` +
           fieldOpsCustomerListForProfileDownload?.length +
           ` customer${fieldOpsCustomerListForProfileDownload?.length === 1 ? '' : 's'}.`,
       });
 
-      Promise.all(profileCalls)
-        .then(() => {
-          dispatch(updateAllCustomerProfileSynced(true));
+      profileCalls?.length > 0 &&
+        Promise.all(profileCalls)
+          .then(() => {
+            dispatch(updateAllCustomerProfileSynced(true));
 
-          displayNotification({
-            title: 'Download Success',
-            body:
-              'Successfully downloaded profiles for all ' +
-              totalCustomers +
-              ' customers.',
+            displayNotification({
+              title: 'Download Success',
+              body:
+                'Successfully downloaded profiles for all ' +
+                totalCustomers +
+                ' customers.',
+            });
+
+            console.log('Fetched Customer Profile Data Successfully');
+          })
+          .catch((err) => {
+            console.error('Error fetching one or more profiles: ', err);
           });
-
-          console.log('Fetched Customer Profile Data Successfully');
-        })
-        .catch((err) => {
-          console.error('Error fetching one or more profiles: ', err);
-        });
     }
   }, [
     selectedTab,
     totalCustomers,
     fieldOpsCustomer,
     allCustomerProfilesSynced,
+    isPageLoading,
   ]);
 
   return {
@@ -336,8 +330,11 @@ export const useFieldOpsCustomers = () => {
     fetchFieldOpsCustomerList,
     setDateRangeSelection,
     isLoading:
-      getFieldOpsCustomerListResponse.isUninitialized ||
-      getFieldOpsCustomerListResponse.isLoading,
+      selectedTab === 0
+        ? getFieldOpsCustomerListResponse.isUninitialized ||
+          getFieldOpsCustomerListResponse.isLoading
+        : getFieldOpsRouteListAPIResponse?.isUninitialized ||
+          getFieldOpsRouteListAPIResponse?.isLoading,
     selectedTab,
     setSelectedTab,
     showCheckboxes,
@@ -346,7 +343,6 @@ export const useFieldOpsCustomers = () => {
     onClickCustomer,
     onSelectItem,
     routeData,
-    isEmptyData,
     isPageLoadingRoute,
     onClickRoute,
     onCartClick,

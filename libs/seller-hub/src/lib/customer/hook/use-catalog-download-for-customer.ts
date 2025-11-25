@@ -90,7 +90,10 @@ export const useCatalogDownlaodForCustomer = () => {
       fieldOpsCustomer?: FieldOpsCustomerListData[],
       totalCustomers?: number
     ) => {
-      let customerToDownloadCatalogsFor;
+      let customerToDownloadCatalogsFor:
+        | string[]
+        | FieldOpsCustomerListData[]
+        | undefined;
       if (!customerIds) {
         customerToDownloadCatalogsFor = fieldOpsCustomer || [];
       } else {

@@ -19,6 +19,7 @@ export interface ProductState {
   }[];
   catalogDownloadStatus: Record<string, { catalog: boolean; profile: boolean }>;
   allCustomerProfileSynced: boolean;
+  allCustomerGroupProfileSynced: boolean;
 }
 
 export const initialProductState: ProductState = {
@@ -31,6 +32,7 @@ export const initialProductState: ProductState = {
     { catalog: boolean; profile: boolean }
   >,
   allCustomerProfileSynced: false,
+  allCustomerGroupProfileSynced: false,
 };
 
 export const productSlice = createSlice({
@@ -157,6 +159,12 @@ export const productSlice = createSlice({
     updateAllCustomerProfileSynced: (state, action: PayloadAction<boolean>) => {
       state.allCustomerProfileSynced = action.payload;
     },
+    updateAllCustomerGroupProfileSynced: (
+      state,
+      action: PayloadAction<boolean>
+    ) => {
+      state.allCustomerGroupProfileSynced = action.payload;
+    },
   },
 });
 
@@ -173,6 +181,7 @@ export const {
   updateCustomerProfileDownloadStatus,
   addCatalogDownloadItems,
   updateAllCustomerProfileSynced,
+  updateAllCustomerGroupProfileSynced,
 } = productSlice.actions;
 
 export const getproductsSliceState = (
@@ -202,13 +211,13 @@ export const getCatalogDownloadStatus = createSelector(
 export const getCatalogDownloadStatusForCustomer = createSelector(
   getproductsSliceState,
   (state) => (customerId: string) =>
-    state.catalogDownloadStatus[customerId].catalog
+    state.catalogDownloadStatus[customerId]?.catalog ?? false
 );
 
 export const getCustomerProfileSyncStatusForCustomer = createSelector(
   getproductsSliceState,
   (state) => (customerId: string) =>
-    state.catalogDownloadStatus[customerId].profile
+    state.catalogDownloadStatus[customerId]?.profile ?? false
 );
 
 export const allCustomerCatalogDownloadStatus = createSelector(
@@ -220,4 +229,9 @@ export const allCustomerCatalogDownloadStatus = createSelector(
 export const getAllCustomerProfileSynced = createSelector(
   getproductsSliceState,
   (state) => state.allCustomerProfileSynced
+);
+
+export const getAllCustomerGroupProfileSynced = createSelector(
+  getproductsSliceState,
+  (state) => state.allCustomerGroupProfileSynced
 );

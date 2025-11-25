@@ -70,6 +70,8 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
     getCatalogDownloadStatus
   );
 
+  console.log('customerCatalogDownloadStatus', customerCatalogDownloadStatus);
+
   const status: any[] = ['PENDING', 'VISITED'];
 
   const isSelected = selectedCustomerIds?.includes(customer?.id);
@@ -130,7 +132,7 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
             </span>
           </div>
           <div className="customer-details-actions">
-            {customerCatalogDownloadStatus[customer.id].catalog && (
+            {customerCatalogDownloadStatus?.[customer.id]?.catalog && (
               <DownloadIcon color="#8C8C8C" width={16} />
             )}
             {!downloadStatus && networkStatus && (
