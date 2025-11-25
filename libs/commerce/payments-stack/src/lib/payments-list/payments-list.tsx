@@ -1,7 +1,12 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
+import {
+  PaymentList,
+  ColumnKey,
+  ColumnConfig,
+  SelectedPaymentsList,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount, PaymentStatusCode } from '@zonofi/common';
@@ -17,8 +22,10 @@ interface PaymentsListProps {
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
   onOpenDetails: (id: string, name: string) => void;
-  selectedPaymentIds: string[];
-  setSelectedPaymentIds: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedPaymentIds: SelectedPaymentsList[];
+  setSelectedPaymentIds: React.Dispatch<
+    React.SetStateAction<SelectedPaymentsList[]>
+  >;
   checkBoxEnable: boolean;
 }
 
@@ -35,9 +42,11 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
   checkBoxEnable,
 }) => {
   const [toast, setToast] = useState(false);
+
   const checkboxData = {
     checkboxIcon:
-      selectedPaymentIds?.length === PaymentsList?.length
+      selectedPaymentIds?.length > 0 &&
+      selectedPaymentIds?.length === paymentsList?.length
         ? SHARED_SVGS.CheckBoxBlueSVG
         : selectedPaymentIds?.length > 0
           ? SHARED_SVGS.Neutral
@@ -46,7 +55,18 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
       if (selectedPaymentIds?.length > 0) {
         setSelectedPaymentIds([]);
       } else {
-        setSelectedPaymentIds(paymentsList?.map(({ id }) => id) || []);
+        const updateList = paymentsList?.map((each) => {
+          return {
+            paymentId: each?.id,
+            paymentDate: each?.paymentDate,
+            amount: each?.amountPaid,
+            paymentType: each?.paymentType,
+            paymentRefCode: each?.paymentRefCode,
+            status: each?.status,
+            inviteId: each?.inviteId,
+          };
+        });
+        setSelectedPaymentIds(updateList);
       }
     },
   };
@@ -75,7 +95,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           image: checkBoxEnable ? (
             <img
               src={
-                selectedPaymentIds.includes(item?.id)
+                selectedPaymentIds.some((obj) => obj?.paymentId === item.id)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.CheckBoxDefault
               }
@@ -83,13 +103,22 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
               width={'15px'}
               height={'15px'}
               onClick={() => {
-                if (selectedPaymentIds.includes(item?.id)) {
-                  setSelectedPaymentIds(
-                    selectedPaymentIds?.filter((each) => each !== item?.id)
-                  );
-                } else {
-                  setSelectedPaymentIds((prev) => [...prev, item?.id]);
-                }
+                selectedPaymentIds?.some((obj) => obj.paymentId === item?.id)
+                  ? setSelectedPaymentIds(
+                      selectedPaymentIds.filter((x) => x.paymentId !== item?.id)
+                    )
+                  : setSelectedPaymentIds([
+                      ...selectedPaymentIds,
+                      {
+                        paymentId: item?.id,
+                        paymentDate: item?.paymentDate,
+                        amount: item?.amountPaid,
+                        paymentType: item?.paymentType,
+                        paymentRefCode: item?.paymentRefCode,
+                        status: item?.status,
+                        inviteId: item?.inviteId,
+                      } as SelectedPaymentsList,
+                    ]);
               }}
               style={{
                 marginLeft: 4,
