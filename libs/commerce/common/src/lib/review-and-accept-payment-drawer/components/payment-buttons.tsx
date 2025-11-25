@@ -36,7 +36,7 @@ export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
         <ZoButton
           onClick={onConfirmPayment}
           style={{ width: '100%' }}
-          label={'Sent'}
+          label={'Send payment receipt'}
           isLoading={isConfirming}
           startIcon={<img src={SHARED_SVGS.CheckWhiteIcon} />}
         />
