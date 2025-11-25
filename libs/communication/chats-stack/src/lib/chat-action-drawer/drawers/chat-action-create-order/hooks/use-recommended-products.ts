@@ -43,6 +43,7 @@ export const useRecommendedProducts = ({
 
   const [fetchCampaignProducts, fetchCampaignProductsResponse] =
     useGetCampaignProductsMutation();
+
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -50,20 +51,26 @@ export const useRecommendedProducts = ({
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
+    }
     return CurrentPage.THREADS;
   }, []);
+
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
             CurrentPage.SEARCH_AND_ADD_PRODUCT,
             CurrentPage.CUSTOMERS_PAGE,
+            CurrentPage.GROUP_THREADS,
           ].includes(currentPage)
         ? selectedCustomer?.id
         : '',
-    [currentChannel, currentPage, selectedCustomer]
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
+
   useEffect(() => {
     fetchCampaignProducts({
       workspaceId: workspaceId,

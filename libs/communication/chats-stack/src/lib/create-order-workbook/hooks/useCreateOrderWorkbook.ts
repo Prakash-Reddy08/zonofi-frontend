@@ -175,9 +175,7 @@ export const useCreateOrderWorkbook = ({
 
   const communicationChannelId = useMemo(
     () =>
-      [CurrentPage.GROUP_THREADS, CurrentPage.THREAD_GROUPS].includes(
-        currentPage
-      )
+      [CurrentPage.GROUP_THREADS].includes(currentPage)
         ? currentChannel?.id
         : undefined,
     [currentChannel, currentPage]
