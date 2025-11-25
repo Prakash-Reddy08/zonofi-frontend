@@ -14,7 +14,7 @@ export const principalPaymentsConfig: Record<
   paymentId: {
     name: 'Payment Id',
     field: 'checkboxText',
-    isCheckboxField: false,
+    isCheckboxField: true,
     isHyperlink: true,
     headerExtra: {
       type: 'info',

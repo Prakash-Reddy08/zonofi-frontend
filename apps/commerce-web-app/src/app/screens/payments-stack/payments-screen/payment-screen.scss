@@ -5,3 +5,20 @@
     cursor: pointer;
   }
 }
+
+.payment-screen-customer-footer {
+  &-left {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    font-size: 14px;
+    &-close {
+      background: none;
+      color: #dd360c;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0;
+      border: none;
+    }
+  }
+}
