@@ -27,6 +27,7 @@ import { ChatActionType } from '@zonofi/common';
 
 interface AddMemberToGroupDrawerProps {
   addCustomersToRedux?: boolean;
+  buttonText?: string;
   dataForInternalHandler?: Record<string, any>;
   drawerVariant?: DrawerVariant;
   groupCustomers?: any[];
@@ -45,6 +46,7 @@ interface AddMemberToGroupDrawerProps {
 
 export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   addCustomersToRedux = false,
+  buttonText = 'Add',
   dataForInternalHandler,
   drawerVariant = 'teamMembers',
   groupCustomers = [],
@@ -466,18 +468,20 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             <span className="member-count-text primary-font-regular">
               {totalCustomersSelected + totalTeamMembersSelected} Selected
             </span>
-            <span
-              className="clear-selection-text-btn primary-font-regular"
-              onClick={clearSelection}
-            >
-              Clear Selection
-            </span>
+            {totalCustomersSelected + totalTeamMembersSelected > 0 && (
+              <span
+                className="clear-selection-text-btn primary-font-regular"
+                onClick={clearSelection}
+              >
+                Clear Selection
+              </span>
+            )}
           </div>
           <div className="add-member-to-group-drawer-footer-right">
             <ZoButton onClick={onClose} label="Cancel" className="cancel-btn" />
             <ZoButton
               onClick={onAddMemberClick}
-              label="Next"
+              label={buttonText}
               className="add-btn"
               isLoading={useInternalHandler && isAdding}
             />
