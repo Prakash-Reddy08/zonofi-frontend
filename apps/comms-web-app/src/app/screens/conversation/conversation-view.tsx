@@ -443,26 +443,22 @@ export const ConversationView: React.FC<ConversationProps> = ({
         onClickClose={() => setShowOptInModal(false)}
       />
       <AddMemberToGroupDrawer
+        addCustomersToRedux={true}
+        buttonText="Next"
         drawerVariant="customers"
+        headerText="Select customer"
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
         onClose={() => {
           dispatch(closeChatActionDrawer());
         }}
         open={
-          !actionDrawer.customerId &&
-          actionDrawer.open &&
+          actionDrawer.openCustomerSelectionDrawer &&
           (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-            actionDrawer.type === ChatActionType.CREATE_ORDER)
+            actionDrawer.type === ChatActionType.CREATE_ORDER ||
+            actionDrawer.type === ChatActionType.SEND_INVOICES)
         }
-        resetDrawerState={
-          !(
-            !actionDrawer.customerId &&
-            actionDrawer.open &&
-            (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-              actionDrawer.type === ChatActionType.CREATE_ORDER)
-          )
-        }
+        resetOnClose={true}
       />
     </>
   );

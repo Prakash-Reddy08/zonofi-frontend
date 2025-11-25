@@ -37,6 +37,8 @@ import {
 import { ZoToast } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
+type AddMemberMode = 'createGroup' | 'addToExistingGroup';
+
 export const ThreadsListScreen: React.FC = () => {
   const [openMemberDrawer, setOpenMemberDrawer] =
     useState<OpenMemberDrawerProps>({
@@ -71,6 +73,10 @@ export const ThreadsListScreen: React.FC = () => {
     message: '',
   });
   const [resetDrawerState, setResetDrawerState] = useState<boolean>(false);
+
+  const [addMemberMode, setAddMemberMode] = useState<AddMemberMode | null>(
+    null
+  );
 
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
@@ -134,10 +140,6 @@ export const ThreadsListScreen: React.FC = () => {
     setOpenCreateGroupDrawer(false);
   };
 
-  const onOpenAddMemberDrawer = () => {
-    setOpenAddMembersDrawer(true);
-  };
-
   const onCloseAddMemberDrawer = () => {
     setOpenAddMembersDrawer(false);
   };
@@ -158,6 +160,16 @@ export const ThreadsListScreen: React.FC = () => {
 
   const removeCustomers = (ids: string[]) => {
     setGroupCustomers((prev) => prev.filter((m) => !ids.includes(m.id)));
+  };
+
+  const onAddMembersForNewGroup = () => {
+    setAddMemberMode('createGroup');
+    setOpenAddMembersDrawer(true);
+  };
+
+  const onAddMembersToExistingGroup = () => {
+    setAddMemberMode('addToExistingGroup');
+    setOpenAddMembersDrawer(true);
   };
 
   const actionToastData = useAppSelector(getActionToastData);
@@ -232,6 +244,7 @@ export const ThreadsListScreen: React.FC = () => {
         onIdentifyPress={onIdentifyPress}
         openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
         onAddCustomer={onAddCustomer}
+        onAddMembersClick={onAddMembersToExistingGroup}
       />
 
       {actionToastData.visibility && (
@@ -285,7 +298,7 @@ export const ThreadsListScreen: React.FC = () => {
       <CreateGroupThreadDrawer
         open={openCreateGroupDrawer}
         onClose={onCloseCreateGroupDrawer}
-        onOpenAddMemberDrawer={onOpenAddMemberDrawer}
+        onOpenAddMemberDrawer={onAddMembersForNewGroup}
         groupCustomers={groupCustomers}
         groupTeamMembers={groupTeamMembers}
         removeCustomers={removeCustomers}
@@ -294,14 +307,27 @@ export const ThreadsListScreen: React.FC = () => {
         resetDrawerState={resetDrawerState}
       />
       <AddMemberToGroupDrawer
-        groupCustomers={groupCustomers}
-        groupTeamMembers={groupTeamMembers}
-        onClose={onCloseAddMemberDrawer}
-        onAddCustomers={onAddCustomers}
-        onAddMembers={onAddTeamMembers}
-        open={openAddMemberDrawer}
-        resetDrawerState={resetDrawerState}
         drawerVariant={'both'}
+        open={openAddMemberDrawer}
+        onClose={onCloseAddMemberDrawer}
+        {...(addMemberMode === 'createGroup' && {
+          groupCustomers: groupCustomers,
+          groupTeamMembers: groupTeamMembers,
+          headerText: 'Add Members to the Group',
+          onAddCustomers: onAddCustomers,
+          onAddMembers: onAddTeamMembers,
+          resetTrigger: resetDrawerState,
+        })}
+        {...(addMemberMode === 'addToExistingGroup' && {
+          dataForInternalHandler: {
+            channelId: channelId || '',
+            channelName: channel?.channelName || '',
+            channelType: channel?.channelType || '',
+          },
+          headerText: 'Add Members to the Group',
+          resetOnClose: true,
+          useInternalHandler: true,
+        })}
       />
       <ZoToast
         displayToast={groupCreationToast?.display}

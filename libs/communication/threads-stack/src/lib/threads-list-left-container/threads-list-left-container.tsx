@@ -77,14 +77,14 @@ export const ThreadsListLeftContainer: React.FC<
               setIsArchivedShow(true);
             }}
           />
-          {/* {getInitialValue() === ChannelTypeEnum.GROUPTHREAD && (
+          {getInitialValue() === ChannelTypeEnum.GROUPTHREAD && (
             <ZoButton
               onClick={onOpenCreateGroupDrawer}
               startIcon={<img src={SHARED_SVGS.AddCircleWhite} alt="" />}
               className="new-group-btn"
               label={'New Group'}
             />
-          )} */}
+          )}
 
           {/* <ConnectedAccountsDisplay 
             onBack={() => {}}

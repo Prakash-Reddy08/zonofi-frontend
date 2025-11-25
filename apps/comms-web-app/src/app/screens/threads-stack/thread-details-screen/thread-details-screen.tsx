@@ -28,6 +28,7 @@ interface threadDetailsScreenProps {
     phoneNumber: string
   ) => void;
   onAddCustomer?: () => void;
+  onAddMembersClick?: () => void;
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
@@ -37,6 +38,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   channelType,
   openSalesTeamMemberDrawer,
   onAddCustomer,
+  onAddMembersClick,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
@@ -230,6 +232,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                   channelType={channelType}
                   openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
                   onAddCustomer={onAddCustomer}
+                  onAddMembersClick={onAddMembersClick}
                 />
                 <Toast
                   open={toastMsg.toast}
