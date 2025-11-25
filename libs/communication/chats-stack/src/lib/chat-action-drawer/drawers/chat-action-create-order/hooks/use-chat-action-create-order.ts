@@ -125,10 +125,22 @@ export const useChatActionCreateOrder = () => {
         : [
               CurrentPage.SEARCH_AND_ADD_PRODUCT,
               CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
+              CurrentPage.THREAD_GROUPS,
             ].includes(currentPage)
           ? selectedCustomer?.id
           : '',
     [currentChannel, currentPage, selectedCustomer]
+  );
+
+  const communicationChannelId = useMemo(
+    () =>
+      [CurrentPage.GROUP_THREADS, CurrentPage.THREAD_GROUPS].includes(
+        currentPage
+      )
+        ? currentChannel?.id
+        : undefined,
+    [currentChannel, currentPage]
   );
 
   console.log(
@@ -322,6 +334,7 @@ export const useChatActionCreateOrder = () => {
           if (poFileIds && poFileIds?.length !== 0) {
             checkoutOrderAPI({
               customerId: customerId || '',
+              communicationChannelId: communicationChannelId || undefined,
               sellerWorkspaceId: selectedPrincipal?.sellerId,
               poFileIds: poFileIds,
             }).then((checkoutRes) => {
