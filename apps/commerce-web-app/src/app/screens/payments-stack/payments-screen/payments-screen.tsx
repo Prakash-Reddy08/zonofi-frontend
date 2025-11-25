@@ -474,7 +474,7 @@ export const PaymentsScreen: React.FC = () => {
                     Download Payments
                   </span>
                 </div>
-                <div
+                {/* <div
                   onClick={() => {
                     setPopup(false);
                     handlePaymentReciept();
@@ -498,7 +498,7 @@ export const PaymentsScreen: React.FC = () => {
                   >
                     Send Payment Reciept
                   </span>
-                </div>
+                </div> */}
               </div>
             }
           />
