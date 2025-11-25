@@ -21,10 +21,7 @@
   background-color: #fff !important;
 }
 
-.fixActionColumn.payments-data-table
-  .generic-table.table
-  tr:hover
-  td:first-child {
+.fixActionColumn.payments-data-table .generic-table.table tr:hover td:first-child {
   background-color: #ebf6fd !important;
 }
 
@@ -32,13 +29,25 @@
   background-color: #fff !important;
 }
 
-.fixActionColumn.payments-data-table
-  .generic-table.table
-  tr:hover
-  td:last-child {
+.fixActionColumn.payments-data-table .generic-table.table tr:hover td:last-child {
   background-color: #ebf6fd !important;
 }
 
+.fixActionColumn.payments-data-table .generic-table.table tr td .acttionViewBtn {
+  cursor: pointer;
+  color: #34a7e8;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: all 0.3s ease
+}
+
+.fixActionColumn.payments-data-table .generic-table.table tr td .acttionViewBtn:hover {
+  border: 1px solid #34a7e8;
+}
 .payment-screen-title {
   color: #34a7e8;
   text-decoration-line: underline;

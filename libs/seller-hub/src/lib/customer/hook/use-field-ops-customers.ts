@@ -15,13 +15,9 @@ import {
   Route,
   updateExtraDetails,
   addCatalogDownloadItems,
-  useGetFieldOpsCustomerProfileDetailsMutation,
   getAllCustomerProfileSynced,
   updateCustomerProfileDownloadStatus,
   updateAllCustomerProfileSynced,
-  useGetProductsByCustomerMutation,
-  updateCatalogDownloadStatus,
-  clearSelectedItemIds,
   getCatalogDownloadStatus,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
@@ -29,7 +25,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FIELD_OPS_ROUTES, SortDirection } from '../../constants';
 import { useNotificationToast } from '../../notification';
 import { DisplayNotificationObject } from '../../types';
-import { useCatalogDownlaodForCustomer } from './use-catalog-download-for-customer';
+import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
+import {
+  customerProfileSummaryRequestQueue,
+  RequestPriority,
+} from '../../helper/request-queue';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
@@ -54,10 +54,9 @@ export const useFieldOpsCustomers = () => {
   const [getFieldOpsRouteListAPI, getFieldOpsRouteListAPIResponse] =
     useLazyGetRouteScheduleQuery();
 
-  const [getFieldOpsCustomerProfileDetails] =
-    useGetFieldOpsCustomerProfileDetailsMutation();
+  const { fetchProfileLowPriority, fetchProfileHighPriority } =
+    useCustomerProfileFetcher();
 
-  // Display custom notification
   const displayNotification = useCallback(
     (payload: { title: string; body: string }) => {
       const data = payload as unknown as DisplayNotificationObject;
@@ -190,6 +189,22 @@ export const useFieldOpsCustomers = () => {
     companyName: string,
     mobile?: string
   ) => {
+    customerProfileSummaryRequestQueue.cancelTaskById(customerId);
+    fetchProfileHighPriority(customerId)
+      .then(() => {
+        dispatch(
+          updateCustomerProfileDownloadStatus({
+            customerId: customerId,
+            status: true,
+          })
+        );
+      })
+      .catch((err) => {
+        console.error(
+          'Error fetching customer profile (bulk sync): ' + customerId,
+          err
+        );
+      });
     dispatch(
       updateExtraDetails({
         customerId: customerId,
@@ -249,7 +264,6 @@ export const useFieldOpsCustomers = () => {
       totalCustomers === fieldOpsCustomer.length &&
       !allCustomerProfilesSynced
     ) {
-      const subscriptions: any[] = [];
       const fieldOpsCustomerListForProfileDownload =
         Object.entries(catalogDownloadStatusMap)
           .filter(([_, value]) => {
@@ -258,20 +272,11 @@ export const useFieldOpsCustomers = () => {
           ?.map(([key, _]) => ({
             id: key,
           })) || fieldOpsCustomer;
+
+      // LOW PRIORITY fetch queue
       const profileCalls = fieldOpsCustomerListForProfileDownload.map(
-        (customer) => {
-          const payload = {
-            customerId: customer.id,
-            sellerWorkspaceId,
-            body: {
-              pageNo: 1,
-              pageSize: 200,
-              inviteIds: [customer.id],
-            },
-          };
-          const req = getFieldOpsCustomerProfileDetails(payload);
-          subscriptions.push(req);
-          return req
+        (customer) =>
+          fetchProfileLowPriority(customer.id)
             .then(() => {
               dispatch(
                 updateCustomerProfileDownloadStatus({
@@ -281,31 +286,25 @@ export const useFieldOpsCustomers = () => {
               );
             })
             .catch((err) => {
-              dispatch(
-                updateCustomerProfileDownloadStatus({
-                  customerId: customer.id,
-                  status: true,
-                })
-              );
               console.error(
-                'Error fetching customer profile for ' + customer.id,
+                'Error fetching customer profile (bulk sync): ' + customer.id,
                 err
               );
-            });
-        }
+            })
       );
 
       displayNotification({
         title: 'Download : Customer Profiles',
         body:
-          'Customer profiles for all ' +
-          totalCustomers +
-          ' customers will be downloaded in a few seconds',
+          `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? 'all' : 'remaining'} ` +
+          fieldOpsCustomerListForProfileDownload?.length +
+          ` customer${fieldOpsCustomerListForProfileDownload?.length === 1 ? '' : 's'}.`,
       });
 
       Promise.all(profileCalls)
         .then(() => {
           dispatch(updateAllCustomerProfileSynced(true));
+
           displayNotification({
             title: 'Download Success',
             body:
@@ -319,8 +318,6 @@ export const useFieldOpsCustomers = () => {
         .catch((err) => {
           console.error('Error fetching one or more profiles: ', err);
         });
-
-      return () => subscriptions.forEach((sub) => sub.abort());
     }
   }, [
     selectedTab,

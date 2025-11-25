@@ -1,6 +1,7 @@
 .field-ops-customers-list {
   display: flex;
   flex-direction: column;
+  padding-bottom: 0 !important;
 
   .field-ops-customer-tabs {
     display: flex;
@@ -73,14 +74,15 @@
   }
 
   .field-ops-customers-button {
-    position: fixed;
+    display: flex;
+    position: sticky;
     bottom: 0;
     left: 0;
     right: 0;
     padding: 8px 12px;
     box-shadow: 0px -2px 6px 0px var(--black-20);
     background-color: var(--white);
-    display: flex;
+    z-index: 99999;
 
     &-spinner {
       background-color: var(--black);
