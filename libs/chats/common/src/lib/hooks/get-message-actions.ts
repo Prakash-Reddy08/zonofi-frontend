@@ -228,7 +228,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     info: {
       title: i18next.t('chats:MESSAGE_INFO'),
       icon: 'InfoIcon',
-      condition: isOwn,
+      condition: true,
       onPress: () =>
         dispatch(
           updateChatActionDrawer({

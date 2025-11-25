@@ -444,25 +444,21 @@ export const ConversationView: React.FC<ConversationProps> = ({
       />
       <AddMemberToGroupDrawer
         addCustomersToRedux={true}
+        buttonText="Next"
         drawerVariant="customers"
+        headerText="Select customer"
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
-        headerText="Select customer"
         onClose={() => {
           dispatch(closeChatActionDrawer());
         }}
         open={
           actionDrawer.openCustomerSelectionDrawer &&
           (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-            actionDrawer.type === ChatActionType.CREATE_ORDER)
+            actionDrawer.type === ChatActionType.CREATE_ORDER ||
+            actionDrawer.type === ChatActionType.SEND_INVOICES)
         }
-        resetDrawerState={
-          !(
-            actionDrawer.openCustomerSelectionDrawer &&
-            (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-              actionDrawer.type === ChatActionType.CREATE_ORDER)
-          )
-        }
+        resetOnClose={true}
       />
     </>
   );

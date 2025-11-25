@@ -120,6 +120,10 @@
         color: #dd360c;
         width: fit-content;
         background-color: transparent;
+
+        &:hover {
+          background-color: #fcebe7;
+        }
       }
 
       .add-btn {
