@@ -44,7 +44,7 @@ import Icon from 'react-native-easy-icon';
 import './styles.scss';
 import Popup from 'reactjs-popup';
 import { TextField } from '@mui/material';
-import { MultiToast, ToastType } from '@zonofi/seller-design-system';
+import { MultiToast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   appendCountryCode,
   splitPhoneNumber,
@@ -557,7 +557,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           style={{
             ...globalStyles.flexRowAlCenter,
             ...globalStyles.displayFlex,
-            cursor: 'pointer',
+            cursor: 'default',
             display: 'flex',
             alignItems: 'center',
             alignSelf: 'stretch',
@@ -565,14 +565,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             justifyContent: 'space-between',
           }}
         >
-          <p className=" addMember-container">
+          <p className=" addMember-container" style={{ ...globalStyles.mL12 }}>
             Add members (
             {(channel?.teamMembers?.length ?? 0) +
               (channel?.customers?.length ?? 0) +
               (channel?.nonPlatformMembers?.length ?? 0)}
             )
           </p>
-          <div className="add-button-container">
+          <div className="add-button-container" style={{ cursor: 'pointer' }}>
             <span className="add-button-container-icon">+</span>
             <span className="add-button-container-text">Add</span>
           </div>
@@ -908,7 +908,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 height: member?.self ? 69 : 103,
               }}
             >
-              {memberType !== 'guest'
+              {channelType !== ChannelTypeEnum.GROUPTHREAD
                 ? actions?.map(({ action, icon: Icon, text }) => {
                     const role =
                       member?.roleType === 'ADMIN' ? 'member' : 'admin';
@@ -1073,8 +1073,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     // },
   ];
 
-  console.log('channel47', channel);
-
   return (
     <div className="threads-details-item-root">
       {channelType === ChannelTypeEnum.GROUPTHREAD ? (
@@ -1219,14 +1217,23 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       {isAllowAddTeamMember && (
         <div
           className="thread-list-item-container"
-          style={{ ...globalStyles.pT10, ...globalStyles.pB10 }}
+          style={{
+            ...globalStyles.pB10,
+            ...(channelType === ChannelTypeEnum.GROUPTHREAD
+              ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+              : {}),
+          }}
         >
-          <div className="thread-list-item">
+          <div
+            className="thread-list-item"
+            style={{ ...globalStyles.pT0, paddingLeft: 0 }}
+          >
             {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
               <div
                 style={{
                   ...globalStyles.flexRowAlCenter,
                   ...globalStyles.displayFlex,
+                  backgroundColor: '#F5F5F5',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1236,7 +1243,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 }}
               >
                 <p className=" addMember-container">
-                  Add members (
+                  {channelType === ChannelTypeEnum.GROUPTHREAD
+                    ? 'Members'
+                    : 'Add members'}{' '}
+                  (
                   {(channel?.teamMembers?.length ?? 0) +
                     (channel?.customers?.length ?? 0) +
                     (channel?.nonPlatformMembers?.length ?? 0)}
@@ -1246,7 +1256,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   className="add-button-container"
                   onClick={onAddMembersClick}
                 >
-                  <span className="add-button-container-icon">+</span>
+                  <img
+                    src={Z_SVGS.Add}
+                    style={{ height: 16, width: 16, ...globalStyles.mR2 }}
+                    alt="add"
+                  />
                   <span className="add-button-container-text">Add</span>
                 </div>
               </div>

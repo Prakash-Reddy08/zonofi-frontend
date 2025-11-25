@@ -453,7 +453,7 @@ export const ChatActionCreateOrderFooter: React.FC<
               setTriggerFooterKeyboardEvents(false);
             }
             if (e.shiftKey && e.key === 'Tab') {
-              if (!isDraftOrder) {
+              if (!isDraftOrder && orderStatus !== 'SubmittedByCustomer') {
                 e.preventDefault();
                 setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
               }

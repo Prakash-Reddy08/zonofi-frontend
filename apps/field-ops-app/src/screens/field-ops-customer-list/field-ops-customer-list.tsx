@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import './field-ops-customer-list.scss';
 import {
   SVGS,
@@ -27,8 +27,11 @@ import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 import { ReactComponent as ArrowRightIcon } from '@zonofi/svg-icons/arrow_right.svg';
+import { useSearchParams } from 'react-router-dom';
 
 export const FieldOpsCustomerListScreen: React.FC = () => {
+  const [_, setSearchParams] = useSearchParams();
+
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const workspace = useAppSelector(getWorkspace);
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
@@ -47,13 +50,32 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     tabs,
     onSelectItem,
     onClickCustomer,
-    isEmptyData,
+    isPageLoading,
+    isPageLoadingRoute,
     routeData,
     onClickRoute,
     onCartClick,
   } = useFieldOpsCustomers();
 
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
+
+  const isEmptyData = useMemo(() => {
+    if (isLoading || isPageLoading || isPageLoadingRoute) return false;
+
+    if (selectedTab === 0) {
+      return fieldOpsCustomer?.length === 0;
+    }
+    return routeData?.length === 0;
+  }, [
+    selectedTab,
+    fieldOpsCustomer,
+    routeData,
+    isLoading,
+    isPageLoading,
+    isPageLoadingRoute,
+  ]);
+
+  console.log('isEmpty : ', isEmptyData, ' routesData : ', routeData);
 
   return (
     <>
@@ -100,15 +122,16 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           {tabs?.map((i, idx) => {
             return (
               <ChipFilterItem
+                key={idx}
                 id={i.name}
                 onPress={() => {
+                  setSearchParams({ tab: i?.id.toString() });
                   setSelectedTab(i?.id);
                   setShowCheckboxes(false);
                   dispatch(clearSelectedItemIds());
                 }}
                 selected={selectedTab === i?.id}
                 value={i?.name}
-                key={idx}
               />
             );
           })}
@@ -119,6 +142,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           <div className={`field-ops-customers-content`}>
             {isEmptyData ? (
               <EmptyStateView
+                key={`${selectedTab}`}
                 imageSrc={SVGS.NoCustomer}
                 message="No Active Customers Found"
               />
@@ -146,6 +170,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             ) : (
               routeData?.map((i, index) => (
                 <RouteListCard
+                  key={i?.routeId}
                   route={{
                     id: i?.routeId,
                     name: i?.route?.name,

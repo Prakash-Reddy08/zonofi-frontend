@@ -1,92 +1,45 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React from 'react';
 import './field-ops-customer-list.scss';
 import {
   SVGS as HubSVGS,
-  SpinnerLoader,
   EmptyStateView,
   CustomerSkeleton,
-  EndListView,
   CustomerListCard,
-  FIELD_OPS_ROUTES,
-  usePaginatedList,
   CommonButton,
   NetworkStatus,
+  useCustomerRouteDetails,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import { SVGS } from '../../assets';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   CustomerGroupMember,
   clearSelectedItemIds,
   dispatch,
+  getCustomerProfileSyncStatusForCustomer,
   getSelectedItemIds,
-  getWorkspaceId,
-  updateSelectedItemIds,
   useAppSelector,
-  useLazyGetGroupMembersQuery,
 } from '@zonofi/zono-money-store';
 
 export const FieldOpsRouteDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
+
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
-  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const { routeId } = useParams();
-  const groupId = routeId;
-
-  const [getRouteCustomerListAPI, getRouteCustomerListResponse] =
-    useLazyGetGroupMembersQuery();
-
-  const fetchFieldOpsCustomerList = useCallback(
-    (params: { pageNo: number; pageSize: number; refresh?: boolean }) => {
-      getRouteCustomerListAPI({
-        sellerWorkspaceId: sellerWorkspaceId,
-        pageNo: params.refresh ? 1 : params.pageNo,
-        pageSize: params.pageSize,
-        groupId: groupId,
-      });
-    },
-    []
-  );
-
-  const memoizedCustomersList = useMemo(
-    () => getRouteCustomerListResponse?.data?.customerGroupMembers ?? [],
-    [getRouteCustomerListResponse?.data?.customerGroupMembers]
+  const customerProfileDownloadStatus = useAppSelector(
+    getCustomerProfileSyncStatusForCustomer
   );
 
   const {
-    data: fieldOpsCustomer,
-    lastItemRef,
-    resetAll,
-    pageNo,
-    onScroll,
+    setShowCheckboxes,
+    showCheckboxes,
     isPageLoading,
-    isEndOfList,
-  } = usePaginatedList<CustomerGroupMember>({
-    fetchDataApiCall: fetchFieldOpsCustomerList,
-    apiResponseData: memoizedCustomersList,
-    isLoading: getRouteCustomerListResponse.isLoading,
-    isError: getRouteCustomerListResponse.isError,
-    uniqueKey: 'id',
-    dependencies: [],
-    paginationMeta: {
-      startRecord: getRouteCustomerListResponse?.data?.startRecord || 0,
-      endRecord: getRouteCustomerListResponse?.data?.endRecord || 0,
-      totalCount: getRouteCustomerListResponse?.data?.totalCount || 0,
-    },
-  });
+    fieldOpsCustomer,
+    onSelectItem,
+    onClickCustomer,
+  } = useCustomerRouteDetails();
 
-  const [showCheckboxes, setShowCheckboxes] = useState(false);
-
-  const onSelectItem = (id: string) => {
-    dispatch(updateSelectedItemIds(id));
-  };
-
-  const onClickCustomer = (customerId: string) => {
-    navigate(
-      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':id', customerId)}`
-    );
-  };
+  console.log('fieldOpsCustomerGroup : ', fieldOpsCustomer);
 
   return (
     <ScreenWrapper
@@ -128,9 +81,8 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
         },
       }}
       childrenClassName="field-ops-customers-list"
-      onScroll={onScroll}
     >
-      {getRouteCustomerListResponse?.isLoading ? (
+      {isPageLoading ? (
         <CustomerSkeleton />
       ) : (
         <div className={`field-ops-customers-content`}>
@@ -140,29 +92,27 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
               message="No Active Customers Found"
             />
           ) : (
-            <>
-              {fieldOpsCustomer.map((customer, index) => (
-                <CustomerListCard
-                  key={customer.id}
-                  customer={{
-                    id: customer?.id,
-                    customerName: customer?.name,
-                    companyName: customer?.companyName,
-                    phone: customer?.phone,
-                  }}
-                  onCheckboxToggle={onSelectItem}
-                  onCustomerSelect={onClickCustomer}
-                  isFirst={index === 0}
-                  isLast={index === fieldOpsCustomer.length - 1}
-                  titleKey="customerName"
-                  fallbackKeys={['companyName']}
-                  selectionMode={showCheckboxes}
-                />
-              ))}
-              <div ref={lastItemRef} className="customer-last-item" />
-              {!isEndOfList && <SpinnerLoader />}
-              {isEndOfList && <EndListView />}
-            </>
+            fieldOpsCustomer.map((customer, index) => (
+              <CustomerListCard
+                key={customer.customerId}
+                customer={{
+                  id: customer?.customerId,
+                  customerName: customer?.name,
+                  companyName: customer?.companyName,
+                  phone: customer?.phone,
+                }}
+                onCheckboxToggle={onSelectItem}
+                onCustomerSelect={onClickCustomer}
+                isFirst={index === 0}
+                isLast={index === fieldOpsCustomer.length - 1}
+                titleKey="customerName"
+                fallbackKeys={['companyName']}
+                selectionMode={showCheckboxes}
+                downloadStatus={customerProfileDownloadStatus(
+                  customer.customerId
+                )}
+              />
+            ))
           )}
         </div>
       )}

@@ -49,13 +49,31 @@ const detailsSectionToColorMap: Record<string, string> = {
   'Invoice Amount': '#79D4AE',
   'Invoice Date': '#EA8066',
   'Due Date': '#7EC8F1',
+  'Dispatch Doc Number': '#eca265',
+  'Dispatch Date': '#7EC8F1',
+  'Vehicle Number': '#93f080',
+  'Transporter Name': '#bd84df',
+  'Invoice Reference Number': '#7EC8F1',
+  'Customer Firm Name': '#B784FF',
+  'Transaction Date': '#EA8066',
+  'Transaction Amount': '#FFCA5E',
+  'Doc Number': '#eca265',
 };
 const detailsSectionToHighlightColorMap: Record<string, string> = {
   'Customer Name': '#B784FF80',
   'Invoice Number': '#FFCA5E80',
   'Invoice Amount': '#2ABB7F40',
   'Invoice Date': '#EA806680',
-  'Due Date': '#7EC8F1',
+  'Due Date': '#7EC8F180',
+  'Dispatch Doc Number': '#eca26580',
+  'Dispatch Date': '#7EC8F180',
+  'Vehicle Number': '#93f08080',
+  'Transporter Name': '#bd84df80',
+  'Invoice Reference Number': '#7EC8F180',
+  'Customer Firm Name': '#B784FF80',
+  'Transaction Date': '#EA806680',
+  'Transaction Amount': '#FFCA5E80',
+  'Doc Number': '#eca26580',
 };
 
 export const useInvoicePDFViewer = () => {
@@ -94,11 +112,11 @@ export const useInvoicePDFViewer = () => {
   const rotatePluginInstance = rotatePlugin();
   const label = useMemo(() => {
     switch (pdfType) {
-      case 'Invoice':
+      case 'invoice':
         return 'Invoice';
-      case 'Dispatch':
+      case 'dispatch':
         return 'Dispatch Note';
-      case 'Payment':
+      case 'payment':
         return 'Payment Receipt';
       default:
         return 'Invoice';

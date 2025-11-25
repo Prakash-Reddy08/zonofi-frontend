@@ -296,6 +296,17 @@ interface PaymentFile {
   url: string;
 }
 
+export interface SelectedPaymentsList {
+  paymentId: string;
+  paymentDate: string;
+  amount: number;
+  paymentType: string;
+  invoiceRefCode?: string;
+  paymentRefCode: string;
+  status: string;
+  inviteId: string;
+}
+
 export interface PaymentInvoiceMap {
   id: string;
   createdDate: string;
