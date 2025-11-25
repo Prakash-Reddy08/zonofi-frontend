@@ -23,6 +23,7 @@ import {
   getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
+import { ChatActionType } from '@zonofi/common';
 
 interface AddMemberToGroupDrawerProps {
   addCustomersToRedux?: boolean;
@@ -385,76 +386,46 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             <ZoButton onClick={onClose} label="Cancel" className="cancel-btn" />
             <ZoButton
               onClick={() => {
-                const selectedMembers = getSelectedObjects().teamMembers.map(
-                  (member) => ({
-                    id: member.id,
-                    name: member.name,
-                    mobile: member.mobile,
-                    title: member.teamMemberRole?.[0]?.title || '',
-                    userType: member.userType,
+                if (onAddMembers) {
+                  const selectedMembers = getSelectedObjects().teamMembers.map(
+                    (member) => ({
+                      id: member.id,
+                      name: member.name,
+                      mobile: member.mobile,
+                      title: member.teamMemberRole?.[0]?.title || '',
+                      userType: member.userType,
+                    })
+                  );
+                  onAddMembers?.(selectedMembers || []);
+                }
+
+                const selectedCustomers = getSelectedObjects().customers.map(
+                  (customer) => ({
+                    id: customer.id,
+                    name: customer.name,
+                    mobile: customer.mobile,
                   })
                 );
-                onAddMembers?.(selectedMembers || []);
 
-                // Get selected customers from pageData
-                const selectedCustomersFromData =
-                  getSelectedObjects().customers.map((customer) => ({
-                    id: customer.id,
-                    name: customer.name,
-                    mobile: customer.mobile,
-                  }));
-
-                // Get all selected customer IDs from all pages
-                const allSelectedCustomerIds = new Set<string>();
-                Object.values(selected.customers).forEach(
-                  (pageIds: string[]) => {
-                    pageIds.forEach((id) => allSelectedCustomerIds.add(id));
-                  }
-                );
-
-                // Get selected suggested customers
-                const selectedSuggestedCustomers = suggestedCustomers
-                  .filter((customer) => allSelectedCustomerIds.has(customer.id))
-                  .map((customer) => ({
-                    id: customer.id,
-                    name: customer.name,
-                    mobile: customer.mobile,
-                  }));
-
-                // Combine both, avoiding duplicates
-                const allSelectedCustomers = [
-                  ...selectedCustomersFromData,
-                  ...selectedSuggestedCustomers.filter(
-                    (suggested) =>
-                      !selectedCustomersFromData.some(
-                        (selected) => selected.id === suggested.id
-                      )
-                  ),
-                ];
-
-                console.log(
-                  'allSelectedCustomers',
-                  allSelectedCustomers,
-                  suggestedCustomers
-                );
-
-                onAddCustomers?.(allSelectedCustomers || []);
+                onAddCustomers && onAddCustomers?.(selectedCustomers || []);
                 if (addCustomersToRedux) {
+                  dispatch(
+                    updateSelectedCustomerDetails({
+                      id: selectedCustomers[0]?.id,
+                      name: selectedCustomers[0]?.name,
+                    })
+                  );
+                }
+                addCustomersToRedux &&
                   dispatch(
                     updateChatActionDrawer({
                       ...actionDrawer,
+                      customerId: selectedCustomers[0]?.id,
+                      type: ChatActionType.CREATE_ORDER,
                       openCustomerSelectionDrawer: false,
                       open: true,
                     })
                   );
-                  dispatch(
-                    updateSelectedCustomerDetails({
-                      id: allSelectedCustomers[0]?.id,
-                      name: allSelectedCustomers[0]?.name,
-                    })
-                  );
-                }
-
                 // onClose();
               }}
               label="Next"
