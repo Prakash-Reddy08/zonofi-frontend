@@ -27,7 +27,6 @@ import {
   CurrentPage,
   FooterFocusedAction,
 } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { v4 as uuidv4 } from 'uuid';
 import { ChatActionType, toMinorCurrency } from '@zonofi/common';
 
