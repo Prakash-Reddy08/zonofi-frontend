@@ -191,11 +191,12 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             <CommonButton
               text="Download Products"
               onPress={() => {
-                downloadCatalogForCustomers(
-                  selectedCustomerIds,
+                downloadCatalogForCustomers({
+                  customerIds: selectedCustomerIds,
                   setShowCheckboxes,
-                  selectedTab
-                );
+                  selectedTab,
+                  totalCustomers: selectedCustomerIds.length,
+                });
               }}
               spinnerStyle="field-ops-customers-button-view-spinner"
               loading={false}

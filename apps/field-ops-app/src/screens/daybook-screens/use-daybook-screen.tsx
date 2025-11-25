@@ -1,6 +1,4 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
-import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AcceptPaymentScreenContent,
@@ -11,7 +9,7 @@ import {
   OrderListScreenContent,
   OrderSearchResult,
   SearchByCriteria,
-  TouchableOpacity,
+  SelectAllToggleInHeader,
   handleSelectAll,
   onSearchCancel,
   updateSearchParameter,
@@ -44,7 +42,7 @@ export const useDaybookScreen = () => {
 
   const { searchResult, isSearchListApiLoading } = useOrderSearch();
 
-  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
@@ -59,6 +57,30 @@ export const useDaybookScreen = () => {
 
   const [invoiceData, setInvoiceData] = useState<Invoice[]>([] as Invoice[]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
+
+  const onInvoicePress = useCallback(() => {
+    setSelectInvoice(true);
+    dispatch(updateSendInvoiceType('sendInvoices'));
+  }, []);
+
+  const onPaymentRequest = useCallback(() => {
+    setSelectInvoice(true);
+    dispatch(updateSendInvoiceType('paymentRequest'));
+  }, []);
+
+  const handleToggleSelectAll = () => {
+    const nextValue = !isSelectedAll;
+    dispatch(updateIsSelectedAll(nextValue));
+
+    if (nextValue) {
+      // Selecting all
+      handleSelectAll(invoiceData as Invoice[]);
+    } else {
+      // Unselecting all
+      dispatch(clearSelectedItemIds());
+      dispatch(clearSelectedItemsMap());
+    }
+  };
 
   const searchProps = useMemo(
     () => ({
@@ -111,10 +133,14 @@ export const useDaybookScreen = () => {
     () => ({
       ...(path === FIELD_OPS_ROUTES.INVOICES_LIST &&
         sendInvoicesType?.length !== 0 && {
-          selectCheckbox: renderSelectAllInvoicesCheckboxInHeader(),
+          selectCheckbox: (
+            <SelectAllToggleInHeader
+              handleToggleSelectAll={handleToggleSelectAll}
+            />
+          ),
         }),
     }),
-    [sendInvoicesType]
+    [sendInvoicesType, selectedInvoiceIds, isSelectedAll]
   );
 
   const routeTabMap = {
@@ -129,7 +155,9 @@ export const useDaybookScreen = () => {
     route: key,
   }));
 
-  const selectedTab = tabs.findIndex((t) => t.route === location.pathname);
+  const selectedTab = tabs.findIndex((t) =>
+    location.pathname.includes(t.route)
+  );
 
   const renderTabs = () => (
     <div className="daybook-navigation-tabs font-regular">
@@ -209,58 +237,6 @@ export const useDaybookScreen = () => {
     }
   }, [path]);
 
-  const onInvoicePress = useCallback(() => {
-    setSelectInvoice(true);
-    dispatch(updateSendInvoiceType('sendInvoices'));
-    updateRange(appliedDateRange);
-  }, []);
-
-  const onPaymentRequest = useCallback(() => {
-    setSelectInvoice(true);
-    dispatch(updateSendInvoiceType('paymentRequest'));
-    updateRange(appliedDateRange);
-  }, []);
-
-  const handleToggleSelectAll = () => {
-    const nextValue = !isSelectedAll;
-    dispatch(updateIsSelectedAll(nextValue));
-
-    if (nextValue) {
-      // Selecting all
-      handleSelectAll(invoiceData as Invoice[]);
-    } else {
-      // Unselecting all
-      dispatch(clearSelectedItemIds());
-      dispatch(clearSelectedItemsMap());
-    }
-  };
-
-  const renderSelectAllInvoicesCheckboxInHeader = () => {
-    return (
-      <div className="select-option-container">
-        <TouchableOpacity
-          className="select-option-container--left"
-          onPress={handleToggleSelectAll}
-        >
-          {isSelectedAll ? (
-            <Checked color="#0067FF" width={20} height={20} />
-          ) : (
-            <Checkbox color="#8C8C8C" width={20} height={20} />
-          )}
-          <span className="select-option-container--left-text font-semibold">
-            {isSelectedAll ? 'Unselect All' : 'Select All'}
-          </span>
-        </TouchableOpacity>
-
-        {selectedInvoiceIds?.length > 0 && (
-          <span className="select-option-container--right-text font-semibold">
-            {`${selectedInvoiceIds.length} Selected`}
-          </span>
-        )}
-      </div>
-    );
-  };
-
   return {
     selectedTab,
     renderTabs,
@@ -273,7 +249,6 @@ export const useDaybookScreen = () => {
     onInvoicePress,
     onPaymentRequest,
     handleToggleSelectAll,
-    renderSelectAllInvoicesCheckboxInHeader,
     showSearch,
     setShowSearch,
     showFilter,
