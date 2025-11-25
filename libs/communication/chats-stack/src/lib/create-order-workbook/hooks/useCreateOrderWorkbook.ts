@@ -815,7 +815,9 @@ export const useCreateOrderWorkbook = ({
         productTitle: line?.product?.description || '<Invalid Name>',
         price: Number(line?.unitPrice),
         discount: line?.lineDiscount?.discount
-          ? toMajorCurrency(Number(line?.lineDiscount?.discount))
+          ? line?.lineDiscount?.discountType === 'percent'
+            ? Number(line?.lineDiscount?.discount)
+            : toMajorCurrency(Number(line?.lineDiscount?.discount))
           : undefined,
         qty: line?.quantity,
         total: Number(line?.discountedLinePrice) || 0,
