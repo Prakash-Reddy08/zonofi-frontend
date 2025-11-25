@@ -348,8 +348,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             alreadyAdded
               ? SHARED_SVGS.ChechBoxGreySVG
               : selectedTeamMembers?.some((item) => item?.id === teamMember?.id)
-              ? SHARED_SVGS.CheckBoxBlueSVG
-              : SHARED_SVGS.CheckBoxDefault
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.CheckBoxDefault
           }
           style={{
             height: 15,
@@ -561,7 +561,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             justifyContent: 'space-between',
           }}
         >
-          <p className=" addMember-container">
+          <p className=" addMember-container" style={{ ...globalStyles.mL12 }}>
             Add members (
             {(channel?.teamMembers?.length ?? 0) +
               (channel?.customers?.length ?? 0) +
@@ -835,8 +835,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   ? loggedInUser === 'distributor'
                     ? ' (You)'
                     : userType === 'seller' && loggedInUser === 'principal'
-                    ? ' (You)'
-                    : ''
+                      ? ' (You)'
+                      : ''
                   : ''
               }`}{' '}
               <MemberChip memberType={memberType} />
@@ -1019,8 +1019,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const title = titleTruncate(
     userType === 'teamMember'
-      ? teamMember?.employeeName ?? 'NA'
-      : customer?.companyName ?? 'NA',
+      ? (teamMember?.employeeName ?? 'NA')
+      : (customer?.companyName ?? 'NA'),
     50
   );
 
@@ -1064,8 +1064,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     //   },
     // },
   ];
-
-  console.log('channel47', channel);
 
   return (
     <div className="threads-details-item-root">
@@ -1211,14 +1209,16 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         <div
           className="thread-list-item-container"
           style={{
-            ...globalStyles.pT10,
             ...globalStyles.pB10,
             ...(channelType === ChannelTypeEnum.GROUPTHREAD
               ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
               : {}),
           }}
         >
-          <div className="thread-list-item">
+          <div
+            className="thread-list-item"
+            style={{ ...globalStyles.pT0, paddingLeft: 0 }}
+          >
             {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
               <div
                 style={{
