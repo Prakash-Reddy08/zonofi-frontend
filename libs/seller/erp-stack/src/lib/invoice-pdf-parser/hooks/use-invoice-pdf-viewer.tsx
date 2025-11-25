@@ -94,11 +94,11 @@ export const useInvoicePDFViewer = () => {
   const rotatePluginInstance = rotatePlugin();
   const label = useMemo(() => {
     switch (pdfType) {
-      case 'Invoice':
+      case 'invoice':
         return 'Invoice';
-      case 'Dispatch':
+      case 'dispatch':
         return 'Dispatch Note';
-      case 'Payment':
+      case 'payment':
         return 'Payment Receipt';
       default:
         return 'Invoice';

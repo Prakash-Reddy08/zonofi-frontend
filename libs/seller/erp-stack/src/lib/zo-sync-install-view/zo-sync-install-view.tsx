@@ -208,7 +208,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
                 style={{ width: 'max-content', border: 'none' }}
                 label={'View Mapping'}
                 onClick={() => {
-                  onOpenPdfPreview(type);
+                  onOpenPdfPreview(type?.toLowerCase());
                 }}
                 size="small"
                 variant="secondary"
