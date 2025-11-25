@@ -44,7 +44,7 @@ import Icon from 'react-native-easy-icon';
 import './styles.scss';
 import Popup from 'reactjs-popup';
 import { TextField } from '@mui/material';
-import { MultiToast, ToastType } from '@zonofi/seller-design-system';
+import { MultiToast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { appendCountryCode, titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
@@ -900,7 +900,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 height: member?.self ? 69 : 103,
               }}
             >
-              {memberType !== 'guest'
+              {channelType !== ChannelTypeEnum.GROUPTHREAD
                 ? actions?.map(({ action, icon: Icon, text }) => {
                     const role =
                       member?.roleType === 'ADMIN' ? 'member' : 'admin';
@@ -1211,7 +1211,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       {isAllowAddTeamMember && (
         <div
           className="thread-list-item-container"
-          style={{ ...globalStyles.pT10, ...globalStyles.pB10 }}
+          style={{
+            ...globalStyles.pT10,
+            ...globalStyles.pB10,
+            ...(channelType === ChannelTypeEnum.GROUPTHREAD
+              ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+              : {}),
+          }}
         >
           <div className="thread-list-item">
             {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
@@ -1219,6 +1225,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 style={{
                   ...globalStyles.flexRowAlCenter,
                   ...globalStyles.displayFlex,
+                  backgroundColor: '#F5F5F5',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1228,7 +1235,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 }}
               >
                 <p className=" addMember-container">
-                  Add members (
+                  {channelType === ChannelTypeEnum.GROUPTHREAD
+                    ? 'Members'
+                    : 'Add members'}{' '}
+                  (
                   {(channel?.teamMembers?.length ?? 0) +
                     (channel?.customers?.length ?? 0) +
                     (channel?.nonPlatformMembers?.length ?? 0)}
@@ -1238,7 +1248,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   className="add-button-container"
                   onClick={onAddMembersClick}
                 >
-                  <span className="add-button-container-icon">+</span>
+                  <img
+                    src={Z_SVGS.Add}
+                    style={{ height: 16, width: 16, ...globalStyles.mR2 }}
+                    alt="add"
+                  />
                   <span className="add-button-container-text">Add</span>
                 </div>
               </div>
