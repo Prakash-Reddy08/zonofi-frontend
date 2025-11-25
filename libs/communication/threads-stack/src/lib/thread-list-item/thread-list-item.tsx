@@ -830,7 +830,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               }}
               className="pn-header__left__text comms-font-size-regular"
             >
-              {`${member?.name}${
+              {`${member?.name} ${
+                member?.phone ? '(' + member?.phone + ')' : ''
+              } ${
                 member?.self
                   ? loggedInUser === 'distributor'
                     ? ' (You)'
