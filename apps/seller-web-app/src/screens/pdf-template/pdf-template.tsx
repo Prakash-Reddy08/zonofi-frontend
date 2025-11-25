@@ -2,10 +2,14 @@ import React from 'react';
 import './pdf-template.scss';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu, ZoButton } from '@zonofi/zo-components';
-import { usePdfTemplate } from './components/usePdfTemplate';
+
 import { useNavigate } from 'react-router-dom';
-import { HtmlTemplateContainer } from './components/html-template-container/html-template-container';
-import { FileRenameModal } from './components/file-rename-modal/file-rename-modal';
+
+import { usePdfTemplate } from './usePdfTemplate';
+import {
+  FileRenameModal,
+  HtmlTemplateContainer,
+} from '@zonofi/seller-components';
 
 export const PdfTemplate: React.FC = () => {
   const {
