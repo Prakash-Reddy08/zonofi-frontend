@@ -587,7 +587,7 @@ export const useChatActionCreateOrder = () => {
     onApplyDiscount(
       selectedLine,
       workspaceId,
-      currentChannel?.customerId || '',
+      customerId || '',
       discount,
       discountType,
       false
@@ -606,7 +606,7 @@ export const useChatActionCreateOrder = () => {
     onApplyDiscount(
       selectedLine,
       workspaceId,
-      currentChannel?.customerId || '',
+      customerId || '',
       discount,
       discountType,
       true
