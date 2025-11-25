@@ -111,31 +111,29 @@ export const useChatActionCreateOrder = () => {
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
-    if (pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path) {
-      return CurrentPage.THREAD_GROUPS;
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
     }
-
     return CurrentPage.THREADS;
   }, []);
 
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
               CurrentPage.SEARCH_AND_ADD_PRODUCT,
               CurrentPage.CUSTOMERS_PAGE,
               CurrentPage.GROUP_THREADS,
-              CurrentPage.THREAD_GROUPS,
             ].includes(currentPage)
           ? selectedCustomer?.id
           : '',
-    [currentChannel, currentPage, selectedCustomer]
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
 
   const communicationChannelId = useMemo(
     () =>
-      [CurrentPage.GROUP_THREADS, CurrentPage.THREAD_GROUPS].includes(
+      [CurrentPage.GROUP_THREADS, CurrentPage.GROUP_THREADS].includes(
         currentPage
       )
         ? currentChannel?.id
@@ -175,7 +173,7 @@ export const useChatActionCreateOrder = () => {
   const isOpen = useMemo(
     () =>
       currentPage === CurrentPage.THREADS ||
-      currentPage === CurrentPage.THREAD_GROUPS
+      currentPage === CurrentPage.GROUP_THREADS
         ? actionDrawer?.open
         : [
               CurrentPage.SEARCH_AND_ADD_PRODUCT,
@@ -254,7 +252,7 @@ export const useChatActionCreateOrder = () => {
     setIsReferenceDrawerOpen(false);
     if (
       currentPage === CurrentPage.THREADS ||
-      currentPage === CurrentPage.THREAD_GROUPS
+      currentPage === CurrentPage.GROUP_THREADS
     ) {
       dispatch(closeChatActionDrawer());
       dispatch(
@@ -388,6 +386,7 @@ export const useChatActionCreateOrder = () => {
       addToCartAPI({
         body: {
           customerId: customerId || '',
+          communicationChannelId: communicationChannelId || undefined,
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           lines: [
