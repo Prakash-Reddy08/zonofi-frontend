@@ -112,7 +112,7 @@
   }
 }
 
-.fs-list-container li.MuiListItem-root.MuiListItem-gutters.MuiListItem-padding.fs-list-item.css-1p823my-MuiListItem-root:hover {
+.fs-list-container .fs-list-item:hover {
   background-color: #EBF6Fd !important;
 }
 
@@ -124,6 +124,6 @@
   padding-left: 0;
 }
 
-.fs-list-container .fs-node.level-2 li.MuiListItem-root.MuiListItem-gutters.MuiListItem-padding.fs-list-item.css-1p823my-MuiListItem-root {
+.fs-list-container .fs-node.level-2 .fs-list-item {
   padding-left: 32px;
 }

@@ -229,7 +229,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               fontSize: 14,
             }}
             subHeading={{
-              text: 'Search customers and add to the campaign ',
+              text: 'Search customers and add to the priceList ',
               fontSize: 12,
             }}
             pagination={{

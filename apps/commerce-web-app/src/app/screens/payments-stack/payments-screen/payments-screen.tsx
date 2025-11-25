@@ -99,6 +99,7 @@ export const PaymentsScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [popup, setPopup] = useState(false);
   const [checkBoxEnable, setCheckBoxEnable] = useState<boolean>(false);
+  const [isHovered, setIsHovered] = React.useState(false);
 
   const [selectedPaymentIds, setSelectedPaymentIds] = useState<
     SelectedPaymentsList[]
@@ -414,6 +415,7 @@ export const PaymentsScreen: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    gap: 8,
                     height: 38,
                     borderWidth: 1.2,
                     borderRadius: 4,
@@ -426,26 +428,26 @@ export const PaymentsScreen: React.FC = () => {
                   },
                 ]}
               >
-                <View
+                {/* <View
                   style={{
                     flexDirection: 'row',
                     justifyContent: 'center',
                     alignItems: 'center',
                     marginRight: 8,
-                    // paddingBottom: 0.3,
-                    // height: 20,
-                    // width: 20,
+                    paddingBottom: 0.3,
+                    height: 20,
+                    width: 20,
                   }}
                 >
-                  {/* <CustomSvg
+                  <CustomSvg
                     svg={SVGS.Download}
                     height={18}
                     width={18}
                     colors={{
                       fill: '#33A7E8',
                     }}
-                  /> */}
-                </View>
+                  />
+                </View> */}
                 <Text
                   style={{
                     color: '#33A7E8',
@@ -472,6 +474,7 @@ export const PaymentsScreen: React.FC = () => {
               borderRadius: 4,
               backgroundColor: 'inherit',
             }}
+            contentStyles={{ marginLeft: -16 }}
             event="click"
             arrow={false}
             position={['bottom left', 'bottom right']}
@@ -533,7 +536,7 @@ export const PaymentsScreen: React.FC = () => {
                     }}
                     className="extra-jsx-download-text"
                   >
-                    Send Payment receipt
+                    Send Payment Receipt
                   </span>
                 </div>
               </div>
@@ -631,7 +634,7 @@ export const PaymentsScreen: React.FC = () => {
           flexBasis: '0%',
         }}
       >
-        <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
+        <View>
           <CustomHeader
             left={[]}
             right={[
@@ -789,13 +792,39 @@ export const PaymentsScreen: React.FC = () => {
               </div>
             }
             right={
-              <ZoButton
-                onClick={() => {
-                  handleSendPaymentreceipt();
-                }}
-                label="send payment receipt"
-              />
+              <div
+                style={{ display: 'flex', alignItems: 'center', gap: '12px' }}
+              >
+                <ZoButton
+                  onClick={() => {
+                    handleSendPaymentreceipt();
+                  }}
+                  label="Send Payment Receipt"
+                />
+                <button
+                  className="close-btn btn"
+                  onClick={() => {
+                    setSelectedPaymentIds([]);
+                    setCheckBoxEnable(false);
+                  }} // <-- define this in your page
+                  onMouseEnter={() => setIsHovered(true)}
+                  onMouseLeave={() => setIsHovered(false)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Icon
+                    name="close"
+                    type="antdesign"
+                    size={28}
+                    color={isHovered ? '#32A7E8' : '#fff'}
+                  />
+                </button>
+              </div>
             }
+            footerWidth="100%"
           />
         )}
         {openDetailsDrawer && (
