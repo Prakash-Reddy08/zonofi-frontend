@@ -80,11 +80,9 @@ export const ApplyTagPopover: React.FC<{
     for (const [category, tags] of Object.entries(TAG_MAP)) {
       if (tags.includes(tag)) {
         return category;
-      } else {
-        return 'order';
       }
     }
-    return 'null';
+    return 'order'; // Default to 'order' if tag not found in any category
   };
 
   const chatActionDrawer = useAppSelector(getChatActionDrawer);
