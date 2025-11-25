@@ -553,7 +553,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           style={{
             ...globalStyles.flexRowAlCenter,
             ...globalStyles.displayFlex,
-            cursor: 'pointer',
+            cursor: 'default',
             display: 'flex',
             alignItems: 'center',
             alignSelf: 'stretch',
@@ -568,7 +568,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               (channel?.nonPlatformMembers?.length ?? 0)}
             )
           </p>
-          <div className="add-button-container">
+          <div className="add-button-container" style={{ cursor: 'pointer' }}>
             <span className="add-button-container-icon">+</span>
             <span className="add-button-container-text">Add</span>
           </div>
