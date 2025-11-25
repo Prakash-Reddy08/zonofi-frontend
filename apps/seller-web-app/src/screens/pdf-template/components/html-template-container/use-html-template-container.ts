@@ -56,6 +56,7 @@ export const useHtmlTemplateContainer = ({
       if (!uploadResponse.ok) {
         throw new Error('Upload failed');
       }
+      setIsEdit(false);
 
       toast.success('HTML saved to server successfully');
       console.log('Upload success');

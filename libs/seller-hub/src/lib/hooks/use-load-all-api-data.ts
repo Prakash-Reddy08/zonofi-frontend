@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { PaginationMeta } from '../types';
 import { uniqBy } from 'lodash';
 import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
+import { v4 as uuidv4 } from 'uuid';
 
 interface UseLoadAllApiDataProps<T> {
   fetchDataApiCall: (params: { pageNo: number; maxPageSize: number }) => void;
@@ -29,6 +30,7 @@ export const useLoadAllApiData = <T>({
   const [data, setData] = useState<T[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
+  const [versionNo, setVersionNo] = useState<string | undefined>(uuidv4());
 
   const combinedDeps = [sellerWorkspaceId, ...dependencies];
 
@@ -39,7 +41,7 @@ export const useLoadAllApiData = <T>({
   useEffect(() => {
     setIsPageLoading(true);
     fetchDataApiCall({ pageNo, maxPageSize });
-  }, [pageNo]);
+  }, [pageNo, versionNo]);
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
@@ -60,10 +62,12 @@ export const useLoadAllApiData = <T>({
     } else if (isError) {
       setIsPageLoading(false);
     }
-  }, [apiResponseData, isLoading, isError]);
+  }, [apiResponseData, isLoading, isError, versionNo]);
 
   const resetAll = () => {
+    setVersionNo(uuidv4());
     setPageNo(1);
+    setData([]);
     setIsPageLoading(false);
   };
 

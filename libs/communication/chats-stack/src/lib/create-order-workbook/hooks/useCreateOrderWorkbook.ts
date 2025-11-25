@@ -18,14 +18,23 @@ import {
   usePublishToBotMutation,
   useUpdateActiveOrderItemMutation,
   useGetIsUserPermitted,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined, set } from 'lodash';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
-import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import {
+  CurrentPage,
+  FooterFocusedAction,
+} from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 import { v4 as uuidv4 } from 'uuid';
-import { ChatActionType, toMinorCurrency } from '@zonofi/common';
+import {
+  ChatActionType,
+  getFormattedAmount,
+  toMajorCurrency,
+  toMinorCurrency,
+} from '@zonofi/common';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -88,11 +97,6 @@ interface useCreateOrderWorkbookProps {
   ) => void;
   replaceUnmappedProductAPIResponse: any;
 }
-export enum CurrentPage {
-  THREADS = 'THREADS',
-  SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
-  CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
-}
 
 export const useCreateOrderWorkbook = ({
   callCartAPI,
@@ -147,6 +151,7 @@ export const useCreateOrderWorkbook = ({
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
+
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -154,20 +159,40 @@ export const useCreateOrderWorkbook = ({
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
+    }
     return CurrentPage.THREADS;
   }, []);
+  const isDraftOrder = useMemo(() => {
+    return [
+      OrderStatusEnum.ORDER_CREATED,
+      OrderStatusEnum.ADDING_ITEMS,
+      OrderStatusEnum.DRAFT,
+    ].includes(cartAPIResponse?.data?.files?.[0]?.status || '');
+  }, [cartAPIResponse]);
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
               CurrentPage.SEARCH_AND_ADD_PRODUCT,
               CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
             ].includes(currentPage)
           ? selectedCustomer?.id
           : '',
-    [currentChannel, currentPage, selectedCustomer]
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
+
+  const communicationChannelId = useMemo(
+    () =>
+      [CurrentPage.GROUP_THREADS].includes(currentPage)
+        ? currentChannel?.id
+        : undefined,
+    [currentChannel, currentPage]
+  );
+
   const currentPoNumber = useMemo(
     () =>
       cartAPIResponse?.data?.files?.find(
@@ -215,6 +240,7 @@ export const useCreateOrderWorkbook = ({
       await addToCartAPI({
         body: {
           customerId: customerId || '',
+          communicationChannelId: communicationChannelId || undefined,
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           poFileId: poFileId ? poFileId : '',
@@ -543,6 +569,10 @@ export const useCreateOrderWorkbook = ({
         triggerFooterKeyboardEvent &&
         footerFocusedAction === FooterFocusedAction.CHECKOUT
       ) {
+        if (isDraftOrder) {
+          setFooterFocusedAction(FooterFocusedAction.DRAFT);
+          return;
+        }
         setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
         return;
       }
@@ -715,7 +745,7 @@ export const useCreateOrderWorkbook = ({
           total: undefined,
           action: '',
           productVariantId: undefined,
-          orderId: 0,
+          orderId: undefined,
           isLoading: false,
           discountedPrice: undefined,
           discountType: undefined,
@@ -751,7 +781,7 @@ export const useCreateOrderWorkbook = ({
               updateChatActionDrawer({
                 open: true,
                 type: ChatActionType.CREATE_ORDER,
-                customerId,
+                customerId: actionDrawer?.customerId || customerId,
                 orderText: undefined,
               })
             );
@@ -780,7 +810,9 @@ export const useCreateOrderWorkbook = ({
       return {
         productTitle: line?.product?.description || '<Invalid Name>',
         price: Number(line?.unitPrice),
-        discount: Number(line?.lineDiscount?.discount) || undefined,
+        discount: line?.lineDiscount?.discount
+          ? toMajorCurrency(Number(line?.lineDiscount?.discount))
+          : undefined,
         qty: line?.quantity,
         total: Number(line?.discountedLinePrice) || 0,
         action: '',

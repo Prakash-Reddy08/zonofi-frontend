@@ -65,6 +65,8 @@ const API_ORIGIN = 'https://api-qa.zotok.ai';
 const CUSTOMER_LIST_PATH = '/hub/orgs/api/beat-plan/team/customers/';
 const CUSTOMER_PROFILE_PATH = '/hub/reports/api/v1/beat-plan-customer-summary';
 const CATALOGUE_PATH = '/hub/commerce-v2/products/search/customer/';
+const CUSTOMER_ROUTE_LIST_PATH = '/hub/orgs/api/beat-plan/team/routes/';
+const CUSTOMER_ROUTE_GROUP_MEMBERS_PATH = '/hub/orgs/api/customer-group/';
 
 /**
  * -------------------------------------------------------------------
@@ -134,7 +136,35 @@ registerRoute(
 
 /**
  * -------------------------------------------------------------------
- * 6. Catalogue POST – body-hash cache
+ * 6. Customer route list GET – true CacheFirst (no network if cached)
+ * -------------------------------------------------------------------
+ */
+registerRoute(
+  ({ url, request }) =>
+    request.method === 'GET' &&
+    url.origin === API_ORIGIN &&
+    url.pathname.startsWith(CUSTOMER_ROUTE_LIST_PATH),
+  cacheFirstApiHandler('customer-route-list-cache'),
+  'GET'
+);
+
+/**
+ * -------------------------------------------------------------------
+ * 7. Customer route group members GET – true CacheFirst (no network if cached)
+ * -------------------------------------------------------------------
+ */
+registerRoute(
+  ({ url, request }) =>
+    request.method === 'GET' &&
+    url.origin === API_ORIGIN &&
+    url.pathname.startsWith(CUSTOMER_ROUTE_GROUP_MEMBERS_PATH),
+  cacheFirstApiHandler('customer-route-group-members-cache'),
+  'GET'
+);
+
+/**
+ * -------------------------------------------------------------------
+ * 8. Catalogue POST – body-hash cache
  * -------------------------------------------------------------------
  */
 self.addEventListener('fetch', (event) => {

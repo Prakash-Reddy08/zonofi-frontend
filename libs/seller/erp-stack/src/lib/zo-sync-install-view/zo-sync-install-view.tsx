@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './zo-sync-install-view.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import {
+  AllInclusiveTable,
   SHARED_PNGS,
   SHARED_SVGS,
   getDocumentAsync,
   useOuterClick,
 } from '@zonofi/shared';
 import {
+  ColumnConfig,
   MasterEnum,
   getWorkspaceId,
   useAppSelector,
@@ -15,6 +17,8 @@ import {
   useLazyGetSFTPCredentialsQuery,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import moment from 'moment';
 
 const pdfDropdownOptions = [
   {
@@ -69,7 +73,7 @@ interface ZoSyncInstallViewProps {
   onFileUpload: (file: File, selectedOption?: MasterEnum) => void;
   onZoSyncDownload: () => void;
   isInvoiceUploaded?: boolean;
-  onClickInvoiceUpload: () => void;
+  onOpenPdfPreview: (type: string) => void;
   onClickGenerateSftpCredentials: () => void;
   getSFTPCredentialsAPIResponse?: ReturnType<
     typeof useLazyGetSFTPCredentialsQuery
@@ -79,8 +83,7 @@ interface ZoSyncInstallViewProps {
 export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   onFileUpload,
   onZoSyncDownload,
-  isInvoiceUploaded,
-  onClickInvoiceUpload,
+  onOpenPdfPreview,
   onClickGenerateSftpCredentials,
   getSFTPCredentialsAPIResponse,
   openPdfUpload,
@@ -138,6 +141,8 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
         return 'Customer';
       case MasterEnum.PRODUCT_MASTER:
         return 'Product';
+      case MasterEnum.DISPATCH_INBOUND:
+        return 'Dispatch';
       case MasterEnum.INVOICE_INBOUND:
         return 'Invoice';
       case MasterEnum.LEDGER_DETAILS:
@@ -158,6 +163,61 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
         return '';
     }
   };
+  const columnConfig: Record<any, ColumnConfig> = {
+    masterName: {
+      name: 'Master',
+    },
+    lastUpdatedAt: {
+      name: 'Last Updated At',
+    },
+    viewAction: {
+      name: 'Action',
+      alignment: 'flex-end',
+      isComponent: true,
+    },
+  };
+  const columns = useReactTableCell(columnConfig);
+
+  const columnData = useMemo(() => {
+    return (
+      getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats
+        ?.filter((item) => item.isMapped)
+        ?.map((item) => {
+          let type = '';
+          switch (item.master) {
+            case MasterEnum.INVOICE_INBOUND:
+              type = 'Invoice';
+              break;
+            case MasterEnum.DISPATCH_INBOUND:
+              type = 'Dispatch';
+              break;
+            case MasterEnum.LEDGER_DETAILS:
+              type = 'payment';
+              break;
+            default:
+              break;
+          }
+          return {
+            masterName: masterToName(item.master),
+            lastUpdatedAt: item?.lastUpdatedAt
+              ? moment(item?.lastUpdatedAt).format('DD-MM-YYYY')
+              : '-',
+            viewAction: (
+              <ZoButton
+                className="view-mapping-btn"
+                style={{ width: 'max-content', border: 'none' }}
+                label={'View Mapping'}
+                onClick={() => {
+                  onOpenPdfPreview(type?.toLowerCase());
+                }}
+                size="small"
+                variant="secondary"
+              />
+            ),
+          };
+        }) || []
+    );
+  }, [getColumnMappingStatusAPIResponse]);
   useEffect(() => {
     let timeout: any;
     if (isInvalidFile) {
@@ -290,22 +350,12 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
               </div>
             </Popup>
           </div>
-          <div className="zo-sync-install-view-card-divider"></div>
-          {noOfMappedUnstructuredColumns > 0 && (
-            <div className="zo-sync-install-view-card-bottom primary-font-regular">
-              <img src={SHARED_SVGS.ScannIcon} alt="" />
-              Scanning done for:
-              <div className="mapping-status-tags">
-                {getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats
-                  ?.filter((data) => data?.isMapped)
-                  ?.map((data) => (
-                    <div className="mapping-status-tag primary-font-semibold">
-                      <img src={SHARED_SVGS.TickDoneCheckGreen} alt="" />
-                      {masterToName(data?.master)}
-                    </div>
-                  ))}
-              </div>
-            </div>
+          {(columnData?.length || 0) > 0 && (
+            <AllInclusiveTable
+              columns={columns}
+              data={columnData}
+              wrapperClassName={'fixActionColumn zoho-install-view-table'}
+            />
           )}
         </div>
       </div>

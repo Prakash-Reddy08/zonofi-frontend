@@ -328,7 +328,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const selectCustomerForActionDrawer = (customerIds: any[]) => {
     dispatch(updateChatActionCustomerId(customerIds[0]?.id || ''));
-    dispatch(updateChatActionDrawerOpen(false));
   };
 
   useEffect(() => {
@@ -344,7 +343,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.CREATE_ORDER,
-            customerId,
+            customerId: customerId || actionDrawer.customerId,
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
@@ -356,7 +355,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.VIEW_ORDER,
-            customerId,
+            customerId: customerId || actionDrawer.customerId,
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
@@ -373,7 +372,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         updateChatActionDrawer({
           open: true,
           type: ChatActionType.VIEW_ORDER,
-          customerId,
+          customerId: customerId || actionDrawer.customerId,
           entityId: (
             envelope?.message?.data as OrderMessage
           )?.orderId?.toString(),
@@ -444,26 +443,22 @@ export const ConversationView: React.FC<ConversationProps> = ({
         onClickClose={() => setShowOptInModal(false)}
       />
       <AddMemberToGroupDrawer
+        addCustomersToRedux={true}
+        buttonText="Next"
         drawerVariant="customers"
+        headerText="Select customer"
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
         onClose={() => {
           dispatch(closeChatActionDrawer());
         }}
         open={
-          !actionDrawer.customerId &&
-          actionDrawer.open &&
+          actionDrawer.openCustomerSelectionDrawer &&
           (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-            actionDrawer.type === ChatActionType.CREATE_ORDER)
+            actionDrawer.type === ChatActionType.CREATE_ORDER ||
+            actionDrawer.type === ChatActionType.SEND_INVOICES)
         }
-        resetDrawerState={
-          !(
-            !actionDrawer.customerId &&
-            actionDrawer.open &&
-            (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-              actionDrawer.type === ChatActionType.CREATE_ORDER)
-          )
-        }
+        resetOnClose={true}
       />
     </>
   );

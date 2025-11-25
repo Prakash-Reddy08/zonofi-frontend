@@ -23,7 +23,6 @@ import {
 import { CustomerSearchFooter } from '../sections/customer-search-footer';
 import { SVGS } from '@zonofi/commerce-design-system';
 import './search-select-customers-drawer.scss';
-
 interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;

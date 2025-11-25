@@ -1254,7 +1254,8 @@ export type CustomerSegmentColumnKey =
   | 'noOfSkus'
   | 'dispatchDocNumber'
   | 'noOrdersSince'
-  | 'dispatchDate';
+  | 'dispatchDate'
+  | 'teamMemberNames';
 
 export type TableKey =
   | 'priceProductListConfig'

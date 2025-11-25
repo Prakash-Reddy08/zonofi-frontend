@@ -159,13 +159,13 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     addTag: {
       title: i18nService.t('chats:ADD_TAG'),
       icon: 'Tag',
-      condition: !messageTag && !isOwn && !isWeb(),
+      condition: !isOwn && !hasTags,
       onPress: () => {
         if (isWeb()) {
           dispatch(
             updateChatActionDrawer({
               open: true,
-              type: ChatActionType.TAG_MANAGEMENT,
+              type: ChatActionType.ADD_TAGS,
               msgEnvolope: envelope,
             })
           );
@@ -232,7 +232,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     info: {
       title: i18nService.t('chats:MESSAGE_INFO'),
       icon: 'InfoIcon',
-      condition: isOwn,
+      condition: true,
       onPress: () =>
         dispatch(
           updateChatActionDrawer({

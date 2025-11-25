@@ -25,6 +25,7 @@ import {
   useLazyTeamsSearchQuery,
   teamsSearchResponse,
   ChannelTypeEnum,
+  ThreadTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
@@ -36,17 +37,19 @@ import {
   fontConfig,
   Avatar as AvatarNew,
   SelectedTabEnum,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
 import Popup from 'reactjs-popup';
 import { TextField } from '@mui/material';
-import { MultiToast, ToastType } from '@zonofi/seller-design-system';
+import { MultiToast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { appendCountryCode, titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { MemberChip, MemberType } from './member-chip';
+import { useLocation } from 'react-router-dom';
 
 export interface TostMsg {
   toast: boolean;
@@ -79,6 +82,7 @@ interface threadListItemProps {
     phoneNumber: string
   ) => void;
   onAddCustomer?: () => void;
+  onAddMembersClick?: () => void;
 }
 
 interface Member {
@@ -119,7 +123,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   channelType,
   openSalesTeamMemberDrawer,
   onAddCustomer,
+  onAddMembersClick,
 }) => {
+  const location = useLocation();
   const channel = useAppSelector(getCurrentChannel);
   const { theme } = React.useContext(ThemeContext);
   const userData = useAppSelector(getUserData);
@@ -161,6 +167,21 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const isAllowAddTeamMember = true;
   // (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
   // customer?.inviteId === channel?.customerId;
+
+  const getInitialValue = (): ThreadTypeEnum => {
+    if (location.pathname === ALL_ROUTES.THREAD_GROUPS_ROUTE.path) {
+      return ChannelTypeEnum.GROUPTHREAD;
+    }
+    // For /admin/thread, use Redux state if it's a valid ThreadTypeEnum, otherwise default to CUSTOMERTHREAD
+    if (
+      threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD ||
+      threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD ||
+      threadTabNavigationValue === ChannelTypeEnum.GROUPTHREAD
+    ) {
+      return threadTabNavigationValue as ThreadTypeEnum;
+    }
+    return ChannelTypeEnum.CUSTOMERTHREAD;
+  };
 
   const onAddMember = (teamMemberIds: string[]) => {
     addChannelMembers({
@@ -879,7 +900,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 height: member?.self ? 69 : 103,
               }}
             >
-              {memberType !== 'guest'
+              {channelType !== ChannelTypeEnum.GROUPTHREAD
                 ? actions?.map(({ action, icon: Icon, text }) => {
                     const role =
                       member?.roleType === 'ADMIN' ? 'member' : 'admin';
@@ -926,9 +947,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     );
                   })
                 : groupActions?.map(({ action, icon: Icon, text }) => {
-                    const role =
-                      member?.roleType === 'ADMIN' ? 'member' : 'admin';
-
                     const text_ =
                       text === 'Make as Admin'
                         ? member?.roleType === 'ADMIN'
@@ -1047,65 +1065,141 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     // },
   ];
 
+  console.log('channel47', channel);
+
   return (
     <div className="threads-details-item-root">
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexColAlCenterJcCenter,
-          ...globalStyles.mB20,
-          width: '100%',
-        }}
-      >
-        <Avatar
-          size="medium"
-          title={title}
-          id={channel?.id}
-          variant={isActive ? 'user' : 'locked'}
-          emojiId={
-            customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
-          }
-        />
+      {channelType === ChannelTypeEnum.GROUPTHREAD ? (
         <div
           style={{
-            ...theme.fontConfig.regular,
-            paddingTop: 6,
-            ...globalStyles.font14,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
+            border: '1px solid #D9D9D9',
+            borderRadius: '8px',
+            backgroundColor: '#fff',
+            padding: '12px',
+            ...globalStyles.mB8,
           }}
         >
-          {title}
+          <Avatar
+            size="medium"
+            title={title}
+            id={channel?.id}
+            variant={isActive ? 'user' : 'locked'}
+            emojiId={
+              customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
+            }
+          />
+          <div
+            style={{ ...theme.fontConfig.regular, color: '#000' }}
+            className="comms-font-size-regular"
+          >
+            {title}
+          </div>
+
+          {channel?.description && (
+            <div
+              style={{ ...theme.fontConfig.regular, color: '#8C8C8C' }}
+              className="comms-font-size-regular"
+            >
+              {channel?.description}
+            </div>
+          )}
+
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              color: '#000',
+              marginTop: 12,
+            }}
+            className="comms-font-size-regular"
+          >
+            Group Type
+          </div>
+
+          <div
+            style={{ ...theme.fontConfig.regular, color: '#8C8C8C' }}
+            className="comms-font-size-regular"
+          >
+            {channel?.waProvider && channel?.waProvider === 'WAHA'
+              ? 'WAHA'
+              : 'Internal Group'}
+          </div>
         </div>
+      ) : (
         <div
-          style={{ ...theme.fontConfig.regular, paddingTop: 6 }}
-          className="comms-font-size-regular"
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColAlCenterJcCenter,
+            ...globalStyles.mB20,
+            width: '100%',
+          }}
         >
-          {userType === 'teamMember'
-            ? `Team Member • ${teamMember?.role}`
-            : `${customer?.distributorCode} • ${
-                channel?.teamMembers?.length
-                  ? channel?.teamMembers?.length
-                  : 0 +
-                    (channel?.customers?.length
-                      ? channel?.customers?.length
-                      : 0)
-              } Members`}
+          <Avatar
+            size="medium"
+            title={title}
+            id={channel?.id}
+            variant={isActive ? 'user' : 'locked'}
+            emojiId={
+              customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
+            }
+          />
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              paddingTop: 6,
+              ...globalStyles.font14,
+            }}
+          >
+            {title}
+          </div>
+          <div
+            style={{ ...theme.fontConfig.regular, paddingTop: 6 }}
+            className="comms-font-size-regular"
+          >
+            {userType === 'teamMember'
+              ? `Team Member • ${teamMember?.role}`
+              : `${customer?.distributorCode} • ${
+                  channel?.teamMembers?.length
+                    ? channel?.teamMembers?.length
+                    : 0 +
+                      (channel?.customers?.length
+                        ? channel?.customers?.length
+                        : 0)
+                } Members`}
+          </div>
         </div>
-      </div>
+      )}
       {/* {userType === 'teamMember' && (
         <div className="thread-list-item-container">
           {getListItem(SHARED_SVGS.Message, 'Message', () => {})}
         </div>
       )} */}
-      <div className="thread-list-item-container">
-        {topListItems?.map((item, index) => (
-          <>
-            {getListItem(item?.icon, item?.name, item?.action)}
-            {index !== 2 && <div className="hr-line" />}
-          </>
-        ))}
+      <div
+        className="thread-list-item-container"
+        style={{
+          ...(channelType === ChannelTypeEnum.GROUPTHREAD
+            ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+            : {}),
+        }}
+      >
+        {getInitialValue() !== ChannelTypeEnum.GROUPTHREAD &&
+          topListItems?.map((item, index) => (
+            <>
+              {getListItem(item?.icon, item?.name, item?.action)}
+              {index !== 2 && <div className="hr-line" />}
+            </>
+          ))}
       </div>
 
-      <div className="thread-list-item-container">
+      <div
+        className="thread-list-item-container"
+        style={{
+          ...(channelType === ChannelTypeEnum.GROUPTHREAD
+            ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+            : {}),
+        }}
+      >
         {bottomListItems?.map((item, index) => (
           <>
             {getListItem(item?.icon, item?.name, item?.action)}
@@ -1117,9 +1211,55 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       {isAllowAddTeamMember && (
         <div
           className="thread-list-item-container"
-          style={{ ...globalStyles.pT10, ...globalStyles.pB10 }}
+          style={{
+            ...globalStyles.pT10,
+            ...globalStyles.pB10,
+            ...(channelType === ChannelTypeEnum.GROUPTHREAD
+              ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+              : {}),
+          }}
         >
-          <div className="thread-list-item">{createTeamMemberPopup()}</div>
+          <div className="thread-list-item">
+            {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
+              <div
+                style={{
+                  ...globalStyles.flexRowAlCenter,
+                  ...globalStyles.displayFlex,
+                  backgroundColor: '#F5F5F5',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  alignSelf: 'stretch',
+                  width: '100%',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <p className=" addMember-container">
+                  {channelType === ChannelTypeEnum.GROUPTHREAD
+                    ? 'Members'
+                    : 'Add members'}{' '}
+                  (
+                  {(channel?.teamMembers?.length ?? 0) +
+                    (channel?.customers?.length ?? 0) +
+                    (channel?.nonPlatformMembers?.length ?? 0)}
+                  )
+                </p>
+                <div
+                  className="add-button-container"
+                  onClick={onAddMembersClick}
+                >
+                  <img
+                    src={Z_SVGS.Add}
+                    style={{ height: 16, width: 16, ...globalStyles.mR2 }}
+                    alt="add"
+                  />
+                  <span className="add-button-container-text">Add</span>
+                </div>
+              </div>
+            ) : (
+              createTeamMemberPopup()
+            )}
+          </div>
           <div className="hr-line" />
           {/* <div className="thread-list-item">
             <div

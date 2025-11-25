@@ -11,12 +11,15 @@ import moment from 'moment-timezone';
 import { useNavigate, useLocation } from 'react-router-dom';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
+  Button,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  CustomFooter,
   CustomPopUp,
   CustomSvg,
   EmptyViewNew,
   SHARED_PNGS,
+  SHARED_SVGS,
   TableSkeleton,
   colors,
 } from '@zonofi/shared';
@@ -45,6 +48,9 @@ import {
   PaymentScreenModeEnum,
   PaymentTransactionDoctype,
   clearAppliedFilter,
+  getSiftByScreen,
+  updateIndividualSiftByKeyAndScreen,
+  updateAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -57,6 +63,7 @@ import { Hoverable } from 'react-native-web-hover';
 import { TouchableOpacity } from 'react-native';
 import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
 import { ZoButton } from '@zonofi/zo-components';
+import Icon from 'react-native-easy-icon';
 
 export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -86,9 +93,16 @@ export const PaymentsScreen: React.FC = () => {
   const [pageSize, setPageSize] = useState(20);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [popup, setPopup] = useState(false);
+  const [checkBoxEnable, setCheckBoxEnable] = useState<boolean>(false);
+
+  const [selectedPaymentIds, setSelectedPaymentIds] = useState<string[]>([]);
 
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.PAYMENTS_SCREEN)
+  );
+
+  const getSiftScreenList = useAppSelector(
+    getSiftByScreen(SiftScreenEnum.PAYMENTS_SCREEN)
   );
 
   const navigate = useNavigate();
@@ -161,6 +175,7 @@ export const PaymentsScreen: React.FC = () => {
   };
 
   useEffect(() => {
+    dispatch(clearAppliedFilter());
     getPaymentFilter({
       sellerWorkspaceId: workspaceId,
     });
@@ -264,8 +279,35 @@ export const PaymentsScreen: React.FC = () => {
     }
   };
 
+  const handlePaymentReciept = async () => {
+    const updatePaidStatus = getSiftScreenList?.paymentStatus?.map((each) => {
+      return each?.id === 'PAID' ? { ...each, selected: true } : each;
+    });
+
+    await dispatch(
+      updateIndividualSiftByKeyAndScreen({
+        value: updatePaidStatus,
+        key: 'paymentStatus',
+        screen: SiftScreenEnum.PAYMENTS_SCREEN,
+      })
+    );
+    dispatch(
+      updateAppliedFiltersByScreen({
+        screen: SiftScreenEnum.PAYMENTS_SCREEN,
+      })
+    );
+
+    setCheckBoxEnable(true);
+  };
+
   useEffect(() => {
     getPaymentsData('fetch');
+    const isPaidSelected = getSiftScreenList?.paymentStatus?.find(
+      (item) => item.id === 'PAID'
+    )?.selected;
+    if (!isPaidSelected) {
+      setCheckBoxEnable(false);
+    }
   }, [
     pageNo,
     sortBy,
@@ -357,14 +399,14 @@ export const PaymentsScreen: React.FC = () => {
                     // width: 20,
                   }}
                 >
-                  <CustomSvg
+                  {/* <CustomSvg
                     svg={SVGS.Download}
                     height={18}
                     width={18}
                     colors={{
                       fill: '#33A7E8',
                     }}
-                  />
+                  /> */}
                 </View>
                 <Text
                   style={{
@@ -374,8 +416,9 @@ export const PaymentsScreen: React.FC = () => {
                     // marginBottom: 3,
                   }}
                 >
-                  Download
+                  Bulk Action
                 </Text>
+                <img src={SHARED_SVGS.ArrowDownBlue} alt="arrowDownBlue" />
               </View>
             }
             iconStyles={{
@@ -395,57 +438,68 @@ export const PaymentsScreen: React.FC = () => {
             arrow={false}
             position={['bottom left', 'bottom right']}
             content={
-              <View
+              <div
                 style={{
                   backgroundColor: theme.dropDown.background,
                   borderWidth: 1,
                   borderColor: colors.chineseWhite.primary,
                   borderRadius: 6,
                   borderStyle: 'solid',
-                  paddingVertical: 8,
+                  paddingTop: 8,
+                  paddingBottom: 8,
                 }}
               >
-                <Hoverable>
-                  {({ hovered }) => (
-                    <TouchableOpacity
-                      onPress={() => {
-                        setPopup(false);
-                        getPaymentsData('download');
-                      }}
-                      style={[
-                        {
-                          paddingHorizontal: 14,
-                          paddingVertical: 10,
-                          alignItems: 'center',
-                          flexDirection: 'row',
-                          backgroundColor: hovered ? '#EBF6FD' : 'transparent',
-                        },
-                      ]}
-                    >
-                      <CustomSvg
-                        svg={SVGS.Download}
-                        height={18.5}
-                        width={18.5}
-                        colors={{
-                          fill: '#3E3C3C',
-                        }}
-                      />
-                      <Text
-                        style={[
-                          {
-                            paddingLeft: 8,
-                            fontSize: 16,
-                            color: theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                          },
-                        ]}
-                      >
-                        Download Payments
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </Hoverable>
-              </View>
+                <div
+                  onClick={() => {
+                    setPopup(false);
+                    getPaymentsData('download');
+                  }}
+                  style={{
+                    padding: '10px 14px',
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                    backgroundColor: hovered ? '#EBF6FD' : 'transparent',
+                  }}
+                >
+                  <span
+                    style={{
+                      paddingLeft: 8,
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      cursor: 'pointer',
+                    }}
+                    className="extra-jsx-download-text"
+                  >
+                    Download Payments
+                  </span>
+                </div>
+                {/* <div
+                  onClick={() => {
+                    setPopup(false);
+                    handlePaymentReciept();
+                  }}
+                  style={{
+                    padding: '10px 14px',
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                    backgroundColor: hovered ? '#EBF6FD' : 'transparent',
+                  }}
+                >
+                  <span
+                    style={{
+                      paddingLeft: 8,
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      cursor: 'pointer',
+                    }}
+                    className="extra-jsx-download-text"
+                  >
+                    Send Payment Reciept
+                  </span>
+                </div> */}
+              </div>
             }
           />
         )}
@@ -631,6 +685,9 @@ export const PaymentsScreen: React.FC = () => {
               setSortDirection={setSortDirection}
               handleNavigate={navigateDetailPage}
               onOpenDetails={onOpenDetails}
+              selectedPaymentIds={selectedPaymentIds}
+              setSelectedPaymentIds={setSelectedPaymentIds}
+              checkBoxEnable={checkBoxEnable}
             />
           ) : isSearchShow ? (
             <EmptyViewNew
@@ -676,6 +733,17 @@ export const PaymentsScreen: React.FC = () => {
             />
           )}
         </View>
+        {selectedPaymentIds?.length > 0 && (
+          <CustomFooter
+            left={
+              <span
+                style={{ color: '#ffffff' }}
+                className="primary-font-regular"
+              >{`${selectedPaymentIds?.length} payments selected`}</span>
+            }
+            right={<ZoButton onClick={() => {}} label="send payment receipt" />}
+          />
+        )}
         {openDetailsDrawer && (
           <ReviewAcceptPaymentDrawer
             isOpen={openDetailsDrawer}

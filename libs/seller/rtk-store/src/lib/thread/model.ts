@@ -512,10 +512,11 @@ export interface CreateGroupRequest {
   };
   body: {
     workspaceId: string;
-    channelName: string;
-    channelSubType: GroupTypeEnum;
-    description: string;
-    groupMembers: {
+    id?: string;
+    channelName?: string;
+    channelSubType?: GroupTypeEnum;
+    description?: string;
+    groupMembers?: {
       customers?: {
         mobile: string;
         role: string;

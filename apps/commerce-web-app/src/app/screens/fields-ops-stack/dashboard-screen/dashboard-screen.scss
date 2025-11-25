@@ -4,6 +4,7 @@
   flex: 1;
   overflow: hidden;
 }
+
 .field-ops-dashboard-screen {
   display: flex;
   flex-direction: column;
@@ -16,5 +17,6 @@
   border-top-right-radius: 0px;
   flex: 1;
   overflow-y: auto;
-  gap: 4px;
+  padding: 16px;
+  gap: 16px;
 }
