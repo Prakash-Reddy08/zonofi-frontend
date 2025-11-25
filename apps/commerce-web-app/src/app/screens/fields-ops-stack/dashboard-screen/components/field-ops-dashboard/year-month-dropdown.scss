@@ -43,8 +43,16 @@
     .month-list {
       display: flex;
       flex-direction: column;
-      width: 100px;
+      // width: 100px;
       overflow-y: auto;
+    }
+
+    .year-list {
+      width: 80px;
+    }
+
+    .month-list {
+      width: 120px;
     }
 
     .year-item,
@@ -54,11 +62,11 @@
       white-space: nowrap;
 
       &:hover {
-        background-color: #f2f2f2;
+        background-color: #EBF6Fd;
       }
 
       &.selected {
-        background-color: #e6f7ff;
+        background-color: #EBF6Fd;
         font-weight: 600;
       }
 
