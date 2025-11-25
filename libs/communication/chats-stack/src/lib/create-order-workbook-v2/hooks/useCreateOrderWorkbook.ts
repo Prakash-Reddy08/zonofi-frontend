@@ -20,7 +20,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isUndefined, set } from 'lodash';
 import { RowItem } from '../model';
-import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';

@@ -37,18 +37,6 @@ export const ProductTitleEditor: React.FC<
       e.preventDefault();
       e.stopPropagation();
 
-      // if nothing active, activate first result
-      if (context.activeProductItem === -1) {
-        context.setActiveProductItem(0);
-      } else {
-        context.setActiveProductItem(
-          Math.min(
-            context.activeProductItem + 1,
-            context.listProductsAPIResponse?.data?.products?.length - 1
-          )
-        );
-      }
-
       // 🔥 Transfer focus to dropdown container so keys go there
       context.dropdownRef.current?.focus();
       return;

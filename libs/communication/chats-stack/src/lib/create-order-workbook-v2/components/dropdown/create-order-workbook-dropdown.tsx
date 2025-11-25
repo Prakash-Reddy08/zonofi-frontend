@@ -1,12 +1,13 @@
 import { getFormattedAmount } from '@zonofi/common';
 import { highlight, SHARED_SVGS, Tooltip } from '@zonofi/shared';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { TailSpin } from 'react-loader-spinner';
 import Parser from 'html-react-parser';
 import { Product, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { RowItem } from '../../model';
 import './create-order-workbook-dropdown.scss';
 import { isUndefined } from 'lodash';
+import { scrollToItem } from '@zonofi/shared';
 
 interface CreateOrderWorkbookDropdownProps {
   onSelectProduct: (item: Product) => any;
@@ -14,15 +15,17 @@ interface CreateOrderWorkbookDropdownProps {
   isLoading: boolean;
   searchKey: string;
   total: number;
-  productsList: Product[] | undefined;
+  productsList: Product[];
   addingToCart: boolean;
   pvidAddingToCart: number | undefined;
   dataRows: RowItem[];
   activeProductItem: number;
+  setActiveProductItem: (val: number) => void;
   dropdownListItemsRef: any;
-  activeRow?: number;
+  activeRow: number;
   className?: string;
   dropDownMaxHeight?: number;
+  dropdownRef: any;
 }
 
 export const CreateOrderWorkbookDropdown: React.FC<
@@ -38,11 +41,56 @@ export const CreateOrderWorkbookDropdown: React.FC<
   pvidAddingToCart,
   dataRows,
   activeProductItem,
+  setActiveProductItem,
   dropdownListItemsRef,
   activeRow,
   className,
   dropDownMaxHeight,
+  dropdownRef,
 }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const keyboardHandler = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (activeIndex > 0) {
+        const nextIndex = activeIndex - 1;
+        scrollToItem(dropdownRef, dropdownListItemsRef, nextIndex);
+        setActiveIndex(nextIndex);
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (productsList && activeIndex === productsList?.length - 1) {
+        return;
+      }
+      const nextIndex = activeIndex + 1;
+      scrollToItem(dropdownRef, dropdownListItemsRef, nextIndex);
+      setActiveIndex(nextIndex);
+    } else if (e.key === 'Enter') {
+      let isAddingSameProduct = dataRows?.find(
+        (i) =>
+          i?.productVariantId ===
+          productsList?.[activeIndex]?.productVariants?.[0]?.productVariantId
+      );
+      if (isAddingSameProduct) {
+        console.log('isAddingSameProduct: ', isAddingSameProduct);
+        return;
+      } else {
+        const isReplaceProduct =
+          dataRows?.[activeRow]?.productVariantId ||
+          dataRows?.[activeRow]?.poFileLineId;
+        console.log('isReplaceProduct: ', isReplaceProduct);
+        if (isReplaceProduct) {
+          // Replace Product
+          console.log('replace product');
+          onReplaceProduct(productsList?.[activeIndex]);
+        } else {
+          onSelectProduct(productsList?.[activeIndex]);
+        }
+      }
+    }
+  };
+
   const isProductAlreadyAdded = (productVariantId: number) => {
     if (dataRows) {
       return dataRows?.find((i) => i?.productVariantId === productVariantId);
@@ -59,6 +107,13 @@ export const CreateOrderWorkbookDropdown: React.FC<
     }
     return false;
   }, [dataRows, activeRow]);
+
+  useEffect(() => {
+    document.addEventListener('keydown', keyboardHandler);
+    return () => {
+      document.removeEventListener('keydown', keyboardHandler);
+    };
+  }, [activeIndex, activeRow, dataRows]);
 
   return isLoading ? (
     <div className="create-order-workbook-table-dropdown-loading">
@@ -101,9 +156,9 @@ export const CreateOrderWorkbookDropdown: React.FC<
             }
           };
           return (
-            <button
+            <div
               className={`create-order-workbook-table-dropdown-result-list-item ${
-                activeProductItem === index
+                activeIndex === index
                   ? 'create-order-workbook-table-dropdown-result-list-active'
                   : ''
               }`}
@@ -180,7 +235,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                 )}
                 {getFormattedAmount(item?.productVariants?.[0]?.price)}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>

@@ -134,8 +134,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     dropdownState,
   };
 
-  console.log('activeProductItem: ', activeProductItem);
-
   if (
     (cartAPIResponse?.isLoading &&
       cartAPIResponse?.originalArgs?.isFirstCall) ||
@@ -214,7 +212,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             isLoading={listProductsAPIResponse?.isLoading}
             searchKey={searchKey}
             total={listProductsAPIResponse?.data?.total || 0}
-            productsList={listProductsAPIResponse?.data?.products}
+            productsList={listProductsAPIResponse?.data?.products || []}
             addingToCart={
               addToCartAPIResponse?.isLoading ||
               editOrderResponse?.isLoading ||
@@ -230,10 +228,12 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             }
             dataRows={dataRows}
             activeProductItem={activeProductItem}
+            setActiveProductItem={setActiveProductItem}
             dropdownListItemsRef={dropdownListItemsRef}
             activeRow={dropdownState.rowIndex ?? 0}
             className="dropdown-bottom"
             dropDownMaxHeight={260}
+            dropdownRef={dropdownRef}
           />
         </div>
       )}
