@@ -79,7 +79,7 @@ interface threadListItemProps {
   channelType?: ChannelTypeEnum;
   openSalesTeamMemberDrawer?: (
     displayName: string,
-    phoneNumber: string
+    phoneNumber: string,
   ) => void;
   onAddCustomer?: () => void;
   onAddMembersClick?: () => void;
@@ -157,7 +157,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
   const isTeamMemberThread =
     channel?.customers?.some(
-      (item) => item?.inviteId === channel?.customerId
+      (item) => item?.inviteId === channel?.customerId,
     ) || filteredTeamMembers?.some((item) => item?.id === channel?.customerId);
   const [createThread, createThreadResponse] = useCreateThreadMutation();
   const actionToastData = useAppSelector(getActionToastData);
@@ -214,7 +214,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   };
 
   const [selectedTeamMembers, setSelectedTeamMembers] = useState<TeamMember[]>(
-    []
+    [],
   );
 
   const [popup, setPopup] = useState({
@@ -237,7 +237,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         title: actionToastContentData.title,
         description: actionToastContentData.description,
         type: MultiToastType.SUCCESS,
-      })
+      }),
     );
   };
 
@@ -339,7 +339,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const renderTeamMemberItem = (teamMember: TeamMember) => {
     const alreadyAdded = channel?.teamMembers?.some(
-      (item) => item?.inviteId === teamMember?.id
+      (item) => item?.inviteId === teamMember?.id,
     );
     return (
       <div className="team-member-list-item">
@@ -348,8 +348,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             alreadyAdded
               ? SHARED_SVGS.ChechBoxGreySVG
               : selectedTeamMembers?.some((item) => item?.id === teamMember?.id)
-              ? SHARED_SVGS.CheckBoxBlueSVG
-              : SHARED_SVGS.CheckBoxDefault
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.CheckBoxDefault
           }
           style={{
             height: 15,
@@ -362,11 +362,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           onClick={() => {
             if (!alreadyAdded) {
               const isMemberIncludes = selectedTeamMembers?.some(
-                (item) => item?.id === teamMember?.id
+                (item) => item?.id === teamMember?.id,
               );
               if (isMemberIncludes) {
                 setSelectedTeamMembers(
-                  selectedTeamMembers?.filter((x) => x?.id !== teamMember?.id)
+                  selectedTeamMembers?.filter((x) => x?.id !== teamMember?.id),
                 );
               } else {
                 setSelectedTeamMembers([...selectedTeamMembers, teamMember]);
@@ -418,7 +418,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   React.useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
       const data = getSortedData(
-        teamMemberResponse?.data?.filter((i) => i?.id !== uuid)
+        teamMemberResponse?.data?.filter((i) => i?.id !== uuid),
       );
       setFilteredTeamMembers(data);
     }
@@ -427,7 +427,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   React.useEffect(() => {
     if (searchInput && searchInput?.length > 0) {
       const data = getSortedData(
-        teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? []
+        teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? [],
       );
       const filteredList = searchInput
         ? data?.filter(
@@ -437,14 +437,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 ?.includes(searchInput?.toLowerCase()?.replace(' ', '')) ||
               x?.mobile
                 ?.toLowerCase()
-                ?.includes(searchInput?.toLowerCase()?.replace(' ', ''))
+                ?.includes(searchInput?.toLowerCase()?.replace(' ', '')),
           )
         : data;
       setFilteredTeamMembers(filteredList ?? []);
     } else {
       const data =
         getSortedData(
-          teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? []
+          teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? [],
         ) || [];
       setFilteredTeamMembers(data ?? []);
     }
@@ -471,7 +471,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       text: 'Make as Admin',
       action: (id: string, rest: string) => {
         const memberName = channel?.teamMembers?.find(
-          (x) => x?.inviteId === id
+          (x) => x?.inviteId === id,
         )?.employeeName;
         setToastMsg({
           toast: false,
@@ -514,7 +514,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       action: (id: string, displayName?: string, phoneNumber?: string) => {
         openSalesTeamMemberDrawer?.(
           displayName ?? '',
-          appendCountryCode(phoneNumber ?? '')
+          appendCountryCode(phoneNumber ?? ''),
         );
       },
     },
@@ -561,7 +561,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             justifyContent: 'space-between',
           }}
         >
-          <p className=" addMember-container">
+          <p className=" addMember-container" style={{ ...globalStyles.mL12 }}>
             Add members (
             {(channel?.teamMembers?.length ?? 0) +
               (channel?.customers?.length ?? 0) +
@@ -625,7 +625,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           </div>
           <div className="team-member-list-item-container">
             {filteredTeamMembers?.map((member: TeamMember) =>
-              renderTeamMemberItem(member)
+              renderTeamMemberItem(member),
             )}
           </div>
 
@@ -682,7 +682,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const renderLeaveThreadData = (
     string: string,
     type: string,
-    actionType: string
+    actionType: string,
   ) => {
     if (channelType !== ChannelTypeEnum.GROUPTHREAD) {
       return (
@@ -736,7 +736,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     } else {
                       if (type === 'remove') {
                         setSelectedTeamMemberName(
-                          teamMember?.employeeName ?? ''
+                          teamMember?.employeeName ?? '',
                         );
                       }
                       onRemoveMember(teamMember?.inviteId);
@@ -835,8 +835,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   ? loggedInUser === 'distributor'
                     ? ' (You)'
                     : userType === 'seller' && loggedInUser === 'principal'
-                    ? ' (You)'
-                    : ''
+                      ? ' (You)'
+                      : ''
                   : ''
               }`}{' '}
               <MemberChip memberType={memberType} />
@@ -1019,9 +1019,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const title = titleTruncate(
     userType === 'teamMember'
-      ? teamMember?.employeeName ?? 'NA'
-      : customer?.companyName ?? 'NA',
-    50
+      ? (teamMember?.employeeName ?? 'NA')
+      : (customer?.companyName ?? 'NA'),
+    50,
   );
 
   const topListItems = [
@@ -1064,8 +1064,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     //   },
     // },
   ];
-
-  console.log('channel47', channel);
 
   return (
     <div className="threads-details-item-root">
@@ -1210,9 +1208,17 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       {isAllowAddTeamMember && (
         <div
           className="thread-list-item-container"
-          style={{ ...globalStyles.pT10, ...globalStyles.pB10 }}
+          style={{
+            ...globalStyles.pB10,
+            ...(channelType === ChannelTypeEnum.GROUPTHREAD
+              ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+              : {}),
+          }}
         >
-          <div className="thread-list-item">
+          <div
+            className="thread-list-item"
+            style={{ ...globalStyles.pT0, paddingLeft: 0 }}
+          >
             {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
               <div
                 style={{
@@ -1334,7 +1340,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedCustomer(customer);
                   },
                 },
-                'customer'
+                'customer',
               )}
               <div className="hr-line" />
               {customer?.team?.map((team) => (
@@ -1362,7 +1368,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                         setSelectedTeamMember(member);
                       },
                     },
-                    'customer'
+                    'customer',
                   )}
                   <div className="hr-line" />
                 </>
@@ -1389,7 +1395,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedCustomer(undefined);
                   },
                 },
-                'team-member'
+                'team-member',
               )}
               <div className="hr-line" />
             </>
@@ -1414,7 +1420,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedCustomer(undefined);
                   },
                 },
-                member?.userType === 'Sales' ? 'team-member' : 'cfa'
+                member?.userType === 'Sales' ? 'team-member' : 'cfa',
               )}
               <div className="hr-line" />
             </>
@@ -1439,7 +1445,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   },
                   phone: member?.phoneNumber ?? '',
                 },
-                'guest'
+                'guest',
               )}
               <div className="hr-line" />
             </>
