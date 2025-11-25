@@ -83,6 +83,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     handleSearchChange,
     dropdownState,
     setDropdownState,
+    onClickProduct,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -208,18 +209,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
           ref={dropdownRef}
         >
           <CreateOrderWorkbookDropdown
-            dropdownRef={dropdownRef}
-            onSelectProduct={(item) => {
-              const isReplace =
-                dataRows[dropdownState.rowIndex!]?.productVariantId ||
-                dataRows[dropdownState.rowIndex!]?.poFileLineId;
-              if (isReplace) {
-                onReplaceProduct(item);
-              } else {
-                onSelectProduct(item);
-              }
-              closeDropdown();
-            }}
+            onSelectProduct={onClickProduct}
             onReplaceProduct={onReplaceProduct}
             isLoading={listProductsAPIResponse?.isLoading}
             searchKey={searchKey}

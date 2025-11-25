@@ -101,7 +101,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
             }
           };
           return (
-            <div
+            <button
               className={`create-order-workbook-table-dropdown-result-list-item ${
                 activeProductItem === index
                   ? 'create-order-workbook-table-dropdown-result-list-active'
@@ -180,7 +180,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                 )}
                 {getFormattedAmount(item?.productVariants?.[0]?.price)}
               </span>
-            </div>
+            </button>
           );
         })}
       </div>

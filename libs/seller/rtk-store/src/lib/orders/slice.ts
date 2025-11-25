@@ -291,7 +291,7 @@ export const ordersSlice = createSlice({
         JSON.stringify(state.activePOOrder)
       );
 
-      const matchedFileIndex = activeOrder.files.findIndex(
+      const matchedFileIndex = activeOrder?.files?.findIndex(
         (poFile) => poFile.id === action.payload.response?.pofileId
       );
       if (matchedFileIndex > -1) {

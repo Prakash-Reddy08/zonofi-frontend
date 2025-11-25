@@ -1005,6 +1005,18 @@ export const useCreateOrderWorkbook = ({
     [onDeleteProduct]
   );
 
+  const onClickProduct = (item: Product) => {
+    const isReplace =
+      dataRows[dropdownState.rowIndex!]?.productVariantId ||
+      dataRows[dropdownState.rowIndex!]?.poFileLineId;
+    if (isReplace) {
+      onReplaceProduct(item);
+    } else {
+      onSelectProduct(item);
+    }
+    closeDropdown();
+  };
+
   return {
     showKeys,
     setShowKeys,
@@ -1060,5 +1072,6 @@ export const useCreateOrderWorkbook = ({
     handleSearchChange,
     dropdownState,
     setDropdownState,
+    onClickProduct,
   };
 };
