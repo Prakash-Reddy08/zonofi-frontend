@@ -444,10 +444,11 @@ export const ConversationView: React.FC<ConversationProps> = ({
       />
       <AddMemberToGroupDrawer
         addCustomersToRedux={true}
+        buttonText="Next"
         drawerVariant="customers"
+        headerText="Select customer"
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
-        headerText="Select customer"
         onClose={() => {
           dispatch(closeChatActionDrawer());
         }}

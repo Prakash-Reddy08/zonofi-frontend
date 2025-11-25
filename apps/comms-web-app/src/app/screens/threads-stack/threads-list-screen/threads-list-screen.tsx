@@ -309,6 +309,7 @@ export const ThreadsListScreen: React.FC = () => {
         {...(addMemberMode === 'createGroup' && {
           groupCustomers: groupCustomers,
           groupTeamMembers: groupTeamMembers,
+          headerText: 'Add Members to the Group',
           onAddCustomers: onAddCustomers,
           onAddMembers: onAddTeamMembers,
           resetTrigger: resetDrawerState,
@@ -319,6 +320,7 @@ export const ThreadsListScreen: React.FC = () => {
             channelName: channel?.channelName || '',
             channelType: channel?.channelType || '',
           },
+          headerText: 'Add Members to the Group',
           resetOnClose: true,
           useInternalHandler: true,
         })}
