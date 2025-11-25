@@ -1183,12 +1183,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             : {}),
         }}
       >
-        {topListItems?.map((item, index) => (
-          <>
-            {getListItem(item?.icon, item?.name, item?.action)}
-            {index !== 2 && <div className="hr-line" />}
-          </>
-        ))}
+        {getInitialValue() !== ChannelTypeEnum.GROUPTHREAD &&
+          topListItems?.map((item, index) => (
+            <>
+              {getListItem(item?.icon, item?.name, item?.action)}
+              {index !== 2 && <div className="hr-line" />}
+            </>
+          ))}
       </div>
 
       <div
