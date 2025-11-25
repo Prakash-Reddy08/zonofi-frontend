@@ -119,6 +119,8 @@ import DispatchNoteNotFound from './dispatch-note-not-found.svg';
 import UsersIcon from './users-icon.svg';
 import BillIcon from './bill.svg';
 import EmptyCart from './empty-cart.svg';
+import ProductsIcon from './products-icon.svg';
+import OrderIcon from './order-icon.svg';
 
 export const SVGS = {
   PhoneIcon,
@@ -242,4 +244,6 @@ export const SVGS = {
   UsersIcon,
   BillIcon,
   EmptyCart,
+  ProductsIcon,
+  OrderIcon,
 };

@@ -1,9 +1,9 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const LedgerCustomerConfig: Record<any, ColumnConfig> = {
-  sNo: {
-    name: 'S No.',
-  },
+  // sNo: {
+  //   name: 'S No.',
+  // },
   customerName: {
     name: 'Customer Name',
     field: 'component',

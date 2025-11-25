@@ -518,7 +518,6 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
-            iconSize={iconSize}
           />
         </View>
       ) : null,

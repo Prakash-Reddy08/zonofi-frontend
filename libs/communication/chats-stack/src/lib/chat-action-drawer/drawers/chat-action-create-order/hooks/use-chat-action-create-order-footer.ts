@@ -50,8 +50,12 @@ export const useChatActionCreateOrderFooter = ({
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
+    }
     return CurrentPage.THREADS;
   }, []);
+
   const isDraftOrder = useMemo(() => {
     return [
       OrderStatusEnum.ORDER_CREATED,
@@ -59,17 +63,19 @@ export const useChatActionCreateOrderFooter = ({
       OrderStatusEnum.DRAFT,
     ].includes(cartAPIResponse?.data?.files?.[0]?.status || '');
   }, [cartAPIResponse]);
+
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
               CurrentPage.SEARCH_AND_ADD_PRODUCT,
               CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
             ].includes(currentPage)
           ? selectedCustomer?.id
           : '',
-    [currentChannel, currentPage, selectedCustomer]
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
 
   const poFileId = useMemo(
@@ -79,6 +85,7 @@ export const useChatActionCreateOrderFooter = ({
         : cartAPIResponse?.data?.files?.[0]?.id,
     [cartAPIResponse, orderId, orderStatus]
   );
+
   const handleUpdatePONumber = (newPoNumber: string) => {
     updatePOFileAPI({
       body: {
@@ -91,12 +98,14 @@ export const useChatActionCreateOrderFooter = ({
       fetchPoDetails: false,
     });
   };
+
   const handleNotifyToBuyer = () => {
     notifyToBuyer({
       sellerWorkspaceId: currentChannel?.workspaceId || '',
       poFileId: poFileId,
     });
   };
+
   const currentPoNumber = useMemo(
     () =>
       orderId && orderStatus === 'SubmittedByCustomer'
@@ -110,9 +119,11 @@ export const useChatActionCreateOrderFooter = ({
     setIsPopupOpen(false);
     popupRef?.current?.close();
   };
+
   useEffect(() => {
     setNewPoNumber(currentPoNumber || '');
   }, [currentPoNumber]);
+
   useEffect(() => {
     if (updatePOFileAPIResponse?.isSuccess) {
       callCartAPI({
@@ -123,6 +134,7 @@ export const useChatActionCreateOrderFooter = ({
       setAddPoNumber(false);
     }
   }, [updatePOFileAPIResponse]);
+
   useEffect(() => {
     if (notifyToBuyerResponse.isSuccess) {
       triggerToastMessage({
@@ -131,6 +143,7 @@ export const useChatActionCreateOrderFooter = ({
       });
     }
   }, [notifyToBuyerResponse]);
+
   return {
     isJtbdTourActive,
     discountInputValue,

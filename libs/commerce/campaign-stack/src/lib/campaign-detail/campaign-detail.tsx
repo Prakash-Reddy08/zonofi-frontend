@@ -358,13 +358,6 @@ export const CampaignDetail = () => {
             productsdata?.selectedIds?.length > 0) ||
             productsdata?.selectedAllProducts) && (
             <CustomFooter
-              customInnerStyles={{
-                paddingLeft: 16,
-                paddingRight: 16,
-                paddingTop: 8,
-                paddingBottom: 8,
-              }}
-              // position=''
               left={
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <GetString
@@ -381,33 +374,18 @@ export const CampaignDetail = () => {
                   <div
                     onClick={() => {
                       productsdata?.setSelectedIds([]);
-                      productsdata?.setSelectedAllProducts(false);
                     }}
                     style={{ cursor: 'ponter' }}
                   >
                     <GetString
-                      text={`${productsdata?.selectedIds?.length} Products Selected`}
-                      fontColor="#FFFFFF"
+                      text={'Clear Selection'}
+                      fontColor="#DD360C"
                       fontSize="14px"
                       fontStyle="regular"
-                      style={{ marginRight: 6 }}
-                    />
-                    <div
-                      onClick={() => {
-                        productsdata?.setSelectedIds([]);
+                      style={{
+                        cursor: 'pointer',
                       }}
-                      style={{ cursor: 'ponter' }}
-                    >
-                      <GetString
-                        text={'Clear Selection'}
-                        fontColor="#DD360C"
-                        fontSize="14px"
-                        fontStyle="regular"
-                        style={{
-                          cursor: 'pointer',
-                        }}
-                      />
-                    </div>
+                    />
                   </div>
                 </div>
               }

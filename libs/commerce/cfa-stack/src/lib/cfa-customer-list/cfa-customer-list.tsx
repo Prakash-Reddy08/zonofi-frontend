@@ -15,7 +15,7 @@ import {
   widthPercentageToDP as wp,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { TextInput } from 'react-native-paper';
+import { TextInput } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -306,27 +306,19 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               color={colors.gray.primary}
             />
             <TextInput
-              style={{ width: '90%' }}
-              theme={{
-                colors: {
-                  primary: colors.transparent.color,
-                  text: theme.text.primary,
-                  accent: colors.transparent.color,
-                  background: colors.transparent.color,
-                  placeholder: '#1D1D2240',
-                },
-                fonts: {
-                  regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                },
+              style={{
+                width: '90%',
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
-              underlineColor={colors.transparent.color}
+              placeholder={'Search by customer or Id'}
+              placeholderTextColor={'#1D1D2240'}
               value={value}
               onChangeText={(text) => {
                 if (textInputValidate(text).success) {
                   setValue(text);
                 }
               }}
-              placeholder={'Search by customer or Id'}
             />
           </View>
           {!_.isEmpty(cfaDetails) ? (

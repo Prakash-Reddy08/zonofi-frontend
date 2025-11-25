@@ -78,17 +78,19 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
     <div
       className={`customer-list-card ${isFirst ? 'first-card' : ''} ${
         isLast ? 'last-card' : ''
-      }`}
-      onClick={() =>
-        selectionMode
-          ? onCheckboxToggle?.(customer?.id)
-          : onCustomerSelect?.(
-              customer?.id,
-              customer?.customerName || customer?.companyName,
-              customer?.companyName,
-              customer?.phone
-            )
-      }
+      } `}
+      onClick={() => {
+        if (selectionMode) {
+          onCheckboxToggle?.(customer?.id);
+        } else {
+          onCustomerSelect?.(
+            customer?.id,
+            customer?.customerName || customer?.companyName,
+            customer?.companyName,
+            customer?.phone
+          );
+        }
+      }}
     >
       {selectionMode && (
         <img

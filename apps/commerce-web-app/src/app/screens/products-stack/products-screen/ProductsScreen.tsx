@@ -585,14 +585,14 @@ export const ProductsScreen: React.FC = () => {
           toast && (
             <CustomFooter
               left={
-                <Text
+                <span
                   style={{
                     color: theme.text.primary,
                     fontFamily: theme.fontConfig.bold.fontFamily,
                   }}
                 >
                   {`${selectedIds.length} Products Selected`}{' '}
-                </Text>
+                </span>
               }
               right={
                 <Button

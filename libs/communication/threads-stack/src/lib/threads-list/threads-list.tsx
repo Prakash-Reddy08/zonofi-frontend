@@ -242,7 +242,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       <div
         className="threads-list-container"
         style={{
-          height: `${rowVirtualizer.getTotalSize()}px`,
+          height: `${rowVirtualizer.getTotalSize() + 44}px`,
         }}
       >
         {rowVirtualizer
@@ -258,6 +258,14 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
               />
             ) : null
           )}
+        <div
+          style={{
+            position: 'absolute',
+            top: `${rowVirtualizer.getTotalSize()}px`,
+            height: '44px',
+            width: '100%',
+          }}
+        />
       </div>
     </div>
   );

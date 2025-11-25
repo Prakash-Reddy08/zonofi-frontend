@@ -219,6 +219,7 @@ export interface ChannelDetails {
   lastVisitedTimeToken: string;
   beatPlanScheduleCustomerId?: string;
   beatPlanScheduleRouteId?: string;
+  waProvider?: string;
 }
 
 export interface ThreadTagListItem {
