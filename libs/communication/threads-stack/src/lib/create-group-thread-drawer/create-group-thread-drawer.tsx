@@ -94,7 +94,7 @@ export const CreateGroupThreadDrawer: React.FC<
                 onBlur={() => {}}
                 value={groupDetails?.groupName}
                 inputFieldProps={{
-                  placeholder: 'group name',
+                  placeholder: 'Enter Group Name',
                   onChange: (e) => {
                     const value = e.currentTarget.value;
                     onUpdateValue('groupName', value);
