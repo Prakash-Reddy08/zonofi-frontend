@@ -96,7 +96,7 @@ export const ThreadsListScreen: React.FC = () => {
 
   const onAddCustomer = () => {
     setIdentifyModal(false);
-    setAddCustomerModal({ open: true, type: 'edit' });
+    setAddCustomerModal({ open: true, type: 'new' });
   };
 
   const setDetailsDrawer = (val: boolean) => {
