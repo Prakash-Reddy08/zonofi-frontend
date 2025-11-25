@@ -67,7 +67,7 @@ export const useChatActionCreateOrderFooter = ({
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
               CurrentPage.SEARCH_AND_ADD_PRODUCT,
               CurrentPage.CUSTOMERS_PAGE,
@@ -75,7 +75,7 @@ export const useChatActionCreateOrderFooter = ({
             ].includes(currentPage)
           ? selectedCustomer?.id
           : '',
-    [currentChannel, currentPage, selectedCustomer]
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
 
   const poFileId = useMemo(
