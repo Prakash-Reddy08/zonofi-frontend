@@ -45,7 +45,11 @@ import './styles.scss';
 import Popup from 'reactjs-popup';
 import { TextField } from '@mui/material';
 import { MultiToast, ToastType } from '@zonofi/seller-design-system';
-import { appendCountryCode, titleTruncate } from '@zonofi/common';
+import {
+  appendCountryCode,
+  splitPhoneNumber,
+  titleTruncate,
+} from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { MemberChip, MemberType } from './member-chip';
@@ -830,7 +834,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               }}
               className="pn-header__left__text comms-font-size-regular"
             >
-              {`${member?.name}${
+              {`${member?.name} ${
+                member?.phone
+                  ? '(' + splitPhoneNumber(member?.phone).phone + ')'
+                  : ''
+              } ${
                 member?.self
                   ? loggedInUser === 'distributor'
                     ? ' (You)'
