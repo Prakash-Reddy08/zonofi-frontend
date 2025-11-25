@@ -57,6 +57,71 @@ export const useFieldOpsCustomers = () => {
   const { fetchProfileLowPriority, fetchProfileHighPriority } =
     useCustomerProfileFetcher();
 
+  const onCartClick = () => {
+    navigate(FIELD_OPS_ROUTES.OFFLINE_CART_LIST);
+  };
+
+  const onClickRoute = (route: Route) => {
+    navigate(
+      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}`
+    );
+  };
+
+  const onSelectItem = (id: string) => {
+    dispatch(updateSelectedItemIds(id));
+  };
+
+  const handleSelect = (ranges: any) => {
+    const newRange: DateRangeState = {
+      key: 'selection',
+      startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
+      endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
+    };
+    setDateRangeSelection(newRange);
+  };
+
+  const applyNewDateRange = useCallback(() => {
+    if (dateRangeSelection) {
+      setShowCalender(false);
+      selectedTab === 0 ? resetAll() : resetAllRoute();
+    }
+  }, [selectedTab, dateRangeSelection]);
+
+  const onClickCustomer = (
+    customerId: string,
+    customerName: string,
+    companyName: string,
+    mobile?: string
+  ) => {
+    customerProfileSummaryRequestQueue.cancelTaskById(customerId);
+    fetchProfileHighPriority(customerId)
+      .then(() => {
+        dispatch(
+          updateCustomerProfileDownloadStatus({
+            customerId: customerId,
+            status: true,
+          })
+        );
+      })
+      .catch((err) => {
+        console.error(
+          'Error fetching customer profile (bulk sync): ' + customerId,
+          err
+        );
+      });
+    dispatch(
+      updateExtraDetails({
+        customerId: customerId,
+        customerName: customerName,
+        companyName: companyName,
+        ...(mobile && { mobile: mobile }),
+      })
+    );
+    navigate(
+      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
+    );
+  };
+
   const displayNotification = useCallback(
     (payload: { title: string; body: string }) => {
       const data = payload as unknown as DisplayNotificationObject;
@@ -129,6 +194,7 @@ export const useFieldOpsCustomers = () => {
   const {
     data: fieldOpsCustomer,
     isPageLoading,
+    completed,
     resetAll,
   } = useLoadAllApiData<FieldOpsCustomerListData>({
     fetchDataApiCall: fetchFieldOpsCustomerList,
@@ -163,107 +229,40 @@ export const useFieldOpsCustomers = () => {
     paginationMeta: undefined,
   });
 
-  const handleSelect = (ranges: any) => {
-    const newRange: DateRangeState = {
-      key: 'selection',
-      startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-      endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-    };
-    setDateRangeSelection(newRange);
-  };
-
-  const applyNewDateRange = useCallback(() => {
-    if (dateRangeSelection) {
-      setShowCalender(false);
-      selectedTab === 0 ? resetAll() : resetAllRoute();
-    }
-  }, [selectedTab, dateRangeSelection]);
-
-  const onClickCustomer = (
-    customerId: string,
-    customerName: string,
-    companyName: string,
-    mobile?: string
-  ) => {
-    customerProfileSummaryRequestQueue.cancelTaskById(customerId);
-    fetchProfileHighPriority(customerId)
-      .then(() => {
-        dispatch(
-          updateCustomerProfileDownloadStatus({
-            customerId: customerId,
-            status: true,
-          })
-        );
-      })
-      .catch((err) => {
-        console.error(
-          'Error fetching customer profile (bulk sync): ' + customerId,
-          err
-        );
-      });
-    dispatch(
-      updateExtraDetails({
-        customerId: customerId,
-        customerName: customerName,
-        companyName: companyName,
-        ...(mobile && { mobile: mobile }),
-      })
-    );
-    navigate(
-      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
-    );
-  };
-
-  const onCartClick = () => {
-    navigate(FIELD_OPS_ROUTES.OFFLINE_CART_LIST);
-  };
-
-  const onClickRoute = (route: Route) => {
-    navigate(
-      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}`
-    );
-  };
-
-  const onSelectItem = (id: string) => {
-    dispatch(updateSelectedItemIds(id));
-  };
+  // const customerIds = useMemo(
+  //   () => fieldOpsCustomer.map((c) => c.id),
+  //   [fieldOpsCustomer]
+  // );
 
   useEffect(() => {
-    if (
-      selectedTab === 0 &&
-      getFieldOpsCustomerListResponse?.data &&
-      fieldOpsCustomer &&
-      getFieldOpsCustomerListResponse?.data?.pagination?.totalItems ===
-        fieldOpsCustomer.length
-    ) {
+    if (selectedTab === 0 && completed && !allCustomerProfilesSynced) {
       dispatch(
         addCatalogDownloadItems(
           fieldOpsCustomer?.map((customer) => customer?.id) || []
         )
       );
     }
-  }, [
-    fieldOpsCustomer,
-    getFieldOpsCustomerListResponse?.data?.pagination?.totalItems,
-    selectedTab,
-  ]);
+  }, [selectedTab, completed, allCustomerProfilesSynced, fieldOpsCustomer]);
 
   useEffect(() => {
     if (
       selectedTab === 0 &&
       !isPageLoading &&
-      totalCustomers &&
-      fieldOpsCustomer.length === totalCustomers &&
+      completed &&
       !allCustomerProfilesSynced
     ) {
-      const fieldOpsCustomerListForProfileDownload =
+      let fieldOpsCustomerListForProfileDownload =
         Object.entries(catalogDownloadStatusMap)
           .filter(([_, value]) => {
             return value.profile === false;
           })
           ?.map(([key, _]) => ({
             id: key,
-          })) || fieldOpsCustomer;
+          })) ?? [];
+
+      if (fieldOpsCustomerListForProfileDownload?.length === 0) {
+        fieldOpsCustomerListForProfileDownload = fieldOpsCustomer;
+      }
 
       // LOW PRIORITY fetch queue
       const profileCalls = fieldOpsCustomerListForProfileDownload.map(
@@ -314,10 +313,10 @@ export const useFieldOpsCustomers = () => {
     }
   }, [
     selectedTab,
-    totalCustomers,
     fieldOpsCustomer,
     allCustomerProfilesSynced,
     isPageLoading,
+    completed,
   ]);
 
   return {

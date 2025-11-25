@@ -48,7 +48,7 @@ export const CustomerProfileScreen: React.FC = () => {
           {
             icon: <DownloadIcon color="#ffffff" />,
             onPress: () => {
-              downloadCatalogForCustomers([customerId]);
+              downloadCatalogForCustomers({ customerIds: [customerId] });
             },
           },
         ],

@@ -101,7 +101,7 @@ export const useCustomerRouteDetails = () => {
 
   const onClickCustomer = (customerId: string) => {
     navigate(
-      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':id', customerId)}`
+      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
     );
   };
 
@@ -123,5 +123,6 @@ export const useCustomerRouteDetails = () => {
     isPageLoading,
     showCheckboxes,
     setShowCheckboxes,
+    getRouteCustomerListResponse,
   };
 };
