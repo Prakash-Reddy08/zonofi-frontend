@@ -947,9 +947,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     );
                   })
                 : groupActions?.map(({ action, icon: Icon, text }) => {
-                    const role =
-                      member?.roleType === 'ADMIN' ? 'member' : 'admin';
-
                     const text_ =
                       text === 'Make as Admin'
                         ? member?.roleType === 'ADMIN'
@@ -1068,56 +1065,124 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     // },
   ];
 
+  console.log('channel47', channel);
+
   return (
     <div className="threads-details-item-root">
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexColAlCenterJcCenter,
-          ...globalStyles.mB20,
-          width: '100%',
-        }}
-      >
-        <Avatar
-          size="medium"
-          title={title}
-          id={channel?.id}
-          variant={isActive ? 'user' : 'locked'}
-          emojiId={
-            customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
-          }
-        />
+      {channelType === ChannelTypeEnum.GROUPTHREAD ? (
         <div
           style={{
-            ...theme.fontConfig.regular,
-            paddingTop: 6,
-            ...globalStyles.font14,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
+            border: '1px solid #D9D9D9',
+            borderRadius: '8px',
+            backgroundColor: '#fff',
+            padding: '12px',
+            ...globalStyles.mB8,
           }}
         >
-          {title}
+          <Avatar
+            size="medium"
+            title={title}
+            id={channel?.id}
+            variant={isActive ? 'user' : 'locked'}
+            emojiId={
+              customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
+            }
+          />
+          <div
+            style={{ ...theme.fontConfig.regular, color: '#000' }}
+            className="comms-font-size-regular"
+          >
+            {title}
+          </div>
+
+          {channel?.description && (
+            <div
+              style={{ ...theme.fontConfig.regular, color: '#8C8C8C' }}
+              className="comms-font-size-regular"
+            >
+              {channel?.description}
+            </div>
+          )}
+
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              color: '#000',
+              marginTop: 12,
+            }}
+            className="comms-font-size-regular"
+          >
+            Group Type
+          </div>
+
+          <div
+            style={{ ...theme.fontConfig.regular, color: '#8C8C8C' }}
+            className="comms-font-size-regular"
+          >
+            {channel?.waProvider && channel?.waProvider === 'WAHA'
+              ? 'WAHA'
+              : 'Internal Group'}
+          </div>
         </div>
+      ) : (
         <div
-          style={{ ...theme.fontConfig.regular, paddingTop: 6 }}
-          className="comms-font-size-regular"
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColAlCenterJcCenter,
+            ...globalStyles.mB20,
+            width: '100%',
+          }}
         >
-          {userType === 'teamMember'
-            ? `Team Member • ${teamMember?.role}`
-            : `${customer?.distributorCode} • ${
-                channel?.teamMembers?.length
-                  ? channel?.teamMembers?.length
-                  : 0 +
-                    (channel?.customers?.length
-                      ? channel?.customers?.length
-                      : 0)
-              } Members`}
+          <Avatar
+            size="medium"
+            title={title}
+            id={channel?.id}
+            variant={isActive ? 'user' : 'locked'}
+            emojiId={
+              customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
+            }
+          />
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              paddingTop: 6,
+              ...globalStyles.font14,
+            }}
+          >
+            {title}
+          </div>
+          <div
+            style={{ ...theme.fontConfig.regular, paddingTop: 6 }}
+            className="comms-font-size-regular"
+          >
+            {userType === 'teamMember'
+              ? `Team Member • ${teamMember?.role}`
+              : `${customer?.distributorCode} • ${
+                  channel?.teamMembers?.length
+                    ? channel?.teamMembers?.length
+                    : 0 +
+                      (channel?.customers?.length
+                        ? channel?.customers?.length
+                        : 0)
+                } Members`}
+          </div>
         </div>
-      </div>
+      )}
       {/* {userType === 'teamMember' && (
         <div className="thread-list-item-container">
           {getListItem(SHARED_SVGS.Message, 'Message', () => {})}
         </div>
       )} */}
-      <div className="thread-list-item-container">
+      <div
+        className="thread-list-item-container"
+        style={{
+          ...(channelType === ChannelTypeEnum.GROUPTHREAD
+            ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+            : {}),
+        }}
+      >
         {getInitialValue() !== ChannelTypeEnum.GROUPTHREAD &&
           topListItems?.map((item, index) => (
             <>
@@ -1127,7 +1192,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           ))}
       </div>
 
-      <div className="thread-list-item-container">
+      <div
+        className="thread-list-item-container"
+        style={{
+          ...(channelType === ChannelTypeEnum.GROUPTHREAD
+            ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+            : {}),
+        }}
+      >
         {bottomListItems?.map((item, index) => (
           <>
             {getListItem(item?.icon, item?.name, item?.action)}

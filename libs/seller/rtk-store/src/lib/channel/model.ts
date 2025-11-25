@@ -220,6 +220,7 @@ export interface ChannelDetails {
   beatPlanScheduleCustomerId?: string;
   beatPlanScheduleRouteId?: string;
   nonPlatformMembers?: NonPlatformMembers[];
+  waProvider?: string;
 }
 
 export interface ThreadTagListItem {

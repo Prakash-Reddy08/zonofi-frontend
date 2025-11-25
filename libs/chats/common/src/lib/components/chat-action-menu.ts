@@ -94,9 +94,10 @@ export const useGetChatActions = (
     }
     dispatch(
       updateChatActionDrawer({
-        open: true,
+        open: isGroup ? false : true,
         type,
         customerId,
+        openCustomerSelectionDrawer: isGroup ? true : false,
       })
     );
   };

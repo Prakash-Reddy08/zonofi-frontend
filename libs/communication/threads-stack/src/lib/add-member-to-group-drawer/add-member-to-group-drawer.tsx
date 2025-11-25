@@ -360,7 +360,6 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
           customerId: allSelectedCustomers[0]?.id,
           openCustomerSelectionDrawer: false,
           open: true,
-          type: ChatActionType.CREATE_ORDER,
         })
       );
       dispatch(
