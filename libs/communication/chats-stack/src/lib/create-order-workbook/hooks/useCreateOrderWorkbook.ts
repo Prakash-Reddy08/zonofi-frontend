@@ -18,6 +18,7 @@ import {
   usePublishToBotMutation,
   useUpdateActiveOrderItemMutation,
   useGetIsUserPermitted,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined, set } from 'lodash';
 import { RowItem } from '../model';
@@ -28,7 +29,12 @@ import {
   FooterFocusedAction,
 } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 import { v4 as uuidv4 } from 'uuid';
-import { ChatActionType, toMinorCurrency } from '@zonofi/common';
+import {
+  ChatActionType,
+  getFormattedAmount,
+  toMajorCurrency,
+  toMinorCurrency,
+} from '@zonofi/common';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -158,7 +164,13 @@ export const useCreateOrderWorkbook = ({
     }
     return CurrentPage.THREADS;
   }, []);
-
+  const isDraftOrder = useMemo(() => {
+    return [
+      OrderStatusEnum.ORDER_CREATED,
+      OrderStatusEnum.ADDING_ITEMS,
+      OrderStatusEnum.DRAFT,
+    ].includes(cartAPIResponse?.data?.files?.[0]?.status || '');
+  }, [cartAPIResponse]);
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
@@ -557,6 +569,10 @@ export const useCreateOrderWorkbook = ({
         triggerFooterKeyboardEvent &&
         footerFocusedAction === FooterFocusedAction.CHECKOUT
       ) {
+        if (isDraftOrder) {
+          setFooterFocusedAction(FooterFocusedAction.DRAFT);
+          return;
+        }
         setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
         return;
       }
@@ -794,7 +810,9 @@ export const useCreateOrderWorkbook = ({
       return {
         productTitle: line?.product?.description || '<Invalid Name>',
         price: Number(line?.unitPrice),
-        discount: Number(line?.lineDiscount?.discount) || undefined,
+        discount: line?.lineDiscount?.discount
+          ? toMajorCurrency(Number(line?.lineDiscount?.discount))
+          : undefined,
         qty: line?.quantity,
         total: Number(line?.discountedLinePrice) || 0,
         action: '',
