@@ -1,5 +1,6 @@
 import {
   dispatch,
+  getCurrentChannel,
   getPaginationKey,
   getSearchActive,
   getSearchKey,
@@ -13,6 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { DrawerVariant } from './interface';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface useAddMemberToGroupDrawerProps {
   closeDrawer: () => void;
@@ -39,6 +41,7 @@ export const useAddMemberToGroupDrawer = ({
   resetDrawerState,
   resetTrigger,
 }: useAddMemberToGroupDrawerProps) => {
+  const channel = useAppSelector(getCurrentChannel);
   const paginationSize = useAppSelector(getPaginationKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -82,6 +85,7 @@ export const useAddMemberToGroupDrawer = ({
     useLazyGetChannelMembersSentInviteQuery();
   const [fetchCustomersReq, fetchCustomersRes] = useLazyGetCustomerListQuery();
   const [addMembersReq, addMembersRes] = useCreateGroupThreadMutation();
+  const { getChannelDetails } = useGetChannelDetails({});
 
   const tabs = ['Team Members', 'Customers'];
 
@@ -142,6 +146,10 @@ export const useAddMemberToGroupDrawer = ({
         },
       },
     });
+  };
+
+  const fetchChannelDetails = () => {
+    getChannelDetails(channel?.id ?? '');
   };
 
   const fetchTeamMembersCall = useCallback(() => {
@@ -339,6 +347,7 @@ export const useAddMemberToGroupDrawer = ({
 
   useEffect(() => {
     if (addMembersRes.isSuccess) {
+      fetchChannelDetails();
       clearSelection();
       closeDrawer();
     }

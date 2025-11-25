@@ -165,7 +165,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           dispatch(
             updateChatActionDrawer({
               open: true,
-              type: ChatActionType.TAG_MANAGEMENT,
+              type: ChatActionType.ADD_TAGS,
               msgEnvolope: envelope,
             })
           );
