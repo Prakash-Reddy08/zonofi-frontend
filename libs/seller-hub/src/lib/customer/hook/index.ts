@@ -5,3 +5,4 @@ export * from './use-field-ops-customers';
 export * from './use-catalog-download-for-customer';
 export * from './use-customer-profile-screen';
 export * from './use-customer-profile-fetcher';
+export * from './use-customer-route-details';
