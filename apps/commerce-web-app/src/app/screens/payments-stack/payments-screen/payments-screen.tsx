@@ -186,8 +186,8 @@ export const PaymentsScreen: React.FC = () => {
 
   const handleSendPaymentreceipt = async () => {
     const data = {
-      type: 'PaymentRequest',
-      intent: 'PaymentRequest',
+      type: 'PaymentReceipt',
+      intent: 'PaymentReceipt',
       workspaceId: workspaceId,
       text: 'Payment Receipt',
       sendPaymentReceipt: {
