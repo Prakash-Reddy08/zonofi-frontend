@@ -553,7 +553,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           style={{
             ...globalStyles.flexRowAlCenter,
             ...globalStyles.displayFlex,
-            cursor: 'pointer',
+            cursor: 'default',
             display: 'flex',
             alignItems: 'center',
             alignSelf: 'stretch',
@@ -561,14 +561,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             justifyContent: 'space-between',
           }}
         >
-          <p className=" addMember-container">
+          <p className=" addMember-container" style={{ ...globalStyles.mL12 }}>
             Add members (
             {(channel?.teamMembers?.length ?? 0) +
               (channel?.customers?.length ?? 0) +
               (channel?.nonPlatformMembers?.length ?? 0)}
             )
           </p>
-          <div className="add-button-container">
+          <div className="add-button-container" style={{ cursor: 'pointer' }}>
             <span className="add-button-container-icon">+</span>
             <span className="add-button-container-text">Add</span>
           </div>
@@ -1065,8 +1065,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     // },
   ];
 
-  console.log('channel47', channel);
-
   return (
     <div className="threads-details-item-root">
       {channelType === ChannelTypeEnum.GROUPTHREAD ? (
@@ -1212,14 +1210,16 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         <div
           className="thread-list-item-container"
           style={{
-            ...globalStyles.pT10,
             ...globalStyles.pB10,
             ...(channelType === ChannelTypeEnum.GROUPTHREAD
               ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
               : {}),
           }}
         >
-          <div className="thread-list-item">
+          <div
+            className="thread-list-item"
+            style={{ ...globalStyles.pT0, paddingLeft: 0 }}
+          >
             {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
               <div
                 style={{
