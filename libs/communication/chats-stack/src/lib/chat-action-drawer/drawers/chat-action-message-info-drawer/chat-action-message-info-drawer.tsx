@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import './chat-action-message-info-drawer.scss';
-import { ThemeContext, colors } from '@zonofi/shared';
-import { isOwnMessage } from '@zonofi/chats-common';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import { ChatSVGS, isOwnMessage } from '@zonofi/chats-common';
 import { MessageInsight } from './components/message-insight';
 import { useChatActionMessageInfoDrawer } from './hooks/useChatActionMessageInfoDrawer';
 import { MessageInsightDetails } from './components/message-insight-details';

@@ -46,9 +46,10 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const { theme } = React.useContext(ThemeContext);
 
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { customerId, isLockedCustomer } = currentChannel || {};
-  const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { customerId } = actionDrawer || currentChannel || {};
+  const isLockedCustomer = currentChannel?.isLockedCustomer;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
 
   const [searchKey, setSearchKey] = useState<string>('');
