@@ -317,7 +317,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
         <div className="other-details-wrapper-section-content">
           <div className="order-note-display-item">
             <span className="order-note-display-item-key primary-font-semibold seller-font-size-medium">
-              Po Number
+              PO Number
             </span>
             <div className="order-note-display-item-input">
               <ZoInputText
