@@ -85,6 +85,7 @@ export const TallyVoucherAPI = async ({
 
   const ledgerNamesSet = new Set<string>();
   const ledgerNamesByDate = new Map<string, Set<string>>();
+  let customerGroupsResponse: any = null;
 
   // @ts-ignore
   const preferences = await window.electron?.getPreferences();
@@ -95,6 +96,135 @@ export const TallyVoucherAPI = async ({
     const resolvedCompanyName =
       companyName || preferences?.settings?.companyNamePrev;
     const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
+    const handleBatchUpload = async (
+      vouchersResp: string,
+      combinedXmlData: string
+    ) => {
+      if (!hasVoucher(vouchersResp)) {
+        console.log(
+          'No valid voucher data found in response, skipping upload for this batch'
+        );
+        return;
+      }
+
+      console.log('hasVoucher', hasVoucher(vouchersResp));
+
+      const batchLedgerNames = extractLedgerNamesFromVouchers(vouchersResp);
+      batchLedgerNames.forEach((ledgerName: string) => {
+        ledgerNamesSet.add(ledgerName);
+      });
+
+      const batchCustomerSet = new Set<string>(batchLedgerNames);
+
+      const batchLedgerNamesByDate = new Map<string, Set<string>>();
+      updateLedgerNamesByDateFromVouchers(
+        vouchersResp,
+        batchCustomerSet,
+        batchLedgerNamesByDate
+      );
+
+      await uploadVoucherDataCallback(combinedXmlData);
+
+      const allModifiedTrialBalanceResponses: string[] = [];
+
+      for (const [voucherDate, customersForDate] of batchLedgerNamesByDate) {
+        const ledgerNames = Array.from(customersForDate);
+
+        if (ledgerNames.length === 0) {
+          console.log(
+            `Skipping voucher date ${voucherDate} - no customers found for this date (batch)`
+          );
+          continue;
+        }
+
+        const trailBalancePayload = getTallyTrailBalanceWithDateRange(
+          voucherDate,
+          voucherDate,
+          ledgerNames,
+          replacedCompanyName
+        );
+
+        console.log('trailBalancePayload (batch): ', trailBalancePayload);
+
+        //@ts-ignore
+        let trialBalanceResponseForDate = await window.electron.getTrailBalance(
+          {
+            hostname,
+            xmlReqData: trailBalancePayload,
+            workspaceId: pref?.userData?.workspaceId,
+          }
+        );
+        console.log(
+          `trialBalanceResponse for ${voucherDate} (batch): `,
+          trialBalanceResponseForDate
+        );
+
+        if (trialBalanceResponseForDate) {
+          trialBalanceResponseForDate = await replaceSpecialCharsForNameTags(
+            trialBalanceResponseForDate
+          );
+
+          if (hasLedger(trialBalanceResponseForDate)) {
+            const modifiedTrialBalanceResponse = addTrialBalanceTags(
+              trialBalanceResponseForDate,
+              voucherDate
+            );
+            console.log(
+              `Modified trial balance response with tags for ${voucherDate} (batch):`,
+              modifiedTrialBalanceResponse
+            );
+
+            allModifiedTrialBalanceResponses.push(modifiedTrialBalanceResponse);
+          } else {
+            console.log(
+              `Empty trial balance response (no ledgers) for ${voucherDate} (batch)...`
+            );
+          }
+        } else {
+          console.log(
+            `No trialBalanceResponse returned for voucher date ${voucherDate} (batch)`
+          );
+        }
+      }
+
+      if (allModifiedTrialBalanceResponses.length > 0) {
+        if (!customerGroupsResponse) {
+          //@ts-ignore
+          customerGroupsResponse = await window.electron.getCustomerGroups({
+            hostname,
+            xmlReqData: tallyCustomersGroupRequestPayload(replacedCompanyName),
+            workspaceId: pref?.userData?.workspaceId,
+            companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
+          });
+          if (customerGroupsResponse) {
+            customerGroupsResponse = await replaceXmlSpecialCharacters(
+              customerGroupsResponse
+            );
+          }
+        }
+
+        if (customerGroupsResponse) {
+          const combinedResponse =
+            combineCustomerGroupsAndMultipleTrialBalances(
+              customerGroupsResponse,
+              allModifiedTrialBalanceResponses
+            );
+          console.log('Uploading combined trial balance response (batch)...');
+          await uploadVoucherDataCallback(combinedResponse);
+        }
+      }
+
+      for (const [date, setForDate] of batchLedgerNamesByDate) {
+        if (!ledgerNamesByDate.has(date)) {
+          ledgerNamesByDate.set(date, new Set(Array.from(setForDate)));
+        } else {
+          const existing = ledgerNamesByDate.get(date)!;
+          for (const n of setForDate) existing.add(n);
+        }
+      }
+
+      uploadedBatches++;
+    };
     if (
       VOUCHERS_ALTERID &&
       VOUCHERS_ALTERID !== undefined &&
@@ -255,24 +385,7 @@ export const TallyVoucherAPI = async ({
               console.log('combinedXmlData: ', combinedXmlData);
 
               if (hasVoucher(vouchersResponse)) {
-                console.log('hasVoucher', hasVoucher(vouchersResponse));
-
-                const batchLedgerNames =
-                  extractLedgerNamesFromVouchers(vouchersResponse);
-                batchLedgerNames.forEach((ledgerName: string) => {
-                  ledgerNamesSet.add(ledgerName);
-                });
-                const batchCustomerSet = new Set<string>(batchLedgerNames);
-
-                updateLedgerNamesByDateFromVouchers(
-                  vouchersResponse,
-                  batchCustomerSet,
-                  ledgerNamesByDate
-                );
-
-                await uploadVoucherDataCallback(combinedXmlData);
-
-                uploadedBatches++;
+                await handleBatchUpload(vouchersResponse, combinedXmlData);
               } else {
                 console.log(
                   'No valid voucher data found in response, skipping upload for this batch'
@@ -453,21 +566,7 @@ export const TallyVoucherAPI = async ({
               console.log('combinedXmlData: ', combinedXmlData);
 
               if (hasVoucher(vouchersResponse)) {
-                const batchLedgerNames =
-                  extractLedgerNamesFromVouchers(vouchersResponse);
-                batchLedgerNames.forEach((ledgerName: string) => {
-                  ledgerNamesSet.add(ledgerName);
-                });
-
-                const batchCustomerSet = new Set<string>(batchLedgerNames);
-                updateLedgerNamesByDateFromVouchers(
-                  vouchersResponse,
-                  batchCustomerSet,
-                  ledgerNamesByDate
-                );
-
-                await uploadVoucherDataCallback(combinedXmlData);
-                uploadedBatches++;
+                await handleBatchUpload(vouchersResponse, combinedXmlData);
               } else {
                 console.log(
                   'No valid voucher data found in response, skipping upload for this batch'
@@ -495,150 +594,6 @@ export const TallyVoucherAPI = async ({
           }
         }
       }
-    }
-
-    if (vouchersResponse) {
-      vouchersResponse = await replaceXmlSpecialCharacters(vouchersResponse);
-      vouchersResponse = addVoucherTags(vouchersResponse);
-      console.log('vouchersResponseAfterReplacement', vouchersResponse);
-    }
-
-    if (voucherGroupsResponse) {
-      voucherGroupsResponse = await replaceXmlSpecialCharacters(
-        voucherGroupsResponse
-      );
-      console.log(
-        'voucherGroupsResponseAfterReplacement',
-        voucherGroupsResponse
-      );
-    }
-
-    let trialBalanceResponse: any = null;
-    let customerGroupsResponse: any = null;
-
-    if (ledgerNamesByDate.size > 0) {
-      console.log(
-        'Total ledger names collected (global):',
-        ledgerNamesSet.size
-      );
-      console.log(
-        'Ledger names collected by voucher date:',
-        Array.from(ledgerNamesByDate.entries()).map(([date, set]) => ({
-          date,
-          customers: Array.from(set),
-        }))
-      );
-
-      console.log('Making customer groups call...');
-      console.log(
-        'Request Payload Customer Groups: ',
-        tallyCustomersGroupRequestPayload(replacedCompanyName)
-      );
-
-      //@ts-ignore
-      customerGroupsResponse = await window.electron.getCustomerGroups({
-        hostname,
-        xmlReqData: tallyCustomersGroupRequestPayload(replacedCompanyName),
-        workspaceId: pref?.userData?.workspaceId,
-        companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
-      });
-      console.log('customerGroupsResponse: ', customerGroupsResponse);
-
-      if (customerGroupsResponse) {
-        customerGroupsResponse = await replaceXmlSpecialCharacters(
-          customerGroupsResponse
-        );
-        console.log(
-          'customerGroupsResponseAfterReplacement',
-          customerGroupsResponse
-        );
-      }
-      console.log('Total entries:', ledgerNamesByDate.size);
-
-      const allModifiedTrialBalanceResponses: string[] = [];
-
-      for (const [voucherDate, customersForDate] of ledgerNamesByDate) {
-        const ledgerNames = Array.from(customersForDate);
-
-        if (ledgerNames.length === 0) {
-          console.log(
-            `Skipping voucher date ${voucherDate} - no customers found for this date`
-          );
-          continue;
-        }
-
-        const trailBalancePayload = getTallyTrailBalanceWithDateRange(
-          voucherDate,
-          voucherDate,
-          ledgerNames,
-          replacedCompanyName
-        );
-
-        console.log('trailBalancePayload: ', trailBalancePayload);
-
-        //@ts-ignore
-        let trialBalanceResponseForDate = await window.electron.getTrailBalance(
-          {
-            hostname,
-            xmlReqData: trailBalancePayload,
-            workspaceId: pref?.userData?.workspaceId,
-          }
-        );
-        console.log(
-          `trialBalanceResponse for ${voucherDate}: `,
-          trialBalanceResponseForDate
-        );
-
-        if (trialBalanceResponseForDate) {
-          trialBalanceResponseForDate = await replaceSpecialCharsForNameTags(
-            trialBalanceResponseForDate
-          );
-
-          if (hasLedger(trialBalanceResponseForDate)) {
-            const modifiedTrialBalanceResponse = addTrialBalanceTags(
-              trialBalanceResponseForDate,
-              voucherDate
-            );
-            console.log(
-              `Modified trial balance response with tags for ${voucherDate}:`,
-              modifiedTrialBalanceResponse
-            );
-
-            allModifiedTrialBalanceResponses.push(modifiedTrialBalanceResponse);
-            trialBalanceResponse = trialBalanceResponseForDate;
-          } else {
-            console.log(
-              `Empty trial balance response (no ledgers) for ${voucherDate}...`
-            );
-          }
-        } else {
-          console.log(
-            `No trialBalanceResponse returned for voucher date ${voucherDate}`
-          );
-        }
-      }
-
-      // allModifiedTrialBalanceResponses = allModifiedTrialBalanceResponses.map(
-      //   (res, index) => (index === 0 ? addTypeTag(res) : res)
-      // );
-
-      if (allModifiedTrialBalanceResponses.length > 0) {
-        console.log(
-          `Combining ${allModifiedTrialBalanceResponses.length} trial balance responses...`
-        );
-
-        let combinedResponse = combineCustomerGroupsAndMultipleTrialBalances(
-          customerGroupsResponse,
-          allModifiedTrialBalanceResponses
-        );
-
-        console.log('Uploading combined trial balance response...');
-        await uploadVoucherDataCallback(combinedResponse);
-      }
-    } else {
-      console.log(
-        'No customer ledger names collected by date, skipping trial balance calls'
-      );
     }
 
     return {
