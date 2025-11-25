@@ -141,6 +141,8 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
         return 'Customer';
       case MasterEnum.PRODUCT_MASTER:
         return 'Product';
+      case MasterEnum.DISPATCH_INBOUND:
+        return 'Dispatch';
       case MasterEnum.INVOICE_INBOUND:
         return 'Invoice';
       case MasterEnum.LEDGER_DETAILS:
@@ -170,6 +172,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
     },
     viewAction: {
       name: 'Action',
+      alignment: 'flex-end',
       isComponent: true,
     },
   };
@@ -201,6 +204,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
               : '-',
             viewAction: (
               <ZoButton
+                className="view-mapping-btn"
                 style={{ width: 'max-content', border: 'none' }}
                 label={'View Mapping'}
                 onClick={() => {
@@ -350,7 +354,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
             <AllInclusiveTable
               columns={columns}
               data={columnData}
-              wrapperClassName={'fixActionColumn'}
+              wrapperClassName={'fixActionColumn zoho-install-view-table'}
             />
           )}
         </div>
