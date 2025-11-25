@@ -897,7 +897,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               style={{
                 borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
                 backgroundColor: theme.enableEdit ? '#21222b' : theme.primary,
-                height: member?.self ? 69 : 103,
+                height: 118,
+                width: '200px',
               }}
             >
               {channelType !== ChannelTypeEnum.GROUPTHREAD
