@@ -191,6 +191,10 @@
       border-radius: 4px;
       padding: 12px 16px;
       flex: 1;
+
+      &:hover {
+        background-color: #fcebe7;
+      }
     }
 
     .create-btn {
