@@ -830,7 +830,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               }}
               className="pn-header__left__text comms-font-size-regular"
             >
-              {`${member?.name}${
+              {`${member?.name} ${
+                member?.phone ? '(' + member?.phone + ')' : ''
+              } ${
                 member?.self
                   ? loggedInUser === 'distributor'
                     ? ' (You)'
@@ -897,7 +899,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               style={{
                 borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
                 backgroundColor: theme.enableEdit ? '#21222b' : theme.primary,
-                height: member?.self ? 69 : 103,
+                height: 118,
+                width: '200px',
               }}
             >
               {channelType !== ChannelTypeEnum.GROUPTHREAD
@@ -1065,8 +1068,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     // },
   ];
 
-  console.log('channel47', channel);
-
   return (
     <div className="threads-details-item-root">
       {channelType === ChannelTypeEnum.GROUPTHREAD ? (
@@ -1212,21 +1213,23 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         <div
           className="thread-list-item-container"
           style={{
-            ...globalStyles.pT10,
             ...globalStyles.pB10,
             ...(channelType === ChannelTypeEnum.GROUPTHREAD
               ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
               : {}),
           }}
         >
-          <div className="thread-list-item">
+          <div
+            className="thread-list-item"
+            style={{ ...globalStyles.pT0, paddingLeft: '0px' }}
+          >
             {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
               <div
                 style={{
                   ...globalStyles.flexRowAlCenter,
                   ...globalStyles.displayFlex,
                   backgroundColor: '#F5F5F5',
-                  cursor: 'pointer',
+                  cursor: 'default',
                   display: 'flex',
                   alignItems: 'center',
                   alignSelf: 'stretch',
@@ -1234,7 +1237,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   justifyContent: 'space-between',
                 }}
               >
-                <p className=" addMember-container">
+                <p
+                  className=" addMember-container"
+                  style={{ ...globalStyles.mL12 }}
+                >
                   {channelType === ChannelTypeEnum.GROUPTHREAD
                     ? 'Members'
                     : 'Add members'}{' '}
@@ -1247,6 +1253,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 <div
                   className="add-button-container"
                   onClick={onAddMembersClick}
+                  style={{ cursor: 'pointer' }}
                 >
                   <img
                     src={Z_SVGS.Add}

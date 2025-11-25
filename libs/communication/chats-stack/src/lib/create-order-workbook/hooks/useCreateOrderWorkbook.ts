@@ -128,6 +128,7 @@ export const useCreateOrderWorkbook = ({
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { orderText } = actionDrawer;
+  const { entityId: orderId, orderStatus } = actionDrawer;
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const isUserAllowedToEditPrice = useGetIsUserPermitted([
@@ -195,11 +196,14 @@ export const useCreateOrderWorkbook = ({
 
   const currentPoNumber = useMemo(
     () =>
-      cartAPIResponse?.data?.files?.find(
-        (file: PoFile) => file?.number && file?.number.trim()
-      )?.number,
-    [cartAPIResponse]
+      orderId && orderStatus === 'SubmittedByCustomer'
+        ? cartAPIResponse?.data?.poNumber
+        : cartAPIResponse?.data?.files?.find(
+            (file: PoFile) => file?.number && file?.number.trim()
+          )?.number,
+    [cartAPIResponse, orderId, orderStatus]
   );
+
   const onChangeValue = (
     name: keyof RowItem,
     value: string,
@@ -811,7 +815,9 @@ export const useCreateOrderWorkbook = ({
         productTitle: line?.product?.description || '<Invalid Name>',
         price: Number(line?.unitPrice),
         discount: line?.lineDiscount?.discount
-          ? toMajorCurrency(Number(line?.lineDiscount?.discount))
+          ? line?.lineDiscount?.discountType === 'percent'
+            ? Number(line?.lineDiscount?.discount)
+            : toMajorCurrency(Number(line?.lineDiscount?.discount))
           : undefined,
         qty: line?.quantity,
         total: Number(line?.discountedLinePrice) || 0,

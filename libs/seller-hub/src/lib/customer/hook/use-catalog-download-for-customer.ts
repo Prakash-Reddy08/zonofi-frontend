@@ -83,13 +83,19 @@ export const useCatalogDownlaodForCustomer = () => {
   };
 
   const downloadCatalogForCustomers = useCallback(
-    (
-      customerIds?: string[],
-      setShowCheckboxes?: (val: boolean) => void,
-      selectedTab?: number,
-      fieldOpsCustomer?: FieldOpsCustomerListData[],
-      totalCustomers?: number
-    ) => {
+    ({
+      customerIds = [],
+      setShowCheckboxes = () => {},
+      selectedTab = undefined,
+      fieldOpsCustomer = undefined,
+      totalCustomers = 0,
+    }: {
+      customerIds?: string[];
+      setShowCheckboxes?: (val: boolean) => void;
+      selectedTab?: number;
+      fieldOpsCustomer?: FieldOpsCustomerListData[];
+      totalCustomers?: number;
+    }) => {
       let customerToDownloadCatalogsFor:
         | string[]
         | FieldOpsCustomerListData[]
@@ -120,21 +126,23 @@ export const useCatalogDownlaodForCustomer = () => {
             catalogApiCalls
           );
         });
-        displayNotification({
-          title: 'Download : catalog',
-          body:
-            'Catalog for all ' +
-            totalCustomers +
-            ' customers are downloading in the background',
-        });
-        Promise.all(catalogApiCalls)?.then((res) => {
+        totalCustomers &&
           displayNotification({
-            title: 'Download Success',
+            title: 'Downloading : Product Catalog',
             body:
-              'Catalog for all ' +
+              `Catalog for  ${customerIds && customerIds?.length > 0 ? 'all' : ''}` +
               totalCustomers +
-              ' customers are downloaded successfully',
+              ' customers are downloading in the background',
           });
+        Promise.all(catalogApiCalls)?.then((res) => {
+          totalCustomers &&
+            displayNotification({
+              title: 'Download Success',
+              body:
+                'Catalog for all ' +
+                totalCustomers +
+                ' customers are downloaded successfully',
+            });
         });
       }
     },

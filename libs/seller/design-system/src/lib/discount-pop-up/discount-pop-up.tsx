@@ -234,7 +234,7 @@ export default function DiscountPopupNew({
           }
           sx={{
             backgroundColor: 'white',
-            height: 20,
+            height: 32,
             paddingTop: '8px',
             paddingBottom: '8px',
             border: 'none',

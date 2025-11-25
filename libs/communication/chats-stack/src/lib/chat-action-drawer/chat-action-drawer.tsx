@@ -135,7 +135,8 @@ export const ChatActionDrawer: React.FC = () => {
   if (
     !customerId &&
     (type === ChatActionType.SEND_LEDGER ||
-      type === ChatActionType.CREATE_ORDER)
+      type === ChatActionType.CREATE_ORDER ||
+      type === ChatActionType.SEND_INVOICES)
   ) {
     return null;
   }

@@ -31,6 +31,7 @@ export const useLoadAllApiData = <T>({
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [versionNo, setVersionNo] = useState<string | undefined>(uuidv4());
+  const [completed, setCompleted] = useState<boolean>(false);
 
   const combinedDeps = [sellerWorkspaceId, ...dependencies];
 
@@ -48,6 +49,15 @@ export const useLoadAllApiData = <T>({
       setData((prevData) => {
         const merged =
           pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
+
+        if (
+          paginationMeta &&
+          paginationMeta.totalCount &&
+          merged.length === paginationMeta.totalCount
+        ) {
+          setCompleted(true);
+        }
+
         return uniqBy(merged, uniqueKey as string);
       });
 
@@ -68,6 +78,7 @@ export const useLoadAllApiData = <T>({
     setVersionNo(uuidv4());
     setPageNo(1);
     setData([]);
+    setCompleted(false);
     setIsPageLoading(false);
   };
 
@@ -75,5 +86,6 @@ export const useLoadAllApiData = <T>({
     data,
     isPageLoading,
     resetAll,
+    completed,
   };
 };
