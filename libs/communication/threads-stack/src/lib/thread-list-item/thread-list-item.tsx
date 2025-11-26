@@ -855,7 +855,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               className="pn-header__left__text comms-font-size-regular"
             >
               {`${member?.name} ${
-                member?.phone ? '(' + member?.phone + ')' : ''
+                member?.phone ? '(+' + member?.phone + ')' : ''
               } ${
                 member?.self
                   ? loggedInUser === 'distributor'
@@ -1379,6 +1379,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   onClick: () => {
                     setSelectedCustomer(customer);
                   },
+                  phone: customer?.phoneNumber ?? '',
                 },
                 'customer'
               )}
@@ -1407,6 +1408,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                         setSelectedCustomer(undefined);
                         setSelectedTeamMember(member);
                       },
+                      phone: team?.phoneNumber ?? '',
                     },
                     'customer'
                   )}
@@ -1434,8 +1436,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedTeamMember(member);
                     setSelectedCustomer(undefined);
                   },
+                  phone: member?.phoneNumber ?? '',
                 },
-                'team-member'
+                'member'
               )}
               <div className="hr-line" />
             </>
@@ -1459,8 +1462,15 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedTeamMember(member);
                     setSelectedCustomer(undefined);
                   },
+                  phone: member?.phoneNumber ?? '',
                 },
-                member?.userType === 'Sales' ? 'team-member' : 'cfa'
+                member?.userType === 'M' || member?.userType === 'Member'
+                  ? 'member'
+                  : member?.userType === 'Sales' || member?.userType === 's'
+                  ? 'sales'
+                  : member?.userType === 'CFA'
+                  ? 'cfa'
+                  : undefined
               )}
               <div className="hr-line" />
             </>
