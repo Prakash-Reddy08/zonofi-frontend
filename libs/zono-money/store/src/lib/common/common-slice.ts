@@ -64,9 +64,16 @@ export const commonDataSlice = createSlice({
     removeSearchKey: (state) => {
       state.searchKey = '';
     },
-    updateSelectedItemIds: (state, action: PayloadAction<string>) => {
+    updateSelectedItemIds: (
+      state,
+      action: PayloadAction<string | string[]>
+    ) => {
       const id = action.payload;
-      if (id) {
+      if (id && Array.isArray(id)) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        state.selectedItemIds = id;
+      }
+      if (id && typeof id === 'string') {
         const index = state.selectedItemIds.indexOf(id);
 
         if (index > -1) {

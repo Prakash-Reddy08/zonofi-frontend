@@ -265,6 +265,16 @@
 
         .module {
           @include flexGap(column, 12px);
+          transform: scale(1);
+          transition: all 0.3s ease-in;
+
+          &:active {
+            transform: scale(0.95);
+          }
+
+          /* &.disabled {
+            background-color: #f0f0f0;
+          } */
 
           &-item {
             @include flexGap(row, 12px);
