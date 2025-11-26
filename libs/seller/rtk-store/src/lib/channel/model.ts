@@ -676,6 +676,7 @@ export interface ListMessageBotsData {
   updatedAt: string;
   icon: any;
   name: string;
+  botCode?: string;
   folderId: any;
   publicId?: string;
   description?: string;
@@ -766,6 +767,7 @@ export interface UpdateMessageBotSettingRequest {
   body: {
     name?: string;
     intent?: string;
+    botCode?: string;
     settings?: {
       whatsApp?: {
         isEnabled?: boolean;

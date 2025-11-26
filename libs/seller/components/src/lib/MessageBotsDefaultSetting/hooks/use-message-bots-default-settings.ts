@@ -200,6 +200,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [selectedIntent, setSelectIntent] = useState<string>(
     intent || 'no intent'
   );
+  const [botCode, setBotCode] = useState<string>('');
 
   const handleEnableSettings = (val: boolean) => {
     setEnableSettings(val);
@@ -327,6 +328,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
         selectedIntent && selectedIntent !== 'no intent'
           ? selectedIntent
           : null,
+      botCode: botCode,
       settings: {
         whatsApp: {
           ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp ??
@@ -630,6 +632,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
       setBotName(fetchBotDetailsAPIResponse.data?.data?.[0]?.name);
+      setBotCode(fetchBotDetailsAPIResponse.data?.data?.[0]?.botCode);
       if (fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions) {
         const scheduleOptions =
           fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions;
@@ -822,6 +825,8 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     removeSupportMenuSurveyFormItem,
     setSelectIntent,
     selectedIntent,
+    botCode,
+    setBotCode,
     intentOptions,
     isValidIntent,
   };
