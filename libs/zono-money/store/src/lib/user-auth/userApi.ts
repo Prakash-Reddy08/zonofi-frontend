@@ -3,6 +3,8 @@ import {
   DocumentResponse,
   FCMTokenRequest,
   FCMTokenResponse,
+  OrgsDocumentRequest,
+  OrgsDocumentResponse,
   RecordEngagementRequest,
   RecordEngagementResponse,
   ResendOTPRequest,
@@ -220,6 +222,18 @@ export const userApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getWorkspaceDocument: build.query<
+      OrgsDocumentResponse[],
+      OrgsDocumentRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/docs/presignedurl/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
       query: (args) => {
         return {
@@ -279,4 +293,5 @@ export const {
   useLazyDeleteDocumentQuery,
   useUpdateFCMTokenMutation,
   useLogoutMutation,
+  useLazyGetWorkspaceDocumentQuery,
 } = userApi;

@@ -27,7 +27,7 @@ precacheAndRoute(self.__WB_MANIFEST);
  * CDN cache
  */
 registerRoute(
-  ({ url }) => url.origin === 'https://images-qa.zono.digital', // CDN
+  ({ url }) => url.origin === 'https://images-qa.zotok.ai', // CDN
   new CacheFirst({
     cacheName: 'cdn-image-cache',
     plugins: [

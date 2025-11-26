@@ -110,10 +110,9 @@ const useEllipsisTooltip = () => {
 
 // Helper function for getting display doc number
 const getDisplayDocNumber = (item: Invoice): string => {
-  return item?.referenceInvoiceNumber &&
-    !_.isEmpty(item?.referenceInvoiceNumber)
-    ? item?.referenceInvoiceNumber
-    : item?.docNumber;
+  return item?.docNumber && !_.isEmpty(item?.docNumber)
+    ? item?.docNumber
+    : item?.referenceInvoiceNumber;
 };
 
 // Separate component for customer name cell to use hooks properly
