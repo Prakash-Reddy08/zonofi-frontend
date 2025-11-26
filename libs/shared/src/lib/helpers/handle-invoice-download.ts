@@ -64,7 +64,7 @@ export const useHandleInvoiceDownload = ({
 
     const selectedDoc =
       docsArray.length > 1
-        ? docsArray.find((doc) => doc?.subtype === 'official')
+        ? (docsArray.find((doc) => doc?.subtype === 'official') ?? docsArray[0])
         : docsArray[0];
 
     if (!selectedDoc?.url) return;
