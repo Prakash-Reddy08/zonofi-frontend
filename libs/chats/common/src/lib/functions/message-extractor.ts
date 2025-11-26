@@ -19,9 +19,14 @@ export const extractMessageProperties = (
     formId,
   } = message || {};
 
+  const messageUpdated = actions?.['updated'] || {};
+  const editedText = Object.keys(messageUpdated)?.[0];
+
+  const finalText = editedText ?? msgText ?? '';
+
   return {
     originalTemplate,
-    text: textSchema.safeParse(msgText).success ? msgText : '',
+    text: textSchema.safeParse(finalText).success ? finalText : '',
     data: data as any,
     type:
       (mType === MessageType.TYPEBOT
