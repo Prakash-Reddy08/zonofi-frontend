@@ -85,7 +85,15 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({
           overflow: 'hidden',
         }}
       >
-        <div style={{ padding: '0px 16px' }}>
+        <div
+          style={{
+            padding: '0px 16px',
+            display: 'flex',
+            flexDirection: 'column',
+            flex: 1,
+            overflow: 'hidden',
+          }}
+        >
           <CustomHeader
             left={['heading']}
             right={[
@@ -118,31 +126,12 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({
               setPageSize: setPageSize,
               pageSize: pageSize,
             }}
-            //   tabs={{
-            //     setSelectedTab: setSelectedTab,
-            //     selectedTab: selectedTab,
-            //     tabContent: tabs,
-            //   }}
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
               open: openCalender,
               setOpen: setOpenCalender,
             }}
-            //   columnsFilter={{
-            //     columns: additionalColumns,
-            //     setColumns: (val) => {
-            //       dispatch(
-            //         updateColumnToggleState({
-            //           key:
-            //             selectedTab === 0
-            //               ? `${loginType}Orders`
-            //               : 'customerTrackPO',
-            //           toggleColumn: val.key,
-            //         })
-            //       );
-            //     },
-            //   }}
             search={{
               searchData: filteredData,
               handleKeyEnter: () => getOrders('enter'),
@@ -157,7 +146,7 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({
             }}
           />
           <AppliedSmartFilterView />
-          <div>
+          <div style={{ overflow: 'scroll' }}>
             {response?.isLoading ? (
               <div
                 // @ts-ignore
