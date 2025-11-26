@@ -110,6 +110,7 @@
 .erp-data-sync-types {
   display: flex;
   gap: 20px;
+  flex-wrap: wrap;
 }
 
 .erp-data-sync-type-box {
@@ -294,6 +295,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .erp-data-selected-file {
