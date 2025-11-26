@@ -970,6 +970,7 @@ export interface OrderLineItem {
 
 export interface AddItemToActiveOrderRequest {
   customerId: string;
+  communicationChannelId?: string;
   sellerWorkspaceId: string;
   source?: string;
   fullFillmentLocationId?: string;
@@ -1182,6 +1183,7 @@ export interface PoSummary {
 
 export interface OrderCheckoutRequest {
   customerId: string;
+  communicationChannelId?: string;
   sellerWorkspaceId: string;
   poFileIds?: string[];
 }

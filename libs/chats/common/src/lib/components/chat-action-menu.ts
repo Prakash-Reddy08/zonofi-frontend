@@ -94,9 +94,9 @@ export const useGetChatActions = (
     }
     dispatch(
       updateChatActionDrawer({
-        open: isGroup ? false : true,
+        open: true,
         type,
-        customerId,
+        customerId: isGroup ? '' : customerId,
         openCustomerSelectionDrawer: isGroup ? true : false,
       })
     );
@@ -217,7 +217,7 @@ export const useGetChatActions = (
       color: colors.mistyRose,
       disabled: isMember,
       eventType: TrackEventType.SEND_LEDGER,
-      hideInWeb: true,
+      hideInWeb: false,
     },
     paymentRequest: {
       title: i18next.t('chats:SEND_PAYMENT_REQUEST'),
