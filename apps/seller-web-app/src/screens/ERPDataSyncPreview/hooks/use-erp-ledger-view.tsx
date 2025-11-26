@@ -345,6 +345,14 @@ export const useErpLedgerView = (onContinue, uploadBatchId, isLastPage) => {
     }
     return ERPDataSyncLedgerConfig;
   }, [erpBatchStatus]);
+  const isBatchEditable = useMemo(() => {
+    if (
+      getLedgerPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getLedgerPreviewAPIResponse]);
   const firstButtonText = useMemo(() => {
     if (
       erpBatchStatus === 'COMPLETED' ||
@@ -478,15 +486,6 @@ export const useErpLedgerView = (onContinue, uploadBatchId, isLastPage) => {
       };
     });
   };
-
-  const isBatchEditable = useMemo(() => {
-    if (
-      getLedgerPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
-    ) {
-      return true;
-    }
-    return false;
-  }, [getLedgerPreviewAPIResponse]);
 
   const mappedValue = useMemo(() => {
     return getLedgerPreviewAPIResponse?.data?.records?.filter((i) => {
