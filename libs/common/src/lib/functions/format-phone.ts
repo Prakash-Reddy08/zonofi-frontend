@@ -51,10 +51,5 @@ export const isPhoneNumberValid = (
 
 export const getPhoneMaxLength = (fallback = 15): number => {
   const countryCode = i18nService.getCurrentCountryCode()?.toUpperCase();
-  return mobileNumberDigitsLimits[countryCode][1] ?? fallback;
-};
-
-export const getPhoneMaxLength = (fallback = 15): number => {
-  const countryCode = i18nService.getCurrentCountryCode()?.toUpperCase();
   return digitCounts[countryCode] ?? fallback;
 };
