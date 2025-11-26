@@ -35,8 +35,16 @@ interface ThreadsRightProps {
     displayName: string,
     phoneNumber: string
   ) => void;
-  onAddCustomer?: () => void;
-  onAddMembersClick?: () => void;
+  onAddCustomer?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
+  onAddMembersClick?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
 }
 
 export const ThreadsRight: React.FC<ThreadsRightProps> = ({

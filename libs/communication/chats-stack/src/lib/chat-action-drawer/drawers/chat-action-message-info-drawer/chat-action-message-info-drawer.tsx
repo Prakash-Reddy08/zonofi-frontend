@@ -10,6 +10,10 @@ import {
   getChannelById,
   getChatActionDrawer,
   useAppSelector,
+  dispatch,
+  updateActionToastData,
+  actionToastContent,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { MessageEnvelope } from '@zonofi/common';
 import { COMMS_SVGS } from '../../../assets';
@@ -24,6 +28,22 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
   const currentChannel = useAppSelector(getChannelById(channel ?? ''));
 
   const isOwn = isOwnMessage(sId || uuid || publisher || '', currentChannel);
+
+  const handleCopy = async (text: string) => {
+    await navigator.clipboard.writeText(text);
+    const actionToastContentData = actionToastContent({
+      actionPerformed: 'copied',
+      entity: 'text',
+    });
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: actionToastContentData.title,
+        description: actionToastContentData.description,
+        type: MultiToastType.SUCCESS,
+      })
+    );
+  };
 
   console.log('actionDrawer', actionDrawer);
 
@@ -41,11 +61,26 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
             style={theme.fontConfig.semiBold}
           >
             Message Info{' '}
-            {actionDrawer?.msgEnvolope?.message?.user?.mobile ?? ''}
           </div>
           {actionDrawer?.msgEnvolope?.message?.user?.mobile && (
-            <div className="comms-font-size-small message-info-id-text">
-              Phone: {actionDrawer?.msgEnvolope?.message?.user?.mobile}
+            <div
+              className="comms-font-size-regular message-info-mobile"
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.gray.primary,
+              }}
+            >
+              <span>
+                Phone: {actionDrawer?.msgEnvolope?.message?.user?.mobile}
+              </span>
+              <COMMS_SVGS.CopyIcon
+                className="copy-icon"
+                onClick={() => {
+                  handleCopy(
+                    actionDrawer?.msgEnvolope?.message?.user?.mobile || ''
+                  );
+                }}
+              />
             </div>
           )}
           {actionDrawer?.msgEnvolope?.message?._id && (
@@ -61,10 +96,9 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
               </div>
               <COMMS_SVGS.CopyIcon
                 className="copy-icon"
-                onClick={
-                  () => {}
-                  // handleCopy(actionDrawer?.msgEnvolope?.message?._id || '')
-                }
+                onClick={() => {
+                  handleCopy(actionDrawer?.msgEnvolope?.message?._id || '');
+                }}
               />
             </div>
           )}

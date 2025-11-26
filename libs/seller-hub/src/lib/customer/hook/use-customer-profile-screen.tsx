@@ -1,11 +1,16 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { FIELD_OPS_ROUTES, SVGS } from '@zonofi/seller-hub';
+import {
+  DisplayNotificationObject,
+  FIELD_OPS_ROUTES,
+  SVGS,
+  useNotificationToast,
+} from '@zonofi/seller-hub';
 import {
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 
@@ -24,6 +29,24 @@ export const useCustomerProfileScreen = () => {
 
   const [customerProfileData, setCustomerProfileData] =
     useState<FetchCustomerProfileResponse>({} as FetchCustomerProfileResponse);
+
+  const { onShowToast, onCloseToast } = useNotificationToast();
+
+  const displayNotification = useCallback(
+    (payload: { title: string; body: string }) => {
+      const data = payload as unknown as DisplayNotificationObject;
+
+      onShowToast({
+        body: data.body,
+        title: data.title,
+      });
+
+      setTimeout(() => {
+        onCloseToast();
+      }, 8000);
+    },
+    []
+  );
 
   /**
    * Fetch customer profile (HIGH priority) when user opens a profile screen.
@@ -49,6 +72,7 @@ export const useCustomerProfileScreen = () => {
     icon: string;
     extraIcon?: JSX.Element;
     onClick: () => void;
+    disabled?: boolean;
   }[] = useMemo(
     () => [
       {
@@ -58,13 +82,21 @@ export const useCustomerProfileScreen = () => {
           extraIcon: <DownloadIcon color="#D9D9D9" width={16} />,
         }),
         onClick: () => {
-          navigate(
-            FIELD_OPS_ROUTES.PRODUCTS_LIST?.replace(
-              ':customerId',
-              customerId ?? ''
-            )
-          );
+          if (catalogDownloaded) {
+            navigate(
+              FIELD_OPS_ROUTES.PRODUCTS_LIST?.replace(
+                ':customerId',
+                customerId ?? ''
+              )
+            );
+          } else {
+            displayNotification({
+              title: 'Missing Catalog Data',
+              body: 'Please download product catalog for this customer first.',
+            });
+          }
         },
+        disabled: !catalogDownloaded,
       },
       {
         moduleName: 'Orders',

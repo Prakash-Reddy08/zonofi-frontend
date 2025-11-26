@@ -73,9 +73,9 @@ const BASE_URL_QA = `https://umk7dugplzeyuarkdzeefifvja0gwblu.lambda-url.ap-sout
 
 const BLOB_BASE_URL_QA = `https://veidemdwrtcvrrmqx3a32jwi440glfso.lambda-url.ap-south-1.on.aws`;
 
-const BASE_URL_PROD = `https://2ym7iirhraezwjg3u3jplm33im0yaexh.lambda-url.ap-south-1.on.aws/`;
+const BASE_URL_PROD = `https://2ym7iirhraezwjg3u3jplm33im0yaexh.lambda-url.ap-south-1.on.aws`;
 
-const BLOB_BASE_URL_PROD = `https://4dhieovjs2cd2gtasl5s3pajlq0nuqaj.lambda-url.ap-south-1.on.aws/`;
+const BLOB_BASE_URL_PROD = `https://4dhieovjs2cd2gtasl5s3pajlq0nuqaj.lambda-url.ap-south-1.on.aws`;
 
 async function listGallery(workspaceId: string, isQa: boolean) {
   const baseUrl = isQa ? BASE_URL_QA : BASE_URL_PROD;
@@ -148,9 +148,12 @@ export const useFolderList = () => {
   const params = useParams();
   const [searchParams] = useSearchParams(); // <-- add support for query string
   const location = useLocation();
-  const isQa =
-    location?.pathname?.includes('-qa') ||
-    !location?.pathname?.includes('mobile');
+  const domainName =
+    typeof window !== 'undefined'
+      ? window.location.hostname
+      : location?.pathname ?? '';
+
+  const isQa = domainName.includes('-qa') || !domainName.includes('mobile');
 
   // Example: convert query params to an object
   const query = Object.fromEntries(searchParams.entries());

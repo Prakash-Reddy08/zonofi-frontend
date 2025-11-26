@@ -30,6 +30,8 @@ export enum ListInputItemOptions {
   alphabets = 'By Alphabets',
   poOrderStatus = 'Order Status  ',
   paymentStatus = 'Payment Status',
+  paymentMode = 'Payment Mode',
+  paymentType = 'Payment Type',
   orderNumber = 'Order Number',
   cfaPrincipalCustomers = 'Customers  ',
   segmentRoutes = 'Routes ',

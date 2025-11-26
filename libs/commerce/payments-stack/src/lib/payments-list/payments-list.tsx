@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -9,7 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
-import { getFormattedAmount, PaymentStatusCode } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import './payments-list.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { Tooltip } from '@mui/material';
@@ -52,22 +52,56 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           ? SHARED_SVGS.Neutral
           : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      if (selectedPaymentIds?.length > 0) {
-        setSelectedPaymentIds([]);
-      } else {
-        const updateList = paymentsList?.map((each) => {
-          return {
-            paymentId: each?.id,
-            paymentDate: each?.paymentDate,
-            amount: each?.amountPaid,
-            paymentType: each?.paymentType,
-            paymentRefCode: each?.paymentRefCode,
-            status: each?.status,
-            inviteId: each?.inviteId,
-          };
+      // Map paymentsList into your required object structure
+      // Create a Set for fast lookup of selected paymentIds
+      const selectedSet = new Set(selectedPaymentIds.map((s) => s.paymentId));
+
+      // Build mapped list + collect paymentIds at same time
+      const allList = [];
+      const paymentIdsInList = [];
+
+      for (const each of paymentsList) {
+        const paymentId = each.paymentRefCode;
+
+        paymentIdsInList.push(paymentId);
+
+        allList.push({
+          paymentId,
+          paymentDate: each.paymentDate,
+          amount: each.amountPaid,
+          paymentType: each.paymentType,
+          paymentRefCode: each.paymentRefCode,
+          invoiceRefCode: each.invoices
+            ?.map((x) => x.docNumber)
+            .filter(Boolean)
+            .join(','),
+          status: each.status,
+          inviteId: each.inviteId,
         });
-        setSelectedPaymentIds(updateList);
       }
+
+      // Check if all paymentsList IDs exist in selectedPaymentIds
+      const allSelected = paymentIdsInList.every((id) => selectedSet.has(id));
+
+      if (allSelected) {
+        // Remove ONLY matching IDs (partial unselect)
+        const toRemove = new Set(paymentIdsInList);
+
+        const filtered = selectedPaymentIds.filter(
+          (sel) => !toRemove.has(sel.paymentId)
+        );
+
+        setSelectedPaymentIds(filtered);
+        return;
+      }
+
+      // Add ONLY missing ones
+      const updatedList = [
+        ...selectedPaymentIds,
+        ...allList.filter((item) => !selectedSet.has(item.paymentId)),
+      ];
+
+      setSelectedPaymentIds(updatedList);
     },
   };
 
@@ -95,7 +129,9 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           image: checkBoxEnable ? (
             <img
               src={
-                selectedPaymentIds.some((obj) => obj?.paymentId === item.id)
+                selectedPaymentIds.some(
+                  (obj) => obj?.paymentId === item.paymentRefCode
+                )
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.CheckBoxDefault
               }
@@ -103,17 +139,24 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
               width={'15px'}
               height={'15px'}
               onClick={() => {
-                selectedPaymentIds?.some((obj) => obj.paymentId === item?.id)
+                selectedPaymentIds?.some(
+                  (obj) => obj.paymentId === item?.paymentRefCode
+                )
                   ? setSelectedPaymentIds(
-                      selectedPaymentIds.filter((x) => x.paymentId !== item?.id)
+                      selectedPaymentIds.filter(
+                        (x) => x.paymentId !== item?.paymentRefCode
+                      )
                     )
                   : setSelectedPaymentIds([
                       ...selectedPaymentIds,
                       {
-                        paymentId: item?.id,
+                        paymentId: item?.paymentRefCode,
                         paymentDate: item?.paymentDate,
                         amount: item?.amountPaid,
                         paymentType: item?.paymentType,
+                        invoiceRefCode: item?.invoices
+                          ?.map((x) => x.docNumber)
+                          .join(','),
                         paymentRefCode: item?.paymentRefCode,
                         status: item?.status,
                         inviteId: item?.inviteId,

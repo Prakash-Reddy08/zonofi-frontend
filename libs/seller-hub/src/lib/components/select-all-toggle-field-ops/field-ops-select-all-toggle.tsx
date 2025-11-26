@@ -10,7 +10,8 @@ import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 
 export const SelectAllToggleInHeader: React.FC<{
   handleToggleSelectAll: () => void;
-}> = ({ handleToggleSelectAll }) => {
+  handleClearSelection?: () => void;
+}> = ({ handleToggleSelectAll, handleClearSelection = () => {} }) => {
   const isSelectedAll = useAppSelector(getIsSelectedAll);
   const selectedItemIds = useAppSelector(getSelectedItemIds);
   return (
@@ -28,12 +29,18 @@ export const SelectAllToggleInHeader: React.FC<{
           {isSelectedAll ? 'Unselect All' : 'Select All'}
         </span>
       </TouchableOpacity>
-
-      {selectedItemIds?.length > 0 && (
-        <span className="field-ops-select-option-container--right-text font-semibold">
-          {`${selectedItemIds.length} Selected`}
-        </span>
-      )}
+      <span
+        className="field-ops-select-option-container--right-text font-semibold"
+        onClick={() => {
+          if (selectedItemIds?.length === 0) {
+            handleClearSelection();
+          }
+        }}
+      >
+        {selectedItemIds?.length > 0
+          ? `${selectedItemIds.length} Selected`
+          : 'Clear'}
+      </span>
     </div>
   );
 };
