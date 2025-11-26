@@ -26,6 +26,18 @@ export interface GetWaGroupMessagesResponseWithNewMessageStatus
   isNewMessage?: boolean;
 }
 
+export interface NonPlatformCustomerData {
+  id?: string;
+  displayName?: string;
+  phoneNumber?: string;
+}
+
+export interface NonPlatformTeamMemberData {
+  id?: string;
+  displayName?: string;
+  phoneNumber?: string;
+}
+
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
   waGroupMessagesInfo: GetWaGroupMessagesResponse;
@@ -45,6 +57,8 @@ export interface MsgState {
   showLoader: boolean;
   isWaGroupMessagesLoading: boolean;
   isNewMessage?: boolean;
+  nonPlatformCustomerData: NonPlatformCustomerData;
+  nonPlatformTeamMemberData: NonPlatformTeamMemberData;
 }
 
 export const initialMsgState: MsgState = {
@@ -61,6 +75,7 @@ export const initialMsgState: MsgState = {
     isRedirectFromZoAI: false,
   },
   scrollToBottom: false,
+
   scrollToTop: false,
   showLoader: false,
   waGroupMessagesInfo: {
@@ -74,6 +89,8 @@ export const initialMsgState: MsgState = {
     messages: [],
   },
   isWaGroupMessagesLoading: false,
+  nonPlatformCustomerData: {},
+  nonPlatformTeamMemberData: {},
 };
 
 export const msgSlice = createSlice({
@@ -288,6 +305,18 @@ export const msgSlice = createSlice({
         timestamp: state.timestamp,
       } = action.payload);
     },
+    updateNonPlatformCustomerData(
+      state,
+      action: PayloadAction<NonPlatformCustomerData>
+    ) {
+      state.nonPlatformCustomerData = action.payload;
+    },
+    updateNonPlatformTeamMemberData(
+      state,
+      action: PayloadAction<NonPlatformTeamMemberData>
+    ) {
+      state.nonPlatformTeamMemberData = action.payload;
+    },
   },
 });
 
@@ -310,6 +339,8 @@ export const {
   updateWaGroupMessageData,
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
+  updateNonPlatformCustomerData,
+  updateNonPlatformTeamMemberData,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -422,4 +453,14 @@ export const getTotalUnreadCountByType = createSelector(
       groupThreadUnreadCount,
     };
   }
+);
+
+export const getNonPlatformCustomerData = createSelector(
+  getMsgSliceState,
+  (state) => state.nonPlatformCustomerData
+);
+
+export const getNonPlatformTeamMemberData = createSelector(
+  getMsgSliceState,
+  (state) => state.nonPlatformTeamMemberData
 );

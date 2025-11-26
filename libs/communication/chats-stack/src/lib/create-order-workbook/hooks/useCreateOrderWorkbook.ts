@@ -719,7 +719,7 @@ export const useCreateOrderWorkbook = ({
       setShowDropdown(false);
       setActiveProductItem(-1);
     }
-  }, [searchKey]);
+  }, [searchKey, customerId]);
 
   useEffect(() => {
     if (showDropdown && searchKey?.length === 0) {
@@ -736,7 +736,7 @@ export const useCreateOrderWorkbook = ({
         },
       });
     }
-  }, [searchKey, showDropdown]);
+  }, [searchKey, showDropdown, customerId]);
 
   useEffect(() => {
     setDataRows(() => {
