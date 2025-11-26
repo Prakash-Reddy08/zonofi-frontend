@@ -16,11 +16,9 @@ import {
   ColumnConfig,
   ColumnKey,
   useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import {
-  useReactTableCell,
   useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
 import { TexWithTruncate } from '@zonofi/shared';
@@ -75,7 +73,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
     text:
       line?.productVariant?.translations &&
       isArray(line?.productVariant?.translations)
-        ? line?.productVariant?.translations[0]?.name ?? '-'
+        ? (line?.productVariant?.translations[0]?.name ?? '-')
         : '-',
     promotionId:
       line?.promotionIds && !_.isEmpty(line?.promotionIds)
@@ -88,7 +86,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
   distributorErpSku: line?.productVariant?.sku ?? '',
   pts: Number(line?.unitPrice),
   tax: getFormattedAmount(
-    Number(line?.linePriceWithTax) - Number(line?.linePrice) ?? 0
+    Number(line?.linePriceWithTax) - Number(line?.linePrice)
   ),
   orderSaving: getFormattedAmount(
     Number(line?.linePrice) - Number(line?.discountedLinePrice)
@@ -229,9 +227,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       permissions={['order_write']}
       onPress={() => {
         selectedIds?.includes(item?.poFileLineId ?? '')
-          ? setSelectedIds(
-              selectedIds.filter((x) => x !== item?.poFileLineId ?? '')
-            )
+          ? setSelectedIds(selectedIds.filter((x) => x !== item?.poFileLineId))
           : setSelectedIds([...selectedIds, item?.poFileLineId ?? '']);
       }}
       style={{
@@ -277,8 +273,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         item?.sequence && isZeroSequence
           ? item?.sequence + 1
           : item?.sequence
-          ? item?.sequence
-          : index + 1
+            ? item?.sequence
+            : index + 1
       )?.toString();
 
       const isLineDiscountApplied = Number(item?.lineDiscount?.discount) > 0;
@@ -320,7 +316,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
             text={
               item?.productVariant?.translations &&
               isArray(item?.productVariant?.translations)
-                ? item?.productVariant?.translations[0]?.name ?? '-'
+                ? (item?.productVariant?.translations[0]?.name ?? '-')
                 : '-'
             }
             promotionId={
@@ -479,9 +475,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               {getFormattedAmount(Number(item?.discountedUnitPrice))}
             </span>
           ),
-        tax: getFormattedAmount(
-          Number(item?.linePriceWithTax) - Number(item?.linePrice) ?? 0
-        ),
+        tax: getFormattedAmount(Number(item?.lineTax) ?? 0),
         orderSaving: getFormattedAmount(
           Number(item?.linePrice) - Number(item?.discountedLinePrice)
         ),
@@ -490,7 +484,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         invoicedItems:
           item?.invoiceLineSummary?.invoicedItem === 0
             ? item?.invoiceLineSummary?.invoicedItem
-            : item?.invoiceLineSummary?.invoicedItem ?? '-',
+            : (item?.invoiceLineSummary?.invoicedItem ?? '-'),
         invoicedValue: item?.invoiceLineSummary?.totalAmount || '-',
         actions:
           isLoading && editingLineId === item?.poFileLineId ? (

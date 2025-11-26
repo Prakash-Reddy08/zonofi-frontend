@@ -2,22 +2,19 @@
 import { useState, useMemo, useEffect } from 'react';
 import moment, { Moment } from 'moment';
 import {
-  BeatPlanCalenderItem,
   BeatPlanCalenderTeamMember,
   ClockInRecord,
   VisitResponse,
   getWorkspace,
-  getWorkspaceId,
   useAppSelector,
   useCustomerLocationUpdateMutation,
   useGetBeatPlanDayViewMutation,
   useLazyClockInHistoryQuery,
   useLazyGetWebVisitsQuery,
+  VisitLocationStatus,
 } from '@zonofi/seller-rtk-store';
-import type { option } from '@zonofi/zo-components';
 import type { ListItemOptions } from '../beat-plan-calendar-view';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { VisitLocationStatus } from '@zonofi/common';
 import { useGoogleAddress } from './useGoogleAddress';
 import _ from 'lodash';
 
@@ -299,9 +296,9 @@ export function useBeatPlanCalendar({
     const route = `Routes: ${data?.route
       ?.slice(0, 3)
       ?.map((x) => x?.name)
-      ?.join(',')} ${
-      data && data?.route?.length > 3 ? `+ ${data?.route?.length - 3}` : ''
-    }`;
+      ?.join(
+        ','
+      )} ${data && data?.route?.length > 3 ? `+ ${data?.route?.length - 3}` : ''}`;
 
     setSelectedRoute(route);
 

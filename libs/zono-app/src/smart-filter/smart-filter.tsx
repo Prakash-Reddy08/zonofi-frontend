@@ -59,6 +59,7 @@ export const SmartFilter = forwardRef(
         handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
         onBackdropPress={handleCloseModalPress}
         activeOffsetY={[-100, 100]}
+        enableDynamicSizing={false}
       >
         <FilterContainer
           screen={screen}

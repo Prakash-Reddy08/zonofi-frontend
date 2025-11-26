@@ -1,4 +1,3 @@
-import { PaymentStatusCode } from '@zonofi/common';
 import { PaymentModeCode } from '../types';
 
 enum PaymentMode {
@@ -61,19 +60,6 @@ export const getLedgerDocType = (type: string) => {
     case 'PMNT':
     case 'PYMNT':
       return 'Receipt';
-    default:
-      return '';
-  }
-};
-
-export const getPaymentStatusName = (status: string) => {
-  switch (status) {
-    case PaymentStatusCode.PAID:
-      return 'PAID';
-    case PaymentStatusCode.Settled:
-      return 'SETTLED';
-    case PaymentStatusCode.CONFIRMED:
-      return 'CONFIRMED';
     default:
       return '';
   }

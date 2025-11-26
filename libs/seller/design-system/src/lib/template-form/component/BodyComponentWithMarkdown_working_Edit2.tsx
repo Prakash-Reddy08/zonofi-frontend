@@ -538,9 +538,7 @@ export const BodyComponentWithMarkdown: React.FC<{
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
               disabled={isComponentDisabled || markdownValue?.length > 1024}
-              placeholder={`Enter text in ${
-                templateLanguage === 'en' ? 'english' : 'hindi'
-              }`}
+              placeholder={`Enter text in ${templateLanguage === 'en' ? 'english' : 'hindi'}`}
             />
           </div>
           <span

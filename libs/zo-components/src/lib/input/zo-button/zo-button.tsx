@@ -66,8 +66,8 @@ export const ZoButton: React.FC<ZoButtonProps> = ({
     variant === 'secondary' || variant === 'ghost'
       ? '#32a7e8'
       : variant === 'secondaryDanger' || variant === 'ghostDanger'
-      ? '#dd360c'
-      : '#ffffff';
+        ? '#dd360c'
+        : '#ffffff';
 
   return (
     <button

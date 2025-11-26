@@ -54,12 +54,15 @@ export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
         style={[
           globalStyles.ttHovesMedium16,
           globalStyles.mL10,
+          globalStyles.flexWrap,
+          globalStyles.flexShrink1,
           {
             color: isSelected
               ? colors['lightTheme'].textPrimary
               : colors['lightTheme'].textPrimaryGrey,
           },
         ]}
+        ellipsizeMode="tail"
       >
         {text}
       </Text>

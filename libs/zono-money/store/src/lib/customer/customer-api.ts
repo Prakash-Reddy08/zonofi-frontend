@@ -1,4 +1,4 @@
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   CfaRequest,
   CfaResponse,
@@ -109,9 +109,7 @@ export const customerApi = zonoApi.injectEndpoints({
               }
               return qString.join('&');
             }
-            return `${encodeURIComponent(key)}=${encodeURIComponent(
-              param[key]
-            )}`;
+            return `${encodeURIComponent(key)}=${encodeURIComponent(param[key])}`;
           })
           .join('&');
         return {

@@ -39,6 +39,10 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
 }) => {
   const languageList = [
     {
+      id: 'all',
+      text: 'All',
+    },
+    {
       id: 'en',
       text: 'English',
     },
@@ -100,7 +104,9 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
             searchActiveScreen={'CampaignTemplates'}
           />
 
-          <div style={{ cursor: 'pointer', ...globalStyles.mL8 }}>
+          <div
+            style={{ cursor: 'pointer', ...globalStyles.mL8, minWidth: '90px' }}
+          >
             <CustomPopUp
               icon={
                 <div

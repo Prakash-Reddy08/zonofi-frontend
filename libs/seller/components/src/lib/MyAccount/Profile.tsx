@@ -177,8 +177,8 @@ export const Profile: React.FC<ProfileProps> = ({
                         ? '#fff'
                         : '#4481B4'
                       : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
+                        ? theme.input.label
+                        : '#1D1D22',
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
@@ -216,8 +216,8 @@ export const Profile: React.FC<ProfileProps> = ({
                           ? '#fff'
                           : '#4481B4'
                         : theme.enableEdit
-                        ? theme.input.label
-                        : '#1D1D22',
+                          ? theme.input.label
+                          : '#1D1D22',
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 >

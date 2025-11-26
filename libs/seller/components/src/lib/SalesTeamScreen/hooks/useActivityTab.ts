@@ -11,13 +11,12 @@ import {
   useDownloadSalesmenReportMutation,
   useLazyGetWebVisitsQuery,
   VisitResponse,
-  DocumentMimeTypes,
+  VisitLocationStatus,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { VisitLocationStatus } from '@zonofi/common';
 import { UseActivityTabState } from './modal';
 import { isEmpty } from 'lodash';
 import { useGoogleAddress } from './useGoogleAddress';

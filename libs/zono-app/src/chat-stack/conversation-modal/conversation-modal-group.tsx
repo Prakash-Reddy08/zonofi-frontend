@@ -42,6 +42,7 @@ import { Strings } from '../../locales';
 import { useNavigation } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
 import { ModifyTagModal } from './modify-tag-modal';
+import { ContactViewAllModal } from './contact-view-all-modal';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -58,7 +59,7 @@ export const ConversationModalGroup = forwardRef(
     const pubnub = usePubNub();
     const { publishBotMessage } = usePublishMessage();
 
-    const warningRef = React.useRef<BottomSheetModal>();
+    const warningRef = React.useRef<BottomSheetModal>(null);
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const createOrderModalRef = React.useRef<BottomSheetModal>(null);
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
@@ -66,6 +67,7 @@ export const ConversationModalGroup = forwardRef(
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const modifyTagsModalRef = React.useRef<BottomSheetModal>(null);
+    const viewContactModalRef = React.useRef<BottomSheetModal>(null);
 
     const [checkoutOnBack, setCheckoutOnBack] = React.useState(false);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
@@ -231,6 +233,7 @@ export const ConversationModalGroup = forwardRef(
       },
       onCheckInOrOut: onCheckInOrOut,
       onModifyTags: () => modifyTagsModalRef.current?.present(),
+      onViewContact: () => viewContactModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
@@ -348,6 +351,11 @@ export const ConversationModalGroup = forwardRef(
             onCloseModal();
           }}
           envelope={envelope}
+        />
+        <ContactViewAllModal
+          ref={viewContactModalRef}
+          envelope={envelope}
+          onClose={() => viewContactModalRef?.current?.dismiss()}
         />
         <Toast />
       </React.Fragment>

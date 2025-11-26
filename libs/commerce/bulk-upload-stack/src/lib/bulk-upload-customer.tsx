@@ -274,13 +274,13 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
               : 'DD-MM-YY'
           ).format('DD/MM/YYYY')
         : reformedItem?.licenseExpiryDate?.includes('/')
-        ? dayjs(
-            reformedItem?.licenseExpiryDate,
-            reformedItem?.licenseExpiryDate?.length > 8
-              ? 'DD/MM/YYYY'
-              : 'DD/MM/YY'
-          ).format('DD/MM/YYYY')
-        : reformedItem?.licenseExpiryDate;
+          ? dayjs(
+              reformedItem?.licenseExpiryDate,
+              reformedItem?.licenseExpiryDate?.length > 8
+                ? 'DD/MM/YYYY'
+                : 'DD/MM/YY'
+            ).format('DD/MM/YYYY')
+          : reformedItem?.licenseExpiryDate;
       if (selectedState || selectedShippingState || cfas) {
         return {
           ...reformedItem,
@@ -570,7 +570,10 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                         ...(y?.divisionCodes && !_.isEmpty(y?.divisionCodes)
                           ? {
                               divisionCodes: y?.divisionCodes?.map(
-                                (z: any) => ({ ...z, isActive: true })
+                                (z: any) => ({
+                                  ...z,
+                                  isActive: true,
+                                })
                               ),
                             }
                           : {}),
@@ -794,9 +797,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
           left={['heading', 'other']}
           right={['search', 'filter', 'pagination']}
           heading={{
-            text: `Imported ${fileData?.length} ${
-              fileData?.length > 1 ? 'Customers' : 'Customer'
-            }`,
+            text: `Imported ${fileData?.length} ${fileData?.length > 1 ? 'Customers' : 'Customer'}`,
           }}
           headingStyle={{
             fontSize: 16,
@@ -854,9 +855,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
               text={
                 customersResponse?.isLoading
                   ? 'Please Wait...'
-                  : `${convertedData?.length > 0 ? 'Upload' : ''} ${
-                      convertedData?.length
-                    } ${
+                  : `${convertedData?.length > 0 ? 'Upload' : ''} ${convertedData?.length} ${
                       convertedData?.length > 1 || convertedData?.length === 0
                         ? 'Customers'
                         : 'Customer'

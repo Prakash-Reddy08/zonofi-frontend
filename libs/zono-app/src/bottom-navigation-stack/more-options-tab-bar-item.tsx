@@ -22,7 +22,7 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
       style={[
         globalStyles.flexColumnAlCenter,
         globalStyles.flex1,
-        { marginTop: isIos() ? -36 : -27 },
+        { marginTop: -38 },
       ]}
     >
       <View
@@ -49,7 +49,7 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
       <Text
         style={[
           globalStyles.ttHovesDemiBold12,
-          globalStyles.mT2,
+          globalStyles.mT12,
           {
             color: !isFocused
               ? colors['lightTheme'].tabBar.inActive

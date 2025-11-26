@@ -30,15 +30,15 @@ export const SyncWhatsappSuccessfulContent: React.FC<
           isLoading
             ? SHARED_SVGS.ConnectLoading
             : isSuccess
-            ? SHARED_SVGS.ConnectLoading
-            : SHARED_SVGS.ConnectError
+              ? SHARED_SVGS.ConnectLoading
+              : SHARED_SVGS.ConnectError
         }
         alt={
           isLoading
             ? 'loading...'
             : isSuccess
-            ? 'success-connect'
-            : 'connect-errprimaryor'
+              ? 'success-connect'
+              : 'connect-errprimaryor'
         }
         style={{ width: '186px', height: '175px' }}
       />

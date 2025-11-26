@@ -121,10 +121,13 @@ export const usePaymentDetailsButton = ({
   };
 
   const onAcceptPress = () => {
-    const paymentDetailsObject = paymentDetails.reduce((acc, current) => {
-      acc[current.key] = current.value ?? '';
-      return acc;
-    }, {} as Record<string, string>);
+    const paymentDetailsObject = paymentDetails.reduce(
+      (acc, current) => {
+        acc[current.key] = current.value ?? '';
+        return acc;
+      },
+      {} as Record<string, string>
+    );
 
     const payload = createPaymentPayload(paymentDetailsObject);
     confirmPaymentTransactionAPI(payload);

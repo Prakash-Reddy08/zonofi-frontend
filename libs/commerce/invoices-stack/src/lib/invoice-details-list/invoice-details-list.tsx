@@ -68,7 +68,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {!_.isEmpty(item?.skuCode) ? item?.skuCode : item?.sku ?? '-'}
+              {!_.isEmpty(item?.skuCode) ? item?.skuCode : (item?.sku ?? '-')}
             </Text>
           </TouchableOpacity>
         ),

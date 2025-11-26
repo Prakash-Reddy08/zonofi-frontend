@@ -13,6 +13,7 @@ import {
   getUserData,
   useGetLoggedInUserType,
   useGetPaymentReportApiMutation,
+  PaymentStatusCode,
 } from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
 import {
@@ -21,7 +22,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { PaymentStatusCode, getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 
 interface RecentPaymentsReport {

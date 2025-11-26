@@ -1,6 +1,9 @@
 .customer-pricing-container {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   padding: 12px 20px 20px;
+  overflow: auto;
 
   &--heading {
     font-size: 10px;
@@ -14,6 +17,8 @@
 }
 
 .customer-list-container {
+  display: flex;
+  flex-direction: column;
   margin: 12px 0;
 
   &--search-results {
@@ -34,6 +39,8 @@
 }
 
 .customer-pricing-button-view {
+  display: flex;
+  flex-direction: column;
   position: fixed;
   bottom: 0;
   left: 0;
@@ -44,5 +51,7 @@
 }
 
 .pricing-last-item {
+  display: flex;
+  flex-direction: column;
   margin-top: 20px;
 }

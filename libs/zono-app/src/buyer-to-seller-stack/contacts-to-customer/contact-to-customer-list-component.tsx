@@ -131,11 +131,7 @@ export const ContactToCustomerListComponent: React.FC<
               selectedCustomerIds?.length > 9
                 ? selectedCustomerIds?.length
                 : `0${selectedCustomerIds?.length}`
-            } ${
-              selectedCustomerIds?.length > 1
-                ? Strings.CUSTOMERS
-                : Strings.CUSTOMER
-            }`}
+            } ${selectedCustomerIds?.length > 1 ? Strings.CUSTOMERS : Strings.CUSTOMER}`}
             onNextActionPress={onAddingBulkCustomersPress}
             showLoader={bulkCustomersUploadApiResponse.isLoading}
           />

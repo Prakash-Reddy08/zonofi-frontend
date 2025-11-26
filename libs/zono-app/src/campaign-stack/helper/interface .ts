@@ -3,6 +3,8 @@ export enum TemplateComponentTypeEnum {
   body = 'BODY',
   carousel = 'CAROUSEL',
   buttons = 'BUTTONS',
+  image = 'IMAGE',
+  reject = 'REJECTED',
 }
 
 export const highlightedMessageOptions = [
@@ -40,5 +42,10 @@ export const highlightedMessageOptions = [
     id: 6,
     value: '',
     label: 'seller_waba_number_wa.me_link',
+  },
+  {
+    id: 7,
+    value: '',
+    label: 'product',
   },
 ];

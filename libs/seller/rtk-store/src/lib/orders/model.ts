@@ -1,5 +1,5 @@
-import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
 import { Asset, Cfa, Facet, ProductSegment } from '../products';
+import { OrderImportSourceEnum, OrderStatusEnum } from '../utils/helpers/enum';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -798,6 +798,7 @@ export interface ListOrderRequest {
     includeDivision?: boolean;
     includeStatus?: boolean;
     skip?: number | boolean;
+    userId?: string;
   };
   dispatchFilters?: boolean;
 }
@@ -2177,6 +2178,21 @@ export interface ComOrderData {
   tags?: { id: number; name: string }[];
   userType?: OrderedUserType;
   orderDiscount?: OrderDiscount;
+  shippingAddress?: ShippingAddress;
+}
+
+export interface ShippingAddress {
+  fullName?: string;
+  company?: string;
+  streetLine1?: string;
+  streetLine2?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  countryCode?: string;
+  phoneNumber?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface OrderDataLine {

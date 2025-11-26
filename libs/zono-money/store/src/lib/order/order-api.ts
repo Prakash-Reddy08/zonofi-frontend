@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   AddItemToActiveOrderRequest,
   AddItemToActiveOrderResponse,

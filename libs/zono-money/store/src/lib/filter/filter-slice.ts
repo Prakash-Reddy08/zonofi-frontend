@@ -10,7 +10,7 @@ import {
   SortDirection,
   SortOptionsMap,
 } from './filter-interface';
-import { RootState } from '../root/ReduxStore.store';
+import { RootState } from '../root/root-types';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 

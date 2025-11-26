@@ -38,8 +38,8 @@ export const CheckInsList: React.FC<CheckInsListProps> = ({
 
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
   const dateRange: DateRangeInString = {
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').add(1, 'days').toString(),
+    startDate: moment().subtract(30, 'days').toISOString(),
+    endDate: moment().endOf('day').add(1, 'days').toISOString(),
   };
   const { isLoading, sortedData } = useCustomerCheckinList({
     dateRange,

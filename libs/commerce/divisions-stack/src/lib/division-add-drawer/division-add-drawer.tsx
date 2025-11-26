@@ -483,8 +483,8 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
           bulkDivisionEdit
             ? onSubmitBulkEdit
             : selectedTab === 0
-            ? onSubmitHeadDivision
-            : onSubmitDivision
+              ? onSubmitHeadDivision
+              : onSubmitDivision
         }
         tabs={selectedTab === 0 ? headDivisiondrawer.tabs : divisiondrawer.tabs}
         formEdited={formEdited}

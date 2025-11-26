@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import './filter-modal.scss';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import Box from '@mui/system/Box';
-import { View, Text, TouchableOpacity } from '../../common';
+import { TouchableOpacity } from '../../common';
 import { Divider } from '../divider';
 import { DividerColorVariant } from '../../constants';
 import { CommonButton } from '../button';
@@ -22,6 +22,7 @@ interface FilterModalInterface {
   open: boolean;
   route: FilterRoute;
   filterPage?: string;
+  dateSelectionMode?: 'date' | 'dateRange' | undefined;
 }
 
 export const FilterModal: React.FC<FilterModalInterface> = ({
@@ -29,6 +30,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
   onClose,
   route,
   filterPage,
+  dateSelectionMode = 'dateRange',
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [dateRangeSelection, setDateRangeSelection] =
@@ -52,29 +54,29 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
     >
       <Box className="filter-modal__container">
         {/* Header */}
-        <View className="filter-modal__contents">
-          <View className="filter-modal__container-header">
+        <div className="filter-modal__contents">
+          <div className="filter-modal__container-header">
             <TouchableOpacity onPress={onClose}>
-              <Text className="filter-modal__heading-subtext font-semibold">
+              <span className="filter-modal__heading-subtext font-semibold">
                 {'Close'}
-              </Text>
+              </span>
             </TouchableOpacity>
-            <Text className="filter-modal__heading-text font-semibold">
+            <span className="filter-modal__heading-text font-semibold">
               {'Filter'}
-            </Text>
+            </span>
             <TouchableOpacity
               onPress={() => dispatch(clearAppliedFilters({ route }))}
             >
-              <Text className="filter-modal__heading-subtext font-semibold">
+              <span className="filter-modal__heading-subtext font-semibold">
                 {'Clear All'}
-              </Text>
+              </span>
             </TouchableOpacity>
-          </View>
+          </div>
 
           <Divider colorVariant={DividerColorVariant.SECONDARY} />
 
           {/* Filter Body */}
-          <View className="filter-modal__container-view">
+          <div className="filter-modal__container-view">
             {/* Left Panel */}
             <FilterLeftSection
               currentIndex={currentIndex}
@@ -84,7 +86,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               filterPage={filterPage}
             />
             {/* Divider */}
-            <View className="filter-modal-left-box-divider" />
+            <div className="filter-modal-left-box-divider" />
 
             {/* Right Panel */}
             <FilterRightSection
@@ -94,10 +96,11 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               dateRangeSelection={dateRangeSelection}
               setDateRangeSelection={setDateRangeSelection}
               route={route}
+              dateSelectionMode={dateSelectionMode}
             />
-          </View>
-        </View>
-        <View className="apply-button-view">
+          </div>
+        </div>
+        <div className="apply-button-view">
           <CommonButton
             text="Apply Filter"
             onPress={() => {
@@ -120,7 +123,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               )
             }
           />
-        </View>
+        </div>
       </Box>
     </SwipeableDrawer>
   );

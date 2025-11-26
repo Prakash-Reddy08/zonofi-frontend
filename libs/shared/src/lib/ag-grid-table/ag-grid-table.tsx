@@ -54,7 +54,7 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
   const cellRenderer = (params: ICellRendererParams, config: ColumnConfig) => {
     const value = config?.enableGroup
       ? params?.value?.value
-      : params?.value ?? '';
+      : (params?.value ?? '');
     if (React.isValidElement(value)) {
       return <>{value}</>;
     }
@@ -106,7 +106,9 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
         </div>
       );
     }
-    return <>{config?.enableGroup ? '' : cellRenderer(params, config) ?? ''}</>;
+    return (
+      <>{config?.enableGroup ? '' : (cellRenderer(params, config) ?? '')}</>
+    );
   };
 
   const rowData = useMemo(() => {
@@ -230,8 +232,8 @@ export const AgGridTable: React.FC<AgGridTableProps> = ({
                   borderBottom: '1px solid #D9D9D9',
                 }
               : p?.data.isParent
-              ? { borderBottom: '1px solid #D9D9D9' }
-              : {};
+                ? { borderBottom: '1px solid #D9D9D9' }
+                : {};
           return styles;
         }}
         enableCellTextSelection

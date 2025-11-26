@@ -2,7 +2,7 @@
 // Imports for trackEvent
 import { getUserData } from '../auth';
 import { userApi } from '../auth/api';
-import { getWorkspace } from '../workspace';
+import { getWorkspace } from '../workspace/slice.ts';
 
 class FinService {
   constructor() {

@@ -9,10 +9,10 @@ import {
   ThreadsModalGroup,
   ThreadScreenModalRef,
   colors,
-  useGetIsUserPermitted,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
+import { useGetIsUserPermitted } from '@zonofi/seller-rtk-store';
 
 export const RouteCustomersScreen: React.FC<
   ThreadsStackNavProps<'RouteCustomersScreen'>

@@ -386,6 +386,29 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           value={selectedTab}
           onChange={handleTabChange}
           aria-label="Form Tabs"
+          sx={{
+            px: 2,
+            borderBottom: '1px solid #d9d9d9',
+            '& .MuiTab-root': {
+              flex: 1,
+              maxWidth: 'inherit',
+              minWidth: 'inherit',
+              fontFamily: "'Segoe-UI-VF', sans-serif",
+              fontSize: 14,
+              color: '#454545',
+              fontWeight: 400,
+              textTransform: 'none',
+            },
+            '& .Mui-selected': {
+              color: '#32a7e8 !important',
+              fontFamily: "'Segoe-UI-VF-semiBold', sans-serif",
+              fontWeight: 600,
+            },
+            '& .MuiTabs-indicator': {
+              height: 3,
+              backgroundColor: '#32a7e8',
+            },
+          }}
         >
           <Tab label="Details" />
           <Tab label="CFA's/Divisions" />
@@ -868,10 +891,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             !isSwitchEnabled
               ? 'Assign CFAs'
               : isLoading
-              ? 'Adding...'
-              : isEdit
-              ? 'Update Customer'
-              : 'Add Customer'
+                ? 'Adding...'
+                : isEdit
+                  ? 'Update Customer'
+                  : 'Add Customer'
           }
           variant="primary"
           size="medium"

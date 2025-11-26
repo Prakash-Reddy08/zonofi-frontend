@@ -1,6 +1,6 @@
 /* eslint-disable */
 export default {
-  displayName: 'support',
+  displayName: 'support-components',
   preset: '../../jest.preset.js',
   globals: {},
   transform: {

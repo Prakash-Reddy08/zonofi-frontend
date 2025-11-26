@@ -1,0 +1,400 @@
+diff --git a/node_modules/react-native-paper-dates/lib/typescript/Time/AnalogClock.d.ts b/node_modules/react-native-paper-dates/lib/typescript/Time/AnalogClock.d.ts
+index 22a017c..cf476f0 100644
+--- a/node_modules/react-native-paper-dates/lib/typescript/Time/AnalogClock.d.ts
++++ b/node_modules/react-native-paper-dates/lib/typescript/Time/AnalogClock.d.ts
+@@ -9,6 +9,7 @@ declare function AnalogClock({ hours, minutes, focused, is24Hour, onChange, }: {
+         minutes: number;
+         focused?: undefined | PossibleClockTypes;
+     }) => any;
++    autoFocusMinutes?: boolean
+ }): import("react/jsx-runtime").JSX.Element;
+ declare const _default: import("react").MemoExoticComponent<typeof AnalogClock>;
+ export default _default;
+diff --git a/node_modules/react-native-paper-dates/lib/typescript/Time/TimeInput.d.ts b/node_modules/react-native-paper-dates/lib/typescript/Time/TimeInput.d.ts
+index 0d92ecd..32e0f69 100644
+--- a/node_modules/react-native-paper-dates/lib/typescript/Time/TimeInput.d.ts
++++ b/node_modules/react-native-paper-dates/lib/typescript/Time/TimeInput.d.ts
+@@ -8,6 +8,7 @@ interface TimeInputProps extends Omit<Omit<Omit<TextInputProps, 'value'>, 'onFoc
+     onChanged: (n: number) => any;
+     inputType: PossibleInputTypes;
+     inputFontSize?: number;
++    disabled?: boolean
+ }
+ declare const _default: import("react").ForwardRefExoticComponent<TimeInputProps & import("react").RefAttributes<unknown>>;
+ export default _default;
+diff --git a/node_modules/react-native-paper-dates/lib/typescript/Time/TimeInputs.d.ts b/node_modules/react-native-paper-dates/lib/typescript/Time/TimeInputs.d.ts
+index f116e6b..44e1835 100644
+--- a/node_modules/react-native-paper-dates/lib/typescript/Time/TimeInputs.d.ts
++++ b/node_modules/react-native-paper-dates/lib/typescript/Time/TimeInputs.d.ts
+@@ -13,6 +13,8 @@ declare function TimeInputs({ hours, minutes, onFocusInput, focused, inputType,
+     is24Hour: boolean;
+     inputFontSize?: number;
+     locale?: string;
++    enableSubmitFocus?: boolean
++    disabled?: boolean
+ }): import("react/jsx-runtime").JSX.Element;
+ declare const _default: import("react").MemoExoticComponent<typeof TimeInputs>;
+ export default _default;
+diff --git a/node_modules/react-native-paper-dates/lib/typescript/Time/TimePicker.d.ts b/node_modules/react-native-paper-dates/lib/typescript/Time/TimePicker.d.ts
+index f7a89b9..2f16ee6 100644
+--- a/node_modules/react-native-paper-dates/lib/typescript/Time/TimePicker.d.ts
++++ b/node_modules/react-native-paper-dates/lib/typescript/Time/TimePicker.d.ts
+@@ -14,6 +14,9 @@ declare function TimePicker({ hours, minutes, onFocusInput, focused, inputType,
+     onChange: onChangeFunc;
+     use24HourClock?: boolean;
+     inputFontSize?: number;
++    enableSubmitFocus?: boolean
++    autoFocusMinutes?:boolean
++    disabled?:boolean
+ }): import("react/jsx-runtime").JSX.Element;
+ declare const _default: import("react").MemoExoticComponent<typeof TimePicker>;
+ export default _default;
+diff --git a/node_modules/react-native-paper-dates/lib/typescript/Time/TimePickerModal.d.ts b/node_modules/react-native-paper-dates/lib/typescript/Time/TimePickerModal.d.ts
+index a69bf6e..6a300cd 100644
+--- a/node_modules/react-native-paper-dates/lib/typescript/Time/TimePickerModal.d.ts
++++ b/node_modules/react-native-paper-dates/lib/typescript/Time/TimePickerModal.d.ts
+@@ -16,9 +16,13 @@ export declare function TimePickerModal({ visible, onDismiss, onConfirm, hours,
+     animationType?: 'slide' | 'fade' | 'none';
+     keyboardIcon?: string;
+     clockIcon?: string;
++    minutesInterval?: number
+     use24HourClock?: boolean;
+     inputFontSize?: number;
+     defaultInputType?: PossibleInputTypes;
++    enableSubmitFocus?: boolean
++    autoFocusMinutes?: boolean
++    disabled?: boolean
+ }): import("react/jsx-runtime").JSX.Element;
+ declare const _default: import("react").MemoExoticComponent<typeof TimePickerModal>;
+ export default _default;
+diff --git a/node_modules/react-native-paper-dates/src/Time/AnalogClock.tsx b/node_modules/react-native-paper-dates/src/Time/AnalogClock.tsx
+index 97480f0..f01c814 100644
+--- a/node_modules/react-native-paper-dates/src/Time/AnalogClock.tsx
++++ b/node_modules/react-native-paper-dates/src/Time/AnalogClock.tsx
+@@ -34,6 +34,7 @@ function AnalogClock({
+   focused,
+   is24Hour,
+   onChange,
++  autoFocusMinutes=true
+ }: {
+   hours: number
+   minutes: number
+@@ -44,6 +45,7 @@ function AnalogClock({
+     minutes: number
+     focused?: undefined | PossibleClockTypes
+   }) => any
++  autoFocusMinutes?: boolean
+ }) {
+   const shortPointer = hours >= 12 && is24Hour
+ 
+@@ -62,6 +64,7 @@ function AnalogClock({
+   const focusedRef = useLatest(focused)
+   const is24HourRef = useLatest(is24Hour)
+   const modeRef = useLatest(mode)
++  const autoFocusRef = useLatest(autoFocusMinutes)
+ 
+   const onPointerMove = useCallback(
+     (e: GestureResponderEvent, final: boolean) => {
+@@ -100,7 +103,10 @@ function AnalogClock({
+           onChangeRef.current({
+             hours: pickedHours,
+             minutes: minutesRef.current,
+-            focused: final ? clockTypes.minutes : undefined,
++            focused:
++              final && autoFocusRef.current
++                ? clockTypes.minutes
++                : undefined, 
+           })
+         }
+       } else if (focusedRef.current === clockTypes.minutes) {
+diff --git a/node_modules/react-native-paper-dates/src/Time/TimeInput.tsx b/node_modules/react-native-paper-dates/src/Time/TimeInput.tsx
+index 813d892..e5cce10 100644
+--- a/node_modules/react-native-paper-dates/src/Time/TimeInput.tsx
++++ b/node_modules/react-native-paper-dates/src/Time/TimeInput.tsx
+@@ -26,6 +26,7 @@ interface TimeInputProps
+   onChanged: (n: number) => any
+   inputType: PossibleInputTypes
+   inputFontSize?: number
++  disabled?: boolean
+ }
+ 
+ function TimeInput(
+@@ -37,6 +38,7 @@ function TimeInput(
+     onChanged,
+     inputType,
+     inputFontSize = 57,
++    disabled=false,
+     ...rest
+   }: TimeInputProps,
+   ref: any
+@@ -133,6 +135,7 @@ function TimeInput(
+           }
+           onPress={() => onPress(clockType)}
+           borderless={true}
++          disabled={disabled}
+         >
+           <View />
+         </TouchableRipple>
+diff --git a/node_modules/react-native-paper-dates/src/Time/TimeInputs.tsx b/node_modules/react-native-paper-dates/src/Time/TimeInputs.tsx
+index 6022489..e6d3cd8 100644
+--- a/node_modules/react-native-paper-dates/src/Time/TimeInputs.tsx
++++ b/node_modules/react-native-paper-dates/src/Time/TimeInputs.tsx
+@@ -31,6 +31,8 @@ function TimeInputs({
+   is24Hour,
+   inputFontSize,
+   locale,
++  enableSubmitFocus = true,
++  disabled = false
+ }: {
+   inputType: PossibleInputTypes
+   focused: PossibleClockTypes
+@@ -45,6 +47,8 @@ function TimeInputs({
+   is24Hour: boolean
+   inputFontSize?: number
+   locale?: string
++  enableSubmitFocus?: boolean
++  disabled?: boolean
+ }) {
+   const theme = useTheme()
+ 
+@@ -60,10 +64,6 @@ function TimeInputs({
+     }
+   }, [endInput])
+ 
+-  const onSubmitEndInput = useCallback(() => {
+-    // TODO: close modal and persist time
+-  }, [])
+-
+   const onChangeHours = useCallback(
+     (newHours: number) => {
+       onChange({
+@@ -94,7 +94,7 @@ function TimeInputs({
+               : theme.colors.primary
+           }
+           returnKeyType={'next'}
+-          onSubmitEditing={onSubmitStartInput}
++          onSubmitEditing={enableSubmitFocus ? onSubmitStartInput : undefined}
+           blurOnSubmit={false}
+           onChanged={(newHoursFromInput) => {
+             let newHours = toHourOutputFormat(
+@@ -164,7 +164,6 @@ function TimeInputs({
+               ? Color(theme.colors.primary).darken(0.2).hex()
+               : theme.colors.primary
+           }
+-          onSubmitEditing={onSubmitEndInput}
+           onChanged={(newMinutesFromInput) => {
+             let newMinutes = newMinutesFromInput
+             if (newMinutesFromInput > 59) {
+@@ -175,6 +174,7 @@ function TimeInputs({
+               minutes: newMinutes,
+             })
+           }}
++          disabled={disabled}
+         />
+         {inputType === 'keyboard' ? (
+           <Text maxFontSizeMultiplier={1.5} variant="bodySmall">
+diff --git a/node_modules/react-native-paper-dates/src/Time/TimePicker.tsx b/node_modules/react-native-paper-dates/src/Time/TimePicker.tsx
+index 05de4fe..873af13 100644
+--- a/node_modules/react-native-paper-dates/src/Time/TimePicker.tsx
++++ b/node_modules/react-native-paper-dates/src/Time/TimePicker.tsx
+@@ -34,6 +34,9 @@ function TimePicker({
+   locale,
+   use24HourClock,
+   inputFontSize,
++  enableSubmitFocus = true,
++  autoFocusMinutes = true,
++  disabled = false
+ }: {
+   locale?: undefined | string
+   inputType: PossibleInputTypes
+@@ -44,6 +47,9 @@ function TimePicker({
+   onChange: onChangeFunc
+   use24HourClock?: boolean
+   inputFontSize?: number
++  enableSubmitFocus?: boolean
++  autoFocusMinutes?:boolean
++  disabled?:boolean
+ }) {
+   const dimensions = useWindowDimensions()
+   const isLandscape = dimensions.width > dimensions.height
+@@ -116,6 +122,8 @@ function TimePicker({
+           onFocusInput={onFocusInput}
+           focused={focused}
+           locale={locale}
++          enableSubmitFocus={enableSubmitFocus}
++          disabled={disabled}
+         />
+         {inputType === inputTypes.picker ? (
+           <View style={styles.clockContainer}>
+@@ -125,6 +133,7 @@ function TimePicker({
+               focused={focused}
+               is24Hour={is24Hour}
+               onChange={onInnerChange}
++              autoFocusMinutes={autoFocusMinutes}
+             />
+           </View>
+         ) : null}
+diff --git a/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx b/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx
+index fa4074e..7e9a6f8 100644
+--- a/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx
++++ b/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx
+@@ -26,7 +26,7 @@ import {
+   PossibleInputTypes,
+   reverseInputTypes,
+ } from './timeUtils'
+-import { memo, useCallback, useEffect, useState } from 'react'
++import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+ import { sharedStyles } from '../shared/styles'
+ import { supportedOrientations } from '../shared/utils'
+ 
+@@ -44,9 +44,13 @@ export function TimePickerModal({
+   locale,
+   keyboardIcon = 'keyboard-outline',
+   clockIcon = 'clock-outline',
++  minutesInterval = 1,
+   use24HourClock,
+   inputFontSize,
+   defaultInputType,
++  enableSubmitFocus=true,
++  autoFocusMinutes=true,
++  disabled=false
+ }: {
+   locale?: undefined | string
+   label?: string
+@@ -61,9 +65,13 @@ export function TimePickerModal({
+   animationType?: 'slide' | 'fade' | 'none'
+   keyboardIcon?: string
+   clockIcon?: string
++  minutesInterval?: number
+   use24HourClock?: boolean
+   inputFontSize?: number
+   defaultInputType?: PossibleInputTypes
++  enableSubmitFocus?: boolean
++  autoFocusMinutes?: boolean
++  disabled?:boolean
+ }) {
+   const theme = useTheme()
+ 
+@@ -74,6 +82,10 @@ export function TimePickerModal({
+   const [localHours, setLocalHours] = useState(getHours(hours))
+   const [localMinutes, setLocalMinutes] = useState(getMinutes(minutes))
+ 
++  const interval = useMemo(()=>
++    isValidMinuteInterval(minutesInterval) ? minutesInterval : 1
++  ,[])
++
+   useEffect(() => {
+     setLocalHours(getHours(hours))
+   }, [setLocalHours, hours])
+@@ -97,7 +109,8 @@ export function TimePickerModal({
+       }
+ 
+       setLocalHours(params.hours)
+-      setLocalMinutes(params.minutes)
++      const minutes = snapRealMinutesToInterval(params.minutes, interval)
++      setLocalMinutes(minutes)
+     },
+     [setFocused, setLocalHours, setLocalMinutes]
+   )
+@@ -188,10 +201,13 @@ export function TimePickerModal({
+                   minutes={localMinutes}
+                   onChange={onChange}
+                   onFocusInput={onFocusInput}
++                  enableSubmitFocus={enableSubmitFocus}
++                  autoFocusMinutes={autoFocusMinutes}
++                  disabled={disabled}
+                 />
+               </View>
+               <View style={styles.bottom}>
+-                <IconButton
++                {/* <IconButton
+                   iconColor={
+                     theme?.isV3
+                       ? theme.colors.onBackground
+@@ -208,7 +224,7 @@ export function TimePickerModal({
+                   size={24}
+                   style={styles.inputTypeToggle}
+                   accessibilityLabel="toggle keyboard"
+-                />
++                /> */}
+                 <View style={sharedStyles.root} />
+                 <Button onPress={onDismiss} uppercase={uppercase}>
+                   {cancelLabel}
+@@ -240,6 +256,24 @@ function getHours(hours: number | undefined | null): number {
+   return hours === undefined || hours === null ? new Date().getHours() : hours
+ }
+ 
++function isValidMinuteInterval(interval: number): boolean {
++  return interval > 1 && interval <= 30 && 60 % interval === 0;
++}
++
++function snapRealMinutesToInterval(realMinutes: number, timePickerInterval: number): number {
++  if (timePickerInterval === 1) return realMinutes; 
++
++  const halfInterval = timePickerInterval / 2;
++  const remainder = realMinutes % timePickerInterval;
++
++  if (remainder >= halfInterval) {
++    return realMinutes + (timePickerInterval - remainder);
++  } else {
++    return realMinutes - remainder;
++  }
++}
++
++
+ const styles = StyleSheet.create({
+   bottom: {
+     flexDirection: 'row',
+diff --git a/node_modules/react-native-paper-dates/src/Time/timeUtils.ts b/node_modules/react-native-paper-dates/src/Time/timeUtils.ts
+index e2bad8c..8d39450 100644
+--- a/node_modules/react-native-paper-dates/src/Time/timeUtils.ts
++++ b/node_modules/react-native-paper-dates/src/Time/timeUtils.ts
+@@ -178,17 +178,17 @@ export function useSwitchColors(highlighted: boolean) {
+ 
+   const color = useMemo<string>(() => {
+     if (highlighted && !theme.dark) {
+-      return theme.isV3 ? theme.colors.onSurfaceVariant : theme.colors.primary
++      return theme.isV3 ? theme.colors.onSurfaceVariant : theme.colors.surface
+     }
+     if (highlighted && theme.dark) {
+       return theme.isV3
+         ? theme.colors.onTertiaryContainer
+-        : theme.colors.background
++        : theme.colors.backdrop
+     }
+     if (theme.isV3) {
+       return theme.colors.onSurfaceVariant
+     } else {
+-      return (theme as any as MD2Theme).colors.placeholder
++      return Color((theme as any as MD2Theme).colors.primary).hex()
+     }
+   }, [highlighted, theme])
+ 
+@@ -202,23 +202,23 @@ export function useInputColors(highlighted: boolean) {
+       if (highlighted) {
+         return theme.isV3
+           ? theme.colors.primaryContainer
+-          : Color(theme.colors.primary).hex()
++          : Color(theme.colors.surface).lighten(1.2).hex()
+       }
+       return theme.isV3
+         ? theme.colors.surfaceVariant
+-        : Color(theme.colors.surface).lighten(1.4).hex()
++        : Color(theme.colors.primary).hex()
+     }
+ 
+     if (highlighted) {
+       if (theme.isV3) {
+         return theme.colors.secondaryContainer
+       }
+-      return Color(theme.colors.primary).lighten(1).hex()
++      return Color(theme.colors.surface).darken(0.1).hex()
+     }
+     if (theme.isV3) {
+       return theme.colors.surfaceVariant
+     }
+-    return Color(theme.colors.surface).darken(0.1).hex()
++    return Color(theme.colors.primary).lighten(1).hex()
+   }, [highlighted, theme])
+ 
+   const color = useMemo<string>(() => {

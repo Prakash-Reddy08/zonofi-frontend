@@ -1,10 +1,6 @@
-import { defineConfig, splitVendorChunkPlugin } from 'vite';
-import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
-import svgr from 'vite-plugin-svgr';
-import { analyzer } from 'vite-bundle-analyzer';
+import { createViteConfig } from '../../tools/vite/vite.common';
 
 export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
@@ -56,10 +52,12 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   },
 };
 
-export default defineConfig({
+const config = createViteConfig({
+  root: __dirname,
+  appName: 'seller-hub',
   base: '/seller/',
   server: {
-    host: '0.0.0.0',
+    host: true,
     port: 4200,
     fs: {
       allow: [
@@ -69,20 +67,19 @@ export default defineConfig({
     },
   },
   plugins: [
-    react(),
-    svgr({
-      svgrOptions: { exportType: 'named' },
-      include: ['**/svg-kit/src/icons/**/*.svg'],
-    }),
-    nxViteTsPaths(),
     VitePWA({
       ...manifestForPlugIn,
     }),
-    splitVendorChunkPlugin(),
-    // analyzer({
-    //   analyzerMode: 'json',
-    // }),
   ],
+  svgrPlugin: {
+    svgrOptions: {
+      exportType: 'named',
+    },
+    include: ['**/svg-kit/src/icons/**/*.svg'],
+  },
+  optimizeDeps: {
+    include: ['survey-creator-core', 'survey-core'],
+  },
   build: {
     rollupOptions: {
       output: {
@@ -99,19 +96,6 @@ export default defineConfig({
       },
     },
   },
-  resolve: {
-    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
-  },
-  define: {
-    'import.meta.vitest': undefined,
-    'process.env': JSON.stringify(
-      Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
-      )
-    ),
-    __DEV__: process.env.NODE_ENV !== 'production',
-  },
-  optimizeDeps: {
-    include: ['survey-creator-core', 'survey-core'],
-  },
 });
+
+export default config;

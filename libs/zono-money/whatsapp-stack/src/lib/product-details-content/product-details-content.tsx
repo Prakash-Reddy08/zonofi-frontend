@@ -93,8 +93,8 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
               {hidePrice
                 ? '-'
                 : productDetails?.price
-                ? getFormattedAmount(productDetails?.price)
-                : '-'}
+                  ? getFormattedAmount(productDetails?.price)
+                  : '-'}
             </div>
           </div>
 

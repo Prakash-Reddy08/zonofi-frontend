@@ -1,9 +1,7 @@
-import { UnreadMessageCount } from '../../helpers';
+import { UnreadMessageCount } from '../../utils/helpers/interfaces';
 import { StoredFolder } from '../model';
-import { CommsState } from '../slice';
 
 interface UseUpdateChannelListForUnreadProps {
-  commsState: CommsState;
   folderData: { folders: Record<string, StoredFolder> };
   unreadMessagesCount: Record<string, UnreadMessageCount>;
 
@@ -11,7 +9,6 @@ interface UseUpdateChannelListForUnreadProps {
 }
 
 export const updateChannelListForUnreadHelper = ({
-  commsState,
   folderData,
   unreadMessagesCount,
 }: UseUpdateChannelListForUnreadProps): Record<string, StoredFolder> => {

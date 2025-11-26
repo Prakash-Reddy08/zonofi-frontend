@@ -7,3 +7,4 @@ export * from './member-view-info-screen';
 export * from './closed-thread-screen';
 export * from './message-info-screen';
 export * from './route-customers-screen';
+export * from './conversation-details-screen';

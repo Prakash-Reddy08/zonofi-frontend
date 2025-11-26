@@ -24,9 +24,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
         return (
           <span
             key={index}
-            className={`item ${
-              type.startsWith('image') ? 'image' : 'document'
-            }`}
+            className={`item ${type.startsWith('image') ? 'image' : 'document'}`}
           >
             {/* {type === 'application/pdf' && (
               <COMMS_SVGS.PdfIcon className="icon" />

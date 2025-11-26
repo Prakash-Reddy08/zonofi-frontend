@@ -93,7 +93,7 @@ export const useChatActionCreateOrder = () => {
     useState(false);
   const [footerFocusedAction, setFooterFocusedAction] =
     useState<FooterFocusedAction | null>(null);
-  const campaignId = null || '';
+  const campaignId = '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
@@ -122,12 +122,12 @@ export const useChatActionCreateOrder = () => {
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId || actionDrawer?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-            CurrentPage.GROUP_THREADS,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
     [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
 
@@ -176,11 +176,11 @@ export const useChatActionCreateOrder = () => {
       currentPage === CurrentPage.GROUP_THREADS
         ? actionDrawer?.open
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? cartModalState || false
-        : false,
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? cartModalState || false
+          : false,
     [actionDrawer, cartModalState, currentPage]
   );
 

@@ -1,4 +1,8 @@
-import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, {
+  AxiosProgressEvent,
+  AxiosRequestConfig,
+  AxiosResponse,
+} from 'axios';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 import { Buffer } from 'buffer';
@@ -32,7 +36,7 @@ export const UploadToS3 = (
 export const uploadVideoToS3 = async (
   presignedUrl: string,
   file: { type: string; uri: string },
-  onUploadProgress?: (e: ProgressEvent) => void
+  onUploadProgress?: (e: AxiosProgressEvent) => void
 ): Promise<AxiosResponse<any>> => {
   const progressCallback = onUploadProgress ?? (() => {});
 

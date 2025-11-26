@@ -60,8 +60,8 @@ export const formatChannelMetaData = (
         ? getCustomerTagList(tags)
         : []
       : type === 'issuethread'
-      ? getIssueTagList(issueStatus)
-      : [];
+        ? getIssueTagList(issueStatus)
+        : [];
 
   const channelData = {
     ...restMetaData,

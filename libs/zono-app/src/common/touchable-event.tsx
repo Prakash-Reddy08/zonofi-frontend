@@ -1,40 +1,44 @@
+import { useCallback, forwardRef } from 'react';
+import {
+  GestureResponderEvent,
+  TouchableOpacity,
+  View,
+  Platform,
+  TouchableOpacityProps,
+} from 'react-native';
+import { globalStyles } from '../styles';
 import {
   TrackEventRequest,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback } from 'react';
-import { GestureResponderEvent, TouchableOpacity } from 'react-native';
-import { TouchableOpacityProps, Platform } from 'react-native';
-import { globalStyles } from '../styles';
 
 interface TouchableEventProps
   extends TouchableOpacityProps,
     Partial<TrackEventRequest> {}
 
-export const TouchableEvent: React.FC<TouchableEventProps> = ({
-  children,
-  onPress,
-  eventType,
-  ...props
-}) => {
-  const [trackEventAPI] = useTrackEventMutation();
+export const TouchableEvent = forwardRef<View, TouchableEventProps>(
+  ({ children, onPress, eventType, ...props }, ref) => {
+    const [trackEventAPI] = useTrackEventMutation();
 
-  const handlePress = useCallback(
-    (event: GestureResponderEvent) => {
-      onPress && onPress(event);
-      eventType && trackEventAPI({ eventType: `${Platform.OS}_${eventType}` });
-    },
-    [onPress, eventType, trackEventAPI]
-  );
+    const handlePress = useCallback(
+      (event: GestureResponderEvent) => {
+        onPress && onPress(event);
+        eventType &&
+          trackEventAPI({ eventType: `${Platform.OS}_${eventType}` });
+      },
+      [onPress, eventType, trackEventAPI]
+    );
 
-  return (
-    <TouchableOpacity
-      {...props}
-      onPress={handlePress}
-      activeOpacity={0.7}
-      hitSlop={globalStyles.hitSlopStyle}
-    >
-      {children}
-    </TouchableOpacity>
-  );
-};
+    return (
+      <TouchableOpacity
+        {...props}
+        ref={ref}
+        onPress={handlePress}
+        activeOpacity={0.7}
+        hitSlop={globalStyles.hitSlopStyle}
+      >
+        {children}
+      </TouchableOpacity>
+    );
+  }
+);

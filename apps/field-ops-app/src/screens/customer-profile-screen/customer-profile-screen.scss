@@ -7,8 +7,9 @@
 .customer-profile-screen {
   @include flexGap(column, 0px);
   width: 100%;
-  height: 100vh;
+  flex: 1;
   background-color: #f1f2f4;
+  overflow: hidden;
 
   &-header {
     @include flexGap(row, 12px);
@@ -264,16 +265,37 @@
 
         .module {
           @include flexGap(column, 12px);
+          transform: scale(1);
+          transition: all 0.3s ease-in;
+
+          &:active {
+            transform: scale(0.95);
+          }
+
+          /* &.disabled {
+            background-color: #f0f0f0;
+          } */
 
           &-item {
             @include flexGap(row, 12px);
+            justify-content: space-between;
             padding: 4px 12px;
             align-items: center;
 
-            &-text {
-              font-size: 16px;
-              color: #091e42;
-              flex: 1;
+            &-info {
+              @include flexGap(row, 12px);
+
+              &-text {
+                font-size: 16px;
+                color: #091e42;
+                flex: 1;
+              }
+            }
+
+            &-actions {
+              display: flex;
+              flex-direction: row;
+              gap: 8px;
             }
           }
 

@@ -593,8 +593,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             criteria === CriteriaEnum.CUSTOMER
               ? 'customer'
               : criteria === CriteriaEnum.CFA
-              ? 'cfa'
-              : 'segment',
+                ? 'cfa'
+                : 'segment',
           segmentIds: getAllExistingChannelIds([
             ...prev.segmentsData,
             ...lifecycles,
@@ -726,8 +726,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           criteria === CriteriaEnum.CUSTOMER
             ? 'customer'
             : criteria === CriteriaEnum.CFA
-            ? 'cfa'
-            : 'segment',
+              ? 'cfa'
+              : 'segment',
         modifiedList: priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
@@ -1027,8 +1027,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             criteria === CriteriaEnum.CUSTOMER
               ? 'customers'
               : criteria === CriteriaEnum.CFA
-              ? 'cfas'
-              : 'channels',
+                ? 'cfas'
+                : 'channels',
           sellerWorkspaceId: selectedPrincipal,
         },
         priceListId,
@@ -1047,8 +1047,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             criteria === CriteriaEnum.CUSTOMER
               ? 'customers'
               : criteria === CriteriaEnum.CFA
-              ? 'cfas'
-              : 'channels',
+                ? 'cfas'
+                : 'channels',
           sellerWorkspaceId: selectedPrincipal,
         },
         priceListId,

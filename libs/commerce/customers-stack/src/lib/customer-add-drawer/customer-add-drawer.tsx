@@ -476,17 +476,20 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     function cleanObject(obj: any): any {
       if (!_.isPlainObject(obj)) return obj;
 
-      return Object.entries(obj).reduce((acc, [key, value]) => {
-        if (_.isPlainObject(value)) {
-          const cleanedValue = cleanObject(value);
-          if (!_.isEmpty(cleanedValue)) {
-            acc[key] = cleanedValue;
+      return Object.entries(obj).reduce(
+        (acc, [key, value]) => {
+          if (_.isPlainObject(value)) {
+            const cleanedValue = cleanObject(value);
+            if (!_.isEmpty(cleanedValue)) {
+              acc[key] = cleanedValue;
+            }
+          } else if (!_.isNil(value) && value !== '') {
+            acc[key] = value;
           }
-        } else if (!_.isNil(value) && value !== '') {
-          acc[key] = value;
-        }
-        return acc;
-      }, {} as Record<string, any>);
+          return acc;
+        },
+        {} as Record<string, any>
+      );
     }
 
     let newCustomer: CreateCustomerRequest = {

@@ -14,7 +14,7 @@ export const principalOrderDetailsEditConfig: Record<
     isComponent: true,
   },
   pts: {
-    name: 'PTS',
+    name: 'Buying Price',
     sortField: 'pts',
     alignment: 'flex-end',
     field: 'component',

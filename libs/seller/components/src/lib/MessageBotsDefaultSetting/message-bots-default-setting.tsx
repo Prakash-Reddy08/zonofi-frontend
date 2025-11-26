@@ -13,7 +13,6 @@ import {
 import {
   ALL_ROUTES,
   globalStyles,
-  SearchableDropdown,
   SHARED_SVGS,
   useOuterClick,
 } from '@zonofi/shared';
@@ -24,26 +23,18 @@ import { useMessageBotsDefaultSettings } from './hooks/use-message-bots-default-
 import {
   SortableContext,
   sortableKeyboardCoordinates,
-  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import {
-  ComparisonOperators,
   DefaultBotOperatorEnum,
-  DefaultBotSettingsOptionInfo,
   dispatch,
   FrequencyWeekDay,
   FrequencyWeekDays,
-  getWorkspaceId,
   RateUnit,
-  TriggerOnWeekDay,
   updateSearchActive,
   updateSearchKey,
-  useAppSelector,
-  useLazyListSurveyFormsQuery,
   WeekDayTriggerOn,
 } from '@zonofi/seller-rtk-store';
-import { CSS } from '@dnd-kit/utilities';
 import {
   closestCenter,
   DndContext,
@@ -58,7 +49,6 @@ import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
 import { Radio } from '@mui/material';
 import { SurveyFormList } from './survey-form-list';
-import { debounce } from 'lodash';
 import { BotDraggableMenuItem } from '../bot-draggable-menu-item';
 import { IOSSwitch } from '../Ios-swtich';
 

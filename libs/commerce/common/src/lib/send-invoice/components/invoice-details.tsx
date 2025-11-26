@@ -57,7 +57,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
           <span className="invoice-details-body-item-text attachments">
             {invoice?.docs ? (
               <a
-                href={invoice?.docs[0]}
+                href={invoice?.docs}
                 target="_blank"
                 className="primary-font-regular"
               >

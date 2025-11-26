@@ -57,7 +57,7 @@ export const PersonalDetailsScreen: React.FC<
     },
     {
       label: Strings.MOBILE_NUM,
-      value: user?.mobile ? `+${user?.mobile?.slice(1)}` : '',
+      value: user?.mobile ? `+${user?.mobile}` : '',
       validationRules: [],
     },
     { label: Strings.EMAIL_ID, value: user?.email ?? '', validationRules: [] },

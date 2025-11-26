@@ -124,9 +124,7 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
                   ]}
                 >
                   {moment(item, 'D MMMM YYYY').isSame(moment(), 'day')
-                    ? `TODAY - ${moment(item, 'D MMMM YYYY')
-                        .format('Do MMM')
-                        .toUpperCase()}`
+                    ? `TODAY - ${moment(item, 'D MMMM YYYY').format('Do MMM').toUpperCase()}`
                     : moment(item, 'D MMMM YYYY')
                         .format('Do MMM')
                         .toUpperCase()}

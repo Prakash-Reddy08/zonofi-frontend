@@ -6,8 +6,10 @@ import {
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  useGetLoggedInUserType,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 export interface DiscountDetailsBelowSKUProps {
@@ -64,7 +66,8 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
       return `${discountDetails?.lineDiscount?.discount}%`;
     } else {
       return getFormattedAmount(
-        Number(discountDetails?.lineDiscount?.discount)
+        Number(discountDetails?.lineDiscount?.discount),
+        true
       );
     }
   }, [discountDetails]);
