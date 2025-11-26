@@ -15,6 +15,7 @@ import {
   useUploadWorkspaceDocumentsMutation,
   DispatchNoteEnum,
 } from '@zonofi/seller-rtk-store';
+import { UploadToS3 } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
