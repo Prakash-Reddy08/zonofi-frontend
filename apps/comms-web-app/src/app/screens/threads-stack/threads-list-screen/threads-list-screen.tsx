@@ -96,7 +96,7 @@ export const ThreadsListScreen: React.FC = () => {
 
   const onAddCustomer = () => {
     setIdentifyModal(false);
-    setAddCustomerModal({ open: true, type: 'edit' });
+    setAddCustomerModal({ open: true, type: 'new' });
   };
 
   const setDetailsDrawer = (val: boolean) => {
@@ -313,6 +313,7 @@ export const ThreadsListScreen: React.FC = () => {
         {...(addMemberMode === 'createGroup' && {
           groupCustomers: groupCustomers,
           groupTeamMembers: groupTeamMembers,
+          headerText: 'Add Members to the Group',
           onAddCustomers: onAddCustomers,
           onAddMembers: onAddTeamMembers,
           resetTrigger: resetDrawerState,
@@ -323,6 +324,7 @@ export const ThreadsListScreen: React.FC = () => {
             channelName: channel?.channelName || '',
             channelType: channel?.channelType || '',
           },
+          headerText: 'Add Members to the Group',
           resetOnClose: true,
           useInternalHandler: true,
         })}

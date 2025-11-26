@@ -44,7 +44,7 @@ import Icon from 'react-native-easy-icon';
 import './styles.scss';
 import Popup from 'reactjs-popup';
 import { TextField } from '@mui/material';
-import { MultiToast, ToastType } from '@zonofi/seller-design-system';
+import { MultiToast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { appendCountryCode, titleTruncate } from '@zonofi/common';
 import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
@@ -79,7 +79,7 @@ interface threadListItemProps {
   channelType?: ChannelTypeEnum;
   openSalesTeamMemberDrawer?: (
     displayName: string,
-    phoneNumber: string
+    phoneNumber: string,
   ) => void;
   onAddCustomer?: () => void;
   onAddMembersClick?: () => void;
@@ -157,7 +157,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
   const isTeamMemberThread =
     channel?.customers?.some(
-      (item) => item?.inviteId === channel?.customerId
+      (item) => item?.inviteId === channel?.customerId,
     ) || filteredTeamMembers?.some((item) => item?.id === channel?.customerId);
   const [createThread, createThreadResponse] = useCreateThreadMutation();
   const actionToastData = useAppSelector(getActionToastData);
@@ -214,7 +214,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   };
 
   const [selectedTeamMembers, setSelectedTeamMembers] = useState<TeamMember[]>(
-    []
+    [],
   );
 
   const [popup, setPopup] = useState({
@@ -237,7 +237,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         title: actionToastContentData.title,
         description: actionToastContentData.description,
         type: MultiToastType.SUCCESS,
-      })
+      }),
     );
   };
 
@@ -339,7 +339,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const renderTeamMemberItem = (teamMember: TeamMember) => {
     const alreadyAdded = channel?.teamMembers?.some(
-      (item) => item?.inviteId === teamMember?.id
+      (item) => item?.inviteId === teamMember?.id,
     );
     return (
       <div className="team-member-list-item">
@@ -348,8 +348,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             alreadyAdded
               ? SHARED_SVGS.ChechBoxGreySVG
               : selectedTeamMembers?.some((item) => item?.id === teamMember?.id)
-              ? SHARED_SVGS.CheckBoxBlueSVG
-              : SHARED_SVGS.CheckBoxDefault
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.CheckBoxDefault
           }
           style={{
             height: 15,
@@ -362,11 +362,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           onClick={() => {
             if (!alreadyAdded) {
               const isMemberIncludes = selectedTeamMembers?.some(
-                (item) => item?.id === teamMember?.id
+                (item) => item?.id === teamMember?.id,
               );
               if (isMemberIncludes) {
                 setSelectedTeamMembers(
-                  selectedTeamMembers?.filter((x) => x?.id !== teamMember?.id)
+                  selectedTeamMembers?.filter((x) => x?.id !== teamMember?.id),
                 );
               } else {
                 setSelectedTeamMembers([...selectedTeamMembers, teamMember]);
@@ -418,7 +418,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   React.useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
       const data = getSortedData(
-        teamMemberResponse?.data?.filter((i) => i?.id !== uuid)
+        teamMemberResponse?.data?.filter((i) => i?.id !== uuid),
       );
       setFilteredTeamMembers(data);
     }
@@ -427,7 +427,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   React.useEffect(() => {
     if (searchInput && searchInput?.length > 0) {
       const data = getSortedData(
-        teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? []
+        teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? [],
       );
       const filteredList = searchInput
         ? data?.filter(
@@ -437,14 +437,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 ?.includes(searchInput?.toLowerCase()?.replace(' ', '')) ||
               x?.mobile
                 ?.toLowerCase()
-                ?.includes(searchInput?.toLowerCase()?.replace(' ', ''))
+                ?.includes(searchInput?.toLowerCase()?.replace(' ', '')),
           )
         : data;
       setFilteredTeamMembers(filteredList ?? []);
     } else {
       const data =
         getSortedData(
-          teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? []
+          teamMemberResponse?.data?.filter((i) => i?.id !== uuid) ?? [],
         ) || [];
       setFilteredTeamMembers(data ?? []);
     }
@@ -471,7 +471,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       text: 'Make as Admin',
       action: (id: string, rest: string) => {
         const memberName = channel?.teamMembers?.find(
-          (x) => x?.inviteId === id
+          (x) => x?.inviteId === id,
         )?.employeeName;
         setToastMsg({
           toast: false,
@@ -514,7 +514,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       action: (id: string, displayName?: string, phoneNumber?: string) => {
         openSalesTeamMemberDrawer?.(
           displayName ?? '',
-          appendCountryCode(phoneNumber ?? '')
+          appendCountryCode(phoneNumber ?? ''),
         );
       },
     },
@@ -625,7 +625,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           </div>
           <div className="team-member-list-item-container">
             {filteredTeamMembers?.map((member: TeamMember) =>
-              renderTeamMemberItem(member)
+              renderTeamMemberItem(member),
             )}
           </div>
 
@@ -682,7 +682,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const renderLeaveThreadData = (
     string: string,
     type: string,
-    actionType: string
+    actionType: string,
   ) => {
     if (channelType !== ChannelTypeEnum.GROUPTHREAD) {
       return (
@@ -736,7 +736,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     } else {
                       if (type === 'remove') {
                         setSelectedTeamMemberName(
-                          teamMember?.employeeName ?? ''
+                          teamMember?.employeeName ?? '',
                         );
                       }
                       onRemoveMember(teamMember?.inviteId);
@@ -830,13 +830,15 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               }}
               className="pn-header__left__text comms-font-size-regular"
             >
-              {`${member?.name}${
+              {`${member?.name} ${
+                member?.phone ? '(' + member?.phone + ')' : ''
+              } ${
                 member?.self
                   ? loggedInUser === 'distributor'
                     ? ' (You)'
                     : userType === 'seller' && loggedInUser === 'principal'
-                    ? ' (You)'
-                    : ''
+                      ? ' (You)'
+                      : ''
                   : ''
               }`}{' '}
               <MemberChip memberType={memberType} />
@@ -897,10 +899,11 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               style={{
                 borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
                 backgroundColor: theme.enableEdit ? '#21222b' : theme.primary,
-                height: member?.self ? 69 : 103,
+                height: 118,
+                width: '200px',
               }}
             >
-              {memberType !== 'guest'
+              {channelType !== ChannelTypeEnum.GROUPTHREAD
                 ? actions?.map(({ action, icon: Icon, text }) => {
                     const role =
                       member?.roleType === 'ADMIN' ? 'member' : 'admin';
@@ -947,9 +950,6 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     );
                   })
                 : groupActions?.map(({ action, icon: Icon, text }) => {
-                    const role =
-                      member?.roleType === 'ADMIN' ? 'member' : 'admin';
-
                     const text_ =
                       text === 'Make as Admin'
                         ? member?.roleType === 'ADMIN'
@@ -1022,9 +1022,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const title = titleTruncate(
     userType === 'teamMember'
-      ? teamMember?.employeeName ?? 'NA'
-      : customer?.companyName ?? 'NA',
-    50
+      ? (teamMember?.employeeName ?? 'NA')
+      : (customer?.companyName ?? 'NA'),
+    50,
   );
 
   const topListItems = [
@@ -1070,63 +1070,137 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   return (
     <div className="threads-details-item-root">
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexColAlCenterJcCenter,
-          ...globalStyles.mB20,
-          width: '100%',
-        }}
-      >
-        <Avatar
-          size="medium"
-          title={title}
-          id={channel?.id}
-          variant={isActive ? 'user' : 'locked'}
-          emojiId={
-            customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
-          }
-        />
+      {channelType === ChannelTypeEnum.GROUPTHREAD ? (
         <div
           style={{
-            ...theme.fontConfig.regular,
-            paddingTop: 6,
-            ...globalStyles.font14,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
+            border: '1px solid #D9D9D9',
+            borderRadius: '8px',
+            backgroundColor: '#fff',
+            padding: '12px',
+            ...globalStyles.mB8,
           }}
         >
-          {title}
+          <Avatar
+            size="medium"
+            title={title}
+            id={channel?.id}
+            variant={isActive ? 'user' : 'locked'}
+            emojiId={
+              customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
+            }
+          />
+          <div
+            style={{ ...theme.fontConfig.regular, color: '#000' }}
+            className="comms-font-size-regular"
+          >
+            {title}
+          </div>
+
+          {channel?.description && (
+            <div
+              style={{ ...theme.fontConfig.regular, color: '#8C8C8C' }}
+              className="comms-font-size-regular"
+            >
+              {channel?.description}
+            </div>
+          )}
+
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              color: '#000',
+              marginTop: 12,
+            }}
+            className="comms-font-size-regular"
+          >
+            Group Type
+          </div>
+
+          <div
+            style={{ ...theme.fontConfig.regular, color: '#8C8C8C' }}
+            className="comms-font-size-regular"
+          >
+            {channel?.waProvider && channel?.waProvider === 'WAHA'
+              ? 'WAHA'
+              : 'Internal Group'}
+          </div>
         </div>
+      ) : (
         <div
-          style={{ ...theme.fontConfig.regular, paddingTop: 6 }}
-          className="comms-font-size-regular"
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColAlCenterJcCenter,
+            ...globalStyles.mB20,
+            width: '100%',
+          }}
         >
-          {userType === 'teamMember'
-            ? `Team Member • ${teamMember?.role}`
-            : `${customer?.distributorCode} • ${
-                channel?.teamMembers?.length
-                  ? channel?.teamMembers?.length
-                  : 0 +
-                    (channel?.customers?.length
-                      ? channel?.customers?.length
-                      : 0)
-              } Members`}
+          <Avatar
+            size="medium"
+            title={title}
+            id={channel?.id}
+            variant={isActive ? 'user' : 'locked'}
+            emojiId={
+              customer?.inviteId === channel?.customerId ? channel?.emojiId : ''
+            }
+          />
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              paddingTop: 6,
+              ...globalStyles.font14,
+            }}
+          >
+            {title}
+          </div>
+          <div
+            style={{ ...theme.fontConfig.regular, paddingTop: 6 }}
+            className="comms-font-size-regular"
+          >
+            {userType === 'teamMember'
+              ? `Team Member • ${teamMember?.role}`
+              : `${customer?.distributorCode} • ${
+                  channel?.teamMembers?.length
+                    ? channel?.teamMembers?.length
+                    : 0 +
+                      (channel?.customers?.length
+                        ? channel?.customers?.length
+                        : 0)
+                } Members`}
+          </div>
         </div>
-      </div>
+      )}
       {/* {userType === 'teamMember' && (
         <div className="thread-list-item-container">
           {getListItem(SHARED_SVGS.Message, 'Message', () => {})}
         </div>
       )} */}
-      <div className="thread-list-item-container">
-        {topListItems?.map((item, index) => (
-          <>
-            {getListItem(item?.icon, item?.name, item?.action)}
-            {index !== 2 && <div className="hr-line" />}
-          </>
-        ))}
+      <div
+        className="thread-list-item-container"
+        style={{
+          ...(channelType === ChannelTypeEnum.GROUPTHREAD
+            ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+            : {}),
+        }}
+      >
+        {getInitialValue() !== ChannelTypeEnum.GROUPTHREAD &&
+          topListItems?.map((item, index) => (
+            <>
+              {getListItem(item?.icon, item?.name, item?.action)}
+              {index !== 2 && <div className="hr-line" />}
+            </>
+          ))}
       </div>
 
-      <div className="thread-list-item-container">
+      <div
+        className="thread-list-item-container"
+        style={{
+          ...(channelType === ChannelTypeEnum.GROUPTHREAD
+            ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+            : {}),
+        }}
+      >
         {bottomListItems?.map((item, index) => (
           <>
             {getListItem(item?.icon, item?.name, item?.action)}
@@ -1138,15 +1212,24 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       {isAllowAddTeamMember && (
         <div
           className="thread-list-item-container"
-          style={{ ...globalStyles.pT10, ...globalStyles.pB10 }}
+          style={{
+            ...globalStyles.pB10,
+            ...(channelType === ChannelTypeEnum.GROUPTHREAD
+              ? { border: '1px solid #D9D9D9', borderRadius: '8px' }
+              : {}),
+          }}
         >
-          <div className="thread-list-item">
+          <div
+            className="thread-list-item"
+            style={{ ...globalStyles.pT0, paddingLeft: '0px' }}
+          >
             {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
               <div
                 style={{
                   ...globalStyles.flexRowAlCenter,
                   ...globalStyles.displayFlex,
-                  cursor: 'pointer',
+                  backgroundColor: '#F5F5F5',
+                  cursor: 'default',
                   display: 'flex',
                   alignItems: 'center',
                   alignSelf: 'stretch',
@@ -1154,8 +1237,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   justifyContent: 'space-between',
                 }}
               >
-                <p className=" addMember-container">
-                  Add members (
+                <p
+                  className=" addMember-container"
+                  style={{ ...globalStyles.mL12 }}
+                >
+                  {channelType === ChannelTypeEnum.GROUPTHREAD
+                    ? 'Members'
+                    : 'Add members'}{' '}
+                  (
                   {(channel?.teamMembers?.length ?? 0) +
                     (channel?.customers?.length ?? 0) +
                     (channel?.nonPlatformMembers?.length ?? 0)}
@@ -1164,8 +1253,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 <div
                   className="add-button-container"
                   onClick={onAddMembersClick}
+                  style={{ cursor: 'pointer' }}
                 >
-                  <span className="add-button-container-icon">+</span>
+                  <img
+                    src={Z_SVGS.Add}
+                    style={{ height: 16, width: 16, ...globalStyles.mR2 }}
+                    alt="add"
+                  />
                   <span className="add-button-container-text">Add</span>
                 </div>
               </div>
@@ -1246,7 +1340,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             <>
               {getMemberItem(
                 {
-                  name: customer?.name ?? customer?.companyName ?? '',
+                  name: customer?.companyName ?? customer?.name ?? '',
                   userType: 'customer',
                   role:
                     uuid === channel?.ownerId ||
@@ -1262,7 +1356,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedCustomer(customer);
                   },
                 },
-                'customer'
+                'customer',
               )}
               <div className="hr-line" />
               {customer?.team?.map((team) => (
@@ -1290,7 +1384,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                         setSelectedTeamMember(member);
                       },
                     },
-                    'customer'
+                    'customer',
                   )}
                   <div className="hr-line" />
                 </>
@@ -1317,7 +1411,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedCustomer(undefined);
                   },
                 },
-                'team-member'
+                'team-member',
               )}
               <div className="hr-line" />
             </>
@@ -1342,7 +1436,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedCustomer(undefined);
                   },
                 },
-                member?.userType === 'Sales' ? 'team-member' : 'cfa'
+                member?.userType === 'Sales' ? 'team-member' : 'cfa',
               )}
               <div className="hr-line" />
             </>
@@ -1367,7 +1461,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   },
                   phone: member?.phoneNumber ?? '',
                 },
-                'guest'
+                'guest',
               )}
               <div className="hr-line" />
             </>

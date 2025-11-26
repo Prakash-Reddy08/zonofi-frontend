@@ -1,8 +1,11 @@
 import {
   dispatch,
+  getCurrentChannel,
   getPaginationKey,
+  getSearchActive,
   getSearchKey,
   getWorkspaceId,
+  updateSearchActive,
   updateSearchKey,
   useAppSelector,
   useCreateGroupThreadMutation,
@@ -11,6 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { DrawerVariant } from './interface';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface useAddMemberToGroupDrawerProps {
   closeDrawer: () => void;
@@ -37,9 +41,11 @@ export const useAddMemberToGroupDrawer = ({
   resetDrawerState,
   resetTrigger,
 }: useAddMemberToGroupDrawerProps) => {
+  const channel = useAppSelector(getCurrentChannel);
   const paginationSize = useAppSelector(getPaginationKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const searchActive = useAppSelector(getSearchActive);
   const [pagination, setPagination] = useState<
     Record<listVariant, { pageNo: number; pageSize: number }>
   >({
@@ -79,6 +85,7 @@ export const useAddMemberToGroupDrawer = ({
     useLazyGetChannelMembersSentInviteQuery();
   const [fetchCustomersReq, fetchCustomersRes] = useLazyGetCustomerListQuery();
   const [addMembersReq, addMembersRes] = useCreateGroupThreadMutation();
+  const { getChannelDetails } = useGetChannelDetails({});
 
   const tabs = ['Team Members', 'Customers'];
 
@@ -139,6 +146,10 @@ export const useAddMemberToGroupDrawer = ({
         },
       },
     });
+  };
+
+  const fetchChannelDetails = () => {
+    getChannelDetails(channel?.id ?? '');
   };
 
   const fetchTeamMembersCall = useCallback(() => {
@@ -240,10 +251,12 @@ export const useAddMemberToGroupDrawer = ({
   const onSearchKeyEnter = useCallback(() => {
     if (currentVariant === 'teamMembers') {
       fetchTeamMembersCall();
+      setPageNo(1);
     } else if (currentVariant === 'customers') {
       fetchCustomersCall();
+      setPageNo(1);
     }
-  }, [currentVariant, fetchCustomersCall, fetchTeamMembersCall]);
+  }, [currentVariant, fetchCustomersCall, fetchTeamMembersCall, setPageNo]);
 
   useEffect(() => {
     if (drawerVariant === 'customers' || drawerVariant === 'teamMembers') {
@@ -298,6 +311,17 @@ export const useAddMemberToGroupDrawer = ({
   ]);
 
   useEffect(() => {
+    if (!searchActive) {
+      if (drawerOpen && currentVariant === 'customers') {
+        fetchCustomersCall();
+      }
+      if (drawerOpen && currentVariant === 'teamMembers') {
+        fetchTeamMembersCall();
+      }
+    }
+  }, [drawerOpen, searchActive]);
+
+  useEffect(() => {
     if (fetchCustomersRes?.isSuccess && fetchCustomersRes?.data) {
       const data = fetchCustomersRes?.data;
       const newPageData = fetchCustomersRes.data.customers ?? [];
@@ -323,6 +347,7 @@ export const useAddMemberToGroupDrawer = ({
 
   useEffect(() => {
     if (addMembersRes.isSuccess) {
+      fetchChannelDetails();
       clearSelection();
       closeDrawer();
     }
@@ -375,6 +400,8 @@ export const useAddMemberToGroupDrawer = ({
       clearSelection();
       setPageNo(1);
       setPageSize(paginationSize);
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
     }
   }, [
     resetDrawerState,
@@ -389,8 +416,9 @@ export const useAddMemberToGroupDrawer = ({
       clearSelection();
       setPageNo(1);
       setPageSize(paginationSize);
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
     }
-    console.log('test: resetTrigger: ', resetTrigger);
   }, [resetTrigger, clearSelection, setPageNo, setPageSize, paginationSize]);
 
   useEffect(() => {
