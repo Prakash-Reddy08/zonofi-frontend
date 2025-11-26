@@ -68,10 +68,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   const {
     clearPageSelection,
     clearSelection,
-    currentSelected,
     currentVariant,
     data,
-    getSelectedObjects,
     isAdding,
     isLoading,
     lastPage,
@@ -117,37 +115,65 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   }, [currentChannel?.customers, currentVariant]);
 
   const selectAllInPage = () => {
-    const customerIdsInPage = data
-      .filter((item) => item?.isActive === 1)
-      .map((item) => item.id);
+    const itemsToAdd =
+      currentVariant === 'teamMembers'
+        ? data
+        : data.filter((item) => item?.isActive === 1);
 
-    const teamMemberIdsInPage = data.map((item) => item.id);
-
-    setSelected((prev) => ({
-      ...prev,
-      [currentVariant]: {
-        ...prev[currentVariant],
-        [pageNo]:
-          currentVariant === 'teamMembers'
-            ? teamMemberIdsInPage
-            : customerIdsInPage,
-      },
-    }));
+    setSelected((prev) => {
+      const currentList = prev[currentVariant];
+      const existingIds = new Set(currentList.map((item) => item.id));
+      const newItems = itemsToAdd.filter((item) => !existingIds.has(item.id));
+      return {
+        ...prev,
+        [currentVariant]: [...currentList, ...newItems],
+      };
+    });
   };
+
+  const allDataIncludingSuggested = useMemo(() => {
+    return currentVariant === 'customers'
+      ? [
+          ...suggestedCustomers,
+          ...data.filter(
+            (item) =>
+              !suggestedCustomers.some((suggested) => suggested.id === item.id)
+          ),
+        ]
+      : data;
+  }, [currentVariant, data, suggestedCustomers]);
+
+  const selectableItemsOnPage = useMemo(() => {
+    return currentVariant === 'customers'
+      ? allDataIncludingSuggested.filter((item) => item?.isActive === 1)
+      : allDataIncludingSuggested;
+  }, [currentVariant, allDataIncludingSuggested]);
+
+  const selectedItemsOnCurrentPage = useMemo(() => {
+    const currentPageIds = new Set(
+      allDataIncludingSuggested.map((item) => item.id)
+    );
+    return selected[currentVariant].filter((selected) =>
+      currentPageIds.has(selected.id)
+    );
+  }, [currentVariant, selected, allDataIncludingSuggested]);
 
   const checkboxData = {
     checkboxIcon: (() => {
       if (!multiSelect) return '';
-      if (currentSelected?.length === 0) {
+      if (selectedItemsOnCurrentPage.length === 0) {
         return SHARED_SVGS.UncheckedBox;
-      } else if (currentSelected?.length === data?.length) {
+      } else if (
+        selectedItemsOnCurrentPage.length === selectableItemsOnPage.length &&
+        selectableItemsOnPage.length > 0
+      ) {
         return SHARED_SVGS.CheckBoxZonoBlue;
       }
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       if (!multiSelect) return;
-      currentSelected?.length === data?.length
+      selectedItemsOnCurrentPage.length === selectableItemsOnPage.length
         ? clearPageSelection()
         : selectAllInPage();
     },
@@ -180,21 +206,10 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   );
 
   const getColumnData = () => {
-    const allData =
-      currentVariant === 'customers'
-        ? [
-            ...suggestedCustomers,
-            ...data.filter(
-              (item) =>
-                !suggestedCustomers.some(
-                  (suggested) => suggested.id === item.id
-                )
-            ),
-          ]
-        : data;
-
-    return allData.map((item) => {
-      const isSelected = currentSelected.includes(item.id);
+    return allDataIncludingSuggested.map((item) => {
+      const isSelected = selected[currentVariant].some(
+        (selected) => selected.id === item.id
+      );
       const isSuggested = '_isSuggested' in item && item._isSuggested === true;
 
       if (currentVariant === 'teamMembers') {
@@ -229,7 +244,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 alt=""
                 width={16}
                 height={16}
-                onClick={() => toggleSelect(item.id)}
+                onClick={() => toggleSelect(item)}
                 className="team-member-checkbox"
               />
             ),
@@ -295,7 +310,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
               width={16}
               height={16}
               onClick={() => {
-                if (isActiveCustomer) toggleSelect(item.id);
+                if (isActiveCustomer) toggleSelect(item);
               }}
               className="team-member-checkbox"
             />
@@ -308,28 +323,23 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   };
 
   const onAddMemberClick = () => {
-    const selectedMembers: any[] = getSelectedObjects().teamMembers.map(
-      (member) => ({
-        id: member.id,
-        name: member.name,
-        mobile: member.mobile,
-        title: member.teamMemberRole?.[0]?.title || '',
-        userType: member.userType,
-      })
-    );
+    const selectedMembers: any[] = selected?.teamMembers.map((member) => ({
+      id: member.id,
+      name: member.name,
+      mobile: member.mobile,
+      title: member.teamMemberRole?.[0]?.title || '',
+      userType: member.userType,
+    }));
 
-    const selectedCustomersFromData = getSelectedObjects().customers.map(
-      (customer) => ({
-        id: customer.id,
-        name: customer.name,
-        mobile: customer.mobile,
-      })
-    );
+    const selectedCustomersFromData = selected?.customers.map((customer) => ({
+      id: customer.id,
+      name: customer.name,
+      mobile: customer.mobile,
+    }));
 
-    const allSelectedCustomerIds = new Set<string>();
-    Object.values(selected.customers).forEach((pageIds: string[]) => {
-      pageIds.forEach((id) => allSelectedCustomerIds.add(id));
-    });
+    const allSelectedCustomerIds = new Set<string>(
+      selected.customers.map((c) => c.id)
+    );
 
     const selectedSuggestedCustomers = suggestedCustomers
       .filter((customer) => allSelectedCustomerIds.has(customer.id))
