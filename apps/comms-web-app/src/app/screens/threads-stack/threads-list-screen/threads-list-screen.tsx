@@ -94,9 +94,14 @@ export const ThreadsListScreen: React.FC = () => {
     setIdentifyModal(true);
   };
 
-  const onAddCustomer = () => {
+  const onAddCustomer = (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => {
     setIdentifyModal(false);
     setAddCustomerModal({ open: true, type: 'new' });
+    // The Redux state is already updated in thread-list-item.tsx
   };
 
   const setDetailsDrawer = (val: boolean) => {
@@ -167,9 +172,14 @@ export const ThreadsListScreen: React.FC = () => {
     setOpenAddMembersDrawer(true);
   };
 
-  const onAddMembersToExistingGroup = () => {
+  const onAddMembersToExistingGroup = (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => {
     setAddMemberMode('addToExistingGroup');
     setOpenAddMembersDrawer(true);
+    // The Redux state is already updated in thread-list-item.tsx if called from member action
   };
 
   const actionToastData = useAppSelector(getActionToastData);

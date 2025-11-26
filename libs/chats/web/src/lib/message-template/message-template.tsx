@@ -274,8 +274,10 @@ const MessageTemplateView = forwardRef(
                       padding: '2px 4px',
                       gap: 2,
                       borderRadius: 4,
+                      marginLeft: 4,
                       display: 'flex',
                       alignItems: 'center',
+                      cursor: 'pointer',
                     }}
                     className="comms-font-size-mini thread-tag"
                   >
@@ -284,7 +286,7 @@ const MessageTemplateView = forwardRef(
                       style={{ width: 10, height: 10 }}
                       alt=""
                     />
-                    <span>{displayText}</span>
+                    <span>{displayText === '' ? 'Add Tag' : displayText}</span>
                   </div>
                 }
               />
