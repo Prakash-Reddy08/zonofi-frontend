@@ -156,6 +156,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
           ref={tableRef as any}
         >
           <AgGridReact
+            rowHeight={40}
+            headerHeight={40}
             ref={gridRef}
             theme={themeQuartz}
             rowData={dataRows}
