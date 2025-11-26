@@ -49,7 +49,6 @@ import {
   PaymentTransactionStatusEnum,
   PaymentScreenModeEnum,
   PaymentTransactionDoctype,
-  clearAppliedFilter,
   getSiftByScreen,
   updateIndividualSiftByKeyAndScreen,
   updateAppliedFiltersByScreen,
@@ -186,8 +185,8 @@ export const PaymentsScreen: React.FC = () => {
 
   const handleSendPaymentreceipt = async () => {
     const data = {
-      type: 'PaymentRequest',
-      intent: 'PaymentRequest',
+      type: 'PaymentReceipt',
+      intent: 'PaymentReceipt',
       workspaceId: workspaceId,
       text: 'Payment Receipt',
       sendPaymentReceipt: {
@@ -198,7 +197,8 @@ export const PaymentsScreen: React.FC = () => {
     };
     const onSuccess = () => {
       setSelectedPaymentIds([]);
-      setCheckBoxEnable(false);
+      updatePaidAppliedFilter();
+
       toast.success('Send payment receipt successfully');
     };
     try {
@@ -210,7 +210,7 @@ export const PaymentsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    dispatch(clearAppliedFilter());
+    updatePaidAppliedFilter();
     getPaymentFilter({
       sellerWorkspaceId: workspaceId,
     });
@@ -314,6 +314,24 @@ export const PaymentsScreen: React.FC = () => {
     }
   };
 
+  const updatePaidAppliedFilter = async () => {
+    const updatePaidStatus = getSiftScreenList?.paymentStatus?.map((each) => {
+      return each?.id === 'PAID' ? { ...each, selected: false } : each;
+    });
+    await dispatch(
+      updateIndividualSiftByKeyAndScreen({
+        value: updatePaidStatus,
+        key: 'paymentStatus',
+        screen: SiftScreenEnum.PAYMENTS_SCREEN,
+      })
+    );
+    dispatch(
+      updateAppliedFiltersByScreen({
+        screen: SiftScreenEnum.PAYMENTS_SCREEN,
+      })
+    );
+  };
+
   const handlePaymentreceipt = async () => {
     const updatePaidStatus = getSiftScreenList?.paymentStatus?.map((each) => {
       return each?.id === 'PAID' ? { ...each, selected: true } : each;
@@ -331,12 +349,19 @@ export const PaymentsScreen: React.FC = () => {
         screen: SiftScreenEnum.PAYMENTS_SCREEN,
       })
     );
-
-    setCheckBoxEnable(true);
   };
 
   useEffect(() => {
     getPaymentsData('fetch');
+    const isPaidSelected = getSiftScreenList?.paymentStatus?.find(
+      (item) => item.id === 'PAID'
+    )?.selected;
+    if (isPaidSelected) {
+      setCheckBoxEnable(true);
+    } else {
+      setCheckBoxEnable(false);
+    }
+    setSelectedPaymentIds([]);
   }, [
     pageNo,
     sortBy,
@@ -346,16 +371,6 @@ export const PaymentsScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     JSON.stringify(appliedSiftFilters),
   ]);
-
-  useEffect(() => {
-    const isPaidSelected = getSiftScreenList?.paymentStatus?.find(
-      (item) => item.id === 'PAID'
-    )?.selected;
-
-    if (!checkBoxRef.current && isPaidSelected) {
-      setCheckBoxEnable(false);
-    }
-  }, [JSON.stringify(appliedFilters)]);
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -753,7 +768,7 @@ export const PaymentsScreen: React.FC = () => {
               button={
                 <ZoButton
                   onClick={() => {
-                    dispatch(clearAppliedFilter());
+                    updatePaidAppliedFilter();
                   }}
                   label={'Clear Filter'}
                   className="clear-filter-btn primary-font-semibold"
@@ -784,6 +799,8 @@ export const PaymentsScreen: React.FC = () => {
                 <span
                   className="payment-screen-customer-footer-left-close primary-font-regular"
                   onClick={() => {
+                    updatePaidAppliedFilter();
+                    // dispatch(clearAppliedFilter());
                     setSelectedPaymentIds([]);
                   }}
                 >
@@ -805,7 +822,7 @@ export const PaymentsScreen: React.FC = () => {
                   className="close-btn btn"
                   onClick={() => {
                     setSelectedPaymentIds([]);
-                    setCheckBoxEnable(false);
+                    updatePaidAppliedFilter();
                   }} // <-- define this in your page
                   onMouseEnter={() => setIsHovered(true)}
                   onMouseLeave={() => setIsHovered(false)}
