@@ -632,7 +632,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
       setBotName(fetchBotDetailsAPIResponse.data?.data?.[0]?.name);
-      setBotCode(fetchBotDetailsAPIResponse.data?.data?.[0]?.botCode);
+      setBotCode(fetchBotDetailsAPIResponse.data?.data?.[0]?.code);
       if (fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions) {
         const scheduleOptions =
           fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions;

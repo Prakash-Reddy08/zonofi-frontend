@@ -357,7 +357,7 @@ export const useMessageBotWelcomeSetting = () => {
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
           ?.isEnabled || false
       );
-      setBotCode(fetchBotDetailsAPIResponse.data?.data?.[0]?.botCode);
+      setBotCode(fetchBotDetailsAPIResponse.data?.data?.[0]?.code);
       setLogicalOperator(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND

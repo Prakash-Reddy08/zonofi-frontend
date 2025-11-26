@@ -676,7 +676,7 @@ export interface ListMessageBotsData {
   updatedAt: string;
   icon: any;
   name: string;
-  botCode?: string;
+  code?: string;
   folderId: any;
   publicId?: string;
   description?: string;
