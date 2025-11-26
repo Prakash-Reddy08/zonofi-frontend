@@ -225,6 +225,7 @@ export const PriceListUpload: React.FC = () => {
             handleInputChange={handleInputChange}
             setIsSearchFocused={setIsSearchFocused}
             isSearchFocused={isSearchFocused}
+            isUpdated={isUpdated}
           />
         );
       case 3:
