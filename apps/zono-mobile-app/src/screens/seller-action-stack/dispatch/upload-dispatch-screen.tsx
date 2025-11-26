@@ -11,11 +11,11 @@ import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  InvoiceParsedDataResponse,
   showToast,
   useAppSelector,
   useCreateDispatchNoteMutation,
   useUploadWorkspaceDocumentsMutation,
+  DispatchNoteEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -47,7 +47,7 @@ import {
 } from './upload-section';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useGetMediaActions } from '@zonofi/chats-native';
-import { DispatchNoteEnum, UploadToS3 } from '@zonofi/common';
+import { UploadToS3 } from '@zonofi/common';
 import { parseDate } from '@zonofi/zono-app';
 
 // Initial form state

@@ -3,6 +3,7 @@ import {
   PaymentList,
   getAllSelectedItems,
   useAppSelector,
+  PaymentStatusCode,
 } from '@zonofi/seller-rtk-store';
 import { getPaymentStatus, getPaymentStatusSvg } from '../../helpers';
 import {
@@ -10,7 +11,7 @@ import {
   ThreeVerticalSectionsCard,
 } from '../../bottom-navigation-stack';
 import { colors, globalStyles } from '../../styles';
-import { PaymentStatusCode, getCalculatedAmount } from '@zonofi/common';
+import { getCalculatedAmount } from '@zonofi/common';
 import { Divider, Text } from '../../common';
 import { ACTUAL_WIDTH } from '../../constants';
 import moment from 'moment';

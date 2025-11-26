@@ -1,5 +1,3 @@
-import { DispatchNoteEnum } from '@zonofi/common';
-
 export interface InvoiceBysellerRequest {
   sellerWorkspaceId?: string;
   buyerWorkspaceId?: string;
@@ -1001,3 +999,16 @@ export interface GetInvoiceRemindersRes {
 }
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;
+
+export enum DispatchNoteEnum {
+  INVOICE = 'invoice',
+  LORRY_RECEIPT = 'lorry_receipt',
+  COURIER_RECEIPT = 'courier_receipt',
+  E_WAY_BILL = 'e_way_bill',
+  DELIVERY_CHALLAN = 'delivery_challan',
+}
+
+export enum DispatchStatus {
+  DELIVERED = 'Delivered',
+  DISPATCHED = 'Dispatched',
+}

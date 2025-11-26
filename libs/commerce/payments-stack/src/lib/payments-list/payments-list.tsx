@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -9,7 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
-import { getFormattedAmount, PaymentStatusCode } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import './payments-list.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { Tooltip } from '@mui/material';
