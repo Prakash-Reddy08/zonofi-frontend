@@ -3,8 +3,10 @@ import React from 'react';
 import './customer-list-card.scss';
 import {
   ThreadListChannel,
+  dispatch,
   getCatalogDownloadStatus,
   getSelectedItemIds,
+  updateSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
@@ -13,6 +15,8 @@ import { VisitTag } from './visit-tag';
 import { useNetworkContext } from '../../network';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
+import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
+import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 
 interface Customer {
   id: string;
@@ -39,6 +43,7 @@ interface CustomerListCardProps {
   fallbackKeys?: string[];
   showCountryCode?: boolean;
   downloadStatus?: boolean;
+  customerCardRef?: React.MutableRefObject<HTMLDivElement>;
 }
 
 export const CustomerListCard: React.FC<CustomerListCardProps> = ({
@@ -53,6 +58,7 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
   fallbackKeys = [''],
   showCountryCode = false,
   downloadStatus = false,
+  customerCardRef = null,
 }) => {
   const getDisplayTitle = (data: any): string => {
     if (data[titleKey]) return data[titleKey];
@@ -78,6 +84,7 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
 
   return (
     <div
+      ref={customerCardRef}
       className={`customer-list-card ${isFirst ? 'first-card' : ''} ${
         isLast ? 'last-card' : ''
       } `}
@@ -94,14 +101,28 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
         }
       }}
     >
-      {selectionMode && (
-        <img
-          src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
-          width={28}
-          height={28}
-          alt="checkbox"
-        />
-      )}
+      {selectionMode &&
+        (isSelected ? (
+          <Checked
+            className="customer-list-card-checkbox"
+            color={'#000000'}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dispatch(updateSelectedItemIds(customer?.id));
+            }}
+          />
+        ) : (
+          <Checkbox
+            className="customer-list-card-checkbox"
+            color={'#8C8C8C'}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dispatch(updateSelectedItemIds(customer?.id));
+            }}
+          />
+        ))}
       <div
         className={`customer-list-card-content ${
           isLast ? 'last-card-margin' : ''
