@@ -44,7 +44,7 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
   return (
     <ScreenWrapper
       headerProps={{
-        title: '',
+        title: 'Beat Plan',
         leftIcon: {
           icon: SVGS.BackIcon,
           onPress: () => {

@@ -19,6 +19,9 @@ import {
   updateCustomerProfileDownloadStatus,
   updateAllCustomerProfileSynced,
   getCatalogDownloadStatus,
+  getIsSelectedAll,
+  updateIsSelectedAll,
+  clearSelectedItemIds,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -43,6 +46,7 @@ export const useFieldOpsCustomers = () => {
 
   const { onShowToast, onCloseToast } = useNotificationToast();
 
+  const isSelectedAll = useAppSelector(getIsSelectedAll);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
@@ -234,6 +238,30 @@ export const useFieldOpsCustomers = () => {
   //   [fieldOpsCustomer]
   // );
 
+  const handleToggleSelectAll = useCallback(() => {
+    const next = !isSelectedAll;
+    dispatch(updateIsSelectedAll(next));
+    if (next) {
+      if (selectedTab === 0 && completed && fieldOpsCustomer?.length > 0) {
+        const allCustomerIds =
+          fieldOpsCustomer?.map((customer) => customer?.id) ?? [];
+        dispatch(updateSelectedItemIds(allCustomerIds));
+      }
+      if (selectedTab === 1 && routeData && routeData?.length > 0) {
+        dispatch(
+          updateSelectedItemIds(routeData?.map((route) => route?.routeId))
+        );
+      }
+    } else {
+      dispatch(clearSelectedItemIds());
+    }
+  }, [fieldOpsCustomer, selectedTab, completed, routeData, isSelectedAll]);
+
+  const handleClearSelection = () => {
+    dispatch(clearSelectedItemIds());
+    setShowCheckboxes();
+  };
+
   useEffect(() => {
     if (selectedTab === 0 && completed && !allCustomerProfilesSynced) {
       dispatch(
@@ -242,7 +270,13 @@ export const useFieldOpsCustomers = () => {
         )
       );
     }
-  }, [selectedTab, completed, allCustomerProfilesSynced, fieldOpsCustomer]);
+  }, [
+    selectedTab,
+    completed,
+    allCustomerProfilesSynced,
+    fieldOpsCustomer,
+    isSelectedAll,
+  ]);
 
   useEffect(() => {
     if (
@@ -346,5 +380,7 @@ export const useFieldOpsCustomers = () => {
     onClickRoute,
     onCartClick,
     displayNotification,
+    handleToggleSelectAll,
+    handleClearSelection,
   };
 };

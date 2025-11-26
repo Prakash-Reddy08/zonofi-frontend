@@ -233,7 +233,10 @@ export const CustomerProfileScreen: React.FC = () => {
             </div>
             <div className="customer-details-modules">
               {modules.map((module, index) => (
-                <div className="module" onClick={module.onClick}>
+                <div
+                  className={`module ${module.moduleName === 'Products' && module?.disabled ? 'disabled' : ''}`}
+                  onClick={module.onClick}
+                >
                   <div className="module-item">
                     <div className="module-item-info">
                       <img
