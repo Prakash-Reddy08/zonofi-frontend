@@ -259,7 +259,7 @@ export const useFieldOpsCustomers = () => {
 
   const handleClearSelection = () => {
     dispatch(clearSelectedItemIds());
-    setShowCheckboxes();
+    setShowCheckboxes(false);
   };
 
   useEffect(() => {
