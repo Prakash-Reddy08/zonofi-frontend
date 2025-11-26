@@ -13,9 +13,12 @@ interface ShareBarProps {
 export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
   const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
-  const isQa =
-    location?.pathname?.includes('-qa') ||
-    !location?.pathname?.includes('mobile');
+  const domainName =
+    typeof window !== 'undefined'
+      ? window.location.hostname
+      : location?.pathname ?? '';
+
+  const isQa = domainName.includes('-qa') || !domainName.includes('mobile');
 
   const shareText = useMemo(() => {
     if (selectedImages.length > 1) {
