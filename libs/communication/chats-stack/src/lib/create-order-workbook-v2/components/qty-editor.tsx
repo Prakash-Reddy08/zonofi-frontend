@@ -28,15 +28,7 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
 
     // 🔥 trigger quantity API just like original QtyInputField
     if (!isNaN(newQty) && newQty !== row.oldQty) {
-      props.context.onChangeQuantity(
-        {
-          productVariantId: row.productVariantId,
-          orderId: row.orderId,
-        },
-        newQty,
-        workspaceId,
-        customerId
-      );
+      props.context.onQuantityBlur(newQty, props.rowIndex);
     }
 
     props.stopEditing();

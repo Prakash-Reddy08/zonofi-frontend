@@ -84,6 +84,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     dropdownState,
     setDropdownState,
     onClickProduct,
+    onPriceBlur,
+    onQuantityBlur,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -132,6 +134,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     handleSearchChange,
     setActiveProductItem,
     dropdownState,
+    onPriceBlur,
+    onQuantityBlur,
   };
 
   if (
