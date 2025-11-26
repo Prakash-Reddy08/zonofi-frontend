@@ -18,6 +18,10 @@ import {
   getTourDataFromFirbase,
   useOrgsUpdateCustomersMutation,
   getIsTourActive,
+  getNonPlatformCustomerData,
+  useAddChannelMemberNonPlatformMutation,
+  updateNonPlatformCustomerData,
+  getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -135,6 +139,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
 
+  const [
+    addChannelMemberNonPlatformAPI,
+    addChannelMemberNonPlatformAPIResponse,
+  ] = useAddChannelMemberNonPlatformMutation();
+  const currentChannelId = useAppSelector(getCurrentChannelId);
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
       setIsOpenDrawer({ open: true, type: 'new' });
@@ -187,6 +196,18 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         language: '',
       });
       setCustomFields([]);
+    }
+  }, [isOpenDrawer]);
+
+  const nonPlatformCustomerData = useAppSelector(getNonPlatformCustomerData);
+
+  React.useEffect(() => {
+    if (isOpenDrawer?.open) {
+      setFormData({
+        ...formData,
+        name: nonPlatformCustomerData?.displayName || '',
+        mobile: nonPlatformCustomerData?.phoneNumber || '',
+      });
     }
   }, [isOpenDrawer]);
 
@@ -576,6 +597,16 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [updateCustomerResponse]);
 
   useEffect(() => {
+    if (addChannelMemberNonPlatformAPIResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: 'Customer added to group successfully!',
+        })
+      );
+    }
+  }, [addChannelMemberNonPlatformAPIResponse]);
+
+  useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
       onCloseAddCustomerDrawer(true);
       dispatch(
@@ -584,6 +615,25 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
+        })
+      );
+
+      if (nonPlatformCustomerData?.id) {
+        addChannelMemberNonPlatformAPI({
+          nonPlatformMemberId: nonPlatformCustomerData?.id,
+          sellerWorkspaceId: workspaceId,
+          payload: {
+            channelId: currentChannelId,
+            customerId: createNewCustomerAPIResponse?.data?.data?.inviteId,
+          },
+        });
+      }
+
+      dispatch(
+        updateNonPlatformCustomerData({
+          id: '',
+          displayName: '',
+          phoneNumber: '',
         })
       );
       setFormEdited?.(false);

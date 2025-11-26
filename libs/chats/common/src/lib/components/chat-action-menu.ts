@@ -96,7 +96,7 @@ export const useGetChatActions = (
       updateChatActionDrawer({
         open: true,
         type,
-        customerId,
+        customerId: isGroup ? '' : customerId,
         openCustomerSelectionDrawer: isGroup ? true : false,
       })
     );

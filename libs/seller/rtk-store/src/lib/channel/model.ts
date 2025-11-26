@@ -17,6 +17,17 @@ export interface AddChannelMemberRequest {
   isIssueRoleChange?: boolean;
 }
 
+export interface AddChannelMemberNonPlatformRequest {
+  nonPlatformMemberId: string;
+  sellerWorkspaceId: string;
+  payload: {
+    channelId: string;
+    teamMemberId?: string;
+    customerId?: string;
+    userId?: string;
+  };
+}
+
 export interface RemoveChannelMemberRequest {
   userId: string;
   workspaceId: string;
@@ -247,6 +258,7 @@ export interface CustomerTeam {
   status: string;
   updatedDate: string;
   userType: string | null;
+  phoneNumber?: string;
 }
 
 export interface ChannelCustomer {
@@ -259,6 +271,7 @@ export interface ChannelCustomer {
   phone?: string;
   employeeName?: string;
   team?: CustomerTeam[];
+  phoneNumber?: string;
 }
 
 export interface ChannelTeamMember {
@@ -276,6 +289,7 @@ export interface ChannelTeamMember {
   issueRole?: IssueRole;
   companyName?: string;
   userType?: string;
+  phoneNumber?: string;
 }
 
 export interface CompanyTeamMembers {
@@ -287,6 +301,7 @@ export interface CompanyTeamMembers {
   inviteId: string;
   stateName: string;
   role?: string;
+  phoneNumber?: string;
 }
 
 export interface NonPlatformMembers {
