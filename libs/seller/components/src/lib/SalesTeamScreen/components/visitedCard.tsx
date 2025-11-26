@@ -1,15 +1,14 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Button, Radio } from '@mui/material';
-import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/zo-components';
-import { VisitResponse } from '@zonofi/seller-rtk-store';
+import { VisitLocationStatus, VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull } from 'lodash';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
 import { SVGS } from '../../Assets';
 import { useGoogleAddress } from '../hooks/useGoogleAddress';
-// import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface VisitedCarsProps {
   visits: VisitResponse;
