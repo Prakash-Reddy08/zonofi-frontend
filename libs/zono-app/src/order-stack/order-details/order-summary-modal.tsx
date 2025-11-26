@@ -1,14 +1,10 @@
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { ComOrderData } from '@zonofi/seller-rtk-store';
 import React, { Ref } from 'react';
+import { View } from 'react-native';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { ComOrderData } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalWrapper, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { OrderLedgerDetails } from '../order-ledger-details';
-import { View } from 'react-native';
 import { TouchableOpacity } from 'react-native';
 import { ACTUAL_WIDTH } from '../../constants';
 import { camelCase, startCase } from 'lodash';
@@ -21,32 +17,20 @@ interface Props {
 export const OrderSummaryModal = React.forwardRef(
   (props: Props, ref: Ref<BottomSheetModal>) => {
     const { data } = props;
+    const snapPoints = React.useMemo(() => ['25%'], []);
+
     const onClose = () => {
       ref?.current.close();
     };
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
+        enableDynamicSizing
         onBackdropPress={onClose}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[
-            globalStyles.flex1,
-            // globalStyles.p16,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
+          style={{ backgroundColor: colors['lightTheme'].white }}
         >
           <View
             style={[

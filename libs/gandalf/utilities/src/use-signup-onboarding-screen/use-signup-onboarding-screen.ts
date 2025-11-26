@@ -22,7 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 import { SimulatorScreenEnum } from './enum';
 import { isEmpty } from 'lodash';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const useSignupOnboardingScreen = () => {
   usePubnubListener();

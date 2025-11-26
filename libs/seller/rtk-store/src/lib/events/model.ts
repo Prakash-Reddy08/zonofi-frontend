@@ -1,4 +1,5 @@
-import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
+import { OrderImportSourceEnum, OrderStatusEnum } from '../utils/helpers/enum';
+
 export interface Event {
   id: string;
   date: string;

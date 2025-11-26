@@ -8,9 +8,10 @@ import {
   TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import { FilterSelectionItemOptions, TemplateTypeEnum } from '../types';
-import { Strings } from '../locales';
+import { createLazyStringsObject, Strings } from '../locales';
 
-export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
+// Getter function that returns the filters map
+const getListFiltersMapInternal = (): Partial<ListFilterInput> => ({
   [ListFilterKeys.ImportSource]: {
     multiSelect: false,
     value: [
@@ -122,7 +123,37 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       { id: 'Delivered', value: Strings.DELIVERED, selected: false },
     ],
   },
-};
+  [ListFilterKeys.ConversationStatus]: {
+    multiSelect: false,
+    value: [
+      { id: '', value: Strings.ALL, selected: true, isDefault: true },
+      {
+        id: 'AssignedToMe',
+        value: Strings.AASIGNED_TO_ME,
+        selected: false,
+      },
+      { id: 'Open', value: Strings.OPEN, selected: false },
+      {
+        id: 'InProgress',
+        value: Strings.IN_PROGRESS,
+        selected: false,
+      },
+      { id: 'Close', value: Strings.CLOSED, selected: false },
+    ],
+  },
+  [ListFilterKeys.ThreadStatus]: {
+    multiSelect: false,
+    value: [
+      { id: '', value: Strings.ALL, selected: true, isDefault: true },
+      { id: 'unread', value: Strings.UNREAD, selected: false },
+    ],
+  },
+});
+
+// Export using generic proxy helper
+export const LIST_FILTERS_MAP = createLazyStringsObject(
+  getListFiltersMapInternal
+);
 
 enum SortFilterKeys {
   Date = 'By Date',
@@ -140,18 +171,23 @@ enum SortFilterKeys {
   FreeQuantity = 'By Free Quantity',
 }
 
-const DisplaySortDate: Record<SortDirection, string> = {
+const getDisplaySortDate = (): Record<SortDirection, string> => ({
   ASC: Strings.OLDEST_TO_NEWEST,
   DESC: Strings.NEWEST_TO_OLDEST,
-};
+});
 
-const DisplaySortValue: Record<SortDirection, string> = {
+const getDisplaySortValue = (): Record<SortDirection, string> => ({
   ASC: Strings.LOW_TO_HIGH,
   DESC: Strings.HIGH_TO_LOW,
-};
+});
 
-export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
-  {
+const getSortFiltersInternal = (): Partial<
+  Record<MobileSiftScreen, SortFilterInput>
+> => {
+  const DisplaySortDate = getDisplaySortDate();
+  const DisplaySortValue = getDisplaySortValue();
+
+  return {
     [MobileSiftScreen.ORDERS]: {
       [SortFilterKeys.Date]: {
         field: 'orderPlacedAt',
@@ -242,6 +278,9 @@ export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
       },
     },
   };
+};
+
+export const SORT_FILTERS = createLazyStringsObject(getSortFiltersInternal);
 
 export enum DateRangeKeys {
   Today = 'Today',
@@ -298,20 +337,26 @@ export const CHIP_FILTER_MAP: Partial<
   [MobileSiftScreen.ORDERS]: ListFilterKeys.OrderStatus,
   [MobileSiftScreen.INVOICES]: ListFilterKeys.InvoiceStatus,
   [MobileSiftScreen.PAYMENTS]: ListFilterKeys.PaymentStatus,
-  [MobileSiftScreen.PRODUCTS]: TreeFilterKeys.Categories,
+  [MobileSiftScreen.PRODUCTS]: TreeFilterKeys.ProductStatus,
   [MobileSiftScreen.SCHEMES]: ListFilterKeys.SchemeStatus,
   [MobileSiftScreen.DISPATCH]: ListFilterKeys.DispatchStatus,
+  [MobileSiftScreen.CONVERSATIONS]: ListFilterKeys.ConversationStatus,
 };
 
-export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
-  {
-    [Strings.ORDERS]: MobileSiftScreen.ORDERS,
-    [Strings.INVOICES]: MobileSiftScreen.INVOICES,
-    [Strings.PAYMENTS]: MobileSiftScreen.PAYMENTS,
-    [Strings.PRODUCTS]: MobileSiftScreen.PRODUCTS,
-    [Strings.SCHEMES]: MobileSiftScreen.SCHEMES,
-    [Strings.DISPATCH_NOTE]: MobileSiftScreen.DISPATCH,
-  };
+const getTabToSiftScreenMapInternal = (): Partial<
+  Record<string, MobileSiftScreen>
+> => ({
+  [Strings.ORDERS]: MobileSiftScreen.ORDERS,
+  [Strings.INVOICES]: MobileSiftScreen.INVOICES,
+  [Strings.PAYMENTS]: MobileSiftScreen.PAYMENTS,
+  [Strings.PRODUCTS]: MobileSiftScreen.PRODUCTS,
+  [Strings.SCHEMES]: MobileSiftScreen.SCHEMES,
+  [Strings.DISPATCH_NOTE]: MobileSiftScreen.DISPATCH,
+});
+
+export const TAB_TO_SIFT_SCREEN_MAP = createLazyStringsObject(
+  getTabToSiftScreenMapInternal
+);
 
 export const DEFAULT_DATE_RANGE_MAP: Partial<
   Record<MobileSiftScreen, DateRangeItem>
@@ -327,6 +372,8 @@ export const DEFAULT_DATE_RANGE_MAP: Partial<
   [MobileSiftScreen.CAMPAIGNS]:
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
   [MobileSiftScreen.DISPATCH]:
+    DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+  [MobileSiftScreen.CONVERSATIONS]:
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
 };
 

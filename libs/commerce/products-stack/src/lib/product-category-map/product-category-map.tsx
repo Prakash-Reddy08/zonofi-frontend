@@ -446,10 +446,10 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                   !_.isEmpty(selectedCategoryCodes)
                     ? SVGS.Checked
                     : selectedCategories.find(
-                        (x) => x?.categoryCode === item?.categoryCode
-                      ) && categoryActionType === 'assign'
-                    ? SVGS.CheckBoxGrey
-                    : SVGS.DefaultCheck
+                          (x) => x?.categoryCode === item?.categoryCode
+                        ) && categoryActionType === 'assign'
+                      ? SVGS.CheckBoxGrey
+                      : SVGS.DefaultCheck
                 }
                 style={{
                   height: 15,
@@ -687,8 +687,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                             selectedIds.length === 0
                               ? '#999'
                               : hovered || popup
-                              ? '#32A7E8'
-                              : '#32A7E8',
+                                ? '#32A7E8'
+                                : '#32A7E8',
                           width: 120,
                           height: 44,
                           opacity: selectedIds.length === 0 ? 1 : 1, // Visually indicate disabled state

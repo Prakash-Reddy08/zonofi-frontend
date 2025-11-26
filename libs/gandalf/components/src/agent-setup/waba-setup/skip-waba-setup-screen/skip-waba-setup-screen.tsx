@@ -6,7 +6,7 @@ import {
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const SkipWABASetupScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -28,9 +28,7 @@ export const SkipWABASetupScreen: React.FC = () => {
     e.stopPropagation();
 
     try {
-      await navigator.clipboard.writeText(
-        `https://app-${process.env.NX_APP_ENV.toLowerCase()}.zono.digital`
-      );
+      await navigator.clipboard.writeText(getConfigValue('APP_ENDPOINT'));
       // Show copied notification
       setCopied(true);
       // Reset after 3 seconds
@@ -53,7 +51,7 @@ export const SkipWABASetupScreen: React.FC = () => {
         await navigator.share({
           title: 'WABA Setup Link',
           text: 'Please open this link on a desktop browser to continue with WABA setup',
-          url: `https://app-${process.env.NX_APP_ENV.toLowerCase()}.zono.digital`,
+          url: getConfigValue('APP_ENDPOINT'),
         });
       } catch (error) {
         console.error('Error sharing:', error);

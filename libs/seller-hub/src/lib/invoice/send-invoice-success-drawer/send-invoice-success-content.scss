@@ -67,6 +67,7 @@
 @media screen and (max-width: 380px) {
   .send-invoice-success-drawer {
     padding: 86px 40px 70px 40px;
+    box-sizing: border-box;
 
     &-content-button {
       padding: 16px 50px 13px 50px;

@@ -393,14 +393,14 @@ export const usePriceListForm = (props: {
       onChange(
         field,
         isAllSelected
-          ? remainIds ?? []
-          : [...(allIds ?? []), ...(selectedIds ?? [])] ?? []
+          ? (remainIds ?? [])
+          : [...(allIds ?? []), ...(selectedIds ?? [])]
       );
 
       if (draftField) {
         const selectedData =
           draftField === 'draftCustomerData'
-            ? customerRes?.data?.customers
+            ? (customerRes?.data?.customers
                 ?.filter((x) => x?.isActive === 1)
                 ?.map((item) => ({
                   id: item?.id,
@@ -408,23 +408,20 @@ export const usePriceListForm = (props: {
                   customerCode: item?.customerCode ?? '',
                   firmName: item?.companyName ?? '',
                   phoneNumber: item?.phone ?? '',
-                })) ?? []
-            : cfaResponse?.data?.cfas?.map((item) => ({
+                })) ?? [])
+            : (cfaResponse?.data?.cfas?.map((item) => ({
                 cfaId: item?.id,
                 cfaName: item?.supplierName,
                 cfaCode: item?.fulfillmentLocationCode,
                 city: `${item?.cityName}, ${item?.stateName}`,
                 mobile: item?.phone,
                 pinCode: item?.postalCode,
-              })) ?? [];
+              })) ?? []);
         const data =
           draftField === 'draftCustomerData'
-            ? priceListData?.draftCustomerData ?? []
-            : priceListData?.draftCfaData ?? [];
-        onChange(
-          draftField,
-          isAllSelected ? data : [...data, ...selectedData] ?? []
-        );
+            ? (priceListData?.draftCustomerData ?? [])
+            : (priceListData?.draftCfaData ?? []);
+        onChange(draftField, isAllSelected ? data : [...data, ...selectedData]);
       }
     };
 

@@ -33,7 +33,7 @@ export const ProductsScreenFilterModal = forwardRef(
 
     const isFilterApplied = hasAppliedFilters(filterScreen, appliedFilters, [
       ListFilterKeys.SchemeStatus,
-      TreeFilterKeys.Categories,
+      TreeFilterKeys.ProductStatus,
     ]);
 
     return (
@@ -47,8 +47,8 @@ export const ProductsScreenFilterModal = forwardRef(
         }
         hideFilters={
           isFilterApplied
-            ? [TreeFilterKeys.Categories]
-            : [ListFilterKeys.SchemeStatus, TreeFilterKeys.Categories]
+            ? [TreeFilterKeys.ProductStatus]
+            : [ListFilterKeys.SchemeStatus, TreeFilterKeys.ProductStatus]
         }
       />
     );

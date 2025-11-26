@@ -1,5 +1,10 @@
-import { zonoApi } from '../api';
-import { ConfigDetailsRequest, ConfigDetailsResponse } from './config-model';
+import { zonoApi } from '../api/zonoApi';
+import { updateCatalogPreference } from '../user-auth';
+import {
+  CatalogueView,
+  ConfigDetailsRequest,
+  ConfigDetailsResponse,
+} from './config-model';
 
 export const configApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -13,6 +18,15 @@ export const configApi = zonoApi.injectEndpoints({
           params: { ...arg, random: Math.random() },
           method: 'GET',
         };
+      },
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((res) => {
+            if (res.data.config.catalogueView === CatalogueView.ListView) {
+              dispatch(updateCatalogPreference(undefined));
+            }
+          })
+          .catch((e) => console.log('getConfigDetails', e));
       },
     }),
   }),

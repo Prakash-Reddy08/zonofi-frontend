@@ -1,7 +1,7 @@
-import { MessagePayload } from '@zonofi/common';
+import { MessagePayload, WhatsappTemplateData } from '@zonofi/common';
 import { CustomerSearchResponse } from '../customers';
-import { OrderImportSourceEnum } from '../helpers';
 import { IssueRole } from '../thread';
+import { OrderImportSourceEnum } from '../utils/helpers/enum';
 
 export interface AddChannelMemberRequest {
   userId: string;
@@ -379,16 +379,6 @@ export interface GetWhatsappTemplateResponse {
   data: WhatsappTemplateData;
 }
 
-export interface WhatsappTemplateData {
-  name: string;
-  components: TemplateComponent[];
-  language: string;
-  status: string;
-  category: string;
-  id: string;
-  isCustomized?: boolean;
-}
-
 export interface GetCampaignCustomTemplatesRequest {
   sellerWorkspaceId: string;
   searchName?: string;
@@ -407,11 +397,43 @@ interface LogZoAIActionsRequestBody {
 
 export interface PublishMessagePayload {
   sellerWorkspaceId: string;
-  isInternalNote?: boolean;
+  conversationId?: string;
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
-  conversationId?: string;
+  isInternalNote?: boolean;
+}
+
+export interface PublishMessageToBotPayload {
+  object: string;
+  entry: {
+    id: string;
+    changes: {
+      field: string;
+      value: {
+        messaging_product: string;
+        metadata: {
+          display_phone_number: string;
+          phone_number_id: string;
+        };
+        contacts?: {
+          profile: {
+            name: string;
+          };
+          wa_id: string;
+        }[];
+        messages?: {
+          from: string;
+          id: string;
+          timestamp: string;
+          text?: {
+            body: string;
+          };
+          type: string;
+        }[];
+      };
+    }[];
+  }[];
 }
 
 export interface PublishMessageToBotPayload {

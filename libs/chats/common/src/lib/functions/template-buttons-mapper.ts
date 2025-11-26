@@ -67,4 +67,5 @@ export const createButtonPropsMap = (
     entityId: formId,
     formAnswerId,
   },
+  view_contact: envelope,
 });

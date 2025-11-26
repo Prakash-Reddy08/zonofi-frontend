@@ -63,8 +63,8 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
     ledgerClosingBalance === 0
       ? ['#D4D8DE00', '#B8BEC933']
       : ledgerClosingBalance < 0
-      ? ['#E9FFED1A', '#43ff6433']
-      : ['#FFCCD000', '#FFCCD0'];
+        ? ['#E9FFED1A', '#43ff6433']
+        : ['#FFCCD000', '#FFCCD0'];
 
   const miniCardList = React.useMemo(
     () => [
@@ -470,8 +470,8 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
                   ledgerClosingBalance === 0
                     ? colors.eerieBlack.color
                     : ledgerClosingBalance < 0
-                    ? colors.zonoDigitalGreen.color
-                    : colors.persianRed.color,
+                      ? colors.zonoDigitalGreen.color
+                      : colors.persianRed.color,
               }}
             >
               {getFormattedAmount(Math.abs(ledgerClosingBalance))}
@@ -587,7 +587,7 @@ const styles = StyleSheet.create({
     height: 300,
     marginBottom: 20,
     paddingTop: 20,
-    boxSizing: 'border-box',
+    // boxSizing: 'border-box',
   },
   ledgerStrip: {
     display: 'flex',

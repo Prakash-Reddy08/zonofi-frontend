@@ -54,10 +54,10 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
               isDisabled && selected
                 ? SVGS.ChechBoxGreySVG
                 : selected
-                ? isPharmConnect
-                  ? SVGS.CheckBoxBlueSVG
-                  : Z_SVGS.CheckSelected
-                : SVGS.CheckBox,
+                  ? isPharmConnect
+                    ? SVGS.CheckBoxBlueSVG
+                    : Z_SVGS.CheckSelected
+                  : SVGS.CheckBox,
           }}
           style={styles.checkBox}
         />

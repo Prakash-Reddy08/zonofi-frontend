@@ -1,48 +1,48 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import './invoice-details-screen.scss';
 import { ScreenWrapper } from '../../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  BottomModal,
   InvoiceActions,
   InvoiceDetailsScreenContent,
   SELLER_WEBAPP_ROUTES,
-  useInvoiceDetails,
+  SendInvoiceSuccessDrawer,
   useInvoiceDownload,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
-import { dispatch, updateSelectedItemsMap } from '@zonofi/zono-money-store';
+import {
+  Invoice,
+  clearSelectedItemIds,
+  clearSelectedItemsMap,
+  dispatch,
+  updateSendInvoiceType,
+} from '@zonofi/zono-money-store';
 
 export const InvoiceDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const { invoiceId } = useParams();
 
-  const { invoiceDocBlob, setInvoiceDocBlob, handleInvoiceDownload } =
-    useInvoiceDownload(invoiceId!);
-
-  const { invoiceDetails } = useInvoiceDetails({
+  const {
     invoiceDocBlob,
     setInvoiceDocBlob,
-  });
+    handleInvoiceDownload,
+    handleSendBulkInvoice,
+    showSendInvoiceSuccessModal,
+    setShowSendInvoiceSuccessModal,
+  } = useInvoiceDownload(invoiceId!);
+
+  const [invoiceDetails, setInvoiceDetails] = useState<Invoice>({} as Invoice);
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
   const onInvoicePress = useCallback(() => {
-    console.log(
-      'updating redux state with current invoiceDetails : ',
-      invoiceDetails
-    );
-    invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
     updateRange(appliedDateRange);
-    navigate(SELLER_WEBAPP_ROUTES.SEND_INVOICES);
+    handleSendBulkInvoice();
   }, [invoiceDetails]);
 
   const onPaymentRequest = useCallback(() => {
-    console.log(
-      'updating redux state with current invoiceDetails : ',
-      invoiceDetails
-    );
-    invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
     updateRange(appliedDateRange);
     navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
   }, [invoiceDetails]);
@@ -69,8 +69,22 @@ export const InvoiceDetailsScreen: React.FC = () => {
       }}
     >
       <InvoiceDetailsScreenContent
+        updateInvoiceDetails={setInvoiceDetails}
         invoiceDocBlob={invoiceDocBlob}
         setInvoiceDocBlob={setInvoiceDocBlob}
+      />
+      <BottomModal
+        children={<SendInvoiceSuccessDrawer />}
+        isVisible={showSendInvoiceSuccessModal}
+        onLeftAction={() => {
+          dispatch(updateSendInvoiceType(''));
+          dispatch(clearSelectedItemsMap());
+          dispatch(clearSelectedItemIds());
+          setShowSendInvoiceSuccessModal(false);
+          navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
+        }}
+        showHeader={false}
+        showDivider={false}
       />
     </ScreenWrapper>
   );

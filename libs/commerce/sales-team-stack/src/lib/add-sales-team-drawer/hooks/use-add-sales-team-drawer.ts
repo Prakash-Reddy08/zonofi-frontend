@@ -194,7 +194,10 @@ export const useAddSalesTeamDrawer = (
     const validationResult = validationRules[name]?.(
       value,
       teamMemberDataValidation
-    ) || { error: false, message: '' };
+    ) || {
+      error: false,
+      message: '',
+    };
     setTeamMemberDataValidation((prev) => ({
       ...prev,
       [name]: validationResult,

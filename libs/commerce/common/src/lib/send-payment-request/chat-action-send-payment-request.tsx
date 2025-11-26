@@ -290,9 +290,7 @@ export const ChatActionSendPaymentRequest: React.FC<
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowJcCenter,
                   cursor: 'pointer',
-                  background: `linear-gradient(90deg, ${Object.values(
-                    theme.gradientButton
-                  )})`,
+                  background: `linear-gradient(90deg, ${Object.values(theme.gradientButton)})`,
                 }}
                 onClick={() => {}}
               >

@@ -1,8 +1,8 @@
-import { FileParams } from '@zonofi/chats-common';
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from '../text';
 import Video from 'react-native-video';
+import { FileParams } from '@zonofi/common';
 
 export const VideoView: React.FC<FileParams> = ({ link }) => {
   const [error, setError] = useState<string | null>(null);

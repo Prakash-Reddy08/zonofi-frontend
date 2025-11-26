@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
-import { ThemeContext, fontConfig } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { PaymentStatusCode } from '@zonofi/common';
+import { PaymentStatusCode } from '@zonofi/seller-rtk-store';
 
 interface PaymentStatusTagsProps {
   paymentStatus: string;
@@ -114,9 +114,9 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    height: 17,
+    // height: 17,
   },
   tagText: {
-    lineHeight: 25,
+    // lineHeight: 25,
   },
 });

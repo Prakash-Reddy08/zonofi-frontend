@@ -45,8 +45,8 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
                 ? theme.filterButton.selected
                 : theme.filterButton.unselected
               : highlight
-              ? theme.filterButton.selected
-              : theme.filterButton.unselected,
+                ? theme.filterButton.selected
+                : theme.filterButton.unselected,
           ]}
         >
           {fromTable ? (
@@ -67,8 +67,8 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
                     ? theme.filter.highlight
                     : theme.filter.highlight
                   : highlight
-                  ? theme.filter.highlight
-                  : theme.filter.highlight,
+                    ? theme.filter.highlight
+                    : theme.filter.highlight,
               }}
             />
           )}

@@ -1,10 +1,10 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { FirebaseTourProgress } from './model';
 
 export const TOUR_FEATURE_KEY = 'tour';
 
-interface initialTourState {
+export interface TourState {
   isTourActive: boolean;
   activeChecklistItemIndexDB: number;
   activeChecklistItemIndex: number;
@@ -23,7 +23,7 @@ interface initialTourState {
   overlay: boolean;
 }
 
-export const initialTourState: initialTourState = {
+export const TourState: TourState = {
   isTourActive: false,
   activeChecklistItemIndexDB: 0,
   activeChecklistItemIndex: 0,
@@ -48,7 +48,7 @@ export const tourChecklistToModuleMap = [
 
 export const tourSlice = createSlice({
   name: TOUR_FEATURE_KEY,
-  initialState: initialTourState,
+  initialState: TourState,
   reducers: {
     updateIsTourActive(state, action: PayloadAction<boolean>) {
       state.isTourActive = action.payload;
@@ -116,7 +116,7 @@ export const {
   updateOverlay,
 } = tourSlice.actions;
 
-export const getTourSliceState = (rootState: RootState): initialTourState =>
+export const getTourSliceState = (rootState: RootState): TourState =>
   rootState[TOUR_FEATURE_KEY];
 
 export const getIsTourActive = createSelector(

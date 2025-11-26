@@ -38,8 +38,8 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
     filteredAccessList?.length > 0
       ? filteredAccessList
       : permissionsResponse?.data?.permissions?.length > 0
-      ? permissionsResponse?.data?.permissions
-      : [];
+        ? permissionsResponse?.data?.permissions
+        : [];
   React.useEffect(() => {
     if (workspace?.isSeller !== null && workspace?.isBuyer !== null) {
       getPermissions({

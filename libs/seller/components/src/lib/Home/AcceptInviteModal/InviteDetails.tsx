@@ -4,7 +4,6 @@ import {
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import {
   Button,
   Environment,
@@ -31,7 +30,6 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const connectedPOD = useGetConnectedPOD();
   const userData = useAppSelector(getUserData);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
@@ -99,10 +97,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
         ) : (
           <Image
             source={{
-              uri:
-                connectedPOD.pod === 'pharmConnect'
-                  ? Z_SVGS.PharmarackVertical
-                  : Z_SVGS.ZonoLogo,
+              uri: Z_SVGS.ZonoLogo,
             }}
             style={[
               // styles.logo1,

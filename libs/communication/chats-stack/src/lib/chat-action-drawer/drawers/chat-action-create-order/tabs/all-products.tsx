@@ -298,7 +298,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                             style={{
                               display: 'flex',
                               flexDirection: 'column',
-                              alignItems: 'flex-end',
+                              alignItems: 'flex-start',
                               justifyContent: 'flex-start',
                               padding: 0,
                             }}

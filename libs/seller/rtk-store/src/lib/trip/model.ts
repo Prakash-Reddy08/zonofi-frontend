@@ -52,7 +52,11 @@ export enum CustomerVisitStatus {
   CHECKED_OUT = 'checked-out',
 }
 
-export interface VisitLocationStatus {}
+export enum VisitLocationStatus {
+  CORRECT = 'correct',
+  INCORRECT = 'incorrect',
+  UNAVAILABLE = 'unavailable',
+}
 
 export interface TripClockinRequest {
   params: {

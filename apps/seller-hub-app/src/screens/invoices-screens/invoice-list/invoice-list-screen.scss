@@ -24,6 +24,7 @@
 }
 
 .select-option-container {
+  display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -31,6 +32,7 @@
   padding: 12px 16px 16px 16px;
 
   &--left {
+    display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -51,6 +53,7 @@
 }
 
 .scrollable-content {
+  display: flex;
   overflow-y: auto;
   flex: 1;
 }
@@ -61,6 +64,8 @@
 }
 
 .tool-tip-container {
+  display: flex;
+  flex-direction: column;
   box-shadow: 0px 0px 12px 0px #00000040;
   border-radius: 6px;
   background-color: #ffffff;
@@ -74,6 +79,9 @@
   gap: 16px;
 
   &--content {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
     gap: 12px;
   }
 

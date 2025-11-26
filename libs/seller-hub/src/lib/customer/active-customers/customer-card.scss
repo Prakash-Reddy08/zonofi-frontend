@@ -1,4 +1,6 @@
 .active-customer-card {
+  display: flex;
+  flex-direction: column;
   padding: 12px 14px 0 14px;
   background-color: var(--white);
 
@@ -13,6 +15,7 @@
   }
 
   &-content {
+    display: flex;
     flex-direction: row;
     align-items: center;
   }
@@ -28,12 +31,13 @@
 }
 
 .customer-details {
-  flex: 1;
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: space-between;
 
   &-card {
+    display: flex;
     flex-direction: row;
     align-items: center;
   }

@@ -1,5 +1,5 @@
 import { EventType, Notification } from '@notifee/react-native';
-import { OrderImportSourceEnum } from '../helpers';
+import { OrderImportSourceEnum } from '../utils/helpers/enum';
 
 export enum ChannelType {
   Channel = 'channel',

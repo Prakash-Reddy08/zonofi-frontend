@@ -225,11 +225,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                   }}
                   style={{
                     padding: '0px',
-                    color: `${
-                      createSchemeData.applySchemeFor !== 'cfas'
-                        ? '#758195'
-                        : '#32A7E8'
-                    }`,
+                    color: `${createSchemeData.applySchemeFor !== 'cfas' ? '#758195' : '#32A7E8'}`,
                   }}
                 />
                 <GetString
@@ -341,9 +337,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                   }}
                   style={{
                     padding: '0px',
-                    color: `${
-                      createSchemeData.isSpecific ? '#758195' : '#32A7E8'
-                    }`,
+                    color: `${createSchemeData.isSpecific ? '#758195' : '#32A7E8'}`,
                   }}
                 />
                 <GetString
@@ -391,9 +385,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                   }}
                   style={{
                     padding: '0px',
-                    color: `${
-                      !createSchemeData.isSpecific ? '#758195' : '#32A7E8'
-                    }`,
+                    color: `${!createSchemeData.isSpecific ? '#758195' : '#32A7E8'}`,
                   }}
                 />
                 <GetString

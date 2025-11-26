@@ -10,6 +10,7 @@
   padding-right: 0px;
   padding-bottom: 8px;
   padding-left: 0px;
+  scrollbar-width: none;
 
   &-grid {
     display: grid;
@@ -27,8 +28,6 @@
       ); // Fixed 2-column grid for mobile
     }
   }
-
-  scrollbar-width: none;
 }
 
 .catalog-list-item {

@@ -50,6 +50,7 @@ import {
   isOpenDrawerParentProps,
   useGenerateCatalogPDFMutation,
   SelectedTemplateType,
+  useGetIsUserPermitted,
   useLazyDataFlushQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -59,7 +60,6 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
-  useGetIsUserPermitted,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -757,8 +757,8 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab === 1
       ? ['search']
       : cfaView
-      ? ['search', 'filter', 'other', 'break', 'pagination']
-      : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
+        ? ['search', 'filter', 'other', 'break', 'pagination']
+        : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
   const onViewUploadStatus = () => {
     navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
   };

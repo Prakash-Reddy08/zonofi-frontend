@@ -15,7 +15,6 @@ import Switch from 'react-js-switch';
 import _ from 'lodash';
 import { DynamicSegmentsScreen } from '../views/dynamic-segments';
 import { GroupsScreen } from '../views/groups';
-
 import { TemMemberListState } from '../hooks/useTeamMembers';
 import { SmartLeadSources } from '../views/smart-lead-sources';
 import { globalStyles } from '@zonofi/shared';
@@ -92,22 +91,22 @@ export const Campaign: React.FC<CampaignProps> = ({
         {currentStep === 'Details'
           ? 'Campaign Details'
           : currentStep === 'Products'
-          ? 'Select Products'
-          : currentStep === 'Audience'
-          ? campaignData?.audienceType === 'static'
-            ? 'Choose your audiences'
-            : campaignData?.audienceType === 'dynamic'
-            ? campaignData?.selectedTab === 0
-              ? 'Choose your audiences by dynamic segments'
-              : campaignData?.selectedTab === 1
-              ? 'Choose your audiences by customer segments'
-              : 'Choose your audiences by routes'
-            : campaignData?.audienceType === 'events'
-            ? 'Events'
-            : 'Smart Lead Sources'
-          : currentStep === 'Settings'
-          ? 'Preview and publish campaign'
-          : ''}
+            ? 'Select Products'
+            : currentStep === 'Audience'
+              ? campaignData?.audienceType === 'static'
+                ? 'Choose your audiences'
+                : campaignData?.audienceType === 'dynamic'
+                  ? campaignData?.selectedTab === 0
+                    ? 'Choose your audiences by dynamic segments'
+                    : campaignData?.selectedTab === 1
+                      ? 'Choose your audiences by customer segments'
+                      : 'Choose your audiences by routes'
+                  : campaignData?.audienceType === 'events'
+                    ? 'Events'
+                    : 'Smart Lead Sources'
+              : currentStep === 'Settings'
+                ? 'Preview and publish campaign'
+                : ''}
       </div>
       {(currentStep === 'Details' || currentStep === 'Settings') && (
         <div

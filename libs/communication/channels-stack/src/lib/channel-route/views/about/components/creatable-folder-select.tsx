@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import './creatable-folder-select.scss';
-import { useOuterClick } from '@zonofi/communication-chats-stack';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import { CreateFolder } from '../../components/create-folder';
 import { Tooltip } from '@mui/material';
 
@@ -66,9 +65,7 @@ const RenderFolder: React.FC<{
   return (
     <div key={folder.value} className="folder-option primary-font-regular">
       <div
-        className={`folder-toggle ${
-          selectedFolderId === folder.value ? 'selected' : ''
-        }`}
+        className={`folder-toggle ${selectedFolderId === folder.value ? 'selected' : ''}`}
         onClick={(e) => {
           e.stopPropagation();
           toggleFolder(folder.value);
@@ -241,9 +238,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
     >
       <div className="dropdown-label primary-font-regular">{label}</div>
       <div
-        className={`dropdown-toggle ${
-          disableFolderOption ? 'disable-dropdown-input' : ''
-        }`}
+        className={`dropdown-toggle ${disableFolderOption ? 'disable-dropdown-input' : ''}`}
         onClick={() => {
           if (disableFolderOption) return;
           toggleDropdown();

@@ -113,11 +113,12 @@ export const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
   media: [],
   'survey-form': [],
   unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
+  contact: [],
 };
 
 export const TemplateTypeButtonsMap: TemplateButtonsMapType = {
   'survey-form': ['view_survey_response'],
-  invoice: ['view_order', 'view_invoice', 'download_invoice'],
+  invoice: ['view_order', 'view_invoice'],
   order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],
   order_modified: ['view_order'],
@@ -131,4 +132,5 @@ export const TemplateTypeButtonsMap: TemplateButtonsMapType = {
   campaign: ['view_campaign', 'create_order'],
   media: [],
   dispatch: ['view_dispatch'],
+  contact: ['view_contact'],
 };

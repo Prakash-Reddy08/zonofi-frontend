@@ -4,8 +4,6 @@ export * from './sidebar-product-checklist/sidebar-product-checklist';
 export * from './sidebar-waba-checklist/sidebar-waba-checklist';
 export * from './sidebar-campaign-checklist/sidebar-campaign-checklist';
 export * from './tour-controller/tour-controller';
-export * from './firebase-controller';
 export * from './tour-controller/data/tour-tooltip-data';
-export * from './utilities';
 export * from './jtbd-3.0';
 export * from './campaign-simulator';

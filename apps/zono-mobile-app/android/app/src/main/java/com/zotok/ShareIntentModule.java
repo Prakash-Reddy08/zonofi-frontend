@@ -22,10 +22,10 @@ public class ShareIntentModule extends ReactContextBaseJavaModule {
 
     @ReactMethod
     public void getIntent(Promise promise) {
-         WritableNativeMap sharedFileInfo  = MainActivity.getInitialIntent();
+        WritableNativeMap sharedFileInfo = MainActivity.getInitialIntent();
 
-    if(sharedFileInfo != null ) {
-         Log.d(TAG, "sharedFileInfo = " + sharedFileInfo);
+        if (sharedFileInfo != null) {
+            Log.d(TAG, "sharedFileInfo = " + sharedFileInfo);
             promise.resolve(sharedFileInfo);
         } else {
             promise.resolve(null);

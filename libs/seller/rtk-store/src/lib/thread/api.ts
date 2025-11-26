@@ -25,15 +25,14 @@ import {
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   upsertChannel,
-  ChannelTypeEnum,
-} from '../channel';
+} from '../channel/slice';
+import { ChannelTypeEnum } from '../channel/model';
 import { isWeb } from '@zonofi/common';
 import {
   getMobileAppliedFilterByScreen,
-  MobileSiftScreen,
-  SectionFilterKeys,
   updateMobileFiltersByScreen,
-} from '../filter';
+} from '../filter/slice';
+import { MobileSiftScreen, SectionFilterKeys } from '../filter/model';
 import { getThreadFilterItems, handleStatusFilter } from './helper';
 
 export const threadApi = Api.injectEndpoints({
@@ -192,11 +191,7 @@ export const threadApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
-        const channelType = request?.body?.filter?.channelType;
-        const filterScreen =
-          channelType === ChannelTypeEnum.ISSUETHREAD
-            ? MobileSiftScreen.ISSUE_THREADS
-            : MobileSiftScreen.CUSTOMER_THREADS;
+        const filterScreen = MobileSiftScreen.CUSTOMER_THREADS;
         queryFulfilled
           .then((response) => {
             const { data } = response;
@@ -324,6 +319,7 @@ export const threadApi = Api.injectEndpoints({
       },
     }),
   }),
+  overrideExisting: true,
 });
 
 export const {

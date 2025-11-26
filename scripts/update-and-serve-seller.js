@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const allRemotes = ['commerce', 'comms', 'super_admin', 'support'];
 
 const envFiles = {
   qa: 'config/web/.env.seller.zono-digital.qa',
@@ -35,28 +36,23 @@ const devRemotes =
     ?.split(',')
     ?.map((r) => r.trim()) || [];
 
-const allRemotes = [
-  'commerce-web-app',
-  'comms-web-app',
-  'super-admin-web-app',
-  'support-web-app',
-];
-
 const staticRemotes = allRemotes.filter((r) => !devRemotes.includes(r));
 
 const shouldUpdate =
   !areArraysEqual(devRemotes, existingDevRemotes) ||
   !areArraysEqual(staticRemotes, existingSkipRemotes);
 
-// 1. Update remotes-map.ts
+// 1. Update module-federation.manifest.json
 try {
   execSync(
     `node scripts/update-remotes.js ${envArgs} ${
       devRemotesArg ? devRemotesArg : ''
     }`,
-    { stdio: 'inherit' }
+    {
+      stdio: 'inherit',
+    }
   );
-  console.log('Updated remotes-map.json');
+  console.log('Updated module-federation.manifest.json');
 } catch (error) {
   console.error('❌ Error updating remotes:', error);
 }
@@ -85,7 +81,7 @@ const envFile = envFiles[env];
 try {
   console.log(`🚀 Serving ${env}...`);
   execSync(
-    `NODE_OPTIONS=\"--max-old-space-size=18000\" npx env-cmd -f ${envFile} nx serve seller-web-app --configuration=development`,
+    `npx env-cmd -f ${envFile} nx serve seller-web-app --configuration=development`,
     { stdio: 'inherit' }
   );
 } catch (err) {

@@ -15,6 +15,7 @@ export type TemplateButtonKeys =
   | 'reject_payment'
   | 'review_invoice'
   | 'view_dispatch'
-  | 'view_survey_response';
+  | 'view_survey_response'
+  | 'view_contact';
 
 export type TemplateButtonsMapType = Record<TemplateKeys, TemplateButtonKeys[]>;

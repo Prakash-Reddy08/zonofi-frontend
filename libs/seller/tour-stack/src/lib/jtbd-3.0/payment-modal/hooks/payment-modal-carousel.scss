@@ -82,13 +82,15 @@
 
 .getSlider .slick-slider .slick-arrow.slick-next.slick-disabled::before,
 .getSlider .slick-slider .slick-arrow.slick-prev.slick-disabled::before {
-  opacity: .25;
+  opacity: 0.25;
 }
 
 .getSlider .slick-prev::before {
-  background: url(../../../../../../../shared/src/lib/assets/svgs/left_arrow_new.svg) no-repeat 50% 50%;
+  background: url(../../../../../../../shared/src/lib/assets/svgs/left_arrow_new.svg)
+    no-repeat 50% 50%;
 }
 
 .getSlider .slick-next::before {
-  background: url(../../../../../../../shared/src/lib/assets/svgs/right_arrow_new.svg) no-repeat 50% 50%;
+  background: url(../../../../../../../shared/src/lib/assets/svgs/right_arrow_new.svg)
+    no-repeat 50% 50%;
 }

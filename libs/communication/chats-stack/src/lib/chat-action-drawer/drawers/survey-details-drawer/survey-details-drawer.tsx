@@ -43,9 +43,7 @@ export const SurveyDetailsDrawer: React.FC = () => {
                 </span>
                 <span className="primary-font-regular seller-font-size-small">
                   {submittedAt
-                    ? `Responded on ${moment(submittedAt).format(
-                        'DD/MM/YYYY, hh:mm A'
-                      )}`
+                    ? `Responded on ${moment(submittedAt).format('DD/MM/YYYY, hh:mm A')}`
                     : ''}
                 </span>
               </div>

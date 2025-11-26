@@ -1,5 +1,5 @@
 import { createSelector, createSlice } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { getConnectedUsersDataApi } from './api';
 import { GetConnectedUsersApiResponse } from './model';
 

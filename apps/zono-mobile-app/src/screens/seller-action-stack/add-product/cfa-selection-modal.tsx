@@ -14,7 +14,6 @@ import {
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssignCfaItem } from './assigned-cfa-item';
 import {
   dispatch,
@@ -31,10 +30,7 @@ export const CfaSelectionModal = React.forwardRef<
   BottomSheetModal,
   CfaSelectionModalProps
 >((props, ref) => {
-  const insets = useSafeAreaInsets();
-  const statusBarHeight = insets.top;
-  const activeOffsetY = [-300, 300];
-  const snapPoints = React.useMemo(() => ['90%'], []);
+  const snapPoints = React.useMemo(() => ['95%'], []);
   const searchKey = useAppSelector(getSearchKey);
   const { cfaWithMOQ, selectedCfaWithMOQ, setSelectedCfaWithMOQ } =
     useAddProductContext();
@@ -93,13 +89,13 @@ export const CfaSelectionModal = React.forwardRef<
     <BottomSheetModalWrapper
       ref={ref}
       snapPoints={snapPoints}
-      topInset={statusBarHeight}
-      activeOffsetY={activeOffsetY}
+      onBackdropPress={() => ref?.current?.dismiss()}
+      activeOffsetY={[-300, 300]}
       hasBlur={true}
       enablePanDownToClose={false}
       onBackAction={() => {}}
     >
-      <BottomSheetView style={[globalStyles.flex1]}>
+      <View style={[globalStyles.flex1]}>
         <BottomSheetModalHeader
           isContainerFlex={false}
           onClose={onClose}
@@ -125,6 +121,7 @@ export const CfaSelectionModal = React.forwardRef<
         <View
           style={[
             globalStyles.flex1,
+            globalStyles.justifyContentSpcbtwn,
             globalStyles.pH12,
             { backgroundColor: colors['lightTheme'].cloudedPearl },
           ]}
@@ -185,7 +182,7 @@ export const CfaSelectionModal = React.forwardRef<
         <View
           style={[
             globalStyles.posAbsolute,
-            isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
+            isIos() ? globalStyles.posBottom20 : globalStyles.posBottom10,
             globalStyles.posLeft16,
             globalStyles.posRight16,
           ]}
@@ -199,7 +196,7 @@ export const CfaSelectionModal = React.forwardRef<
             disabled={selectedCfaWithMOQ?.length === 0}
           />
         </View>
-      </BottomSheetView>
+      </View>
     </BottomSheetModalWrapper>
   );
 });

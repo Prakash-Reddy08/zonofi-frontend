@@ -1,23 +1,31 @@
 import {
-  //   FIELD_OPS_ROUTES,
+  FIELD_OPS_ROUTES,
   InvoiceActions,
   InvoiceDetailsScreenContent,
+  NetworkStatus,
   useInvoiceDownload,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
 import React, { useCallback, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ScreenWrapper } from '../layout';
-import { dispatch, updateSelectedItemsMap } from '@zonofi/zono-money-store';
+import {
+  Invoice,
+  dispatch,
+  updateSelectedItemsMap,
+} from '@zonofi/zono-money-store';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 export const DaybookScreenInvoiceDetails: React.FC = () => {
+  const navigate = useNavigate();
+
   const { invoiceId } = useParams();
+
   const { invoiceDocBlob, setInvoiceDocBlob, handleInvoiceDownload } =
     useInvoiceDownload(invoiceId!);
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
-  const [invoiceDetails, setInvoiceDetails] = useState<any>();
+  const [invoiceDetails, setInvoiceDetails] = useState<Invoice>();
 
   const onInvoicePress = useCallback(() => {
     console.log(
@@ -26,7 +34,7 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
     );
     invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
     updateRange(appliedDateRange);
-    // navigate(FIELD_OPS_ROUTES.SEND_INVOICES);
+    navigate(FIELD_OPS_ROUTES.SEND_INVOICES);
   }, [invoiceDetails]);
 
   const onPaymentRequest = useCallback(() => {
@@ -36,7 +44,7 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
     );
     invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
     updateRange(appliedDateRange);
-    // navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
+    navigate(FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST);
   }, [invoiceDetails]);
 
   return (
@@ -45,6 +53,10 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
         title: 'Invoice Details',
 
         rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
           {
             icon: <DownloadIcon color="#ffffff" />,
             onPress: handleInvoiceDownload,
@@ -64,6 +76,7 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
       <InvoiceDetailsScreenContent
         invoiceDocBlob={invoiceDocBlob}
         setInvoiceDocBlob={setInvoiceDocBlob}
+        updateInvoiceDetails={setInvoiceDetails}
       />
     </ScreenWrapper>
   );

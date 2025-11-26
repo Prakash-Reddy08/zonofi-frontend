@@ -177,10 +177,13 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
         })) ?? [];
 
       const fileConfig = uploadCustomerResponse?.data?.excelColumns
-        ? uploadCustomerResponse?.data?.excelColumns.reduce((acc, item) => {
-            acc[item] = { name: item };
-            return acc;
-          }, {} as Record<string, { name: string }>)
+        ? uploadCustomerResponse?.data?.excelColumns.reduce(
+            (acc, item) => {
+              acc[item] = { name: item };
+              return acc;
+            },
+            {} as Record<string, { name: string }>
+          )
         : {};
 
       setColumnData({

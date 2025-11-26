@@ -25,6 +25,8 @@ import { ActivityIndicator } from 'react-native-paper';
 import { ProductPromotionsAndDiscountsSection } from './product-promotions-discounts-section';
 import { ProductStatusBadge } from './product-status-badge';
 import { ProductQuantityInput } from './product-quantity-input';
+import { SegmentTagList } from '../segment-tag-list';
+import { ACTUAL_HEIGHT } from '../../constants';
 
 interface ProductCardProps {
   item: ProductVariants;
@@ -59,6 +61,8 @@ interface ProductCardProps {
   needToEditCount?: boolean;
   hidePriceView?: boolean;
   hideActiveView?: boolean;
+  showRemap?: boolean;
+  removeIconFill?: string;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = (props) => {
@@ -91,6 +95,8 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
     needToEditCount,
     hidePriceView = false,
     hideActiveView = false,
+    showRemap = false,
+    removeIconFill = colors['lightTheme'].red70Opacity,
   } = props;
 
   const {
@@ -128,7 +134,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         },
         globalStyles.flexRow,
       ]}
-      onPress={() => onProductCardPress?.(item?.id)}
+      onPress={() => onProductCardPress?.(Number(item?.id))}
       disabled={isDisabled && isProductSelected}
     >
       {showCheckBox && (
@@ -147,7 +153,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         </View>
       )}
 
-      {showImageViaConfig && (
+      {showImageViaConfig && item?.assets && (
         <ProductImage imageUrl={item?.assets[0]?.redirectUrl} />
       )}
 
@@ -173,10 +179,10 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
             ]}
           >{`${startCase(camelCase(item?.name))}`}</Text>
 
-          {lineData?.productVariantId && (
+          {showRemap && (
             <TouchableEvent
               onPress={() => {
-                onOpenRemapModal?.(lineData);
+                onOpenRemapModal?.(lineData as POLineData);
               }}
             >
               <SVGS.Replace />
@@ -199,11 +205,32 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
           )}
         </View>
 
-        {!!item?.categories?.length && (
-          <View style={[globalStyles.mT4]}>
-            <CategoryTagList items={item.categories} isExpandable />
-          </View>
-        )}
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.mT4,
+            globalStyles.flexShrink1,
+            globalStyles.flexWrap,
+            globalStyles.gap6,
+          ]}
+        >
+          {!!item?.segments?.length && <SegmentTagList items={item.segments} />}
+          {!!item?.segments?.length && !!item?.categories?.length && (
+            <View
+              style={[
+                globalStyles.width1,
+                {
+                  height: ACTUAL_HEIGHT * 0.016,
+                  backgroundColor: colors['lightTheme'].mistGray,
+                },
+              ]}
+            />
+          )}
+          {!!item?.categories?.length && (
+            <CategoryTagList items={item.categories} />
+          )}
+        </View>
+
         {!hidePriceView && <ProductPriceMarginView item={item} />}
 
         {isUnMappedProduct && (
@@ -227,7 +254,9 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
           onRemoveDiscount={onRemoveDiscount}
         />
 
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT5]}
+        >
           {!hideActiveView && (
             <ProductStatusBadge enabled={Boolean(item?.enabled)} />
           )}
@@ -267,7 +296,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
             {showRemove &&
               (item?.id === removeProductId ? (
                 <ActivityIndicator
-                  size={'small'}
+                  size={20}
                   color={colors['lightTheme'].red70Opacity}
                   style={[globalStyles.mH10]}
                 />
@@ -275,12 +304,13 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
                 <TouchableEvent
                   style={[globalStyles.mH10]}
                   hitSlop={globalStyles.hitSlopStyle}
+                  disabled={item?.id === removeProductId}
                   onPress={() => {
                     setRemoveProductsId(Number(item?.productVariantId));
                     onRemovePress?.(Number(item?.productVariantId));
                   }}
                 >
-                  <SVGS.Delete width={20} height={20} />
+                  <SVGS.DeleteM fill={removeIconFill} />
                 </TouchableEvent>
               ))}
           </View>

@@ -9,9 +9,7 @@ import {
   BackHandler,
 } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import BottomSheet, {
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 import MapView, { Circle, Marker } from 'react-native-maps';
 import {
   dispatch,
@@ -67,20 +65,12 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
   const watchId = React.useRef<number>(null);
   // bottom sheet
   const bottomSheetRef = React.useRef<BottomSheet>(null);
-  const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-  const {
-    animatedHandleHeight,
-    animatedSnapPoints,
-    animatedContentHeight,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(snapPoints);
 
   const containerStyle: StyleProp<ViewStyle> = React.useMemo(() => {
     return {
-      bottom: animatedContentHeight.value,
       overflow: 'hidden',
     };
-  }, [animatedContentHeight.value]);
+  }, []);
 
   const userData = getUserData(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -131,23 +121,19 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
         customerDetailsResponse.isFetching,
       val:
         customerLocation.latitude !== 0 && customerLocation.longitude !== 0
-          ? `${
-              customerLocation?.address ? `${customerLocation?.address}\n` : ''
-            }${getLatLngTxt(
+          ? `${customerLocation?.address ? `${customerLocation?.address}\n` : ''}${getLatLngTxt(
               customerLocation.latitude,
               customerLocation.longitude
             )}`
           : customerLocation?.address
-          ? `${customerLocation?.address}\n`
-          : '-',
+            ? `${customerLocation?.address}\n`
+            : '-',
     },
     {
       icon: <SVGS.CurrentLocationIcon />,
       title: Strings.YOUR_LOCATION,
       isLoading: salesmanAddress?.isLoading,
-      val: `${
-        salesmanAddress?.address ? `${salesmanAddress?.address}\n` : ''
-      }${getLatLngTxt(
+      val: `${salesmanAddress?.address ? `${salesmanAddress?.address}\n` : ''}${getLatLngTxt(
         salesmanLocation?.latitude,
         salesmanLocation?.longitude
       )}`,
@@ -382,9 +368,6 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
       <BottomSheet
         ref={bottomSheetRef}
         index={0}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        snapPoints={animatedSnapPoints}
         enablePanDownToClose={false}
         handleIndicatorStyle={[
           {
@@ -392,8 +375,10 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
             width: ACTUAL_WIDTH * 0.28,
           },
         ]}
+        enableDynamicSizing={false}
+        snapPoints={['44%']}
       >
-        <View onLayout={handleContentLayout}>
+        <View style={[globalStyles.flex1, globalStyles.justifyContentSpcbtwn]}>
           <View
             style={[
               globalStyles.alignSelfFlexStart,
@@ -446,23 +431,27 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
               </View>
             ))}
           </View>
-          <GradientButton
-            onPress={onCheckin}
-            isLoading={checkinResponse.isLoading}
-            disabled={checkinResponse.isLoading}
-            containerStyle={[
-              globalStyles.alignItemsCenter,
-              globalStyles.borderRd12,
-              globalStyles.pV16,
-              globalStyles.mH16,
-              globalStyles.mT30,
-              globalStyles.mB8,
-            ]}
-            gradientColor={Array(2).fill(
-              colors['lightTheme'][checkinResponse.isLoading ? 'grey' : 'black']
-            )}
-            text={Strings.YES_CHECK_IN}
-          />
+          <View>
+            <GradientButton
+              onPress={onCheckin}
+              isLoading={checkinResponse.isLoading}
+              disabled={checkinResponse.isLoading}
+              containerStyle={[
+                globalStyles.alignItemsCenter,
+                globalStyles.borderRd12,
+                globalStyles.pV16,
+                globalStyles.mH16,
+                globalStyles.mT30,
+                globalStyles.mB16,
+              ]}
+              gradientColor={Array(2).fill(
+                colors['lightTheme'][
+                  checkinResponse.isLoading ? 'grey' : 'black'
+                ]
+              )}
+              text={Strings.YES_CHECK_IN}
+            />
+          </View>
         </View>
       </BottomSheet>
     </>

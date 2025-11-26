@@ -1,11 +1,21 @@
 import React from 'react';
 import './customer-profile-screen.scss';
-import { useCustomerProfileScreen } from './hooks/use-customer-profile-screen';
+import { useCustomerProfileScreen } from '@zonofi/seller-hub';
 import { getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../assets/pngs';
 import { SVGS } from '../../assets/svgs';
+import { ScreenWrapper } from '../layout';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
+import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
+import {
+  NetworkStatus,
+  useCatalogDownlaodForCustomer,
+} from '@zonofi/seller-hub';
+import moment from 'moment';
+import { useParams } from 'react-router-dom';
 
 export const CustomerProfileScreen: React.FC = () => {
+  const { customerId } = useParams();
   const {
     address,
     creditLimit,
@@ -15,206 +25,240 @@ export const CustomerProfileScreen: React.FC = () => {
     mobileNumber,
     modules,
     outStandingAmount,
+    lastUpdateAt,
+    latestPayment,
+    salesRepName,
+    // onBack,
   } = useCustomerProfileScreen();
 
+  const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
+
   return (
-    <div className="customer-profile-screen">
-      <div className="customer-profile-screen-header">
-        <img src={SVGS.BackIcon} alt="" className="back-icon" />
-        <span className="customer-profile-screen-header-text font-semibold">
-          Customer Profile
-        </span>
-        <span className="download-icon">
-          <img src={SVGS.DownloadIcon} alt="" />
-        </span>
-      </div>
-      <div className="customer-profile-screen-body">
-        <div className="customer-card">
-          <div className="customer-card-details">
-            <div className="customer-card-details-more">
-              <img
-                src={SVGS.TopRated}
-                alt=""
-                className="customer-card-details-more-icon"
-              />
-              <span className="customer-card-details-more-text font-semibold">
-                Top order valued customer
+    <ScreenWrapper
+      headerProps={{
+        title: 'Customer Profile',
+        subtitle: `Last Updated : ${moment(lastUpdateAt).format(
+          'MMM DD, YYYY, hh:mm A'
+        )}`,
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+          {
+            icon: <DownloadIcon color="#ffffff" />,
+            onPress: () => {
+              downloadCatalogForCustomers({ customerIds: [customerId] });
+            },
+          },
+        ],
+      }}
+      disableScroll
+    >
+      <div className="customer-profile-screen">
+        <div className="customer-profile-screen-body">
+          <div className="customer-card">
+            <div className="customer-card-details">
+              <div className="customer-card-details-more">
+                <img
+                  src={SVGS.TopRated}
+                  alt=""
+                  className="customer-card-details-more-icon"
+                />
+                <span className="customer-card-details-more-text font-semibold">
+                  Top order valued customer
+                </span>
+              </div>
+              <div className="customer-card-details-info">
+                <div className="customer-card-details-info-text">
+                  <div className="customer-card-details-info-text-name">
+                    <span className="details-heading font-bold">
+                      {customerName}
+                    </span>
+                    <div className="details-tag">
+                      <img
+                        src={SVGS.VisitedGreenIcon}
+                        alt=""
+                        width={14}
+                        height={14}
+                      />
+                      <span className="details-tag-text font-regular">
+                        Verified
+                      </span>
+                    </div>
+                  </div>
+                  <span className="customer-details-info-text-more font-regular">
+                    <PhoneIcon color="#8C8C8C" width={16} height={16} />
+                    {mobileNumber +
+                      ' • ' +
+                      Object.entries(address)
+                        .map(([key, val]) => val)
+                        ?.join(', ')}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="customer-card-separator" />
+            <div className="customer-card-more">
+              <img src={SVGS.CheckinIcon} alt="" />
+              <span className="customer-card-more-text font-regular">
+                Last Check-in by {salesRepName} on{' '}
+                {moment(lastCheckin).format('DD/MM/YY')}
               </span>
             </div>
-            <div className="customer-card-details-info">
-              <div className="customer-card-details-info-text">
-                <div className="customer-card-details-info-text-name">
-                  <span className="details-heading font-bold">
-                    {customerName}
+          </div>
+          <div className="customer-details">
+            <div className="customer-details-cards">
+              <div className="data-card">
+                <div className="data-card-header">
+                  <div className="data-card-header-text">
+                    <span className="header-text font-regular">Credit</span>
+                    <span className="header-text font-regular">Limit</span>
+                  </div>
+                  <img
+                    src={SVGS.CreditLimit}
+                    alt=""
+                    className="data-card-header-icon"
+                  />
+                </div>
+                <span className="data-card-value font-bold">
+                  {getFormattedAmount(Number(creditLimit))}
+                </span>
+              </div>
+              <div className="data-card">
+                <div className="data-card-header">
+                  <div className="data-card-header-text">
+                    <span className="header-text font-regular">
+                      Outstanding
+                    </span>
+                    <span className="header-text font-regular">Amount</span>
+                  </div>
+                  <img
+                    src={SVGS.OutstandingAmount}
+                    alt=""
+                    className="data-card-header-icon"
+                  />
+                </div>
+                <span className="data-card-value font-bold outstanding-value">
+                  {getFormattedAmount(outStandingAmount)}
+                </span>
+              </div>
+            </div>
+            <div className="customer-details-latest">
+              <div className="latest-details-card">
+                <div className="latest-details-card-header">
+                  <span className="latest-details-card-header-text font-semibold">
+                    Latest Invoice
                   </span>
-                  <div className="details-tag">
+                  <span className="latest-details-card-header-date font-semibold">
                     <img
-                      src={SVGS.VisitedGreenIcon}
+                      src={SVGS.CalendarIcon}
                       alt=""
-                      width={14}
-                      height={14}
+                      className="calendar-icon"
                     />
-                    <span className="details-tag-text font-regular">
-                      Verified
-                    </span>
-                  </div>
-                </div>
-                <span className="customer-details-info-text-more font-regular">
-                  {mobileNumber + ' • ' + address}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="customer-card-separator" />
-          <div className="customer-card-more">
-            <img src={SVGS.CheckinIcon} alt="" />
-            <span className="customer-card-more-text font-regular">
-              {lastCheckin}
-            </span>
-          </div>
-        </div>
-        <div className="customer-details">
-          <div className="customer-details-cards">
-            <div className="data-card">
-              <div className="data-card-header">
-                <div className="data-card-header-text">
-                  <span className="header-text font-regular">Credit</span>
-                  <span className="header-text font-regular">Limit</span>
-                </div>
-                <img
-                  src={SVGS.CreditLimit}
-                  alt=""
-                  className="data-card-header-icon"
-                />
-              </div>
-              <span className="data-card-value font-bold">
-                {getFormattedAmount(creditLimit)}
-              </span>
-            </div>
-            <div className="data-card">
-              <div className="data-card-header">
-                <div className="data-card-header-text">
-                  <span className="header-text font-regular">Outstanding</span>
-                  <span className="header-text font-regular">Amount</span>
-                </div>
-                <img
-                  src={SVGS.OutstandingAmount}
-                  alt=""
-                  className="data-card-header-icon"
-                />
-              </div>
-              <span className="data-card-value font-bold outstanding-value">
-                {getFormattedAmount(outStandingAmount)}
-              </span>
-            </div>
-          </div>
-          <div className="customer-details-latest">
-            <div className="latest-details-card">
-              <div className="latest-details-card-header">
-                <span className="latest-details-card-header-text font-semibold">
-                  Latest Invoice
-                </span>
-                <span className="latest-details-card-header-date font-semibold">
-                  <img
-                    src={SVGS.CalendarIcon}
-                    alt=""
-                    className="calendar-icon"
-                  />
-                  {latestInvoice?.date}
-                </span>
-              </div>
-              <div className="latest-details-card-separator" />
-              <div className="latest-details-card-body">
-                <div className="latest-details-card-body-left">
-                  <img src={PNGS.PendingInvoice} alt="" />
-                  <div className="latest-details-card-body-left-text">
-                    <span className="heading font-semibold">
-                      {latestInvoice.invoiceName}
-                    </span>
-                    <span className="description font-semibold">
-                      {'Invoiced by ' + latestInvoice.invoicedBy}
-                    </span>
-                  </div>
-                </div>
-                <div className="latest-details-card-body-right">
-                  <div className="latest-details-card-body-right-text">
-                    <span className="heading font-semibold">Invoice Value</span>
-                    <span className="description font-semibold">
-                      {getFormattedAmount(latestInvoice.invoiceValue)}
-                    </span>
-                  </div>
-                  <img src={SVGS.ArrowRight} alt="" />
-                </div>
-              </div>
-            </div>
-            <div className="latest-details-card">
-              <div className="latest-details-card-header">
-                <span className="latest-details-card-header-text font-semibold">
-                  Latest Payment
-                </span>
-                <span className="latest-details-card-header-date font-semibold">
-                  <img
-                    src={SVGS.CalendarIcon}
-                    alt=""
-                    className="calendar-icon"
-                  />
-                  {latestInvoice?.date}
-                </span>
-              </div>
-              <div className="latest-details-card-separator" />
-              <div className="latest-details-card-body">
-                <div className="latest-details-card-body-left">
-                  <img src={PNGS.SuccessfulPayment} alt="" />
-                  <div className="latest-details-card-body-left-text">
-                    <span className="heading font-semibold">
-                      {latestInvoice.invoiceName}
-                    </span>
-                    <span className="description font-semibold">
-                      {'Invoiced by ' + latestInvoice.invoicedBy}
-                    </span>
-                  </div>
-                </div>
-                <div className="latest-details-card-body-right">
-                  <div className="latest-details-card-body-right-text">
-                    <span className="heading font-semibold">Invoice Value</span>
-                    <span className="description font-semibold">
-                      {getFormattedAmount(latestInvoice.invoiceValue)}
-                    </span>
-                  </div>
-                  <img src={SVGS.ArrowRight} alt="" />
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="customer-details-firm">
-            <img
-              src={SVGS.FirmDetailsIcon}
-              alt=""
-              className="firm-details-icon"
-            />
-            <span className="firm-details-text font-semibold">
-              Firm Details
-            </span>
-            <img src={SVGS.ArrowRight} alt="" className="firm-details-next" />
-          </div>
-          <div className="customer-details-modules">
-            {modules.map((module, index) => (
-              <div className="module">
-                <div className="module-item">
-                  <img src={module.icon} alt="" className="module-item-icon" />
-                  <span className="module-item-text font-semibold">
-                    {module.moduleName}
+                    {moment(latestInvoice.date).format('DD/MM/YY')}
                   </span>
-                  <img src={SVGS.ArrowRight} alt="" />
                 </div>
-                {index !== modules.length - 1 && (
-                  <div className="module-separator" />
-                )}
+                <div className="latest-details-card-separator" />
+                <div className="latest-details-card-body">
+                  <div className="latest-details-card-body-left">
+                    <img src={PNGS.PendingInvoice} alt="" />
+                    <div className="latest-details-card-body-left-text">
+                      <span className="heading font-semibold">
+                        {latestInvoice.invoiceName}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="latest-details-card-body-right">
+                    <div className="latest-details-card-body-right-text">
+                      <span className="heading font-semibold">
+                        Invoice Value
+                      </span>
+                      <span className="description font-semibold">
+                        {getFormattedAmount(latestInvoice.invoiceValue)}
+                      </span>
+                    </div>
+                    <img src={SVGS.ArrowRight} alt="" />
+                  </div>
+                </div>
               </div>
-            ))}
+              <div className="latest-details-card">
+                <div className="latest-details-card-header">
+                  <span className="latest-details-card-header-text font-semibold">
+                    Latest Payment
+                  </span>
+                  <span className="latest-details-card-header-date font-semibold">
+                    <img
+                      src={SVGS.CalendarIcon}
+                      alt=""
+                      className="calendar-icon"
+                    />
+                    {moment(latestPayment?.date).format('DD/MM/YY')}
+                  </span>
+                </div>
+                <div className="latest-details-card-separator" />
+                <div className="latest-details-card-body">
+                  <div className="latest-details-card-body-left">
+                    <img src={PNGS.SuccessfulPayment} alt="" />
+                    <div className="latest-details-card-body-left-text">
+                      <span className="heading font-semibold">
+                        {latestPayment.paymentName}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="latest-details-card-body-right">
+                    <div className="latest-details-card-body-right-text">
+                      <span className="heading font-semibold">
+                        Invoice Value
+                      </span>
+                      <span className="description font-semibold">
+                        {getFormattedAmount(latestPayment.paymentValue)}
+                      </span>
+                    </div>
+                    <img src={SVGS.ArrowRight} alt="" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="customer-details-firm">
+              <img
+                src={SVGS.FirmDetailsIcon}
+                alt=""
+                className="firm-details-icon"
+              />
+              <span className="firm-details-text font-semibold">
+                Firm Details
+              </span>
+              <img src={SVGS.ArrowRight} alt="" className="firm-details-next" />
+            </div>
+            <div className="customer-details-modules">
+              {modules.map((module, index) => (
+                <div className="module" onClick={module.onClick}>
+                  <div className="module-item">
+                    <div className="module-item-info">
+                      <img
+                        src={module.icon}
+                        alt=""
+                        className="module-item-info-icon"
+                      />
+                      <span className="module-item-info-text font-semibold">
+                        {module.moduleName}
+                      </span>
+                    </div>
+                    <div className="module-item-actions">
+                      {module.extraIcon && module.extraIcon}
+                      <img src={SVGS.ArrowRight} alt="" />
+                    </div>
+                  </div>
+                  {index !== modules.length - 1 && (
+                    <div className="module-separator" />
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </ScreenWrapper>
   );
 };

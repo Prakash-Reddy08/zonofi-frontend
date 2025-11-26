@@ -1,7 +1,6 @@
 import {
   Button,
   colors,
-  LinearGradientCard,
   ThemeContext,
   TableSkeleton,
   highlight,
@@ -15,7 +14,6 @@ import React, { useContext, useEffect } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
   getSearchActive,
-  getShowChecklistSidebar,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
@@ -29,6 +27,7 @@ import {
   getCurrentTooltipIndex,
   getCurrentTooltipId,
   getIsJTBDTourActive,
+  updateTourItemsThroughNormalFlow,
   DeleteStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
@@ -59,10 +58,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
 import { ZoButton, ZoToast } from '@zonofi/zo-components';
-import LinearGradient from 'react-native-linear-gradient';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
-import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -257,8 +253,8 @@ export const ProductsScreen: React.FC = () => {
               getProductStatus && getProductStatus.length > 0
                 ? ''
                 : searchActive
-                ? 'products-screen-header-padded'
-                : ''
+                  ? 'products-screen-header-padded'
+                  : ''
             } `}
           >
             <CustomHeader
@@ -589,14 +585,14 @@ export const ProductsScreen: React.FC = () => {
           toast && (
             <CustomFooter
               left={
-                <Text
+                <span
                   style={{
                     color: theme.text.primary,
                     fontFamily: theme.fontConfig.bold.fontFamily,
                   }}
                 >
                   {`${selectedIds.length} Products Selected`}{' '}
-                </Text>
+                </span>
               }
               right={
                 <Button

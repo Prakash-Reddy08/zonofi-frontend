@@ -53,7 +53,7 @@ export const PaymentInvoiceDetails: React.FC<PaymentInvoiceDetailsProps> = ({
               ))
           : invoiceDetails?.map((item, index) => (
               <InvoiceInfoCard
-                key={item.id}
+                key={`${item?.id}-${index}`}
                 item={item}
                 onPaymentInvoicePress={() => {}}
               />

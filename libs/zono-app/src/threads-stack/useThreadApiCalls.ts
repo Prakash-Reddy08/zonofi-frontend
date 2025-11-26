@@ -22,7 +22,8 @@ export const useThreadApiCalls = () => {
     useChangeChannelMemberRoleMutation();
   const [archiveChannelThread, archiveChannelThreadResponse] =
     useUpdateThreadStateMutation();
-  const [fetchChannelMembers] = useLazyGetChannelMembersSentInviteQuery();
+  const [fetchTeamMembers, fetchTeamMembersResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
   const [addChannelMembers, addChannelMembersResponse] =
     useAddChannelMemberMutation();
   const [updateIssueRoleToMember, updateIssueRoleToMemberResponse] =
@@ -43,7 +44,8 @@ export const useThreadApiCalls = () => {
     changeMemberCustomerRoleResponse,
     archiveChannelThread,
     archiveChannelThreadResponse,
-    fetchChannelMembers,
+    fetchTeamMembers,
+    fetchTeamMembersResponse,
     addChannelMembers,
     addChannelMembersResponse,
     getCommonThreadsApi,

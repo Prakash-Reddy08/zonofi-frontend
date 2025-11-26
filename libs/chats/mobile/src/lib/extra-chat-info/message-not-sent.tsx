@@ -2,7 +2,7 @@ import { ChatSVGS } from '@zonofi/chats-common';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { extraInfoStyles } from './styles';
-import i18next from 'i18next';
+import { i18nService } from '@zonofi/i18n';
 
 export const MessageNotSent: React.FC = () => {
   return (
@@ -11,7 +11,7 @@ export const MessageNotSent: React.FC = () => {
     >
       <ChatSVGS.MsgFailed />
       <Text style={extraInfoStyles.messageNotSentText}>
-        {i18next.t('chats:RATE_LIMIT_EXCEEDED_MESSAGE')}
+        {i18nService.t('chats:RATE_LIMIT_EXCEEDED_MESSAGE')}
       </Text>
     </View>
   );

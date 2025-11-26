@@ -59,10 +59,10 @@ export const processText = (
                   messages[parseInt(number) - 1]
                 }`}</span>`
               : heighlightText
-              ? `<span style="color: #32A7E8; text-decoration:underline;">${
-                  messages[parseInt(number) - 1]
-                }</span>`
-              : messages[parseInt(number) - 1]
+                ? `<span style="color: #32A7E8; text-decoration:underline;">${
+                    messages[parseInt(number) - 1]
+                  }</span>`
+                : messages[parseInt(number) - 1]
             : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
           return message.replace(/\n/g, '<br>');
         })

@@ -7,8 +7,6 @@ import {
   CommonButton,
   SuccessModal,
   SELLER_WEBAPP_SHARE_ROUTES,
-  View,
-  ProductFilters,
 } from '@zonofi/seller-hub';
 import '../general-pricing/general-pricing-screen.scss';
 import { ScreenWrapper } from '../../layout';
@@ -82,14 +80,7 @@ export const PricingProductScreen: React.FC = () => {
             },
           ],
         }}
-        chipFilters={
-          <ProductFilters
-            segments={segmentFilters}
-            categories={categoryTree as CategoryTreeItem}
-            updateSelectedCategories={setSelectedCategories}
-            updateSelectedSegments={setSelectedSegment}
-          />
-        }
+        disableScroll={true}
       >
         <ProductList
           data={productsData}
@@ -104,17 +95,21 @@ export const PricingProductScreen: React.FC = () => {
           updatedProducts={updatedProducts}
           onUpdatePrice={onUpdatePrice}
           isEndOfList={isEndOfList}
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
         />
       </ScreenWrapper>
       {Object.keys(updatedProducts).length > 0 && (
-        <View className="save-product-prices-button">
+        <div className="save-product-prices-button">
           <CommonButton
             text="Save Prices"
             onPress={() => onSaveCustomerPrices(customerId)}
             loading={priceLoading}
             spinnerColor={'white'}
           />
-        </View>
+        </div>
       )}
       <SuccessModal
         open={successState}

@@ -127,10 +127,10 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
                               }?${params?.toString()}`
                             )
                           : isActive
-                          ? navigate(
-                              `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${row?.id}&status=${row?.status}`
-                            )
-                          : null;
+                            ? navigate(
+                                `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${row?.id}&status=${row?.status}`
+                              )
+                            : null;
                       }}
                     >
                       <div className="seller-font-size-regular erp-data-sync-list-filename-subheading">

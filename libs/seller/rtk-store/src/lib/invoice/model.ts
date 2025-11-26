@@ -1,5 +1,3 @@
-import { DispatchNoteEnum } from '@zonofi/common';
-
 export interface InvoiceBysellerRequest {
   sellerWorkspaceId?: string;
   buyerWorkspaceId?: string;
@@ -280,7 +278,7 @@ export interface InvoicesEntity {
   pendingAmount?: number;
   amountCleared: number;
   status: string;
-  outStandingAmount?: Number;
+  outStandingAmount?: number;
 }
 export interface CustomerInvoicesRequest {
   sellerWorkspaceId: string;
@@ -1000,32 +998,17 @@ export interface GetInvoiceRemindersRes {
   data: PaymentReminderItem[];
 }
 
-export interface SendInvoiceRequest {
-  body: {
-    inviteIds: string[];
-    sellerWorkspaceId: string;
-    message: {
-      type: string;
-      _id: string;
-      cAt: string;
-      chnType: string;
-      _v: number;
-      source: string;
-      data: {
-        id: string;
-        docNumber: string;
-        dueDate: string;
-        invoiceAmount: number;
-        docs: string[];
-        invoiceDate: string;
-      }[];
-    };
-  };
-  params: {
-    sellerWorkspaceId: string;
-  };
+export type Docs = Partial<Record<DispatchNoteEnum, string>>;
+
+export enum DispatchNoteEnum {
+  INVOICE = 'invoice',
+  LORRY_RECEIPT = 'lorry_receipt',
+  COURIER_RECEIPT = 'courier_receipt',
+  E_WAY_BILL = 'e_way_bill',
+  DELIVERY_CHALLAN = 'delivery_challan',
 }
 
-export interface SendInvoiceResponse {}
-
-export type Docs = Partial<Record<DispatchNoteEnum, string>>;
+export enum DispatchStatus {
+  DELIVERED = 'Delivered',
+  DISPATCHED = 'Dispatched',
+}

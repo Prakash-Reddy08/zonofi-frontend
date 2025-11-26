@@ -1,5 +1,4 @@
 import { ProductVariant } from '@zonofi/zono-money-store';
-import { View } from '../../common';
 import { PromotionTag } from '../../components';
 
 interface PromotionsListProps {
@@ -10,7 +9,7 @@ export const PromotionsList: React.FC<PromotionsListProps> = ({ product }) => {
   if (!product?.promotions?.length) return null;
 
   return (
-    <View className="product-promotion-view">
+    <div className="product-promotion-view">
       {product.promotions.map((promotion) => (
         <PromotionTag
           key={`${product.id}-${promotion.promotionType}`}
@@ -20,6 +19,6 @@ export const PromotionsList: React.FC<PromotionsListProps> = ({ product }) => {
           freeQtyASC={promotion?.freeQtyASC}
         />
       ))}
-    </View>
+    </div>
   );
 };

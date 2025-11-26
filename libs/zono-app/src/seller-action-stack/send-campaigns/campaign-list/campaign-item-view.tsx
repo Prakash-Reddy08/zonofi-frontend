@@ -1,17 +1,15 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { View, Image } from 'react-native';
 import moment from 'moment';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNil } from 'lodash';
 import { SVGS } from '../../../assets';
 import { Text, TouchableEvent } from '../../../common';
 import Icon from 'react-native-easy-icon';
 import { getMetricValue } from '../../../helpers';
-import { MetricTimeCard } from './metric-time-card';
 import { colors, globalStyles } from '../../../styles';
 import { CampaignItem, TrackEventType } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
-import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../../constants';
 import { Strings } from '../../../locales';
+
 interface CampaignItemProps {
   item: CampaignItem;
   index: number;
@@ -20,104 +18,51 @@ interface CampaignItemProps {
   needHorizontalSpace?: boolean;
 }
 
+const statusStyles: Record<
+  string,
+  { backgroundColor: string; textColor: string }
+> = {
+  Published: {
+    backgroundColor: colors['lightTheme'].honeyDew,
+    textColor: colors['lightTheme'].checkGreen,
+  },
+  Ended: {
+    backgroundColor: colors['lightTheme'].lightIceBlue,
+    textColor: colors['lightTheme'].brandiesBlue,
+  },
+  'Not Published': {
+    backgroundColor: colors['lightTheme'].lightCream,
+    textColor: colors['lightTheme'].goldenYellow,
+  },
+};
+
+const audienceTypeStyle: Record<
+  string,
+  { backgroundColor: string; textColor: string; title: string }
+> = {
+  static: {
+    backgroundColor: colors['lightTheme'].magnoliaWhite,
+    textColor: colors['lightTheme'].royalViolet,
+    title: 'Standard Campaign',
+  },
+  dynamic: {
+    backgroundColor: colors['lightTheme'].lightCream,
+    textColor: colors['lightTheme'].darkMustard,
+    title: 'Segment Campaign',
+  },
+  ctwa: {
+    backgroundColor: colors['lightTheme'].lightIceBlue,
+    textColor: colors['lightTheme'].brandiesBlue,
+    title: 'CTWA Campaign',
+  },
+};
+
 export const CampaignItemView: React.FC<CampaignItemProps> = ({
   item,
   onCampaignItemPress = () => {},
   showTargetCount = true,
   needHorizontalSpace = true,
 }) => {
-  const navigation = useNavigation();
-  const metricsData = [
-    {
-      id: 0,
-      title: Strings.SENT,
-      value: getMetricValue(item?.metric?.sent),
-      icon: (
-        <SVGS.BlueTick
-          //@ts-ignore
-          width={16}
-          height={16}
-        />
-      ),
-      onPress: () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-          screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
-          params: {
-            id: item?.id,
-            metric: 'Sent',
-          },
-        });
-      },
-    },
-    {
-      id: 1,
-      title: Strings.IMPRESSION,
-      value: getMetricValue(item?.metric?.impressions),
-      icon: (
-        <SVGS.ImpressionBlue
-          //@ts-ignore
-          width={16}
-          height={16}
-        />
-      ),
-      onPress: () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-          screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
-          params: {
-            id: item?.id,
-            metric: 'Impression',
-          },
-        });
-      },
-    },
-    {
-      id: 2,
-      title: Strings.ENGAGED,
-      value: getMetricValue(item?.metric?.engaged),
-      icon: (
-        <SVGS.EngagedPurple
-          //@ts-ignore
-          width={16}
-          height={16}
-        />
-      ),
-      onPress: () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-          screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
-          params: {
-            id: item?.id,
-            metric: 'Engaged',
-          },
-        });
-      },
-    },
-    {
-      id: 3,
-      title: Strings.ORDERED,
-      value: getMetricValue(item?.metric?.ordered),
-      icon: (
-        <SVGS.OrderedGreen
-          //@ts-ignore
-          width={16}
-          height={16}
-        />
-      ),
-      onPress: () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-          screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
-          params: {
-            id: item?.id,
-            metric: 'Ordered',
-          },
-        });
-      },
-    },
-  ];
-
   const returnTargetCount = useCallback((dotString?: string) => {
     return (
       <Text
@@ -127,12 +72,26 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
         ]}
         numberOfLines={2}
       >
-        {`${dotString ? `${dotString} ` : ''}${
-          Strings.TARGETS
-        }: ${getMetricValue(item?.customersCount)}`}
+        {`${dotString ? `${dotString} ` : ''}${Strings.TARGETS}: ${getMetricValue(
+          item?.customersCount
+        )}`}
       </Text>
     );
   }, []);
+
+  const currentStatus = useMemo(() => {
+    return statusStyles[item?.status] ?? statusStyles['Not Published'];
+  }, [item?.status]);
+
+  const audienceType = useMemo(() => {
+    if (!isNil(item?.adSource)) {
+      return audienceTypeStyle['ctwa'];
+    } else if (item?.audienceType === 'dynamic') {
+      return audienceTypeStyle['dynamic'];
+    } else {
+      return audienceTypeStyle['static'];
+    }
+  }, [item?.audienceType]);
 
   return (
     <View
@@ -152,13 +111,12 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
         style={[{ backgroundColor: colors['lightTheme'].white }]}
       >
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          {/* Left image */}
           <View style={[globalStyles.flexRow]}>
             {!isEmpty(item?.assets) ? (
               <Image
                 source={{
-                  uri: `${
-                    item?.assets?.[0]?.source
-                  }?timestamp=${new Date().getTime()}`,
+                  uri: `${item?.assets?.[0]?.source}?timestamp=${new Date().getTime()}`,
                 }}
                 style={[globalStyles.campaignImage]}
                 resizeMode="cover"
@@ -175,23 +133,30 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
               </View>
             )}
 
+            {/* Right content */}
             <View
               style={[
-                globalStyles.flexColAlCenterJcSpaceBetn,
+                globalStyles.flexColumn,
                 globalStyles.pH12,
+                globalStyles.justifyContentSpcbtwn,
+                globalStyles.alignItemsFlexStart,
               ]}
             >
-              <View style={[{ maxWidth: ACTUAL_WIDTH * 0.55 }]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    globalStyles.mB4,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                  numberOfLines={2}
-                >
-                  {item?.name ?? '-'}
-                </Text>
+              {/* Title + dates */}
+              <View>
+                <View style={[globalStyles.flexRow, globalStyles.gap2]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      globalStyles.mB4,
+                      { color: colors['lightTheme'].secondaryBlack },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {item?.name ?? '-'}
+                  </Text>
+                  {item?.isCTWAEnabled && <SVGS.FacebookIcon />}
+                </View>
 
                 <View>
                   {item?.startDate && item?.endDate ? (
@@ -207,10 +172,10 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                         {`${moment(
                           item?.startDate,
                           'DD-MM-YYYY HH:mm:ss'
-                        ).format('MMM DD, hh:mm A')} - ${moment(
+                        ).format('MMM DD, hh A')} - ${moment(
                           item?.endDate,
                           'DD-MM-YYYY HH:mm:ss'
-                        ).format('MMM DD, hh:mm A')}`}
+                        ).format('MMM DD, YYYY hh:mm A')}`}
                       </Text>
                       {showTargetCount && returnTargetCount()}
                     </>
@@ -223,7 +188,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                         ]}
                       >
                         {moment(item?.createdDate)
-                          .format('MMMM DD, YYYY')
+                          .format('MMM DD, YYYY')
                           ?.trim()}
                       </Text>
                       {showTargetCount &&
@@ -233,31 +198,44 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                 </View>
               </View>
 
-              <View
-                style={[
-                  globalStyles.alignSelfFlexStart,
-                  globalStyles.pH4,
-                  globalStyles.pV2,
-                  globalStyles.borderRd4,
-                  {
-                    backgroundColor: item?.publishedDate
-                      ? colors['lightTheme'].honeyDew
-                      : colors['lightTheme'].lightCream,
-                  },
-                ]}
-              >
-                <Text
+              {/* Tags */}
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+                <View
                   style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: item?.publishedDate
-                        ? colors['lightTheme'].checkGreen
-                        : colors['lightTheme'].goldenYellow,
-                    },
+                    globalStyles.alignSelfFlexStart,
+                    globalStyles.pH4,
+                    globalStyles.pV2,
+                    globalStyles.borderRd4,
+                    { backgroundColor: audienceType?.backgroundColor },
                   ]}
                 >
-                  {item?.status}
-                </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      { color: audienceType?.textColor },
+                    ]}
+                  >
+                    {audienceType?.title}
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    globalStyles.alignSelfFlexStart,
+                    globalStyles.pH4,
+                    globalStyles.pV2,
+                    globalStyles.borderRd4,
+                    { backgroundColor: currentStatus.backgroundColor },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      { color: currentStatus.textColor },
+                    ]}
+                  >
+                    {item?.status}
+                  </Text>
+                </View>
               </View>
             </View>
           </View>
@@ -271,7 +249,6 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           />
         </View>
       </TouchableEvent>
-      <MetricTimeCard metricsData={metricsData} />
     </View>
   );
 };

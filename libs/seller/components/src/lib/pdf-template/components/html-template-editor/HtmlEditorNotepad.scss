@@ -1,0 +1,113 @@
+.html-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f0f0f0;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  color: #000;
+
+  .titlebar {
+    background: #eaeaea;
+    padding: 6px 10px;
+    border-bottom: 1px solid #cfcfcf;
+    font-size: 13px;
+  }
+
+  .menubar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px;
+    background: #f8f8f8;
+    border-bottom: 1px solid #dcdcdc;
+
+    .menu {
+      padding: 2px 6px;
+      border-radius: 3px;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.05);
+        cursor: default;
+      }
+    }
+
+    .actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+
+      button {
+        background: #fff;
+        border: 1px solid #ccc;
+        padding: 4px 10px;
+        border-radius: 3px;
+        font-size: 12px;
+        cursor: pointer;
+
+        &:hover {
+          background: #eee;
+        }
+      }
+    }
+  }
+
+  .html-editor-main {
+    flex: 1;
+    background: #fff;
+    border-top: 1px solid #e6e6e6;
+    min-height: 0;
+
+    textarea,
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+    }
+
+    textarea {
+      width: 97%;
+      padding: 12px 14px;
+      resize: none;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.4;
+      white-space: pre;
+      background: #fff;
+      color: #000;
+      tab-size: 2;
+    }
+
+    iframe {
+      background: #fff;
+    }
+  }
+
+  .html-editor-toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 6px 8px;
+    background: #f7f7f7;
+    border-top: 1px solid #e6e6e6;
+
+    button {
+      background: #fbfbfb;
+      border: 1px solid #cfcfcf;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      cursor: pointer;
+
+      &:hover {
+        background: #efefef;
+      }
+    }
+  }
+
+  .statusbar {
+    padding: 4px 8px;
+    font-size: 12px;
+    background: #eaeaea;
+    border-top: 1px solid #cfcfcf;
+  }
+}

@@ -73,8 +73,18 @@ import FileUpload from './file-upload.svg';
 import SendOrderReceipt from './send-order-receipt.svg';
 import SendPaymentReceipt from './send-payment-receipt.svg';
 import DispatchNotNative from './dispatch-note-native.svg';
+import NotePad from './note-pad.svg';
+import UserSmall from './user-small.svg';
+import PlayIcon from './play_icon.svg';
+import PauseIcon from './pause_icon.svg';
+import DownloadIcon from './download_icon.svg';
 
 export const ChatSVGS = {
+  DownloadIcon,
+  PlayIcon,
+  PauseIcon,
+  NotePad,
+  UserSmall,
   MarketInfoIcon,
   BackIcon,
   Dispatch: DispatchIconNative,

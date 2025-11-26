@@ -43,25 +43,27 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           </div>
         )}
 
-        <div className="agent-settings-content">
-          <div className="primary-font-semibold seller-font-size-sub-heading">
-            {titleOff || ''}
+        {titleOff && (
+          <div className="agent-settings-content">
+            <div className="primary-font-semibold seller-font-size-sub-heading">
+              {titleOff || ''}
+            </div>
+            <div
+              className="primary-font-regular seller-font-size-medium"
+              style={{ color: '#595959' }}
+            >
+              {partsOff.map((part, index) =>
+                part.startsWith('_') && part.endsWith('_') ? (
+                  <span key={index} className="agent-settings-item-itatic">
+                    {part.slice(1, -1)}
+                  </span>
+                ) : (
+                  <span key={index}>{part}</span>
+                )
+              )}
+            </div>
           </div>
-          <div
-            className="primary-font-regular seller-font-size-medium"
-            style={{ color: '#595959' }}
-          >
-            {partsOff.map((part, index) =>
-              part.startsWith('_') && part.endsWith('_') ? (
-                <span key={index} className="agent-settings-item-itatic">
-                  {part.slice(1, -1)}
-                </span>
-              ) : (
-                <span key={index}>{part}</span>
-              )
-            )}
-          </div>
-        </div>
+        )}
         <div className="agent-settings-content">
           <div className="primary-font-semibold seller-font-size-sub-heading">
             {title}
