@@ -40,6 +40,7 @@ export const useAllProducts = ({
     useGetCfaProductsListMutation();
   const [productVariantIdToEditStateMap, setProductVariantIdToEditStateMap] =
     useState<Record<number, { isLoading?: boolean; isAdding?: boolean }>>({});
+
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -47,26 +48,24 @@ export const useAllProducts = ({
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
-    if (pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path) {
-      return CurrentPage.THREAD_GROUPS;
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
     }
     return CurrentPage.THREADS;
   }, []);
 
-  console.log('currentPage', currentPage);
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
             CurrentPage.SEARCH_AND_ADD_PRODUCT,
             CurrentPage.CUSTOMERS_PAGE,
+            CurrentPage.GROUP_THREADS,
           ].includes(currentPage)
         ? selectedCustomer?.id
-        : currentPage === CurrentPage.THREAD_GROUPS
-        ? actionDrawer?.customerId || ''
         : '',
-    [currentChannel, currentPage, selectedCustomer]
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
 
   const buildFilter: any = useCallback(() => {
