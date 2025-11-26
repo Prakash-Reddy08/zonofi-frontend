@@ -349,3 +349,15 @@ export interface CreateTrailSchemeRequest {
 }
 
 export interface CreateTrailSchemeResponse {}
+
+export enum SchemeActionButtons {
+  RULEINFO = 'rule info',
+  CONDITIONS = 'conditions',
+  ACTIONS = 'actions',
+  CONTENT = 'content',
+}
+
+export enum SchemeTypes {
+  BUYXGETY = 'buy_x_get_y_free',
+  PRODUCTDISCOUNT = 'products_percentage_discount',
+}

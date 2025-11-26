@@ -1,6 +1,5 @@
 import React from 'react';
 import './order-search-result.scss';
-import { Text, View } from '../../common';
 import {
   getSearchKey,
   OrderSearchParameter,
@@ -12,6 +11,7 @@ import { Avatar, LoadingSpinner, ProductImage } from '../../components';
 import { tagsColorScheme } from '../../constants';
 
 interface OrderSearchResultProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   searchResults: any[];
   searchParameter?: OrderSearchParameter;
   onUpdateSearchParameter?: (
@@ -48,30 +48,30 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
       const isMatch = part.toLowerCase() === searchValue.toLowerCase();
 
       return isMatch ? (
-        <Text
+        <span
           key={index}
           className="order-search-result-customers-customer-info-name font-bold"
         >
           {part}
-        </Text>
+        </span>
       ) : (
-        <Text className="order-search-result-customers-customer-info-name font-regular">
+        <span className="order-search-result-customers-customer-info-name font-regular">
           {part}
-        </Text>
+        </span>
       );
     });
   };
 
   const renderTeamMembers = () => {
     return (
-      <View className="order-search-result-wrapper">
-        <View className="order-search-result-teamMembers">
+      <div className="order-search-result-wrapper">
+        <div className="order-search-result-teamMembers">
           {searchResults.map((teamMember, idx, teamMembersArr) => (
             <>
-              <View
+              <div
                 className="order-search-result-teamMembers-teamMember width-100"
                 key={teamMember?.userId}
-                onPress={() => {
+                onClick={() => {
                   onUpdateSearchParameter?.(
                     parameterId,
                     searchKey,
@@ -81,63 +81,63 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
                 }}
               >
                 <Avatar title={teamMember?.name} size={28} />
-                <View className="order-search-result-teamMembers-teamMember-info">
-                  <Text className="order-search-result-teamMembers-teamMember-info-name font-regular">
+                <div className="order-search-result-teamMembers-teamMember-info">
+                  <span className="order-search-result-teamMembers-teamMember-info-name font-regular">
                     {highlightMatchingText(teamMember?.name, searchKey)}
-                  </Text>
-                  <Text className="order-search-result-teamMembers-teamMember-info-mobile font-regular">
-                    {teamMember?.mobile?.slice(3)}
-                  </Text>
-                  <Text className="order-search-result-teamMembers-teamMember-info-bullet font-regular">
+                  </span>
+                  <span className="order-search-result-teamMembers-teamMember-info-mobile font-regular">
+                    {teamMember?.mobile}
+                  </span>
+                  <span className="order-search-result-teamMembers-teamMember-info-bullet font-regular">
                     •
-                  </Text>
-                  <Text className="order-search-result-teamMembers-teamMember-info-role font-regular">
+                  </span>
+                  <span className="order-search-result-teamMembers-teamMember-info-role font-regular">
                     {teamMember?.userType}
-                  </Text>
-                </View>
-              </View>
+                  </span>
+                </div>
+              </div>
               {teamMembersArr?.length - 1 > idx && (
-                <View className="order-search-result-teamMembers-divider" />
+                <div className="order-search-result-teamMembers-divider" />
               )}
             </>
           ))}
-        </View>
-      </View>
+        </div>
+      </div>
     );
   };
 
   const renderProducts = () => {
     return (
-      <View className="order-search-result-wrapper">
-        <View className="order-search-result-products">
+      <div className="order-search-result-wrapper">
+        <div className="order-search-result-products">
           {(searchResults as Product[]).map((product, idx, productsArr) => (
             <>
-              <View
+              <div
                 className="order-search-result-products-product width-100"
                 key={product?.id}
-                onPress={() => {
+                onClick={() => {
                   onUpdateSearchParameter?.(parameterId, searchKey, [
                     product?.productVariants?.[0]?.productVariantId!.toString(),
                   ]);
                   setShowSearchWindow?.(false);
                 }}
               >
-                <View className="order-search-result-products-product-image">
+                <div className="order-search-result-products-product-image">
                   <ProductImage
                     productImage={
                       product?.productVariants?.[0]?.assets?.[0]?.redirectUrl
                     }
                   />
-                </View>
-                <View className="order-search-result-products-product-info">
-                  <Text className="order-search-result-products-product-info-name font-semibold">
+                </div>
+                <div className="order-search-result-products-product-info">
+                  <span className="order-search-result-products-product-info-name font-semibold">
                     {product?.productVariants?.[0]?.name}
-                  </Text>
-                  <Text className="order-search-result-products-product-info-tags font-medium">
+                  </span>
+                  <span className="order-search-result-products-product-info-tags font-medium">
                     {product?.productVariants?.[0]?.categories?.map(
                       (category: ProductVariantCategory, idx, categories) => {
                         return idx <= 2 ? (
-                          <View
+                          <div
                             className="order-search-result-products-product-info-tags-tag"
                             key={category?.categoryId}
                             style={{
@@ -146,48 +146,48 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
                               color: tagsColorScheme?.[idx]?.color,
                             }}
                           >
-                            <Text className="order-search-result-products-product-info-tags-tag-text font-semibold">
+                            <span className="order-search-result-products-product-info-tags-tag-text font-semibold">
                               {category?.categoryName}
-                            </Text>
-                          </View>
+                            </span>
+                          </div>
                         ) : (
-                          <View
+                          <div
                             className="order-search-result-products-product-info-tags-exrta"
                             style={{
                               backgroundColor: '#F0F0F0',
                               color: '#000000',
                             }}
                           >
-                            <Text className="order-search-result-products-product-info-tags-exrta-text font-medium">
+                            <span className="order-search-result-products-product-info-tags-exrta-text font-medium">
                               +{categories?.length - 3}
-                            </Text>
-                          </View>
+                            </span>
+                          </div>
                         );
                       }
                     )}
-                  </Text>
-                </View>
-              </View>
+                  </span>
+                </div>
+              </div>
               {productsArr?.length - 1 > idx && (
-                <View className="order-search-result-products-divider" />
+                <div className="order-search-result-products-divider" />
               )}
             </>
           ))}
-        </View>
-      </View>
+        </div>
+      </div>
     );
   };
 
   const renderCustomers = () => {
     return (
-      <View className="order-search-result-wrapper">
-        <View className="order-search-result-customers">
+      <div className="order-search-result-wrapper">
+        <div className="order-search-result-customers">
           {searchResults.map((customer, idx, customersArr) => (
             <>
-              <View
+              <div
                 className="order-search-result-customers-customer width-100"
                 key={customer?.id}
-                onPress={() => {
+                onClick={() => {
                   onUpdateSearchParameter?.(
                     parameterId,
                     searchKey,
@@ -197,22 +197,22 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
                 }}
               >
                 <Avatar title={customer?.name} size={28} />
-                <View className="order-search-result-customers-customer-info">
-                  <Text className="order-search-result-customers-customer-info-name font-regular">
+                <div className="order-search-result-customers-customer-info">
+                  <span className="order-search-result-customers-customer-info-name font-regular">
                     {highlightMatchingText(customer?.name, searchKey)}
-                  </Text>
-                  <Text className="order-search-result-customers-customer-info-mobile font-regular">
+                  </span>
+                  <span className="order-search-result-customers-customer-info-mobile font-regular">
                     {customer?.mobile?.slice(2)}
-                  </Text>
-                </View>
-              </View>
+                  </span>
+                </div>
+              </div>
               {customersArr?.length - 1 > idx && (
-                <View className="order-search-result-customers-divider" />
+                <div className="order-search-result-customers-divider" />
               )}
             </>
           ))}
-        </View>
-      </View>
+        </div>
+      </div>
     );
   };
 
@@ -230,12 +230,12 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
   };
 
   return (
-    <View className="order-search-result">
-      <Text className="order-search-result-label font-regular">
+    <div className="order-search-result">
+      <span className="order-search-result-label font-regular">
         {searchResults?.length} result{searchResults?.length > 1 ? 's' : ''}{' '}
-        found for "<Text className="font-bold">{value}</Text>"
-      </Text>
+        found for "<span className="font-bold">{value}</span>"
+      </span>
       {isLoading ? <LoadingSpinner size={'small'} /> : renderSearchResults()}
-    </View>
+    </div>
   );
 };

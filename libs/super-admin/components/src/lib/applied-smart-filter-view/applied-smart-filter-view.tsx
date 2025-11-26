@@ -26,7 +26,6 @@ import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import './applied-smart-filter-view.scss';
-import { transparent } from 'react-native-paper/lib/typescript/styles/colors';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
 import { minWidth, padding, width } from '@mui/system';
@@ -540,8 +539,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         boxShadow: 'none',
                         margin: 'auto',
                         '&:hover': {
-                          backgroundColor:
-                            'rgb(52, 167, 232)' || 'rgb(52, 167, 232)', // Hover color
+                          backgroundColor: 'rgb(52, 167, 232)',
                           boxShadow: 'none',
                         },
                       }}

@@ -40,13 +40,11 @@ export const useGetConversationList = () => {
     useLazyGetConversationsQuery();
   const [fetchStatuses] = useLazyGetConversationStatusesQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [appliedStatus, setAppliedStatus] = useState<string>('');
+  const [appliedStatus, setAppliedStatus] = useState<string>('assigned');
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
   const [conversations, setConversations] = useState<ConversationData[]>([]);
-  const [filterPage, setFilterPage] = useState<string>();
-  const [showFilter, setShowFilter] = useState(false);
 
   const startKey = useMemo(() => {
     if (
@@ -78,8 +76,8 @@ export const useGetConversationList = () => {
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
-          ? { assignedToMe: true }
-          : { category: appliedStatus }),
+            ? { assignedToMe: true }
+            : { category: appliedStatus }),
       });
     },
     [appliedDateRange, appliedStatus, startKey]
@@ -99,6 +97,7 @@ export const useGetConversationList = () => {
     isPageLoading,
     nextToken,
     onScroll,
+    isEndOfList,
   } = useTokenizedPaginatedList<ConversationData>({
     fetchDataApiCall: getConversations,
     apiResponseData: conversations,
@@ -155,9 +154,6 @@ export const useGetConversationList = () => {
     chips: chipFilters,
     appliedDateRange,
     applyNewDateRange,
-    filterPage,
-    setFilterPage,
-    showFilter,
-    setShowFilter,
+    isEndOfList,
   };
 };

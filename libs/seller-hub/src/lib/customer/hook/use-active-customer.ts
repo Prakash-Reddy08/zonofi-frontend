@@ -49,6 +49,7 @@ export const useActiveCustomersList = () => {
     pageNo,
     onScroll,
     isPageLoading,
+    isEndOfList,
   } = usePaginatedList<ActiveCustomer>({
     fetchDataApiCall: fetchActiveCustomers,
     apiResponseData: memoizedActiveCustomers,
@@ -59,6 +60,12 @@ export const useActiveCustomersList = () => {
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
     ],
+    paginationMeta: {
+      startRecord:
+        activeCustomersApiResponse?.data?.pagination?.startRecord || 0,
+      endRecord: activeCustomersApiResponse?.data?.pagination?.endRecord || 0,
+      totalCount: activeCustomersApiResponse?.data?.pagination?.totalCount || 0,
+    },
   });
 
   const handleSelect = (ranges: any) => {
@@ -95,5 +102,6 @@ export const useActiveCustomersList = () => {
       pageNo === 1 &&
       (activeCustomersApiResponse.isUninitialized ||
         activeCustomersApiResponse.isLoading),
+    isEndOfList,
   };
 };

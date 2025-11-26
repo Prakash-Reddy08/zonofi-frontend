@@ -1029,7 +1029,7 @@ export type SalesLeaderboardReportColumnKey =
   | 'noOfOrders'
   | 'totalSKU'
   | 'orderValue'
-  | 'invoices'
+  // | 'invoices'
   | 'totalPaymentsCollected'
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
@@ -1046,11 +1046,13 @@ export type SalesTeamClockInReportColumnKey =
   | 'noOfOrders'
   | 'totalSKU'
   | 'orderValue'
-  | 'invoices'
+  // | 'invoices'
   | 'totalPaymentsCollected'
   | 'paymentsCollectedByUPI'
   | 'paymentsCollectedByCash'
-  | 'paymentsCollectedByCheque';
+  | 'paymentsCollectedByCheque'
+  | 'clockInLocation'
+  | 'clockOutLocation';
 
 export type SalesTeamCheckInReportColumnKey =
   | 'sNo'
@@ -1252,7 +1254,8 @@ export type CustomerSegmentColumnKey =
   | 'noOfSkus'
   | 'dispatchDocNumber'
   | 'noOrdersSince'
-  | 'dispatchDate';
+  | 'dispatchDate'
+  | 'teamMemberNames';
 
 export type TableKey =
   | 'priceProductListConfig'
@@ -1529,4 +1532,12 @@ export interface ColumnConfig {
   permissions?: Array<string>;
   status?: string[];
   paddingLeft?: number;
+}
+
+export interface checkBoxOptionsList {
+  text: string;
+  disabled?: boolean;
+  onClick?: () => void;
+  fontColor?: string;
+  size?: number;
 }

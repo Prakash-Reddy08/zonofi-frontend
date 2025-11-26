@@ -20,7 +20,7 @@ import {
   MasterEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useJsonToCsv } from 'react-json-csv';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
@@ -61,7 +61,7 @@ export const useUploadedBulkFileView = () => {
     useLazyGetuploadedFileDataQuery();
 
   const [selectedTab, setSelectedTab] = useState(0);
-  const { saveAsCsv } = useJsonToCsv();
+  // CSV export using export-to-csv
 
   const headers: any = {};
 
@@ -215,10 +215,9 @@ export const useUploadedBulkFileView = () => {
             upcCode: i?.upcCode ?? '',
             hsnCode: i?.hsnCode ?? '',
             headDivisionCode: '',
-            divisionCode:
-              `"${i?.divisionCFACodes
-                ?.map((i) => i?.divisionCode)
-                ?.join(',')}"` ?? '',
+            divisionCode: `"${i?.divisionCFACodes
+              ?.map((i) => i?.divisionCode)
+              ?.join(',')}"`,
             manufacturingDate: i?.manufacturingDate
               ? moment(i?.manufacturingDate).format('DD-MM-YYYY')
               : '',
@@ -257,7 +256,7 @@ export const useUploadedBulkFileView = () => {
             firmName: i?.companyName ?? '',
             customerName: i?.name ?? '',
             customerCode: i?.distributorCode ?? '',
-            mobileNumber: i?.phone ? i?.phone.slice(3) : '',
+            mobileNumber: i?.phone ? i?.phone : '',
             email: i?.email ?? '',
             gstNumber: i?.gstin ?? '',
             cstNumber: i?.CSTNumber ?? '',
@@ -265,10 +264,10 @@ export const useUploadedBulkFileView = () => {
             licenseExpiryDate: i?.dlExpiry ?? '',
             grossCreditLimit: i?.grossCreditLimit ?? '',
             creditLimitPeriod: i?.creditLimitPeriod ?? '',
-            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"` ?? '',
-            division:
-              `"${i?.cfa[0]?.divisionCodes?.map((i) => i?.code).join(',')}"` ??
-              '',
+            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
+            division: `"${i?.cfa[0]?.divisionCodes
+              ?.map((i) => i?.code)
+              .join(',')}"`,
             addressLine1: i?.address1 ?? '',
             addressLine2: i?.address2 ?? '',
             pinCode: i?.postalCode ?? '',
@@ -354,8 +353,8 @@ export const useUploadedBulkFileView = () => {
         let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
           ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
           : fileDataResponse?.data?.records
-          ? fileDataResponse?.data?.records
-          : [];
+            ? fileDataResponse?.data?.records
+            : [];
         if (fileDataResponse?.data?.records[0]?.customerDetails) {
           data = fileDataResponse?.data?.records?.map((i) => {
             const newObj = {
@@ -407,13 +406,19 @@ export const useUploadedBulkFileView = () => {
           return val;
         });
 
-        const csvReport = {
-          data: csvArray ?? [],
-          fields: headers,
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
           filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-        };
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
 
-        saveAsCsv({ ...csvReport });
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
       }
     }
   }, [fileDataResponse]);
@@ -423,8 +428,8 @@ export const useUploadedBulkFileView = () => {
       selectedTab === 0
         ? formattedData
         : selectedTab === 1
-        ? []
-        : formattedData?.filter((i) => i?.status === 'FAILED');
+          ? []
+          : formattedData?.filter((i) => i?.status === 'FAILED');
     setEditableData(filteredData);
   }, [selectedTab, formattedData]);
 
@@ -631,14 +636,14 @@ export const useUploadedBulkFileView = () => {
         mobileNumber: item?.mobileNumber
           ? item?.mobileNumber
           : item?.phone
-          ? '+91 ' + item?.phone?.substring(3)
-          : '',
-        email: item?.email ? item?.email : item?.customerDetails_email ?? '',
+            ? '+' + item?.phone
+            : '',
+        email: item?.email ? item?.email : (item?.customerDetails_email ?? ''),
         pinCode: item?.postalCode
           ? item?.postalCode
           : item?.pinCode
-          ? item?.pinCode
-          : '',
+            ? item?.pinCode
+            : '',
         state: item?.stateCode ? item?.stateCode : '',
         country: item?.country ? item?.country : '',
         city: item?.cityName ? item?.cityName : item?.city ? item?.city : '',
@@ -654,8 +659,8 @@ export const useUploadedBulkFileView = () => {
         description: item?.description
           ? item?.description
           : item?.productVariants_shortDescription
-          ? item?.productVariants_shortDescription
-          : '',
+            ? item?.productVariants_shortDescription
+            : '',
         skuCode:
           item?.productVariants?.[0]?.sku ?? item?.productVariants_sku ?? '-',
         upcCode: item?.productVariants?.[0]?.upcCode ?? '-',
@@ -679,8 +684,8 @@ export const useUploadedBulkFileView = () => {
         sellerPrice: !isNaN(item?.productVariants?.[0]?.PTR)
           ? getFormattedAmount(item?.productVariants?.[0]?.PTR)
           : !isNaN(item?.productVariants_listPrice)
-          ? getFormattedAmount(item?.productVariants_listPrice)
-          : 0,
+            ? getFormattedAmount(item?.productVariants_listPrice)
+            : 0,
         mrp: !isNaN(item?.productVariants?.[0]?.MRP)
           ? item?.productVariants?.[0]?.MRP
           : 0,
@@ -707,8 +712,8 @@ export const useUploadedBulkFileView = () => {
         headDivisionName: item?.headDivisionCode
           ? item?.headDivisionCode
           : item?.name
-          ? item?.name
-          : '',
+            ? item?.name
+            : '',
         headDivisioncode: item?.code,
         firmName: item?.companyName ?? item?.customerDetails_companyName ?? '-',
         customerName: item?.name ?? item?.customerDetails_name ?? '-',
@@ -729,12 +734,12 @@ export const useUploadedBulkFileView = () => {
         cfa: isArray(cfaCodes)
           ? cfaCodes?.join(',')
           : item?.cfa
-          ? isString(item?.cfa)
-            ? JSON.parse(item?.cfa)
-                ?.map((i) => i?.cfaCode)
-                ?.join(',')
-            : item?.cfa?.map((i) => i?.cfaCode)?.join(',')
-          : '',
+            ? isString(item?.cfa)
+              ? JSON.parse(item?.cfa)
+                  ?.map((i) => i?.cfaCode)
+                  ?.join(',')
+              : item?.cfa?.map((i) => i?.cfaCode)?.join(',')
+            : '',
         addressLine1: item?.physicalAddress?.address1,
         addressLine2: item?.physicalAddress?.address2,
         shippingAddressIsSameAsPhysicalAddress:
@@ -759,18 +764,18 @@ export const useUploadedBulkFileView = () => {
         transactionReferenceCode: item?.transactionReferenceCode
           ? item?.transactionReferenceCode
           : item?.transactionRefCode
-          ? item?.transactionRefCode
-          : '',
+            ? item?.transactionRefCode
+            : '',
         invoiceReferenceNumber: item?.invoiceReferenceNumber
           ? item?.invoiceReferenceNumber
           : item?.invoiceRefNum
-          ? item?.invoiceRefNum
-          : '',
+            ? item?.invoiceRefNum
+            : '',
         clearingDocNumber: item?.clearingDocNumber
           ? item?.clearingDocNumber
           : item?.clearingDocNum
-          ? item?.clearingDocNum
-          : '',
+            ? item?.clearingDocNum
+            : '',
         clearingDate: item?.clearingDate
           ? moment(item?.clearingDate).format('YYYY-MM-DD')
           : '',
@@ -937,8 +942,8 @@ export const useUploadedBulkFileView = () => {
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
             ? 'Morning'
             : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
-            ? 'Evening'
-            : item?.tag
+              ? 'Evening'
+              : item?.tag
           : '-',
       };
     });

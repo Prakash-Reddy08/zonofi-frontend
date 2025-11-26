@@ -27,6 +27,7 @@ export interface AvatarProps {
   emojiId?: string;
   imgUrl?: string;
   className?: string;
+  isChannel?: boolean;
 }
 
 // UNREAD COUNT BUBBLE
@@ -160,4 +161,10 @@ export interface ChannelUpdateMessageProps {
 
 export interface MessageReactionProps {
   reactions: ReactionList[];
+}
+
+export interface MessageModeIterface {
+  key: MessageInputModes;
+  icon: JSX.Element;
+  title: string;
 }

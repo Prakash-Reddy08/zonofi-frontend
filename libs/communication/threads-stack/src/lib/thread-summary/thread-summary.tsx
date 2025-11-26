@@ -263,14 +263,17 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
           >
             {value !== '-'
               ? Number(value) < 0
-                ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
-                : getCalculatedAmount(value?.toString())
+                ? `-${getCalculatedAmount(
+                    Math.abs(Number(value)).toString(),
+                    true
+                  )}`
+                : getCalculatedAmount(value?.toString(), true)
               : '-'}
           </div>
           {value !== '-' && (
             <TogglePopUp
               heading={''}
-              value={getFormattedAmount(Number(value))}
+              value={getFormattedAmount(Number(value), true)}
             />
           )}
         </div>
@@ -290,11 +293,11 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
 
   const customerDetails = useMemo(() => {
     return {
-      name: channel?.customerIsLoading ? '-----' : customer?.name ?? 'N/A',
+      name: channel?.customerIsLoading ? '-----' : (customer?.name ?? 'N/A'),
       mobile: channel?.customerIsLoading
         ? '-----'
         : customer?.phone || customer?.mobile || customer?.telephone,
-      email: channel?.customerIsLoading ? '-----' : customer?.email ?? 'N/A',
+      email: channel?.customerIsLoading ? '-----' : (customer?.email ?? 'N/A'),
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
 
@@ -415,8 +418,8 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
                 channel?.customerIsLoading
                   ? '-----'
                   : customerDetails?.mobile
-                  ? formatPhoneNumber(customerDetails?.mobile)
-                  : 'N/A',
+                    ? formatPhoneNumber(customerDetails?.mobile)
+                    : 'N/A',
                 SHARED_SVGS.PhoneIcon,
                 0,
                 4,

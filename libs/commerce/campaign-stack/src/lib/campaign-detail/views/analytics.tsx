@@ -1,17 +1,12 @@
 import {
   CampaignDetails,
   CampaignMessage,
-  WhatsappTemplateData,
   CampaignDataProps,
   Product,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  CampaignMobilePreview,
-  processProductText,
-  processText,
-} from '../../create-campaigns/views';
+import { processProductText, processText } from '../../create-campaigns/views';
 import dayjs from 'dayjs';
 import _ from 'lodash';
 import {
@@ -200,9 +195,9 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       setCampaignData({
         campaignName: data_?.campaignName ?? '',
@@ -266,15 +261,66 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 funnel?.MESSAGE_SENT?.number ??
                 funnel?.MESSAGE_DELIVERED?.number ??
                 0,
+              id: 'SENT,MESSAGE_SENT',
             },
-            { name: 'Impressions', value: funnel?.MESSAGE_SEEN?.number ?? 0 },
-            { name: 'Engaged', value: funnel?.engaged?.number ?? 0 },
-            { name: 'Ordered', value: funnel?.orderedCount?.number ?? 0 },
-            { name: 'Error', value: funnel?.error?.number ?? 0 },
+            {
+              name: 'Impressions',
+              value: funnel?.MESSAGE_SEEN?.number ?? 0,
+              id: 'IMPRESSIONS,MESSAGE_SEEN',
+            },
+            {
+              name: 'Engaged',
+              value: funnel?.engaged?.number ?? 0,
+              id: 'ENGAGED,ENGAGED',
+            },
+            {
+              name: 'Ordered',
+              value: funnel?.orderedCount?.number ?? 0,
+              id: 'ORDERED,ORDERED',
+            },
+            {
+              name: 'Error',
+              value: funnel?.error?.number ?? 0,
+              id: 'ERROR,ERROR',
+            },
           ]}
+          // formattedKey
+          // :
+          // "SENT"
+          // key
+          // :
+          // "MESSAGE_SENT"
+          // 1
+          // :
+          // {key: "MESSAGE_SEEN", formattedKey: "IMPRESSIONS"}
+          // formattedKey
+          // :
+          // "IMPRESSIONS"
+          // key
+          // :
+          // "MESSAGE_SEEN"
+          // 2
+          // :
+          // {key: "ENGAGED", formattedKey: "ENGAGED"}
+          // formattedKey
+          // :
+          // "ENGAGED"
+          // key
+          // :
+          // "ENGAGED"
+          // 3
+          // :
+          // {key: "ERROR", formattedKey: "ERROR"}
+          // formattedKey
+          // :
+          // "ERROR"
+          // key
+          // :
+          // "ERROR"
           navigateToCampaignCustomers={(status: string) => {
-            // setSelectedTab && setSelectedTab('Customers Stats');
-            // setSelectedStatusFilter && setSelectedStatusFilter(status);
+            setSelectedTab && setSelectedTab('Customers Stats');
+            setSelectedStatusFilter && setSelectedStatusFilter(status);
+            ['MESSAGE_SENT', 'MESSAGE_SEEN', 'ENGAGED'];
           }}
           isDataLoading={data?.isLoading}
         />
@@ -294,15 +340,15 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 ? campaignData.productView === 'LIST'
                   ? '#8C3CFF'
                   : campaignData.productView === 'CUSTOM'
-                  ? '#d9d9d9'
-                  : '#D99100'
+                    ? '#d9d9d9'
+                    : '#D99100'
                 : '-',
               color: campaignData.productView
                 ? campaignData.productView === 'LIST'
                   ? '#fff'
                   : campaignData.productView === 'CUSTOM'
-                  ? '#000'
-                  : '#fff'
+                    ? '#000'
+                    : '#fff'
                 : '#fff',
             }}
           >
@@ -310,8 +356,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({
               ? campaignData.productView === 'LIST'
                 ? 'One Frame'
                 : campaignData.productView === 'CUSTOM'
-                ? 'Custom'
-                : 'Carousel'
+                  ? 'Custom'
+                  : 'Carousel'
               : '-'}
           </div>
         </div>
@@ -402,7 +448,7 @@ const MobilePreview = ({
               {
                 messages: [
                   titleTruncate(product?.name, 28),
-                  Number(product?.price)?.toString(),
+                  (Number(product?.price) / 100)?.toString(),
                 ],
                 productDescription: templateProduct?.productDescription ?? '',
               },

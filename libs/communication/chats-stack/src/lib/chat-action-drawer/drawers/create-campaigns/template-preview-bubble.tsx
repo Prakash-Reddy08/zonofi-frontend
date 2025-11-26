@@ -101,9 +101,7 @@ export function TemplatePreviewBubble(props: ITemplatePreviewBubbleProps) {
             {
               text: `🏠 ${worpaceSpaceName}\n------------------------------\n📋*Price List*\n\nCheck out our latest price list available now!🎯\n\n1. ${
                 toTitleCase(selectedPriceListItem?.[0]?.name) || ''
-              }\n2. ${
-                toTitleCase(selectedPriceListItem?.[1]?.name) || ''
-              }\n3. ${
+              }\n2. ${toTitleCase(selectedPriceListItem?.[1]?.name) || ''}\n3. ${
                 toTitleCase(selectedPriceListItem?.[2]?.name) || ''
               }\n\n⏳ Hurry, these prices are only valid until *${
                 expiryDate ? expiryDate?.format('DD-MM-YYYY') : 'it last'

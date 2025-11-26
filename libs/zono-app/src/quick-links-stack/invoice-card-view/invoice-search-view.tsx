@@ -78,9 +78,9 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   };
 
   const renderInvoiceInfoCard = useCallback(
-    (item: Invoice) => (
+    (item: Invoice, index: number) => (
       <InvoiceInfoCard
-        key={item.id}
+        key={`${item?.id}-${index}`}
         item={item}
         screen={screen}
         onPaymentInvoicePress={

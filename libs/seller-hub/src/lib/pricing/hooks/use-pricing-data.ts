@@ -95,6 +95,7 @@ export const usePricingData = (pathname: string) => {
     isPageLoading,
     onScroll,
     resetAll,
+    isEndOfList,
   } = usePaginatedList<CustomerData | CfaData>({
     fetchDataApiCall: fetchCustomersOrCfas,
     apiResponseData:
@@ -109,6 +110,21 @@ export const usePricingData = (pathname: string) => {
       pricingType === PricingType.CFA
         ? cfaListApiResponse.isError
         : customerListApiResponse.isError,
+
+    paginationMeta: {
+      startRecord:
+        pricingType === PricingType.CFA
+          ? cfaListApiResponse?.data?.startRecord || 0
+          : customerListApiResponse?.data?.startRecord || 0,
+      endRecord:
+        pricingType === PricingType.CFA
+          ? cfaListApiResponse?.data?.endRecord || 0
+          : customerListApiResponse?.data?.endRecord || 0,
+      totalCount:
+        pricingType === PricingType.CFA
+          ? cfaListApiResponse?.data?.totalCount || 0
+          : customerListApiResponse?.data?.totalCount || 0,
+    },
   });
 
   useEffect(() => {
@@ -151,5 +167,6 @@ export const usePricingData = (pathname: string) => {
     onCustomerSelect,
     onScroll,
     setShowSearch,
+    isEndOfList,
   };
 };

@@ -172,7 +172,7 @@ export const PrincipleInviteModal = forwardRef(
                 />
                 <CustomText
                   titleText={Strings.MOBILE_NUMBER}
-                  valueText={`+91 ${data?.phone?.substring(3)}`}
+                  valueText={`+${data?.phone}`}
                 />
               </View>
 

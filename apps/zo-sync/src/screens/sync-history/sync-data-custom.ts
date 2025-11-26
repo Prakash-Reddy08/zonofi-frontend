@@ -341,7 +341,9 @@ export const useSyncNowCustom = () => {
       if (!configDataOrder?.settings?.isSalesOrder) {
         toast.warning(
           'Please select a sales order to export data on the settings!',
-          { position: 'top-right' }
+          {
+            position: 'top-right',
+          }
         );
         return;
       }
@@ -453,10 +455,9 @@ export const useSyncNowCustom = () => {
 
         console.log('Formatted Data for Excel:', formattedData);
 
-        // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
-          formattedData
-        );
+        const { success, filePath } =
+          // @ts-ignore
+          await window.electron.saveSalesOrdersCSV(formattedData);
 
         const updatedResponse = response.map((order: any) => ({
           ...order,

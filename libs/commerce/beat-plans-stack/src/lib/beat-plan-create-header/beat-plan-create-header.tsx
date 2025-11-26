@@ -38,9 +38,7 @@ export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
         <span className=".primary-font-regular primary-font-semibold">
           {isUpdate
             ? 'Edit Beat Plan'
-            : `Create Beat Plan By ${
-                lastSegment === 'route' ? 'Route' : 'Customers'
-              }`}
+            : `Create Beat Plan By ${lastSegment === 'route' ? 'Route' : 'Customers'}`}
         </span>
       </div>
       <div className="beat-plan-headers-container-right">

@@ -2,7 +2,7 @@ import ZotokLogo from './svgs/ZoTok_Logo.svg?url';
 import InfoIcon from './svgs/infoIcon.svg?url';
 import RightArrow from './svgs/RightArrow.svg?url';
 // import RightArrowComponent from './svgs/RightArrow.svg?react';
-import { ReactComponent as RightArrowComponent } from './svgs/RightArrow.svg';
+import RightArrowComponent from './svgs/RightArrow.svg?component';
 import RightArrowIcon from './svgs/right_arrow.svg?url';
 import CompanyNameIcon from './svgs/CompanyIcon.svg?url';
 import GstinIcon from './svgs/GST_doc.svg?url';
@@ -13,7 +13,7 @@ import Location from './svgs/Location.svg?url';
 import ArrowRight from './svgs/arrow_right.svg?url';
 import ArrowLeft from './svgs/arrow_left.svg?url';
 // import ArrowLeftComponent from './svgs/arrow_left.svg?react';
-import { ReactComponent as ArrowLeftComponent } from './svgs/arrow_left.svg';
+import ArrowLeftComponent from './svgs/arrow_left.svg?component';
 import SuccessTick from './svgs/Success_Tick.svg?url';
 import PhoneIcon from './svgs/Phone.svg?url';
 import UserIcon from './svgs/user.svg?url';
@@ -32,23 +32,23 @@ import ErrorWhite from './svgs/error-white.svg?url';
 import CloseWhite from './svgs/close-white.svg?url';
 import InfoGreyFillIcon from './svgs/info-grey-fill.svg?url';
 // import InfoGreyFillIconComponent from './svgs/info-grey-fill.svg?react';
-import { ReactComponent as InfoGreyFillIconComponent } from './svgs/info-grey-fill.svg';
+import InfoGreyFillIconComponent from './svgs/info-grey-fill.svg?component';
 // import CompanyNameIconComponent from './svgs/CompanyIcon.svg?react';
-import { ReactComponent as CompanyNameIconComponent } from './svgs/CompanyIcon.svg';
+import CompanyNameIconComponent from './svgs/CompanyIcon.svg?component';
 // import CalendarIconComponent from './svgs/calendar.svg?react';
-import { ReactComponent as CalendarIconComponent } from './svgs/calendar.svg';
+import CalendarIconComponent from './svgs/calendar.svg?component';
 // import GstinIconComponent from './svgs/GST_doc.svg?react';
-import { ReactComponent as GstinIconComponent } from './svgs/GST_doc.svg';
+import GstinIconComponent from './svgs/GST_doc.svg?component';
 // import TradeIconComponent from './svgs/TradeIcon.svg?react';
-import { ReactComponent as TradeIconComponent } from './svgs/TradeIcon.svg';
+import TradeIconComponent from './svgs/TradeIcon.svg?component';
 // import LocationIconComponent from './svgs/Location.svg?react';
-import { ReactComponent as LocationIconComponent } from './svgs/Location.svg';
+import LocationIconComponent from './svgs/Location.svg?component';
 // import UserIconComponent from './svgs/user.svg?react';
-import { ReactComponent as UserIconComponent } from './svgs/user.svg';
+import UserIconComponent from './svgs/user.svg?component';
 // import EmailIconComponent from './svgs/email.svg?react';
-import { ReactComponent as EmailIconComponent } from './svgs/email.svg';
+import EmailIconComponent from './svgs/email.svg?component';
 // import PhoneIconComponent from './svgs/Phone.svg?react';
-import { ReactComponent as PhoneIconComponent } from './svgs/Phone.svg';
+import PhoneIconComponent from './svgs/Phone.svg?component';
 import CompletedIconComp from './svgs/Success_Tick.svg?url';
 import InputInfo from './svgs/input_info.svg?url';
 import InputInfoError from './svgs/infput_info_error.svg?url';
@@ -109,21 +109,21 @@ import VerticalDivider from './svgs/vertical-divider.svg?url';
 import HorizontalDivider from './svgs/horizontal-divider.svg?url';
 import ProfileIcon from './svgs/profile-icon.svg?url';
 // import VideoCallIcon from './svgs/video-call-icon.svg?react';
-import { ReactComponent as VideoCallIcon } from './svgs/video-call-icon.svg';
+import VideoCallIcon from './svgs/video-call-icon.svg?component';
 // import AudioCallIcon from './svgs/audio-call-icon.svg?react';
-import { ReactComponent as AudioCallIcon } from './svgs/audio-call-icon.svg';
+import AudioCallIcon from './svgs/audio-call-icon.svg?component';
 import InfoFillIcon from './svgs/info-fill-icon.svg';
 // import InfoFillIconComponent from './svgs/info-fill-icon.svg?react';
-import { ReactComponent as InfoFillIconComponent } from './svgs/info-fill-icon.svg';
+import InfoFillIconComponent from './svgs/info-fill-icon.svg?component';
 import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg';
 // import InfoFillWhiteIconComponent from './svgs/info-fill-white-icon.svg?react';
-import { ReactComponent as InfoFillWhiteIconComponent } from './svgs/info-fill-white-icon.svg';
+import InfoFillWhiteIconComponent from './svgs/info-fill-white-icon.svg?component';
 import AddGreenIcon from './svgs/add-green-icon.svg?url';
 import StickerGreenIcon from './svgs/sticker-green-icon.svg?url';
 import WhatsappSendIcon from './svgs/whatsapp-send-icon.svg?url';
 import MonitorImage from './pngs/monitor-image.png';
 import SendOutlinedIcon from './svgs/send-outlined-icon.svg?url';
-import { ReactComponent as SendOutlinedIconComponent } from './svgs/send-outlined-icon.svg';
+import SendOutlinedIconComponent from './svgs/send-outlined-icon.svg?component';
 import MobileWhatsappBackground from './pngs/mobile-whatsapp-background.png';
 import BackIcon from './svgs/back-icon.svg?url';
 import AddBlueIcon from './svgs/add-blue.svg?url';
@@ -143,8 +143,10 @@ import ArrowLeftBlue from './svgs/arrow-left-blue.svg?url';
 import ErrorRobotImage from './pngs/error-robot-image.png';
 import EyeGreenIcon from './svgs/eye-green-icon.svg?url';
 import WorkingAwesome from './gifs/working-awesome.gif';
-import WhatsappIcon from './svgs/whatsapp-icon.svg?url';
+import WhatsappIcon from './svgs/whatsapp-icon.svg';
 import MenuTooltipImage from './pngs/menu-tooltip-image.png';
+import SearchIcon from './svgs/search-icon.svg';
+import GlobeIconComponent from './svgs/globe-icon.svg?component';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -240,6 +242,8 @@ export const SVGS = {
   ArrowLeftBlue,
   EyeGreenIcon,
   WhatsappIcon,
+  SearchIcon,
+  GlobeIconComponent,
 };
 
 export const PNGS = {

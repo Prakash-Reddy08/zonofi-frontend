@@ -1,98 +1,98 @@
 .principal-user-drawer-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  flex: 1;
+}
+
+.add-principal-modal-header {
+  background-color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  padding: 16px;
+  align-items: center;
+  border-bottom: 1px solid #d9d9d9;
+
+  &-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .principal-drawer-edit-icon {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-top: 30px;
-    flex: 1;
+    padding: 6px;
+    box-sizing: border-box;
+    cursor: pointer;
+    margin: 0;
+    position: relative;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
   }
 
-  .add-principal-modal-header {
-    background-color: #ffffff;
+  .principal-drawer-close-icon {
     display: flex;
-    justify-content: space-between;
-    padding: 16px;
+    justify-content: center;
     align-items: center;
-    border-bottom: 1px solid #d9d9d9;
+    padding: 8px;
+    box-sizing: border-box;
+    cursor: pointer;
+    margin: 0;
+    position: relative;
+    border-radius: 4px;
 
-    &-right {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .principal-drawer-edit-icon {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 6px;
-      box-sizing: border-box;
-      cursor: pointer;
-      margin: 0;
-      position: relative;
-      border-radius: 4px;
-
-      &:hover {
-        background-color: #ebf6fd;
-      }
-    }
-
-    .principal-drawer-close-icon {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 8px;
-      box-sizing: border-box;
-      cursor: pointer;
-      margin: 0;
-      position: relative;
-      border-radius: 4px;
-
-      &:hover {
-        background-color: #ebf6fd;
-      }
+    &:hover {
+      background-color: #ebf6fd;
     }
   }
+}
 
-  .add-principal-modal-super-body {
-    margin: 16px;
+.add-principal-modal-super-body {
+  margin: 16px;
 
-    &-item {
+  &-item {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    margin-top: 10px;
+
+    &-title {
+      color: rgb(0, 0, 0);
+      font-size: 14px;
+    }
+
+    &-content {
       display: flex;
-      flex-direction: column;
-      gap: 16px;
-      padding: 16px;
-      background-color: #ffffff;
-      border-radius: 12px;
-      margin-top: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
 
-      &-title {
-        color: rgb(0, 0, 0);
-        font-size: 14px;
-      }
-
-      &-content {
+      &-row {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 12px;
+        flex-direction: column;
+        gap: 2px;
+        width: 48%;
 
-        &-row {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          width: 48%;
+        &-head {
+          color: rgb(140, 140, 140);
+          font-size: 12px;
+          padding-bottom: 4px;
+        }
 
-          &-head {
-            color: rgb(140, 140, 140);
-            font-size: 12px;
-            padding-bottom: 4px;
-          }
-
-          &-value {
-            font-size: 14px;
-            color: rgb(36, 43, 53);
-          }
+        &-value {
+          font-size: 14px;
+          color: rgb(36, 43, 53);
         }
       }
     }
   }
+}

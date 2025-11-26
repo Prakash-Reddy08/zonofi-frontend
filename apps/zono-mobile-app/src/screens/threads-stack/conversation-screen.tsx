@@ -31,7 +31,6 @@ import {
   ConversationModalRef,
   InviteUserType,
   ScreenWrapper,
-  Strings,
   UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
@@ -320,7 +319,7 @@ export const ConversationScreen: React.FC<
       case ChatActionType.SEND_ORDER_RECEIPT:
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
+          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEN,
         });
         break;
       case ChatActionType.SEND_PAYMENT_RECEIPT:
@@ -386,6 +385,9 @@ export const ConversationScreen: React.FC<
         break;
       case 'modify_tags':
         ref?.current?.onModifyTags();
+        break;
+      case 'view_contact':
+        ref?.current?.onViewContact();
         break;
       default:
         break;

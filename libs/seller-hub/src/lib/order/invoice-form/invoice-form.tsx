@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './invoice-form.scss';
-import { Text, View } from '../../common';
 import { ZoHubInputText } from '../../components';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -30,7 +29,7 @@ import { TextField } from '@mui/material';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import InvoiceDipatchNoteForm from '../create-dispatch-note/components/invoice-dipatch-note-form';
 import {
-  getCurrenySign,
+  getCurrencySign,
   isValidCurrencyAmount,
 } from '@zonofi/common/functions/format-amount';
 
@@ -495,16 +494,16 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   }, [createInvoiceWithFileResponse]);
 
   return (
-    <View className="invoice-form-container">
-      <View className="invoice-form-container-header">
-        <Text className="invoice-form-container-header-text font-semibold">
+    <div className="invoice-form-container">
+      <div className="invoice-form-container-header">
+        <span className="invoice-form-container-header-text font-semibold">
           INVOICE DETAILS
-        </Text>
-        <Text className="invoice-form-container-header-description font-regular">
+        </span>
+        <span className="invoice-form-container-header-description font-regular">
           The information below is pre-populated from the uploaded image{' '}
-        </Text>
-      </View>
-      <View className="invoice-form-container-input font-regular">
+        </span>
+      </div>
+      <div className="invoice-form-container-input font-regular">
         <ZoHubInputText
           label="Order Numbers"
           name="Order Numbers"
@@ -566,7 +565,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           name="Invoice Amount"
           onBlur={() => {}}
           borderColor="#8C8C8C"
-          startAdornment={getCurrenySign()}
+          startAdornment={getCurrencySign()}
           inputFieldProps={{
             name: 'Invoice Amount',
             value: invoiceDetails?.invoiceAmount,
@@ -701,25 +700,25 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             width: '100%',
           }}
         />
-        <View className="invoice-form-container-input-dispatch-note-form">
+        <div className="invoice-form-container-input-dispatch-note-form">
           <InvoiceDipatchNoteForm
             invoiceDetails={invoiceDetails}
             dispatchNoteData={dispatchNoteData}
             onChange={onChangeEvent}
             errorInput={errorInput}
           />
-        </View>
-      </View>
-      <View className="invoice-form-container-footer">
-        <View
+        </div>
+      </div>
+      <div className="invoice-form-container-footer">
+        <div
           className="invoice-form-container-footer-btn"
-          onPress={onCreateInvoiceBtnClick}
+          onClick={onCreateInvoiceBtnClick}
         >
-          <Text className="invoice-form-container-footer-btn-text font-semibold">
+          <span className="invoice-form-container-footer-btn-text font-semibold">
             Create Dispatch
-          </Text>
-        </View>
-      </View>
-    </View>
+          </span>
+        </div>
+      </div>
+    </div>
   );
 };

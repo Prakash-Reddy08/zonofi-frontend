@@ -1,8 +1,7 @@
 import React from 'react';
 import './pricing-screen.scss';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
-  View,
   SVGS,
   EmptyStateView,
   CustomerCard,
@@ -13,7 +12,8 @@ import {
   SELLER_WEBAPP_ROUTES,
   HeaderCard,
   CustomerSkeleton,
-  Text,
+  EndListView,
+  useScroll,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
@@ -34,85 +34,103 @@ export const PricingScreen: React.FC = () => {
     texts,
     showSearch,
     isLoading,
-    isPageLoading,
     lastItemRef,
     pricingType,
     onCustomerSelect,
     onScroll,
     setShowSearch,
     debouncedSearchValue,
+    isEndOfList,
   } = usePricingData(pathname);
 
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
+
   return (
-    <BaseLayout
-      headerProps={{
-        title: texts.title,
-        rightIcons: [
-          {
-            icon: <SearchIcon color="#fff" />,
-            onPress: () => setShowSearch((prev) => !prev),
+    <>
+      <BaseLayout
+        headerProps={{
+          title: texts.title,
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#fff" />,
+              onPress: () => setShowSearch((prev) => !prev),
+            },
+          ],
+          search: {
+            enabled: showSearch,
+            onSearchAction: () => setShowSearch((prev) => !prev),
+            placeholderText: texts.searchPlaceholder,
           },
-        ],
-        search: {
-          enabled: showSearch,
-          onSearchAction: () => setShowSearch((prev) => !prev),
-          placeholderText: texts.searchPlaceholder,
-        },
-      }}
-      screenProps={{ onScroll }}
-    >
-      <View className="customer-pricing-container">
-        <HeaderCard
-          title={texts.selectHeading}
-          subtitle={texts.selectSubHeading}
-        />
+        }}
+        screenProps={{ disableScroll: true }}
+      >
+        <div
+          className="customer-pricing-container"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          ref={scrollRef}
+          onScroll={onScroll}
+        >
+          <HeaderCard
+            title={texts.selectHeading}
+            subtitle={texts.selectSubHeading}
+          />
 
-        {isLoading ? (
-          <CustomerSkeleton className="pricing-skeleton-view" />
-        ) : (
-          <View
-            className={`customer-list-container ${
-              selectedItems ? 'with-padding-bottom' : ''
-            }`}
-          >
-            {isEmpty(customerOrCfaData) && (
-              <EmptyStateView
-                imageSrc={SVGS.NoCustomer}
-                message={texts.emptyStateMessage}
-              />
-            )}
-            {showSearch &&
-              typeof debouncedSearchValue === 'string' &&
-              debouncedSearchValue?.length > 0 && (
-                <Text className="customer-list-container--search-results font-regular">
-                  {customerOrCfaData?.length} result
-                  {customerOrCfaData?.length > 1 ? 's' : ''} found for "
-                  <Text className="font-semibold">{debouncedSearchValue}</Text>"
-                </Text>
+          {isLoading ? (
+            <CustomerSkeleton className="pricing-skeleton-view" />
+          ) : (
+            <div
+              className={`customer-list-container ${
+                selectedItems ? 'with-padding-bottom' : ''
+              }`}
+            >
+              {isEmpty(customerOrCfaData) ? (
+                <EmptyStateView
+                  imageSrc={SVGS.NoCustomer}
+                  message={texts.emptyStateMessage}
+                />
+              ) : (
+                <>
+                  {showSearch &&
+                    typeof debouncedSearchValue === 'string' &&
+                    debouncedSearchValue?.length > 0 && (
+                      <span className="customer-list-container--search-results font-regular">
+                        {customerOrCfaData?.length} result
+                        {customerOrCfaData?.length > 1 ? 's' : ''} found for "
+                        <span className="font-semibold">
+                          {debouncedSearchValue}
+                        </span>
+                        "
+                      </span>
+                    )}
+                  {customerOrCfaData.map((item, index) => (
+                    <CustomerCard
+                      key={item.id}
+                      customer={item}
+                      onCheckboxToggle={onCustomerSelect}
+                      onCustomerSelect={onCustomerSelect}
+                      isFirst={index === 0}
+                      isLast={index === customerOrCfaData.length - 1}
+                      selectionMode="single"
+                      selectedItem={selectedItems?.id === item.id}
+                      titleKey="companyName"
+                      fallbackKeys={['supplierName']}
+                      showCountryCode={pricingType === PricingType.CFA}
+                    />
+                  ))}
+                  <div ref={lastItemRef} className="pricing-last-item" />
+                  {!isEndOfList && <SpinnerLoader />}
+                  {isEndOfList && <EndListView />}
+                </>
               )}
-            {customerOrCfaData.map((item, index) => (
-              <CustomerCard
-                key={item.id}
-                customer={item}
-                onCheckboxToggle={onCustomerSelect}
-                onCustomerSelect={onCustomerSelect}
-                isFirst={index === 0}
-                isLast={index === customerOrCfaData.length - 1}
-                selectionMode="single"
-                selectedItem={selectedItems?.id === item.id}
-                titleKey="companyName"
-                fallbackKeys={['supplierName']}
-                showCountryCode={pricingType === PricingType.CFA}
-              />
-            ))}
-          </View>
-        )}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
-      </View>
-
+            </div>
+          )}
+        </div>
+      </BaseLayout>
       {selectedItems && (
-        <View className="customer-pricing-button-view">
+        <div className="customer-pricing-button-view">
           <CommonButton
             text="Next"
             onPress={() => {
@@ -131,8 +149,8 @@ export const PricingScreen: React.FC = () => {
             }}
             loading={false}
           />
-        </View>
+        </div>
       )}
-    </BaseLayout>
+    </>
   );
 };

@@ -1,6 +1,7 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import React from 'react';
@@ -16,10 +17,10 @@ import {
   CustomTextInputItems,
   CustomListInputItems,
 } from '@zonofi/seller-design-system';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 
 interface CampaignCustomersProps {
@@ -125,9 +126,9 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
         right={[
           'search',
           'other',
-          //@ts-ignore
-          ...(isUserPermittedToEditCampaign ? ['add'] : []),
-          //@ts-ignore
+          ...((isUserPermittedToEditCampaign
+            ? ['add']
+            : []) as HeaderFeatures[]),
           'action',
         ]}
         heading={{

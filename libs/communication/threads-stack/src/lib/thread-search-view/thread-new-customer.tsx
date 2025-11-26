@@ -1,16 +1,11 @@
+import { appendCountryCode } from '@zonofi/common';
 import { triggerToast } from '@zonofi/seller-design-system';
 import {
-  ChannelTypeEnum,
   NotificationTypeEnum,
   OrderImportSourceEnum,
-  dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
-  updateCurrentChannel,
-  upsertChannel,
   useAppSelector,
-  useBulkCustomersUploadMutation,
-  useCreateCustomerThreadMutation,
   useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
@@ -89,24 +84,10 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       });
       return;
     }
-    // createCustomerThreadApi({
-    //   sellerWorkspaceId: workSpaceId,
-    //   customers: [
-    //     {
-    //       phone: '091' + newMemberDetails.mobile,
-    //       senderWorkspaceId: workSpaceId,
-    //       customerDetails: {
-    //         name: newMemberDetails.customerName,
-    //         companyName: newMemberDetails.firmName,
-    //         customerCode: newMemberDetails.customerCode,
-    //       },
-    //     },
-    //   ],
-    // });
 
     createCustomerThreadApi({
       senderWorkspaceId: workSpaceId,
-      phone: '091' + newMemberDetails.mobile,
+      phone: appendCountryCode(newMemberDetails.mobile),
       customerDetails: {
         name: newMemberDetails.customerName,
         companyName: newMemberDetails.firmName,
@@ -128,13 +109,6 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
     if (createCustomerThreadApiRes.isSuccess) {
       const customerCompanyName =
         createCustomerThreadApiRes?.data?.data?.customerDetails?.companyName;
-      // let customerNameRes = '';
-      // if (
-      //   createCustomerThreadApiRes?.data?.message
-      // ) {
-      //   const customerGroup = data?.createdCustomers || data?.updatedCustomers;
-
-      //   customerNameRes = customerGroup?.[0]?.customerDetails?.companyName;
       onClose();
       triggerToast({
         title: 'New Customer Added',
@@ -146,26 +120,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         poFileId: '',
         orderType: '',
       });
-      // } else if (createCustomerThreadApiRes?.data?.errors[0]?.message) {
-      //   setErrorModal({
-      //     show: true,
-      //     message: createCustomerThreadApiRes?.data?.errors[0]?.message,
-      //   });
-      // }
 
-      // const thread = data?.customerThread;
-      // const { id: threadId } = thread || {};
-      // dispatch(
-      //   upsertChannel({
-      //     [threadId]: {
-      //       ...thread,
-      //       type: ChannelTypeEnum.CUSTOMERTHREAD,
-      //       customerId: inviteIdRes,
-      //       isActive: true,
-      //     },
-      //   })
-      // );
-      // dispatch(updateCurrentChannel(threadId));
       setSearchText && setSearchText();
     }
   }, [createCustomerThreadApiRes]);

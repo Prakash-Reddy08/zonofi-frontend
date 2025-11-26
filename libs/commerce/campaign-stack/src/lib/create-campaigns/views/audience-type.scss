@@ -1,5 +1,4 @@
 .campaign-audience-type {
-
   min-width: 328px;
   max-width: 328px;
   width: 328px;
@@ -8,6 +7,8 @@
   background-color: #fff;
   height: max-content;
   padding: 16px;
+  max-height: -webkit-fill-available;
+  overflow-y: scroll;
   &-radio-btn {
     display: flex;
     flex-direction: column;

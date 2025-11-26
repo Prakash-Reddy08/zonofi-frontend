@@ -18,6 +18,12 @@ import {
   getTourDataFromFirbase,
   useOrgsUpdateCustomersMutation,
   getIsTourActive,
+  getNonPlatformCustomerData,
+  useAddChannelMemberNonPlatformMutation,
+  updateNonPlatformCustomerData,
+  getCurrentChannelId,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -30,10 +36,7 @@ import {
 import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+import { appendCountryCode } from '@zonofi/common';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -134,6 +137,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
 
+  const [
+    addChannelMemberNonPlatformAPI,
+    addChannelMemberNonPlatformAPIResponse,
+  ] = useAddChannelMemberNonPlatformMutation();
+  const currentChannelId = useAppSelector(getCurrentChannelId);
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
       setIsOpenDrawer({ open: true, type: 'new' });
@@ -186,6 +194,18 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         language: '',
       });
       setCustomFields([]);
+    }
+  }, [isOpenDrawer]);
+
+  const nonPlatformCustomerData = useAppSelector(getNonPlatformCustomerData);
+
+  React.useEffect(() => {
+    if (isOpenDrawer?.open) {
+      setFormData({
+        ...formData,
+        name: nonPlatformCustomerData?.displayName || '',
+        mobile: nonPlatformCustomerData?.phoneNumber || '',
+      });
     }
   }, [isOpenDrawer]);
 
@@ -335,15 +355,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     );
   };
 
-  const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
-    if (!validateFormData()) {
-      console.log('Form submitted successfully:', formData);
-      return;
-    }
-    function cleanObject(obj: any): any {
-      if (!_.isPlainObject(obj)) return obj;
+  function cleanObject(obj: any): any {
+    if (!_.isPlainObject(obj)) return obj;
 
-      return Object.entries(obj).reduce((acc, [key, value]) => {
+    return Object.entries(obj).reduce(
+      (acc, [key, value]) => {
         if (_.isPlainObject(value)) {
           const cleanedValue = cleanObject(value);
           if (!_.isEmpty(cleanedValue)) {
@@ -353,7 +369,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           acc[key] = value;
         }
         return acc;
-      }, {} as Record<string, any>);
+      },
+      {} as Record<string, any>
+    );
+  }
+
+  const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
+    if (!validateFormData()) {
+      console.log('Form submitted successfully:', formData);
+      return;
     }
 
     try {
@@ -362,47 +386,58 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
           )
         : [];
-      const customAttributes = customFields?.reduce((acc, item) => {
-        const id = item?.id || '';
-        const value = item?.value;
+      const customAttributes = customFields?.reduce(
+        (acc, item) => {
+          const id = item?.id || '';
+          const value = item?.value;
 
-        const hasValue =
-          value !== null &&
-          value !== undefined &&
-          (typeof value === 'string' ? value.trim() !== '' : true);
+          const hasValue =
+            value !== null &&
+            value !== undefined &&
+            (typeof value === 'string' ? value.trim() !== '' : true);
 
-        if (!item?.isRequired && !hasValue) {
+          if (!item?.isRequired && !hasValue) {
+            return acc;
+          }
+
+          if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
+            const selectedOptions = (value as AttributeOptionValue[])
+              ?.filter((option) => option?.isSelected)
+              .map((option) => option?.textOptionValue);
+
+            if (item?.isRequired || selectedOptions.length > 0) {
+              acc[id] = selectedOptions;
+            }
+          } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
+            const numericValue = Number(value);
+            if (item?.isRequired || !isNaN(numericValue)) {
+              acc[id] = isNaN(numericValue) ? 0 : numericValue;
+            }
+          } else {
+            acc[id] = (value as string) || '';
+          }
+
           return acc;
-        }
-
-        if (item?.fieldType === FieldTypeEnum.MULTI_PICKLIST) {
-          const selectedOptions = (value as AttributeOptionValue[])
-            ?.filter((option) => option?.isSelected)
-            .map((option) => option?.textOptionValue);
-
-          if (item?.isRequired || selectedOptions.length > 0) {
-            acc[id] = selectedOptions;
-          }
-        } else if (item?.fieldType === FieldTypeEnum.NUMBER) {
-          const numericValue = Number(value);
-          if (item?.isRequired || !isNaN(numericValue)) {
-            acc[id] = isNaN(numericValue) ? 0 : numericValue;
-          }
-        } else {
-          acc[id] = (value as string) || '';
-        }
-
-        return acc;
-      }, {} as Record<string, string | string[] | number>);
+        },
+        {} as Record<string, string | string[] | number>
+      );
 
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
-        phone: '091' + formData?.mobile,
-        phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
+        phone:
+          isOpenDrawer.type === 'new'
+            ? appendCountryCode(formData?.mobile)
+            : formData.mobile,
+        ...(isOpenDrawer.type === 'new' && {
+          phone2: appendCountryCode(formData?.mobile2),
+        }),
         customerDetails: {
           name: formData?.name,
           companyName: formData?.firmName,
-          telephone: '091' + formData?.mobile,
+          telephone:
+            isOpenDrawer.type === 'new'
+              ? appendCountryCode(formData?.mobile)
+              : formData.mobile,
           email: formData?.email,
           CSTNumber: formData?.cst,
           gstin: formData?.gst,
@@ -566,6 +601,16 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [updateCustomerResponse]);
 
   useEffect(() => {
+    if (addChannelMemberNonPlatformAPIResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: 'Customer added to group successfully!',
+        })
+      );
+    }
+  }, [addChannelMemberNonPlatformAPIResponse]);
+
+  useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
       onCloseAddCustomerDrawer(true);
       dispatch(
@@ -574,6 +619,25 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
+        })
+      );
+
+      if (nonPlatformCustomerData?.id) {
+        addChannelMemberNonPlatformAPI({
+          nonPlatformMemberId: nonPlatformCustomerData?.id,
+          sellerWorkspaceId: workspaceId,
+          payload: {
+            channelId: currentChannelId,
+            customerId: createNewCustomerAPIResponse?.data?.data?.inviteId,
+          },
+        });
+      }
+
+      dispatch(
+        updateNonPlatformCustomerData({
+          id: '',
+          displayName: '',
+          phoneNumber: '',
         })
       );
       setFormEdited?.(false);
@@ -638,8 +702,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         inviteId: details?.id,
         name: details?.name || '',
         code: details?.distributorCode || '',
-        mobile: details?.invite?.phone?.substring(3) || '',
-        mobile2: details?.invite?.phone2?.substring(3) || '',
+        mobile: details?.invite?.phone || '',
+        mobile2: details?.invite?.phone2 || '',
         email: details?.email || '',
         pin: details?.postalCode || '',
         city: details?.cityName || '',

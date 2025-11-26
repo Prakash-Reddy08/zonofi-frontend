@@ -13,7 +13,7 @@ import {
   TemplateParams,
 } from '@zonofi/common';
 import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
-import i18next from 'i18next';
+import { i18nService } from '@zonofi/i18n';
 import {
   getCampaignParams,
   getInvoiceTemplateParams,
@@ -26,19 +26,19 @@ import { TemplateComponentsMap } from '../constants';
 
 const extractSubtype = (url: any): string => {
   if (typeof url === 'object') url = url?.[0]?.url;
+  if (typeof url !== 'string' || !url) return 'official';
 
-  let pathParts: string[] = [];
   try {
-    const parsedUrl = new URL(url, window.location.origin);
-    pathParts = parsedUrl.pathname.split('/');
+    const cleanedUrl = url.replace(/^[a-zA-Z]+:\/\//, '').split(/[?#]/)[0];
+    const pathParts = cleanedUrl.split('/').filter(Boolean);
+
+    const subtype = pathParts.find((part) =>
+      ['official', 'provisional'].includes(part.toLowerCase())
+    );
+    return subtype || 'official';
   } catch {
     return 'official';
   }
-
-  const subtype = pathParts.find((part) =>
-    ['official', 'provisional'].includes(part.toLowerCase())
-  );
-  return subtype || 'official';
 };
 
 export const generateMediaParams = (
@@ -61,7 +61,7 @@ export const generateMediaParams = (
         documentType: 'dispatch',
         entityId: data?.dispatchId || data?.id,
         mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
-        subType: 'courier_receipt',
+        // subType: 'courier_receipt',
       };
     }
     default:
@@ -96,35 +96,35 @@ export const getCampaignStatus = (
       return {
         type: 'order_approved',
         timetoken: actions['Approved'],
-        text: i18next.t('chats:VIEW_ORDER'),
+        text: i18nService.t('chats:VIEW_ORDER'),
       };
     }
     if ('SubmittedByCustomer' in actions) {
       return {
         type: 'order_submitted',
         timetoken: actions['SubmittedByCustomer'],
-        text: i18next.t('chats:ACCEPT_ORDER'),
+        text: i18nService.t('chats:ACCEPT_ORDER'),
       };
     }
     if ('AddingItems' in actions) {
       return {
         type: 'order_draft',
         timetoken: actions['AddingItems'],
-        text: i18next.t('chats:CHECKOUT_ORDER'),
+        text: i18nService.t('chats:CHECKOUT_ORDER'),
       };
     }
     if ('EX_MESSAGE_ENGAGED' in actions || 'MESSAGE_ENGAGED' in actions) {
       return {
         type: 'engaged',
         timetoken: actions['EX_MESSAGE_ENGAGED'] || actions['MESSAGE_ENGAGED'],
-        text: i18next.t('chats:CONVERT_CREATE_ORDER'),
+        text: i18nService.t('chats:CONVERT_CREATE_ORDER'),
       };
     }
     if ('EX_MESSAGE_SEEN' in actions || 'MESSAGE_SEEN' in actions) {
       return {
         type: 'impression',
         timetoken: actions['EX_MESSAGE_SEEN'] || actions['MESSAGE_SEEN'],
-        text: i18next.t('chats:ENGAGE_CREATE_ORDER'),
+        text: i18nService.t('chats:ENGAGE_CREATE_ORDER'),
       };
     }
   }

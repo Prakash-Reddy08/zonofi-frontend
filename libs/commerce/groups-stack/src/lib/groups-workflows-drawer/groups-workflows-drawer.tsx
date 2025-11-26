@@ -59,13 +59,20 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
   ) => {
     return (
       <div className="group-workflow-chip">
-        <span className="emoji-char" style={{ fontSize: fontSize }}>
+        <span
+          className="emoji-char"
+          style={{ fontSize: fontSize, height: '14px', marginLeft: '6px' }}
+        >
           {emoji}
         </span>
         <GetString
           text={text}
           fontSize={fontSize}
-          style={{ width: 'max-content', maxWidth: '110px' }}
+          style={{
+            width: 'max-content',
+            maxWidth: '110px',
+            marginRight: isShowCloseIcon ? '4px' : '6px',
+          }}
         />
         {isShowCloseIcon && (
           <CustomSvg
@@ -76,9 +83,10 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
             style={{
               ...globalStyles.mL4,
               cursor: 'pointer',
+              ...(isShowCloseIcon && { marginRight: '6px' }),
             }}
-            height={14}
-            width={14}
+            height={16}
+            width={16}
             onClick={() => {
               onClose && onClose();
             }}

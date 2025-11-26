@@ -1,3 +1,4 @@
+import { Tooltip, Typography } from '@mui/material';
 import { getConfigValue } from '@zonofi/common';
 import {
   ColumnConfig,
@@ -11,6 +12,7 @@ import {
   updateActionToastData,
   useAppSelector,
   useLazyCloneMessageBotsQuery,
+  useDeleteBotFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
@@ -33,6 +35,8 @@ export const useMessageBotsList = ({
   const [cloneMessageBot, cloneMessageBotResponse] =
     useLazyCloneMessageBotsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [deleteBotCampaign, deleteBotCampaignResponse] =
+    useDeleteBotFromCampaignMutation();
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
@@ -88,11 +92,11 @@ export const useMessageBotsList = ({
     );
   };
 
-  const DefaultTag = () => {
+  const DefaultTag = ({ intent }: { intent: string }) => {
     return (
       <div>
-        <span className="message-bots-list-default-tag seller-font-size-mini">
-          Default
+        <span className="message-bots-list-default-tag seller-font-size-small">
+          {intent}
         </span>
       </div>
     );
@@ -147,46 +151,64 @@ export const useMessageBotsList = ({
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}`
+      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}`
     );
   };
 
   const getData = (data: ListMessageBotsResponse) => {
+    const specialIntents = ['welcome', 'campaign', 'unknown'];
+    const settingsIntents = ['welcome', 'campaign', 'unknown'];
     return data?.data?.map((item, index) => {
-      const condition = selectedTab === 1 || item?.intent === 'welcome';
-      const kebabOptions = [
-        ...((item?.intent === 'welcome' || item?.intent === 'sales-welcome') &&
-        item?.isPlatForm
-          ? [
-              {
-                icon: SHARED_SVGS.CloneIcon,
-                text: 'Clone',
-                onClick: () => onClickClone(item),
-              },
-            ]
-          : []),
-        ...(condition
-          ? [
-              {
-                icon: SHARED_SVGS.SettingsBlack,
-                text: 'Settings',
-                onClick: () => onClickSettings(item),
-              },
-            ]
-          : []),
+      const isSpecialIntent = settingsIntents.includes(item?.intent || '');
+      const isIncludesSpecialIntent = specialIntents.includes(
+        item?.intent || ''
+      );
+      const condition = selectedTab === 1 || isSpecialIntent;
+      const kebabOptions = [];
 
-        {
-          icon: SHARED_SVGS.DeleteIcon,
-          text: 'Delete',
-          onClick: () => {
-            deleteMessageBot(item?.id);
-          },
+      // Clone option (only when specific conditions are met)
+      if (item?.isPlatForm && item?.intent === 'welcome') {
+        kebabOptions.push({
+          icon: SHARED_SVGS.CloneIcon,
+          text: 'Clone',
+          onClick: () => onClickClone(item),
+        });
+      }
+
+      // Settings option
+      if (condition) {
+        kebabOptions.push({
+          icon: SHARED_SVGS.SettingsBlack,
+          text: 'Settings',
+          onClick: () => onClickSettings(item),
+        });
+      }
+
+      // Delete option (always present)
+      kebabOptions.push({
+        icon: SHARED_SVGS.DeleteNewIcon,
+        text: 'Delete',
+        fontColor: '#DD360C',
+        onClick: () => {
+          deleteBotCampaign({
+            sellerWorkspaceId: workspaceId,
+            body: {
+              botIds: [item?.id],
+            },
+          });
+          deleteMessageBot(item?.id);
         },
-      ];
+      });
 
       const onViewResults = () => {
         navigate(`${ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.method(item?.id)}`);
       };
+      const startConditionDescription =
+        item?.settings.whatsApp?.startConditionDescription || '';
+      const isLong = startConditionDescription.length > 20;
+      const displayText = isLong
+        ? startConditionDescription.slice(0, 20) + '...'
+        : startConditionDescription;
 
       return {
         botName: (
@@ -201,10 +223,29 @@ export const useMessageBotsList = ({
             >
               {item?.name}
             </span>{' '}
-            {item?.isPlatForm && <DefaultTag />}
+            {item?.intent && <DefaultTag intent={item?.intent} />}
           </div>
         ),
-        trigger: item.settings.whatsApp?.startConditionDescription ?? '-',
+        trigger: (
+          <Tooltip
+            title={isLong ? startConditionDescription : ''}
+            disableHoverListener={!isLong}
+            arrow
+          >
+            <Typography
+              variant="body2"
+              noWrap
+              sx={{
+                maxWidth: 200,
+                cursor: isLong ? 'pointer' : 'default',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {displayText}
+            </Typography>
+          </Tooltip>
+        ),
         totalSessions: item?.analytics?.totalSessions,
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
@@ -225,8 +266,18 @@ export const useMessageBotsList = ({
               justifyContent: 'center',
             }}
           >
-            {selectedTab === 1 || item?.intent === 'welcome' ? (
-              <KebabMenu options={kebabOptions} />
+            {selectedTab === 1 || isIncludesSpecialIntent ? (
+              <KebabMenu
+                options={kebabOptions}
+                anchorOrigin={{
+                  vertical: 'bottom',
+                  horizontal: 'right',
+                }}
+                transformOrigin={{
+                  vertical: 'top',
+                  horizontal: 'right',
+                }}
+              />
             ) : (
               '-'
             )}

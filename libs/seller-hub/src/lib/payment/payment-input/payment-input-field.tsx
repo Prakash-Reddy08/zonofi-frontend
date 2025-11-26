@@ -10,13 +10,15 @@ import { FieldState } from '@zonofi/zono-money-store';
 import { initialPaymentModeData } from '../constant';
 import { PaymentFieldKeys } from '../../constants';
 import {
-  getCurrenySign,
+  getCurrencySign,
   isValidCurrencyAmount,
 } from '@zonofi/common/functions/format-amount';
 
 interface PaymentInputFieldProps {
   field: FieldState;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   value: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onChange: (key: string, value: any) => void;
   index?: number;
 }
@@ -30,6 +32,7 @@ const commonSx = {
     fontSize: '14px',
     fontFamily: 'Segoe-UI-VF',
     color: '#8C8C8C',
+    zIndex: 0,
   },
 
   '& .MuiOutlinedInput-root': {
@@ -153,16 +156,14 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           value={
             field.key === PaymentFieldKeys.AMOUNT_PAID
               ? value
-                ? `${getCurrenySign()} ${Number(
-                    value.toString().replace(/,/g, '')
-                  )}`
+                ? `${getCurrencySign()} ${value}`
                 : ''
-              : value ?? ''
+              : (value ?? '')
           }
           onChange={(e) => {
             const input = e.target.value;
             if (field.key === PaymentFieldKeys.AMOUNT_PAID) {
-              const rawValue = input.replace(/,/g, '').replace(/[^\d.]/g, '');
+              const rawValue = input.replace(/[^\d.]/g, '');
               if (isValidCurrencyAmount(rawValue)) {
                 onChange(field.key, rawValue);
               }

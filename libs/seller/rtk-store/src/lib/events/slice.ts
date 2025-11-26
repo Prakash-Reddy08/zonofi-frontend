@@ -3,14 +3,13 @@ import { RootState } from '../../lib';
 import { Event } from './model';
 import { eventsApi } from './api';
 import _ from 'lodash';
-import moment from 'moment';
 
 const EVENTS_FEATURE_KEY = 'events';
 
-interface eventsState {
+export interface EventsState {
   events: Event[];
 }
-export const initialEventsState: eventsState = {
+export const initialEventsState: EventsState = {
   events: [],
 };
 
@@ -46,7 +45,7 @@ export const eventsSlice = createSlice({
 
 export const { addEvents, addEvent, removeEvents } = eventsSlice.actions;
 
-const getEventsState = (rootState: RootState): eventsState =>
+const getEventsState = (rootState: RootState): EventsState =>
   rootState[EVENTS_FEATURE_KEY];
 
 export const getEvents = createSelector(getEventsState, (state) =>

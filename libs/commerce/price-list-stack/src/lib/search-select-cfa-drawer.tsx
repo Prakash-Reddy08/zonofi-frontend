@@ -84,13 +84,13 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                         text={
                           item?.supplierName?.length > 26
                             ? `${item?.supplierName?.slice(0, 26)}...`
-                            : item?.supplierName ?? '-'
+                            : (item?.supplierName ?? '-')
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.supplierName ?? '-'
+                    (item?.supplierName ?? '-')
                   ),
                 customerName: item?.fulfillmentLocationCode || 'N/A',
                 mobileNumber: '',
@@ -127,7 +127,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                   onChange(
                     'draftCfaData',
                     priceListData?.draftCfaData?.filter(
-                      (x) => x.id !== item?.id
+                      (x) => x.cfaId !== item?.id
                     )
                   );
                 } else {
@@ -139,7 +139,14 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
                     ...(priceListData?.draftCfaData
                       ? priceListData?.draftCfaData
                       : []),
-                    item,
+                    {
+                      cfaId: item?.id,
+                      cfaName: item?.supplierName,
+                      cfaCode: item?.fulfillmentLocationCode,
+                      city: `${item?.cityName}, ${item?.stateName}`,
+                      mobile: item?.phone,
+                      pinCode: item?.postalCode,
+                    },
                   ]);
                 }
               }}
@@ -148,7 +155,7 @@ export const SearchSelectCfaDrawer: React.FC<SearchSelectCfaDrawerProps> = ({
           ),
         },
         mobileNo: item?.phone ?? '-',
-        cityAndState: item?.city,
+        cityAndState: `${item?.cityName}, ${item?.stateName}`,
         pincode: item?.postalCode ?? '-',
         action: null,
       };

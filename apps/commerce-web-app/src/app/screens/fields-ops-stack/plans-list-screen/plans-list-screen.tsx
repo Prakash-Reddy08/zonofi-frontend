@@ -27,7 +27,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { BeatPlanHeaderTools } from '@zonofi/beat-plans-stack';
 import { Button } from '@mui/material';
-import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import { titleTruncate } from '@zonofi/common';
 import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
 import './plans-list-screen.scss';
@@ -134,7 +134,8 @@ export const PlanListScreen: React.FC = () => {
             cursor: 'pointer',
           }}
         >
-          <Avatar cfa size={32} title={item?.employeeName ?? 'N/A'} />
+          {/* <Avatar cfa size={32} title={item?.employeeName ?? 'N/A'} /> */}
+          <ZoAvatar title={item?.employeeName ?? 'N/A'} />
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -253,7 +254,7 @@ export const PlanListScreen: React.FC = () => {
       <div className="beat-plan-screen">
         <CustomHeader
           left={['other']}
-          right={['search', 'break', 'pagination', 'break', 'customComponent']}
+          right={['search', 'break', 'customComponent', 'break', 'pagination']}
           pagination={{
             startRecord: startRecord,
             endRecord: endRecord,

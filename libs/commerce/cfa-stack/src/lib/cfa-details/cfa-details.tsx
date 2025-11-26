@@ -27,7 +27,7 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
             heading={'Cfa Code'}
             value={details?.fulfillmentLocationCode}
           />
-          <DetailsItem heading={'Phone Number'} value={details?.phone} />
+          <DetailsItem heading={'Phone Number'} value={`+${details?.phone}`} />
           <DetailsItem heading={'Email'} value={details?.email} />
 
           <DetailsItem

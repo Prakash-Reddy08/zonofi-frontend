@@ -105,6 +105,8 @@ export const Pagination: React.FC<PaginationProps> = ({
                       : colors.eerieBlack.teritiary,
                   fontSize: 18,
                   userSelect: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
                 }}
               >
                 <ArrowBackIos fontSize="small" />
@@ -134,6 +136,8 @@ export const Pagination: React.FC<PaginationProps> = ({
                       : colors.eerieBlack.teritiary,
                   fontSize: 18,
                   userSelect: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
                 }}
               >
                 <ArrowForwardIos fontSize="small" />

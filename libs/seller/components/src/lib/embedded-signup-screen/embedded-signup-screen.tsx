@@ -3,22 +3,14 @@ import './embedded-signup-screen.scss';
 import {
   useAppSelector,
   useEmbeddedSignupCallbackMutation,
-  dispatch,
   getWorkspace,
-  getUser,
+  getUserId,
   useApiLogsWhatsappMutation,
-  //   updateUserId,
-  // getUserId,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { DrawerWrapperNew, ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { PNGS, SVGS } from '../Assets';
-// import { dispatch, updateUserId, getUserId } from '@zonofi/zono-money-store';
-// import {
-//   getAgentFlowProgress,
-//   updateAgentFlowProgress,
-// } from '@zonofi/zono-money-helpers';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 export enum AbandonedFlowScreens {
@@ -69,7 +61,7 @@ export const EmbeddedSignupScreen: React.FC<{
   isEmbeddedSignupScreenOpen: boolean;
   onClose: () => void;
 }> = ({ isEmbeddedSignupScreenOpen, onClose }) => {
-  const userIdFromStore = useAppSelector(getUser)?.id;
+  const userIdFromStore = useAppSelector(getUserId);
   const appURL = getConfigValue('LOGIN');
   const [isSuccess, setIsSuccess] = React.useState(false);
   const workspaceData = useAppSelector(getWorkspace);
@@ -508,12 +500,7 @@ complete the flow.`
                     disabled
                     value={
                       workspaceData?.businessDetails?.mobile
-                        ? `+${workspaceData?.businessDetails?.mobile?.slice(
-                            1,
-                            workspaceData?.businessDetails?.mobile?.length - 10
-                          )} ${workspaceData?.businessDetails?.mobile?.slice(
-                            3
-                          )}`
+                        ? `+${workspaceData?.businessDetails?.mobile}`
                         : '-'
                     }
                     placeholder="Enter your mobile number"

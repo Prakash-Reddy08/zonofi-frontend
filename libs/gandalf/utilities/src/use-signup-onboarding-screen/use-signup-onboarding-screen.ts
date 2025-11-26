@@ -13,6 +13,8 @@ import {
   useLogoutMutation,
   finService,
   useListZoFilePrefixesMutation,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIGNUP_ONBOARDING } from '../navigation';
@@ -20,7 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 import { SimulatorScreenEnum } from './enum';
 import { isEmpty } from 'lodash';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const useSignupOnboardingScreen = () => {
   usePubnubListener();
@@ -151,6 +153,8 @@ export const useSignupOnboardingScreen = () => {
   const navigateToRetrainScreen = () => {
     navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path);
   };
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
 
   const navigateToLaunchScreen = () => {
     const isMobile =
@@ -158,8 +162,14 @@ export const useSignupOnboardingScreen = () => {
       window.innerWidth <= 768;
     if (isMobile) {
       navigate(SIGNUP_ONBOARDING.SIGNUP_LAUNCH.path);
-    } else {
-      window.location.href = `${baseUrl}/login?data=${encodedData}`;
+    } else if (encodedData) {
+      const decodedData = atob(encodedData);
+      const decodedDataObj = JSON.parse(decodedData);
+      decodedDataObj.token = token;
+      decodedDataObj.refreshToken = refreshToken;
+      decodedDataObj.userRoles = ['adm'];
+      const newEncodedData = btoa(JSON.stringify(decodedDataObj));
+      window.location.href = `${baseUrl}/login?data=${newEncodedData}`;
     }
   };
 

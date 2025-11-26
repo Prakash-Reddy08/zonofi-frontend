@@ -13,6 +13,7 @@ import {
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
   useUpdateProcessingStatusMutation,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
@@ -24,7 +25,11 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import { getTaskTag } from './getTaskStatus';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
+import { startCase } from 'lodash';
+import { getData as getParsedData } from '../utils/utils';
 import { ERPDataSyncOrderInboundConfig } from '../configs/order-inbound';
+import moment from 'moment';
 
 export const useErpOrderInboundView = (
   onContinue,
@@ -49,6 +54,13 @@ export const useErpOrderInboundView = (
     useErpUploadBatchUpdateMutation();
   const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
     useUpdateProcessingStatusMutation();
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+  // CSV export using export-to-csv
+  const headers: any = {};
+  const [tabs, setTabs] = useState(['All']);
+  const [selectedTab, setSelectedTab] = useState(0);
+
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -223,6 +235,9 @@ export const useErpOrderInboundView = (
         sNo: sNo,
         updateData: renderCheckbox(item, false),
         rowType: 'parent',
+        orderDate: item?.orderDate
+          ? moment(item?.orderDate).format('DD-MM-YYYY')
+          : '-',
         customerName: item?.customerName || item?.customerId || '-',
         refOrderNumber: item?.refOrderNumber,
         sku: '-',
@@ -252,7 +267,7 @@ export const useErpOrderInboundView = (
 
           if (product?.discount && product?.discountType) {
             if (product?.discountType === 'direct') {
-              discount = getFormattedAmount(Number(product?.discount));
+              discount = getFormattedAmount(Number(product?.discount), true);
             } else {
               discount = `${product?.discount}%`;
             }
@@ -260,6 +275,7 @@ export const useErpOrderInboundView = (
 
           tableList?.push({
             rowType: 'child',
+            orderDate: '',
             updateData: '',
             customerName: '',
             refOrderNumber: '',
@@ -267,7 +283,7 @@ export const useErpOrderInboundView = (
             title: product?.productName || '-',
             qty: product?.quantity || '-',
             price: product?.unitPrice
-              ? getFormattedAmount(Number(product?.unitPrice))
+              ? getFormattedAmount(Number(product?.unitPrice), true)
               : '-',
             discount: discount,
             mappingStatus: (
@@ -301,6 +317,7 @@ export const useErpOrderInboundView = (
       return {
         sNo: item?.rowType === 'parent' ? item?.sNo : '',
         updateData: item?.rowType === 'parent' ? item?.updateData : '',
+        orderDate: item?.orderDate,
         customerName: item?.customerName,
         refOrderNumber: item?.refOrderNumber,
         sku: item?.sku,
@@ -485,8 +502,8 @@ export const useErpOrderInboundView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
-      const selectedFilter = taskStatus.find((item) => item?.selected);
+      // const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      // const selectedFilter = taskStatus.find((item) => item?.selected);
       getOrdersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -494,7 +511,7 @@ export const useErpOrderInboundView = (
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
-          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
+          ...(selectedTab !== 0 ? { uploadStatus: tabs[selectedTab] } : {}),
         },
         body: {
           in: {
@@ -511,8 +528,16 @@ export const useErpOrderInboundView = (
     searchKey,
     appliedFilters?.listInputItem,
     updateProcessingStatusAPIResponse,
+    selectedTab,
   ]);
-
+  useEffect(() => {
+    if (getOrdersPreviewAPIResponse.isSuccess) {
+      setTabs([
+        'All',
+        ...(getOrdersPreviewAPIResponse?.data?.upload_status || []),
+      ]);
+    }
+  }, [getOrdersPreviewAPIResponse]);
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       onContinue();
@@ -527,6 +552,85 @@ export const useErpOrderInboundView = (
       );
     }
   }, [updateRecordAPIResponse]);
+
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      if (fileDataResponse?.data?.signedURL) {
+        window.open(fileDataResponse?.data?.signedURL);
+      } else {
+        let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
+          : fileDataResponse?.data?.records
+            ? fileDataResponse?.data?.records
+            : [];
+        if (fileDataResponse?.data?.records[0]?.customerDetails) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.customerDetails,
+              ...i?.customerDetails?.physicalAddress,
+              ...i?.customerDetails?.shippingAddress,
+              cfa: i?.cfa,
+            };
+
+            delete newObj.creditLimitDetails;
+            delete newObj.customerDetails;
+            delete newObj.phone2;
+            delete newObj.physicalAddress;
+            delete newObj.shippingAddress;
+            return newObj;
+          });
+        }
+
+        if (fileDataResponse?.data?.records[0]?.productVariants) {
+          data = fileDataResponse?.data?.records?.map((i) => {
+            const newObj = {
+              ...i,
+              ...i?.productAttributes[0],
+              ...i?.productVariants[0],
+            };
+
+            delete newObj.customFields;
+            delete newObj.productAttributes;
+            delete newObj.facets;
+            delete newObj.productVariants;
+            return newObj;
+          });
+        }
+
+        const newArr =
+          getParsedData(fileDataResponse?.data?.entity, data) ?? [];
+
+        const csvArray = newArr?.map(function (el) {
+          const val = Object.assign({}, el);
+
+          Object.keys(val).map(function (key) {
+            if (key?.toLowerCase() !== 'workspaceid') {
+              // eslint-disable-next-line no-self-assign
+              val[key] = val[key];
+              headers[key] = startCase(key);
+            }
+          });
+
+          return val;
+        });
+
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
+          filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
+
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
+      }
+    }
+  }, [fileDataResponse]);
 
   console.log('editedRecords: ', editedRecords);
 
@@ -549,5 +653,10 @@ export const useErpOrderInboundView = (
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    searchKey,
+    getUploadedFileData,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   };
 };

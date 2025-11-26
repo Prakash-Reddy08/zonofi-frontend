@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { LineDiscount } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { Text, TouchableEvent } from '../../common';
-import { getCalculatedAmount } from '@zonofi/common';
+import { getCalculatedAmount, getCurrencySign } from '@zonofi/common';
 import { Strings } from '../../locales';
 
 type DiscountDetailsProps = {
@@ -21,6 +21,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
   onRemoveDiscount,
 }) => {
   const isPercentDiscount = discount?.discountType === 'percent';
+
   return (
     <View
       style={[
@@ -35,7 +36,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
           { color: colors['lightTheme'].limeGreen },
         ]}
       >
-        <Text>{`${!isPercentDiscount ? Strings.RUPEE_SIGN : ''} ${
+        <Text>{`${!isPercentDiscount ? getCurrencySign() : ''} ${
           Number(discount?.discount) / (!isPercentDiscount ? 100 : 1)
         }${isPercentDiscount ? '%' : ''} ${Strings.OFFER_APPLIED}`}</Text>
         {isPercentDiscount && (
@@ -45,7 +46,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
             </Text>
             <Text>
               {getCalculatedAmount(
-                String(price * qnty * Number(discount?.discount))
+                String((price * Number(discount?.discount)) / 100)
               )}
             </Text>
           </Text>

@@ -9,8 +9,14 @@ import {
   UpdateOrderRequest,
   OrderDataLine,
   UpdatedLine,
+  OtherAdditionState,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
+import { triggerToastMessage } from './toast-utils';
+
+interface useOrderNoteProps {
+  otherAdditionalState?: OtherAdditionState;
+}
 
 export const useOrderNote = () => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -36,7 +42,8 @@ export const useOrderNote = () => {
   const updateOrderNoteValues = (
     customerId: string,
     notes: Record<string, any>,
-    lines: UpdatedLine[] = [] as UpdatedLine[]
+    lines: UpdatedLine[] = [] as UpdatedLine[],
+    otherAdditionalState?: OtherAdditionState
   ) => {
     const payload = {
       body: {
@@ -45,6 +52,22 @@ export const useOrderNote = () => {
         sellerWorkspaceId,
         lines,
         notes: notes,
+        deliveryTerms: otherAdditionalState?.termCondition,
+        includePaymentLink: otherAdditionalState?.includePaymentLink,
+        poNumber: otherAdditionalState?.poNumber,
+        shippingAddress: {
+          streetLine1: otherAdditionalState?.permanentAddress,
+          ...(otherAdditionalState?.location
+            ? {
+                latitude: parseFloat(
+                  otherAdditionalState.location.split(',')[0]
+                ),
+                longitude: parseFloat(
+                  otherAdditionalState.location.split(',')[1]
+                ),
+              }
+            : {}),
+        },
       } as UpdateOrderRequest['body'],
       workspaceId: sellerWorkspaceId,
     } as UpdateOrderRequest;
@@ -83,6 +106,20 @@ export const useOrderNote = () => {
     }
   }, [orderNoteRes]);
 
+  useEffect(() => {
+    if (updateOrderNoteValuesRes?.isError) {
+      triggerToastMessage({
+        message: (updateOrderNoteValuesRes?.error as any)?.data?.message
+          ?.message,
+        type: 'error',
+      });
+    } else if (updateOrderNoteValuesRes?.isSuccess) {
+      triggerToastMessage({
+        message: 'Order Details updated successfully',
+        type: 'success',
+      });
+    }
+  }, [updateOrderNoteValuesRes]);
   return {
     updateOrderNote,
     orderNoteFromEditor,

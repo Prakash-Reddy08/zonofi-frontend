@@ -21,14 +21,18 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isOwnMessage } from '../functions';
 import { MessageActionsData } from '../components';
-// import Clipboard from '@react-native-clipboard/clipboard';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { useParseFile } from './parse-file';
 import { MessageTagData } from '../types';
 import { isArray } from 'lodash';
-import i18next from 'i18next';
+import { i18nService } from '@zonofi/i18n';
 
 const handleCopy = async (text: string) => {
-  // Clipboard.setString(text);
+  if (isWeb()) {
+    navigator.clipboard.writeText(text);
+  } else {
+    Clipboard.setString(text);
+  }
 };
 
 interface MsgActionToast {
@@ -118,15 +122,15 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
-      ? 'application/pdf'
-      : `image/${media[0]?.cntType}`
+        ? 'application/pdf'
+        : `image/${media[0]?.cntType}`
     : '';
 
   const onParseFileSuccess = (text: string) => {
     handleCopy(text);
     showToastMessage({
-      title: i18next.t('chats:FILE_PARSED'),
-      message: i18next.t('chats:FILE_PARSED_SUCCESS'),
+      title: i18nService.t('chats:FILE_PARSED'),
+      message: i18nService.t('chats:FILE_PARSED_SUCCESS'),
       status: 'success',
     });
   };
@@ -139,29 +143,29 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
 
   const msgActions: MessageActionsData = {
     reply: {
-      title: i18next.t('chats:REPLY'),
+      title: i18nService.t('chats:REPLY'),
       icon: 'Reply',
       condition: channelType !== ChannelTypeEnum.PRINCIPAL,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'reply', envelope })),
     },
     forward: {
-      title: i18next.t('chats:FORWARD'),
+      title: i18nService.t('chats:FORWARD'),
       icon: 'Forward',
       condition: messageType === MessageType.TEXT,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'forward', envelope })),
     },
     addTag: {
-      title: i18next.t('chats:ADD_TAG'),
+      title: i18nService.t('chats:ADD_TAG'),
       icon: 'Tag',
-      condition: !messageTag && !isOwn && !isWeb(),
+      condition: !isOwn && !hasTags,
       onPress: () => {
         if (isWeb()) {
           dispatch(
             updateChatActionDrawer({
               open: true,
-              type: ChatActionType.TAG_MANAGEMENT,
+              type: ChatActionType.ADD_TAGS,
               msgEnvolope: envelope,
             })
           );
@@ -171,7 +175,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       },
     },
     modifyTag: {
-      title: i18next.t('chats:MODIFY_TAGS'),
+      title: i18nService.t('chats:MODIFY_TAGS'),
       icon: 'Tag',
       condition: hasTags && !isOwn,
       onPress: () => {
@@ -189,7 +193,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       },
     },
     issue: {
-      title: i18next.t('chats:ISSUE'),
+      title: i18nService.t('chats:ISSUE'),
       icon: 'Issue',
       condition:
         channelType !== ChannelTypeEnum.ISSUETHREAD &&
@@ -199,21 +203,21 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
         dispatch(updateSelectedMessage({ action: 'issue', envelope })),
     },
     copy: {
-      title: i18next.t('chats:COPY'),
+      title: i18nService.t('chats:COPY'),
       icon: 'Copy',
       condition:
         Boolean(editedText || text) && (editedText || text)?.length !== 0,
       onPress: () =>
         handleCopy(editedText || text || '').then(() => {
           showToastMessage({
-            title: i18next.t('chats:MESSAGE_COPIED'),
-            message: i18next.t('chats:MESSAGE_COPIED_SUCCESS'),
+            title: i18nService.t('chats:MESSAGE_COPIED'),
+            message: i18nService.t('chats:MESSAGE_COPIED_SUCCESS'),
             status: 'success',
           });
         }),
     },
     parse: {
-      title: i18next.t('chats:PARSE'),
+      title: i18nService.t('chats:PARSE'),
       icon: fileParseLoading ? 'Spinner' : 'Copy',
       condition:
         isArray(media) &&
@@ -226,9 +230,9 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
     },
     info: {
-      title: i18next.t('chats:MESSAGE_INFO'),
+      title: i18nService.t('chats:MESSAGE_INFO'),
       icon: 'InfoIcon',
-      condition: isOwn,
+      condition: true,
       onPress: () =>
         dispatch(
           updateChatActionDrawer({
@@ -239,7 +243,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
         ),
     },
     delete: {
-      title: i18next.t('chats:DELETE'),
+      title: i18nService.t('chats:DELETE'),
       icon: 'Delete',
       condition:
         isOwn &&

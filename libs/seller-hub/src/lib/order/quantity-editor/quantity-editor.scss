@@ -1,4 +1,10 @@
+.quantity-editor-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .quantity-editor-container {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 6px;
@@ -26,7 +32,7 @@
   border-top-left-radius: 100px;
   min-height: 40px;
   transition: all 0.1s ease-in-out;
-  
+
   &:active {
     background-color: #595959;
     transform: scale(0.75);
@@ -41,7 +47,7 @@
   min-height: 40px;
   border-top-right-radius: 100px;
   transition: all 0.1s ease-in-out;
-  
+
   &:active {
     background-color: #595959;
     transform: scale(0.25);

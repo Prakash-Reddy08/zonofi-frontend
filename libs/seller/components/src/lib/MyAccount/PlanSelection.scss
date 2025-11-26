@@ -153,9 +153,11 @@
   flex: 1 0 0;
   align-self: stretch;
   border-radius: 8px;
-  background: radial-gradient(73.25% 98.63% at 111.08% -21.04%,
-      #e6f0ff 0%,
-      #fff 100%);
+  background: radial-gradient(
+    73.25% 98.63% at 111.08% -21.04%,
+    #e6f0ff 0%,
+    #fff 100%
+  );
   box-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.16);
 
   &:hover {
@@ -177,13 +179,18 @@
       border-radius: 8px;
       padding: 4px;
       /* Border width */
-      background: linear-gradient(140.86deg,
-          #8c3cff,
-          #32a7e8,
-          #2abb7f,
-          #0067ff);
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask: linear-gradient(#fff 0 0) content-box,
+      background: linear-gradient(
+        140.86deg,
+        #8c3cff,
+        #32a7e8,
+        #2abb7f,
+        #0067ff
+      );
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
       mask-composite: exclude;
       -webkit-mask-composite: xor;
@@ -281,6 +288,7 @@
   display: flex;
   align-items: flex-start;
   gap: 20px;
+  flex: 1;
 }
 
 // Text styles

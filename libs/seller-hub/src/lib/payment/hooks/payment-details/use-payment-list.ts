@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  APP_TYPE,
   dispatch,
   FilterRoute,
   getAppliedFilters,
+  getAppState,
   getSearchKey,
   getWorkspaceId,
   ListFilterKey,
@@ -18,19 +20,21 @@ import { camelCase, debounce, isEmpty, startCase } from 'lodash';
 import { shallowEqual } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { usePaginatedList, useUrlDateRange } from '../../../hooks';
-import { PaymentStatusEnum, SELLER_WEBAPP_ROUTES } from '../../../constants';
+import {
+  FIELD_OPS_ROUTES,
+  PaymentStatusEnum,
+  SELLER_WEBAPP_ROUTES,
+} from '../../../constants';
 import { getTextFromRange } from '../../../helper';
 
 export const usePaymentList = () => {
   const navigate = useNavigate();
 
-  const [filterPage, setFilterPage] = useState<string>();
-  const [showFilter, setShowFilter] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [isSearching, setIsSearching] = useState(false);
 
+  const appState = useAppSelector(getAppState);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(
@@ -118,6 +122,7 @@ export const usePaymentList = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<any>({
     fetchDataApiCall: fetchPaymentList,
     apiResponseData: memoizedPaymentData,
@@ -131,6 +136,11 @@ export const usePaymentList = () => {
       debouncedSearchValue,
     ],
     isError: getPaymentListApiResponse.isError,
+    paginationMeta: {
+      startRecord: getPaymentListApiResponse?.data?.startRecord || 0,
+      endRecord: getPaymentListApiResponse?.data?.endRecord || 0,
+      totalCount: getPaymentListApiResponse?.data?.total || 0,
+    },
   });
 
   const chips = useMemo(
@@ -162,7 +172,11 @@ export const usePaymentList = () => {
         status: item?.status,
       })
     );
-    navigate(`${SELLER_WEBAPP_ROUTES.PAYMENT_DETAILS}/${item?.id}`);
+    const routeToNavigate =
+      appState === APP_TYPE.FIELDS_OPS
+        ? FIELD_OPS_ROUTES
+        : SELLER_WEBAPP_ROUTES;
+    navigate(`${routeToNavigate.PAYMENT_DETAILS}/${item?.id}`);
   };
 
   useEffect(() => {
@@ -172,14 +186,6 @@ export const usePaymentList = () => {
   }, [getPaymentListApiResponse]);
 
   return {
-    // UI State
-    showFilter,
-    showSearch,
-    filterPage,
-    setFilterPage,
-    setShowFilter,
-    setShowSearch,
-
     // Filter & Search
     appliedDateRange,
     chips,
@@ -196,5 +202,6 @@ export const usePaymentList = () => {
         getPaymentListApiResponse?.isLoading ||
         isSearching),
     onPaymentCardPress,
+    isEndOfList,
   };
 };

@@ -77,13 +77,13 @@ export const ImpersonateCustomerDropdown: React.FC<
   useEffect(() => {
     if (customersResponse.isSuccess && customersResponse.data) {
       const newCustomers: ImpersonatedCustomer[] =
-        customersResponse.data.customers?.map(
-          ({ id, name, companyName, phone }) => ({
+        customersResponse.data.customers
+          ?.filter((customer) => customer?.isActive === 1)
+          .map(({ id, name, companyName, phone }) => ({
             id,
             name: companyName || name || '-',
-            details: `${name} • +${phone?.slice(0, 3)} ${phone?.slice(3)}`,
-          })
-        ) || [];
+            details: `${name} • +${phone}`,
+          })) || [];
       newCustomers.unshift(TestCustomer);
       setCustomers(newCustomers);
 
@@ -125,7 +125,15 @@ export const ImpersonateCustomerDropdown: React.FC<
           style={{ zIndex: 1300 }}
         >
           <Paper className="customer-popper">
-            <Box p={1}>
+            <Box
+              p={1}
+              sx={{
+                position: 'sticky',
+                top: 0,
+                backgroundColor: '#ffffff',
+                zIndex: 9,
+              }}
+            >
               <div className="primary-font-regular seller-font-size-regular select-customer-title">
                 Select Customer
               </div>

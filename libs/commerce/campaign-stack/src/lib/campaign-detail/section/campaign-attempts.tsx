@@ -3,7 +3,8 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
-import React from 'react';
+import './campaign-attempts.scss';
+import React, { useState } from 'react';
 import {
   AllInclusiveTable,
   CustomSvg,
@@ -12,13 +13,13 @@ import {
   TexWithTruncate,
   globalStyles,
 } from '@zonofi/shared';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   CampaignAttemptCustomer,
   ListInputItemOptions,
   ListInputItemOptionsWithSearch,
   MetricData,
   SiftScreenEnum,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
@@ -88,6 +89,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   setAttemptId,
   isCTWAEnabled,
 }) => {
+  const [isHovered, setIsHovered] = useState(false);
   const mergeMetricsByInviteId = (data: any[]) => {
     const result: Record<string, ModifiedCustomers> = {};
 
@@ -131,8 +133,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               companyName: item?.firmName
                 ? item?.firmName
                 : item?.customerName || '-',
-              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+91${
-                (item?.mobileNo?.slice(3) || item?.phoneNumber?.slice(3)) ?? '-'
+              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+${
+                (item?.mobileNo || item?.phoneNumber) ?? '-'
               }`,
               profilePic: '',
               status: '',
@@ -192,18 +194,18 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         impressions: item?.impressions
           ? item?.impressions
           : item?.stats?.MESSAGE_SEEN
-          ? renderTickIcon()
-          : '-',
+            ? renderTickIcon()
+            : '-',
         engaged: item?.engaged
           ? item?.engaged
           : item?.stats?.engaged
-          ? renderTickIcon()
-          : '-',
+            ? renderTickIcon()
+            : '-',
         ordered: item?.ordered
           ? item?.ordered
           : item?.stats?.ordered
-          ? renderTickIcon()
-          : '-',
+            ? renderTickIcon()
+            : '-',
         style: {
           ...(item?.isFooter
             ? {
@@ -224,21 +226,28 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
 
   const renderDownlodAction = () => {
     return (
-      <CustomSvg
-        svg={SHARED_SVGS.DownloadComponent}
-        height={20}
-        width={20}
-        colors={{
-          fill: '#000',
-        }}
+      <div
         style={{
-          ...globalStyles.m12,
+          ...globalStyles.mT3,
           cursor: 'pointer',
+          display: 'inline-block',
+          background: isHovered ? '#EBF6FD' : 'transparent',
         }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         onClick={() => {
           downloadCampaignCustomer();
         }}
-      />
+      >
+        <CustomSvg
+          svg={SHARED_SVGS.DownloadComponent}
+          height={24}
+          width={24}
+          colors={{
+            fill: isHovered ? '#32A7E8' : '#262626',
+          }}
+        />
+      </div>
     );
   };
 
@@ -270,13 +279,18 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               style={{ width: 20, height: 20 }}
             />
           }
-          selectInputStyle={{ fontWeight: 400 }}
+          selectInputStyle={{
+            fontWeight: 400,
+            fontFamily: 'Segoe-UI-VF',
+            fontSize: '14px',
+          }}
           customInputStyle={{
             height: '36px',
             borderRadius: '4px',
             fontSize: '12px',
             paddingRight: '0px',
             fontWeight: 400,
+            fontFamily: 'Segoe-UI-VF',
             border: '0.5px solid #D9D9D9',
             //@ts-ignore
             '& .MuiSelect-select': {
@@ -294,16 +308,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
         <CustomHeader
           left={['other']}
-          right={[
-            'search',
-            'filter',
-            //@ts-ignore
-            'action',
-            //@ts-ignore
-            'break',
-            //@ts-ignore
-            'pagination',
-          ]}
+          right={['search', 'filter', 'action', 'break', 'pagination']}
           customHeight={60}
           pagination={{
             startRecord: startRecord,
@@ -379,7 +384,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             }}
             isLastColumnFixed={true}
             tableContainerStyles={{ overflow: 'inherit' }}
-            wrapperClassName={'fixLastRow tour-campaign-customer-list'}
+            wrapperClassName={
+              'fixLastRow product-data-table tour-campaign-data-table'
+            }
           />
         </div>
       )}

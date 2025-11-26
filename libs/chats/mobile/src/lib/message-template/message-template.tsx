@@ -2,8 +2,10 @@ import React from 'react';
 import {
   BannerTypeKeys,
   colors,
+  ContactItem,
   displayDateTime,
   FileParams,
+  LocationItem,
   TemplateButtonTypeEnum,
   TemplateComponentsProps,
   theme,
@@ -36,6 +38,9 @@ import { TouchableEvent } from '../touchable-event';
 import { ActionButton, MessageTag } from '../message-tags';
 import { VideoView } from './video-view';
 import { InternalNoteLabel } from './internal-note-label';
+import { AudioView } from './audio-view';
+import { ContactView } from './contact-view';
+import { LocationView } from './location-view';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -74,6 +79,9 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     channelId,
     generateFileUrlPayload,
     isInternalNote,
+    msgType,
+    locationData,
+    contactData,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -93,7 +101,10 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     template,
     bannerData,
     TemplateComponents(variant, onLongPress),
-    generateFileUrlPayload
+    msgType,
+    generateFileUrlPayload,
+    locationData,
+    contactData
   );
 
   return (
@@ -104,8 +115,8 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           backgroundColor: isInternalNote
             ? msgTheme.background.internalNote
             : failedToSend
-            ? msgTheme.background.failure
-            : msgTheme.background[variant],
+              ? msgTheme.background.failure
+              : msgTheme.background[variant],
         },
         variant === 'receiver'
           ? { borderBottomLeftRadius: 0 }
@@ -255,15 +266,15 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                     type === TemplateButtonTypeEnum.INTERACTIVE
                       ? 'list'
                       : type === TemplateButtonTypeEnum.URL
-                      ? 'launch'
-                      : 'reply'
+                        ? 'launch'
+                        : 'reply'
                   }
                   type={
                     type === TemplateButtonTypeEnum.INTERACTIVE
                       ? 'feather'
                       : type === TemplateButtonTypeEnum.URL
-                      ? 'material'
-                      : 'entypo'
+                        ? 'material'
+                        : 'entypo'
                   }
                   size={16}
                   color={
@@ -400,10 +411,11 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ filename, generateLinkParams }, index) => (
+      {file?.map(({ filename, generateLinkParams, link }, index) => (
         <DocumentView
           key={index}
           filename={filename || templateName}
+          link={link}
           onLongPress={onLongPress}
           generateLinkParams={generateLinkParams}
         />
@@ -414,6 +426,70 @@ const TemplateComponents = (
     <Banner key={'banner'} type={type as BannerTypeKeys} timetoken={text} />
   ),
   button: (_x: string, _y: string) => null,
+  location: (templateName: string, text: string, files?: FileParams[]) => (
+    <View key={'location'}>
+      <LocationView
+        location={files as LocationItem}
+        onLongPress={onLongPress}
+        templateName={templateName}
+      />
+    </View>
+  ),
+  audio: (templateName: string, text: string, file?: FileParams[]) => (
+    <View key={'audio'}>
+      {text.length > 0 && (
+        <Text
+          style={[
+            styles.header,
+            styles[`${variant}Header`],
+            chatStyles.fontSemiBold14Primary,
+          ]}
+        >
+          {text}
+        </Text>
+      )}
+      {file?.map(({ link, filename, generateLinkParams }, index) => (
+        <AudioView
+          key={index}
+          link={link}
+          filename={filename || templateName}
+          generateLinkParams={generateLinkParams}
+          onLongPress={onLongPress}
+        />
+      ))}
+    </View>
+  ),
+  contact: (templateName: string, text: string, files?: FileParams[]) => {
+    const contacts: ContactItem[] = Array.isArray(files)
+      ? (files as ContactItem[])
+      : files
+        ? ([files] as ContactItem[])
+        : [];
+
+    return (
+      <View key="contact">
+        {!!text && (
+          <Text
+            style={[
+              styles.header,
+              styles[`${variant}Header`],
+              chatStyles.fontSemiBold14Primary,
+            ]}
+          >
+            {text}
+          </Text>
+        )}
+
+        {contacts.length > 0 && (
+          <ContactView
+            contacts={contacts}
+            onLongPress={onLongPress}
+            templateName={templateName}
+          />
+        )}
+      </View>
+    );
+  },
 });
 
 export const styles = StyleSheet.create({

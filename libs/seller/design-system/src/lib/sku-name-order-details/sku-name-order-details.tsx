@@ -14,9 +14,9 @@ import {
   Asset,
   FacetValues,
   LineDiscount,
+  useGetIsUserPermitted,
   ProductSegment,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -186,7 +186,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
               }}
               className="comms-font-size-small"
             >
-              {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
+              {titleTruncate(`Parsed: ${uploadedProductName}`, 20)}
             </span>
           }
           arrow={true}
@@ -286,9 +286,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
       >
         <span className="primary-font-regular product-title-with-image-facets">
           {facets?.map((item, i, arr) => {
-            return `${item?.facet?.name}: ${item?.name}${
-              i < arr.length - 1 ? ' • ' : ''
-            }`;
+            return `${item?.facet?.name}: ${item?.name}${i < arr.length - 1 ? ' • ' : ''}`;
           })}
         </span>
       </Tooltip>

@@ -69,6 +69,9 @@ export const ChatActionCreateOrderHeader: React.FC<
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
+    }
     return CurrentPage.THREADS;
   }, []);
 
@@ -92,15 +95,17 @@ export const ChatActionCreateOrderHeader: React.FC<
       isEmpty(currentChannel?.channelName)
     ) {
       return currentChannel?.companyName;
+    } else if (currentPage === CurrentPage.GROUP_THREADS) {
+      return selectedCustomer?.name || '';
     }
     return currentPage === CurrentPage.THREADS
       ? currentChannel?.channelName
       : [
-          CurrentPage.SEARCH_AND_ADD_PRODUCT,
-          CurrentPage.CUSTOMERS_PAGE,
-        ].includes(currentPage)
-      ? selectedCustomer?.name
-      : '';
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? selectedCustomer?.name
+        : '';
   }, [currentChannel, currentPage, selectedCustomer]);
   return (
     <div className="chat-action-create-order-header">

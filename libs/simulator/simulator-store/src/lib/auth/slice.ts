@@ -1,6 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment';
-import { userApi } from './api';
 import {
   SendOTPResponse,
   UserTokens,
@@ -8,25 +7,12 @@ import {
   UserPermissionsResponse,
   MappedWorskpaceForSupportResponse,
   ResendOTPResponse,
+  Plan,
 } from './model';
-import { RootState } from '../root';
-import { CreateUserResponse } from '../onboarding';
-import exp from 'constants';
+import { RootState } from '../root/root-types';
+import { CreateUserResponse } from './model';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
-
-interface Plan {
-  id: string;
-  name: string;
-  description: string;
-  customers: string;
-  priceINR: number;
-  priceUSD: number;
-  icon: string;
-  suggested?: boolean;
-  discount?: string;
-  planCode?: string;
-}
 
 export interface UserAuthState {
   userData: User;
@@ -53,6 +39,7 @@ export interface UserAuthState {
   bookSlotDrawerOpen: boolean;
   isEmbeddedSignupScreenOpen: boolean;
   chosenPlanInMyAccount: Plan | null;
+  logInTracked: boolean;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -124,6 +111,7 @@ export const initialUserAuthState: UserAuthState = {
     },
   },
   chosenPlanInMyAccount: null,
+  logInTracked: false,
 };
 
 export const userSlice = createSlice({
@@ -209,7 +197,10 @@ export const userSlice = createSlice({
     addToken(state, action: PayloadAction<string>) {
       state.token = action?.payload;
     },
-    updateUser(state, action: PayloadAction<CreateUserResponse | User>) {
+    updateUser(
+      state,
+      action: PayloadAction<Partial<CreateUserResponse | User>>
+    ) {
       state.userData = { ...state.userData, ...action.payload };
     },
     updateUserName(state, action: PayloadAction<{ firstName: string }>) {
@@ -228,17 +219,15 @@ export const userSlice = createSlice({
     updatePushNotificationToken(state, action: PayloadAction<string>) {
       state.pushNotificationToken = action.payload;
     },
-    updateInviteUserType(state, action: any) {
+    updateInviteUserType(state, action: PayloadAction<string | undefined>) {
       state.userData = {
         ...state.userData,
         inviteUserType: action.payload,
       };
     },
-
-    updateOtpValue(state, action: any) {
+    updateOtpValue(state, action: PayloadAction<any>) {
       state.otpPayloadValue = action.payload;
     },
-
     updateUserPermissions(
       state,
       action: PayloadAction<UserPermissionsResponse[]>
@@ -294,48 +283,9 @@ export const userSlice = createSlice({
     updateChosenPlanInMyAccount(state, action: PayloadAction<Plan | null>) {
       state.chosenPlanInMyAccount = action.payload;
     },
-  },
-  extraReducers: (builder) => {
-    builder.addMatcher(
-      userApi.endpoints.sendOTP.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onSendOTPSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.resendOTP.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onResendOTPSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.verifyOTP.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onAuthSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.regenerateToken.matchFulfilled,
-      (state, action) => userSlice.caseReducers.onRefreshToken(state, action)
-    );
-    builder.addMatcher(
-      userApi.endpoints.getUserPermissions.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.updateUserPermissions(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.getUser.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.updateUser(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.getMappedWorkspacesForSupportUser.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.updateMappingDataForSupportUser(state, action);
-      }
-    );
+    updateLogInTracked(state, action: PayloadAction<boolean>) {
+      state.logInTracked = action.payload;
+    },
   },
 });
 
@@ -344,6 +294,9 @@ export const userAuthReducer = userSlice.reducer;
 export const {
   onAuthSuccess,
   onRefreshToken,
+  onSendOTPSuccess,
+  onResendOTPSuccess,
+  updateMappingDataForSupportUser,
   logOut,
   authenticate,
   updateFeedsScreenLastVisitedTime,
@@ -371,6 +324,7 @@ export const {
   updateIsWabaSetupDrawerOpen,
   updateBookSlotDrawerOpen,
   updateIsEmbeddedSignupScreenOpen,
+  updateLogInTracked,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -494,4 +448,19 @@ export const getIsEmbeddedSignupScreenOpen = createSelector(
 export const getChosenPlanInMyAccount = createSelector(
   getUserAuthState,
   (state) => state.chosenPlanInMyAccount
+);
+
+export const findCfaId = createSelector(
+  getUserAuthState,
+  (state) => state.userData.cfaIDs
+);
+
+export const getUserPermissions = createSelector(
+  getUserAuthState,
+  (state) => state.userPermissions
+);
+
+export const getLogInTracked = createSelector(
+  getUserAuthState,
+  (state) => state.logInTracked
 );

@@ -1,6 +1,6 @@
 import React from 'react';
 import './status-badge.scss';
-import { Text, View } from '../../common';
+import { Text } from '../../common';
 
 interface StatusBadgeProps {
   status: string;
@@ -12,10 +12,10 @@ interface StatusBadgeProps {
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, style }) => {
   return (
-    <View className={`status-badge ${style.backgroundClass}`}>
+    <div className={`status-badge ${style.backgroundClass}`}>
       <Text className={`status-text font-semibold ${style.textClass}`}>
         {status || ''}
       </Text>
-    </View>
+    </div>
   );
 };

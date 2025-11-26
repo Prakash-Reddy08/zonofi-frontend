@@ -22,6 +22,7 @@ import {
   ChannelDetailsDrawerV2,
 } from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
+import { OpenMemberDrawerProps } from '@zonofi/sales-team-stack';
 
 interface ThreadsRightProps {
   viewportWidth: number;
@@ -30,6 +31,20 @@ interface ThreadsRightProps {
   listRef: React.MutableRefObject<HTMLDivElement | null>;
   listRefGroupMessages: React.MutableRefObject<HTMLDivElement | null>;
   onIdentifyPress: () => void;
+  openSalesTeamMemberDrawer?: (
+    displayName: string,
+    phoneNumber: string
+  ) => void;
+  onAddCustomer?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
+  onAddMembersClick?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
 }
 
 export const ThreadsRight: React.FC<ThreadsRightProps> = ({
@@ -39,6 +54,9 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   listRef,
   listRefGroupMessages,
   onIdentifyPress,
+  openSalesTeamMemberDrawer,
+  onAddCustomer,
+  onAddMembersClick,
 }) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
@@ -102,9 +120,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
     <React.Fragment>
       {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
         <div
-          className={`threads-order-drawer ${
-            showOrderDrawer ? 'threads-order-drawer-open' : ''
-          } ${
+          className={`threads-order-drawer ${showOrderDrawer ? 'threads-order-drawer-open' : ''} ${
             actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
           }`}
           style={{
@@ -126,9 +142,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
         <div
           className={`threads-order-drawer ${
             showInvoiceDrawer ? 'threads-order-drawer-open' : ''
-          } ${
-            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
-          }`}
+          } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
           style={{
             minWidth:
               showInvoiceDrawer && viewportWidth > 766 ? 600 : undefined,
@@ -140,9 +154,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
 
       {actionDrawer?.type === ChatActionType.VIEW_PAYMENT && (
         <div
-          className={`threads-order-drawer ${
-            showPaymentDrawer ? 'threads-order-drawer-open' : ''
-          }`}
+          className={`threads-order-drawer ${showPaymentDrawer ? 'threads-order-drawer-open' : ''}`}
           style={{
             minWidth:
               showPaymentDrawer && viewportWidth > 766 ? 600 : undefined,
@@ -152,20 +164,23 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
         </div>
       )}
 
-      {detailsDrawerState &&
-        actionDrawer.type === ChatActionType.DETAILS &&
-        channelType === ChannelTypeEnum.CUSTOMERTHREAD && (
-          <ThreadDetailsScreen
-            onClose={setDetailsDrawer}
-            isBackShow={viewportWidth <= 766}
-            onIdentifyPress={onIdentifyPress}
-          />
-        )}
+      {detailsDrawerState && actionDrawer.type === ChatActionType.DETAILS && (
+        <ThreadDetailsScreen
+          onClose={setDetailsDrawer}
+          isBackShow={viewportWidth <= 766}
+          onIdentifyPress={onIdentifyPress}
+          channelType={channelType as ChannelTypeEnum}
+          openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+          onAddCustomer={onAddCustomer}
+          onAddMembersClick={onAddMembersClick}
+        />
+      )}
 
-      {detailsDrawerState &&
+      {/* {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
         channelType !== ChannelTypeEnum.CUSTOMERTHREAD && (
           <>
+          
             <AddChannelMembers
               open={openModal}
               onClose={() => {
@@ -182,7 +197,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
               screen="thread-issues"
             />
           </>
-        )}
+        )} */}
     </React.Fragment>
   );
 };

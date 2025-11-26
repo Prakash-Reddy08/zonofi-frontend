@@ -159,6 +159,8 @@ export enum UserType {
   CFA = 'CFA',
   SALES = 'Sales',
   MEMBER = 'Member',
+  OWNER = 'TeamOwner',
+  MEMBER_S = 'M',
 }
 
 export enum UserTypeZoGrow {
@@ -626,6 +628,9 @@ export type AddPrincipalUserRequest = {
   accountStatus?: string;
   gstValidityEndDate?: string;
   isTrialDataNeeded?: boolean;
+  isoCountryCode?: string;
+  defaultCurrencyCode?: string;
+  timeZone?: string;
 };
 
 export type AddPrincipalUserResponse = {

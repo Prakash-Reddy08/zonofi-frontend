@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ProductVariants, ModifiedProducts } from './model';
 import { Division, divisionApi, DivisionResponse } from '../division';
 

@@ -1,6 +1,10 @@
 import React from 'react';
 import { ZoButton } from '@zonofi/zo-components';
-import { getCurrenySign, getFormattedAmount } from '@zonofi/common';
+import {
+  getCurrencySign,
+  getFormattedAmount,
+  toMinorCurrency,
+} from '@zonofi/common';
 import {
   DiscountType,
   cartSummary,
@@ -69,6 +73,8 @@ export const ChatActionCreateOrderFooter: React.FC<
     onPopupClose,
     popupRef,
     orderStatus,
+    isDraftOrder,
+    handleNotifyToBuyer,
   } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
 
   return (
@@ -171,10 +177,10 @@ export const ChatActionCreateOrderFooter: React.FC<
             <span className="title">SKUs</span>
             <span className="count">{orderSummary?.totalSKUCount}</span>
           </div>
-          <div className="items">
+          {/* <div className="items">
             <span className="title">Items</span>
             <span className="count">{orderSummary?.totalItemsCount}</span>
-          </div>
+          </div> */}
           <div className="hline">|</div>
           <div className="totalOrderValue">
             <span className="title">Total Order Value</span>
@@ -279,7 +285,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                           className="select-option primary-font-regular"
                           value="direct"
                         >
-                          {getCurrenySign()}
+                          {getCurrencySign()}
                         </option>
                       </select>
                       <input
@@ -316,7 +322,11 @@ export const ChatActionCreateOrderFooter: React.FC<
                       <ZoButton
                         onClick={() => {
                           if (discountInputValue) {
-                            applyDiscount(discountInputValue, discountType);
+                            const finalDiscount =
+                              discountType === 'percent'
+                                ? Number(discountInputValue) // Percent as-is
+                                : toMinorCurrency(Number(discountInputValue)); // Convert to minor currency
+                            applyDiscount(finalDiscount, discountType);
                             setIsPopupOpen(false);
                           }
                         }}
@@ -395,6 +405,31 @@ export const ChatActionCreateOrderFooter: React.FC<
             }}
           />
         )}
+        {isDraftOrder && (
+          <ZoButton
+            onClick={() => {
+              handleNotifyToBuyer();
+            }}
+            label={'Draft'}
+            variant="secondary"
+            style={{
+              width: 'max-content',
+            }}
+            endIcon={<img src={SHARED_SVGS.PublishSendIconBlue} alt="" />}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === 'Enter') {
+                handleNotifyToBuyer();
+                setFooterFocusedAction(null);
+                setTriggerFooterKeyboardEvents(false);
+              }
+              if (e.shiftKey && e.key === 'Tab') {
+                e.preventDefault();
+                setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              }
+            }}
+          />
+        )}
         <ZoButton
           onClick={() => {
             onCheckout();
@@ -417,13 +452,11 @@ export const ChatActionCreateOrderFooter: React.FC<
               setFooterFocusedAction(null);
               setTriggerFooterKeyboardEvents(false);
             }
-            if (
-              e.shiftKey &&
-              e.key === 'Tab' &&
-              orderStatus !== 'SubmittedByCustomer'
-            ) {
-              e.preventDefault();
-              setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+            if (e.shiftKey && e.key === 'Tab') {
+              if (!isDraftOrder && orderStatus !== 'SubmittedByCustomer') {
+                e.preventDefault();
+                setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              }
             }
             if (!e.shiftKey && e.key === 'Tab') {
               e.preventDefault();

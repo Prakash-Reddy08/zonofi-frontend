@@ -1,23 +1,19 @@
-import { colors, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  ThemeContext,
+  heightPercentageToDP as hp,
+} from '@zonofi/shared';
 import _ from 'lodash';
-import React, {
-  MutableRefObject,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   TouchableOpacity,
   View,
   Text,
-  StyleSheet,
   ScrollView,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import EmptyView from '../empty-view/empty-view';
 import { SVGS } from '../assets';
 

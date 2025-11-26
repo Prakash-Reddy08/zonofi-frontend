@@ -1,17 +1,19 @@
 import React from 'react';
 import { useGroups } from '../hooks/useGroups';
 
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { CustomFooter, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 import { CustomHeader } from '@zonofi/seller-design-system';
 
 import { CampaignDataProps, SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import { GroupsPanel } from './groups-panel';
 import '../create-campaign.scss';
+import { GetString } from '@zonofi/zo-components';
 
 interface GroupsScreenProps {
   customerSegmentIds?: string[];
   routeIds?: string[];
+  lifecycleIds?: string[];
   onChange: (key: string, val: any) => void;
   selectedTab?: number;
   fromCreate?: boolean;
@@ -21,6 +23,7 @@ interface GroupsScreenProps {
 export const GroupsScreen: React.FC<GroupsScreenProps> = ({
   customerSegmentIds,
   routeIds,
+  lifecycleIds,
   onChange,
   selectedTab,
   fromCreate,
@@ -31,6 +34,13 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
       selectedTab,
     }
   );
+
+  const ids =
+    selectedTab === 1
+      ? (customerSegmentIds ?? [])
+      : selectedTab === 2
+        ? (routeIds ?? [])
+        : (lifecycleIds ?? []);
 
   const renderColseIcon = () => (
     <div
@@ -53,10 +63,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
         flex: 1,
       }}
     >
-      <div
-        className="campaign-groups-module-screen"
-        style={{ ...(fromCreate ? { ...globalStyles.mR0 } : {}) }}
-      >
+      <div className="campaign-groups-module-screen" style={{ height: '100%' }}>
         <div
           style={{
             ...globalStyles.pR12,
@@ -71,7 +78,11 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               !fromCreate
                 ? {
                     text: `Search and Select ${
-                      selectedTab === 1 ? 'Segments' : 'Routes'
+                      selectedTab === 1
+                        ? 'Segments'
+                        : selectedTab === 2
+                          ? 'Routes'
+                          : 'Life Cycles'
                     }`,
                     fontSize: 16,
                   }
@@ -109,7 +120,12 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               showSearchCard: false,
               isLoading: false,
               showEnterIcon: true,
-              placeholderText: 'Search by Segment Name',
+              placeholderText:
+                selectedTab === 1
+                  ? 'Search by Segment Name'
+                  : selectedTab === 2
+                    ? 'Search by Route Name'
+                    : 'Search by Life Cycle Name',
             }}
             SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
             extraJSXElements={[renderColseIcon()]}
@@ -119,12 +135,68 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
         <GroupsPanel
           foldersData={foldersData}
           searchText={searchKey || ''}
-          groupIds={[...(customerSegmentIds ?? []), ...(routeIds ?? [])]}
+          groupIds={[
+            ...(customerSegmentIds ?? []),
+            ...(routeIds ?? []),
+            ...(lifecycleIds ?? []),
+          ]}
           onChange={onChange}
           customerSegmentIds={customerSegmentIds}
           routeIds={routeIds}
+          lifecycleIds={lifecycleIds}
           selectedTab={selectedTab}
         />
+        {ids?.length > 0 && fromCreate && (
+          <CustomFooter
+            customInnerStyles={{
+              paddingLeft: 16,
+              paddingRight: 16,
+              paddingTop: 8,
+              paddingBottom: 8,
+            }}
+            marginLeft={'0px'}
+            left={
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <GetString
+                  text={`${ids?.length} ${
+                    selectedTab === 1
+                      ? 'customer segments'
+                      : selectedTab === 2
+                        ? 'routes'
+                        : 'life cycles'
+                  } Selected`}
+                  fontColor="#FFFFFF"
+                  fontSize="14px"
+                  fontStyle="regular"
+                  style={{ marginRight: 6 }}
+                />
+                <div
+                  onClick={() => {
+                    if (selectedTab === 1) {
+                      onChange('customerSegmentIds', []);
+                    } else if (selectedTab === 2) {
+                      onChange('routeIds', []);
+                    } else if (selectedTab === 3) {
+                      onChange('lifecycleIds', []);
+                    }
+                  }}
+                  style={{ cursor: 'ponter' }}
+                >
+                  <GetString
+                    text={'Clear Selection'}
+                    fontColor="#DD360C"
+                    fontSize="14px"
+                    fontStyle="regular"
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                </div>
+              </div>
+            }
+            right={<div />}
+          />
+        )}
       </div>
     </div>
   );

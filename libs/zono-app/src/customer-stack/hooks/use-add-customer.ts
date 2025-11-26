@@ -15,6 +15,7 @@ import { handleCustomerCreation } from '../helper';
 import { ZONOAPPROUTES } from '../../constants';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ImportSourceEnum } from '../../types';
+import { appendCountryCode } from '@zonofi/common';
 
 export const useAddCustomer = ({
   route,
@@ -82,11 +83,11 @@ export const useAddCustomer = ({
     if (hasBothDefaultCfasAndDivision) {
       const newCustomer = {
         senderWorkspaceId: workspaceId,
-        phone: '091' + (newCustomerInfo?.mobile || ''),
+        phone: appendCountryCode(newCustomerInfo?.mobile),
         customerDetails: {
           name: newCustomerInfo?.contactName,
           companyName: newCustomerInfo?.companyName,
-          telephone: '091' + newCustomerInfo?.mobile,
+          telephone: appendCountryCode(newCustomerInfo?.mobile),
           customerCode: newCustomerInfo?.customerCode,
           importSource: ImportSourceEnum.MANUAL,
           ...(newCustomerInfo?.email ? { email: newCustomerInfo?.email } : {}),

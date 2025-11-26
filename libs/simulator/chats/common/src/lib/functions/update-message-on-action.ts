@@ -1,5 +1,5 @@
 import {
-  MessageEnvelope,
+  WidgetMessageEnvelope,
   MessagePayload,
   MessageType,
 } from '@zonofi/simulator-common';
@@ -8,7 +8,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 export const updateMessageOnAction = (
   action: 'issue' | 'forward',
-  envelope: MessageEnvelope
+  envelope: WidgetMessageEnvelope
 ): MessagePayload => {
   const userDetails = getUserData(store.getState());
   const { message, actions, channel } = envelope || {};

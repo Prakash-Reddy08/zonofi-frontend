@@ -1,5 +1,5 @@
 import { SHARED_SVGS } from '@zonofi/shared';
-import { CampaignActionType, finService } from '@zonofi/seller-rtk-store';
+import { finService, useGetIsUserPermitted } from '@zonofi/seller-rtk-store';
 import { useState } from 'react';
 import {
   PublishStatus,
@@ -8,7 +8,6 @@ import {
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useLocation } from 'react-router-dom';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { getConfigValue } from '@zonofi/common';
 
 interface HeaderProps {
@@ -85,7 +84,7 @@ export const useHeader = (props: HeaderProps) => {
           finService.trackEvent('campaign-publish', {
             user_id: userData?.id,
             email: userData?.email,
-            name: userData?.firstName + ' ' + userData?.lastName,
+            name: userData?.firstName + '' + userData?.lastName,
             sellerWorkspaceId: workspaceId,
           });
           onPublish();

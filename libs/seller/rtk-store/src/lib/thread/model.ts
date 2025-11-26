@@ -362,6 +362,7 @@ export interface ThreadsFilterRequest {
   customerStatus?: string[];
   whatsapp?: string[];
 }
+
 export interface ThreadStatusFilterRequest {
   Campaign?: string[];
   Order?: string[];
@@ -497,3 +498,39 @@ export interface ThreadLastVisitResponseData {
   userId: string;
   updatedAt: string;
 }
+
+export enum GroupTypeEnum {
+  GROUP_THREAD = 'THG',
+  WAHA = 'WAHA',
+  CAPI = 'CAPI',
+  BRODCAST = 'BROD',
+}
+
+export interface CreateGroupRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    workspaceId: string;
+    id?: string;
+    channelName?: string;
+    channelSubType?: GroupTypeEnum;
+    description?: string;
+    groupMembers?: {
+      customers?: {
+        mobile: string;
+        role: string;
+        displayName: string;
+        customerId: string;
+      }[];
+      teamMembers?: {
+        mobile?: string;
+        role: string;
+        displayName: string;
+        customerId: string;
+      }[];
+    };
+  };
+}
+
+export interface CreateGroupResponse {}

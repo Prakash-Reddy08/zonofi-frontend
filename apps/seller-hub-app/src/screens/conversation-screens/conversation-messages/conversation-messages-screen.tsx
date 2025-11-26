@@ -1,4 +1,4 @@
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import React, { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
@@ -66,49 +66,51 @@ export const ConversationMessagesScreen: React.FC = () => {
   } = useGetCommonConverationFunctions();
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: currentConversation?.customerName ?? '-',
-        rightIcons: phoneNumber
-          ? [
-              {
-                icon: <PhoneIcon color="#FFFFFF" />,
-                onPress: () => (window.location.href = `tel:${phoneNumber}`),
-              },
-              {
-                icon: SVGS.Whatsapp,
-                onPress: () =>
-                  onClickBackToWhatsapp({ whatsappPhoneNo: phoneNumber }),
-              },
-            ]
-          : [],
-      }}
-    >
-      {currentConversation && (
-        <ConversationSummary
-          findStatusCategory={findStatusCategory}
-          findTagType={findTagType}
-          onAssignTeamMember={() =>
-            onActionPress({
-              action: 'assign',
-              conversation: currentConversation,
-            })
-          }
-          onAddTag={() =>
-            onActionPress({
-              action: 'tags',
-              conversation: currentConversation,
-            })
-          }
-          {...currentConversation}
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: currentConversation?.customerName ?? '-',
+          rightIcons: phoneNumber
+            ? [
+                {
+                  icon: <PhoneIcon color="#FFFFFF" />,
+                  onPress: () => (window.location.href = `tel:${phoneNumber}`),
+                },
+                {
+                  icon: SVGS.Whatsapp,
+                  onPress: () =>
+                    onClickBackToWhatsapp({ whatsappPhoneNo: phoneNumber }),
+                },
+              ]
+            : [],
+        }}
+      >
+        {currentConversation && (
+          <ConversationSummary
+            findStatusCategory={findStatusCategory}
+            findTagType={findTagType}
+            onAssignTeamMember={() =>
+              onActionPress({
+                action: 'assign',
+                conversation: currentConversation,
+              })
+            }
+            onAddTag={() =>
+              onActionPress({
+                action: 'tags',
+                conversation: currentConversation,
+              })
+            }
+            {...currentConversation}
+          />
+        )}
+        <MessageList
+          data={messages}
+          isLoading={isLoading}
+          oldestFirst={oldestFirst}
+          setOldestFirst={setOldestFirst}
         />
-      )}
-      <MessageList
-        data={messages}
-        isLoading={isLoading}
-        oldestFirst={oldestFirst}
-        setOldestFirst={setOldestFirst}
-      />
+      </ScreenWrapper>
       <MessageInput
         channelId={channel?.id}
         conversationId={conversationId}
@@ -121,6 +123,6 @@ export const ConversationMessagesScreen: React.FC = () => {
         onActionPress={onActionPress}
         findTagType={findTagType}
       />
-    </ScreenWrapper>
+    </>
   );
 };

@@ -1,17 +1,22 @@
 .bank-details-screen {
   flex: 1;
-  background-color: #ffffff;
+  background-color: #fff;
   border: 1px solid #d9d9d9;
   border-radius: 8px;
   margin: 10px 7px;
   padding-bottom: 15px;
-  overflow: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 
   &-tables {
     display: flex;
     flex-direction: column;
     gap: 16px;
     padding: 16px;
+    overflow: scroll;
+    box-sizing: border-box;
+    flex: 1;
 
     &-health {
       padding: 12px;

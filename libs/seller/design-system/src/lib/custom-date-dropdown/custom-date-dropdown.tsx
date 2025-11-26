@@ -96,12 +96,20 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
     <CustomPopUp
       open={popup}
       popupRef={popupRef}
-      onOpen={() => setPopup(true)}
-      onClose={() => setPopup(false)}
+      // onOpen={() => setPopup(true)}
+      // onClose={() => setPopup(false)}
+      onOpen={() => {
+        setPopup(true);
+        setOpenDateSelectedDropdown(true);
+      }}
+      onClose={() => {
+        setPopup(false);
+        setOpenDateSelectedDropdown(false);
+      }}
       icon={
         selectedDate?.label === DateFilter.CUSTOM_DATE ? (
           <div
-            className="custom-date-drop-down"
+            className={`custom-date-drop-down ${popup ? 'active' : ''}`}
             style={{
               cursor: 'pointer',
               width: 'auto',
@@ -120,7 +128,11 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
           >
             <img
               src={SHARED_SVGS.CalendarFaded}
-              style={{ height: 16, width: 16, marginRight: 10 }}
+              style={{
+                height: 16,
+                width: 16,
+                // marginRight: 10
+              }}
             />
             <GetString
               text={`${moment(startDate).format('DD MMM')} - ${moment(
@@ -131,7 +143,7 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
               alt=""
               width="12px"
               height="6px"
-              style={{ marginLeft: 8 }}
+              // style={{ marginLeft: 8 }}
               src={
                 openDateSelectedDropdown
                   ? SHARED_SVGS.UpIcon
@@ -141,7 +153,7 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
           </div>
         ) : (
           <div
-            className="custom-date-drop-down"
+            className={`custom-date-drop-down ${popup ? 'active' : ''}`}
             style={{
               cursor: 'pointer',
               backgroundColor: background === 'white' ? '#fff' : '#F5F5F5',
@@ -157,7 +169,7 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
               style={{
                 height: 16,
                 width: 16,
-                marginRight: 10,
+                // marginRight: 10,
               }}
             />
             <GetString
@@ -169,7 +181,7 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
               alt=""
               width="12px"
               height="6px"
-              style={{ marginLeft: 8 }}
+              // style={{ marginLeft: 8 }}
               src={
                 openDateSelectedDropdown
                   ? SHARED_SVGS.UpIcon

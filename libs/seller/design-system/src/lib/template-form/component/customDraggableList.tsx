@@ -150,10 +150,13 @@ const ButtonTypeIcons: Record<ButtonTypeEnum, React.ReactElement> = {
 // Add reverse mapping utility
 const DisplayTextToButtonURLSubTypeEnum = Object.entries(
   ButtonURLSubTypeDisplayText
-).reduce((acc, [key, value]) => {
-  acc[value] = key as ButtonURLSubTypeEnum;
-  return acc;
-}, {} as Record<string, ButtonURLSubTypeEnum>);
+).reduce(
+  (acc, [key, value]) => {
+    acc[value] = key as ButtonURLSubTypeEnum;
+    return acc;
+  },
+  {} as Record<string, ButtonURLSubTypeEnum>
+);
 
 interface SortableItemProps {
   item: UIButtonType;
@@ -843,10 +846,13 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
   const [showURLSubTypes, setShowURLSubTypes] = useState(false);
 
   // Count items by type to enforce constraints
-  const countByType = items.reduce((acc, item) => {
-    acc[item.type] = (acc[item.type] || 0) + 1;
-    return acc;
-  }, {} as Record<ButtonTypeEnum, number>);
+  const countByType = items.reduce(
+    (acc, item) => {
+      acc[item.type] = (acc[item.type] || 0) + 1;
+      return acc;
+    },
+    {} as Record<ButtonTypeEnum, number>
+  );
 
   const uiItems = useMemo<UIButtonType[]>(() => {
     return items.map((item, index) => ({

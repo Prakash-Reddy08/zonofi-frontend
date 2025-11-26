@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  FilterButton,
-  ProductFilters,
-  ProductList,
-  useProductList,
-} from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import { BaseLayout } from '../../layout';
 import {
   dispatch,
   ProductCardVariant,
@@ -20,9 +15,7 @@ import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 export const ProductAvailablityScreen: React.FC = () => {
   const {
     productsData,
-    pageNo,
     lastItemRef,
-    isPageLoading,
     onScroll,
     categoryTree,
     setSelectedCategories,
@@ -44,6 +37,7 @@ export const ProductAvailablityScreen: React.FC = () => {
     setSharing,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   } = useProductList();
 
   return (
@@ -90,24 +84,12 @@ export const ProductAvailablityScreen: React.FC = () => {
           },
         },
       }}
-      screenProps={{ onScroll }}
-      filterProps={{
-        chipFilters: (
-          <ProductFilters
-            segments={segmentFilters}
-            categories={categoryTree as CategoryTreeItem}
-            updateSelectedCategories={setSelectedCategories}
-            updateSelectedSegments={setSelectedSegment}
-          />
-        ),
-      }}
+      screenProps={{ disableScroll: true }}
     >
       <ProductList
         data={productsData}
         onScroll={onScroll}
         lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
         variant={
           sharing ? ProductCardVariant.SHARE_PRODUCT : ProductCardVariant.STOCK
         }
@@ -121,6 +103,11 @@ export const ProductAvailablityScreen: React.FC = () => {
         showFilter={showFilter}
         selectedProducts={selectedProducts}
         onSelectProduct={onSelectProduct}
+        isEndOfList={isEndOfList}
+        segments={segmentFilters}
+        categories={categoryTree as CategoryTreeItem}
+        updateSelectedCategories={setSelectedCategories}
+        updateSelectedSegments={setSelectedSegment}
       />
     </BaseLayout>
   );

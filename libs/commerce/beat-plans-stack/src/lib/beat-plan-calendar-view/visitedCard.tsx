@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Avatar, SHARED_SVGS, globalStyles } from '@zonofi/shared';
-import { Button, Radio } from '@mui/material';
-import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
+import { Radio } from '@mui/material';
+import { getFormattedAmount } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/zo-components';
-import { VisitResponse } from '@zonofi/seller-rtk-store';
+import { VisitLocationStatus, VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { UseActivityTabState, UseGoogleMapState } from './modal';
 import moment from 'moment';
@@ -124,8 +124,8 @@ const VisitedCard = (props: VisitedCarsProps) => {
           <GetString
             text={
               !isEmpty(visits?.customerDetails?.phone)
-                ? `+91 ${visits?.customerDetails?.phone?.slice(3)}`
-                : '+91 xxxxxxxxxx'
+                ? `+${visits?.customerDetails?.phone}`
+                : '+xxxxxxxxxx'
             }
             fontSize="12px"
             fontColor="#758195"

@@ -31,6 +31,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const isDisable = formData?.status === InvoiceStatusEnum.PAYMENT_PENDING;
 
   const [listInvoicesAPI, listInvoicesAPIResponse] =
     useLazyGetInvoiceListQuery();
@@ -214,7 +215,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                         Invoice Value:
                       </span>
                       <span className="primary-font-semibold seller-font-size-regular">
-                        {getFormattedAmount(option?.invoiceAmount)}
+                        {getFormattedAmount(option?.invoiceAmount, true)}
                       </span>
                       <div className="dot" />
                       <span className="seller-font-size-small">
@@ -222,7 +223,8 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                       </span>
                       <span className="primary-font-semibold seller-font-size-regular">
                         {getFormattedAmount(
-                          option?.invoiceAmount - option?.paidAmount
+                          option?.invoiceAmount - option?.paidAmount,
+                          true
                         )}
                       </span>
                     </div>
@@ -256,6 +258,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                 className="primary-font-regular"
               />
             )}
+            disabled={isDisable}
           />
         )}
         <div className="payment-details-invoice-section">
@@ -268,7 +271,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
             return (
               <div className="payment-details-invoice-section-item seller-font-size-regular primary-font-regular">
                 <div className="payment-details-invoice-section-invoice">
-                  <img src={SVGS.Invoice} />
+                  <img src={SVGS.Invoice} alt="" />
                   <div className="payment-details-invoice-section-invoice-container">
                     <div className="payment-details-invoice-section-invoice-details">
                       <span className="font-primary-semibold seller-font-size-regular">
@@ -286,7 +289,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                       <span>
                         Invoice Value:{' '}
                         <span>
-                          {getFormattedAmount(invoice?.invoiceAmount)}
+                          {getFormattedAmount(invoice?.invoiceAmount, true)}
                         </span>
                       </span>
                     </div>

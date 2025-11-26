@@ -61,9 +61,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         alt="no conversation selected"
       />
       <div className="comms-font-size-medium" style={theme.fontConfig.semiBold}>
-        {`No ${
-          location?.pathname?.includes('thread') ? 'thread' : 'channel'
-        } selected`}
+        {`No ${location?.pathname?.includes('thread') ? 'thread' : 'channel'} selected`}
       </div>
       <div
         className="comms-font-size-medium"

@@ -55,6 +55,7 @@ export const useCustomerListForPayment = () => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<CustomerData>({
     fetchDataApiCall: fetchCustomers,
     apiResponseData: memoizedCustomerData,
@@ -62,6 +63,11 @@ export const useCustomerListForPayment = () => {
     uniqueKey: 'id',
     dependencies: [debouncedSearchValue],
     isError: customerListApiResponse.isError,
+    paginationMeta: {
+      startRecord: customerListApiResponse?.data?.startRecord || 0,
+      endRecord: customerListApiResponse?.data?.endRecord || 0,
+      totalCount: customerListApiResponse?.data?.totalCount || 0,
+    },
   });
 
   const onWhatsAppPress = () => {
@@ -81,5 +87,6 @@ export const useCustomerListForPayment = () => {
       pageNo === 1 &&
       (customerListApiResponse?.isUninitialized ||
         customerListApiResponse?.isLoading),
+    isEndOfList,
   };
 };

@@ -29,7 +29,6 @@ export const CampaignTemplateDropDown: React.FC<
   CampaignTemplateDropDownProps
 > = ({ item, index, campaignData, onChange, setData }) => {
   const textFieldWrapperRef = useRef<HTMLDivElement | null>(null);
-
   React.useEffect(() => {
     if (textFieldWrapperRef.current && item?.isActive) {
       const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element
@@ -66,8 +65,8 @@ export const CampaignTemplateDropDown: React.FC<
                   )
                     ? item?.value
                     : item?.id === CampaignMessage.CUSTOM_MESSAGE
-                    ? CampaignMessage.CUSTOM_MESSAGE
-                    : ''
+                      ? CampaignMessage.CUSTOM_MESSAGE
+                      : ''
                 }
                 options={Object.values(CampaignMessage)
                   ?.filter(

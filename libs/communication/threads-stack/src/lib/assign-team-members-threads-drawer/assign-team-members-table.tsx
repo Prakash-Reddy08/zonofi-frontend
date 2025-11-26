@@ -33,7 +33,7 @@ import {
 } from '@mui/material';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { Avatar } from '../avatar/avatar';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import { tooltipClasses } from '@mui/material/Tooltip';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
@@ -197,8 +197,8 @@ export const AssignTeamMembersTable: React.FC<{
       selectedCustomers?.length === customersList?.length
         ? COMMS_SVGS.CheckboxCheckedSVG
         : selectedCustomers?.length > 0
-        ? COMMS_SVGS.CheckboxNeutralSVG
-        : COMMS_SVGS.CheckboxUncheckedSVG,
+          ? COMMS_SVGS.CheckboxNeutralSVG
+          : COMMS_SVGS.CheckboxUncheckedSVG,
     handleCheckboxClick: () => {
       if (selectedCustomers?.length > 0) {
         tabValue === 'unassigned' && setSelectedCustomers([]);
@@ -345,7 +345,7 @@ export const AssignTeamMembersTable: React.FC<{
               className="comms-font-size-small"
               style={{ ...theme.fontConfig.regular, color: 'grey' }}
             >
-              {item?.phone ? `+91-${item?.phone.substring(3)}` : '-'}
+              {item?.phone ? `+${item?.phone}` : '-'}
             </span>
           </span>
         ),
@@ -558,8 +558,8 @@ export const AssignTeamMembersTable: React.FC<{
                     ?.toLowerCase()
                     .includes(customerSearchText.toLowerCase())
                 : !_.isEmpty(customerSearchText)
-                ? false
-                : true
+                  ? false
+                  : true
             ) ?? []
           )}
         />
@@ -574,8 +574,8 @@ export const AssignTeamMembersTable: React.FC<{
                       ?.toLowerCase()
                       .includes(customerSearchText.toLowerCase())
                   : !_.isEmpty(customerSearchText)
-                  ? false
-                  : true
+                    ? false
+                    : true
               ) ?? []
             )}
           />

@@ -12,11 +12,12 @@ import {
   useLazyUpdateSurveyFormByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { getSurveyScreenStatusTag } from './survey-screen-tag';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { KebabMenu } from '@zonofi/zo-components';
+import { GlobalStyles } from '@mui/material';
 
 export const useSurveyScreen = () => {
   const navigate = useNavigate();
@@ -81,7 +82,10 @@ export const useSurveyScreen = () => {
         createdBy: item?.createdBy,
         status: getSurveyScreenStatusTag(item?.isActive),
         action: (
-          <div className="survey-screen-kebab">
+          <div
+            className="survey-screen-kebab custom-kebab"
+            style={{ marginTop: '4px' }}
+          >
             <KebabMenu
               options={[
                 {
@@ -91,6 +95,9 @@ export const useSurveyScreen = () => {
                     );
                   },
                   text: 'Edit',
+                  icon: SHARED_SVGS.EditIcon,
+                  size: 16,
+                  className: 'custom-kabab-option',
                 },
                 {
                   onClick: () => {
@@ -100,18 +107,36 @@ export const useSurveyScreen = () => {
                     });
                   },
                   text: 'Preview',
+                  icon: SHARED_SVGS.ViewEye,
+                  size: 16,
+                  className: 'custom-kabab-option',
                 },
                 {
                   onClick: () => {
                     onDeactivate(item);
                   },
                   text: item?.isActive ? 'Deactivate' : 'Activate',
+                  icon: item?.isActive
+                    ? SHARED_SVGS.ToggleOff
+                    : SHARED_SVGS.EnableIcon,
+                  fontColor: item?.isActive ? '#DD360C' : '#414854',
+                  size: 22,
+                  className: 'custom-kabab-option',
                 },
               ]}
               kebabMenuCustomStyles={{
                 justifyContent: 'center !important',
                 alignItems: 'center !important',
               }}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
+              styles={{ marginTop: 5 }}
             />
           </div>
         ),
@@ -206,5 +231,14 @@ export const useSurveyScreen = () => {
     setPreview,
     preview,
     onDeactivate,
+    customMenuStyles: (
+      <GlobalStyles
+        styles={{
+          '.custom-kabab-option.kebab-menu-option': {
+            padding: '10px 16px !important',
+          },
+        }}
+      />
+    ),
   };
 };

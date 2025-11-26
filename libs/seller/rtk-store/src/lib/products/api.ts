@@ -23,7 +23,8 @@ import {
   GenerateCataloguePdfResponse,
   GenerateCataloguePdfRequest,
 } from './model';
-import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
+import { MobileSiftScreen } from '../filter/model';
+import { updateMobileFiltersByScreen } from '../filter/slice';
 import { handleProductListFilters } from './helpers';
 
 export const productsApi = Api.injectEndpoints({

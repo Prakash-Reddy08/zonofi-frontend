@@ -11,9 +11,7 @@ interface StepCardProps {
 export const StepCard: React.FC<StepCardProps> = ({ step }) => {
   return (
     <div
-      className={`step-card ${
-        step.isSelected ? 'selected-step-card' : ''
-      } primary-font-regular`}
+      className={`step-card ${step.isSelected ? 'selected-step-card' : ''} primary-font-regular`}
       onClick={step.onStepClick}
     >
       <div className="step-card-header">
@@ -37,9 +35,7 @@ export const StepCard: React.FC<StepCardProps> = ({ step }) => {
       <ZoButton
         onClick={step.onBtnClick}
         label={step.btnText}
-        className={`step-card-button ${
-          step?.isCompleted ? 'step-card-button-completed' : ''
-        }`}
+        className={`step-card-button ${step?.isCompleted ? 'step-card-button-completed' : ''}`}
         startIcon={
           step?.isCompleted && (
             <img

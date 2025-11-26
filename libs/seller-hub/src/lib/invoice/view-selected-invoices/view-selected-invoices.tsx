@@ -1,6 +1,5 @@
 import React from 'react';
 import './view-selected-invoices.scss';
-import { View, Text } from '../../common';
 import {
   dispatch,
   getSelectedItems,
@@ -10,6 +9,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { InvoiceCard } from '../invoice-card';
 import { CommonButton } from '../../components';
+import { useScroll } from '../../hooks';
 
 interface ViewSelectedInvoicesProps {
   bottonText: string;
@@ -18,6 +18,7 @@ interface ViewSelectedInvoicesProps {
   showLoading?: boolean;
   isDisable?: boolean;
   showDeletion?: boolean;
+  onScroll?: () => void;
 }
 
 export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
@@ -27,48 +28,61 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
   showLoading = false,
   isDisable = false,
   showDeletion = true,
+  onScroll = () => {},
 }) => {
   const selectedInvoices = useAppSelector(getSelectedItems);
 
-  return (
-    <View className="view-selected-invoice">
-      {needCount && (
-        <View className="view-selected-invoice-header">
-          <Text className="view-selected-invoice-header-text font-semibold">
-            {selectedInvoices?.length
-              ? `${selectedInvoices?.length} INVOICES SELECTED`
-              : 'NO INVOICES SELECTED'}
-          </Text>
-        </View>
-      )}
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
 
-      <View className="view-selected-invoice-wrapper">
-        <View className="view-selected-invoice-wrapper-content">
-          {selectedInvoices?.map((invoice: Invoice) => {
-            return (
-              <InvoiceCard
-                key={invoice.id}
-                invoiceItem={invoice}
-                showDeletion={showDeletion}
-                onDeletePress={() => {
-                  dispatch(updateSelectedItemsMap(invoice));
-                }}
-                isDisable={isDisable}
-              />
-            );
-          })}
-        </View>
-      </View>
+  return (
+    <>
+      <div
+        className="view-selected-invoice"
+        onScroll={onScroll}
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        {needCount && (
+          <div className="view-selected-invoice-header">
+            <span className="view-selected-invoice-header-text font-semibold">
+              {selectedInvoices?.length
+                ? `${selectedInvoices?.length} INVOICES SELECTED`
+                : 'NO INVOICES SELECTED'}
+            </span>
+          </div>
+        )}
+
+        <div className="view-selected-invoice-wrapper">
+          <div className="view-selected-invoice-wrapper-content">
+            {selectedInvoices?.map((invoice: Invoice) => {
+              return (
+                <InvoiceCard
+                  key={invoice.id}
+                  invoiceItem={invoice}
+                  showDeletion={showDeletion}
+                  onDeletePress={() => {
+                    dispatch(updateSelectedItemsMap(invoice));
+                  }}
+                  isDisable={isDisable}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </div>
       {selectedInvoices.length > 0 && (
-        <View className="view-selected-invoice-footer">
+        <div className="view-selected-invoice-footer">
           <CommonButton
             text={bottonText}
             onPress={onButtonPress}
             loading={showLoading}
             spinnerColor="white"
           />
-        </View>
+        </div>
       )}
-    </View>
+    </>
   );
 };

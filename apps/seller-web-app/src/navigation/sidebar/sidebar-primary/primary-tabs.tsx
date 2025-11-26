@@ -38,7 +38,6 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
     dispatch(updateCurrentChannel(''));
     dispatch(clearAllMessageData());
     dispatch(closeChatActionDrawer());
-
     if (isString(path)) {
       navigate(path);
     } else {
@@ -57,9 +56,7 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
         return (
           <Tooltip key={key} title={displayText}>
             <div
-              className={`primary-item ${
-                isSelected && !isHelp ? 'is-active-primary' : ''
-              }`}
+              className={`primary-item ${isSelected && !isHelp ? 'is-active-primary' : ''}`}
               onClick={() => onItemPress(item)}
             >
               {Icon && <Icon height={24} width={24} />}

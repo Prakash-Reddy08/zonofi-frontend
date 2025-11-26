@@ -23,7 +23,11 @@ import {
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
-import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
+import {
+  useGetCategoriesMutation,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-rtk-store';
 import {
   CustomBeacon,
   CustomSvg,
@@ -31,13 +35,10 @@ import {
   Tooltip,
   globalStyles,
 } from '@zonofi/shared';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+import { SVGS } from '@zonofi/commerce-design-system';
 import { Spinner } from '@zonofi/commerce-common';
 import { FacetCreator } from './facet-creator';
-import { getCurrenySign, isValidCurrencyAmount } from '@zonofi/common';
+import { isValidCurrencyAmount } from '@zonofi/common';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -489,7 +490,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors.price}
                   showIcon
                   required={true}
-                  startAdornment={getCurrenySign()}
+                  inputVariant="currency"
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="price"
@@ -514,7 +515,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   helperText={errors?.priceWithMargin}
                   onBlur={() => {}}
                   required={false}
-                  startAdornment={getCurrenySign()}
+                  inputVariant="currency"
                   onFocus={() => setIsFocused(true)}
                   // onBlur={() => setIsFocused(false)}
                   name="ptr"
@@ -717,8 +718,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 isLoading
                   ? 'Adding...'
                   : isEdit
-                  ? 'Update Product'
-                  : 'Add Product'
+                    ? 'Update Product'
+                    : 'Add Product'
               }
               variant="primary"
               size="medium"

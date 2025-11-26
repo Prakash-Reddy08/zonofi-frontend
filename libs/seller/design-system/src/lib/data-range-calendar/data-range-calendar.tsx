@@ -119,7 +119,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           bottom: 0,
           top: 0,
           zIndex: 420,
-          boxShadow: '0px 2px 3px #0000000D',
+          boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)',
           borderRadius: '4px',
           flexDirection: 'column',
           backgroundColor: theme.filter.header,
@@ -324,10 +324,10 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               </Text>
             </TouchableOpacity>
             <TouchableOpacity style={{ marginTop: -9 }} onPress={onConfirm}>
-              <LinearGradient
-                colors={Object.values(theme.gradientButton)}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
+              <View
+                // colors={Object.values(theme.gradientButton)}
+                // start={{ x: 0, y: 0 }}
+                // end={{ x: 1, y: 0 }}
                 style={{
                   width: 62,
                   height: 32,
@@ -335,6 +335,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                   alignItems: 'center',
                   borderRadius: 3,
                   marginRight: 10,
+                  backgroundColor: '#32A7E8',
                 }}
               >
                 <Text
@@ -347,7 +348,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 >
                   Done
                 </Text>
-              </LinearGradient>
+              </View>
             </TouchableOpacity>
           </View>
         </View>

@@ -68,7 +68,7 @@ export function useInstaller() {
 
   const promptInstall = async () => {
     if (!deferredPrompt) return;
-    deferredPrompt.prompt();
+    await deferredPrompt.prompt();
     const choice = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
     canInstallRef.current = false;

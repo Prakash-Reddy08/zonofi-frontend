@@ -59,9 +59,7 @@ export const CheckinInfo: React.FC<CheckinInfoProps> = ({
           },
         ]}
       >
-        {`${moment(visitedDateTime).format('Do MMM, hh:mm A')} • ${
-          Strings.CHECKIN
-        }`}
+        {`${moment(visitedDateTime).format('Do MMM, hh:mm A')} • ${Strings.CHECKIN}`}
       </Text>
       {isLoading ? (
         <ShimmerView

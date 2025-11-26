@@ -293,8 +293,8 @@ const Item = (props: any) => {
             ? theme.drawer.background
             : theme.primary
           : theme.enableEdit
-          ? theme.drawer.background
-          : theme.primary,
+            ? theme.drawer.background
+            : theme.primary,
         paddingBottom: 10,
       }}
     >

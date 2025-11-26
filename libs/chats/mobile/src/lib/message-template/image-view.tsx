@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ImageProps,
   Image,
@@ -11,10 +12,8 @@ import { Text } from '../text';
 import {
   chatStyles,
   ImageViewProps,
-  isDocumentRequest,
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
-import { useState } from 'react';
 import { useFileDownloader } from '../helpers';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
@@ -30,7 +29,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   onLongPress = () => {},
   generateLinkParams,
 }) => {
-  const { downloadFile, loading, fileExists } = useFileDownloader();
+  const { downloadFile, loading } = useFileDownloader();
   const onSuccess = (url: string, action: 'open' | 'download') => {
     if (action === 'open') {
       Linking.openURL(url);
@@ -54,10 +53,12 @@ export const ImageView: React.FC<ImageViewProps> = ({
   const { getMedia, isLoading } = useHandleMediaDownload({
     onSuccess,
     onError,
+    filename,
+    link,
   });
 
   const onMediaLink = async (action: 'open' | 'download') => {
-    await getMedia(generateLinkParams, action);
+    if (generateLinkParams) await getMedia(generateLinkParams, action);
   };
 
   return (
@@ -74,7 +75,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
         alt={filename || templateName}
       />
 
-      {filename.length > 0 && (
+      {generateLinkParams && (
         <TouchableEvent
           style={[styles.download]}
           onPress={(e) => {
@@ -82,17 +83,16 @@ export const ImageView: React.FC<ImageViewProps> = ({
             onMediaLink('download');
           }}
         >
-          {isDocumentRequest(generateLinkParams) &&
-            (loading || isLoading ? (
-              <ActivityIndicator size={20} color={theme.text.secondary} />
-            ) : !fileExists ? (
-              <Icon
-                name="download"
-                type="material-community"
-                size={20}
-                color={theme.text.secondary}
-              />
-            ) : null)}
+          {loading || isLoading ? (
+            <ActivityIndicator size={20} color={theme.text.secondary} />
+          ) : (
+            <Icon
+              name="download"
+              type="material-community"
+              size={20}
+              color={theme.text.secondary}
+            />
+          )}
         </TouchableEvent>
       )}
     </TouchableOpacity>

@@ -36,7 +36,7 @@ import {
 import moment from 'moment';
 
 export const useProductByCustomerList = () => {
-  const { customerId } = useParams();
+  const { orderId, customerId } = useParams();
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -45,7 +45,6 @@ export const useProductByCustomerList = () => {
     getAppliedFilters(FilterRoute.Product),
     shallowEqual
   );
-
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();
@@ -68,7 +67,7 @@ export const useProductByCustomerList = () => {
 
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
-    'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
+    'addProduct' | 'updateOrRemove' | 'replaceProduct' | 'addToCart' | null
   >(null);
   const totalRef = useRef<number | null>(null);
   const initialLoadRef = useRef<boolean>(true);
@@ -175,6 +174,7 @@ export const useProductByCustomerList = () => {
     resetAll,
     isPageLoading,
     onScroll,
+    isEndOfList,
   } = usePaginatedList<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
@@ -187,6 +187,11 @@ export const useProductByCustomerList = () => {
       selectedSegment,
     ],
     isError: getProductsListApiResponse.isError,
+    paginationMeta: {
+      startRecord: getProductsListApiResponse?.data?.startRecord || 0,
+      endRecord: getProductsListApiResponse?.data?.endRecord || 0,
+      totalCount: getProductsListApiResponse?.data?.total || 0,
+    },
   });
 
   useEffect(() => {
@@ -207,7 +212,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo?.customerId,
-        orderId: customerId,
+        orderId: orderId,
         lines: [
           {
             ...(operator && { operator }),
@@ -259,7 +264,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId,
-        orderId: customerId,
+        orderId: orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
@@ -270,7 +275,7 @@ export const useProductByCustomerList = () => {
     if (
       editRemoveOrderResponse.isSuccess &&
       editRemoveOrderResponse.data &&
-      editRemoveOrderResponse.data.orderLines.length > 0
+      editRemoveOrderResponse.data?.orderLines?.length > 0
     ) {
       const updatedItems = editRemoveOrderResponse.data.orderLines.map(
         (line) => ({
@@ -297,7 +302,26 @@ export const useProductByCustomerList = () => {
       }
 
       if (lastActionRef.current === 'replaceProduct') {
+        dispatch(
+          showToast({
+            message: 'Product replaced successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
         navigate(-1);
+      }
+
+      if (lastActionRef.current === 'addToCart') {
+        dispatch(
+          showToast({
+            message: 'Product added to cart successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
       }
 
       lastActionRef.current = null;
@@ -482,5 +506,6 @@ export const useProductByCustomerList = () => {
       customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
     segmentFilters,
     setSelectedSegment,
+    isEndOfList,
   };
 };

@@ -5,6 +5,8 @@ import { ALL_ROUTES, SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { useMessageBotWelcomeSetting } from './use-message-bot-welcome-setting';
+import { Switch } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import { TailSpin } from 'react-loader-spinner';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
@@ -28,6 +30,7 @@ import { BotSettingsOptionInfo } from '@zonofi/seller-rtk-store';
 import { MarkdownEditor } from '../markdown-editor/markdown-editor';
 import { WelcomeBotWhatsappPreviewScreen } from './welcome-bot-whatsapp-preview-screen';
 import { BotDraggableMenuItem } from '../bot-draggable-menu-item';
+import { IOSSwitch } from '../Ios-swtich';
 
 const DraggableMenuItem = ({
   item,
@@ -55,7 +58,9 @@ const DraggableMenuItem = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item?.id });
+  } = useSortable({
+    id: item?.id,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -215,6 +220,8 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     handleUpdateValue,
     handleUpdateComparisonOperator,
     handleRemoveCondition,
+    setAgentSettings,
+    agentSettings,
   } = useMessageBotWelcomeSetting();
   const [messageIsOpen, setMessageIsOpen] = React.useState(false);
   const messageDropDownRef = useOuterClick((event) => {
@@ -395,6 +402,29 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                     )}
                   </div>
                 </MessageBotSettingContainer>
+
+                <MessageBotSettingContainer
+                  title="Agent Settings"
+                  description="Business-to-Business (B2B) Integration Process"
+                  showSwitchButton={false}
+                  switchButtonCurrentState={agentSettings}
+                  onToggleSwitchButton={(val) => setAgentSettings(val)}
+                  showLogicalConditionDropdown={false}
+                >
+                  <div
+                    className="agent-settings-container"
+                    style={{ display: 'flex', justifyContent: 'space-between' }}
+                  >
+                    <span className="primary-font-regular">
+                      B2C Order agent
+                    </span>
+                    <IOSSwitch
+                      checked={agentSettings}
+                      onChange={(e) => setAgentSettings?.(e.target.checked)}
+                    />
+                  </div>
+                </MessageBotSettingContainer>
+
                 <MessageBotSettingContainer
                   title="Start Bot Condition"
                   description="Enter the text for your message in the language that you’ve selected."

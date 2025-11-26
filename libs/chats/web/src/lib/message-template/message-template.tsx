@@ -23,6 +23,7 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
+  ChannelTypeEnum,
   dispatch,
   getChatActionDrawer,
   updateChatActionDrawer,
@@ -38,6 +39,8 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import { TemplateComponents } from './template-components';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { InternalNoteLabel } from './internal-note-label';
 
 const MessageTemplateView = forwardRef(
@@ -83,13 +86,24 @@ const MessageTemplateView = forwardRef(
       text,
       customerId,
       isInternalNote,
+      chnType,
+      locationData,
+      contactData,
     } = useGetMessageData(envelope);
+
+    console.log('msgType + text', msgType, text, envelope);
+
+    // Extract location data for location messages
+    const message = envelope?.message as any;
 
     const renderedComponents = useRenderTemplateUi(
       template,
       bannerData,
       TemplateComponents(variant),
-      generateFileUrlPayload
+      msgType,
+      generateFileUrlPayload,
+      locationData,
+      contactData
     );
 
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
@@ -127,6 +141,8 @@ const MessageTemplateView = forwardRef(
     const isPaymentTag = isPaymentSubTag(subTagValue || '');
     const isSupportTag = isSupportSubTag(subTagValue || '');
     const displayText = startCase(camelCase(tagValue || ''));
+    const pathName = useLocation().pathname;
+    const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
     const tagActions = useGetTagActions({
       channelId: channelId || '',
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
@@ -134,9 +150,10 @@ const MessageTemplateView = forwardRef(
         createOrder: () => {
           dispatch(
             updateChatActionDrawer({
-              open: true,
+              open: isGroupThread ? false : true,
+              openCustomerSelectionDrawer: isGroupThread ? true : false,
               type: ChatActionType.CREATE_ORDER,
-              customerId,
+              customerId: isGroupThread ? '' : customerId,
               orderText: text,
             })
           );
@@ -157,8 +174,8 @@ const MessageTemplateView = forwardRef(
           background: isInternalNote
             ? msgTheme.background.internalNote
             : failedToSend
-            ? msgTheme.background.failure
-            : msgTheme.background[variant],
+              ? msgTheme.background.failure
+              : msgTheme.background[variant],
         }}
       >
         {variant === 'receiver' && (
@@ -207,8 +224,9 @@ const MessageTemplateView = forwardRef(
                 ) : null}
               </div>
             )}
-            {(messageTag?.tag !== 'personal' ||
-              messageTag?.sub_tag !== 'null') &&
+            {Boolean(messageTag?.tag) &&
+              (messageTag?.tag !== 'personal' ||
+                messageTag?.sub_tag !== 'null') &&
               envelope?.uuid !== 'group-message' && (
                 <div
                   style={{
@@ -220,39 +238,37 @@ const MessageTemplateView = forwardRef(
                   }}
                 />
               )}
-            {messageTag?.tag && (
-              <div className="message-tags primary-font-semibold">
-                {tagValue && (
-                  <ApplyTagPopover
-                    envelope={envelope}
-                    selectedTag={selectedTag}
-                    setSelectedTag={setSelectedTag}
-                    trigger={
-                      <div
-                        style={{
-                          backgroundColor: getMessageTagColor(tagValue),
-                          color: 'white',
-                          padding: '2px 4px',
-                          gap: 2,
-                          borderRadius: 4,
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                        className="comms-font-size-mini thread-tag"
-                      >
-                        <img
-                          src={SHARED_SVGS.TagWhiteIcon}
-                          style={{ width: 10, height: 10 }}
-                          alt=""
-                        />
-                        <span>{displayText}</span>
-                      </div>
-                    }
-                  />
-                )}
-                {subTagValue && <MessageTag tagKey={subTagValue} />}
-              </div>
-            )}
+            <div className="message-tags primary-font-semibold">
+              <ApplyTagPopover
+                envelope={envelope}
+                selectedTag={selectedTag}
+                setSelectedTag={setSelectedTag}
+                trigger={
+                  <div
+                    style={{
+                      backgroundColor: getMessageTagColor(tagValue),
+                      color: 'white',
+                      padding: '2px 4px',
+                      gap: 2,
+                      borderRadius: 4,
+                      marginLeft: 4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                    }}
+                    className="comms-font-size-mini thread-tag"
+                  >
+                    <img
+                      src={SHARED_SVGS.TagWhiteIcon}
+                      style={{ width: 10, height: 10 }}
+                      alt=""
+                    />
+                    <span>{displayText === '' ? 'Add Tag' : displayText}</span>
+                  </div>
+                }
+              />
+              {subTagValue && <MessageTag tagKey={subTagValue} />}
+            </div>
           </div>
         )}
         {isForwarded && (
@@ -358,7 +374,11 @@ const MessageTemplateView = forwardRef(
                 <ActionButtonOnMessage
                   icon={
                     <img
-                      src={ChatSVGS?.[icon] || ''}
+                      src={
+                        (typeof (ChatSVGS as any)?.[icon] === 'string'
+                          ? (ChatSVGS as any)?.[icon]
+                          : '') || ''
+                      }
                       style={{ width: 10, height: 10, marginRight: 4 }}
                       alt=""
                     />
@@ -413,7 +433,7 @@ const MessageTemplateView = forwardRef(
             </span>
           </div>
         )}
-        {waGroup && (
+        {waGroup && chnType === 'C' && (
           <div
             style={{
               width: '100%',
@@ -423,7 +443,7 @@ const MessageTemplateView = forwardRef(
             }}
           />
         )}
-        {waGroup && (
+        {waGroup && chnType === 'C' && (
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={async () => {
@@ -479,6 +499,30 @@ const MessageTemplateView = forwardRef(
 );
 
 export const MessageTemplate = React.memo(MessageTemplateView);
+
+// Helper function to parse phone number from vCard
+const parsePhoneFromVCard = (vcard: string): string | undefined => {
+  if (!vcard) return undefined;
+
+  // Extract phone number from vCard format: TEL;type=CELL;type=VOICE;waid=919441239494:+91 94412 39494
+  const telMatch = vcard.match(/TEL[^:]*:([^\n\r]+)/);
+  if (telMatch) {
+    const phone = telMatch[1].trim();
+    // Format phone number: remove spaces and show in readable format
+    // Keep + and digits, format as: +91 94412 39494
+    const cleaned = phone.replace(/[^\d+]/g, '');
+    if (cleaned.startsWith('+')) {
+      // Format with space after country code
+      return cleaned.replace(/(\+\d{2})(\d+)/, '$1 $2');
+    }
+    // If no +, add it for Indian numbers (starting with 91)
+    if (cleaned.startsWith('91') && cleaned.length > 10) {
+      return `+${cleaned.slice(0, 2)} ${cleaned.slice(2)}`;
+    }
+    return cleaned;
+  }
+  return undefined;
+};
 
 const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
   displayName,

@@ -97,15 +97,19 @@ export const useErpSyncConfigMapping = ({
       { key: 'customer beat plan', label: 'Customer Beat Plan' },
       { key: 'route beat plan', label: 'Route Beat Plan' },
       { key: 'trial balance', label: 'Trial Balance' },
+      { key: 'dispatch inbound', label: 'Dispatch Inbound' },
     ];
   }, []);
 
   const filteredOptions = useMemo(() => {
     const selectedValues = listData
       .map((d) => d.selectedFileColumn?.value)
-      .filter((value) => value && value.trim() !== '');
-
-    return options.filter((option) => !selectedValues.includes(option.value));
+      .filter((v) => !!v && v.trim() !== '');
+    return options.filter(
+      (opt, i, self) =>
+        !selectedValues.includes(opt.value) &&
+        i === self.findIndex((o) => o.value === opt.value)
+    );
   }, [options, listData]);
   const getData = () => {
     return listData?.map((item, index) => {
@@ -214,9 +218,9 @@ export const useErpSyncConfigMapping = ({
         master: selectedMaster.endsWith('Beat Plan')
           ? codeToMaster['BeatPlan']
           : selectedMaster.startsWith('Trial')
-          ? codeToMaster['TrialBalance']
-          : // @ts-ignore
-            codeToMaster[selectedMaster?.split(' ')?.[0]],
+            ? codeToMaster['TrialBalance']
+            : // @ts-ignore
+              codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
@@ -242,6 +246,8 @@ export const useErpSyncConfigMapping = ({
       beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
     } else if (selectedMaster.startsWith('Trial')) {
       master = 'TrialBalance';
+    } else if (selectedMaster.startsWith('Dispatch')) {
+      master = 'Dispatch';
     }
 
     getErpColumnMappingRequest({

@@ -12,7 +12,6 @@ import {
   LoadingSpinner,
   SHARED_PNGS,
   ThemeContext,
-  downloadFile,
 } from '@zonofi/shared';
 import './history-tab.scss';
 import { SVGS } from '@zonofi/commerce-design-system';

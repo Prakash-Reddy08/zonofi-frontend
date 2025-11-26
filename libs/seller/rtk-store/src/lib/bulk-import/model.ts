@@ -312,6 +312,8 @@ export interface BulkImportDataRecord {
     upload_status: string;
     mdmerror: any;
   }[];
+  dispatchDate?: string;
+  dispatchDocNumber?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -499,6 +501,7 @@ export enum ListErpUploadsStatus {
   TRANSFORMED = 'TRANSFORMED',
   ANALYSED = 'ANALYSED',
   NO_DATA_FOUND = 'NO_DATA_FOUND',
+  WAITING = 'WAITING',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -958,6 +961,7 @@ export const codeToMaster = {
   BeatPlan: 'BEATPLAN_MASTER',
   Division: 'DIVISION_MASTER',
   TrialBalance: 'TRIALBALANCE_MASTER',
+  Dispatch: 'DISPATCH_INBOUND',
 };
 
 export const mastersToCode = {
@@ -972,6 +976,7 @@ export const mastersToCode = {
   TRIALBALANCE_MASTER: 'TrialBalance',
   CART_INBOUND: 'Cart',
   ORDER_INBOUND: 'Order',
+  DISPATCH_INBOUND: 'Dispatch',
 };
 
 export interface ListData {
@@ -1075,7 +1080,19 @@ export interface AppTabList {
   logo: string;
   description: string;
   landingPage: any;
-  attributes?: any;
+  attributes?: {
+    pricing: string;
+    version: string;
+    category: string;
+    download: Array<{
+      link: string;
+      version: string;
+    }>;
+    published_date: string;
+    deployment_type: string;
+    compatible_editions: string;
+    for_support_request: string;
+  };
   isPlatform: boolean;
   erpSystemStatus: string;
   erpSystemSubscriptionStatus: string;
@@ -1125,6 +1142,7 @@ export interface GetCredentialsResponse {
     clientId: string;
     clientSecret: string;
     userId: string;
+    label: string;
     teamMember?: {
       employeeName: string;
       employeeCode: string;
@@ -1185,17 +1203,19 @@ export enum MasterEnum {
   'CART_INBOUND' = 'CART_INBOUND',
   'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
   'TRIALBALANCE_MASTER' = 'TRIALBALANCE_MASTER',
+  'DISPATCH_INBOUND' = 'DISPATCH_INBOUND',
 }
 
-export interface UploadInvoicePdfTemplateRequest {
+export interface UploadPdfTemplateRequest {
   sellerWorkspaceId: string;
   body: FormData;
   params: {
     companyCode: string;
+    type: string;
   };
 }
 
-export interface GetInvoicePdfTemplateResponse {
+export interface GetPdfTemplateResponse {
   workspaceId: string;
   mappings: {
     value: string;
@@ -1215,8 +1235,9 @@ export interface GetInvoicePdfTemplateResponse {
     'Invoice Number': Array<string>;
   };
 }
-export interface GetInvoicePdfTemplateRequest {
+export interface GetPdfTemplateRequest {
   sellerWorkspaceId: string;
+  type: string;
 }
 export interface GetPdfCoordinatesRequest {
   sellerWorkspaceId: string;
@@ -1226,6 +1247,9 @@ export interface GetPdfCoordinatesRequest {
     isCustomRegex?: boolean;
   };
   category?: string;
+  params: {
+    type: string;
+  };
 }
 export interface GetPdfCoordinatesResponse {
   matches: {
@@ -1237,7 +1261,7 @@ export interface GetPdfCoordinatesResponse {
   }[];
 }
 
-export interface UpdateInvoicePdfTemplateMappingRequest {
+export interface UpdatePdfTemplateMappingRequest {
   workspaceId: string;
   body: {
     fields: {
@@ -1248,6 +1272,9 @@ export interface UpdateInvoicePdfTemplateMappingRequest {
       percentages: Percentages;
       regex: string;
     }[];
+  };
+  params: {
+    type: string;
   };
 }
 
@@ -1281,5 +1308,30 @@ export interface GetColumnMappingStatusResponse {
   unstructuredColumnMappingStats: {
     master: MasterEnum;
     isMapped: boolean;
+    lastUpdatedAt?: string | null;
   }[];
+}
+
+export interface UpdateRazorPayCredentialsRequest {
+  sellerWorkspaceId: string;
+  config: {
+    key_id: string;
+    key_secret: string;
+  };
+}
+export interface GetRazorPayCredentialsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+export interface GetRazorPayCredentialsResponse {
+  key_id: string;
+  key_secret: string;
+}
+
+export enum ErpSystemsAppEnum {
+  ZOHO = 'ZOHO',
+  GOOGLESHEETS = 'GOOGLESHEETS',
+  ZOTOKAPIS = 'ZOTOKAPIS',
+  THIRD_PARTY = 'THIRD_PARTY',
 }

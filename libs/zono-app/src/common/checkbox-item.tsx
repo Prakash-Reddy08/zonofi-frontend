@@ -75,7 +75,6 @@ export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
               : colors['lightTheme'].textPrimaryGrey,
           },
         ]}
-        numberOfLines={2}
         ellipsizeMode="tail"
       >
         {text}

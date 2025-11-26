@@ -3,9 +3,6 @@ import { DrawerHeader } from './DrawerHeader';
 import { DrawerTab } from './DrawerTab';
 import { Environment, Strings, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import Drawer from 'react-modern-drawer';
-import 'react-modern-drawer/dist/index.css';
-import { Modal } from 'react-native';
 import {
   TeamMember,
   UserType,
@@ -19,6 +16,7 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj } from './TeamInviteList';
 import { ZonoDigitalCFA } from './ZonoDigitalCFA';
 import { getConfigValue } from '@zonofi/common';
+import Drawer from '@mui/material/Drawer';
 
 export interface TeamMemberDetailsDrawerProps {
   open: boolean;
@@ -172,31 +170,25 @@ export const TeamMemberDetailsDrawer: React.FC<
       : tabsList;
 
   return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
+    <Drawer
+      open={open}
+      onClose={onClose}
+      anchor="right"
+      PaperProps={{
+        sx: { width: '35%', overflowX: 'hidden', zIndex: 999999 },
+      }}
+    >
+      <DrawerHeader
+        header={Strings.TEAM_MEMBER_DETAILS}
+        subHeader={''}
         onClose={closeDrawer}
-        direction="right"
-        style={{
-          width: '35%',
-          backgroundColor: theme.drawer.background,
-          borderColor: theme.drawer.border,
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <DrawerHeader
-          header={Strings.TEAM_MEMBER_DETAILS}
-          subHeader={''}
-          onClose={closeDrawer}
-        />
-        <TabNavigator
-          TabList={filteredList}
-          setSelectedTab={setSelectedTab}
-          selectedTab={selectedTab}
-        />
-      </Drawer>
-    </Modal>
+      />
+      <TabNavigator
+        TabList={filteredList}
+        setSelectedTab={setSelectedTab}
+        selectedTab={selectedTab}
+      />
+    </Drawer>
   );
 };
 

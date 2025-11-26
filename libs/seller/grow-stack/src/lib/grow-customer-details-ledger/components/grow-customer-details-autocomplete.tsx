@@ -8,20 +8,35 @@ import {
 } from '@mui/material';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { ZoAvatar } from '@zonofi/zo-components';
 
-const icon = <CheckBoxOutlineBlankIcon fontSize="small" />;
-const checkedIcon = <CheckBoxIcon fontSize="small" />;
+// const icon = <CheckBoxOutlineBlankIcon fontSize="small" />;
+const icon = <img src={SHARED_SVGS.UncheckedBox} />;
+const checkedIcon = <img src={SHARED_SVGS.CheckBoxZonoBlue} />;
 
 export const AutoCompleteInput: React.FC<{
   name: string;
-  inputVal: { label: string; val: string; info?: string; icon?: any }[];
+  inputVal: {
+    label: string;
+    val: string;
+    info?: string;
+    icon?: any;
+    avatar?: any;
+  }[];
   onBlur?: (val: string[]) => void;
   onOpen: () => void;
   isUpdatingVal: boolean;
   isLoadingOptions: boolean;
-  options: { label: string; val: string; info?: string; icon?: any }[];
+  options: {
+    label: string;
+    val: string;
+    info?: string;
+    icon?: any;
+    avatar?: any;
+  }[];
 }> = ({
-  inputVal,
+  inputVal = [],
   name,
   onOpen,
   onBlur,
@@ -30,13 +45,13 @@ export const AutoCompleteInput: React.FC<{
   options,
 }) => {
   const [val, setVal] = useState<
-    { label: string; val: string; info?: string; icon?: any }[]
+    { label: string; val: string; info?: string; icon?: any; avatar?: any }[]
   >([...inputVal]);
 
   const onChange = (
     e: any,
     newVal: React.SetStateAction<
-      { label: string; val: string; info?: string; icon?: any }[]
+      { label: string; val: string; info?: string; icon?: any; avatar?: any }[]
     >
   ) => {
     setVal(newVal);
@@ -78,22 +93,30 @@ export const AutoCompleteInput: React.FC<{
       clearIcon={null}
       renderOption={(props, option, { selected }) => {
         const { key, ...optionProps } = props;
+
         return (
           <li
             {...props}
             key={key}
             className="primary-font-regular"
             style={{
-              margin: 8,
+              margin: '0px 0px',
               padding: '8px 4px',
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: selected ? '#f8f8f8ff' : '#fff',
+              backgroundColor: selected ? '#fff' : '#fff',
+              // backgroundColor: isHovered ? '#e6f0ff' : '#fff',
               borderBottom: '1px solid #eee',
               cursor: 'pointer',
-              borderRadius: 4,
+              borderRadius: 0,
               gap: 3,
             }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = '#e6f0ff')
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor = '#fff')
+            }
           >
             <Checkbox
               icon={icon}
@@ -101,7 +124,20 @@ export const AutoCompleteInput: React.FC<{
               checked={selected}
             />
             <div className="grow-customer-details-autocomplete-option">
-              {option?.icon ? <img src={option?.icon} /> : <></>}
+              {/* {option?.icon ? <img src={option?.icon} /> : <></>} */}
+
+              {option?.avatar ? (
+                option.avatar
+              ) : option?.icon ? (
+                <img
+                  src={option.icon}
+                  style={{ width: 32, height: 32, borderRadius: '50%' }}
+                  alt=""
+                />
+              ) : (
+                <ZoAvatar title={option?.label} />
+              )}
+
               <div className="grow-customer-details-autocomplete-option-label">
                 <span className="seller-font-size-regular primary-font-semibold">
                   {option?.label}
@@ -145,10 +181,25 @@ export const AutoCompleteInput: React.FC<{
         flex: 1, // 👈 let it grow
         '& .MuiInputBase-root': {
           padding: 0,
+          borderBottom: '1px solid #d9d9d9',
           // flexWrap: 'nowrap', // 👈 keep chips in one row
+          '&:hover': {
+            borderBottom: '0px',
+          },
         },
         '& .MuiChip-root': {
           flexShrink: 0, // 👈 prevent chips from squishing
+        },
+        '& .MuiAutocomplete-tag': {
+          backgroundColor: '#f0f0f0',
+          borderRadius: '4px',
+          fontSize: '12px',
+          fontFamily: '"Segoe-UI-VF" !important',
+          height: '26px',
+          margin: '0px 2px',
+        },
+        '& span.MuiAutocomplete-tag.MuiAutocomplete-tagSizeMedium': {
+          padding: '0 8px',
         },
       }}
       renderTags={(value, getTagProps) =>
@@ -158,6 +209,7 @@ export const AutoCompleteInput: React.FC<{
             key={option?.val}
             label={option?.label}
             size="small"
+            deleteIcon={<img src={SHARED_SVGS.CloseIconSmall} />}
             onDelete={() => {
               onBlur &&
                 onBlur(

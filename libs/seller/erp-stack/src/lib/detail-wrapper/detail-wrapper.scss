@@ -3,28 +3,41 @@
   flex: 1;
   gap: 24px;
   align-items: baseline;
+  justify-content: center;
+
   &__left {
     width: 60px;
+    height: 48px;
+    align-self: start;
   }
+
   &__right {
     flex: 1;
     height: 100%;
     display: flex;
-    flex-direction: column;
+    // flex-direction: column;
     align-items: center;
+    max-width: 84%;
+    justify-content: center;
+
     &-container {
       height: 100%;
       width: 80%;
       display: flex;
       flex-direction: column;
       gap: 26px;
+      width: calc(100% - 60px);
+      max-width: 1260px;
+      overflow: hidden;
     }
   }
+
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    flex-shrink: 0;
   }
 
   &__logo {
@@ -55,12 +68,42 @@
 
   &__install-button {
     width: max-content;
+
     &.generate-button {
       background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      gap: 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #fff;
     }
   }
 
   &__content {
+    // flex: 1;
+    height: 80vh;
     flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+}
+
+.system-apps-dropdown-container {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-radius: 4px;
+  min-width: 184px;
+
+  &__item {
+    padding: 4px 8px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #e8f4fa;
+    }
   }
 }

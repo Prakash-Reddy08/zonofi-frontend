@@ -156,7 +156,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             <div
               style={{
                 width: 2,
-                height: 14,
+                height: 18,
                 backgroundColor: '#D9D9D9',
                 marginLeft: 8,
                 marginRight: 8,
@@ -167,7 +167,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
 
           <span
             className="product-title-with-image-categories  primary-font-regular"
-            style={{ gap: '4px' }}
+            style={{ gap: '6px' }}
           >
             {/* {product?.categories?.map(
             (item: any) =>
@@ -213,7 +213,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       className="tag-item"
       style={{
         backgroundColor: bgColor.background,
-        padding: '2px 4px',
+        padding: '4px 8px',
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
@@ -222,7 +222,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       <span
         style={{
           color: bgColor?.color ?? colors.white.color,
-          fontSize: 10,
+          fontSize: 12,
           ...theme.fontConfig.regular,
         }}
       >
@@ -246,7 +246,7 @@ const MoreCategories: React.FC<{ tags: { categoryName: string }[] }> = ({
           style={{
             ...theme.fontConfig.regular,
             color: theme.text.primary,
-            zIndex: 99999999,
+            // zIndex: 99999999,
           }}
         >
           {`+ ${tags.length}`}

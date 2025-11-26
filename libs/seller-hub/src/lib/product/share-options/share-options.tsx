@@ -85,9 +85,7 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
 
   // Share via WhatsApp specifically
   const shareViaWhatsApp = (url: string, message: string) => {
-    const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(
-      message + ' ' + url
-    )}`;
+    const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(message + ' ' + url)}`;
     const webWhatsappUrl = `https://web.whatsapp.com/send?text=${encodeURIComponent(
       message + ' ' + url
     )}`;

@@ -17,9 +17,9 @@ export const ProductPriceMarginView: React.FC<ProductPriceMarginViewProps> = ({
 
   return (
     <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
-      <StyledText color={colors['lightTheme'].dimGray}>
-        {`${Strings.PRICE}: `}
-      </StyledText>
+      <StyledText
+        color={colors['lightTheme'].dimGray}
+      >{`${Strings.PRICE}: `}</StyledText>
 
       <StyledText color={colors['lightTheme'].black}>{price}</StyledText>
 
@@ -31,9 +31,9 @@ export const ProductPriceMarginView: React.FC<ProductPriceMarginViewProps> = ({
           >
             {Strings.DOT_SEPERATOR_M}
           </StyledText>
-          <StyledText color={colors['lightTheme'].dimGray}>
-            {`${Strings.MARGIN} `}
-          </StyledText>
+          <StyledText
+            color={colors['lightTheme'].dimGray}
+          >{`${Strings.MARGIN} `}</StyledText>
           <StyledText color={colors['lightTheme'].lightPurple}>
             {marginAmount}
           </StyledText>

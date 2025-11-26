@@ -26,7 +26,9 @@ export enum MessageType {
   SURVEY_FORM = 'survey-form',
   UNKNOWN = 'unknown',
   TRIAL = 'trial',
+  CONTACT = 'contact',
   CONTACTS = 'contacts',
+  LOCATION = 'location',
 }
 
 export const ImageFileExtentions = [
@@ -39,6 +41,17 @@ export const ImageFileExtentions = [
   'bmp',
   'whatsapp-image',
   'sendPaymentRequestQR',
+];
+
+export const AudioFileExtensions = [
+  'mp3',
+  'mpeg',
+  'wav',
+  'm4a',
+  'ogg',
+  'aac',
+  'mpga',
+  'oga',
 ];
 
 export enum PnGcmMessageType {
@@ -83,6 +96,7 @@ export enum ChatActionType {
   PRODUCT_DETAILS = 'Product Details',
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
+  TRIGGER_BOT = 'Trigger Bot',
   SEND_CAMPAIGNS = 'Send Campaigns',
   VIEW_CAMPAIGN = 'View Campaign',
   CREATE_ORDER = 'Create Order',
@@ -95,6 +109,7 @@ export enum ChatActionType {
   NONE = 'None',
   VIEW_WHATSAPP_GROUP_MESSAGES = 'View Whatsapp Group Messages',
   TAG_MANAGEMENT = 'Modify Tags',
+  ADD_TAGS = 'Add Tags',
   REVIEW_AND_ACCEPT_PAYMENT = 'Review and Accept Payment',
   SURVAY_FORM_ANSWERS = 'Survey Form Answers',
 }
@@ -113,7 +128,8 @@ export type MessageActionType =
   | 'reject_payment'
   | 'create_customer'
   | 'modify_tags'
-  | 'accept_payment';
+  | 'accept_payment'
+  | 'view_contact';
 
 export enum MediaType {
   AUDIO = 'audio',

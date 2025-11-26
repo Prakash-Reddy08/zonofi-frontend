@@ -1,9 +1,6 @@
 import React, { useContext, useEffect } from 'react';
 import { Button, Modal, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
-import { Image } from 'react-native';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { PNGS } from '../../Assets';
 import {
   ConfigModule,
@@ -31,7 +28,6 @@ export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const connectedPOD = useGetConnectedPOD();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [enableMfaAPI, enableMfaAPIResponse] =
     useCreateConfigSettingsMutation();
@@ -50,25 +46,7 @@ export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
   const MFAEnabledDetails = () => {
     return (
       <View style={styles.root}>
-        <View style={styles.logos}>
-          <Image
-            source={{
-              uri:
-                connectedPOD.pod === 'pharmConnect'
-                  ? SVGS.PharmConnectIcon
-                  : '',
-            }}
-            style={[
-              {
-                borderColor: colors.chineseWhite.opacity40,
-                height: 'auto',
-                width: '100%',
-                minHeight: 50,
-                maxWidth: 100,
-              },
-            ]}
-          />
-        </View>
+        <View style={styles.logos}></View>
         <View style={styles.container}>
           <img
             src={PNGS.MFAEnabled}

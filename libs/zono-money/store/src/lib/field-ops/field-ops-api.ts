@@ -1,0 +1,104 @@
+import { zonoApi } from '../api/zonoApi';
+import {
+  FetchCustomerProfileRequest,
+  FetchCustomerProfileResponse,
+  FieldOpsCustomerListRequest,
+  FieldOpsCustomerListResponse,
+  GetGroupMembersRequest,
+  GetGroupMembersResponse,
+  GetScheduleRequest,
+  GetTripSummaryRequest,
+  GetTripSummaryResponse,
+  RouteScheduleResponse,
+} from './field-ops-model';
+
+export const FieldOpsApi = zonoApi.injectEndpoints({
+  endpoints: (builder) => ({
+    getBeatPlanCustomerList: builder.query<
+      FieldOpsCustomerListResponse,
+      FieldOpsCustomerListRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/beat-plan/team/customers/${args.sellerWorkspaceId}`,
+          method: 'GET',
+          params: args,
+          cache: 'no-cache',
+        };
+      },
+    }),
+    getRouteSchedule: builder.query<
+      RouteScheduleResponse[],
+      GetScheduleRequest
+    >({
+      query: (args) => ({
+        url: `/hub/orgs/api/beat-plan/team/routes/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+        cache: 'no-cache',
+      }),
+    }),
+    getGroupMembers: builder.query<
+      GetGroupMembersResponse,
+      GetGroupMembersRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/customer-group/${arg?.groupId}/members`,
+          method: 'GET',
+          params: arg,
+          cache: 'no-cache',
+        };
+      },
+    }),
+    getTripSummary: builder.query<
+      GetTripSummaryResponse[],
+      GetTripSummaryRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/orgs/api/trip/upload-summary',
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getFieldOpsCustomerProfileDetails: builder.mutation<
+      FetchCustomerProfileResponse,
+      FetchCustomerProfileRequest
+    >({
+      query({ sellerWorkspaceId, params, customerId }) {
+        const { inviteIds, ...restParams } = params;
+
+        const searchParams = new URLSearchParams();
+
+        searchParams.append('sellerWorkspaceId', sellerWorkspaceId);
+        searchParams.append('profileCustomerId', customerId);
+
+        // append all inviteIds correctly
+        inviteIds.forEach((id) => {
+          searchParams.append('inviteIds', id);
+        });
+
+        // append remaining numeric params pageNo, pageSize
+        Object.entries(restParams).forEach(([key, value]) => {
+          searchParams.append(key, String(value));
+        });
+
+        return {
+          url: `/hub/reports/api/v1/beat-plan-customer-summary?${searchParams.toString()}`,
+          method: 'GET',
+        };
+      },
+    }),
+  }),
+  overrideExisting: true,
+});
+
+export const {
+  useLazyGetBeatPlanCustomerListQuery,
+  useLazyGetRouteScheduleQuery,
+  useLazyGetGroupMembersQuery,
+  useLazyGetTripSummaryQuery,
+  useGetFieldOpsCustomerProfileDetailsMutation,
+} = FieldOpsApi;

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  useGetIsUserPermitted,
   useReactTableCell,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import {
+  useGetIsUserPermitted,
   ListInputItemOptions,
   SiftScreenEnum,
   clearAppliedFilter,
@@ -23,16 +23,12 @@ import {
   useAppSelector,
   useGetAllCampaignsMutation,
   useLazyGetCampaignFiltersQuery,
-  useCreateCampaignMutation,
   usePublishCampaignMutation,
   getEpochRangeWithScreen,
   EpochScreenType,
-  updateEpochTimeWithScreen,
-  updateCalendarInputItem,
   CampaignActionType,
   useGetRevenueReportMutation,
   useGetCampaignReportMutation,
-  useLazyGetWabaUsersListQuery,
   getAllConnectedWabaAccounts,
   useLazyGetConnectedUsersDataApiQuery,
   ScreenNameEnums,
@@ -40,19 +36,18 @@ import {
   getActiveTourTooltipIndex,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
-  updateShowChecklistCompletionModal,
   updateActiveTourTooltipIndex,
   useDeleteCampaignMutation,
   getUserPermissions,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+  CampaignItem,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { debounce, isEmpty } from 'lodash';
+import { debounce } from 'lodash';
 import moment from 'moment';
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -78,6 +73,11 @@ export const useCampaingScreen = () => {
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
     useGetCampaignReportMutation();
+
+  const botName =
+    appliedFilters?.stringInputItem &&
+    appliedFilters?.stringInputItem[StringInputItemOptions.botName];
+
   const { calendarInputItem } = appliedFilters;
   const selectedDateFilters = calendarInputItem
     ? Object.values(calendarInputItem).reduce(
@@ -135,6 +135,9 @@ export const useCampaingScreen = () => {
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
+  const [selectedDraftCampaign, setSelectedDraftCampaign] =
+    useState<CampaignItem>();
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -355,12 +358,12 @@ export const useCampaingScreen = () => {
   const getColor = (status: string) => {
     if (status === 'Not Published') {
       return {
-        bgColor: '#fdf3ec',
-        fontColor: '#F08943',
+        bgColor: '#dfe0e0',
+        fontColor: '#000',
       };
     }
 
-    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+    return { bgColor: '#CCEFE0', fontColor: '#135439' };
   };
 
   const getAllCampaignList = () => {
@@ -369,8 +372,9 @@ export const useCampaingScreen = () => {
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
     const imagePreview = appliedSiftFilters?.imagePreview;
-    const type = appliedSiftFilters?.type;
-
+    const selectedBot = appliedSiftFilters?.botTypeList;
+    const audienceType = appliedSiftFilters?.audienceType;
+    const adSource = appliedSiftFilters?.adSource;
     getCampaignList({
       sellerWorkspaceId: workspaceId,
       workspaceId: workspaceId,
@@ -379,7 +383,10 @@ export const useCampaingScreen = () => {
         ...(imagePreview
           ? { imagePreview }
           : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
-        ...(type ? { type } : {}),
+        ...(audienceType ? { audienceType } : {}),
+        ...(adSource ? { adSource: adSource?.[0] } : {}),
+        ...(selectedBot ? { bot: selectedBot } : {}),
+        ...(botName && !_.isEmpty(botName) ? { botSearchKey: botName } : {}),
       },
       params: {
         pageNo: pageNo,
@@ -473,6 +480,7 @@ export const useCampaingScreen = () => {
     JSON.stringify(appliedSiftFilters),
     userViewPreference,
     getUserViewPreferenceResponse,
+    appliedFilters?.stringInputItem,
   ]);
 
   //   useEffect(() => {
@@ -611,5 +619,7 @@ export const useCampaingScreen = () => {
     setWarningModal,
     setViewCampaignGraph,
     viewCampaignGraph,
+    selectedDraftCampaign,
+    setSelectedDraftCampaign,
   };
 };

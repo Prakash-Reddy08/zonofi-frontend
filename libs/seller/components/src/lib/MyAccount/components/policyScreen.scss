@@ -81,6 +81,24 @@
       color: #454545;
     }
   }
+
+  .content_sec_contactus {
+    padding: 0;
+    margin: 0;
+
+    p {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+
+      label {
+        min-width: 110px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+    }
+  }
 }
 
 .prose.max-w-none p.error-message {

@@ -354,10 +354,12 @@ export interface DataFlushRequest {
   body?: {
     workspaceId?: string;
     type?: DataFlushEnum;
+    inviteIds?: string[];
+    productVariantIds?: string[];
   };
   params?: {
     sellerWorkspaceId?: string;
-    type?: DataFlushEnum;
+    type?: string;
     startDate?: string;
     endDate?: string;
   };
@@ -375,6 +377,13 @@ export enum DataFlushEnum {
   TRAILPRODUCTS = 'TRAILPRODUCTS',
   ALLDATA = 'ALLDATA',
   CHANNELDATA = 'CHANNELDATA',
+}
+
+export enum DeleteStatusEnum {
+  INDIVIDUALPRODUCT = 'INDIVIDUALPRODUCT',
+  INDIVIDUALCUSTOMER = 'INDIVIDUALCUSTOMER',
+  PREVIEWCUSTOMER = 'PREVIEWCUSTOMER',
+  PREVIEWPRODUCT = 'PREVIEWPRODUCT',
 }
 
 export interface FlushChannelDataRequest {
@@ -403,11 +412,14 @@ export interface OrgsDocumentRequest {
 export interface ChatWidgetSettings {
   branding: {
     primaryColor: string;
-    homeScreenLogo: string;
-    launcherLogo: string;
+    homeScreenLogo?: string;
+    launcherLogo?: string;
     headerBackground: string;
   };
-  welcomeMessage: string;
+  launchMessage: {
+    enabled: boolean;
+    content: string;
+  };
   launcher: {
     position: string;
     sideSpacing: number;

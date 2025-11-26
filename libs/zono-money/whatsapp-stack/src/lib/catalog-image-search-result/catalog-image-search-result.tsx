@@ -109,9 +109,9 @@ export const CatalogImageSearchResult: React.FC<
                                   ) ?? 0}
                                 </div>
                               ) : (
-                                getFormattedAmount(
+                                (getFormattedAmount(
                                   matchedProduct?.price ?? 0
-                                ) ?? 0
+                                ) ?? 0)
                               )}
                             </span>
                           )}

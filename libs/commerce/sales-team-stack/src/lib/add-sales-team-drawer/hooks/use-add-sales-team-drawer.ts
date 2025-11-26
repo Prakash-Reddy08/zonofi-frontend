@@ -7,14 +7,19 @@ import {
 } from '../interface';
 import {
   dispatch,
+  getCurrentChannelId,
+  getNonPlatformTeamMemberData,
   getWorkspaceId,
   MultiToastType,
   Roles,
   updateActionToastData,
+  updateNonPlatformTeamMemberData,
+  useAddChannelMemberNonPlatformMutation,
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
+import { appendCountryCode, getPhoneMaxLength } from '@zonofi/common';
 
 const validationResultInitialState: ValidationResult = {
   error: false,
@@ -46,6 +51,8 @@ export const useAddSalesTeamDrawer = (
   const [createTeamMember, createTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
 
+  const digitMaxCount = getPhoneMaxLength();
+
   useEffect(() => {
     fetchRole({ isSeller: true });
   }, []);
@@ -62,7 +69,7 @@ export const useAddSalesTeamDrawer = (
       message: 'Member Name Required',
     }),
     mobile: (val) => ({
-      error: val.length < 10,
+      error: val.length < digitMaxCount,
       message: 'Invalid Phone Number',
     }),
     email: (val) => {
@@ -90,10 +97,7 @@ export const useAddSalesTeamDrawer = (
     createTeamMember({
       workspaceId: workspaceId,
       userType: 'Sales',
-      phone:
-        addSalesTeamDetails?.mobile?.length < 11
-          ? `091${addSalesTeamDetails?.mobile}`
-          : addSalesTeamDetails?.mobile,
+      phone: appendCountryCode(addSalesTeamDetails?.mobile),
       ...(addSalesTeamDetails?.email
         ? { email: addSalesTeamDetails?.email }
         : {}),
@@ -138,16 +142,40 @@ export const useAddSalesTeamDrawer = (
     }
   };
 
-  useEffect(() => {
-    if (createTeamMemberResponse?.isSuccess) {
+  const nonPlatformTeamMemberData = useAppSelector(
+    getNonPlatformTeamMemberData
+  );
+
+  const [
+    addChannelMemberNonPlatformAPI,
+    addChannelMemberNonPlatformAPIResponse,
+  ] = useAddChannelMemberNonPlatformMutation();
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+
+  React.useEffect(() => {
+    if (addChannelMemberNonPlatformAPIResponse?.isSuccess) {
       dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: 'Member Created',
-          description: 'The sale team Member has been successfully created',
-          type: MultiToastType.SUCCESS,
+        updateNonPlatformTeamMemberData({
+          id: '',
+          displayName: '',
+          phoneNumber: '',
         })
       );
+    }
+  }, [addChannelMemberNonPlatformAPIResponse]);
+
+  useEffect(() => {
+    if (createTeamMemberResponse?.isSuccess) {
+      if (currentChannelId) {
+        addChannelMemberNonPlatformAPI({
+          nonPlatformMemberId: nonPlatformTeamMemberData?.id || '',
+          sellerWorkspaceId: workspaceId,
+          payload: {
+            channelId: currentChannelId,
+            teamMemberId: createTeamMemberResponse?.data?.teamMember?.id,
+          },
+        });
+      }
     } else if (createTeamMemberResponse?.isError) {
       dispatch(
         updateActionToastData({
@@ -166,7 +194,10 @@ export const useAddSalesTeamDrawer = (
     const validationResult = validationRules[name]?.(
       value,
       teamMemberDataValidation
-    ) || { error: false, message: '' };
+    ) || {
+      error: false,
+      message: '',
+    };
     setTeamMemberDataValidation((prev) => ({
       ...prev,
       [name]: validationResult,
@@ -234,5 +265,6 @@ export const useAddSalesTeamDrawer = (
     teamMemberDataValidation,
     submitForm,
     updateTeamMemberDataValidation,
+    digitMaxCount,
   };
 };

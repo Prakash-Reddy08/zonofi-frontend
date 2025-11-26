@@ -136,6 +136,21 @@ const TemplateComponents: TemplateComponentsProps = {
       </div>
     </div>
   ),
+  audio: (_: string, text: string, file: FileParams[] = []) => (
+    <div className={`comms-font-size-regular`}>
+      {text.length > 0 && <div style={theme.fontConfig.semiBold}>{text}</div>}
+      <div className="message-container" style={theme.fontConfig.regular}>
+        <Icon
+          type={'material-community'}
+          name={'audio'}
+          color={theme.text.secondary}
+        />
+        {file?.length > 1 ? `${file.length} Audio Files` : 'Audio File'}
+      </div>
+    </div>
+  ),
   banner: (_x: string, _y: string) => null,
   button: (_x: string, _y: string) => null,
+  location: (_: string, text: string) => <MessageBody text={text} />,
+  contact: (_: string, text: string) => <MessageBody text={text} />,
 };

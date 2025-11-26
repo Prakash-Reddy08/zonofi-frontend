@@ -28,6 +28,8 @@ import {
   useGetOrderDetailsMutation,
   OrderImportSourceEnum,
   OrderStatusEnum,
+  updateChatActionCustomerId,
+  updateChatActionDrawerOpen,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -61,6 +63,7 @@ import { Toast } from '@zonofi/seller-design-system';
 import './coonverstion-view.scss';
 import { ConversationHeaderRightSection } from './conversation-header-right-section';
 import { IdentifyCustomerBanner } from '@zonofi/comms-threads-stack/identify-customer';
+import { AddMemberToGroupDrawer } from '@zonofi/comms-threads-stack';
 
 interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
@@ -323,6 +326,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
     [actionDrawer.subType]
   );
 
+  const selectCustomerForActionDrawer = (customerIds: any[]) => {
+    dispatch(updateChatActionCustomerId(customerIds[0]?.id || ''));
+  };
+
   useEffect(() => {
     if (fetchPOFileAPIResponse?.isSuccess) {
       if (
@@ -336,7 +343,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.CREATE_ORDER,
-            customerId,
+            customerId: customerId || actionDrawer.customerId,
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
@@ -348,7 +355,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.VIEW_ORDER,
-            customerId,
+            customerId: customerId || actionDrawer.customerId,
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
@@ -365,7 +372,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         updateChatActionDrawer({
           open: true,
           type: ChatActionType.VIEW_ORDER,
-          customerId,
+          customerId: customerId || actionDrawer.customerId,
           entityId: (
             envelope?.message?.data as OrderMessage
           )?.orderId?.toString(),
@@ -434,6 +441,24 @@ export const ConversationView: React.FC<ConversationProps> = ({
       <OptInModal
         open={showOptInModal}
         onClickClose={() => setShowOptInModal(false)}
+      />
+      <AddMemberToGroupDrawer
+        addCustomersToRedux={true}
+        buttonText="Next"
+        drawerVariant="customers"
+        headerText="Select customer"
+        multiSelect={false}
+        onAddCustomers={selectCustomerForActionDrawer}
+        onClose={() => {
+          dispatch(closeChatActionDrawer());
+        }}
+        open={
+          actionDrawer.openCustomerSelectionDrawer &&
+          (actionDrawer.type === ChatActionType.SEND_LEDGER ||
+            actionDrawer.type === ChatActionType.CREATE_ORDER ||
+            actionDrawer.type === ChatActionType.SEND_INVOICES)
+        }
+        resetOnClose={true}
       />
     </>
   );

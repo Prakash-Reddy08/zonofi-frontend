@@ -42,6 +42,7 @@ export const ZONOAPPROUTES = {
   OFFERS_SCREEN: 'OffersScreen',
   REORDER_SUCCESS_SCREEN: 'ReorderSuccessScreen',
   CONVERSATION_SCREEN: 'ConversationScreen',
+  CONVERSATION_DETAILS_SCREEN: 'ConversationDetailsScreen',
   THREAD_DETAILS: 'ThreadDetails',
   THREAD_SEARCH_SCREEN: 'ThreadSearchScreen',
   PRINCIPLE_INVITE_SCREEN: 'PrincipleInviteScreen',
@@ -103,8 +104,7 @@ export const ZONOAPPROUTES = {
   ASSIGN_DIVISION_SCREEN: 'AssignDivisionScreen',
   ASSIGN_TEAM_MEMBER_SCREEN: 'AssignTeamMemberScreen',
   SEGMENTS_SCREEN: 'SegmentsScreen',
-  PENDING_INVOICES_SCREEN: 'PendingInvoicesScreen',
-  SEND_ORDER_RECEIPT_SCREEM: 'SendOrderReceiptScreen',
+  SEND_ORDER_RECEIPT_SCREEN: 'SendOrderReceiptScreen',
   SEND_DISPATCH_NOTE_SCREEN: 'SendDispatchNoteScreen',
   SEND_PAYMENT_RECEIPT_SCREEN: 'SendPaymentReceiptScreen',
 } as const;

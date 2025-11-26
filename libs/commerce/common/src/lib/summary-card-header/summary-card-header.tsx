@@ -15,6 +15,7 @@ interface Cards {
 }
 export interface SummaryCardHeaderProps {
   heading: string;
+  description?: string;
   cards: Cards[];
   extraCard?: React.ReactNode;
   setSelected?: React.Dispatch<React.SetStateAction<string>>;
@@ -23,6 +24,7 @@ export interface SummaryCardHeaderProps {
 
 export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
   heading,
+  description,
   cards,
   extraCard,
   setSelected,
@@ -42,6 +44,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
         ]}
       >
         {heading}
+        {description && ` - ${description}`}
       </Text>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {extraCard && extraCard}
@@ -67,6 +70,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
                 heading={x?.heading}
                 value={x?.value?.toString()}
                 color={x?.color ?? theme.text.primary}
+                module={heading}
               />
             </TouchableOpacity>
           ) : (
@@ -75,6 +79,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
                 heading={x?.heading}
                 value={x?.value?.toString()}
                 color={x?.color ?? theme.text.primary}
+                module={heading}
               />
             </View>
           )

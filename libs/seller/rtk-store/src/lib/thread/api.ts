@@ -18,20 +18,21 @@ import {
   UpdateThreadLastVisitRequest,
   ThreadLastVisitResponseData,
   ThreadListChannel,
+  CreateGroupResponse,
+  CreateGroupRequest,
 } from './model';
 import {
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   upsertChannel,
-  ChannelTypeEnum,
-} from '../channel';
+} from '../channel/slice';
+import { ChannelTypeEnum } from '../channel/model';
 import { isWeb } from '@zonofi/common';
 import {
   getMobileAppliedFilterByScreen,
-  MobileSiftScreen,
-  SectionFilterKeys,
   updateMobileFiltersByScreen,
-} from '../filter';
+} from '../filter/slice';
+import { MobileSiftScreen, SectionFilterKeys } from '../filter/model';
 import { getThreadFilterItems, handleStatusFilter } from './helper';
 
 export const threadApi = Api.injectEndpoints({
@@ -190,11 +191,7 @@ export const threadApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
-        const channelType = request?.body?.filter?.channelType;
-        const filterScreen =
-          channelType === ChannelTypeEnum.ISSUETHREAD
-            ? MobileSiftScreen.ISSUE_THREADS
-            : MobileSiftScreen.CUSTOMER_THREADS;
+        const filterScreen = MobileSiftScreen.CUSTOMER_THREADS;
         queryFulfilled
           .then((response) => {
             const { data } = response;
@@ -308,7 +305,21 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    createGroupThread: builder.mutation<
+      CreateGroupResponse,
+      CreateGroupRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/channels/group`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
+  overrideExisting: true,
 });
 
 export const {
@@ -321,4 +332,5 @@ export const {
   useGetThreadsListMutation,
   useAddMessageReactionMutation,
   useUpdateThreadLastVisitTimeMutation,
+  useCreateGroupThreadMutation,
 } = threadApi;

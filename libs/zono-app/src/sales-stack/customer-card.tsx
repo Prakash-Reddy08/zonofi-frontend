@@ -28,6 +28,7 @@ import { SVGS } from '../assets';
 import { formatAddress, getFormattedName } from '../helpers';
 import { InviteUserType } from '../types';
 import { Strings } from '../locales';
+import { getCurrencySign } from '@zonofi/common';
 
 interface Props {
   index?: number;
@@ -86,7 +87,7 @@ export const CustomerCard: React.FC<Props> = ({
           ? //@ts-ignore
             formatAddress(JSON.parse(data?.physicalAddress), data.cityName)
           : formatAddress(data?.physicalAddress),
-        phone: data?.phone ? `+91 ${data?.phone.slice(3)}` : '',
+        phone: data?.phone ? `+${data?.phone}` : '',
       })
     );
     fetchCartSummary({
@@ -218,7 +219,7 @@ export const CustomerCard: React.FC<Props> = ({
                 },
               ]}
             >
-              {data?.phone ? `+91 ${data?.phone?.slice(3)}` : '-'}
+              {data?.phone ? `+${data?.phone}` : '-'}
             </Text>
           )}
           {isPrincipalOrIsCfa &&
@@ -276,10 +277,9 @@ export const CustomerCard: React.FC<Props> = ({
                     globalStyles.ttHovesMedium12,
                     { color: colors['lightTheme'].textPrimaryGrey },
                   ]}
-                >{`${Strings.RUPEE_X.replace(
-                  'X',
-                  data?.DueAmount.toLocaleString()
-                )} Outstanding`}</Text>
+                >
+                  {`${getCurrencySign()} ${data?.DueAmount.toLocaleString()} ${Strings.OUTSTANDING}`}
+                </Text>
               )}
               {data?.latestOrderDate && (
                 <Text

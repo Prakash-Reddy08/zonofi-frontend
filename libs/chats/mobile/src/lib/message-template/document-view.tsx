@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  chatStyles,
-  isRedingtonMedia,
-  useHandleMediaDownload,
-} from '@zonofi/chats-common';
+import { chatStyles, useHandleMediaDownload } from '@zonofi/chats-common';
 import {
   GestureResponderEvent,
   Linking,
@@ -25,10 +21,11 @@ interface DocumentViewParams extends FileParams {
 
 export const DocumentView: React.FC<DocumentViewParams> = ({
   filename = '',
+  link,
   onLongPress = () => {},
   generateLinkParams,
 }) => {
-  const { downloadFile, loading, fileExists } = useFileDownloader();
+  const { downloadFile, loading } = useFileDownloader();
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
   const onSuccess = (url: string, action: 'open' | 'download') => {
@@ -54,6 +51,8 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   const { getMedia, isLoading } = useHandleMediaDownload({
     onSuccess,
     onError,
+    filename,
+    link,
   });
 
   const getDocLink = async (action: 'open' | 'download') => {
@@ -84,7 +83,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
       </View>
       {loading || isLoading ? (
         <ActivityIndicator size={20} color={theme.text.secondary} />
-      ) : !fileExists ? (
+      ) : (
         <TouchableOpacity onPress={download}>
           <Icon
             name="download"
@@ -93,7 +92,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
             color={theme.text.secondary}
           />
         </TouchableOpacity>
-      ) : null}
+      )}
     </TouchableOpacity>
   );
 };

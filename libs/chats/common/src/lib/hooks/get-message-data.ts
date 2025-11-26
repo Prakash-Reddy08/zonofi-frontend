@@ -44,12 +44,15 @@ import {
   getMessageActionsData,
   getValidUnifiedId,
   isOwnMessage,
+  parsePhoneFromVCard,
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useMemo, useRef } from 'react';
 import { ThreadInfo } from '../types';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 interface TextActionButtons {
   text: string;
@@ -164,6 +167,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     media = [],
     actionBy,
     reply,
+    chnType,
   } = message || {};
 
   const type =
@@ -217,12 +221,12 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     mobile,
   } = actionBy || user || userDetails || data?.user || data?.userDetails || {};
   const userNameColor = getUserNameColor(userId);
-  const userName = fName || firstName || mobile?.slice(3) || '-';
+  const userName = fName || firstName || mobile || '-';
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
   const { template, buttons, systemButtons } = useGetTemplateFromData(envelope);
-  console.log(timetoken, template, buttons, systemButtons);
+  // console.log(timetoken, template, buttons, systemButtons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   const reactions = actions?.['reaction'] || {};
   const reactionList = processReactions(reactions);
@@ -255,8 +259,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const variant = isInternalNote
     ? 'sender'
     : isIssue
-    ? 'receiver'
-    : getMessageVariant(sId || uuid || publisher, channel);
+      ? 'receiver'
+      : getMessageVariant(sId || uuid || publisher, channel);
 
   let label = '';
 
@@ -279,9 +283,12 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
         envelope,
       })
     );
+    const pathName = useLocation().pathname;
+    const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
     dispatch(
       updateChatActionDrawer({
-        open: true,
+        open: isGroupThread ? false : true,
+        openCustomerSelectionDrawer: isGroupThread ? true : false,
         type: type as ChatActionType,
         customerId,
       })
@@ -310,8 +317,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     const varName = val?.toLowerCase()?.includes('ledger')
       ? 'Legder balance'
       : val?.toLowerCase()?.includes('invoice')
-      ? 'Invoice records'
-      : 'Outstanding records';
+        ? 'Invoice records'
+        : 'Outstanding records';
 
     console.log('varName : ', varName);
 
@@ -434,6 +441,22 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     return payload;
   };
 
+  const locationData = message?.location
+    ? {
+        thumbnail: message.location.thumbnail,
+        latitude: message.location.latitude,
+        longitude: message.location.longitude,
+      }
+    : undefined;
+
+  const contactData = message?.contact
+    ? {
+        displayName: message.contact.displayName,
+        vcard: message.contact.vcard,
+        phoneNumber: parsePhoneFromVCard(message.contact.vcard || ''),
+      }
+    : undefined;
+
   return {
     deleted,
     variant,
@@ -463,6 +486,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       : undefined,
     isTextMessage,
     msgType: type,
+    chnType,
     text,
     timetoken: String(timetoken),
     bannerData,
@@ -486,5 +510,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     getPaymentErpNudgeButtonWarningText,
     getWarningVarName,
     isInternalNote,
+    locationData,
+    contactData,
   };
 };

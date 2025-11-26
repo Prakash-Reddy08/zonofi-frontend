@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, forwardRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import './custom-input-textarea.scss';
 
 interface InputTextAreaProps {
@@ -50,8 +50,7 @@ const Textarea = styled(BaseTextareaAutosize)`
   box-sizing: border-box;
   width: 100%;
   font-size: 14px;
-  padding: 6px;
-  margin: 2px;
+  padding: 8px;
   color: #000000;
   background: transparent;
   border: none;
@@ -75,8 +74,8 @@ const AdornmentWrapper = styled('div')<{
     props.position === 'top'
       ? 'flex-start'
       : props.position === 'center'
-      ? 'center'
-      : 'flex-end'};
+        ? 'center'
+        : 'flex-end'};
   padding: 8px;
   flex-shrink: 0;
 `;
@@ -142,7 +141,7 @@ export const CustomInputTextArea = forwardRef<
 
           <Textarea
             className="tertiary-font-regular"
-            style={inputTextAreaStyle}
+            style={{ ...inputTextAreaStyle }}
             value={value || ''} // Use prop directly
             required={required}
             disabled={disabled}

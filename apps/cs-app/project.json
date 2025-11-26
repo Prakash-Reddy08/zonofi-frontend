@@ -3,6 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/cs-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@nx/vite:build",
@@ -17,8 +18,14 @@
         "progress": true
       },
       "configurations": {
-        "production": {},
-        "development": {}
+        "production": {
+          "mode": "production",
+          "configFile": "apps/cs-app/vite.config.prod.ts"
+        },
+        "development": {
+          "mode": "development",
+          "configFile": "apps/cs-app/vite.config.qa.ts"
+        }
       }
     },
     "serve": {
@@ -39,6 +46,7 @@
       }
     },
     "preview": {
+      "dependsOn": ["build"],
       "executor": "@nx/vite:preview-server",
       "defaultConfiguration": "development",
       "options": {
@@ -60,6 +68,5 @@
         "lintFilePatterns": ["apps/cs-app/**/*.{ts,tsx,js,jsx}"]
       }
     }
-  },
-  "tags": []
+  }
 }

@@ -14,6 +14,7 @@ import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { InputKeyboardType } from '../types';
 import { GradientButton, TextInput } from '../common';
+import { onlyDigits } from '@zonofi/common';
 
 enum AddToCartVariant {
   CART = 'cart',
@@ -182,6 +183,7 @@ export const QuantityHandler: React.FC<QuantityHandlerProps> = ({
                 setIsEdit(false);
               }}
               keyboardType={InputKeyboardType.NUMBER}
+              validateInput={onlyDigits}
             />
           </View>
           <QuantityButton

@@ -1,11 +1,4 @@
-project 'ZoTok.xcodeproj'
-
 # Resolve react_native_pods.rb with node to allow for hoisting
-# require Pod::Executable.execute_command('node', ['-p',
-#   'require.resolve(
-#     "react-native/scripts/react_native_pods.rb",
-#     {paths: [process.argv[1]]},
-#   )', __dir__]).strip
 def node_require(script)
   # Resolve script with node to allow for hoisting
   require Pod::Executable.execute_command('node', ['-p',
@@ -18,10 +11,10 @@ end
 node_require('react-native/scripts/react_native_pods.rb')
 node_require('react-native-permissions/scripts/setup.rb')
 
-$FirebaseSDKVersion = '10.19.0'
+platform :ios, '15.0'
 
-# platform :ios, min_ios_version_supported
-platform :ios, '13.0'
+use_modular_headers!
+
 prepare_react_native_project!
 
 setup_permissions([
@@ -56,21 +49,10 @@ setup_permissions([
 #   dependencies: {
 #     ...(process.env.NO_FLIPPER ? { 'react-native-flipper': { platforms: { ios: null } } } : {}),
 # ```
-flipper_config = ENV['NO_FLIPPER'] == "1" ? FlipperConfiguration.disabled : FlipperConfiguration.enabled
-
-# linkage = ENV['USE_FRAMEWORKS']
-linkage = :static
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-  $RNFirebaseAsStaticFramework = true
-end
+# flipper_config = ENV['NO_FLIPPER'] == "1" ? FlipperConfiguration.disabled : FlipperConfiguration.enabled
 
 target 'ZoTok' do
   config = use_native_modules!
-
-  # Flags change depending on the env values.
-  flags = get_default_flags()
 
   use_react_native!(
     :path => config[:reactNativePath],
@@ -82,21 +64,11 @@ target 'ZoTok' do
     # Note that if you have use_frameworks! enabled, Flipper will not work and
     # you should disable the next line.
     # :flipper_configuration => flipper_config,
-    # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  # target 'ZoTok' do
-  # end
-
-  # target 'Pharmconnect2Uat' do
-  # end
-  
-  # target 'Pharmconnect2Qa' do
-  # end
-  
-  # target 'Pharmconnect2Dev' do
-  # end
+  # ✅ Force image crop library to use stable version
+  pod 'TOCropViewController', '~> 2.6.1'
 
   target 'ZoTokTests' do
     inherit! :complete
@@ -107,17 +79,17 @@ target 'ZoTok' do
     # Set the iOS deployment target to 12.0 for all pods
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
       end
     end
     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
     react_native_post_install(
       installer,
-      # Set `mac_catalyst_enabled` to `true` in order to apply patches
-      # necessary for Mac Catalyst builds
       config[:reactNativePath],
-      :mac_catalyst_enabled => true
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
     )
+
     __apply_Xcode_12_5_M1_post_install_workaround(installer)
   end
 end

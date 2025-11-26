@@ -135,13 +135,13 @@ export const GrowDashboardConversationView: React.FC<
                             text={
                               item?.customerName?.length > 26
                                 ? `${item?.customerName?.slice(0, 26)}...`
-                                : item?.customerName ?? '-'
+                                : (item?.customerName ?? '-')
                             }
                             fontColor="#262626"
                           />
                         </LightTooltip>
                       ) : (
-                        item?.customerName ?? '-'
+                        (item?.customerName ?? '-')
                       ),
                     customerName: '',
                     mobileNumber: '',
@@ -149,11 +149,12 @@ export const GrowDashboardConversationView: React.FC<
                     invitationNotSent: false,
                     invitationSent: false,
                     newEntry: false,
-                    isLocked: false,
+                    isLocked: item?.customerId === item?.chatId,
                   }}
                   index={index}
                   onClick={() => {
-                    goToDetails(item?.customerId);
+                    !(item?.customerId === item?.chatId) &&
+                      goToDetails(item?.customerId);
                   }}
                 />
               ),

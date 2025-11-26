@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   LoadingScreen,
@@ -10,40 +10,187 @@ import {
   useAppSelector,
   getWorkspaceId,
   getIsAuthenticated,
+  dispatch,
+  updateAppType,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
-import {
-  AcceptPaymentsScreen,
-  ActiveCustomersScreen,
-  AddProductScreen,
-  ChoosePlan,
-  CollectPaymentsScreen,
-  ConversationListScreen,
-  ConversationMessagesScreen,
-  CreateInvoiceSucessScreen,
-  CustomerDetailsScreen,
-  GeneralPricingScreen,
-  InvoiceDetailsScreen,
-  InvoiceListScreen,
-  LoginSignupScreen,
-  OrderDetailsScreen,
-  OrderListScreen,
-  PaymentDetailsScreen,
-  PaymentEditScreen,
-  PricingProductScreen,
-  PricingScreen,
-  ProductAvailablityScreen,
-  ProductShareScreen,
-  ReadyToDispatchScreen,
-  SelectTemplateScreen,
-  SendInvoicesScreen,
-  SendPaymentRequestScreen,
-  SurveyFormScreen,
-  UnauthorizedScreen,
-  ViewSelectedInvoicesScreen,
-  ViewSelectedProductsScreen,
-} from '../screens';
+
+const AcceptPaymentsScreen = lazy(() =>
+  import(
+    '../screens/payment-screens/accept-payment/accept-payments-screen'
+  ).then((m) => ({
+    default: m.AcceptPaymentsScreen,
+  }))
+);
+const ActiveCustomersScreen = lazy(() =>
+  import(
+    '../screens/customer-screens/customers-list/active-customers-screen'
+  ).then((m) => ({
+    default: m.ActiveCustomersScreen,
+  }))
+);
+const AddProductScreen = lazy(() =>
+  import('../screens/order-screens/add-product/add-product-screen').then(
+    (m) => ({ default: m.AddProductScreen })
+  )
+);
+const ChoosePlan = lazy(() =>
+  import('../screens/choose-plan-screen/choose-plan-screen').then((m) => ({
+    default: m.ChoosePlan,
+  }))
+);
+const CollectPaymentsScreen = lazy(() =>
+  import(
+    '../screens/payment-screens/collect-payment/collect-payment-screen'
+  ).then((m) => ({
+    default: m.CollectPaymentsScreen,
+  }))
+);
+const ConversationListScreen = lazy(() =>
+  import(
+    '../screens/conversation-screens/conversation-list/conversation-list-screen'
+  ).then((m) => ({
+    default: m.ConversationListScreen,
+  }))
+);
+const ConversationMessagesScreen = lazy(() =>
+  import(
+    '../screens/conversation-screens/conversation-messages/conversation-messages-screen'
+  ).then((m) => ({
+    default: m.ConversationMessagesScreen,
+  }))
+);
+const CreateInvoiceSucessScreen = lazy(() =>
+  import(
+    '../screens/order-screens/create-invoice-success/create-invoice-success'
+  ).then((m) => ({
+    default: m.CreateInvoiceSucessScreen,
+  }))
+);
+const CustomerDetailsScreen = lazy(() =>
+  import(
+    '../screens/customer-screens/customer-details/customer-details-screen'
+  ).then((m) => ({
+    default: m.CustomerDetailsScreen,
+  }))
+);
+const GeneralPricingScreen = lazy(() =>
+  import(
+    '../screens/pricing-screens/general-pricing/general-pricing-screen'
+  ).then((m) => ({
+    default: m.GeneralPricingScreen,
+  }))
+);
+const InvoiceDetailsScreen = lazy(() =>
+  import(
+    '../screens/invoices-screens/invoice-details/invoice-details-screen'
+  ).then((m) => ({
+    default: m.InvoiceDetailsScreen,
+  }))
+);
+const InvoiceListScreen = lazy(() =>
+  import('../screens/invoices-screens/invoice-list/invoices-list-screen').then(
+    (m) => ({ default: m.InvoiceListScreen })
+  )
+);
+const LoginSignupScreen = lazy(() =>
+  import('../screens/login-screen/login-screen').then((m) => ({
+    default: m.LoginSignupScreen,
+  }))
+);
+const OrderDetailsScreen = lazy(() =>
+  import('../screens/order-screens/order-details/order-details-screen').then(
+    (m) => ({ default: m.OrderDetailsScreen })
+  )
+);
+const OrderListScreen = lazy(() =>
+  import('../screens/order-screens/order-list/order-list-screen').then((m) => ({
+    default: m.OrderListScreen,
+  }))
+);
+const PaymentDetailsScreen = lazy(() =>
+  import(
+    '../screens/payment-screens/payment-details/payment-details-screen'
+  ).then((m) => ({
+    default: m.PaymentDetailsScreen,
+  }))
+);
+const PaymentEditScreen = lazy(() =>
+  import('../screens/payment-screens/payment-edit/payment-edit-screen').then(
+    (m) => ({ default: m.PaymentEditScreen })
+  )
+);
+const PricingProductScreen = lazy(() =>
+  import(
+    '../screens/pricing-screens/pricing-products/pricing-products-screen'
+  ).then((m) => ({
+    default: m.PricingProductScreen,
+  }))
+);
+const PricingScreen = lazy(() =>
+  import('../screens/pricing-screens/customer-cfa-pricing/pricing-screen').then(
+    (m) => ({ default: m.PricingScreen })
+  )
+);
+const ProductAvailablityScreen = lazy(() =>
+  import(
+    '../screens/product-screens/product-availability/product-availability-screen'
+  ).then((m) => ({
+    default: m.ProductAvailablityScreen,
+  }))
+);
+const ProductShareScreen = lazy(() =>
+  import('../screens/product-screens/product-share/product-share-screen').then(
+    (m) => ({ default: m.ProductShareScreen })
+  )
+);
+const ReadyToDispatchScreen = lazy(() =>
+  import(
+    '../screens/order-screens/ready-to-dispatch/ready-to-dispatch-screen'
+  ).then((m) => ({
+    default: m.ReadyToDispatchScreen,
+  }))
+);
+const SelectTemplateScreen = lazy(() =>
+  import(
+    '../screens/product-screens/select-template/select-template-screen'
+  ).then((m) => ({
+    default: m.SelectTemplateScreen,
+  }))
+);
+const SendPaymentRequestScreen = lazy(() =>
+  import(
+    '../screens/invoices-screens/send-payment-request/send-payment-request-screen'
+  ).then((m) => ({
+    default: m.SendPaymentRequestScreen,
+  }))
+);
+const SurveyFormScreen = lazy(() =>
+  import('../screens/survey-form-screen/survey-form-screen').then((m) => ({
+    default: m.SurveyFormScreen,
+  }))
+);
+const UnauthorizedScreen = lazy(() =>
+  import('../screens/unauthorized-screens/unauthorized-sreen').then((m) => ({
+    default: m.UnauthorizedScreen,
+  }))
+);
+const ViewSelectedInvoicesScreen = lazy(() =>
+  import(
+    '../screens/invoices-screens/view-selected-invoices/view-selected-invoice-screen'
+  ).then((m) => ({
+    default: m.ViewSelectedInvoicesScreen,
+  }))
+);
+const ViewSelectedProductsScreen = lazy(() =>
+  import(
+    '../screens/product-screens/view-selected-products/view-selected-products-screen'
+  ).then((m) => ({
+    default: m.ViewSelectedProductsScreen,
+  }))
+);
 
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
@@ -62,10 +209,6 @@ export const AppNavigator: React.FC = () => {
   const { isLoading } = useAppInitialization();
   const location = useLocation();
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
-
   const loginRedirect = (
     <Navigate
       to={SELLER_WEBAPP_ROUTES.LOGIN}
@@ -77,8 +220,16 @@ export const AppNavigator: React.FC = () => {
     />
   );
 
+  useEffect(() => {
+    dispatch(updateAppType(APP_TYPE.SELLER_HUB));
+  }, []);
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
   return (
-    <>
+    <Suspense fallback={<LoadingScreen />}>
       <Routes>
         {/* Authenticated routes with workspace */}
         {!isEmpty(workspace) && isAuthenticated && (
@@ -188,10 +339,6 @@ export const AppNavigator: React.FC = () => {
               element={<ViewSelectedInvoicesScreen />}
             />
             <Route
-              path={SELLER_WEBAPP_ROUTES.SEND_INVOICES}
-              element={<SendInvoicesScreen />}
-            />
-            <Route
               path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}
               element={<SendPaymentRequestScreen />}
             />
@@ -279,6 +426,6 @@ export const AppNavigator: React.FC = () => {
       </Routes>
 
       <NotificationToast />
-    </>
+    </Suspense>
   );
 };

@@ -106,8 +106,8 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       selectedIds?.length === customersResponse?.data?.workspaces?.length
         ? SHARED_SVGS.CheckBoxBlueSVG
         : selectedIds?.length > 0
-        ? SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
+          ? SHARED_SVGS.Neutral
+          : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (selectedIds?.length > 0) {
         setSelectedIds([]);
@@ -186,7 +186,6 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       )}
       {selectedIds?.length > 0 && (
         <CustomFooter
-          // bgColor={'#132C45'}
           left={
             <div className="support-user-manage-footer-left primary-font-regular">
               <span className="support-user-manage-footer-left-count">{`${selectedIds.length} Selected`}</span>

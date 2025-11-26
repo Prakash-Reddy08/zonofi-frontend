@@ -17,8 +17,8 @@ export const createCustomerMemberList = (
     let subDescText = !!item[subDescProp]
       ? startCase(camelCase(item[subDescProp]))
       : type === 'teamMember'
-      ? 'Member'
-      : 'Customer';
+        ? 'Member'
+        : 'Customer';
     let subSubDescText: boolean | string = false;
     if (extraRole && !isUndefined(item[extraRole])) {
       if (item[extraRole] === IssueRole.ASSIGNED) {

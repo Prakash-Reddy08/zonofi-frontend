@@ -4,10 +4,10 @@ import './add-principal-user-modal.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AddPrincipalFormSection } from './components/add-principal-form-section';
 import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
-// import { SUPER_SVGS } from '../assets';
 import { useAddPrincipalUser } from './useAddPrincipalUser';
 import { Check } from 'lucide-react';
 import { ToastComponent } from '@zonofi/seller-design-system';
+
 interface AddPrincipalUserModalProps {
   onClose: () => void;
   isOpen: {
@@ -47,20 +47,11 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     <Drawer
       open={isOpen?.isOpen}
       onClose={() => {
-        onClose();
         setFormData(initialFormData);
         setGstToggle(false); // Reset form data when modal is closed
+        onClose();
       }}
       anchor="right"
-      //   PaperProps={{
-      //     sx: {
-      //       width: '35%',
-      //       height: '100vh',
-      //       overflowX: 'hidden',
-      //       zIndex: 999999,
-      //       backgroundColor: 'none',
-      //     },
-      //   }}
       className="add-principal-modal"
     >
       <div className="add-principal-modal-header">
@@ -107,7 +98,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                       {formData?.gstin?.length}/15
                     </span>
                   }
-                  // startAdornment={<img src={SUPER_SVGS.GSTDoc} alt="" />}
                   error={!!errors.gstin}
                   helperText={errors.gstin}
                   helperTextProps={{ style: errorTextStyle }}
@@ -139,7 +129,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             placeholder="Enter Company Name"
             onBlur={() => {}}
             required={true}
-            // startAdornment={<img src={SUPER_SVGS.CompanyIcon} alt="" />}
             inputFieldProps={{
               name: 'companyName',
               placeholder: 'Enter Company Name',
@@ -160,7 +149,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             title="Trade Name"
             name="tradeName"
             onBlur={() => {}}
-            // startAdornment={<img src={SUPER_SVGS.Store} alt="" />}
             inputFieldProps={{
               name: 'tradeName',
               placeholder: 'Enter Trade Name',
@@ -190,47 +178,14 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                 value: category.title,
               }))}
             />
-            {/* {!!errors.businessCategory && (
-              <div className="other-details-error primary-font-regular">
-                <img src={SHARED_SVGS.InputInfoError} alt="info" />{' '}
-                {errors.businessCategory}
-              </div>
-            )} */}
           </div>
 
-          {/* <ZoInputText
-            title="Company Code"
-            name="companyCode"
-            required
-            onBlur={() => {}}
-            startAdornment={<img src={SHARED_SVGS.BusinessCard} alt="" />}
-            inputFieldProps={{
-              name: 'companyCode',
-              placeholder: 'Enter Company Code',
-              onChange: (e: { target: { value: string } }) => {
-                handleInputChange('companyCode', e.target.value);
-              },
-              value: formData.companyCode,
-              required: true,
-            }}
-            showIcon
-            error={!!errors.companyCode}
-            helperText={errors.companyCode}
-            helperTextProps={{ style: errorTextStyle }}
-          /> */}
           <div className="divider" />
           <div
             className="company-address-toggler primary-font-semibold"
             onClick={() => setShowAddressFields((prev) => !prev)}
           >
             Company Address
-            {/* <img
-              src={SUPER_SVGS.ArrowDown}
-              alt=""
-              className={`company-address-toggler-icon ${
-                showAddressFields ? 'rotate' : ''
-              }`}
-            /> */}
           </div>
           {showAddressFields && (
             <>
@@ -238,7 +193,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                 title="Address"
                 name="addressLine1"
                 onBlur={() => {}}
-                // startAdornment={<img src={SUPER_SVGS.Location} alt="" />}
                 inputFieldProps={{
                   name: 'addressLine1',
                   placeholder: 'Enter Address',
@@ -276,8 +230,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                     handleInputChange('state', val);
                   }}
                   options={states}
-                  // helperText={errors.state}
-                  // helperTextProps={{ style: errorTextStyle }}
                 />
               </div>
               <ZoInputText
@@ -332,25 +284,14 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
           <ZoInputText
             name="mobileNumber"
             title="Mobile Number"
+            inputVariant="phone"
+            inputType="number"
             placeholder="Enter Mobile Number"
             value={formData.mobileNumber}
-            required={true}
-            onBlur={() => {}}
-            startAdornment={'+91'}
-            inputFieldProps={{
-              required: true,
-              name: 'mobileNumber',
-              type: 'number',
-              value: formData.mobileNumber,
-              onChange: (e: { target: { value: string } }) => {
-                handleInputChange('mobileNumber', e.target.value);
-              },
+            onBlur={(val) => {
+              handleInputChange('mobileNumber', val);
             }}
-            endAdornment={
-              <span className="phone-number primary-font-regular">
-                {formData.mobileNumber.length}/10
-              </span>
-            }
+            required={true}
             error={!!errors.mobileNumber}
             showIcon
             helperText={

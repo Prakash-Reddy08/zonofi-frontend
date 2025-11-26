@@ -68,8 +68,8 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
           {updateThreadAPIResponse?.isLoading
             ? 'Please wait...'
             : isActive
-            ? 'Close Issue'
-            : 'Reopen'}
+              ? 'Close Issue'
+              : 'Reopen'}
         </Text>
       </TouchableOpacity>
     );

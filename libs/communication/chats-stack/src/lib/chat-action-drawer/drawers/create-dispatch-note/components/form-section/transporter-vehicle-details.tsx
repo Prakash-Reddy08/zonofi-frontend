@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { InputText, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ZoSwitch } from '@zonofi/zo-components';
 import { DispatchNoteState } from '../../create-dispatch-note';
-import { mobileNumberValidate, vechileValidate } from '@zonofi/common';
 
 interface TransporterVehicleDetailsProps {
   dispatchNoteData: DispatchNoteState;

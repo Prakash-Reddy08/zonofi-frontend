@@ -1,5 +1,5 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { DivisionResponse, ISelectedCfaWithDivisions } from './model';
 import { DivisionDaum, Location } from '../cfa';
 import { CustomerSearchCFA } from '../customers';

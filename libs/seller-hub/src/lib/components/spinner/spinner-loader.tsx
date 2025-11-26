@@ -3,7 +3,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import './spinner-loader.scss';
 import { View } from '../../common';
 
-interface SpinnerLoaderProps {
+export interface SpinnerLoaderProps {
   size?: number;
   className?: string;
   color?: string;

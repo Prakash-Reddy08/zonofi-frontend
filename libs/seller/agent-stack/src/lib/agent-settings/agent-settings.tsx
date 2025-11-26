@@ -37,7 +37,7 @@ export const AgentSettings: React.FC<AgentSettingsProps> = ({
 
   return (
     <div className="agent-settings">
-      <div className="agent-settings-tabs">
+      {/* <div className="agent-settings-tabs">
         <span
           className="agent-settings-tabs-chip primary-font-regular"
           onClick={() => {
@@ -66,7 +66,7 @@ export const AgentSettings: React.FC<AgentSettingsProps> = ({
           <img src={SHARED_SVGS.ZotokBotIcon} alt="" width={20} height={20} />{' '}
           Bot Settings
         </span>
-      </div>
+      </div> */}
       {selectedTab === 0 ? (
         <TaskItem
           className="width-55"
@@ -78,7 +78,7 @@ export const AgentSettings: React.FC<AgentSettingsProps> = ({
           descriptionOff={
             'Disable all automated replies. You’ll manage all customer conversations manually.'
           }
-          state={!isBotEnabled}
+          state={isBotEnabled}
           toggleState={toogleSetting}
           showEnableDescription={showEnableDescription}
         />
