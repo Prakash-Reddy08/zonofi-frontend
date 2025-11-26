@@ -1392,7 +1392,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedCustomer(undefined);
                   },
                 },
-                'team-member'
+                'member'
               )}
               <div className="hr-line" />
             </>
@@ -1417,7 +1417,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                     setSelectedCustomer(undefined);
                   },
                 },
-                member?.userType === 'Sales' ? 'team-member' : 'cfa'
+                member?.userType === 'M' || member?.userType === 'Member'
+                  ? 'member'
+                  : member?.userType === 'Sales' || member?.userType === 's'
+                  ? 'sales'
+                  : member?.userType === 'CFA'
+                  ? 'cfa'
+                  : undefined
               )}
               <div className="hr-line" />
             </>

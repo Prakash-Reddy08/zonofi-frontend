@@ -8,9 +8,10 @@ interface MemberChipProps {
 
 const memberTypeMap = {
   guest: { className: 'guest', label: 'Guest' },
-  'team-member': { className: 'team-member', label: 'Field Team' },
+  member: { className: 'member', label: 'Member' },
   customer: { className: 'customer', label: 'Customer' },
   cfa: { className: 'cfa', label: 'CFA' },
+  sales: { className: 'sales', label: 'Sales' },
 } as const;
 
 export const MemberChip: React.FC<MemberChipProps> = ({ memberType }) => {
