@@ -17,6 +17,17 @@ export interface AddChannelMemberRequest {
   isIssueRoleChange?: boolean;
 }
 
+export interface AddChannelMemberNonPlatformRequest {
+  nonPlatformMemberId: string;
+  sellerWorkspaceId: string;
+  payload: {
+    channelId: string;
+    teamMemberId?: string;
+    customerId?: string;
+    userId?: string;
+  };
+}
+
 export interface RemoveChannelMemberRequest {
   userId: string;
   workspaceId: string;

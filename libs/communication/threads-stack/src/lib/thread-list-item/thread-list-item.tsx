@@ -26,6 +26,8 @@ import {
   teamsSearchResponse,
   ChannelTypeEnum,
   ThreadTypeEnum,
+  updateNonPlatformCustomerData,
+  updateNonPlatformTeamMemberData,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
@@ -81,8 +83,16 @@ interface threadListItemProps {
     displayName: string,
     phoneNumber: string
   ) => void;
-  onAddCustomer?: () => void;
-  onAddMembersClick?: () => void;
+  onAddCustomer?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
+  onAddMembersClick?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
 }
 
 interface Member {
@@ -512,6 +522,13 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       icon: SHARED_SVGS.AddCircleIcon,
       text: 'Add as Team Member',
       action: (id: string, displayName?: string, phoneNumber?: string) => {
+        dispatch(
+          updateNonPlatformTeamMemberData({
+            id: id,
+            displayName: displayName,
+            phoneNumber: phoneNumber,
+          })
+        );
         openSalesTeamMemberDrawer?.(
           displayName ?? '',
           appendCountryCode(phoneNumber ?? '')
@@ -522,7 +539,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       icon: SHARED_SVGS.AddCustomersIcon,
       text: 'Add as Customer',
       action: (id: string, displayName?: string, phoneNumber?: string) => {
-        onAddCustomer?.();
+        dispatch(
+          updateNonPlatformCustomerData({
+            id: id,
+            displayName: displayName,
+            phoneNumber: phoneNumber,
+          })
+        );
+        onAddCustomer?.(id, displayName, phoneNumber);
       },
     },
     {
@@ -1252,7 +1276,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 </p>
                 <div
                   className="add-button-container"
-                  onClick={onAddMembersClick}
+                  onClick={() => onAddMembersClick?.()}
                   style={{ cursor: 'pointer' }}
                 >
                   <img
