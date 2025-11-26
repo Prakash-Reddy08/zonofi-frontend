@@ -30,6 +30,7 @@ import {
   toMinorCurrency,
 } from '@zonofi/common';
 import { ColDef, ICellRendererParams } from 'ag-grid-community';
+import { display, padding } from '@mui/system';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -835,7 +836,14 @@ export const useCreateOrderWorkbook = ({
       setActiveCell(2);
     }
   }, [replaceUnmappedProductAPIResponse]);
-
+  const defaultCellStyles = useMemo(() => {
+    return {
+      fontSize: '14px',
+      padding: '0 10px',
+      display: 'flex',
+      alignItems: 'center',
+    };
+  }, []);
   /** 🔹 COLUMN DEFS for AG-GRID */
   const columnDefs = useMemo<ColDef<any>[]>(() => {
     return [
@@ -845,6 +853,18 @@ export const useCreateOrderWorkbook = ({
         maxWidth: 60,
         valueGetter: (params) => params?.node?.rowIndex + 1,
         cellClass: 'create-order-workbook-table-grey-text',
+        cellStyle: {
+          ...defaultCellStyles,
+          borderRight: '2px solid #e4e8f0',
+          justifyContent: 'center',
+          color: '#8c8c8c',
+        },
+        headerStyle: {
+          borderRight: '2px solid #e4e8f0',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
       },
       {
         headerName: 'Product Title',
@@ -856,6 +876,7 @@ export const useCreateOrderWorkbook = ({
           params.data.isUnmappedProduct
             ? 'create-order-workbook-table-input unmapped-product'
             : 'create-order-workbook-table-input',
+        cellStyle: { ...defaultCellStyles },
       },
       {
         headerName: 'Price',
@@ -885,12 +906,14 @@ export const useCreateOrderWorkbook = ({
           return getFormattedAmount(row?.price);
         },
         cellClass: 'price-input-field',
+        cellStyle: { ...defaultCellStyles },
       },
       {
         headerName: 'Discount',
         field: 'discount',
         width: 120,
         cellRenderer: 'discountRenderer',
+        cellStyle: { ...defaultCellStyles },
       },
       {
         headerName: 'Qty',
@@ -899,6 +922,7 @@ export const useCreateOrderWorkbook = ({
         editable: true,
         cellEditor: 'qtyEditor',
         cellClass: 'create-order-workbook-table-input',
+        cellStyle: { ...defaultCellStyles },
       },
       {
         headerName: 'Total',
@@ -915,6 +939,7 @@ export const useCreateOrderWorkbook = ({
           return getFormattedAmount(row?.total);
         },
         cellClass: 'create-order-workbook-table-grey-text',
+        cellStyle: { ...defaultCellStyles },
       },
       {
         headerName: 'Action',
@@ -922,9 +947,10 @@ export const useCreateOrderWorkbook = ({
         width: 80,
         cellRenderer: 'deleteRenderer',
         cellClass: 'create-order-workbook-table-delete',
+        cellStyle: { ...defaultCellStyles },
       },
     ];
-  }, [isUserAllowedToEditPrice]);
+  }, [isUserAllowedToEditPrice, defaultCellStyles]);
 
   /** 🔹 When qty/price change from grid editing */
   const handleCellValueChanged = useCallback(
