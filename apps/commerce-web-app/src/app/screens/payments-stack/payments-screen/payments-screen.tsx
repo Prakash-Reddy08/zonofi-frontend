@@ -58,6 +58,7 @@ import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _, { isEmpty } from 'lodash';
@@ -511,15 +512,17 @@ export const PaymentsScreen: React.FC = () => {
                     getPaymentsData('download');
                   }}
                   style={{
-                    padding: '10px 14px',
+                    padding: '10px 16px',
                     alignItems: 'center',
                     flexDirection: 'row',
+                    display: 'flex',
+                    gap: 8,
                   }}
                   className="extra-jsx-download-text"
                 >
+                  <img src={SHARED_SVGS.Download} alt="" width={20} />
                   <span
                     style={{
-                      paddingLeft: 8,
                       fontSize: 16,
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.regular.fontFamily,
@@ -535,15 +538,17 @@ export const PaymentsScreen: React.FC = () => {
                     handlePaymentreceipt();
                   }}
                   style={{
-                    padding: '10px 14px',
+                    padding: '10px 16px',
                     alignItems: 'center',
                     flexDirection: 'row',
+                    display: 'flex',
+                    gap: 8,
                   }}
                   className="extra-jsx-download-text"
                 >
+                  <img src={SHARED_SVGS.SendArrowBlack} alt="" width={20} />
                   <span
                     style={{
-                      paddingLeft: 8,
                       fontSize: 16,
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.regular.fontFamily,
@@ -662,7 +667,13 @@ export const PaymentsScreen: React.FC = () => {
               'break',
               'pagination',
             ]}
-            filter={{}}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.paymentStatus,
+                ListInputItemOptions.paymentMode,
+                ListInputItemOptions.paymentType,
+              ],
+            }}
             SiftScreenType={SiftScreenEnum.PAYMENTS_SCREEN}
             calendar={{
               dateSelectionRange: dateSelectionRange,
@@ -707,6 +718,7 @@ export const PaymentsScreen: React.FC = () => {
           <AppliedSiftFilterView
             epochScreenType={EpochScreenType.PAYMENTS_SCREEN}
           />
+          <AppliedSmartFilterView />
         </View>
 
         <View

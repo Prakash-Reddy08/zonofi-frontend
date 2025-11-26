@@ -61,20 +61,20 @@ export const InvoiceBulkActionsDropdown: React.FC<
       >
         <div
           className="invoice-bulk-actions-dropdown-container-item"
-          onClick={handlePaymentRequest}
-        >
-          <img src={SHARED_SVGS.SendArrowBlack} alt="" width={20} />
-          <span className="invoice-bulk-actions-dropdown-container-item-text primary-font-regular">
-            Send Payment Request
-          </span>
-        </div>
-        <div
-          className="invoice-bulk-actions-dropdown-container-item"
           onClick={handleInvoiceDownload}
         >
           <img src={SHARED_SVGS.Download} alt="" width={20} />
           <span className="invoice-bulk-actions-dropdown-container-item-text primary-font-regular">
             Download Invoices
+          </span>
+        </div>
+        <div
+          className="invoice-bulk-actions-dropdown-container-item"
+          onClick={handlePaymentRequest}
+        >
+          <img src={SHARED_SVGS.SendArrowBlack} alt="" width={20} />
+          <span className="invoice-bulk-actions-dropdown-container-item-text primary-font-regular">
+            Send Payment Request
           </span>
         </div>
       </Menu>

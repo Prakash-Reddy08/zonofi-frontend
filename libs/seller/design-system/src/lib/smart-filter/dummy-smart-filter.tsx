@@ -1375,6 +1375,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           SiftScreenEnum.SUPPLY_TRACKER,
           SiftScreenEnum.CAMPAIGN_ATTEMPTS,
           SiftScreenEnum.PRICE_LIST_SCREEN,
+          SiftScreenEnum.PAYMENTS_SCREEN,
+          SiftScreenEnum.INVOICES_SCREEN,
           SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
           SiftScreenEnum.TYPEBOT_USER_RESPONSES,
         ].includes(SiftScreenType)

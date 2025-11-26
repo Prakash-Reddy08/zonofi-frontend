@@ -48,9 +48,9 @@ export const PaymentStatusTags: React.FC<PaymentStatusTagsProps> = ({
   const getStatusName = (status: string) => {
     switch (status) {
       case PaymentStatusCode.PAID:
-        return 'PAID';
+        return 'Paid';
       case PaymentStatusCode.Settled:
-        return 'SETTLED';
+        return 'Settled';
       case PaymentStatusCode.CONFIRMED:
         return 'Confirmed';
       default:
