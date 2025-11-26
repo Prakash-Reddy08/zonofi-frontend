@@ -1,5 +1,4 @@
 import React from 'react';
-import { usePubNub } from 'pubnub-react';
 import {
   TrackEventType,
   closeChatActionDrawer,
@@ -56,7 +55,6 @@ const messageTypeEventTypeConfig: Partial<Record<MessageType, TrackEventType>> =
   };
 
 export const ChatActionDrawer: React.FC = () => {
-  const pubnub = usePubNub();
   const { publishMessage, publishBotMessage } = usePublishMessage();
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
@@ -68,7 +66,7 @@ export const ChatActionDrawer: React.FC = () => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { type, customerId, timetoken } = actionDrawer;
+  const { type, customerId } = actionDrawer;
 
   React.useEffect(() => {
     dispatch(
@@ -110,19 +108,8 @@ export const ChatActionDrawer: React.FC = () => {
         text,
         source: '',
       };
-      if (!isBot)
-        if (channelId)
-          await publishMessage({ channelId, message }).then(() => {
-            if (timetoken)
-              pubnub.addMessageAction({
-                channel: channelId,
-                messageTimetoken: timetoken,
-                action: { type: type, value: messageId },
-              });
-          });
-        else {
-          await publishBotMessage(sellerWorkspaceId, data, onSuccess);
-        }
+      if (!isBot) await publishMessage({ channelId, message });
+      else await publishBotMessage(sellerWorkspaceId, data, onSuccess);
       const trackEventType = messageTypeEventTypeConfig[type];
       if (trackEventType) {
         finService.trackEvent(trackEventType);

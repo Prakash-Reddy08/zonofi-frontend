@@ -80,7 +80,7 @@ export interface Invoice {
   narration?: string;
   workspaceId: string;
   inviteId: string;
-  docs?: string;
+  docs?: InvoiceDocs[];
   info?: string;
   url?: string;
   linkedWorkspacesId: string;
@@ -96,6 +96,14 @@ export interface Invoice {
   orderIds?: number[];
   orderId: number;
   messageStatus?: any;
+}
+
+interface InvoiceDocs {
+  filename: string;
+  doctype: string;
+  subtype: string;
+  mimetype: string;
+  url: string;
 }
 
 export interface InvoiceDetailsRequest {
