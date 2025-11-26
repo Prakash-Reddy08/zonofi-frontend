@@ -18,9 +18,11 @@ import {
   getAllConnectedWabaAccounts,
   isOpenDrawerProps,
   getCurrentChannel,
+  getThreadTabNavigationValue,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MultiToast } from '@zonofi/seller-design-system';
 import { ChatActionType } from '@zonofi/common';
 
@@ -35,11 +37,12 @@ import {
   SalesTeamDetailsList,
 } from '@zonofi/sales-team-stack';
 import { ZoToast } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 
 type AddMemberMode = 'createGroup' | 'addToExistingGroup';
 
 export const ThreadsListScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [openMemberDrawer, setOpenMemberDrawer] =
     useState<OpenMemberDrawerProps>({
       open: false,
@@ -89,6 +92,7 @@ export const ThreadsListScreen: React.FC = () => {
     open: false,
     type: 'edit',
   });
+  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
   const onIdentifyPress = () => {
     setIdentifyModal(true);
@@ -212,6 +216,12 @@ export const ThreadsListScreen: React.FC = () => {
       setGroupCustomers([]);
     }
   }, [resetDrawerState]);
+
+  useEffect(() => {
+    if (threadTabNavigationValue === ChannelTypeEnum.GROUPTHREAD) {
+      navigate(ALL_ROUTES.THREAD_GROUPS_ROUTE.path);
+    }
+  }, [threadTabNavigationValue]);
 
   return (
     <div className="threads-root">
