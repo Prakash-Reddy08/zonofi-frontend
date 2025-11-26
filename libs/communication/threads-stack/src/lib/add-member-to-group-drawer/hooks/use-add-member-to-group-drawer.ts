@@ -65,11 +65,9 @@ export const useAddMemberToGroupDrawer = ({
     teamMembers: { startRecord: 0, endRecord: 0, totalRecords: 0 },
     customers: { startRecord: 0, endRecord: 0, totalRecords: 0 },
   });
-  const [selected, setSelected] = useState<
-    Record<listVariant, Record<number, string[]>>
-  >({
-    teamMembers: {},
-    customers: {},
+  const [selected, setSelected] = useState<Record<listVariant, any[]>>({
+    teamMembers: [],
+    customers: [],
   });
   const [pageData, setPageData] = useState<
     Record<listVariant, Record<number, any[]>>
@@ -89,15 +87,9 @@ export const useAddMemberToGroupDrawer = ({
 
   const tabs = ['Team Members', 'Customers'];
 
-  const totalTeamMembersSelected = Object.values(selected.teamMembers).reduce(
-    (sum, ids) => sum + ids.length,
-    0
-  );
+  const totalTeamMembersSelected = selected.teamMembers.length;
 
-  const totalCustomersSelected = Object.values(selected.customers).reduce(
-    (sum, ids) => sum + ids.length,
-    0
-  );
+  const totalCustomersSelected = selected.customers.length;
 
   const setPageNo = useCallback(
     (page: number) => {
@@ -120,8 +112,6 @@ export const useAddMemberToGroupDrawer = ({
   );
 
   const onAddClick = () => {
-    const selectedObjects = getSelectedObjects();
-
     addMembersReq({
       params: {
         sellerWorkspaceId: workspaceId,
@@ -131,13 +121,13 @@ export const useAddMemberToGroupDrawer = ({
         id: dataForInternalHandler?.channelId || '',
         channelName: dataForInternalHandler?.channelName || '',
         groupMembers: {
-          teamMembers: selectedObjects.teamMembers.map((member) => ({
+          teamMembers: selected.teamMembers.map((member) => ({
             customerId: member.id,
             displayName: member.displayName,
             mobile: member.mobile,
             role: member.role,
           })),
-          customers: selectedObjects.customers.map((member) => ({
+          customers: selected.customers.map((member) => ({
             customerId: member.id,
             displayName: member.name,
             mobile: member.mobile,
@@ -183,21 +173,24 @@ export const useAddMemberToGroupDrawer = ({
   ]);
 
   const clearCustomerSelection = useCallback(() => {
-    setSelected((prev) => ({ ...prev, customers: {} }));
+    setSelected((prev) => ({ ...prev, customers: [] }));
   }, []);
 
   const clearPageSelection = () => {
+    const currentPageData =
+      pageData[currentVariant][pagination[currentVariant].pageNo] || [];
+    const currentPageIds = new Set(currentPageData.map((item) => item.id));
+
     setSelected((prev) => ({
       ...prev,
-      [currentVariant]: {
-        ...prev[currentVariant],
-        [pagination[currentVariant].pageNo]: [],
-      },
+      [currentVariant]: prev[currentVariant].filter(
+        (item) => !currentPageIds.has(item.id)
+      ),
     }));
   };
 
   const clearTeamMemberSelection = useCallback(() => {
-    setSelected((prev) => ({ ...prev, teamMembers: {} }));
+    setSelected((prev) => ({ ...prev, teamMembers: [] }));
   }, []);
 
   const clearSelection = useCallback(() => {
@@ -205,45 +198,21 @@ export const useAddMemberToGroupDrawer = ({
     clearCustomerSelection();
   }, [clearCustomerSelection, clearTeamMemberSelection]);
 
-  const getSelectedObjects = () => {
-    const results: Record<listVariant, any[]> = {
-      teamMembers: [],
-      customers: [],
-    };
-
-    (Object.keys(selected) as listVariant[]).forEach((variant) => {
-      const pages = selected[variant];
-
-      Object.entries(pages).forEach(([page, ids]) => {
-        const items = pageData[variant][Number(page)] || [];
-
-        ids.forEach((id) => {
-          const obj = items.find((x) => x.id === id);
-          if (obj) results[variant].push({ ...obj, _variant: variant });
-        });
-      });
-    });
-
-    return results;
-  };
-
-  const toggleSelect = (id: string) => {
+  const toggleSelect = (item: any) => {
     setSelected((prev) => {
-      const pageList: string[] =
-        prev[currentVariant][pagination[currentVariant].pageNo] || [];
+      const currentList = prev[currentVariant];
+      const existingIndex = currentList.findIndex((x) => x.id === item.id);
 
-      const newList = pageList.includes(id)
-        ? pageList.filter((x) => x !== id)
-        : multiSelect
-          ? [...pageList, id]
-          : [id];
+      const newList =
+        existingIndex !== -1
+          ? currentList.filter((x) => x.id !== item.id)
+          : multiSelect
+            ? [...currentList, item]
+            : [item];
 
       return {
         ...prev,
-        [currentVariant]: {
-          ...prev[currentVariant],
-          [pagination[currentVariant].pageNo]: newList,
-        },
+        [currentVariant]: newList,
       };
     });
   };
@@ -357,20 +326,10 @@ export const useAddMemberToGroupDrawer = ({
     if (drawerOpen) {
       if (!groupTeamMembers || groupTeamMembers.length === 0) return;
 
-      const validIds = new Set(groupTeamMembers.map((m) => m.id));
-
-      setSelected((prev) => {
-        const updated: Record<number, string[]> = {};
-        Object.entries(prev.teamMembers).forEach(([page, ids]) => {
-          const filtered = ids.filter((id) => validIds.has(id));
-          updated[+page] = filtered;
-        });
-
-        return {
-          ...prev,
-          teamMembers: updated,
-        };
-      });
+      setSelected((prev) => ({
+        ...prev,
+        teamMembers: groupTeamMembers,
+      }));
     }
   }, [drawerOpen, groupTeamMembers]);
 
@@ -378,20 +337,10 @@ export const useAddMemberToGroupDrawer = ({
     if (drawerOpen) {
       if (!groupCustomers || groupCustomers.length === 0) return;
 
-      const validIds = new Set(groupCustomers.map((m) => m.id));
-
-      setSelected((prev) => {
-        const updated: Record<number, string[]> = {};
-        Object.entries(prev.customers).forEach(([page, ids]) => {
-          const filtered = ids.filter((id) => validIds.has(id));
-          updated[+page] = filtered;
-        });
-
-        return {
-          ...prev,
-          customers: updated,
-        };
-      });
+      setSelected((prev) => ({
+        ...prev,
+        customers: groupCustomers,
+      }));
     }
   }, [drawerOpen, groupCustomers]);
 
@@ -430,19 +379,22 @@ export const useAddMemberToGroupDrawer = ({
     }
   }, [drawerVariant, selectedTab]);
 
+  useEffect(() => {
+    console.log('test: selectedt: ', selected);
+    console.log('test: groupCustomers: ', groupCustomers);
+    console.log('test: groupTeamMembers: ', groupTeamMembers);
+  }, [selected, groupCustomers, groupTeamMembers]);
+
   return {
     clearCustomerSelection,
     clearPageSelection,
     clearSelection,
     clearTeamMemberSelection,
-    currentSelected:
-      selected[currentVariant][pagination[currentVariant].pageNo] || [],
     currentVariant,
     data:
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.data?.data || []
         : fetchCustomersRes?.data?.customers || [],
-    getSelectedObjects,
     isAdding: addMembersRes?.isLoading,
     isLoading:
       currentVariant === 'teamMembers'
