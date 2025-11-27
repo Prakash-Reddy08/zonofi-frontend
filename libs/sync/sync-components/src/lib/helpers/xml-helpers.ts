@@ -191,7 +191,7 @@ export const addTrialBalanceTags = (
         .slice(0, 10)
         .replace(/-/g, '');
 
-      const formattedDate = date.replace(/-/g, '');
+      const formattedDate = date.split('-').reverse().join('');
 
       const tagsToInsert = `
         <TYPE>LEDGER_TRIAL_BALANCE</TYPE>
