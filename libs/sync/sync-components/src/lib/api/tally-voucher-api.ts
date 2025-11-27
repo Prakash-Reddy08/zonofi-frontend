@@ -21,6 +21,8 @@ import {
   combineCustomerGroupsAndTrialBalance,
   replaceSpecialCharacters,
   sanitizeCompanyName,
+  formatDate,
+  formatDateVoucherDate,
 } from '../helpers/xml-helpers';
 
 const hasVoucher = (response: string) =>
@@ -537,14 +539,17 @@ export const TallyVoucherAPI = async ({
         VOUCHERS_ALTERID !== undefined &&
         VOUCHERS_ALTERID > '0'
       ) {
-        trialBalanceDate = new Date().toISOString().split('T')[0];
+        trialBalanceDate = formatDate(new Date());
+
         console.log(
           'Using current date for trial balance (VOUCHER_ALTERID exists):',
           trialBalanceDate
         );
       } else {
-        trialBalanceDate =
-          voucherStartDate || new Date().toISOString().split('T')[0];
+        trialBalanceDate = voucherStartDate
+          ? formatDateVoucherDate(voucherStartDate)
+          : formatDate(new Date());
+
         console.log(
           'Using voucherStartDate or current date for trial balance:',
           trialBalanceDate
@@ -557,10 +562,9 @@ export const TallyVoucherAPI = async ({
 
       const trailBalancePayload = getTallyTrailBalanceWithDateRange(
         trialBalanceDate,
-        trialBalanceDate,
+        formatDate(new Date()),
         ledgerNames,
         replacedCompanyName
-        // Note: ledgerNames are already extracted from sanitized vouchers
       );
 
       console.log('trailBalancePayload: ', trailBalancePayload);

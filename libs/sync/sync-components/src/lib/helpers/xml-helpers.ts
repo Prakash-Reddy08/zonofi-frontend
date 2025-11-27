@@ -191,7 +191,7 @@ export const addTrialBalanceTags = (
         .slice(0, 10)
         .replace(/-/g, '');
 
-      const formattedDate = date.replace(/-/g, '');
+      const formattedDate = date.split('-').reverse().join('');
 
       const tagsToInsert = `
         <TYPE>LEDGER_TRIAL_BALANCE</TYPE>
@@ -333,6 +333,18 @@ export const replaceSpecialCharacters = (
       .replace(/'/g, '&#039;')
   );
 };
+
+export const formatDate = (date: Date): string => {
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+};
+
+export function formatDateVoucherDate(dateStr: any) {
+  if (!dateStr) return '';
+  return `${dateStr.slice(6, 8)}-${dateStr.slice(4, 6)}-${dateStr.slice(0, 4)}`;
+}
 
 export const sanitizeCompanyName = (companyName: string): string => {
   if (!companyName || typeof companyName !== 'string') return '';
