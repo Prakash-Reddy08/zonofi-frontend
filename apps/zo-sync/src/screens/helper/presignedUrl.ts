@@ -159,11 +159,11 @@ export const useUploadFiles = () => {
         return;
       }
 
-      const { matchedFiles, unmatchedFiles } = splitFilesBySftpUpload(files);
+      // const { matchedFiles, unmatchedFiles } = splitFilesBySftpUpload(files);
 
-      console.log(
-        `Matched files: ${matchedFiles.length}, Unmatched files: ${unmatchedFiles.length}`
-      );
+      // console.log(
+      //   `Matched files: ${matchedFiles.length}, Unmatched files: ${unmatchedFiles.length}`
+      // );
 
       const allUploadStatus: UploadStatus[] = [];
 
@@ -220,13 +220,14 @@ export const useUploadFiles = () => {
         await uploadFileChunks(files, isSftpUpload);
         await triggerSFTPSync();
       } else {
-        await uploadFileChunks(matchedFiles, false);
-
-        await uploadFileChunks(unmatchedFiles, true);
+        // Commented out matched/unmatched files concept - normal flow for tally upload
+        // await uploadFileChunks(matchedFiles, false);
+        // await uploadFileChunks(unmatchedFiles, true);
+        await uploadFileChunks(files, false);
       }
-      if (unmatchedFiles.length > 0) {
-        await triggerSFTPSync();
-      }
+      // if (unmatchedFiles.length > 0) {
+      //   await triggerSFTPSync();
+      // }
 
       if (allUploadStatus.length) {
         // @ts-ignore
