@@ -69,7 +69,7 @@ async function refreshCriticalApis() {
   const cache = await caches.open('api-cache');
 
   const critical = [
-    'https://api-qa.zono.digital/hub/bot/api/v1/agent-settings/aba9c750-ea37-4a1f-8d25-014b2209b505?sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505&includeTasks=true',
+    'https://api-qa.zotok.ai/hub/bot/api/v1/agent-settings/aba9c750-ea37-4a1f-8d25-014b2209b505?sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505&includeTasks=true',
   ];
 
   // Replace these with your real tokens at runtime (or load from IndexedDB/postMessage)

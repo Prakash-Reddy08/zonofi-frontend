@@ -406,3 +406,15 @@ export interface FCMTokenResponse {
   statusCode: number;
   responseStatus: string;
 }
+
+export interface OrgsDocumentResponse {
+  subType: string;
+  url: string;
+}
+
+export interface OrgsDocumentRequest {
+  sellerWorkspaceId: string;
+  documentType: string;
+  entityId: string;
+  mimeType?: string;
+}

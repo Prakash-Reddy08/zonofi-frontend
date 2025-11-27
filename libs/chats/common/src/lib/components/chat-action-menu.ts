@@ -217,7 +217,7 @@ export const useGetChatActions = (
       color: colors.mistyRose,
       disabled: isMember,
       eventType: TrackEventType.SEND_LEDGER,
-      hideInWeb: true,
+      hideInWeb: false,
     },
     paymentRequest: {
       title: i18nService.t('chats:SEND_PAYMENT_REQUEST'),

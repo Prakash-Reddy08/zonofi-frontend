@@ -240,7 +240,7 @@ export const useGetTemplateFromData = (
     if (!(templateName in ButtonsTypeMap)) return [];
 
     const tmpName = templateName as TemplateKeys;
-    const buttons = ButtonsTypeMap[tmpName]
+    const buttons: TemplateButtons[] = ButtonsTypeMap[tmpName]
       .map(
         (x: TemplateButtonKeys) =>
           TemplateButtonsMap(
@@ -250,12 +250,12 @@ export const useGetTemplateFromData = (
             getCampaignStatus(tmpName, statusMap)?.text
           )[x]
       )
-      .map((item: any) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
+      .map((item) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
 
     return buttons.filter(
-      ({ permissions, condition }: any) =>
+      ({ permissions, condition }) =>
         condition &&
-        (permissions.some((item: any) => userPermissions.includes(item)) ||
+        (permissions.some((item) => userPermissions.includes(item)) ||
           permissions.length === 0)
     );
   };

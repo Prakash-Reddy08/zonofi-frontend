@@ -116,6 +116,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
             paymentId: eachPayment?.paymentRefCode,
             paymentDate: eachPayment?.paymentDate,
             amount: eachPayment?.amountPaid,
+            status: eachPayment?.status,
             paymentType: eachPayment?.paymentMode,
             invoiceRefCode: formatInvoices(eachPayment?.invoices),
             paymentRefCode: eachPayment?.paymentRefCode,

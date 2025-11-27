@@ -26,7 +26,7 @@ import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { startCase } from 'lodash';
 import { getData as getParsedData } from '../utils/utils';
 
-export const useErpLedgerView = (onContinue, uploadBatchId) => {
+export const useErpLedgerView = (onContinue, uploadBatchId, isLastPage) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
@@ -345,6 +345,59 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     }
     return ERPDataSyncLedgerConfig;
   }, [erpBatchStatus]);
+  const isBatchEditable = useMemo(() => {
+    if (
+      getLedgerPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getLedgerPreviewAPIResponse]);
+  const firstButtonText = useMemo(() => {
+    if (
+      erpBatchStatus === 'COMPLETED' ||
+      getLedgerPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
+    ) {
+      if (isLastPage) {
+        if (erpBatchStatus === 'COMPLETED') return undefined;
+        return 'Done';
+      } else {
+        return 'Next';
+      }
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else {
+      return 'Skip';
+    }
+  }, [
+    getLedgerPreviewAPIResponse,
+    erpBatchStatus,
+    isLastPage,
+    updateRecordAPIResponse,
+  ]);
+
+  const secondButtonText = useMemo(() => {
+    if (
+      erpBatchStatus === 'COMPLETED' ||
+      getLedgerPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
+    ) {
+      return undefined;
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else if (isLastPage) {
+      if (erpBatchStatus === 'COMPLETED') return undefined;
+      return 'Done';
+    } else {
+      return 'Confirm & Continue';
+    }
+  }, [
+    getLedgerPreviewAPIResponse,
+    erpBatchStatus,
+    updateRecordAPIResponse,
+    isLastPage,
+  ]);
 
   const columns = useReactTableCell(
     tempConfig,
@@ -433,15 +486,6 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
       };
     });
   };
-
-  const isBatchEditable = useMemo(() => {
-    if (
-      getLedgerPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
-    ) {
-      return true;
-    }
-    return false;
-  }, [getLedgerPreviewAPIResponse]);
 
   const mappedValue = useMemo(() => {
     return getLedgerPreviewAPIResponse?.data?.records?.filter((i) => {
@@ -633,5 +677,7 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     tabs,
     selectedTab,
     setSelectedTab,
+    firstButtonText,
+    secondButtonText,
   };
 };

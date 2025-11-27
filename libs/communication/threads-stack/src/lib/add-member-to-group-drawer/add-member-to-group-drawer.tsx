@@ -103,9 +103,23 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   });
 
   const suggestedCustomers = useMemo(() => {
-    if (!currentChannel?.customers || currentVariant !== 'customers') {
+    if (
+      !currentChannel?.customers ||
+      currentVariant !== 'customers' ||
+      pageNo !== 1
+    ) {
       return [];
     }
+
+    const suggestedIds = currentChannel.customers.map((c) => c.inviteId);
+    const hasSuggestedInCurrentData = data.some((item) =>
+      suggestedIds.includes(item.id)
+    );
+
+    if (!hasSuggestedInCurrentData) {
+      return [];
+    }
+
     return currentChannel.customers.map((customer) => ({
       id: customer.inviteId,
       name: customer.name || '',
@@ -114,7 +128,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       isActive: 1,
       _isSuggested: true,
     })) as unknown as CustomerData[];
-  }, [currentChannel?.customers, currentVariant]);
+  }, [currentChannel?.customers, currentVariant, pageNo, data]);
 
   const selectAllInPage = () => {
     const itemsToAdd =
