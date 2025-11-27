@@ -180,9 +180,11 @@ export const addTrialBalanceTags = (
   try {
     let updatedXml = xmlResponse;
 
+    const formattedDate = date.split('-').reverse().join('');
+
     const dateTags = `
-      <FROMDATE>${date}</FROMDATE>
-      <TODATE>${date}</TODATE>`;
+      <FROMDATE>${formattedDate}</FROMDATE>
+      <TODATE>${formattedDate}</TODATE>`;
 
     updatedXml = updatedXml.replace(
       /<\/LEDGER>/gi,
