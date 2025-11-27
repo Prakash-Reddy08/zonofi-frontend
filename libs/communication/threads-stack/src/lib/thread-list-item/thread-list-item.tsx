@@ -1146,9 +1146,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             style={{ ...theme.fontConfig.regular, color: '#8C8C8C' }}
             className="comms-font-size-regular"
           >
-            {channel?.waProvider && channel?.waProvider === 'WAHA'
-              ? 'WAHA'
-              : 'Internal Group'}
+            {channel?.channelSubType === 'THG' ||
+            channel?.channelSubType === 'BROD'
+              ? 'Internal Group'
+              : 'WAHA'}
           </div>
         </div>
       ) : (
@@ -1467,10 +1468,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 member?.userType === 'M' || member?.userType === 'Member'
                   ? 'member'
                   : member?.userType === 'Sales' || member?.userType === 's'
-                  ? 'sales'
-                  : member?.userType === 'CFA'
-                  ? 'cfa'
-                  : undefined
+                    ? 'sales'
+                    : member?.userType === 'CFA'
+                      ? 'cfa'
+                      : undefined
               )}
               <div className="hr-line" />
             </>

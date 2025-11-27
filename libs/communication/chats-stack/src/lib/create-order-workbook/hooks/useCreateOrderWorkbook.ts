@@ -783,6 +783,7 @@ export const useCreateOrderWorkbook = ({
           .then((res: any) => {
             dispatch(
               updateChatActionDrawer({
+                ...actionDrawer,
                 open: true,
                 type: ChatActionType.CREATE_ORDER,
                 customerId: actionDrawer?.customerId || customerId,

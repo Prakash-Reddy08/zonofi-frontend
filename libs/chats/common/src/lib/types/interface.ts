@@ -26,6 +26,8 @@ export interface ChannelMetaData {
   sellerWorkspaceId?: string;
   tags: string;
   updatedAt: string;
+  cSubType: string;
+  cType: string;
   lastVisitedTimeToken: string;
 }
 
