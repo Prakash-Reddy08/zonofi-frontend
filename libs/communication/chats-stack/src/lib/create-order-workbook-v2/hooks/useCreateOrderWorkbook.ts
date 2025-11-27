@@ -884,6 +884,9 @@ export const useCreateOrderWorkbook = ({
             ? 'create-order-workbook-table-input unmapped-product'
             : 'create-order-workbook-table-input',
         cellStyle: { ...defaultCellStyles },
+        suppressKeyboardEvent: (params) => {
+          return params.editing && params.event.code === 'Escape';
+        },
       },
       {
         headerName: 'Price',
@@ -1034,8 +1037,19 @@ export const useCreateOrderWorkbook = ({
         const rowData = event.node.data;
         onDeleteProduct(rowData);
       }
+      if (event.event?.key === 'Escape' && dropdownState.open) {
+        event.event.stopPropagation();
+        closeDropdown();
+      }
+      if (
+        (event.event?.key === 'Tab' || event.event?.key === 'Shift+Tab') &&
+        dropdownState.open
+      ) {
+        event.event.stopPropagation();
+        closeDropdown();
+      }
     },
-    [onDeleteProduct]
+    [closeDropdown, dropdownState.open, onDeleteProduct]
   );
 
   const onClickProduct = (item: Product) => {

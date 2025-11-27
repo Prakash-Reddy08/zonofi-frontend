@@ -26,6 +26,7 @@ interface CreateOrderWorkbookDropdownProps {
   className?: string;
   dropDownMaxHeight?: number;
   dropdownRef: any;
+  closeDropdown: () => void;
 }
 
 export const CreateOrderWorkbookDropdown: React.FC<
@@ -47,10 +48,16 @@ export const CreateOrderWorkbookDropdown: React.FC<
   className,
   dropDownMaxHeight,
   dropdownRef,
+  closeDropdown,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const keyboardHandler = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      e.preventDefault();
+      closeDropdown();
+    }
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (activeIndex > 0) {
@@ -88,6 +95,9 @@ export const CreateOrderWorkbookDropdown: React.FC<
           onSelectProduct(productsList?.[activeIndex]);
         }
       }
+    } else {
+      e.preventDefault();
+      e.stopPropagation();
     }
   };
 

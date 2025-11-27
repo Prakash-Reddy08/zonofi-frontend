@@ -240,6 +240,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             className="dropdown-bottom"
             dropDownMaxHeight={260}
             dropdownRef={dropdownRef}
+            closeDropdown={closeDropdown}
           />
         </div>
       )}

@@ -29,6 +29,7 @@ export const ProductTitleEditor: React.FC<
     console.log('key pressed: ', e);
     if (e.key === 'Escape') {
       e.stopPropagation();
+      e.preventDefault();
       context.closeDropdown();
       props.stopEditing();
       return;
