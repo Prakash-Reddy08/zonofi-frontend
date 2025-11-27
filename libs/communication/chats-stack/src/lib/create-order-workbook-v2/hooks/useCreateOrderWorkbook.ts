@@ -29,7 +29,12 @@ import {
   getFormattedAmount,
   toMinorCurrency,
 } from '@zonofi/common';
-import { ColDef, ICellRendererParams } from 'ag-grid-community';
+import {
+  CellKeyDownEvent,
+  ColDef,
+  FullWidthCellKeyDownEvent,
+  ICellRendererParams,
+} from 'ag-grid-community';
 import { display, padding } from '@mui/system';
 
 interface useCreateOrderWorkbookProps {
@@ -327,8 +332,7 @@ export const useCreateOrderWorkbook = ({
     }
   };
 
-  const onDeleteProduct = (rowIndex: number) => {
-    const selectedProduct = dataRows?.[rowIndex];
+  const onDeleteProduct = (selectedProduct: RowItem) => {
     const selectedLine: any = {
       quantity: selectedProduct?.qty,
       productVariantId: selectedProduct?.productVariantId,
@@ -367,123 +371,122 @@ export const useCreateOrderWorkbook = ({
 
   console.log('dataRows', dataRows);
 
-  const handleKeyPress = (
-    onKeyDownEvent:
-      | React.KeyboardEvent<HTMLInputElement>
-      | React.KeyboardEvent<HTMLButtonElement>,
-    rowIndex: number
-  ) => {
-    if (openDiscountForRowIndex !== null) return;
-    if (onKeyDownEvent.key === 'Escape') {
-      onKeyDownEvent.preventDefault();
-      return;
-    } else if (onKeyDownEvent.key === 'ArrowRight') {
-      onKeyDownEvent.preventDefault();
-      console.log('keyboardEvent right:', activeCell);
-      if (dataRows?.[rowIndex]?.productVariantId) {
-        if (activeCell === 1) {
-          setActiveCell(2);
-        } else if (activeCell === 2) {
-          setActiveCell(3);
-        } else if (activeCell === 3) {
-          if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
-          setActiveCell(4);
-        } else if (activeCell === 4) {
-          setActiveCell(6);
-        }
-      } else if (dataRows?.[rowIndex]?.poFileLineId) {
-        if (activeCell === 1) {
-          setActiveCell(6);
-        }
-      }
-      return;
-    } else if (onKeyDownEvent.key === 'ArrowLeft') {
-      onKeyDownEvent.preventDefault();
-      if (
-        !dataRows?.[rowIndex]?.productVariantId &&
-        dataRows?.[rowIndex]?.poFileLineId &&
-        activeCell === 6
-      ) {
-        setActiveCell(1);
-      } else if (activeCell === 6) {
-        setActiveCell(4);
-      } else if (activeCell === 4) {
-        setActiveCell(3);
-      } else if (activeCell === 3) {
-        if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
-        setActiveCell(2);
-      } else if (activeCell === 2) {
-        setActiveCell(1);
-      }
-      return;
-    } else if (onKeyDownEvent.key === 'ArrowUp') {
-      onKeyDownEvent.preventDefault();
-      if (activeRow === 0) {
-        return;
-      }
-      if (showDropdown) return;
-      if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
-      const nextIndex = activeRow - 1;
-      setActiveRow(nextIndex);
-    } else if (onKeyDownEvent.key === 'ArrowDown') {
-      onKeyDownEvent.preventDefault();
-      if (productsInCart?.length === 0) return;
-      if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
+  // const handleKeyPress = (
+  //   onKeyDownEvent:
+  //     | React.KeyboardEvent<HTMLInputElement>
+  //     | React.KeyboardEvent<HTMLButtonElement>,
+  //   rowIndex: number
+  // ) => {
+  //   if (openDiscountForRowIndex !== null) return;
+  //   if (onKeyDownEvent.key === 'Escape') {
+  //     onKeyDownEvent.preventDefault();
+  //     return;
+  //   } else if (onKeyDownEvent.key === 'ArrowRight') {
+  //     onKeyDownEvent.preventDefault();
+  //     console.log('keyboardEvent right:', activeCell);
+  //     if (dataRows?.[rowIndex]?.productVariantId) {
+  //       if (activeCell === 1) {
+  //         setActiveCell(2);
+  //       } else if (activeCell === 2) {
+  //         setActiveCell(3);
+  //       } else if (activeCell === 3) {
+  //         if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
+  //         setActiveCell(4);
+  //       } else if (activeCell === 4) {
+  //         setActiveCell(6);
+  //       }
+  //     } else if (dataRows?.[rowIndex]?.poFileLineId) {
+  //       if (activeCell === 1) {
+  //         setActiveCell(6);
+  //       }
+  //     }
+  //     return;
+  //   } else if (onKeyDownEvent.key === 'ArrowLeft') {
+  //     onKeyDownEvent.preventDefault();
+  //     if (
+  //       !dataRows?.[rowIndex]?.productVariantId &&
+  //       dataRows?.[rowIndex]?.poFileLineId &&
+  //       activeCell === 6
+  //     ) {
+  //       setActiveCell(1);
+  //     } else if (activeCell === 6) {
+  //       setActiveCell(4);
+  //     } else if (activeCell === 4) {
+  //       setActiveCell(3);
+  //     } else if (activeCell === 3) {
+  //       if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
+  //       setActiveCell(2);
+  //     } else if (activeCell === 2) {
+  //       setActiveCell(1);
+  //     }
+  //     return;
+  //   } else if (onKeyDownEvent.key === 'ArrowUp') {
+  //     onKeyDownEvent.preventDefault();
+  //     if (activeRow === 0) {
+  //       return;
+  //     }
+  //     if (showDropdown) return;
+  //     if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
+  //     const nextIndex = activeRow - 1;
+  //     setActiveRow(nextIndex);
+  //   } else if (onKeyDownEvent.key === 'ArrowDown') {
+  //     onKeyDownEvent.preventDefault();
+  //     if (productsInCart?.length === 0) return;
+  //     if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
 
-      if (showDropdown) {
-        console.log('dropdown is open');
-        dropdownRef?.current?.focus();
-        return;
-      }
-      if (activeRow === productsInCart?.length) {
-        setTriggerFooterKeyboardEvents(true);
-        setActiveRow(-1);
-        setActiveCell(-1);
-        if (currentPoNumber) {
-          setFooterFocusedAction(FooterFocusedAction.MODIFY_PO_NUMBER);
-        } else {
-          setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
-        }
-        return;
-      }
-      const nextIndex = activeRow + 1;
-      if (isUndefined(dataRows?.[nextIndex]?.productVariantId)) {
-        setActiveCell(1);
-      }
-      setActiveRow(nextIndex);
-    } else if (onKeyDownEvent.key === 'Enter') {
-      if (showDropdown) return;
-      if (activeCell === 1 && activeProductItem === -1) {
-        setSearchKey(dataRows?.[activeRow]?.productTitle);
-        setShowDropdown(true);
-        return;
-      }
-      if (activeCell === 6) {
-        onDeleteProduct(rowIndex);
-        return;
-      }
-      if (activeCell === 3) return;
-      const selectedRow = dataRows?.[activeRow];
-      const newQty = selectedRow?.qty;
-      const selectedLine: any = {
-        quantity: null,
-        productVariantId: selectedRow?.productVariantId,
-        orderId: selectedRow?.orderId,
-      };
-      onChangeQuantity(selectedLine, newQty, workspaceId, customerId || '');
-    } else if (onKeyDownEvent.key === 'Delete') {
-      if (activeCell === 3) {
-        onApplyDiscount({ discount: 0, discountType: 'percent' }, activeRow);
-      } else {
-        onDeleteProduct(rowIndex);
-      }
-    }
-  };
+  //     if (showDropdown) {
+  //       console.log('dropdown is open');
+  //       dropdownRef?.current?.focus();
+  //       return;
+  //     }
+  //     if (activeRow === productsInCart?.length) {
+  //       setTriggerFooterKeyboardEvents(true);
+  //       setActiveRow(-1);
+  //       setActiveCell(-1);
+  //       if (currentPoNumber) {
+  //         setFooterFocusedAction(FooterFocusedAction.MODIFY_PO_NUMBER);
+  //       } else {
+  //         setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+  //       }
+  //       return;
+  //     }
+  //     const nextIndex = activeRow + 1;
+  //     if (isUndefined(dataRows?.[nextIndex]?.productVariantId)) {
+  //       setActiveCell(1);
+  //     }
+  //     setActiveRow(nextIndex);
+  //   } else if (onKeyDownEvent.key === 'Enter') {
+  //     if (showDropdown) return;
+  //     if (activeCell === 1 && activeProductItem === -1) {
+  //       setSearchKey(dataRows?.[activeRow]?.productTitle);
+  //       setShowDropdown(true);
+  //       return;
+  //     }
+  //     if (activeCell === 6) {
+  //       onDeleteProduct(rowIndex);
+  //       return;
+  //     }
+  //     if (activeCell === 3) return;
+  //     const selectedRow = dataRows?.[activeRow];
+  //     const newQty = selectedRow?.qty;
+  //     const selectedLine: any = {
+  //       quantity: null,
+  //       productVariantId: selectedRow?.productVariantId,
+  //       orderId: selectedRow?.orderId,
+  //     };
+  //     onChangeQuantity(selectedLine, newQty, workspaceId, customerId || '');
+  //   } else if (onKeyDownEvent.key === 'Delete') {
+  //     if (activeCell === 3) {
+  //       onApplyDiscount({ discount: 0, discountType: 'percent' }, activeRow);
+  //     } else {
+  //       onDeleteProduct(rowIndex);
+  //     }
+  //   }
+  // };
 
-  const onQuantityBlur = () => {
+  const onQuantityBlur = (newQty: number, rowIndex: number) => {
     const selectedRow = dataRows?.[activeRow];
-    if (selectedRow?.qty === selectedRow?.oldQty) return;
-    const newQty = selectedRow?.qty;
+    if (newQty === selectedRow?.oldQty) return;
     const selectedLine: any = {
       quantity: null,
       productVariantId: selectedRow?.productVariantId,
@@ -491,20 +494,24 @@ export const useCreateOrderWorkbook = ({
     };
     onChangeQuantity(selectedLine, newQty, workspaceId, customerId || '');
   };
-  const onPriceBlur = () => {
-    const selectedRow = dataRows?.[activeRow];
-    if (selectedRow?.discountedPrice === selectedRow?.newPrice) return;
-    const newPrice = toMinorCurrency(selectedRow?.newPrice);
+  const onPriceBlur = (newPrice: number, rowIndex: number) => {
+    const selectedRow = dataRows?.[rowIndex];
+    const updatedPrice = toMinorCurrency(newPrice);
+    if (
+      selectedRow?.discountedPrice === updatedPrice ||
+      selectedRow?.price === updatedPrice
+    )
+      return;
     const selectedLine: any = {
       quantity: null,
       productVariantId: selectedRow?.productVariantId,
       orderId: selectedRow?.orderId,
     };
-    console.log('selectedLine: ', selectedLine, newPrice);
+    console.log('selectedLine: ', selectedLine, updatedPrice);
     onChangePrice(
       selectedLine,
       selectedRow.qty,
-      newPrice,
+      updatedPrice,
       workspaceId,
       customerId || ''
     );
@@ -1022,9 +1029,10 @@ export const useCreateOrderWorkbook = ({
   /** 🔹 Delete using keyboard Delete when on Action/row */
   const handleCellKeyDown = useCallback(
     (event: any) => {
-      if (event.event.key === 'Delete') {
-        const rowIndex = event.node.rowIndex;
-        onDeleteProduct(rowIndex);
+      console.log(event, 'eventNode');
+      if (event.event?.key === 'Delete') {
+        const rowData = event.node.data;
+        onDeleteProduct(rowData);
       }
     },
     [onDeleteProduct]
@@ -1059,7 +1067,6 @@ export const useCreateOrderWorkbook = ({
     onReplaceProduct,
     listProductsAPIResponse,
     addToCartAPIResponse,
-    handleKeyPress,
     onProductTitleChange,
     onQtyChange,
     cartAPIResponse,

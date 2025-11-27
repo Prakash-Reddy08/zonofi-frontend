@@ -28,6 +28,7 @@ export const ProductTitleEditor: React.FC<
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     console.log('key pressed: ', e);
     if (e.key === 'Escape') {
+      e.stopPropagation();
       context.closeDropdown();
       props.stopEditing();
       return;
@@ -41,7 +42,13 @@ export const ProductTitleEditor: React.FC<
       context.dropdownRef.current?.focus();
       return;
     }
-
+    if (
+      e.key === 'Tab' ||
+      (e.shiftKey && e.key === 'Tab' && context.dropdownState?.open)
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     if (e.key === 'Enter' && context.dropdownState?.open) {
       e.preventDefault();
       e.stopPropagation();
@@ -60,6 +67,7 @@ export const ProductTitleEditor: React.FC<
   const onBlur = () => {
     // don't close dropdown here necessarily, but you can if desired
     // props.stopEditing(); // if you want to commit on blur
+    // props.context?.closeDropdown()
   };
 
   return (
