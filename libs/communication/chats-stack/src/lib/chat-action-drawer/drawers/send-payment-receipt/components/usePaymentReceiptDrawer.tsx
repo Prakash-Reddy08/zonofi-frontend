@@ -9,6 +9,7 @@ import {
   getWorkspaceId,
   ListInputItemOptions,
   PaymentList,
+  updateListInputItem,
   useAppSelector,
   useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -48,6 +49,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
 
   const inviteId = currentChannel?.customerId;
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
   const getSelectedValues = (key) =>
     getSelectedFilterValues(appliedFilters, key);
 
@@ -67,8 +69,12 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
+  const getpaymentStatus = getSelectedIds(
+    ListInputItemOptions.paymentStatus
+  )[0];
+
   const getPaymentsData = async (action: string) => {
-    const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
+    console.log(getpaymentStatus, 'return the status');
     const requestObject = {
       endDate: !isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`
@@ -80,7 +86,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
       pageSize: pageSize,
       searchKey: searchText,
       sellerWorkspaceId: workspaceId,
-      ...(status ? { status } : []),
+      ...(getpaymentStatus ? { getpaymentStatus } : []),
       ...(inviteId ? { inviteId } : []),
       includeSettlement: true,
     };
@@ -101,6 +107,34 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
         .join(', ');
     }
     return '';
+  };
+
+  const handlePaymentreceipt = () => {
+    dispatch(
+      updateListInputItem({
+        key: ListInputItemOptions.paymentStatus,
+        value: [
+          { id: 'P', value: 'Paid', selected: true },
+          { id: 'F', value: 'Failed', selected: false },
+
+          {
+            id: 'C',
+            value: 'Created',
+            selected: false,
+          },
+          {
+            id: 'CNF',
+            value: 'Confirmed',
+            selected: false,
+          },
+          {
+            id: 'N',
+            value: 'Cancelled',
+            selected: false,
+          },
+        ],
+      })
+    );
   };
 
   const sendPaymentReceipt = () => {
@@ -247,5 +281,6 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     selectedOptions,
     sendPaymentReceipt,
     getPaymentsData,
+    handlePaymentreceipt,
   };
 };

@@ -22,6 +22,7 @@ import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageType } from '@zonofi/common';
+import Popup from 'reactjs-popup';
 import { GetString } from '@zonofi/zo-components';
 import './chat-action-send-payment-receipt-drawer.scss';
 
@@ -69,6 +70,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
     getRowCellDataMap,
     sendPaymentReceipt,
     getPaymentsData,
+    handlePaymentreceipt,
   } = usePaymentReceiptDrawer({ publishMessage });
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -104,18 +106,85 @@ export const ChatActionSendPaymentReceipt: React.FC<
 
   const renderUploadPayment = () => {
     return (
-      <div
-        className="chat-action-upload-payment-button"
-        style={theme.fontConfig.semiBold}
-        onClick={() => {}}
-      >
-        <img src={SHARED_SVGS.FileUploadBlue} />
-        <GetString
-          text="Upload"
-          fontColor="#33a7e8"
-          fontSize="14px"
-          fontStyle="semibold"
-        />
+      <div>
+        <Popup
+          trigger={
+            <div className="chat-payment-bulk-action">
+              <span className="chat-payment-bulk-action-text primary-font-regular">
+                Bulk Action
+              </span>
+              <img
+                src={SHARED_SVGS.ArrowDownBlue}
+                className="chat-payment-bulk-action-img"
+              />
+            </div>
+          }
+        >
+          <div
+            style={{
+              backgroundColor: theme.dropDown.background,
+              borderWidth: 1,
+              borderColor: '#DFE0E0',
+              borderRadius: 6,
+              borderStyle: 'solid',
+              paddingTop: 8,
+              paddingBottom: 8,
+            }}
+          >
+            {/* <div
+                  onClick={() => {
+                   
+                    getPaymentsData('download');
+                  }}
+                  style={{
+                    padding: '10px 16px',
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                    display: 'flex',
+                    gap: 8,
+                  }}
+                  className="extra-jsx-download-text"
+                >
+                  <img src={SHARED_SVGS.Download} alt="" width={20} />
+                  <span
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Download Payments
+                  </span>
+                </div> */}
+            <div
+              onClick={() => {
+                handlePaymentreceipt();
+              }}
+              style={{
+                padding: '10px 16px',
+                alignItems: 'center',
+                flexDirection: 'row',
+                display: 'flex',
+                gap: 8,
+              }}
+              className="extra-jsx-download-text"
+            >
+              <img src={SHARED_SVGS.SendArrowBlack} alt="" width={20} />
+              <span
+                style={{
+                  fontSize: 16,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  cursor: 'pointer',
+                }}
+                className="extra-jsx-download-text"
+              >
+                Send Payment Receipt
+              </span>
+            </div>
+          </div>
+        </Popup>
       </div>
     );
   };
