@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import './create-order-workbook-v2.scss';
 import { TableSkeleton } from '@zonofi/shared';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
@@ -18,7 +18,7 @@ import { DiscountRenderer } from './components/discount-rendered';
 import { DeleteRenderer } from './components/delete-rendered';
 import { CreateOrderWorkbookProps } from './model';
 import { WorkbookHeader } from './components/workbook-header';
-import { themeBalham, themeMaterial, themeQuartz } from 'ag-grid-community';
+import { GridReadyEvent, themeQuartz } from 'ag-grid-community';
 
 export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   callCartAPI,
@@ -138,6 +138,12 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     onQuantityBlur,
   };
 
+  const handleGridReady = useCallback((params: GridReadyEvent) => {
+    setTimeout(() => {
+      const rowIndex = 0; // First empty row
+      params.api.setFocusedCell(rowIndex, 'productTitle');
+    }, 150);
+  }, []);
   if (
     (cartAPIResponse?.isLoading &&
       cartAPIResponse?.originalArgs?.isFirstCall) ||
@@ -166,7 +172,9 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             theme={themeQuartz}
             rowData={dataRows}
             columnDefs={columnDefs}
+            onGridReady={handleGridReady}
             context={context}
+            suppressHeaderFocus={true}
             components={{
               productTitleEditor: ProductTitleEditor,
               qtyEditor: QtyEditor,
@@ -179,6 +187,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             onCellValueChanged={handleCellValueChanged}
             onCellFocused={handleCellFocused}
             onCellKeyDown={handleCellKeyDown}
+            enterNavigatesVertically={false}
           />
         </div>
       ) : (

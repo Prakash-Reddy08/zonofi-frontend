@@ -1,25 +1,41 @@
 import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
 import { ICellRendererParams } from 'ag-grid-community';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { COMMS_SVGS } from '../../assets';
 
 export const DiscountRenderer: React.FC<
   ICellRendererParams<any> & { context: any; rowIndex: number }
 > = (props) => {
-  const { data, context, rowIndex } = props;
+  const { data, context, rowIndex, eGridCell } = props;
+
+  const innerElementRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const handleFocus = (event: FocusEvent) => {
+      if (event.target === eGridCell) {
+        innerElementRef.current?.focus();
+      }
+    };
+
+    eGridCell.addEventListener('focus', handleFocus);
+    return () => {
+      eGridCell.removeEventListener('focus', handleFocus);
+    };
+  }, [eGridCell]);
   if (!data?.productVariantId) return <></>;
 
   return (
     <button
       onKeyDown={(e) => {
-        if (
-          (e.shiftKey && e.code === 'Tab') ||
-          e.key === 'Tab' ||
-          e.key === 'Enter'
-        ) {
+        if ((e.shiftKey && e.code === 'Tab') || e.key === 'Tab') {
           e.preventDefault();
         }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          context.setOpenDiscountForRowIndex(rowIndex);
+        }
       }}
+      ref={innerElementRef}
     >
       <DiscountDetailsBelowSKU
         handleApplyDiscount={(val) => context.onApplyDiscount(val, rowIndex)}

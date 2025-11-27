@@ -872,6 +872,7 @@ export const useCreateOrderWorkbook = ({
           justifyContent: 'center',
           alignItems: 'center',
         },
+        suppressNavigable: true,
       },
       {
         headerName: 'Product Title',
@@ -885,7 +886,16 @@ export const useCreateOrderWorkbook = ({
             : 'create-order-workbook-table-input',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
-          return params.editing && params.event.code === 'Escape';
+          const isEditing = params.editing;
+          const key = params.event.key;
+
+          if (isEditing) {
+            if (key === 'Escape') {
+              return true;
+            }
+          }
+
+          return false;
         },
       },
       {
@@ -950,6 +960,7 @@ export const useCreateOrderWorkbook = ({
         },
         cellClass: 'create-order-workbook-table-grey-text',
         cellStyle: { ...defaultCellStyles },
+        suppressNavigable: true,
       },
       {
         headerName: 'Action',

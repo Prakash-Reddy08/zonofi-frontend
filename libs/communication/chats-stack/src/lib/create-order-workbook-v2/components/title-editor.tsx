@@ -27,6 +27,7 @@ export const ProductTitleEditor: React.FC<
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     console.log('key pressed: ', e);
+    e.stopPropagation();
     if (e.key === 'Escape') {
       e.stopPropagation();
       e.preventDefault();
