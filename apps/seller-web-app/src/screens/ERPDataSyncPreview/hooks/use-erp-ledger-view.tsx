@@ -283,8 +283,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId, isLastPage) => {
             isMapped
               ? mappedTo?.transactionReferenceCode
               : item?.mapping_status === 'NEW'
-              ? 'Create as New Ledger'
-              : 'Add as new or select existing ledger'
+                ? 'Create as New Ledger'
+                : 'Add as new or select existing ledger'
           }
           selectedValueStyle={
             (erpBatchStatus === 'COMPLETED' && {
@@ -583,8 +583,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId, isLastPage) => {
         let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
           ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
           : fileDataResponse?.data?.records
-          ? fileDataResponse?.data?.records
-          : [];
+            ? fileDataResponse?.data?.records
+            : [];
         if (fileDataResponse?.data?.records[0]?.customerDetails) {
           data = fileDataResponse?.data?.records?.map((i) => {
             const newObj = {

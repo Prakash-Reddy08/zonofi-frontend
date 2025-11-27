@@ -329,7 +329,6 @@ export const ThreadsListScreen: React.FC = () => {
         {...(addMemberMode === 'createGroup' && {
           groupCustomers: groupCustomers,
           groupTeamMembers: groupTeamMembers,
-          headerText: 'Add Members to the Group',
           onAddCustomers: onAddCustomers,
           onAddMembers: onAddTeamMembers,
           resetTrigger: resetDrawerState,

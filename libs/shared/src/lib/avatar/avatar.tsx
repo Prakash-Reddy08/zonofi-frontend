@@ -64,7 +64,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   ) : (
     <RNPAvatar.Text
       label={cfa ? title?.slice(0, 2).toLocaleUpperCase() : title[0]}
-      size={size}
+      size={size - 2}
       labelStyle={{
         ...fontConfig.default.regular,
         fontFamily: theme.fontConfig.regular.fontFamily,

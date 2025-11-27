@@ -1,4 +1,11 @@
-import { NewSwitchTabs, Theme, ThemeContext, Tooltip } from '@zonofi/shared';
+import {
+  globalStyles,
+  NewSwitchTabs,
+  SHARED_SVGS,
+  Theme,
+  ThemeContext,
+  Tooltip,
+} from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import {
@@ -7,6 +14,8 @@ import {
   getCurrentChannel,
   getSelectedCustomerDetails,
   useAppSelector,
+  updateChatActionDrawer,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
 import { CurrentPage, FileDetails } from '../hooks/interface';
@@ -121,7 +130,28 @@ export const ChatActionCreateOrderHeader: React.FC<
         />
       ) : (
         <>
-          <div className="headerleft_section">
+          <div
+            className="headerleft_section"
+            style={{ ...globalStyles.flexRowAlCenter, gap: 12 }}
+          >
+            {actionDrawer.subType === 'addCustomerToGroup' && (
+              <img
+                src={SHARED_SVGS.BackArrowLT}
+                alt="back"
+                style={{ cursor: 'pointer', height: 16 }}
+                onClick={() => {
+                  dispatch(
+                    updateChatActionDrawer({
+                      ...actionDrawer,
+                      customerId: '',
+                      openCustomerSelectionDrawer: true,
+                    })
+                  );
+                  // onCloseDrawer()
+                }}
+              />
+            )}
+
             <div className="title">
               <span className="head" style={theme.fontConfig.semiBold}>
                 {[
