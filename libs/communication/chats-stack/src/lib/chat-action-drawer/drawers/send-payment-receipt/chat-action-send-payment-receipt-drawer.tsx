@@ -1,4 +1,5 @@
 import {
+  clearAppliedFilter,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -71,6 +72,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
     sendPaymentReceipt,
     getPaymentsData,
     handlePaymentreceipt,
+    sellerPaymentActionConfig,
   } = usePaymentReceiptDrawer({ publishMessage });
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -83,6 +85,14 @@ export const ChatActionSendPaymentReceipt: React.FC<
         <div className="action-bar">
           <span className="selected-text" style={theme.fontConfig.semiBold}>
             {`${selectedOptions.length} Payment Receipt Selected`}
+          </span>
+          <span
+            className="chat-payment-clear-selection"
+            onClick={() => {
+              dispatch(clearAppliedFilter);
+            }}
+          >
+            Clear Selection
           </span>
           <button
             style={theme.fontConfig.semiBold}
@@ -189,7 +199,6 @@ export const ChatActionSendPaymentReceipt: React.FC<
     );
   };
 
-  const columnConfig = UseTableConfigSelector('SellerPayments');
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <div
@@ -257,7 +266,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
             <AppliedSmartFilterView />
           </div>
           <PaymentActionList
-            columnConfig={columnConfig}
+            columnConfig={sellerPaymentActionConfig}
             setSortBy={setSortBy}
             getRow={getRowCellDataMap}
             sortDirection={sortDirection}

@@ -1,5 +1,6 @@
 import {
   closeChatActionDrawer,
+  ColumnConfig,
   dispatch,
   getAppliedFilters,
   getCurrentChannel,
@@ -9,6 +10,8 @@ import {
   getWorkspaceId,
   ListInputItemOptions,
   PaymentList,
+  PrincipalPaymentsColumnKey,
+  updateAppliedFilters,
   updateListInputItem,
   useAppSelector,
   useGetCustomerPaymentsMutation,
@@ -73,6 +76,41 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     ListInputItemOptions.paymentStatus
   )[0];
 
+  const sellerPaymentActionConfig: Record<
+    PrincipalPaymentsColumnKey,
+    ColumnConfig
+  > = {
+    paymentId: {
+      name: 'Payment Id',
+      isCheckboxField: getpaymentStatus === 'P' ? true : false,
+      isComponent: true,
+    },
+    docType: {
+      name: 'Doc Type',
+    },
+    paymentDate: {
+      name: 'Payment Date',
+    },
+    customerName: {
+      name: 'Customer Name',
+      field: 'avatarNameStatus',
+    },
+    // typeOfPayment: {
+    //   name: 'Type Of Payment',
+    // },
+    modeOfPayment: {
+      name: 'Payment Mode',
+    },
+    amount: {
+      name: 'Amount',
+      sortField: 'amount',
+    },
+    status: {
+      name: 'Status',
+      isComponent: true,
+    },
+  };
+
   const getPaymentsData = async (action: string) => {
     console.log(getpaymentStatus, 'return the status');
     const requestObject = {
@@ -86,7 +124,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
       pageSize: pageSize,
       searchKey: searchText,
       sellerWorkspaceId: workspaceId,
-      ...(getpaymentStatus ? { getpaymentStatus } : []),
+      ...(getpaymentStatus ? { status: getpaymentStatus } : []),
       ...(inviteId ? { inviteId } : []),
       includeSettlement: true,
     };
@@ -95,6 +133,12 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
   };
+
+  useEffect(() => {
+    if (getpaymentStatus !== 'P') {
+      setSelectedOption([]);
+    }
+  }, [getpaymentStatus]);
 
   const formatInvoices = (eachInvoice: any[]) => {
     if (!Array.isArray(eachInvoice) || eachInvoice.length === 0) return '';
@@ -135,6 +179,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
         ],
       })
     );
+    dispatch(updateAppliedFilters());
   };
 
   const sendPaymentReceipt = () => {
@@ -174,37 +219,47 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   const getRowCellDataMap = () => {
     return PaymentsList?.map((item: PaymentList) => {
       return {
-        paymentId: (
-          <CheckboxNavigate
-            title={item?.paymentRefCode && item?.paymentRefCode}
-            textOverflowLimit={25}
-            image={
-              <button
-                onClick={() => handlePress(item)}
-                style={{
-                  paddingRight: 20,
-                  paddingLeft: 5,
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                }}
-              >
-                <img
-                  src={
-                    selectedOptions.some((obj) => obj.id === item.id)
-                      ? SHARED_SVGS.CheckBoxBlueSVG
-                      : SHARED_SVGS.CheckBoxDefault
-                  }
-                  alt="Check icon"
-                />
-              </button>
-            }
-            isHyperLink={false}
-            navigate={() => {
-              // handleNavigate(item?.id);
-            }}
-          />
-        ),
+        paymentId:
+          getpaymentStatus === 'P' ? (
+            <CheckboxNavigate
+              title={item?.paymentRefCode && item?.paymentRefCode}
+              textOverflowLimit={25}
+              image={
+                <button
+                  onClick={() => handlePress(item)}
+                  style={{
+                    paddingRight: 20,
+                    paddingLeft: 5,
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <img
+                    src={
+                      selectedOptions.some((obj) => obj.id === item.id)
+                        ? SHARED_SVGS.CheckBoxBlueSVG
+                        : SHARED_SVGS.CheckBoxDefault
+                    }
+                    alt="Check icon"
+                  />
+                </button>
+              }
+              isHyperLink={false}
+              navigate={() => {
+                // handleNavigate(item?.id);
+              }}
+            />
+          ) : (
+            <span
+              style={{
+                cursor: 'pointer',
+              }}
+              className="primary-font-regular"
+            >
+              {item?.paymentRefCode && item?.paymentRefCode}
+            </span>
+          ),
         // title: item?.paymentRefCode || '<Not Available>',
         // image: null,
         // isHyperLink: false,
@@ -282,5 +337,6 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     sendPaymentReceipt,
     getPaymentsData,
     handlePaymentreceipt,
+    sellerPaymentActionConfig,
   };
 };
