@@ -172,6 +172,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             theme={themeQuartz}
             rowData={dataRows}
             columnDefs={columnDefs}
+            getRowId={(params) => params.data.rowId}
             onGridReady={handleGridReady}
             context={context}
             suppressHeaderFocus={true}

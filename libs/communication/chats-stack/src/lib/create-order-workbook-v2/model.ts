@@ -7,6 +7,7 @@ import {
 import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 
 export interface RowItem {
+  rowId?: string;
   productTitle: string;
   price: undefined | number;
   qty: number;
