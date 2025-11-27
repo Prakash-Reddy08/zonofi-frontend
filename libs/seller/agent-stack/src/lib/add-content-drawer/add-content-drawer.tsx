@@ -4,6 +4,7 @@ import { Drawer } from '@mui/material';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { useAddContentDrawer } from './use-add-content-drawer';
+import { isEmpty } from 'lodash';
 
 interface AddContentDrawerProps {
   isOpenDrawer: boolean;
@@ -30,6 +31,8 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
     getUploadStatusSummary,
     isUploading,
     uploadProgress,
+    errorMsg,
+    setErrorMsg,
     getFileKey,
   } = useAddContentDrawer(
     onCloseDrawer,
@@ -84,7 +87,7 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
               <div
                 className={`add-content-drawer-content-drop-area ${
                   isDragOver ? 'agent-file-drag-over' : ''
-                }`}
+                } ${!isEmpty(errorMsg) ? 'error-msg-handler' : ''}`}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setIsDragOver(true);
@@ -93,26 +96,39 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
                 onDrop={handleDrop}
               >
                 <div className="add-content-drawer-content-drop-area-content">
-                  <img
-                    src={SHARED_SVGS.UploadFileBlack}
-                    alt=""
-                    width={24}
-                    height={24}
-                  />
-                  <div className="add-content-drawer-content-drop-area-content-text">
-                    <span className="add-content-drawer-content-drop-area-content-text-title primary-font-regular">
-                      Drop file here or{' '}
-                      <span
-                        className="add-content-drawer-content-drop-area-content-text-browse primary-font-semibold"
-                        onClick={openFileSelector}
-                      >
-                        Browse
-                      </span>
+                  {!isEmpty(errorMsg) ? (
+                    <span className="add-content-drawer-content-drop-area-content-error primary-font-regular">
+                      <span>{errorMsg}</span>
+                      <img
+                        src={SHARED_SVGS.CloseIconNew}
+                        onClick={() => setErrorMsg('')}
+                        className="add-content-drawer-content-drop-area-content-error-close"
+                      />
                     </span>
-                    <span className="add-content-drawer-content-drop-area-content-text-file-info primary-font-regular">
-                      xls, xlsx, csv, txt & pdf file of maximum 5mb
-                    </span>
-                  </div>
+                  ) : (
+                    <>
+                      <img
+                        src={SHARED_SVGS.UploadFileBlack}
+                        alt=""
+                        width={24}
+                        height={24}
+                      />
+                      <div className="add-content-drawer-content-drop-area-content-text">
+                        <span className="add-content-drawer-content-drop-area-content-text-title primary-font-regular">
+                          Drop file here or{' '}
+                          <span
+                            className="add-content-drawer-content-drop-area-content-text-browse primary-font-semibold"
+                            onClick={openFileSelector}
+                          >
+                            Browse
+                          </span>
+                        </span>
+                        <span className="add-content-drawer-content-drop-area-content-text-file-info primary-font-regular">
+                          xls, xlsx, csv, txt & pdf file of maximum 5mb
+                        </span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -193,8 +209,8 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
             label={'Save'}
             onClick={hadnleUploadFiles}
             isLoading={isUploading}
-            className="add-content-drawer-footer-save"
-            disabled={false}
+            className="add-content-drawer-footer-save disabled"
+            disabled={!uploadedFiles}
             variant="primary"
           />
         </div>
