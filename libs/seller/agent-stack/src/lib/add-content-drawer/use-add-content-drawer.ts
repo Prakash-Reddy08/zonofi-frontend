@@ -34,6 +34,7 @@ export const useAddContentDrawer = (
 
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<File[]>();
+  const [errorMsg, setErrorMsg] = useState<string>('');
 
   // Track upload progress for each file
   const [uploadProgress, setUploadProgress] = useState<
@@ -170,13 +171,27 @@ export const useAddContentDrawer = (
 
   const handleFileResult = (result: any) => {
     let files = [];
+    const ALLOWED_TYPES = [
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'text/csv',
+      'text/plain',
+      'application/pdf',
+    ];
     for (const uploadedContent of result.output) {
       const file = uploadedContent?.file;
+      console.log(file.type, 'return the fileType');
 
       if (!file) return;
 
       if (file.size > MAX_FILE_SIZE) {
         showErrorToast(`File exceeds the maximum size of 5MB`);
+        setErrorMsg(`File exceeds the maximum size of 5MB`);
+        return;
+      }
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        showErrorToast(`${file.name} is not a supported file type`);
+        setErrorMsg(`${file.name} is not a supported file type`);
         return;
       }
 
@@ -373,5 +388,7 @@ export const useAddContentDrawer = (
     isUploading,
     uploadProgress,
     getFileKey,
+    errorMsg,
+    setErrorMsg,
   };
 };
