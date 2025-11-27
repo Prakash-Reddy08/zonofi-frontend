@@ -613,6 +613,7 @@ export const useCreateOrderWorkbook = ({
     setDataRows(() => {
       return Array.from(Array(30).keys()).map((i, index) => {
         return {
+          rowId: `empty-${index}`,
           productTitle: '',
           price: undefined,
           discount: 0,
@@ -681,8 +682,9 @@ export const useCreateOrderWorkbook = ({
   }, [activeRow, triggerFooterKeyboardEvent]);
 
   useEffect(() => {
-    const lines = productsInCart?.map((line) => {
+    const lines = productsInCart?.map((line, index) => {
       return {
+        rowId: `line-${line.productVariantId ?? line.id ?? index}`,
         productTitle: line?.product?.description || '<Invalid Name>',
         price: Number(line?.unitPrice),
         discount: Number(line?.lineDiscount?.discount) || undefined,
@@ -707,6 +709,7 @@ export const useCreateOrderWorkbook = ({
         ...lines,
         ...Array.from(Array(30).keys()).map((i, index) => {
           return {
+            rowId: `empty-${lines.length + index}`,
             productTitle: '',
             price: undefined,
             discount: undefined,
@@ -858,7 +861,8 @@ export const useCreateOrderWorkbook = ({
         headerName: '#',
         field: 'index',
         maxWidth: 60,
-        valueGetter: (params) => params?.node?.rowIndex + 1,
+        cellRenderer: (params: ICellRendererParams<any>) =>
+          (params.node.rowIndex || 0) + 1,
         cellClass: 'create-order-workbook-table-grey-text',
         cellStyle: {
           ...defaultCellStyles,
@@ -872,6 +876,7 @@ export const useCreateOrderWorkbook = ({
           justifyContent: 'center',
           alignItems: 'center',
         },
+        suppressNavigable: true,
       },
       {
         headerName: 'Product Title',
@@ -884,6 +889,18 @@ export const useCreateOrderWorkbook = ({
             ? 'create-order-workbook-table-input unmapped-product'
             : 'create-order-workbook-table-input',
         cellStyle: { ...defaultCellStyles },
+        suppressKeyboardEvent: (params) => {
+          const isEditing = params.editing;
+          const key = params.event.key;
+
+          if (isEditing) {
+            if (key === 'Escape') {
+              return true;
+            }
+          }
+
+          return false;
+        },
       },
       {
         headerName: 'Price',
@@ -947,6 +964,7 @@ export const useCreateOrderWorkbook = ({
         },
         cellClass: 'create-order-workbook-table-grey-text',
         cellStyle: { ...defaultCellStyles },
+        suppressNavigable: true,
       },
       {
         headerName: 'Action',
@@ -1034,8 +1052,19 @@ export const useCreateOrderWorkbook = ({
         const rowData = event.node.data;
         onDeleteProduct(rowData);
       }
+      if (event.event?.key === 'Escape' && dropdownState.open) {
+        event.event.stopPropagation();
+        closeDropdown();
+      }
+      if (
+        (event.event?.key === 'Tab' || event.event?.key === 'Shift+Tab') &&
+        dropdownState.open
+      ) {
+        event.event.stopPropagation();
+        closeDropdown();
+      }
     },
-    [onDeleteProduct]
+    [closeDropdown, dropdownState.open, onDeleteProduct]
   );
 
   const onClickProduct = (item: Product) => {
