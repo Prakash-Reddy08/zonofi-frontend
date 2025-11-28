@@ -55,6 +55,8 @@ export const TallyAPIProductsCustomers = async ({
   console.log('PRODUCT_ALTERID: ', PRODUCT_ALTERID);
   const CUSTOMER_ALTERID =
     preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
+
+  let customerTrialBalanceResponse: string | null = null;
   console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
 
   if (preferences?.settings?.port) {
@@ -68,6 +70,7 @@ export const TallyAPIProductsCustomers = async ({
     let customersResponse = '';
     let customerGroupsResponse = '';
     let productsResponse = '';
+    let customerTrialBalanceResponse = null;
 
     const isSyncCustomers =
       preferences?.settings?.isCustomerMaster &&
@@ -82,6 +85,7 @@ export const TallyAPIProductsCustomers = async ({
         const {
           customerGroupsResponse: groupsResponse,
           customersResponse: custResponse,
+          trialBalanceResponse,
         } = await TallyCustomerAPI({
           CUSTOMER_ALTERID,
           hostname,
@@ -92,10 +96,12 @@ export const TallyAPIProductsCustomers = async ({
         });
         customerGroupsResponse = groupsResponse;
         customersResponse = custResponse;
+        customerTrialBalanceResponse = trialBalanceResponse;
       } else {
         const {
           customerGroupsResponse: groupsResponse,
           customersResponse: custResponse,
+          trialBalanceResponse,
         } = await TallyCustomerAPI({
           CUSTOMER_ALTERID: '0',
           hostname,
@@ -106,6 +112,7 @@ export const TallyAPIProductsCustomers = async ({
         });
         customerGroupsResponse = groupsResponse;
         customersResponse = custResponse;
+        customerTrialBalanceResponse = trialBalanceResponse;
       }
     }
 
@@ -186,13 +193,22 @@ export const TallyAPIProductsCustomers = async ({
       return {
         combinedXmlDataProductsCustomers: combinedXmlData,
         validDataMap,
+        trialBalanceResponse: customerTrialBalanceResponse,
       };
     }
 
-    return { combinedXmlDataProductsCustomers: null, validDataMap: null };
+    return {
+      combinedXmlDataProductsCustomers: null,
+      validDataMap: null,
+      trialBalanceResponse: customerTrialBalanceResponse,
+    };
   }
 
-  return { combinedXmlDataProductsCustomers: null, validDataMap: null };
+  return {
+    combinedXmlDataProductsCustomers: null,
+    validDataMap: null,
+    trialBalanceResponse: customerTrialBalanceResponse,
+  };
 };
 
 interface TallyAPIVouchersProps {
@@ -291,6 +307,8 @@ export const TallyVouchersProductsCustomersAPI = async ({
   const { fromDate: voucherProductStartDate, toDate: voucherProductToDate } =
     await getTallyFinancialYearRange(config, 'VOUCHERPRODUCTS');
 
+  let voucherCustomerTrialBalanceResponse: string | null = null;
+
   if (preferences?.settings?.port) {
     const hostname = preferences?.settings?.ipAddress
       ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
@@ -300,6 +318,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
     let voucherCustomersResponse = '';
     let voucherCustomerGroupsResponse = '';
     let voucherProductsResponse = '';
+    let voucherCustomerTrialBalanceResponse: string | null = null;
 
     // Fetch Voucher Customers
     if (preferences?.settings?.isVoucherCustomerMaster) {
@@ -316,6 +335,8 @@ export const TallyVouchersProductsCustomersAPI = async ({
       voucherCustomerGroupsResponse =
         voucherCustomerData.voucherCustomerGroupsResponse;
       voucherCustomersResponse = voucherCustomerData.VoucherCustomersResponse;
+      voucherCustomerTrialBalanceResponse =
+        voucherCustomerData.trialBalanceResponse;
 
       console.log(
         'voucherCustomerGroupsResponse:',
@@ -327,6 +348,8 @@ export const TallyVouchersProductsCustomersAPI = async ({
         voucherCustomerGroupsResponse,
         voucherCustomersResponse
       );
+
+      // Trial balance will be uploaded separately by the caller
     }
 
     // Fetch Voucher Products
@@ -388,16 +411,22 @@ export const TallyVouchersProductsCustomersAPI = async ({
       return {
         combinedXmlDataVouchersProductsCustomers: combinedXmlData,
         validDataMaps,
+        trialBalanceResponse: voucherCustomerTrialBalanceResponse,
       };
     }
 
     return {
       combinedXmlDataVouchersProductsCustomers: null,
       validDataMaps: null,
+      trialBalanceResponse: voucherCustomerTrialBalanceResponse,
     };
   }
 
-  return { combinedXmlDataVouchersProductsCustomers: null, validDataMap: null };
+  return {
+    combinedXmlDataVouchersProductsCustomers: null,
+    validDataMap: null,
+    trialBalanceResponse: voucherCustomerTrialBalanceResponse,
+  };
 };
 
 const getTallyFinancialYearRange = async (

@@ -1,5 +1,7 @@
 import { Parser, Builder } from 'xml2js';
 import { decodeXML, encodeXML } from 'entities';
+import { getTallyTrailBalanceWithDateRange } from './tally-customer-payload';
+import { replaceSpecialCharsForNameTags } from './constants';
 
 const shouldSanitizeTag = (tagName: string): boolean => /NAME/i.test(tagName);
 
@@ -109,6 +111,73 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
     // Fallback to regex if DOMParser fails
     console.log('Trying regex fallback due to parsing error...');
     const ledgerNameRegex = /<LEDGERNAME[^>]*>([^<]+)<\/LEDGERNAME>/gi;
+    let match;
+
+    while ((match = ledgerNameRegex.exec(xmlData)) !== null) {
+      const ledgerName = match[1].trim();
+      if (ledgerName) {
+        ledgerNamesSet.add(ledgerName);
+      }
+    }
+
+    return Array.from(ledgerNamesSet);
+  }
+};
+
+export const extractLedgerNamesFromCustomers = (xmlData: string): string[] => {
+  const ledgerNamesSet = new Set<string>();
+
+  try {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+
+    const parseError = xmlDoc.getElementsByTagName('parsererror');
+    if (parseError.length > 0) {
+      throw new Error('XML parsing failed with DOMParser');
+    }
+
+    const ledgerNodes = xmlDoc.getElementsByTagName('LEDGER');
+    console.log('Found LEDGER count:', ledgerNodes.length);
+
+    for (let i = 0; i < ledgerNodes.length; i++) {
+      const ledger = ledgerNodes[i];
+      const nameElement = ledger.getElementsByTagName('NAME')[0];
+
+      if (nameElement) {
+        const ledgerName = nameElement.textContent?.trim();
+        if (ledgerName) {
+          ledgerNamesSet.add(ledgerName);
+        }
+      }
+    }
+
+    if (ledgerNamesSet.size === 0) {
+      console.log(
+        'No ledger names found with DOMParser, trying regex fallback...'
+      );
+      const ledgerNameRegex = /<NAME[^>]*>([^<]+)<\/NAME>/gi;
+      let match;
+
+      while ((match = ledgerNameRegex.exec(xmlData)) !== null) {
+        const ledgerName = match[1].trim();
+        if (ledgerName) {
+          ledgerNamesSet.add(ledgerName);
+        }
+      }
+    }
+
+    const result = Array.from(ledgerNamesSet);
+    console.log(
+      'Total unique ledger names found from customers:',
+      result.length
+    );
+    return result;
+  } catch (error) {
+    console.error('Error parsing XML: ', error);
+
+    // Fallback to regex if DOMParser fails
+    console.log('Trying regex fallback due to parsing error...');
+    const ledgerNameRegex = /<NAME[^>]*>([^<]+)<\/NAME>/gi;
     let match;
 
     while ((match = ledgerNameRegex.exec(xmlData)) !== null) {
@@ -339,6 +408,104 @@ export const formatDate = (date: Date): string => {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const year = date.getFullYear();
   return `${day}-${month}-${year}`;
+};
+
+export const formatDateTrialBalance = (dateStr: string): string => {
+  if (!dateStr || dateStr.length !== 8) {
+    return new Date()
+      .toISOString()
+      .split('T')[0]
+      .split('-')
+      .reverse()
+      .join('-');
+  }
+  const year = dateStr.substring(0, 4);
+  const month = dateStr.substring(4, 6);
+  const day = dateStr.substring(6, 8);
+  return `${day}-${month}-${year}`;
+};
+
+const hasLedger = (response: string) =>
+  response &&
+  /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
+  /<(LEDGERNAME|LEDGER)\b[^>]*>/.test(
+    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
+  );
+
+export const fetchTrialBalanceFromCustomerResponse = async (
+  customerResponse: string,
+  hostname: string,
+  workspaceId: string,
+  companyName: string,
+  logPrefix: string = 'customer'
+): Promise<string | null> => {
+  if (!customerResponse) {
+    return null;
+  }
+
+  const ledgerNames = extractLedgerNamesFromCustomers(customerResponse);
+  console.log(
+    `Total ledger names collected from ${logPrefix}:`,
+    ledgerNames.length
+  );
+
+  if (ledgerNames.length === 0) {
+    console.log(
+      `No ledger names collected from ${logPrefix} processing, skipping trial balance call`
+    );
+    return null;
+  }
+
+  // @ts-ignore
+  const preferences = await window.electron?.getPreferences();
+  const startDate = preferences?.settings?.startDate;
+  const trialBalanceDate = startDate
+    ? formatDateTrialBalance(startDate)
+    : formatDate(new Date());
+
+  console.log('Calling Trial Balance API with date:', trialBalanceDate);
+  console.log('Using ledger names:', ledgerNames);
+
+  const trailBalancePayload = getTallyTrailBalanceWithDateRange(
+    trialBalanceDate,
+    formatDate(new Date()),
+    ledgerNames,
+    companyName
+  );
+
+  console.log('trailBalancePayload: ', trailBalancePayload);
+
+  // @ts-ignore
+  let trialBalanceResponse = await window.electron.getTrailBalance({
+    hostname,
+    xmlReqData: trailBalancePayload,
+    workspaceId,
+  });
+  console.log('trialBalanceResponse: ', trialBalanceResponse);
+
+  if (!trialBalanceResponse) {
+    return null;
+  }
+
+  trialBalanceResponse = await replaceSpecialCharsForNameTags(
+    trialBalanceResponse
+  );
+  console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
+
+  if (hasLedger(trialBalanceResponse)) {
+    trialBalanceResponse = addTrialBalanceTags(
+      trialBalanceResponse,
+      trialBalanceDate
+    );
+    console.log(
+      'Modified trial balance response with tags:',
+      trialBalanceResponse
+    );
+    return trialBalanceResponse;
+  } else {
+    console.log('Empty trial balance response...');
+    return null;
+  }
 };
 
 export function formatDateVoucherDate(dateStr: any) {

@@ -3,13 +3,22 @@ import {
   getTallyVoucherCustomerWithDateRange,
   getTallyVoucherCustomersWithAlterId,
 } from '../helpers/tally-voucher-customer-payload';
-import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
+import {
+  tallyCustomersGroupRequestPayload,
+  replaceSpecialCharsForNameTags,
+} from '../helpers/constants';
 import moment from 'moment';
 import {
   replaceXmlSpecialCharacters,
   addLedgerTags,
   sanitizeCompanyName,
+  extractLedgerNamesFromCustomers,
+  addTrialBalanceTags,
+  formatDate,
+  formatDateTrialBalance,
+  fetchTrialBalanceFromCustomerResponse,
 } from '../helpers/xml-helpers';
+
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
   hostname: string;
@@ -82,9 +91,21 @@ export const TallyVoucherCustomersAPI = async ({
 
     console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);
 
+    // Extract ledger names and make trial balance call
+    const trialBalanceResponse = VoucherCustomersResponse
+      ? await fetchTrialBalanceFromCustomerResponse(
+          VoucherCustomersResponse,
+          hostname,
+          pref?.userData?.workspaceId,
+          replacedCompanyName,
+          'voucher customers'
+        )
+      : null;
+
     return {
       voucherCustomerGroupsResponse: voucherCustomerGroupsResponse || '',
       VoucherCustomersResponse: VoucherCustomersResponse || '',
+      trialBalanceResponse,
     };
   } catch (error) {
     console.error('Error in TallyVoucherCustomersAPI:', error);

@@ -237,6 +237,45 @@ export const uploadErpFile = async (
     });
 };
 
+export const uploadTrialBalance = async (
+  xmlData: string,
+  pref: Preferences,
+  erpFileUploadAPI: any,
+  erpSystemCode: string,
+  companyCode: string,
+  sellerWorkspaceId: string
+): Promise<void> => {
+  if (!xmlData) {
+    console.log('No trial balance data to upload');
+    return;
+  }
+
+  const formData = createFormData(xmlData);
+
+  await erpFileUploadAPI({
+    params: {
+      syncType: getSyncType(SyncType.AUTOMATIC),
+      erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
+      companyCode: pref?.userData?.code || companyCode,
+    },
+    workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
+    body: formData,
+  })
+    ?.unwrap()
+    ?.then(async (res) => {
+      console.log('Trial balance upload response:', res);
+      toast.success('Successfully synced Trial Balance');
+
+      // @ts-ignore
+      const latestPref = await window.electron.getPreferences();
+      await updateAlterIds(
+        latestPref?.userData?.workspaceId || '',
+        latestPref?.settings?.companyNamePrev || '',
+        latestPref?.settings?.companyGuidPrev || ''
+      );
+    });
+};
+
 export const createVoucherUploadCallback = (
   pref: Preferences,
   erpFileUploadAPI: any,
@@ -333,17 +372,20 @@ export const handleProductsAndCustomers = async (
   companyCode: string,
   sellerWorkspaceId: string
 ): Promise<void> => {
-  const { combinedXmlDataProductsCustomers, validDataMap } =
-    await TallyAPIProductsCustomers({
-      workspaceId: pref?.userData?.workspaceId,
-      config: {
-        ...config,
-        isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
-        isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
-      },
-      selectedCompany: selectedCompany?.name,
-      selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
-    });
+  const {
+    combinedXmlDataProductsCustomers,
+    validDataMap,
+    trialBalanceResponse,
+  } = await TallyAPIProductsCustomers({
+    workspaceId: pref?.userData?.workspaceId,
+    config: {
+      ...config,
+      isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
+      isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
+    },
+    selectedCompany: selectedCompany?.name,
+    selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+  });
 
   if (
     !isNull(combinedXmlDataProductsCustomers) &&
@@ -371,6 +413,17 @@ export const handleProductsAndCustomers = async (
       sellerWorkspaceId
     );
   }
+
+  if (trialBalanceResponse) {
+    await uploadTrialBalance(
+      trialBalanceResponse,
+      pref,
+      erpFileUploadAPI,
+      erpSystemCode,
+      companyCode,
+      sellerWorkspaceId
+    );
+  }
 };
 
 export const handleVouchersWithProductsCustomers = async (
@@ -382,13 +435,16 @@ export const handleVouchersWithProductsCustomers = async (
   companyCode: string,
   sellerWorkspaceId: string
 ): Promise<void> => {
-  const { combinedXmlDataVouchersProductsCustomers, validDataMaps } =
-    await TallyVouchersProductsCustomersAPI({
-      workspaceId: pref?.userData?.workspaceId,
-      config,
-      selectedCompany: selectedCompany?.name,
-      selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
-    });
+  const {
+    combinedXmlDataVouchersProductsCustomers,
+    validDataMaps,
+    trialBalanceResponse,
+  } = await TallyVouchersProductsCustomersAPI({
+    workspaceId: pref?.userData?.workspaceId,
+    config,
+    selectedCompany: selectedCompany?.name,
+    selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+  });
 
   if (
     (!isNull(combinedXmlDataVouchersProductsCustomers) &&
@@ -427,6 +483,17 @@ export const handleVouchersWithProductsCustomers = async (
           latestPref?.settings?.companyGuidPrev || ''
         );
       });
+  }
+
+  if (trialBalanceResponse) {
+    await uploadTrialBalance(
+      trialBalanceResponse,
+      pref,
+      erpFileUploadAPI,
+      erpSystemCode,
+      companyCode,
+      sellerWorkspaceId
+    );
   }
 };
 

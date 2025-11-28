@@ -7,7 +7,16 @@ import {
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
 import { toast } from 'react-toastify';
-import { addLedgerTags, sanitizeCompanyName } from '../helpers/xml-helpers';
+import {
+  addLedgerTags,
+  sanitizeCompanyName,
+  extractLedgerNamesFromCustomers,
+  addTrialBalanceTags,
+  formatDate,
+  formatDateTrialBalance,
+  fetchTrialBalanceFromCustomerResponse,
+} from '../helpers/xml-helpers';
+
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
   hostname: string;
@@ -115,9 +124,21 @@ export const TallyCustomerAPI = async ({
     );
   }
 
+  // Extract ledger names and make trial balance call
+  const trialBalanceResponse = customersResponse
+    ? await fetchTrialBalanceFromCustomerResponse(
+        customersResponse,
+        hostname,
+        pref?.userData?.workspaceId,
+        replacedCompanyName,
+        'customers'
+      )
+    : null;
+
   return {
     customerGroupsResponse,
     customersResponse,
+    trialBalanceResponse,
   };
 };
 
