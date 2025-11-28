@@ -38,6 +38,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
     transactionType = IssueTransactionType.UNKNOWN,
     optedOut,
     type,
+    channelMembersCount,
   } = useGetCurrentChannelData();
 
   const goBack = () => {
@@ -88,7 +89,10 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
                 className="comms-font-size-small"
                 style={chatStyles.fontRegular10Secondary}
               >
-                {titleTruncate(channelMembersNames, 30)}
+                {titleTruncate(channelMembersNames, 30, {
+                  channelMembersCount: channelMembersCount,
+                  displayRemainingCount: true,
+                })}
               </div>
             </div>
           </div>

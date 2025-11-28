@@ -106,7 +106,7 @@ export const useRenderTemplateUi = (
     mimeType: 'image' | 'document'
   ) => GenerateLinkParams,
   locationData?: LocationItem,
-  contactData?: ContactItem
+  contactData?: ContactItem | ContactItem[]
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
     // Handle location messages with empty template
@@ -121,6 +121,19 @@ export const useRenderTemplateUi = (
 
     // Handle contact messages with empty template
     // Handle both 'contact' (singular) and 'contacts' (plural) message types
+    if (
+      (msgType === MessageType.CONTACT || msgType === MessageType.CONTACTS) &&
+      contactData
+    ) {
+      const contactElement = templateUI['contact'](
+        '',
+        '',
+        contactData as any // Contact data passed as extra parameter
+      );
+      return contactElement ? [contactElement] : [];
+    }
+
+    // If contactData exists, prioritize contact rendering over template
     if (
       (msgType === MessageType.CONTACT || msgType === MessageType.CONTACTS) &&
       contactData
