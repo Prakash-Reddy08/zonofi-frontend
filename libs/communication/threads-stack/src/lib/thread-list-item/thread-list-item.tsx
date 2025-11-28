@@ -927,7 +927,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 width: '200px',
               }}
             >
-              {channelType !== ChannelTypeEnum.GROUPTHREAD
+              {channelType !== ChannelTypeEnum.GROUPTHREAD ||
+              (channelType === ChannelTypeEnum.GROUPTHREAD &&
+                memberType !== 'guest')
                 ? actions?.map(({ action, icon: Icon, text }) => {
                     const role =
                       member?.roleType === 'ADMIN' ? 'member' : 'admin';

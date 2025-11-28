@@ -99,7 +99,7 @@ const MessageTemplateView = forwardRef(
     const renderedComponents = useRenderTemplateUi(
       template,
       bannerData,
-      TemplateComponents(variant),
+      TemplateComponents(variant, userName),
       msgType,
       generateFileUrlPayload,
       locationData,
