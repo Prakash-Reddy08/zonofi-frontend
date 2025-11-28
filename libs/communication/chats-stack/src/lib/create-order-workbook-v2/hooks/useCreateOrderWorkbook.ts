@@ -15,6 +15,7 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   useGetCfaProductsListMutation,
+  useGetIsUserPermitted,
   usePublishToBotMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
@@ -22,7 +23,6 @@ import { isUndefined, set } from 'lodash';
 import { RowItem } from '../model';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
@@ -189,11 +189,11 @@ export const useCreateOrderWorkbook = ({
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId || actionDrawer?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
     [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
 
@@ -752,6 +752,26 @@ export const useCreateOrderWorkbook = ({
       ) {
         setActiveCell(2);
       }
+      if (
+        editOrderResponse?.originalArgs?.actionIntention ===
+        ActionIntention.REPLACE
+      ) {
+        setTimeout(() => {
+          gridRef.current?.api?.setFocusedCell(activeRow, 'displayPrice');
+          gridRef.current?.api?.startEditingCell({
+            rowIndex: activeRow,
+            colKey: 'displayPrice',
+          });
+        }, 50);
+      }
+      if (
+        editOrderResponse?.originalArgs?.actionIntention ===
+        ActionIntention.DELETE
+      ) {
+        setTimeout(() => {
+          gridRef.current?.api?.setFocusedCell(activeRow, 'productTitle');
+        }, 50);
+      }
     }
   }, [editOrderResponse]);
 
@@ -956,6 +976,11 @@ export const useCreateOrderWorkbook = ({
         cellEditor: 'qtyEditor',
         cellClass: 'create-order-workbook-table-input',
         cellStyle: { ...defaultCellStyles },
+        valueFormatter: (params) => {
+          return params.value === 0 && !params.data.productVariantId
+            ? ''
+            : params.value;
+        },
       },
       {
         headerName: 'Total',

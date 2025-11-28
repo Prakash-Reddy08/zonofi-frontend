@@ -8,7 +8,7 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
   const workspaceId = props?.context?.sellerWorkspaceId; // Or get from context or selector
   const customerId = props.context.customerId;
   const [val, setVal] = React.useState(
-    props.value != null ? String(props.value) : ''
+    props.value != null ? String(props.value || '') : ''
   );
 
   const inputRef = React.useRef<HTMLInputElement>(null);

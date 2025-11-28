@@ -197,6 +197,7 @@ export const useCart = () => {
   ) => {
     editOrder({
       workspaceId: sellerWorkspaceId,
+      actionIntention: ActionIntention.REPLACE,
       body: {
         customerId: customerId,
         lines: [

@@ -191,6 +191,12 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             onCellFocused={handleCellFocused}
             onCellKeyDown={handleCellKeyDown}
             enterNavigatesVertically={false}
+            defaultColDef={{
+              sortable: false,
+              filter: false,
+              resizable: false,
+              suppressMovable: true,
+            }}
           />
         </div>
       ) : (
@@ -205,7 +211,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
                 unitPrice: line?.unitPrice,
                 orderId: line?.orderId,
                 customerId: customerId,
-              } as UpdatedLine)
+              }) as UpdatedLine
           )}
           otherAdditionalState={otherDetails}
           updateAdditionalSetting={updateDetails}
