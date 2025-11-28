@@ -44,7 +44,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   otherDetails,
   updateDetails,
 }) => {
-  const gridRef = useRef<AgGridReact<any> | null>(null);
   const discountRef = useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -86,6 +85,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     onClickProduct,
     onPriceBlur,
     onQuantityBlur,
+    gridRef,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -169,7 +169,9 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             rowHeight={40}
             headerHeight={40}
             ref={gridRef}
-            theme={themeQuartz}
+            theme={themeQuartz.withParams({
+              borderWidth: 2,
+            })}
             rowData={dataRows}
             columnDefs={columnDefs}
             getRowId={(params) => params.data.rowId}
