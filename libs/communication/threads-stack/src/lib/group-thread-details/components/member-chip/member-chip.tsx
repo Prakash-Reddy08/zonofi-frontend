@@ -20,6 +20,8 @@ export const MemberChip: React.FC<MemberChipProps> = ({ memberType }) => {
   if (!member) return null;
 
   return (
-    <div className={`member-chip ${member.className}`}>{member.label}</div>
+    <div className={`member-chip ${member.className} primary-font-regular`}>
+      {member.label}
+    </div>
   );
 };

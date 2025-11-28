@@ -324,7 +324,13 @@ export const useAddMemberToGroupDrawer = ({
 
   useEffect(() => {
     if (drawerOpen) {
-      if (!groupTeamMembers || groupTeamMembers.length === 0) return;
+      if (!groupTeamMembers || groupTeamMembers.length === 0) {
+        setSelected((prev) => ({
+          ...prev,
+          teamMembers: [],
+        }));
+        return;
+      }
 
       setSelected((prev) => ({
         ...prev,
@@ -335,7 +341,13 @@ export const useAddMemberToGroupDrawer = ({
 
   useEffect(() => {
     if (drawerOpen) {
-      if (!groupCustomers || groupCustomers.length === 0) return;
+      if (!groupCustomers || groupCustomers.length === 0) {
+        setSelected((prev) => ({
+          ...prev,
+          customers: [],
+        }));
+        return;
+      }
 
       setSelected((prev) => ({
         ...prev,
@@ -378,12 +390,6 @@ export const useAddMemberToGroupDrawer = ({
         : setCurrentVariant('customers');
     }
   }, [drawerVariant, selectedTab]);
-
-  useEffect(() => {
-    console.log('test: selectedt: ', selected);
-    console.log('test: groupCustomers: ', groupCustomers);
-    console.log('test: groupTeamMembers: ', groupTeamMembers);
-  }, [selected, groupCustomers, groupTeamMembers]);
 
   return {
     clearCustomerSelection,

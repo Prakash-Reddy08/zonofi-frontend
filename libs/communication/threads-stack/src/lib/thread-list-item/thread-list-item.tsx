@@ -1244,10 +1244,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               : {}),
           }}
         >
-          <div
-            className="thread-list-item"
-            style={{ ...globalStyles.pT0, paddingLeft: '0px' }}
-          >
+          <div className="thread-list-item">
             {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
               <div
                 style={{

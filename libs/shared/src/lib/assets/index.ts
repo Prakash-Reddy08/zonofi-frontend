@@ -899,6 +899,9 @@ import PaymentReceiptOutline from './svgs/payment-outline.svg';
 import AddCustomerIcon from './svgs/add-customer-icon.svg';
 import CircleMinusRedIcon from './svgs/circle-minus-red.svg';
 import AddCircleBlackIcon from './svgs/add-circle-black.svg';
+import RestApiIcon from './svgs/rest-api-icon.svg';
+import InternalGroupIcon from './svgs/internal-group-icon.svg';
+import CampaignBlackIcon from './svgs/campaign-black-icon.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1789,6 +1792,9 @@ export const SHARED_SVGS = {
   customHtmlIcon,
   CircleMinusRedIcon,
   AddCircleBlackIcon,
+  RestApiIcon,
+  InternalGroupIcon,
+  CampaignBlackIcon,
 };
 
 export * from './svgs/sidebar-icons';

@@ -165,7 +165,7 @@ export const CreateGroupThreadDrawer: React.FC<
                         </span>
                         <div className="team-member-container-right-below">
                           <span className="team-member-container-right-below-mobile primary-font-regular">
-                            {`+${member?.mobile}`}
+                            {`+${member?.mobile}`} • {member?.userType}
                           </span>
                         </div>
                       </div>
@@ -198,7 +198,7 @@ export const CreateGroupThreadDrawer: React.FC<
                         </span>
                         <div className="team-member-container-right-below">
                           <span className="team-member-container-right-below-mobile primary-font-regular">
-                            {`+${member?.mobile}`}
+                            {`+${member?.mobile}`} • Customer
                           </span>
                         </div>
                       </div>

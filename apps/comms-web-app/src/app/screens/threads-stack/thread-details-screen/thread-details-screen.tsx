@@ -38,6 +38,15 @@ interface threadDetailsScreenProps {
     displayName?: string,
     phoneNumber?: string
   ) => void;
+  setTagCustomerWarningData?: ({
+    open,
+    content,
+    onConfirm,
+  }: {
+    open: boolean;
+    content: string;
+    onConfirm: () => void;
+  }) => void;
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
@@ -48,6 +57,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   openSalesTeamMemberDrawer,
   onAddCustomer,
   onAddMembersClick,
+  setTagCustomerWarningData,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
@@ -264,11 +274,10 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
               </>
             ) : (
               <GroupThreadDetails
-                channelType={channelType}
                 onAddCustomer={onAddCustomer}
-                onAddMembersClick={onAddMembersClick}
                 openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
                 setSelectedTab={setSelectedTab}
+                setTagCustomerWarningData={setTagCustomerWarningData}
               />
             ))}
         </>

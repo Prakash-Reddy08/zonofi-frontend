@@ -104,6 +104,52 @@
       }
     }
 
+    .group-type-selection {
+      @include flexGap(column, 12px);
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      padding: 12px 0px;
+      background-color: #ffffff;
+
+      &-header {
+        @include flexGap(column, 2px);
+        padding: 0px 12px;
+
+        &-heading {
+          font-size: 12px;
+          line-height: 16px;
+          color: #8c8c8c;
+        }
+
+        &-text {
+          font-size: 14px;
+          line-height: 20px;
+          color: #262626;
+        }
+      }
+
+      &-classification {
+        @include flexGap(column, 10px);
+        padding: 12px;
+        background-color: #fff7e6;
+      }
+
+      &-footer {
+        @include flexGap(row, 8px);
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0px 12px;
+
+        .save-btn {
+          width: 100px;
+          height: auto;
+          padding: 6px 12px;
+          font-size: 14px;
+          line-height: 20px;
+        }
+      }
+    }
+
     .group-members {
       @include flexGap(column, 0px);
       border: 1px solid #d9d9d9;

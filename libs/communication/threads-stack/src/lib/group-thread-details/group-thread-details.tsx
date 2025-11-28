@@ -7,18 +7,15 @@ import { Avatar } from '@zonofi/chats-web';
 import {
   ChannelTypeEnum,
   dispatch,
+  GroupSubTypeEnum,
   updateNonPlatformCustomerData,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
+import { ZoButton } from '@zonofi/zo-components';
+import { CustomerSelectionDropdown, SubtypeClassification } from './components';
 
 interface GroupThreadDetailsProps {
-  channelType: ChannelTypeEnum | undefined;
   onAddCustomer?: (
-    id?: string,
-    displayName?: string,
-    phoneNumber?: string
-  ) => void;
-  onAddMembersClick?: (
     id?: string,
     displayName?: string,
     phoneNumber?: string
@@ -28,26 +25,41 @@ interface GroupThreadDetailsProps {
     phoneNumber: string
   ) => void;
   setSelectedTab: (tab: SelectedTabEnum) => void;
+  setTagCustomerWarningData?: ({
+    open,
+    content,
+    onConfirm,
+  }: {
+    open: boolean;
+    content: string;
+    onConfirm: () => void;
+  }) => void;
 }
 
 export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
-  channelType,
   onAddCustomer,
-  onAddMembersClick,
   openSalesTeamMemberDrawer,
   setSelectedTab,
+  setTagCustomerWarningData,
 }) => {
   const {
     bottomListItems,
     channelId,
+    channelSubtype,
+    channelType,
     companyTeamMembers,
     customers,
     description,
     groupName,
     nonPlatformMembers,
+    onUpdateChannelSubtype,
     profilePic,
+    selectedCustomer,
+    setChannelSubtype,
+    setSelectedCustomer,
+    taggedCustomerId,
     teamMembers,
-  } = useGroupThreadDetails({ setSelectedTab });
+  } = useGroupThreadDetails({ setSelectedTab, setTagCustomerWarningData });
 
   const MEMBER_MENU_OPTIONS = [
     {
@@ -197,6 +209,41 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             </>
           ))}
         </div>
+
+        {channelType === 'WAHA' && (
+          <div className="group-type-selection">
+            <div className="group-type-selection-header">
+              <span className="group-type-selection-header-heading primary-font-regular">
+                Group Type
+              </span>
+              <span className="group-type-selection-header-text primary-font-regular">
+                WAHA
+              </span>
+            </div>
+            <div className="group-type-selection-classification">
+              <SubtypeClassification
+                channelSubtype={channelSubtype}
+                setChannelSubtype={setChannelSubtype}
+              />
+              {channelSubtype === GroupSubTypeEnum.CUST && (
+                <CustomerSelectionDropdown
+                  onSelect={(customer) => {
+                    setSelectedCustomer(customer);
+                  }}
+                  selectedCustomer={selectedCustomer}
+                  taggedCustomerId={taggedCustomerId}
+                />
+              )}
+            </div>
+            <div className="group-type-selection-footer">
+              <ZoButton
+                onClick={onUpdateChannelSubtype}
+                label={'Save'}
+                className="save-btn"
+              />
+            </div>
+          </div>
+        )}
 
         <div className="group-members">
           <div className="group-members-header">

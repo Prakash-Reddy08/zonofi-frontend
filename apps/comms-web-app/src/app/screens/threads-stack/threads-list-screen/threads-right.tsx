@@ -45,6 +45,15 @@ interface ThreadsRightProps {
     displayName?: string,
     phoneNumber?: string
   ) => void;
+  setTagCustomerWarningData?: ({
+    open,
+    content,
+    onConfirm,
+  }: {
+    open: boolean;
+    content: string;
+    onConfirm: () => void;
+  }) => void;
 }
 
 export const ThreadsRight: React.FC<ThreadsRightProps> = ({
@@ -57,6 +66,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   openSalesTeamMemberDrawer,
   onAddCustomer,
   onAddMembersClick,
+  setTagCustomerWarningData,
 }) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
@@ -173,6 +183,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
           onAddCustomer={onAddCustomer}
           onAddMembersClick={onAddMembersClick}
+          setTagCustomerWarningData={setTagCustomerWarningData}
         />
       )}
 

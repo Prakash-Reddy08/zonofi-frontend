@@ -36,7 +36,7 @@ import {
   SalesTeamDetailsList,
 } from '@zonofi/sales-team-stack';
 import { ZoToast } from '@zonofi/zo-components';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS, WarningModal } from '@zonofi/shared';
 
 type AddMemberMode = 'createGroup' | 'addToExistingGroup';
 
@@ -79,6 +79,15 @@ export const ThreadsListScreen: React.FC = () => {
   const [addMemberMode, setAddMemberMode] = useState<AddMemberMode | null>(
     null
   );
+  const [tagCustomerWarningData, setTagCustomerWarningData] = useState<{
+    open: boolean;
+    content: string;
+    onConfirm: () => void;
+  }>({
+    open: false,
+    content: '',
+    onConfirm: () => {},
+  });
 
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
@@ -262,6 +271,7 @@ export const ThreadsListScreen: React.FC = () => {
         openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
         onAddCustomer={onAddCustomer}
         onAddMembersClick={onAddMembersToExistingGroup}
+        setTagCustomerWarningData={setTagCustomerWarningData}
       />
       {actionToastData.visibility && (
         <MultiToast
@@ -348,6 +358,30 @@ export const ThreadsListScreen: React.FC = () => {
         displayToast={groupCreationToast?.display}
         toastMessage={groupCreationToast?.message}
         startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
+      <WarningModal
+        open={tagCustomerWarningData.open}
+        onClose={() =>
+          setTagCustomerWarningData({
+            open: false,
+            content: '',
+            onConfirm: () => {},
+          })
+        }
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () =>
+            setTagCustomerWarningData({
+              open: false,
+              content: '',
+              onConfirm: () => {},
+            }),
+        }}
+        primaryButton={{
+          text: 'Confirm',
+          onPress: () => tagCustomerWarningData.onConfirm(),
+        }}
+        content={tagCustomerWarningData.content}
       />
     </div>
   );

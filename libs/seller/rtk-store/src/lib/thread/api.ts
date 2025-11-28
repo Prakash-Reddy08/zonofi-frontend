@@ -311,7 +311,7 @@ export const threadApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `hub/communication-v2/api/channels/group`,
+          url: `hub/communication-v2/api/channels`,
           method: 'POST',
           params: args.params,
           body: args.body,

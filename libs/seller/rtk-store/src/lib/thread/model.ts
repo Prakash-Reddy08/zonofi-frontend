@@ -499,11 +499,30 @@ export interface ThreadLastVisitResponseData {
   updatedAt: string;
 }
 
-export enum GroupTypeEnum {
+export enum GroupSubTypeEnum {
+  SINGLE_THREAD = 'THS',
   GROUP_THREAD = 'THG',
-  WAHA = 'WAHA',
+  ISSUE_THREAD = 'THT',
+  ZO_AI = 'ZoAI',
+  WHATSAPP = 'WA',
+
+  //WAHA SUBTYPES
+  MKTG = 'MKTG',
+  CUST = 'CUST',
+  INT = 'INT',
+
   CAPI = 'CAPI',
   BRODCAST = 'BROD',
+}
+
+export enum GroupTypeEnum {
+  CUSTOMER = 'C',
+  TEAM = 'T',
+  THREAD = 'TH',
+  APP = 'A',
+  FOLDER = 'F',
+  WAHA = 'WAHA',
+  WAGR = 'WAGR',
 }
 
 export interface CreateGroupRequest {
@@ -513,9 +532,12 @@ export interface CreateGroupRequest {
   body: {
     workspaceId: string;
     id?: string;
+    customerId?: string;
     channelName?: string;
-    channelSubType?: GroupTypeEnum;
+    channelType?: GroupTypeEnum;
+    channelSubType?: GroupSubTypeEnum;
     description?: string;
+    forceUpdate?: boolean;
     groupMembers?: {
       customers?: {
         mobile: string;
