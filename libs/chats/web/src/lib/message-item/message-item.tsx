@@ -115,11 +115,12 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     }
   })();
 
-  if (
-    msgType === MessageType.CHANNEL_UPDATE &&
-    workspaceId !== '9d211b16-c09c-4022-8a21-3ca98b07c62f' &&
-    !isMessageFrom28NovOr29Nov
-  ) {
+  const shouldRenderIf =
+    workspaceId !== '9d211b16-c09c-4022-8a21-3ca98b07c62f' ||
+    (workspaceId === '9d211b16-c09c-4022-8a21-3ca98b07c62f' &&
+      !isMessageFrom28NovOr29Nov);
+
+  if (msgType === MessageType.CHANNEL_UPDATE && shouldRenderIf) {
     return <ChannelUpdateMessage text={text} updateTime={msgTime} />;
   }
 
