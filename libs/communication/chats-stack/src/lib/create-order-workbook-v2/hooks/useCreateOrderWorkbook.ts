@@ -27,6 +27,7 @@ import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
   getFormattedAmount,
+  toMajorCurrency,
   toMinorCurrency,
 } from '@zonofi/common';
 import {
@@ -696,7 +697,11 @@ export const useCreateOrderWorkbook = ({
         rowId: `line-${line.productVariantId ?? line.id ?? index}`,
         productTitle: line?.product?.description || '<Invalid Name>',
         price: Number(line?.unitPrice),
-        discount: Number(line?.lineDiscount?.discount) || undefined,
+        discount: line?.lineDiscount?.discount
+          ? line?.lineDiscount?.discountType === 'percent'
+            ? Number(line?.lineDiscount?.discount)
+            : toMajorCurrency(Number(line?.lineDiscount?.discount))
+          : undefined,
         qty: line?.quantity,
         total: Number(line?.discountedLinePrice) || 0,
         action: '',

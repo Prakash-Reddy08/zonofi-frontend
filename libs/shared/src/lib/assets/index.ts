@@ -896,6 +896,7 @@ import customHtmlIcon from './svgs/custom-html.svg';
 import codeIcon from './svgs/code.svg';
 import TruckDispatch from './svgs/truck-dispatch.svg';
 import PaymentReceiptOutline from './svgs/payment-outline.svg';
+import DiscountTag from './svgs/discount-tag.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1782,6 +1783,7 @@ export const SHARED_SVGS = {
   TruckDispatch,
   PaymentReceiptOutline,
   customHtmlIcon,
+  DiscountTag,
 };
 
 export * from './svgs/sidebar-icons';
