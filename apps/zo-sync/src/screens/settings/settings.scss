@@ -547,7 +547,8 @@ input[type='number'] {
   padding-bottom: 8px;
   padding-top: 0;
   .react-datepicker-wrapper {
-    margin-left: 0;
+    margin-left: 5px;
+    margin-top: 5px;
   }
   button.custom-date-button {
     color: #999;
@@ -601,7 +602,7 @@ input[type='number'] {
 }
 
 .info-icon {
-  margin-left: -14px;
+  margin-left: 2PX;
   transition: color 0.2s ease;
 }
 
@@ -798,7 +799,7 @@ input[type='number'] {
 }
 
 .line {
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid #d9d9d9;
   width: 100%;
 }
 

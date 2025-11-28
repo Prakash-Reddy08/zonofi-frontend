@@ -88,7 +88,7 @@ export const useSettings = () => {
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
-    config?.salesOrderDate ? new Date(config.salesOrderDate) : null
+    config?.startDate ? moment(config.startDate, 'YYYYMMDD').toDate() : null
   );
   const [voucherStartDate, setVoucherStartDate] = useState<Date | null>(
     config?.voucherStartDate ? new Date(config.voucherStartDate) : null
@@ -810,6 +810,12 @@ export const useSettings = () => {
       setSalesOrderDate(moment(config.salesOrderDate).toDate());
     }
   }, [config?.salesOrderDate]);
+
+  useEffect(() => {
+    if (config?.startDate) {
+      setStartDate(moment(config.startDate, 'YYYYMMDD').toDate());
+    }
+  }, [config?.startDate]);
 
   useEffect(() => {
     if (config?.latestAuditLogDate) {

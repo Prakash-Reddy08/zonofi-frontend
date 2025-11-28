@@ -3,6 +3,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
 import { ZO_SVGS } from '../../assets/svg';
+import { ZO_SYNC_PNGS } from '../../assets/png';
 import { ToolTip } from '../helper/toolTip';
 
 const AlterIdWarningTooltip: React.FC<{
@@ -245,6 +246,77 @@ const TallyConfiguration: React.FC<Props> = ({
         <h3 className="head">Import data from Tally</h3>
         <div className="tallyDetails">
           <div className="masterDatesection" style={{ borderBottom: 0 }}>
+            <div className="startDateGap" style={{ maxWidth: '215px' }}>
+              <label
+                style={{ marginBottom: '4px', display: 'block' }}
+                htmlFor="startDate"
+                className="labelStartDate"
+              >
+                Sync Start Date
+                <ToolTip
+                  title="Sync date changes must be done through web app and will purge existing synced data."
+                  placement="top"
+                >
+                  <img
+                    src={ZO_SYNC_PNGS.info}
+                    alt="info Icon"
+                    className="info-icon"
+                  />
+                </ToolTip>
+              </label>
+              <div>
+                <div
+                  className="my-date-container"
+                  style={{ paddingBottom: '3px' }}
+                >
+                  <DatePicker
+                    selected={startDate}
+                    showMonthDropdown
+                    showYearDropdown
+                    maxDate={new Date()}
+                    minDate={lastYear}
+                    dropdownMode="select"
+                    onChange={(date: Date | null) => {
+                      if (date) {
+                        setStartDate(date);
+                        onChangeVal(
+                          'startDate',
+                          moment(date).format('YYYYMMDD')
+                        );
+                        setOpenProduct(false);
+                      }
+                    }}
+                    onChangeRaw={(e) => {
+                      const inputValue = (e.target as HTMLInputElement).value;
+                      const parsedDate = moment(inputValue, 'YYYY-MM-DD', true);
+
+                      if (parsedDate.isValid()) {
+                        const dateObj = parsedDate.toDate();
+                        setStartDate(dateObj);
+                        onChangeVal('startDate', parsedDate.format('YYYYMMDD'));
+                      }
+                    }}
+                    dateFormat="yyyy-MM-dd"
+                    placeholderText="YYYY-MM-DD"
+                    open={openProduct}
+                    onInputClick={() => setOpenProduct(!openProduct)}
+                    onClickOutside={() => setOpenProduct(false)}
+                  />
+
+                  <div onClick={() => setOpenProduct(!openProduct)}>
+                    <img
+                      src={ZO_SVGS.Calendar}
+                      alt="Calendar Icon"
+                      className="calendar-icon"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div
+              className="line"
+              style={{ marginTop: '30px', marginBottom: '30px' }}
+            ></div>
             <div className="form-group">
               <div className="checkbox-container">
                 <label className="checkBoxSettings">
@@ -258,88 +330,6 @@ const TallyConfiguration: React.FC<Props> = ({
                   />
                   Products
                 </label>
-              </div>
-              <div className="startDateGap">
-                <label
-                  htmlFor="startDate"
-                  className={`labelStartDate ${
-                    !config.isProductMaster ||
-                    config?.isVoucherProductMaster ||
-                    (config?.productAlterId &&
-                      Number(config.productAlterId) > 0)
-                      ? 'disabled-field'
-                      : ''
-                  }`}
-                >
-                  Start Date:
-                </label>
-                <div
-                  className={
-                    !config.isProductMaster ||
-                    config?.isVoucherProductMaster ||
-                    (config?.productAlterId &&
-                      Number(config.productAlterId) > 0)
-                      ? 'disabled-field'
-                      : ''
-                  }
-                >
-                  <div className="my-date-container">
-                    <DatePicker
-                      selected={productStartDate}
-                      showMonthDropdown
-                      showYearDropdown
-                      maxDate={new Date()}
-                      minDate={lastYear}
-                      dropdownMode="select"
-                      onChange={(date: Date | null) => {
-                        if (date) {
-                          setProductStartDate(date);
-                          onChangeVal(
-                            'productStartDate',
-                            moment(date).format('YYYYMMDD')
-                          );
-                          setOpenProduct(false);
-                        }
-                      }}
-                      onChangeRaw={(e) => {
-                        const inputValue = (e.target as HTMLInputElement).value;
-                        const parsedDate = moment(
-                          inputValue,
-                          'YYYY-MM-DD',
-                          true
-                        );
-
-                        if (parsedDate.isValid()) {
-                          const dateObj = parsedDate.toDate();
-                          setProductStartDate(dateObj);
-                          onChangeVal(
-                            'productStartDate',
-                            parsedDate.format('YYYYMMDD')
-                          );
-                        }
-                      }}
-                      dateFormat="yyyy-MM-dd"
-                      placeholderText="YYYY-MM-DD"
-                      open={openProduct}
-                      onInputClick={() => setOpenProduct(!openProduct)}
-                      onClickOutside={() => setOpenProduct(false)}
-                      disabled={
-                        !config.isProductMaster ||
-                        config?.isVoucherProductMaster ||
-                        (config?.productAlterId &&
-                          Number(config.productAlterId) > 0)
-                      }
-                    />
-
-                    <div onClick={() => setOpenProduct(!openProduct)}>
-                      <img
-                        src={ZO_SVGS.Calendar}
-                        alt="Calendar Icon"
-                        className="calendar-icon"
-                      />
-                    </div>
-                  </div>
-                </div>
               </div>
 
               <div className="masterAlter">
@@ -394,77 +384,6 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="startDateGap">
-                <label
-                  htmlFor="startDate"
-                  className={`labelStartDate ${
-                    !config?.isVoucherProductMaster ? 'disabled-field' : ''
-                  }`}
-                >
-                  Start Date:
-                </label>
-                <div
-                  className={
-                    !config?.isVoucherProductMaster ? 'disabled-field' : ''
-                  }
-                >
-                  <div className="my-date-container">
-                    <DatePicker
-                      selected={voucherProductStartDate}
-                      showMonthDropdown
-                      showYearDropdown
-                      maxDate={new Date()}
-                      minDate={lastYear}
-                      dropdownMode="select"
-                      onChange={(date: Date | null) => {
-                        if (date) {
-                          setVoucherProductStartDate(date);
-                          onChangeVal(
-                            'voucherProductStartDate',
-                            moment(date).format('YYYYMMDD')
-                          );
-                          setOpenVoucherProduct(false);
-                        }
-                      }}
-                      onChangeRaw={(e) => {
-                        const inputValue = (e.target as HTMLInputElement).value;
-                        const parsedDate = moment(
-                          inputValue,
-                          'YYYY-MM-DD',
-                          true
-                        );
-
-                        if (parsedDate.isValid()) {
-                          const dateObj = parsedDate.toDate();
-                          setVoucherProductStartDate(dateObj);
-                          onChangeVal(
-                            'voucherProductStartDate',
-                            parsedDate.format('YYYYMMDD')
-                          );
-                        }
-                      }}
-                      dateFormat="yyyy-MM-dd"
-                      placeholderText="YYYY-MM-DD"
-                      open={openVoucherProduct}
-                      onInputClick={() =>
-                        setOpenVoucherProduct(!openVoucherProduct)
-                      }
-                      onClickOutside={() => setOpenVoucherProduct(false)}
-                      disabled={!config.isVoucherProductMaster}
-                    />
-                    <div
-                      onClick={() => setOpenVoucherProduct(!openVoucherProduct)}
-                    >
-                      <img
-                        src={ZO_SVGS.Calendar}
-                        alt="Calendar Icon"
-                        className="calendar-icon"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
               {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
@@ -507,88 +426,6 @@ const TallyConfiguration: React.FC<Props> = ({
                   />
                   Customers
                 </label>
-              </div>
-
-              <div className="startDateGap">
-                <label
-                  className={`labelStartDate ${
-                    !config.isCustomerMaster ||
-                    config?.isVoucherCustomerMaster ||
-                    (config?.customerAlterId &&
-                      Number(config.customerAlterId) > 0)
-                      ? 'disabled-field'
-                      : ''
-                  }`}
-                  htmlFor="startDate"
-                >
-                  Start Date:
-                </label>
-                <div
-                  className={
-                    !config.isCustomerMaster ||
-                    config?.isVoucherCustomerMaster ||
-                    (config?.customerAlterId &&
-                      Number(config.customerAlterId) > 0)
-                      ? 'disabled-field'
-                      : ''
-                  }
-                >
-                  <div className="my-date-container">
-                    <DatePicker
-                      selected={customerStartDate}
-                      showMonthDropdown
-                      showYearDropdown
-                      maxDate={new Date()}
-                      minDate={lastYear}
-                      dropdownMode="select"
-                      onChange={(date: Date | null) => {
-                        if (date) {
-                          setCustomerStartDate(date);
-                          onChangeVal(
-                            'customerStartDate',
-                            moment(date).format('YYYYMMDD')
-                          );
-                          setOpenCustomer(false);
-                        }
-                      }}
-                      onChangeRaw={(e) => {
-                        const inputValue = (e.target as HTMLInputElement).value;
-                        const parsedDate = moment(
-                          inputValue,
-                          'YYYY-MM-DD',
-                          true
-                        );
-
-                        if (parsedDate.isValid()) {
-                          const dateObj = parsedDate.toDate();
-                          setCustomerStartDate(dateObj);
-                          onChangeVal(
-                            'customerStartDate',
-                            parsedDate.format('YYYYMMDD')
-                          );
-                        }
-                      }}
-                      dateFormat="yyyy-MM-dd"
-                      placeholderText="YYYY-MM-DD"
-                      open={openCustomer}
-                      onInputClick={() => setOpenCustomer(!openCustomer)}
-                      onClickOutside={() => setOpenCustomer(false)}
-                      disabled={
-                        !config.isCustomerMaster ||
-                        (config?.customerAlterId &&
-                          Number(config.customerAlterId) > 0)
-                      }
-                    />
-
-                    <div onClick={() => setOpenCustomer(!openCustomer)}>
-                      <img
-                        src={ZO_SVGS.Calendar}
-                        alt="Calendar Icon"
-                        className="calendar-icon"
-                      />
-                    </div>
-                  </div>
-                </div>
               </div>
 
               <div className="masterAlter">
@@ -643,80 +480,6 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="startDateGap">
-                <label
-                  className={`labelStartDate ${
-                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
-                  }`}
-                  htmlFor="startDate"
-                >
-                  Start Date:
-                </label>
-                <div
-                  className={
-                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
-                  }
-                >
-                  <div className="my-date-container">
-                    <DatePicker
-                      selected={voucherCustomerStartDate}
-                      showMonthDropdown
-                      showYearDropdown
-                      maxDate={new Date()}
-                      minDate={lastYear}
-                      dropdownMode="select"
-                      onChange={(date: Date | null) => {
-                        if (date) {
-                          setVoucherCustomerStartDate(date);
-                          onChangeVal(
-                            'voucherCustomerStartDate',
-                            moment(date).format('YYYYMMDD')
-                          );
-                          setOpenVoucherCustomer(false);
-                        }
-                      }}
-                      onChangeRaw={(e) => {
-                        const inputValue = (e.target as HTMLInputElement).value;
-                        const parsedDate = moment(
-                          inputValue,
-                          'YYYY-MM-DD',
-                          true
-                        );
-
-                        if (parsedDate.isValid()) {
-                          const dateObj = parsedDate.toDate();
-                          setVoucherCustomerStartDate(dateObj);
-                          onChangeVal(
-                            'voucherCustomerStartDate',
-                            parsedDate.format('YYYYMMDD')
-                          );
-                        }
-                      }}
-                      dateFormat="yyyy-MM-dd"
-                      placeholderText="YYYY-MM-DD"
-                      open={openVoucherCustomer}
-                      onInputClick={() =>
-                        setOpenVoucherCustomer(!openVoucherCustomer)
-                      }
-                      onClickOutside={() => setOpenVoucherCustomer(false)}
-                      disabled={!config.isVoucherCustomerMaster}
-                    />
-
-                    <div
-                      onClick={() =>
-                        setOpenVoucherCustomer(!openVoucherCustomer)
-                      }
-                    >
-                      <img
-                        src={ZO_SVGS.Calendar}
-                        alt="Calendar Icon"
-                        className="calendar-icon"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
               {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
@@ -760,86 +523,6 @@ const TallyConfiguration: React.FC<Props> = ({
                   />
                   Vouchers Data
                 </label>
-              </div>
-
-              <div className="startDateGap">
-                <label
-                  className={`labelStartDate ${
-                    !config?.isSyncVoucher ||
-                    (config?.voucherAlterId &&
-                      Number(config.voucherAlterId) > 0)
-                      ? 'disabled-field'
-                      : ''
-                  }`}
-                  htmlFor="voucherStartDate"
-                >
-                  Start Date:
-                </label>
-
-                <div
-                  className={
-                    !config.isSyncVoucher ||
-                    (config?.voucherAlterId &&
-                      Number(config.voucherAlterId) > 0)
-                      ? 'disabled-field'
-                      : ''
-                  }
-                >
-                  <div className="my-date-container">
-                    <DatePicker
-                      selected={voucherStartDate}
-                      showMonthDropdown
-                      showYearDropdown
-                      maxDate={new Date()}
-                      minDate={lastYear}
-                      dropdownMode="select"
-                      onChange={(date: Date | null) => {
-                        if (date) {
-                          setVoucherStartDate(date);
-                          onChangeVal(
-                            'voucherStartDate',
-                            moment(date).format('YYYYMMDD')
-                          );
-                          setOpenVoucher(false);
-                        }
-                      }}
-                      onChangeRaw={(e) => {
-                        const inputValue = (e.target as HTMLInputElement).value;
-                        const parsedDate = moment(
-                          inputValue,
-                          'YYYY-MM-DD',
-                          true
-                        );
-
-                        if (parsedDate.isValid()) {
-                          const dateObj = parsedDate.toDate();
-                          setVoucherStartDate(dateObj);
-                          onChangeVal(
-                            'voucherStartDate',
-                            parsedDate.format('YYYYMMDD')
-                          );
-                        }
-                      }}
-                      dateFormat="yyyy-MM-dd"
-                      placeholderText="YYYY-MM-DD"
-                      open={openVoucher}
-                      onInputClick={() => setOpenVoucher(!openVoucher)}
-                      onClickOutside={() => setOpenVoucher(false)}
-                      disabled={
-                        config?.voucherAlterId &&
-                        Number(config.voucherAlterId) > 0
-                      }
-                    />
-
-                    <div onClick={() => setOpenVoucher(!openVoucher)}>
-                      <img
-                        src={ZO_SVGS.Calendar}
-                        alt="Calendar Icon"
-                        className="calendar-icon"
-                      />
-                    </div>
-                  </div>
-                </div>
               </div>
 
               <div className="masterAlter">
