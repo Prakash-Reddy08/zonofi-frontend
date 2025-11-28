@@ -36,6 +36,7 @@ import {
   ICellRendererParams,
 } from 'ag-grid-community';
 import { display, padding } from '@mui/system';
+import { AgGridReact } from 'ag-grid-react';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -128,6 +129,7 @@ export const useCreateOrderWorkbook = ({
   const tdRef = useRef<HTMLTableCellElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
   const dropdownListItemsRef = useRef<any[]>([]);
+  const gridRef = useRef<AgGridReact<any> | null>(null);
 
   const userInviteId = useAppSelector(getUserInviteId);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -297,6 +299,13 @@ export const useCreateOrderWorkbook = ({
             // setActiveRow(activeRow + 1);
             setSearchKey('');
             callCartAPI();
+            setTimeout(() => {
+              gridRef.current?.api?.setFocusedCell(activeRow, 'displayPrice');
+              gridRef.current?.api?.startEditingCell({
+                rowIndex: activeRow,
+                colKey: 'displayPrice',
+              });
+            }, 50);
           }
         });
     }
@@ -1134,5 +1143,6 @@ export const useCreateOrderWorkbook = ({
     dropdownState,
     setDropdownState,
     onClickProduct,
+    gridRef,
   };
 };
