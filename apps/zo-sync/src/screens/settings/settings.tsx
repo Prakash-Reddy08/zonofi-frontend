@@ -20,11 +20,6 @@ export const Settings: React.FC = () => {
     config,
     isChanged,
     startDate,
-    voucherStartDate,
-    productStartDate,
-    voucherProductStartDate,
-    customerStartDate,
-    voucherCustomerStartDate,
     isCustomerMapped,
     isProductMapped,
     isLedgerMapped,
@@ -43,11 +38,6 @@ export const Settings: React.FC = () => {
     handleCheckConfiguration,
     handleGoToWebApp,
     setStartDate,
-    setVoucherStartDate,
-    setProductStartDate,
-    setCustomerStartDate,
-    setVoucherProductStartDate,
-    setVoucherCustomerStartDate,
   } = useSettings();
 
   return (
@@ -71,17 +61,7 @@ export const Settings: React.FC = () => {
               {selectedErpType === 'TALLY' ? (
                 <TallyConfiguration
                   config={config}
-                  voucherStartDate={voucherStartDate}
                   startDate={startDate}
-                  voucherCustomerStartDate={voucherCustomerStartDate}
-                  productStartDate={productStartDate}
-                  voucherProductStartDate={voucherProductStartDate}
-                  customerStartDate={customerStartDate}
-                  setProductStartDate={setProductStartDate}
-                  setCustomerStartDate={setCustomerStartDate}
-                  setVoucherProductStartDate={setVoucherProductStartDate}
-                  setVoucherCustomerStartDate={setVoucherCustomerStartDate}
-                  setVoucherStartDate={setVoucherStartDate}
                   setStartDate={setStartDate}
                   onChangeVal={onChangeVal}
                   vouchersAlterId={vouchersAlterId}

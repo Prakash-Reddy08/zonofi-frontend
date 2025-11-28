@@ -49,20 +49,7 @@ interface TallyVoucherAPIProps {
   voucherInterval: number;
   companyName?: string;
   companyGuid?: string;
-  voucherStartDate?: string;
-}
-
-interface TallyVoucherAPIProps {
-  VOUCHERS_ALTERID: string;
-  hostname: string;
-  workspaceId: string;
-  fromDate: string;
-  toDate: string;
-  uploadVoucherDataCallback: (data: any) => Promise<any>;
-  voucherInterval: number;
-  companyName?: string;
-  companyGuid?: string;
-  voucherStartDate?: string;
+  startDate?: string;
 }
 
 export const TallyVoucherAPI = async ({
@@ -75,7 +62,7 @@ export const TallyVoucherAPI = async ({
   voucherInterval,
   companyName,
   companyGuid,
-  voucherStartDate,
+  startDate,
 }: TallyVoucherAPIProps) => {
   let voucherGroupsResponse = null;
   let vouchersResponse = null;
@@ -546,12 +533,9 @@ export const TallyVoucherAPI = async ({
           trialBalanceDate
         );
       } else {
-        trialBalanceDate = voucherStartDate
-          ? formatDateVoucherDate(voucherStartDate)
-          : formatDate(new Date());
-
+        trialBalanceDate = startDate || new Date().toISOString().split('T')[0];
         console.log(
-          'Using voucherStartDate or current date for trial balance:',
+          'Using startDate or current date for trial balance:',
           trialBalanceDate
         );
       }

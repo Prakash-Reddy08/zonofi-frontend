@@ -49,11 +49,6 @@ export const useSettings = () => {
     invoicedFolderPath: '',
     invoicedFolderPathCustom: '',
     startDate: '',
-    customerStartDate: '',
-    productStartDate: '',
-    voucherProductStartDate: '',
-    voucherStartDate: '',
-    voucherCustomerStartDate: '',
     salesOrderDate: '',
     batchSize: 2000,
     isProductMaster: false,
@@ -90,27 +85,6 @@ export const useSettings = () => {
   const [startDate, setStartDate] = useState<Date | null>(
     config?.startDate ? moment(config.startDate, 'YYYYMMDD').toDate() : null
   );
-  const [voucherStartDate, setVoucherStartDate] = useState<Date | null>(
-    config?.voucherStartDate ? new Date(config.voucherStartDate) : null
-  );
-  const [productStartDate, setProductStartDate] = useState<Date | null>(
-    config?.productStartDate ? new Date(config.productStartDate) : null
-  );
-  const [voucherProductStartDate, setVoucherProductStartDate] =
-    useState<Date | null>(
-      config?.voucherProductStartDate
-        ? new Date(config.voucherProductStartDate)
-        : null
-    );
-  const [customerStartDate, setCustomerStartDate] = useState<Date | null>(
-    config?.customerStartDate ? new Date(config.customerStartDate) : null
-  );
-  const [voucherCustomerStartDate, setVoucherCustomerStartDate] =
-    useState<Date | null>(
-      config?.voucherCustomerStartDate
-        ? new Date(config.voucherCustomerStartDate)
-        : null
-    );
 
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -173,11 +147,6 @@ export const useSettings = () => {
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
-          customerStartDate: pref?.settings?.customerStartDate,
-          voucherCustomerStartDate: pref?.settings?.voucherCustomerStartDate,
-          productStartDate: pref?.settings?.productStartDate,
-          voucherProductStartDate: pref?.settings?.voucherProductStartDate,
-          voucherStartDate: pref?.settings?.voucherStartDate,
           salesOrderDate: pref?.settings?.salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
@@ -339,11 +308,6 @@ export const useSettings = () => {
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,
-            customerStartDate: config?.customerStartDate,
-            voucherCustomerStartDate: config?.voucherCustomerStartDate,
-            productStartDate: config?.productStartDate,
-            voucherProductStartDate: config?.voucherProductStartDate,
-            voucherStartDate: config?.voucherStartDate,
             salesOrderDate: new Date(config.salesOrderDate).getTime(),
             folderPath: config?.folderPath,
             syncType: config?.syncType,
@@ -600,11 +564,6 @@ export const useSettings = () => {
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
-      customerStartDate: getSettingsConfig?.customerStartDate,
-      voucherCustomerStartDate: getSettingsConfig?.voucherCustomerStartDate,
-      productStartDate: getSettingsConfig?.productStartDate,
-      voucherProductStartDate: getSettingsConfig?.voucherProductStartDate,
-      voucherStartDate: getSettingsConfig?.voucherStartDate,
       salesOrderDate: getSettingsConfig?.salesOrderDate,
       syncType: getSettingsConfig?.syncType,
       frequency:
@@ -772,40 +731,6 @@ export const useSettings = () => {
   }, [config?.isSyncVoucher]);
 
   useEffect(() => {
-    if (config?.productStartDate) {
-      setProductStartDate(moment(config.productStartDate).toDate());
-    }
-  }, [config?.productStartDate]);
-
-  useEffect(() => {
-    if (config?.voucherProductStartDate) {
-      setVoucherProductStartDate(
-        moment(config.voucherProductStartDate).toDate()
-      );
-    }
-  }, [config?.voucherProductStartDate]);
-
-  useEffect(() => {
-    if (config?.customerStartDate) {
-      setCustomerStartDate(moment(config.customerStartDate).toDate());
-    }
-  }, [config?.customerStartDate]);
-
-  useEffect(() => {
-    if (config?.voucherCustomerStartDate) {
-      setVoucherCustomerStartDate(
-        moment(config.voucherCustomerStartDate).toDate()
-      );
-    }
-  }, [config?.voucherCustomerStartDate]);
-
-  useEffect(() => {
-    if (config?.voucherStartDate) {
-      setVoucherStartDate(moment(config.voucherStartDate).toDate());
-    }
-  }, [config?.voucherStartDate]);
-
-  useEffect(() => {
     if (config?.salesOrderDate) {
       setSalesOrderDate(moment(config.salesOrderDate).toDate());
     }
@@ -844,11 +769,6 @@ export const useSettings = () => {
     config,
     isChanged,
     startDate,
-    voucherStartDate,
-    productStartDate,
-    voucherProductStartDate,
-    customerStartDate,
-    voucherCustomerStartDate,
     isCustomerMapped,
     isProductMapped,
     isLedgerMapped,
@@ -876,11 +796,6 @@ export const useSettings = () => {
     setIsInvoiceMapped,
     setIsPriceListMapped,
     setStartDate,
-    setVoucherStartDate,
-    setProductStartDate,
-    setVoucherProductStartDate,
-    setCustomerStartDate,
-    setVoucherCustomerStartDate,
     setSalesOrderDate,
   };
 };

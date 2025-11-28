@@ -27,18 +27,8 @@ const AlterIdWarningTooltip: React.FC<{
 
 interface Props {
   config: any;
-  voucherStartDate: Date | null;
   salesOrderDate: Date | null;
   startDate: Date | null;
-  setVoucherStartDate: (date: Date) => void;
-  setCustomerStartDate: (date: Date) => void;
-  setVoucherCustomerStartDate: (date: Date) => void;
-  setProductStartDate: (date: Date) => void;
-  setVoucherProductStartDate: (date: Date) => void;
-  customerStartDate: Date | null;
-  voucherCustomerStartDate: Date | null;
-  productStartDate: Date | null;
-  voucherProductStartDate: Date | null;
   setSalesOrderDate: (date: Date) => void;
   setStartDate: (date: Date) => void;
   onChangeVal: (key: string, value: any) => void;
@@ -54,18 +44,8 @@ interface Props {
 
 const TallyConfiguration: React.FC<Props> = ({
   config,
-  voucherStartDate,
   salesOrderDate,
   startDate,
-  setProductStartDate,
-  setVoucherStartDate,
-  setCustomerStartDate,
-  setVoucherProductStartDate,
-  setVoucherCustomerStartDate,
-  customerStartDate,
-  voucherCustomerStartDate,
-  productStartDate,
-  voucherProductStartDate,
   setSalesOrderDate,
   setStartDate,
   onChangeVal,
@@ -114,16 +94,8 @@ const TallyConfiguration: React.FC<Props> = ({
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
             ? moment(value).format('YYYY-MM-DD')
-            : configKey === 'customerStartDate'
-            ? moment(config.customerStartDate).format('YYYY-MM-DD')
-            : configKey === 'productStartDate'
-            ? moment(config.productStartDate).format('YYYY-MM-DD')
-            : configKey === 'voucherStartDate'
-            ? moment(config.voucherStartDate).format('YYYY-MM-DD')
-            : configKey === 'voucherCustomerStartDate'
-            ? moment(config.voucherCustomerStartDate).format('YYYY-MM-DD')
-            : configKey === 'voucherProductStartDate'
-            ? moment(config.voucherProductStartDate).format('YYYY-MM-DD')
+            : configKey === 'startDate'
+            ? moment(config.startDate, 'YYYYMMDD').format('YYYY-MM-DD')
             : 'YYYY-MM-DD'}
         </span>
         <img
