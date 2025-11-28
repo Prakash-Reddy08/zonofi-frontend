@@ -9,6 +9,7 @@ import {
   useCreateGroupThreadMutation,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
+  useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import { useCallback, useEffect, useState, useRef } from 'react';
@@ -39,6 +40,8 @@ export const useGroupThreadDetails = ({
     null
   );
   const [updateGroupReq, updateGroupRes] = useCreateGroupThreadMutation();
+  const [updateGroupMembersReq, updateGroupMembersRes] =
+    useUpdateGroupMembersMutation();
 
   const bottomListItems = [
     {
@@ -56,6 +59,21 @@ export const useGroupThreadDetails = ({
     //   },
     // },
   ];
+
+  const onRemoveCustomerFromGroup = (id: string) => {
+    updateGroupMembersReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        channelId: channel?.id || '',
+        workspaceId: workspaceId,
+        groupMembers: {
+          removeMembers: [{ id: id }],
+        },
+      },
+    });
+  };
 
   const onUpdateChannelSubtype = () => {
     if (
@@ -128,6 +146,7 @@ export const useGroupThreadDetails = ({
     description: channel?.description,
     groupName: channel?.channelName || '',
     nonPlatformMembers: channel?.nonPlatformMembers || [],
+    onRemoveCustomerFromGroup,
     onUpdateChannelSubtype,
     profilePic: channel?.profilePic,
     selectedCustomer,

@@ -556,3 +556,26 @@ export interface CreateGroupRequest {
 }
 
 export interface CreateGroupResponse {}
+
+export interface UpdateGroupMembersRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    channelId: string;
+    workspaceId: string;
+    groupMembers?: {
+      updateMembers?: {
+        id: string;
+        mobile?: string;
+        role?: string;
+        displayName?: string;
+      }[];
+      removeMembers?: {
+        id: string;
+      }[];
+    };
+  };
+}
+
+export interface UpdateGroupMembersResponse {}

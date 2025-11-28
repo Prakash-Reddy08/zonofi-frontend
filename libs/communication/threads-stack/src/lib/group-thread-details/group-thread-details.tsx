@@ -52,6 +52,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     description,
     groupName,
     nonPlatformMembers,
+    onRemoveCustomerFromGroup,
     onUpdateChannelSubtype,
     profilePic,
     selectedCustomer,
@@ -96,7 +97,9 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       title: 'Remove from group',
       titleColor: '#DD360C',
       icon: SHARED_SVGS.CircleMinusRedIcon,
-      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {},
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        onRemoveCustomerFromGroup(id || '');
+      },
       showFor: ['customer', 'teamMember', 'companyTeamMember', 'nonPlatform'],
     },
   ];
