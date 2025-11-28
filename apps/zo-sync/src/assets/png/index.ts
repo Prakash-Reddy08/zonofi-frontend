@@ -6,6 +6,7 @@ import cfaIcon from './Cfa.png';
 import divisionIcon from './division.png';
 import trialBalance from './TrialBalance.png';
 import orderInbound from './OrderInbound.png';
+import info from './info.png';
 
 export const ZO_SYNC_PNGS = {
   FolderLogo: FolderLogo,
@@ -16,4 +17,5 @@ export const ZO_SYNC_PNGS = {
   divisionIcon: divisionIcon,
   trialBalance: trialBalance,
   orderInbound: orderInbound,
+  info: info,
 };
