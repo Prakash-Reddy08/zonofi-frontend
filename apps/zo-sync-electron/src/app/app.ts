@@ -341,22 +341,23 @@ export default class App {
     ipcMain.handle(
       'getVoucherAlterIds',
       async (event, { hostname, xmlReqData }) => {
-        if (!xmlReqData) return;
-
+        if (!xmlReqData) {
+          return;
+        }
         try {
-          console.log('API call started');
+          console.log('API call started getVoucherAlterIdsAfter');
           const response = await axios.post(hostname, xmlReqData, {
-            headers: { 'Content-Type': 'application/xml' },
+            headers: {
+              'Content-Type': 'application/xml',
+            },
           });
 
           let minAlterId = 0;
           let maxAlterId = 0;
 
           if (response?.data) {
-            const preferences = loadPreferences();
-            const voucherStartDate = preferences?.settings?.voucherStartDate;
-
-            parser.parseString(response.data, (err, result) => {
+            console.log('data', response?.data);
+            parser.parseString(response?.data, (err, result) => {
               if (err) {
                 console.error('Error parsing XML:', err);
                 return;
@@ -368,81 +369,27 @@ export default class App {
                 result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
                   ?.VOUCHER;
 
-              if (!vouchers) {
-                console.log('No vouchers found in response');
-                return;
-              }
+              if (vouchers) {
+                // Extract all ALTERID values
+                const alterIds = vouchers?.map((voucher) => {
+                  return parseInt(voucher?.ALTERID?.[0]?._, 10);
+                });
 
-              console.log('Vouchers found:', vouchers.length);
-              console.log(
-                'VoucherStartDate from preferences:',
-                voucherStartDate
-              );
+                console.log('Voucher ALTERID Values:', alterIds);
 
-              const allAlterIds = vouchers.map((voucher) =>
-                parseInt(voucher?.ALTERID?.[0]?._, 10)
-              );
-              console.log('All ALTERID values:', allAlterIds);
+                // Find the maximum ALTERID
+                minAlterId = Math.min(...alterIds);
+                maxAlterId = Math.max(...alterIds);
 
-              let filteredVouchers = vouchers.filter((voucher) => {
-                const voucherDate = voucher?.DATE?.[0]?._ || voucher?.DATE?.[0];
-                return voucherDate === voucherStartDate;
-              });
-              console.log(
-                'Vouchers with exact voucherStartDate:',
-                filteredVouchers.length
-              );
-
-              if (!filteredVouchers.length) {
-                const allDates = vouchers
-                  .map((voucher) => voucher?.DATE?.[0]?._ || voucher?.DATE?.[0])
-                  .filter((date, idx, arr) => arr.indexOf(date) === idx)
-                  .sort();
-
-                console.log('All available dates:', allDates);
-                console.log('Looking for date >=', voucherStartDate);
-
-                const closestDate = allDates.find(
-                  (date) => date >= voucherStartDate
-                );
-
-                if (closestDate) {
-                  console.log('Found closest date:', closestDate);
-                  filteredVouchers = vouchers.filter((voucher) => {
-                    const voucherDate =
-                      voucher?.DATE?.[0]?._ || voucher?.DATE?.[0];
-                    return voucherDate === closestDate;
-                  });
-                } else {
-                  console.log('No date found >= voucherStartDate');
-                }
-              }
-
-              if (filteredVouchers.length) {
-                const filteredAlterIds = filteredVouchers.map((voucher) =>
-                  parseInt(voucher?.ALTERID?.[0]?._, 10)
-                );
-                console.log(
-                  'Filtered Voucher ALTERID Values:',
-                  filteredAlterIds
-                );
-
-                minAlterId = Math.min(...filteredAlterIds);
-                maxAlterId = Math.max(...allAlterIds);
-                console.log('Minimum ALTERID from selected date:', minAlterId);
-                console.log('Highest ALTERID from all vouchers:', maxAlterId);
-              } else {
-                console.log(
-                  'No vouchers found for any date >= voucherStartDate:',
-                  voucherStartDate
-                );
-                // Both minAlterId and maxAlterId remain 0 when no data found
-                console.log('Setting both minAlterId and maxAlterId to 0');
+                console.log('Lowest ALTERID:', minAlterId);
+                console.log('Highest ALTERID:', maxAlterId);
               }
             });
           }
-
-          return { minAlterId, maxAlterId };
+          return {
+            minAlterId,
+            maxAlterId,
+          };
         } catch (error) {
           console.error('Error fetching vouchers data from Tally:', error);
           return error;
