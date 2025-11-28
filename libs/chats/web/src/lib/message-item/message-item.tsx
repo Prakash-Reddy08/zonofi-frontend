@@ -19,7 +19,12 @@ import {
   theme,
 } from '@zonofi/common';
 import { isUndefined } from 'lodash';
-import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getWorkspaceId,
+  updateChatActionDrawer,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { ChannelUpdateMessage } from '../channel-update-message/channel-update-message';
 import { MessagesReactions } from '../messages-reactions/messages-reactions';
 import Button from '@mui/material/Button';
@@ -94,8 +99,27 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   }, [connectedThread]);
 
   if (deleted) return null;
+  const workspaceId = useAppSelector(getWorkspaceId);
 
-  if (msgType === MessageType.CHANNEL_UPDATE) {
+  // Check if message is from November 28 or 29, 2025
+  const isMessageFrom28NovOr29Nov = (() => {
+    if (!timetoken) return false;
+    try {
+      const dateTime = new Date(parseInt(timetoken) / 10000);
+      const month = dateTime.getMonth(); // 0-indexed (10 = November)
+      const day = dateTime.getDate();
+      const year = dateTime.getFullYear();
+      return year === 2025 && month === 10 && (day === 28 || day === 29);
+    } catch (e) {
+      return false;
+    }
+  })();
+
+  if (
+    msgType === MessageType.CHANNEL_UPDATE &&
+    workspaceId !== '9d211b16-c09c-4022-8a21-3ca98b07c62f' &&
+    !isMessageFrom28NovOr29Nov
+  ) {
     return <ChannelUpdateMessage text={text} updateTime={msgTime} />;
   }
 
