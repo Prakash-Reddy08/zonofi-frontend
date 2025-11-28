@@ -46,12 +46,14 @@ import {
   InputItem,
   ListFilterInput,
   ListFilterKeys,
-  mapDataToInputItems,
   MobileSiftScreen,
   SiftScreenEnum,
+} from '../filter/model';
+import {
   updateMobileFiltersByScreen,
   updateSiftByScreen,
-} from '../filter';
+} from '../filter/slice';
+import { mapDataToInputItems } from '../filter/helpers';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -299,9 +301,7 @@ export const paymentApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}api/reports/get-daily-transanctions-by-customer`,
+          url: `${getConfigValue('API_ENDPOINT')}api/reports/get-daily-transanctions-by-customer`,
           method: 'GET',
           params: params,
         };

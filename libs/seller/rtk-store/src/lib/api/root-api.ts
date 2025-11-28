@@ -6,29 +6,24 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-// eslint-disable-next-line @nx/enforce-module-boundaries
 import {
   getIsInvite,
-  store,
   getRefreshToken,
   getToken,
   logOut,
   onRefreshToken,
   getIsLoggedInOnBehalf,
   getLoggedInOnBehalfWorkspaceId,
-  getWorkspaceId,
-} from '@zonofi/seller-rtk-store';
-import { getConfigValue } from '@zonofi/common';
-
-interface RefreshTokenResponse {
-  refreshToken: string;
-  token: string;
-}
+} from '../auth/slice';
+import { getWorkspaceId } from '../workspace/slice';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { RootState } from '../root/root-types';
+import { UserTokens } from '../auth/model';
 
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
-  prepareHeaders: (headers) => {
-    const accessToken = getToken(store.getState());
+  prepareHeaders: (headers, { getState }) => {
+    const accessToken = getToken(getState() as RootState);
     if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
@@ -46,14 +41,13 @@ export const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
-  const refreshToken = getRefreshToken(store.getState());
-  const accessToken = getToken(store.getState());
-  const isInvite = getIsInvite(store.getState());
-  const workspaceId = getWorkspaceId(store.getState());
-  const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
-  const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(
-    store.getState()
-  );
+  const state = api.getState() as RootState;
+  const refreshToken = getRefreshToken(state);
+  const accessToken = getToken(state);
+  const isInvite = getIsInvite(state);
+  const workspaceId = getWorkspaceId(state);
+  const isLoggedInOnBehalf = getIsLoggedInOnBehalf(state);
+  const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(state);
 
   const shouldAttemptRefresh =
     !isInvite &&
@@ -82,8 +76,7 @@ export const baseQueryWithReauth: BaseQueryFn<
       extraOptions
     );
     if (refreshResult.data) {
-      //@ts-ignore
-      const tokens: RefreshTokenResponse = refreshResult.data;
+      const tokens = refreshResult.data as UserTokens;
       api.dispatch(onRefreshToken(tokens));
       result = await baseQuery(args, api, extraOptions);
     } else {

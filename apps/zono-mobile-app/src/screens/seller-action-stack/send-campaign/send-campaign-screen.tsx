@@ -1,5 +1,4 @@
-import React, { useEffect } from 'react';
-import { TouchableOpacity } from 'react-native';
+import React, { useCallback, useEffect } from 'react';
 import {
   Text,
   colors,
@@ -9,8 +8,9 @@ import {
   globalStyles,
   ZONOAPPROUTES,
   SendCampaignList,
-  useGetIsUserPermitted,
   ScreenWrapper,
+  TemplateComponentTypeEnum,
+  TouchableEvent,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -22,8 +22,10 @@ import {
   updateScreenRoute,
   updateTemplateCampaignData,
   updateTemplateData,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
+import { upperCase } from 'lodash';
 
 export const SendCampaignListScreen: React.FC<
   SellerActionStackNavProps<'SendCampaignListScreen'>
@@ -51,15 +53,23 @@ export const SendCampaignListScreen: React.FC<
     });
   };
 
-  const onCampaignItemPress = (item: CampaignItem) => {
+  const onCampaignItemPress = useCallback((item: CampaignItem) => {
+    const showImageForTemplate =
+      item?.template?.components?.some(
+        (comp) =>
+          upperCase(comp.type) === TemplateComponentTypeEnum.header &&
+          upperCase(comp.format) === TemplateComponentTypeEnum.image
+      ) ?? false;
+
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
+        isMediaVisible: showImageForTemplate,
       },
     });
-  };
+  }, []);
 
   return (
     <ScreenWrapper
@@ -76,8 +86,7 @@ export const SendCampaignListScreen: React.FC<
         truncateText={false}
         extraAction={
           campaignWrite && (
-            <TouchableOpacity
-              activeOpacity={0.7}
+            <TouchableEvent
               onPress={onCreateNewCampaign}
               style={[
                 globalStyles.pH12,
@@ -95,14 +104,14 @@ export const SendCampaignListScreen: React.FC<
               >
                 {Strings.CREATE_NEW}
               </Text>
-            </TouchableOpacity>
+            </TouchableEvent>
           )
         }
       />
       <SendCampaignList
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
-        showCreateCampaign={campaignWrite}
+        showCreateCampaign={false}
         customerId={customerId}
         showTargetCount={false}
       />

@@ -234,8 +234,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO'
           ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
           : campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE'
-          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
-          : Strings.DOC_SIZE_EXCEEDED_ERROR;
+            ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+            : Strings.DOC_SIZE_EXCEEDED_ERROR;
 
       if (
         (videoValidation || imageValidation || docformatValidation) &&
@@ -391,9 +391,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       const teamMemberRes = data_?.teamMembers?.map((each) => {
         return { id: each?.memberId, name: each?.memberName };
@@ -671,9 +671,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       setCampaignData({
         ...campaignData,
@@ -1265,10 +1265,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             ? `Occurs every month on day ${campaignData?.campaignFrequency?.triggerOnDay} starting ${startDate}`
             : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on day ${campaignData?.campaignFrequency?.triggerOnDay} starting ${startDate}`
           : campaignData?.campaignFrequency?.repeatFrequency === '1' ||
-            campaignData?.campaignFrequency?.repeatFrequency === ''
-          ? `Occurs every month on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}
+              campaignData?.campaignFrequency?.repeatFrequency === ''
+            ? `Occurs every month on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}
           `
-          : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}`;
+            : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}`;
       default:
         return '';
     }

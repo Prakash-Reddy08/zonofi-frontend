@@ -46,7 +46,6 @@ const LoginSignupScreen: React.FC = () => {
         return (
           <SignupSplashScreen
             onUpdateValue={onUpdateValue}
-            sellerDetails={sellerDetails}
             setSellerDetails={setSellerDetails}
           />
         );

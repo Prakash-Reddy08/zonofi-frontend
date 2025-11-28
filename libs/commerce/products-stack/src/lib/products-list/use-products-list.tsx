@@ -34,6 +34,7 @@ import {
   getWorkspaceId,
   getIsTourActive,
   Product,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -41,10 +42,7 @@ import {
   OfferTooltip,
   ProtectedTouchableOpacity,
 } from '@zonofi/seller-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
@@ -513,8 +511,8 @@ export const useProductsList = ({
   const getProductListActions = (product: ProductVariants) => {
     return [
       {
-        icon: SHARED_SVGS.EditIcon,
-        size: 24,
+        icon: SHARED_SVGS.EditNewIconBlack,
+        size: 18,
         text: 'Edit Details',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
@@ -530,7 +528,7 @@ export const useProductsList = ({
       {
         icon: SHARED_SVGS.DiscountIcon,
         text: 'Create Scheme',
-        size: 24,
+        size: 22,
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
 
@@ -611,22 +609,22 @@ export const useProductsList = ({
             enableProducts && variant.enabled
               ? SVGS.CheckboxDisabledNew
               : disableProducts && !variant.enabled
-              ? SVGS.CheckboxDisabledNew
-              : selectedIds?.includes(variant?.productVariantId)
-              ? SVGS.Checked
-              : SVGS.DefaultCheck;
+                ? SVGS.CheckboxDisabledNew
+                : selectedIds?.includes(variant?.productVariantId)
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck;
           if (categoryEdit) {
             checkbox =
               categoryActionType === 'remove' &&
               variant?.categories?.length === 0
                 ? SVGS.CheckBoxGrey
                 : selectedIds?.includes(product.id!)
-                ? index === 0
-                  ? SVGS.Checked
-                  : SVGS.CheckBoxGrey
-                : index === 0
-                ? SVGS.DefaultCheck
-                : SVGS.CheckboxDisabledNew;
+                  ? index === 0
+                    ? SVGS.Checked
+                    : SVGS.CheckBoxGrey
+                  : index === 0
+                    ? SVGS.DefaultCheck
+                    : SVGS.CheckboxDisabledNew;
           }
           rows.push({
             type: 'variant',
@@ -807,8 +805,8 @@ export const useProductsList = ({
                             variant?.categories?.length === 0
                               ? SVGS.CheckBoxGrey
                               : selectedIds?.includes(variant?.productVariantId)
-                              ? SVGS.Checked
-                              : SVGS.DefaultCheck,
+                                ? SVGS.Checked
+                                : SVGS.DefaultCheck,
                         }}
                         style={[
                           {
@@ -904,10 +902,10 @@ export const useProductsList = ({
                               : SVGS.DefaultCheck
                             : SVGS.DefaultCheck
                           : productInACart === 0
-                          ? selectedIds?.includes(variant?.id)
-                            ? SVGS.Checked
-                            : SVGS.DefaultCheck
-                          : SVGS.DefaultCheck,
+                            ? selectedIds?.includes(variant?.id)
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck
+                            : SVGS.DefaultCheck,
                       }}
                       style={{
                         height: 15,
@@ -1008,14 +1006,14 @@ export const useProductsList = ({
                         return item === 'isSpecial'
                           ? getTag('Special Product', SVGS.Special, index)
                           : item?.toLowerCase() === 'new'
-                          ? getTag(
-                              item,
-                              item?.toLowerCase() === 'new'
-                                ? SVGS.New
-                                : SVGS.Folder,
-                              index
-                            )
-                          : null;
+                            ? getTag(
+                                item,
+                                item?.toLowerCase() === 'new'
+                                  ? SVGS.New
+                                  : SVGS.Folder,
+                                index
+                              )
+                            : null;
                       } else
                         return (
                           <OfferTooltip
@@ -1375,13 +1373,13 @@ export const useProductsList = ({
                       enableProducts && product.enabled
                         ? SVGS.CheckboxDisabledNew
                         : disableProducts && !product.enabled
-                        ? SVGS.CheckboxDisabledNew
-                        : categoryActionType === 'remove' &&
-                          product?.categories?.length === 0
-                        ? SVGS.CheckBoxGrey
-                        : selectedIds?.includes(product?.productVariantId)
-                        ? SVGS.Checked
-                        : SVGS.DefaultCheck,
+                          ? SVGS.CheckboxDisabledNew
+                          : categoryActionType === 'remove' &&
+                              product?.categories?.length === 0
+                            ? SVGS.CheckBoxGrey
+                            : selectedIds?.includes(product?.productVariantId)
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck,
 
                     // /**
                     //      *   ? SVGS.CheckBoxGrey
@@ -1466,8 +1464,8 @@ export const useProductsList = ({
                       product?.categories?.length === 0
                         ? SVGS.CheckBoxGrey
                         : selectedIds?.includes(product?.productVariantId)
-                        ? SVGS.Checked
-                        : SVGS.DefaultCheck,
+                          ? SVGS.Checked
+                          : SVGS.DefaultCheck,
                   }}
                   style={[
                     {
@@ -1557,10 +1555,10 @@ export const useProductsList = ({
                         : SVGS.DefaultCheck
                       : SVGS.DefaultCheck
                     : productInACart === 0
-                    ? selectedIds?.includes(product?.id)
-                      ? SVGS.Checked
-                      : SVGS.DefaultCheck
-                    : SVGS.DefaultCheck,
+                      ? selectedIds?.includes(product?.id)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck
+                      : SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -1692,12 +1690,14 @@ export const useProductsList = ({
                   return item === 'isSpecial'
                     ? getTag('Special Product', SVGS.Special, index)
                     : item?.toLowerCase() === 'new'
-                    ? getTag(
-                        item,
-                        item?.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
-                        index
-                      )
-                    : null;
+                      ? getTag(
+                          item,
+                          item?.toLowerCase() === 'new'
+                            ? SVGS.New
+                            : SVGS.Folder,
+                          index
+                        )
+                      : null;
                 } else
                   return (
                     <OfferTooltip

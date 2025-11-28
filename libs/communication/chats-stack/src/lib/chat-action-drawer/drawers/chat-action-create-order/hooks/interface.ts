@@ -39,7 +39,6 @@ export interface CheckoutScreenData {
 export enum CurrentPage {
   GROUP_THREADS = 'GROUP_THREADS',
   THREADS = 'THREADS',
-  THREAD_GROUPS = 'THREAD_GROUPS',
   SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
   CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
 }
@@ -48,5 +47,6 @@ export enum FooterFocusedAction {
   ADD_PO_NUMBER = 'ADD_PO_NUMBER',
   MODIFY_PO_NUMBER = 'MODIFY_PO_NUMBER',
   DISCOUNT = 'DISCOUNT',
+  DRAFT = 'DRAFT',
   CHECKOUT = 'CHECKOUT',
 }

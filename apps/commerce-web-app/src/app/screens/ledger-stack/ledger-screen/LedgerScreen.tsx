@@ -42,7 +42,6 @@ import {
   getLedgerLastUpdatedDate,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
 import {
@@ -302,8 +301,6 @@ export const LedgerScreen: React.FC = () => {
     );
     setOpenModal(false);
   };
-
-  const connectedPOD = useGetConnectedPOD();
 
   const isZonoIndiaV1 = false;
 
@@ -580,7 +577,7 @@ export const LedgerScreen: React.FC = () => {
   };
 
   return (
-    <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Ledger'}
         description={selectedCustomerDetails?.name || ''}
@@ -615,14 +612,14 @@ export const LedgerScreen: React.FC = () => {
               }
               pagination={{
                 startRecord: isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.startRecord ?? 0
-                  : response?.data?.startRecord ?? 0,
+                  ? (ledgerTransactionResponse?.data?.startRecord ?? 0)
+                  : (response?.data?.startRecord ?? 0),
                 endRecord: isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.endRecord ?? 0
-                  : response?.data?.endRecord ?? 0,
+                  ? (ledgerTransactionResponse?.data?.endRecord ?? 0)
+                  : (response?.data?.endRecord ?? 0),
                 totalRecords: isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.totalCount ?? 0
-                  : response?.data?.totalPartyAccountBook ?? 0,
+                  ? (ledgerTransactionResponse?.data?.totalCount ?? 0)
+                  : (response?.data?.totalPartyAccountBook ?? 0),
                 setPageNo: setPageNo,
                 pageNo: pageNo,
                 lastPage: Math.ceil(

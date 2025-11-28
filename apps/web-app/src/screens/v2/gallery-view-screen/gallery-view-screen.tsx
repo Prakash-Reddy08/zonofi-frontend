@@ -1087,9 +1087,8 @@ export const GalleryViewScreen: React.FC = () => {
               } as React.CSSProperties;
 
               if (tag.shape === 'burst') {
-                tagStyle[
-                  '--canvas-shape-mask'
-                ] = `url(${SVGS.CanvasShapeActive})`;
+                tagStyle['--canvas-shape-mask'] =
+                  `url(${SVGS.CanvasShapeActive})`;
               }
               const tagScale = tag.scale ?? 1;
               return (
@@ -1164,8 +1163,8 @@ export const GalleryViewScreen: React.FC = () => {
                       tag.shape === 'pill'
                         ? styles.canvasTagPill
                         : tag.shape === 'burst'
-                        ? styles.canvasTagBurst
-                        : styles.canvasTagRect
+                          ? styles.canvasTagBurst
+                          : styles.canvasTagRect
                     }`}
                     // Inline font and colors (override CSS vars)
                     style={{

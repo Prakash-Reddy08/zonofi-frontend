@@ -54,13 +54,18 @@ export const BottomSheetModalWrapper = forwardRef(
     return (
       <BottomSheetModal
         ref={ref}
+        android_keyboardInputMode={'adjustResize'}
+        enableDismissOnClose
         {...bottomSheetModalProps}
         backdropComponent={blurBackdrop}
-        onChange={(index) => {
+        onChange={(index, position, type) => {
           bottomSheetModalProps?.onChange &&
-            bottomSheetModalProps.onChange(index);
+            bottomSheetModalProps?.onChange(index, position, type);
           setBottomSheetIndex(index);
         }}
+        enableDynamicSizing={
+          bottomSheetModalProps?.enableDynamicSizing ?? false
+        }
       >
         {children}
       </BottomSheetModal>

@@ -23,7 +23,7 @@ import React, { useState } from 'react';
 import _ from 'lodash';
 import { GetString } from '@zonofi/zo-components';
 import { titleTruncate } from '@zonofi/common';
-import { triggerToastMessage } from '@zonofi/seller-design-system';
+import { triggerToastMessage } from '../../trigger-toast-msg/triggr-toast-msg';
 
 interface UseIndividualCustomersDeletionProps {
   type: DeleteStatusEnum;

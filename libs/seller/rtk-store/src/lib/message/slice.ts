@@ -1,10 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ActionDrawer, GroupMessageTimestampsProps } from './model';
-import {
-  UnreadMessageCount,
-  getGroupMessageBoundryTimestamps,
-} from '../helpers';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
@@ -13,7 +9,10 @@ import {
   MessageEnvelope,
 } from '@zonofi/common';
 import { GetWaGroupMessagesResponse } from '../waha/model';
-import { ChannelTypeEnum } from '../channel';
+import { ChannelTypeEnum } from '../channel/model';
+import { UnreadMessageCount } from '../utils/helpers/interfaces';
+import { getGroupMessageBoundryTimestamps } from './getGroupMessageBoundryTimestamps';
+
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
 interface SelectedMessageAction {
@@ -25,6 +24,18 @@ interface SelectedMessageAction {
 export interface GetWaGroupMessagesResponseWithNewMessageStatus
   extends GetWaGroupMessagesResponse {
   isNewMessage?: boolean;
+}
+
+export interface NonPlatformCustomerData {
+  id?: string;
+  displayName?: string;
+  phoneNumber?: string;
+}
+
+export interface NonPlatformTeamMemberData {
+  id?: string;
+  displayName?: string;
+  phoneNumber?: string;
 }
 
 export interface MsgState {
@@ -46,6 +57,8 @@ export interface MsgState {
   showLoader: boolean;
   isWaGroupMessagesLoading: boolean;
   isNewMessage?: boolean;
+  nonPlatformCustomerData: NonPlatformCustomerData;
+  nonPlatformTeamMemberData: NonPlatformTeamMemberData;
 }
 
 export const initialMsgState: MsgState = {
@@ -62,6 +75,7 @@ export const initialMsgState: MsgState = {
     isRedirectFromZoAI: false,
   },
   scrollToBottom: false,
+
   scrollToTop: false,
   showLoader: false,
   waGroupMessagesInfo: {
@@ -75,6 +89,8 @@ export const initialMsgState: MsgState = {
     messages: [],
   },
   isWaGroupMessagesLoading: false,
+  nonPlatformCustomerData: {},
+  nonPlatformTeamMemberData: {},
 };
 
 export const msgSlice = createSlice({
@@ -113,11 +129,6 @@ export const msgSlice = createSlice({
           JSON.stringify(state.messages[channel] || [])
         ) as MessageEnvelope[];
         const end = performance.now();
-        console.log(
-          'time taken for parsing : ',
-          (end - start).toFixed(2),
-          ' ms'
-        );
 
         if (messagePayload._id) {
           // Update existing message
@@ -129,11 +140,6 @@ export const msgSlice = createSlice({
             }
           );
           const endFindingIdx = performance.now();
-          console.log(
-            'time taken for finding index : ',
-            (endFindingIdx - startFindingIdx).toFixed(2),
-            ' ms'
-          );
           if (existingMessageIndex !== -1) {
             const oldMessage = {
               ...existingChannel[existingMessageIndex],
@@ -175,11 +181,6 @@ export const msgSlice = createSlice({
           (a, b) => Number(a.timetoken) - Number(b.timetoken)
         );
         const endSorting = performance.now();
-        console.log(
-          'time taken for sorting : ',
-          (endSorting - startSorting).toFixed(2),
-          ' ms'
-        );
         state.messages[channel] = existingChannel;
       }
     },
@@ -304,6 +305,18 @@ export const msgSlice = createSlice({
         timestamp: state.timestamp,
       } = action.payload);
     },
+    updateNonPlatformCustomerData(
+      state,
+      action: PayloadAction<NonPlatformCustomerData>
+    ) {
+      state.nonPlatformCustomerData = action.payload;
+    },
+    updateNonPlatformTeamMemberData(
+      state,
+      action: PayloadAction<NonPlatformTeamMemberData>
+    ) {
+      state.nonPlatformTeamMemberData = action.payload;
+    },
   },
 });
 
@@ -326,6 +339,8 @@ export const {
   updateWaGroupMessageData,
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
+  updateNonPlatformCustomerData,
+  updateNonPlatformTeamMemberData,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -438,4 +453,14 @@ export const getTotalUnreadCountByType = createSelector(
       groupThreadUnreadCount,
     };
   }
+);
+
+export const getNonPlatformCustomerData = createSelector(
+  getMsgSliceState,
+  (state) => state.nonPlatformCustomerData
+);
+
+export const getNonPlatformTeamMemberData = createSelector(
+  getMsgSliceState,
+  (state) => state.nonPlatformTeamMemberData
 );

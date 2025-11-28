@@ -64,6 +64,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
       })
     );
   }, [screen]);
+
   return (
     <View style={styles.container}>
       <View style={styles.searchBar}>
@@ -73,7 +74,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
           value={query}
           onChangeText={handleInputChange}
           placeholder={Strings.SEARCH_PLACEHOLDER}
-          placeholderTextColor={colors['lightTheme'].mistGray}
+          placeholderTextColor={colors['lightTheme'].romanSilver}
         />
         {!!query && (
           <TouchableOpacity activeOpacity={0.8} onPress={onClearSearch}>

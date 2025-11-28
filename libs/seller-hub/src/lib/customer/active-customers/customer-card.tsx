@@ -1,7 +1,7 @@
 import React from 'react';
 import './customer-card.scss';
 import { getSelectedItemIds, useAppSelector } from '@zonofi/zono-money-store';
-import { TouchableOpacity, View, Text } from '../../common';
+import { TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
 import { Avatar, Divider } from '../../components';
 import { DividerColorVariant, SelectionModeType } from '../../constants';
@@ -48,12 +48,12 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
       : selectedItem;
 
   return (
-    <View
+    <div
       className={`active-customer-card 
         ${isFirst ? 'first-card' : ''} 
         ${isLast ? 'last-card' : ''}`}
     >
-      <View
+      <div
         className={`active-customer-card-content ${
           isLast ? 'last-card-margin' : ''
         }`}
@@ -93,21 +93,21 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           className="customer-details"
           onPress={() => onCustomerSelect?.(customer)}
         >
-          <View>
-            <View className="customer-details-card">
-              <Text className="customer-details-name font-medium">
+          <div>
+            <div className="customer-details-card">
+              <span className="customer-details-name font-medium">
                 {getDisplayTitle(customer)}
-              </Text>
+              </span>
               {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: '4px' }} /> */}
-            </View>
+            </div>
 
-            <Text className="customer-details-phone font-regular">
+            <span className="customer-details-phone font-regular">
               {customer?.phone ? `+${customer?.phone}` : 'N/A'}
-            </Text>
-          </View>
+            </span>
+          </div>
           <ArrowLeft color="#ffffff" width={20} height={20} />
         </TouchableOpacity>
-      </View>
+      </div>
 
       {!isLast && (
         <Divider
@@ -115,6 +115,6 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           colorVariant={DividerColorVariant.PRIMARY}
         />
       )}
-    </View>
+    </div>
   );
 };

@@ -59,10 +59,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 )
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : productsIds?.includes(
-                      item.productVariants[0]?.id?.toString()
-                    )
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                        item.productVariants[0]?.id?.toString()
+                      )
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}

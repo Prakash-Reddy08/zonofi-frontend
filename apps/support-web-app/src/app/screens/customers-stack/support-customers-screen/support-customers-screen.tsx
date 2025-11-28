@@ -5,7 +5,10 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { LoginOnBehalfModal, SupportCustomersList } from '@zonofi/support';
+import {
+  LoginOnBehalfModal,
+  SupportCustomersList,
+} from '@zonofi/support-components';
 import {
   CreateUserResponse,
   WorkspaceRoleEntry,

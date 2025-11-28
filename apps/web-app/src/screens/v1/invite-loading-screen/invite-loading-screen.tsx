@@ -18,9 +18,10 @@ import {
 import axios, { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import './invite-loading-screen.scss';
 
 export const InviteLoadingScreen: React.FC = () => {
-  const navigate = useNavigate();
+  const nav = useNavigate();
   const params = useParams();
   const { inviteId } = params;
   const [searchParams] = useSearchParams();
@@ -66,6 +67,16 @@ export const InviteLoadingScreen: React.FC = () => {
   });
 
   const [recordEngagement] = useRecordEngagementMutation();
+
+  const navigate = (path: string) => {
+    let extraParams = `token=${token}&inviteId=${inviteId}&sellerWorkspaceId=${sellerWorkspaceId}`;
+    if (path?.includes('?')) {
+      path = `${path}&${extraParams}`;
+    } else {
+      path = `${path}?${extraParams}`;
+    }
+    nav(path);
+  };
 
   useEffect(() => {
     if (notes && notes?.length !== 0) {
@@ -380,15 +391,7 @@ export const InviteLoadingScreen: React.FC = () => {
   // };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-      }}
-    >
+    <div className="invite-loading-screen">
       {error?.show ? (
         <>
           <h2>{error?.code}</h2>

@@ -2,6 +2,8 @@ import React from 'react';
 import './payment-card.scss';
 import { SVGS } from '../../assets';
 import '../../conversations/_conversation-utils.scss';
+import { MessageKebabMenu } from '../message-kebab-menu/message-kebab-menu';
+
 export const PaymentCardComp: React.FC = () => {
   return (
     <div className="payment-card-comp">
@@ -13,7 +15,12 @@ export const PaymentCardComp: React.FC = () => {
           </span>
           <div className={`payment-card-comp-status-details`}>Sent</div>
         </div>
-        <span className="font-regular payment-card-comp__time">12:32 PM</span>
+        <div className="payment-card-comp__header-right">
+          <div className="font-regular payment-card-comp__header-right-time">
+            <img src={SVGS.Clock} alt="" /> 12:32 PM
+          </div>
+          <MessageKebabMenu />
+        </div>
       </div>
       <div className="payment-card-comp__body-wrapper">
         <div className="payment-card-comp-message-with-image">

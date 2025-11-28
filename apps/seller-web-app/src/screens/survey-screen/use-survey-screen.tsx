@@ -41,7 +41,7 @@ export const useSurveyScreen = () => {
     useLazyUpdateSurveyFormByIdQuery();
 
   const columnConfig: Record<any, ColumnConfig> = {
-    sNo: { name: 'S No.' },
+    // sNo: { name: 'S No.' },
     title: { name: 'Title', field: 'NavigateLink' },
     type: { name: 'Type' },
     totalResponses: { name: 'Total Responses' },
@@ -66,7 +66,7 @@ export const useSurveyScreen = () => {
   const getData = () => {
     return listSurveyFormsAPIResponse?.data?.data?.map((item, index) => {
       return {
-        sNo: listSurveyFormsAPIResponse?.data?.pagination?.startRecord + index,
+        // sNo: listSurveyFormsAPIResponse?.data?.pagination?.startRecord + index,
         title: {
           title: item?.title || '<NA>',
           isHyperLink: true,
@@ -120,7 +120,7 @@ export const useSurveyScreen = () => {
                     ? SHARED_SVGS.ToggleOff
                     : SHARED_SVGS.EnableIcon,
                   fontColor: item?.isActive ? '#DD360C' : '#414854',
-                  size: 22,
+                  size: 20,
                   className: 'custom-kabab-option',
                 },
               ]}

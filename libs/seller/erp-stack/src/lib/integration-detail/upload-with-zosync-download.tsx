@@ -132,9 +132,7 @@ export const UploadWithZosyncDownload: React.FC<
                 </div>
               </div>
               <div
-                className={`upload-option-dropzone ${
-                  isDragOver ? 'drag-over' : ''
-                }`}
+                className={`upload-option-dropzone ${isDragOver ? 'drag-over' : ''}`}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setIsDragOver(true);

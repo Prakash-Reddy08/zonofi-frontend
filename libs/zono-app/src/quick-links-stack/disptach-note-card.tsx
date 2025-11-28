@@ -81,8 +81,8 @@ export const DispatchNoteCard: React.FC<Props> = ({
                         item.numOfBoxes
                       )} ${Strings.BOXES}`
                     : item?.totalWeightINKg
-                    ? ` ${Strings.DOT_SEPERATOR_M} ${item.totalWeightINKg} ${Strings.KG}`
-                    : ''
+                      ? ` ${Strings.DOT_SEPERATOR_M} ${item.totalWeightINKg} ${Strings.KG}`
+                      : ''
                 }`}
               </Text>
             </View>

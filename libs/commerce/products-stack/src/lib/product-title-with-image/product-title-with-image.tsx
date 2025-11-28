@@ -246,7 +246,7 @@ const MoreCategories: React.FC<{ tags: { categoryName: string }[] }> = ({
           style={{
             ...theme.fontConfig.regular,
             color: theme.text.primary,
-            zIndex: 99999999,
+            // zIndex: 99999999,
           }}
         >
           {`+ ${tags.length}`}

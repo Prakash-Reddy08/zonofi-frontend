@@ -19,6 +19,7 @@ import {
   MessageEnvelope,
   TemplateButtons,
   getContactTemplate,
+  contactTemplateSchema,
 } from '@zonofi/common';
 import { isEmpty } from 'lodash';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
@@ -50,7 +51,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { extractMessageProperties } from '../functions/message-extractor';
-import { contactTemplateSchema } from '@zonofi/common/schema/message/contact-message-schema';
 
 const determineMessageType = (
   formId: string | undefined,
@@ -240,7 +240,7 @@ export const useGetTemplateFromData = (
     if (!(templateName in ButtonsTypeMap)) return [];
 
     const tmpName = templateName as TemplateKeys;
-    const buttons = ButtonsTypeMap[tmpName]
+    const buttons: TemplateButtons[] = ButtonsTypeMap[tmpName]
       .map(
         (x: TemplateButtonKeys) =>
           TemplateButtonsMap(
@@ -250,12 +250,12 @@ export const useGetTemplateFromData = (
             getCampaignStatus(tmpName, statusMap)?.text
           )[x]
       )
-      .map((item: any) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
+      .map((item) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
 
     return buttons.filter(
-      ({ permissions, condition }: any) =>
+      ({ permissions, condition }) =>
         condition &&
-        (permissions.some((item: any) => userPermissions.includes(item)) ||
+        (permissions.some((item) => userPermissions.includes(item)) ||
           permissions.length === 0)
     );
   };

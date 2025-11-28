@@ -50,7 +50,7 @@ export interface UseMasterEntityListResult<TRecord> {
 }
 
 export const useMasterEntityList = <
-  TRecord extends { status: ListErpUploadsStatus | string }
+  TRecord extends { status: ListErpUploadsStatus | string },
 >(
   params: UseMasterEntityListParams<TRecord>
 ): UseMasterEntityListResult<TRecord> => {

@@ -76,9 +76,7 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
             <span className="dynamic-segments-report-header-left-subheading primary-font-regular">
               The next refresh is scheduled in{' '}
               {countdown.hours > 0
-                ? `${countdown.hours} hour${
-                    countdown.hours !== 1 ? 's' : ''
-                  } and `
+                ? `${countdown.hours} hour${countdown.hours !== 1 ? 's' : ''} and `
                 : ''}
               {countdown.minutes} minute{countdown.minutes !== 1 ? 's' : ''}
             </span>

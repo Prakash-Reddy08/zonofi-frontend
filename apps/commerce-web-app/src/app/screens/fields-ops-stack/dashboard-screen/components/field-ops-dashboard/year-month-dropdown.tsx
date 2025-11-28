@@ -71,10 +71,10 @@ export const YearMonthDropdown: React.FC<YearMonthDropdownProps> = ({
         />
         {months[selectedMonth]} {selectedYear}
         <img
-          src={isOpen ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
+          src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
           className="icon arrow-icon"
-          width={16}
-          height={16}
+          width={20}
+          height={20}
           alt=""
         />
       </div>

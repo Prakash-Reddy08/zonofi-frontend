@@ -6,7 +6,6 @@ import {
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
-  WhatsappTemplateData,
   CampaignMessage,
   CampaignDataProps,
   SelectedTemplate,
@@ -20,6 +19,8 @@ import {
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
   updateOverlay,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -31,15 +32,12 @@ import {
   getFileSize,
 } from '@zonofi/shared';
 import {
+  WhatsappTemplateData,
   checkIsValidFile,
   convertKebabToRegular,
   uploadVideoToS3,
 } from '@zonofi/common';
 import dayjs from 'dayjs';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 
 export interface fileData {
   uri: string;
@@ -106,9 +104,9 @@ const getCampaignTemplateResponse = (
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
       const productList =
         carouselBody?.cards?.map((x) => {
           const imgUrl =
@@ -150,7 +148,6 @@ const getCampaignTemplateResponse = (
         };
       });
 
-      const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
       return {
         campaignTitle: convertKebabToRegular(
           campaign?.name
@@ -291,8 +288,8 @@ export const useCampaignJtbdCreation = () => {
         campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO'
           ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
           : campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE'
-          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
-          : Strings.DOC_SIZE_EXCEEDED_ERROR;
+            ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+            : Strings.DOC_SIZE_EXCEEDED_ERROR;
 
       if (
         (videoValidation || imageValidation || docformatValidation) &&

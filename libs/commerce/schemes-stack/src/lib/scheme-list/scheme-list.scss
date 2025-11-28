@@ -34,14 +34,20 @@
   }
 }
 
-.fixActionColumn.scheme-data-table .product-title-with-image-not-clickable .proImage img.product_item_default_img {
+.fixActionColumn.scheme-data-table
+  .product-title-with-image-not-clickable
+  .proImage
+  img.product_item_default_img {
   min-width: 44px;
   min-height: 44px;
   width: 44px;
   height: 44px;
 }
 
-.fixActionColumn.scheme-data-table table.generic-table.table .primary-font-regular.statusTag p {
+.fixActionColumn.scheme-data-table
+  table.generic-table.table
+  .primary-font-regular.statusTag
+  p {
   font-size: 12px !important;
 }
 
@@ -54,7 +60,10 @@
   background-color: #fff !important;
 }
 
-.fixActionColumn.scheme-data-table .generic-table.table tr:hover td:first-child {
+.fixActionColumn.scheme-data-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
   background-color: #ebf6fd !important;
 }
 

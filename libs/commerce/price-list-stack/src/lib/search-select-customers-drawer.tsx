@@ -90,13 +90,13 @@ export const SearchSelectCustomersDrawer: React.FC<
                         text={
                           item?.companyName?.length > 26
                             ? `${item?.companyName?.slice(0, 26)}...`
-                            : item?.companyName ?? '-'
+                            : (item?.companyName ?? '-')
                         }
                         fontColor="#262626"
                       />
                     </LightTooltip>
                   ) : (
-                    item?.companyName ?? '-'
+                    (item?.companyName ?? '-')
                   ),
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+XXXXX XXXXX',
@@ -116,8 +116,8 @@ export const SearchSelectCustomersDrawer: React.FC<
                 isLocked
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : priceListData?.customerIds?.some((id) => item.id === id)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}
@@ -177,13 +177,13 @@ export const SearchSelectCustomersDrawer: React.FC<
                 text={
                   item?.distributorCode?.length > 26
                     ? `${item?.distributorCode?.slice(0, 26)}...`
-                    : item?.distributorCode ?? '-'
+                    : (item?.distributorCode ?? '-')
                 }
                 fontColor="#262626"
               />
             </LightTooltip>
           ) : (
-            item?.distributorCode ?? '-'
+            (item?.distributorCode ?? '-')
           ),
         action: null,
       };
@@ -229,7 +229,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               fontSize: 14,
             }}
             subHeading={{
-              text: 'Search customers and add to the campaign ',
+              text: 'Search customers and add to the priceList ',
               fontSize: 12,
             }}
             pagination={{

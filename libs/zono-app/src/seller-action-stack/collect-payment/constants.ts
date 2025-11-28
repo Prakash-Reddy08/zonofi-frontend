@@ -1,9 +1,14 @@
-import { Strings } from '../../locales';
+import {
+  Strings,
+  createLazyStringsArray,
+  createLazyStringsObject,
+} from '../../locales';
 import {
   InputKeyboardType,
   PaymentFieldKeys,
   PaymentModeType,
 } from '../../types';
+import { amountValidate, getCurrencySign } from '@zonofi/common';
 
 // Initial data for payment mode options in dropdown
 export const initialPaymentModeData = [
@@ -15,8 +20,8 @@ export const initialPaymentModeData = [
   { label: PaymentModeType.CREDIT_CARD, value: PaymentModeType.CREDIT_CARD },
 ];
 
-// Default payment fields for all payment modes
-export const defaultPaymentDetails = [
+// Getter function for default payment details
+const getDefaultPaymentDetailsInternal = () => [
   {
     key: PaymentFieldKeys.PAYMENT_MODE,
     label: Strings.PAYMENT_MODE,
@@ -26,9 +31,10 @@ export const defaultPaymentDetails = [
   {
     key: PaymentFieldKeys.AMOUNT_PAID,
     label: Strings.AMOUNT_PAID,
-    prefix: Strings.RUPEE_SIGN,
+    prefix: getCurrencySign(),
     keyboardType: InputKeyboardType.NUMBER,
     required: true,
+    validateInput: amountValidate,
   },
   {
     key: PaymentFieldKeys.PAYMENT_DATE,
@@ -49,8 +55,13 @@ export const defaultPaymentDetails = [
   },
 ];
 
-// Common fields shared across multiple payment modes
-export const commonFields = [
+// Export using generic proxy helper
+export const defaultPaymentDetails = createLazyStringsArray(
+  getDefaultPaymentDetailsInternal
+);
+
+// Getter function for common fields
+const getCommonFieldsInternal = () => [
   { key: PaymentFieldKeys.BANK_NAME, label: Strings.BANK_NAME, required: true },
   {
     key: PaymentFieldKeys.BANK_ACCOUNT_NUMBER,
@@ -62,69 +73,85 @@ export const commonFields = [
   },
 ];
 
-export const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
-  [PaymentModeType.CASH]: commonFields.filter(
-    (field) =>
-      field.key !== PaymentFieldKeys.BANK_NAME &&
-      field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
-  ),
-  [PaymentModeType.UPI]: [
-    ...commonFields.filter(
+// Export using generic proxy helper
+export const commonFields = createLazyStringsArray(getCommonFieldsInternal);
+
+// Getter function for payment type fields
+const getPaymentTypeFieldsInternal = (): Record<
+  PaymentModeType,
+  typeof commonFields
+> => {
+  const common = getCommonFieldsInternal();
+
+  return {
+    [PaymentModeType.CASH]: common.filter(
       (field) =>
         field.key !== PaymentFieldKeys.BANK_NAME &&
         field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
     ),
-    { key: PaymentFieldKeys.UPI_ID, label: Strings.UPI_ID, required: true },
-    {
-      key: PaymentFieldKeys.BANK_REFERENCE,
-      label: Strings.UTR_NO,
-      required: true,
-    },
-  ],
-  [PaymentModeType.CREDIT_CARD]: [
-    ...commonFields.filter(
-      (field) =>
-        field.key !== PaymentFieldKeys.BANK_NAME &&
-        field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
-    ),
-    {
-      key: PaymentFieldKeys.CARD_NUMBER,
-      label: Strings.CREDIT_DEBIT_NUMBER,
-      required: true,
-    },
-    { key: PaymentFieldKeys.CARD_TYPE, label: Strings.CARD_TYPE },
-    { key: PaymentFieldKeys.PAYMENT_PROVIDER, label: Strings.PROVIDER },
-  ],
-  [PaymentModeType.BNTR]: [
-    ...commonFields.map((field) =>
-      field.key === PaymentFieldKeys.BANK_ACCOUNT_NUMBER
-        ? { ...field, required: true }
-        : field
-    ),
-    {
-      key: PaymentFieldKeys.BANK_REFERENCE,
-      label: Strings.UTR_NO,
-      required: true,
-    },
-  ],
-  [PaymentModeType.CHQ]: [
-    {
-      key: PaymentFieldKeys.INSTRUMENT_NUMBER,
-      label: Strings.CHEQUE_NUMBER,
-      required: true,
-    },
-    ...commonFields,
-  ],
-  [PaymentModeType.DD]: [
-    {
-      key: PaymentFieldKeys.INSTRUMENT_NUMBER,
-      label: Strings.DEMAND_DRAFT_NUMBER,
-      required: true,
-    },
-    ...commonFields.map((field) =>
-      field.key === PaymentFieldKeys.BANK_ACCOUNT_NUMBER
-        ? { ...field, required: true }
-        : field
-    ),
-  ],
+    [PaymentModeType.UPI]: [
+      ...common.filter(
+        (field) =>
+          field.key !== PaymentFieldKeys.BANK_NAME &&
+          field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
+      ),
+      { key: PaymentFieldKeys.UPI_ID, label: Strings.UPI_ID, required: true },
+      {
+        key: PaymentFieldKeys.BANK_REFERENCE,
+        label: Strings.UTR_NO,
+        required: true,
+      },
+    ],
+    [PaymentModeType.CREDIT_CARD]: [
+      ...common.filter(
+        (field) =>
+          field.key !== PaymentFieldKeys.BANK_NAME &&
+          field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
+      ),
+      {
+        key: PaymentFieldKeys.CARD_NUMBER,
+        label: Strings.CREDIT_DEBIT_NUMBER,
+        required: true,
+      },
+      { key: PaymentFieldKeys.CARD_TYPE, label: Strings.CARD_TYPE },
+      { key: PaymentFieldKeys.PAYMENT_PROVIDER, label: Strings.PROVIDER },
+    ],
+    [PaymentModeType.BNTR]: [
+      ...common.map((field) =>
+        field.key === PaymentFieldKeys.BANK_ACCOUNT_NUMBER
+          ? { ...field, required: true }
+          : field
+      ),
+      {
+        key: PaymentFieldKeys.BANK_REFERENCE,
+        label: Strings.UTR_NO,
+        required: true,
+      },
+    ],
+    [PaymentModeType.CHQ]: [
+      {
+        key: PaymentFieldKeys.INSTRUMENT_NUMBER,
+        label: Strings.CHEQUE_NUMBER,
+        required: true,
+      },
+      ...common,
+    ],
+    [PaymentModeType.DD]: [
+      {
+        key: PaymentFieldKeys.INSTRUMENT_NUMBER,
+        label: Strings.DEMAND_DRAFT_NUMBER,
+        required: true,
+      },
+      ...common.map((field) =>
+        field.key === PaymentFieldKeys.BANK_ACCOUNT_NUMBER
+          ? { ...field, required: true }
+          : field
+      ),
+    ],
+  };
 };
+
+// Export using generic proxy helper
+export const paymentTypeFields = createLazyStringsObject(
+  getPaymentTypeFieldsInternal
+);

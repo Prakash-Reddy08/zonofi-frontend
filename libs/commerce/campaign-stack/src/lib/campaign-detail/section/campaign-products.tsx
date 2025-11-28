@@ -10,10 +10,10 @@ import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { CampaignProductList } from '../views/campaign-product-list';
 import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from '../../create-campaigns/views/create-campaign-dropdown';
 

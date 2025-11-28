@@ -10,7 +10,6 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState, useContext } from 'react';
-import 'react-modern-drawer/dist/index.css';
 import { v4 } from 'uuid';
 import {
   FormControl,
@@ -41,8 +40,8 @@ import {
   dispatch,
   showToast,
   CatalogueView,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface Details {
   id: string;
@@ -391,7 +390,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         header={
           module === 'Mfa' ? Strings.USER_SETTINGS : Strings.MANAGE_SETTINGS
         }
-        subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
+        subHeader={!_.isEmpty(selectedId) ? (details?.title ?? '') : ''}
         onClose={() => {
           setUpdatedSettings([]);
           onClose();

@@ -90,15 +90,30 @@
           border: 1px dashed #32a7e8;
           background-color: #ebf6fd;
 
-          .agent-file-drag-over {
+          &.agent-file-drag-over {
             border: 2px dashed #007bff;
             background-color: #f0f8ff;
+          }
+          &.error-msg-handler {
+            border: 1px dashed red;
+            background-color: transparent;
           }
 
           &-content {
             display: flex;
             gap: 8px;
             align-items: center;
+            &-error {
+              color: red;
+              font-size: 14px;
+              display: flex;
+              gap: 4px;
+              justify-content: center;
+              align-items: center;
+              &-close {
+                cursor: pointer;
+              }
+            }
 
             &-text {
               display: flex;
@@ -241,6 +256,11 @@
       font-size: 14px;
       line-height: 20px;
       cursor: pointer;
+      &:disabled {
+        background-color: #8ecff5 !important; 
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
     }
   }
 }

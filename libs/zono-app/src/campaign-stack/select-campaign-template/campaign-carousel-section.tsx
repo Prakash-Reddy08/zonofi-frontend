@@ -51,9 +51,7 @@ export const CampaignCarouselSection: React.FC<
           <Text
             style={[
               globalStyles.ttHovesMedium12,
-              {
-                color: colors['lightTheme'].black,
-              },
+              { color: colors['lightTheme'].black },
             ]}
           >
             {Strings.PRODUCT_NAME}

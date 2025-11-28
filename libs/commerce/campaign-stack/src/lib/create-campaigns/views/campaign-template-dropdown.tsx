@@ -65,8 +65,8 @@ export const CampaignTemplateDropDown: React.FC<
                   )
                     ? item?.value
                     : item?.id === CampaignMessage.CUSTOM_MESSAGE
-                    ? CampaignMessage.CUSTOM_MESSAGE
-                    : ''
+                      ? CampaignMessage.CUSTOM_MESSAGE
+                      : ''
                 }
                 options={Object.values(CampaignMessage)
                   ?.filter(

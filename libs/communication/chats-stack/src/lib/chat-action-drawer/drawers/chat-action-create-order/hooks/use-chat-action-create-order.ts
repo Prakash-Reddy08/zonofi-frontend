@@ -93,7 +93,7 @@ export const useChatActionCreateOrder = () => {
     useState(false);
   const [footerFocusedAction, setFooterFocusedAction] =
     useState<FooterFocusedAction | null>(null);
-  const campaignId = null || '';
+  const campaignId = '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
@@ -111,26 +111,34 @@ export const useChatActionCreateOrder = () => {
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
-    if (pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path) {
-      return CurrentPage.THREAD_GROUPS;
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
     }
-
     return CurrentPage.THREADS;
   }, []);
 
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : currentPage === CurrentPage.THREAD_GROUPS
-        ? actionDrawer?.customerId || ''
-        : '',
-    [currentChannel, currentPage, selectedCustomer]
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
+  );
+
+  const communicationChannelId = useMemo(
+    () =>
+      [CurrentPage.GROUP_THREADS, CurrentPage.GROUP_THREADS].includes(
+        currentPage
+      )
+        ? currentChannel?.id
+        : undefined,
+    [currentChannel, currentPage]
   );
 
   console.log(
@@ -165,14 +173,14 @@ export const useChatActionCreateOrder = () => {
   const isOpen = useMemo(
     () =>
       currentPage === CurrentPage.THREADS ||
-      currentPage === CurrentPage.THREAD_GROUPS
+      currentPage === CurrentPage.GROUP_THREADS
         ? actionDrawer?.open
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? cartModalState || false
-        : false,
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? cartModalState || false
+          : false,
     [actionDrawer, cartModalState, currentPage]
   );
 
@@ -244,7 +252,7 @@ export const useChatActionCreateOrder = () => {
     setIsReferenceDrawerOpen(false);
     if (
       currentPage === CurrentPage.THREADS ||
-      currentPage === CurrentPage.THREAD_GROUPS
+      currentPage === CurrentPage.GROUP_THREADS
     ) {
       dispatch(closeChatActionDrawer());
       dispatch(
@@ -324,6 +332,7 @@ export const useChatActionCreateOrder = () => {
           if (poFileIds && poFileIds?.length !== 0) {
             checkoutOrderAPI({
               customerId: customerId || '',
+              communicationChannelId: communicationChannelId || undefined,
               sellerWorkspaceId: selectedPrincipal?.sellerId,
               poFileIds: poFileIds,
             }).then((checkoutRes) => {
@@ -377,6 +386,7 @@ export const useChatActionCreateOrder = () => {
       addToCartAPI({
         body: {
           customerId: customerId || '',
+          communicationChannelId: communicationChannelId || undefined,
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           lines: [

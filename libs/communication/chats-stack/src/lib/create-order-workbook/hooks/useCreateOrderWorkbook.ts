@@ -17,15 +17,24 @@ import {
   useGetCfaProductsListMutation,
   usePublishToBotMutation,
   useUpdateActiveOrderItemMutation,
+  useGetIsUserPermitted,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined, set } from 'lodash';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
-import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {
+  CurrentPage,
+  FooterFocusedAction,
+} from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 import { v4 as uuidv4 } from 'uuid';
-import { ChatActionType, toMinorCurrency } from '@zonofi/common';
+import {
+  ChatActionType,
+  getFormattedAmount,
+  toMajorCurrency,
+  toMinorCurrency,
+} from '@zonofi/common';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -88,11 +97,6 @@ interface useCreateOrderWorkbookProps {
   ) => void;
   replaceUnmappedProductAPIResponse: any;
 }
-export enum CurrentPage {
-  THREADS = 'THREADS',
-  SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
-  CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
-}
 
 export const useCreateOrderWorkbook = ({
   callCartAPI,
@@ -124,6 +128,7 @@ export const useCreateOrderWorkbook = ({
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { orderText } = actionDrawer;
+  const { entityId: orderId, orderStatus } = actionDrawer;
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const isUserAllowedToEditPrice = useGetIsUserPermitted([
@@ -147,6 +152,7 @@ export const useCreateOrderWorkbook = ({
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
+
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -154,27 +160,50 @@ export const useCreateOrderWorkbook = ({
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
+    }
     return CurrentPage.THREADS;
   }, []);
+  const isDraftOrder = useMemo(() => {
+    return [
+      OrderStatusEnum.ORDER_CREATED,
+      OrderStatusEnum.ADDING_ITEMS,
+      OrderStatusEnum.DRAFT,
+    ].includes(cartAPIResponse?.data?.files?.[0]?.status || '');
+  }, [cartAPIResponse]);
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId || actionDrawer?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
     [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
+
+  const communicationChannelId = useMemo(
+    () =>
+      [CurrentPage.GROUP_THREADS].includes(currentPage)
+        ? currentChannel?.id
+        : undefined,
+    [currentChannel, currentPage]
+  );
+
   const currentPoNumber = useMemo(
     () =>
-      cartAPIResponse?.data?.files?.find(
-        (file: PoFile) => file?.number && file?.number.trim()
-      )?.number,
-    [cartAPIResponse]
+      orderId && orderStatus === 'SubmittedByCustomer'
+        ? cartAPIResponse?.data?.poNumber
+        : cartAPIResponse?.data?.files?.find(
+            (file: PoFile) => file?.number && file?.number.trim()
+          )?.number,
+    [cartAPIResponse, orderId, orderStatus]
   );
+
   const onChangeValue = (
     name: keyof RowItem,
     value: string,
@@ -215,6 +244,7 @@ export const useCreateOrderWorkbook = ({
       await addToCartAPI({
         body: {
           customerId: customerId || '',
+          communicationChannelId: communicationChannelId || undefined,
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           poFileId: poFileId ? poFileId : '',
@@ -543,6 +573,10 @@ export const useCreateOrderWorkbook = ({
         triggerFooterKeyboardEvent &&
         footerFocusedAction === FooterFocusedAction.CHECKOUT
       ) {
+        if (isDraftOrder) {
+          setFooterFocusedAction(FooterFocusedAction.DRAFT);
+          return;
+        }
         setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
         return;
       }
@@ -685,7 +719,7 @@ export const useCreateOrderWorkbook = ({
       setShowDropdown(false);
       setActiveProductItem(-1);
     }
-  }, [searchKey]);
+  }, [searchKey, customerId]);
 
   useEffect(() => {
     if (showDropdown && searchKey?.length === 0) {
@@ -702,7 +736,7 @@ export const useCreateOrderWorkbook = ({
         },
       });
     }
-  }, [searchKey, showDropdown]);
+  }, [searchKey, showDropdown, customerId]);
 
   useEffect(() => {
     setDataRows(() => {
@@ -749,6 +783,7 @@ export const useCreateOrderWorkbook = ({
           .then((res: any) => {
             dispatch(
               updateChatActionDrawer({
+                ...actionDrawer,
                 open: true,
                 type: ChatActionType.CREATE_ORDER,
                 customerId: actionDrawer?.customerId || customerId,
@@ -780,7 +815,11 @@ export const useCreateOrderWorkbook = ({
       return {
         productTitle: line?.product?.description || '<Invalid Name>',
         price: Number(line?.unitPrice),
-        discount: Number(line?.lineDiscount?.discount) || undefined,
+        discount: line?.lineDiscount?.discount
+          ? line?.lineDiscount?.discountType === 'percent'
+            ? Number(line?.lineDiscount?.discount)
+            : toMajorCurrency(Number(line?.lineDiscount?.discount))
+          : undefined,
         qty: line?.quantity,
         total: Number(line?.discountedLinePrice) || 0,
         action: '',

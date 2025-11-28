@@ -61,7 +61,6 @@ export const OrderAssignTagModal = React.forwardRef(
       isFullView,
       onToggleFullView,
     } = props;
-    const snapPoints = React.useMemo(() => ['60%'], []);
     const onClose = () => {
       onToggleFullView();
       ref?.current?.close();
@@ -178,7 +177,7 @@ export const OrderAssignTagModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        enableDynamicSizing
         onBackdropPress={onClose}
         activeOffsetY={[-300, 300]}
       >

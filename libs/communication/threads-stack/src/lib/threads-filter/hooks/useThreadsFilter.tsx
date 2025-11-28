@@ -914,8 +914,8 @@ export const useThreadsFilter = () => {
       threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
         ? 'C'
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-        ? 'THT'
-        : 'THG';
+          ? 'THT'
+          : 'THG';
 
     applyThreadFilter({
       workspaceId,
@@ -951,8 +951,8 @@ export const useThreadsFilter = () => {
         threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
           ? 'C'
           : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-          ? 'THT'
-          : 'THG';
+            ? 'THT'
+            : 'THG';
       listThreadFilters({
         workspaceId,
         body: {

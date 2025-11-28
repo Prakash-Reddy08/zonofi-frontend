@@ -4,6 +4,7 @@ import {
   DrawerWrapperNew,
   ZoAvatar,
   ZoButton,
+  GetString,
 } from '@zonofi/zo-components';
 import React, { useMemo } from 'react';
 import './add-member-to-group-drawer.scss';
@@ -12,6 +13,7 @@ import { useAddMemberToGroupDrawer } from './hooks/use-add-member-to-group-drawe
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { teamMembersConfig } from './hooks/configs/team-member-config';
 import { customerConfig } from './hooks/configs/customers-config';
+import { existCustomerConfig } from './hooks/configs/exist-customers-config';
 import {
   CustomerData,
   dispatch,
@@ -51,7 +53,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   drawerVariant = 'teamMembers',
   groupCustomers = [],
   groupTeamMembers = [],
-  headerText = 'Add Team Member to Group',
+  headerText,
   multiSelect = true,
   onAddCustomers,
   onAddMembers,
@@ -68,10 +70,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   const {
     clearPageSelection,
     clearSelection,
-    currentSelected,
     currentVariant,
     data,
-    getSelectedObjects,
     isAdding,
     isLoading,
     lastPage,
@@ -103,9 +103,23 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   });
 
   const suggestedCustomers = useMemo(() => {
-    if (!currentChannel?.customers || currentVariant !== 'customers') {
+    if (
+      !currentChannel?.customers ||
+      currentVariant !== 'customers' ||
+      pageNo !== 1
+    ) {
       return [];
     }
+
+    const suggestedIds = currentChannel.customers.map((c) => c.inviteId);
+    const hasSuggestedInCurrentData = data.some((item) =>
+      suggestedIds.includes(item.id)
+    );
+
+    if (!hasSuggestedInCurrentData) {
+      return [];
+    }
+
     return currentChannel.customers.map((customer) => ({
       id: customer.inviteId,
       name: customer.name || '',
@@ -114,40 +128,68 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       isActive: 1,
       _isSuggested: true,
     })) as unknown as CustomerData[];
-  }, [currentChannel?.customers, currentVariant]);
+  }, [currentChannel?.customers, currentVariant, pageNo, data]);
 
   const selectAllInPage = () => {
-    const customerIdsInPage = data
-      .filter((item) => item?.isActive === 1)
-      .map((item) => item.id);
+    const itemsToAdd =
+      currentVariant === 'teamMembers'
+        ? data
+        : data.filter((item) => item?.isActive === 1);
 
-    const teamMemberIdsInPage = data.map((item) => item.id);
-
-    setSelected((prev) => ({
-      ...prev,
-      [currentVariant]: {
-        ...prev[currentVariant],
-        [pageNo]:
-          currentVariant === 'teamMembers'
-            ? teamMemberIdsInPage
-            : customerIdsInPage,
-      },
-    }));
+    setSelected((prev) => {
+      const currentList = prev[currentVariant];
+      const existingIds = new Set(currentList.map((item) => item.id));
+      const newItems = itemsToAdd.filter((item) => !existingIds.has(item.id));
+      return {
+        ...prev,
+        [currentVariant]: [...currentList, ...newItems],
+      };
+    });
   };
+
+  const allDataIncludingSuggested = useMemo(() => {
+    return currentVariant === 'customers'
+      ? [
+          ...suggestedCustomers,
+          ...data.filter(
+            (item) =>
+              !suggestedCustomers.some((suggested) => suggested.id === item.id)
+          ),
+        ]
+      : data;
+  }, [currentVariant, data, suggestedCustomers]);
+
+  const selectableItemsOnPage = useMemo(() => {
+    return currentVariant === 'customers'
+      ? allDataIncludingSuggested.filter((item) => item?.isActive === 1)
+      : allDataIncludingSuggested;
+  }, [currentVariant, allDataIncludingSuggested]);
+
+  const selectedItemsOnCurrentPage = useMemo(() => {
+    const currentPageIds = new Set(
+      allDataIncludingSuggested.map((item) => item.id)
+    );
+    return selected[currentVariant].filter((selected) =>
+      currentPageIds.has(selected.id)
+    );
+  }, [currentVariant, selected, allDataIncludingSuggested]);
 
   const checkboxData = {
     checkboxIcon: (() => {
       if (!multiSelect) return '';
-      if (currentSelected?.length === 0) {
+      if (selectedItemsOnCurrentPage.length === 0) {
         return SHARED_SVGS.UncheckedBox;
-      } else if (currentSelected?.length === data?.length) {
+      } else if (
+        selectedItemsOnCurrentPage.length === selectableItemsOnPage.length &&
+        selectableItemsOnPage.length > 0
+      ) {
         return SHARED_SVGS.CheckBoxZonoBlue;
       }
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       if (!multiSelect) return;
-      currentSelected?.length === data?.length
+      selectedItemsOnCurrentPage.length === selectableItemsOnPage.length
         ? clearPageSelection()
         : selectAllInPage();
     },
@@ -164,7 +206,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   );
 
   const customerColumns = useReactTableCell(
-    customerConfig,
+    drawerVariant === 'both' ? customerConfig : existCustomerConfig,
     () => {},
     '',
     () => {},
@@ -179,22 +221,87 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     [currentVariant, teamMemberColumns, customerColumns]
   );
 
-  const getColumnData = () => {
-    const allData =
-      currentVariant === 'customers'
-        ? [
-            ...suggestedCustomers,
-            ...data.filter(
-              (item) =>
-                !suggestedCustomers.some(
-                  (suggested) => suggested.id === item.id
-                )
-            ),
-          ]
-        : data;
+  const onAddMemberClick = (selectedState?: typeof selected) => {
+    const selection = selectedState ?? selected;
+    const selectedMembers: any[] = selection.teamMembers.map((member) => ({
+      id: member.id,
+      name: member.name,
+      mobile: member.mobile,
+      title: member.teamMemberRole?.[0]?.title || '',
+      userType: member.userType,
+    }));
 
-    return allData.map((item) => {
-      const isSelected = currentSelected.includes(item.id);
+    const selectedCustomersFromData = selection.customers.map((customer) => ({
+      id: customer.id,
+      name: customer.name,
+      mobile: customer.mobile,
+    }));
+
+    const allSelectedCustomerIds = new Set<string>(
+      selection.customers.map((c) => c.id)
+    );
+
+    const selectedSuggestedCustomers = suggestedCustomers
+      .filter((customer) => allSelectedCustomerIds.has(customer.id))
+      .map((customer) => ({
+        id: customer.id,
+        name: customer.name,
+        mobile: customer.mobile,
+      }));
+
+    const allSelectedCustomers: any[] = [
+      ...selectedCustomersFromData,
+      ...selectedSuggestedCustomers.filter(
+        (suggested) =>
+          !selectedCustomersFromData.some(
+            (selected) => selected.id === suggested.id
+          )
+      ),
+    ];
+
+    if (useInternalHandler) {
+      onAddClick();
+    }
+
+    if (addCustomersToRedux) {
+      dispatch(
+        updateChatActionDrawer({
+          ...actionDrawer,
+          subType: 'addCustomerToGroup',
+          customerId: allSelectedCustomers[0]?.id,
+          openCustomerSelectionDrawer: false,
+          open: true,
+        })
+      );
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: allSelectedCustomers[0]?.id,
+          name: allSelectedCustomers[0]?.name,
+        })
+      );
+    }
+
+    if (onConfirm) {
+      onConfirm({
+        teamMembers: selectedMembers,
+        customers: allSelectedCustomers,
+      });
+    }
+
+    if (onAddMembers) {
+      onAddMembers(selectedMembers);
+    }
+
+    if (onAddCustomers) {
+      onAddCustomers(allSelectedCustomers);
+    }
+  };
+
+  const getColumnData = () => {
+    return allDataIncludingSuggested.map((item) => {
+      const isSelected = selected[currentVariant].some(
+        (selected) => selected.id === item.id
+      );
       const isSuggested = '_isSuggested' in item && item._isSuggested === true;
 
       if (currentVariant === 'teamMembers') {
@@ -229,7 +336,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 alt=""
                 width={16}
                 height={16}
-                onClick={() => toggleSelect(item.id)}
+                onClick={() => toggleSelect(item)}
                 className="team-member-checkbox"
               />
             ),
@@ -247,7 +354,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       const isActiveCustomer = customerItem.isActive === 1;
 
       return {
-        customer: {
+        customerName: {
           title: (
             <div className="team-member-container primary-font-regular">
               <ZoAvatar
@@ -295,100 +402,110 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
               width={16}
               height={16}
               onClick={() => {
-                if (isActiveCustomer) toggleSelect(item.id);
+                if (isActiveCustomer) toggleSelect(item);
               }}
               className="team-member-checkbox"
             />
           ),
         },
+        customer: (
+          <div className="team-member-container primary-font-regular">
+            <ZoAvatar
+              title={
+                typeof customerItem.name === 'string'
+                  ? customerItem.name
+                  : 'Default Title'
+              }
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
+            <div className="team-member-container-right primary-font-regular">
+              <div
+                style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+              >
+                <span>{customerItem.name}</span>
+                {isSuggested && (
+                  <span
+                    style={{
+                      fontSize: '10px',
+                      color: '#1890ff',
+                      backgroundColor: '#e6f7ff',
+                      padding: '2px 6px',
+                      borderRadius: '4px',
+                      fontWeight: 500,
+                    }}
+                  >
+                    Suggested
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        ),
+        // <img
+        //   src={
+        //     isActiveCustomer
+        //       ? isSelected
+        //         ? SHARED_SVGS.CheckBoxZonoBlue
+        //         : SHARED_SVGS.UncheckedBox
+        //       : SHARED_SVGS.CheckBoxDisable
+        //   }
+        //   alt=""
+        //   width={16}
+        //   height={16}
+        //   onClick={() => {
+        //     if (isActiveCustomer) toggleSelect(item);
+        //   }}
+        //   className="team-member-checkbox"
+        // />
+
         customerCode: customerItem.distributorCode || '-',
         mobileNumber: customerItem.mobile || '-',
+        action: (
+          <div
+            className="team-member-action"
+            onClick={() => {
+              let updatedSelection: typeof selected | null = null;
+              setSelected((prev) => {
+                const currentList = prev[currentVariant];
+                const existingIndex = currentList.findIndex(
+                  (x) => x.id === item.id
+                );
+
+                const newList =
+                  existingIndex !== -1
+                    ? currentList
+                    : multiSelect
+                      ? [...currentList, item]
+                      : [item];
+
+                const updated = {
+                  ...prev,
+                  [currentVariant]: newList,
+                };
+                updatedSelection = updated;
+                return updated;
+              });
+
+              onAddMemberClick(updatedSelection ?? undefined);
+            }}
+          >
+            <GetString
+              text="Select & Create Order"
+              fontStyle="semibold"
+              fontSize="14px"
+              fontColor="#32a7e8"
+              style={{ cursor: 'pointer' }}
+            />
+          </div>
+        ),
       };
     });
   };
 
-  const onAddMemberClick = () => {
-    const selectedMembers: any[] = getSelectedObjects().teamMembers.map(
-      (member) => ({
-        id: member.id,
-        name: member.name,
-        mobile: member.mobile,
-        title: member.teamMemberRole?.[0]?.title || '',
-        userType: member.userType,
-      })
-    );
-
-    const selectedCustomersFromData = getSelectedObjects().customers.map(
-      (customer) => ({
-        id: customer.id,
-        name: customer.name,
-        mobile: customer.mobile,
-      })
-    );
-
-    const allSelectedCustomerIds = new Set<string>();
-    Object.values(selected.customers).forEach((pageIds: string[]) => {
-      pageIds.forEach((id) => allSelectedCustomerIds.add(id));
-    });
-
-    const selectedSuggestedCustomers = suggestedCustomers
-      .filter((customer) => allSelectedCustomerIds.has(customer.id))
-      .map((customer) => ({
-        id: customer.id,
-        name: customer.name,
-        mobile: customer.mobile,
-      }));
-
-    const allSelectedCustomers: any[] = [
-      ...selectedCustomersFromData,
-      ...selectedSuggestedCustomers.filter(
-        (suggested) =>
-          !selectedCustomersFromData.some(
-            (selected) => selected.id === suggested.id
-          )
-      ),
-    ];
-
-    if (useInternalHandler) {
-      onAddClick();
-    }
-
-    if (addCustomersToRedux) {
-      dispatch(
-        updateChatActionDrawer({
-          ...actionDrawer,
-          customerId: allSelectedCustomers[0]?.id,
-          openCustomerSelectionDrawer: false,
-          open: true,
-        })
-      );
-      dispatch(
-        updateSelectedCustomerDetails({
-          id: allSelectedCustomers[0]?.id,
-          name: allSelectedCustomers[0]?.name,
-        })
-      );
-    }
-
-    if (onConfirm) {
-      onConfirm({
-        teamMembers: selectedMembers,
-        customers: allSelectedCustomers,
-      });
-    }
-
-    if (onAddMembers) {
-      onAddMembers(selectedMembers);
-    }
-
-    if (onAddCustomers) {
-      onAddCustomers(allSelectedCustomers);
-    }
-  };
-
   return (
     <DrawerWrapperNew
-      width="45%"
+      width="58%"
       open={open}
       onClose={onClose}
       variant="default"
@@ -396,7 +513,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       <div className="add-member-to-group-drawer">
         <div className="add-member-to-group-drawer-header">
           <span className="add-member-to-group-drawer-header-text primary-font-semibold">
-            {headerText}
+            {headerText
+              ? headerText
+              : selectedTab === 0
+                ? 'Add Team Members to the Group'
+                : 'Add Customers to the Group'}
           </span>
           <img
             src={SHARED_SVGS.CloseIconNew}
@@ -462,30 +583,37 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             )}
           </div>
         </div>
-        <div className="add-member-to-group-drawer-footer">
-          <div className="add-member-to-group-drawer-footer-left">
-            <span className="member-count-text primary-font-regular">
-              {totalCustomersSelected + totalTeamMembersSelected} Selected
-            </span>
-            {totalCustomersSelected + totalTeamMembersSelected > 0 && (
-              <span
-                className="clear-selection-text-btn primary-font-regular"
-                onClick={clearSelection}
-              >
-                Clear Selection
+        {((currentVariant === 'teamMembers' && totalTeamMembersSelected > 0) ||
+          (drawerVariant === 'both' && totalCustomersSelected > 0)) && (
+          <div className="add-member-to-group-drawer-footer">
+            <div className="add-member-to-group-drawer-footer-left">
+              <span className="member-count-text primary-font-regular">
+                {totalCustomersSelected + totalTeamMembersSelected} Selected
               </span>
-            )}
+              {totalCustomersSelected + totalTeamMembersSelected > 0 && (
+                <span
+                  className="clear-selection-text-btn primary-font-regular"
+                  onClick={clearSelection}
+                >
+                  Clear Selection
+                </span>
+              )}
+            </div>
+            <div className="add-member-to-group-drawer-footer-right">
+              <ZoButton
+                onClick={onClose}
+                label="Cancel"
+                className="cancel-btn"
+              />
+              <ZoButton
+                onClick={() => onAddMemberClick(selected)}
+                label={drawerVariant === 'both' ? 'Add' : buttonText}
+                className="add-btn"
+                isLoading={useInternalHandler && isAdding}
+              />
+            </div>
           </div>
-          <div className="add-member-to-group-drawer-footer-right">
-            <ZoButton onClick={onClose} label="Cancel" className="cancel-btn" />
-            <ZoButton
-              onClick={onAddMemberClick}
-              label={buttonText}
-              className="add-btn"
-              isLoading={useInternalHandler && isAdding}
-            />
-          </div>
-        </div>
+        )}
       </div>
     </DrawerWrapperNew>
   );

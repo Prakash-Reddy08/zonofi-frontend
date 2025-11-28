@@ -2,9 +2,9 @@ import {
   OrderedUserType,
   OrderStatusEnum,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { useGetIsUserPermitted } from '../get-is-user-permitted';
 
 interface OrderDetailsPermissionsParams {
   orderStatus: OrderStatusEnum;

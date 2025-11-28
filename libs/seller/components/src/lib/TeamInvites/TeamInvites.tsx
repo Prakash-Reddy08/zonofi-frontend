@@ -15,13 +15,11 @@ import {
   dispatch,
   updateSearchKey,
   getSearchKey,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { TeamInvitesHeader } from './TeamInvitesHeader';
 import { TeamInvitesList } from './TeamInviteList';
-import {
-  UseTableConfigSelector,
-  useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { CustomHeader, Toast } from '@zonofi/seller-design-system';
 import { debounce } from 'lodash';
 interface TeamInvitesProps {}

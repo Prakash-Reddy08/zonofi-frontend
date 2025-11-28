@@ -24,9 +24,9 @@ import {
   Button,
   AddAction,
   TexWithTruncate,
-  getConfigBasedHeaderText,
   AddToCart,
   AddToOrder,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Text, TouchableOpacity, View, Image } from 'react-native';
@@ -128,14 +128,27 @@ export const useReactTableCell = (
         return (
           <CustomPopUp
             icon={
-              <Icon
-                type={'material'}
-                name={'info'}
-                color={info ? colors.steelBlue.color : colors.manatee.color}
+              // <Icon
+              //   type={'material'}
+              //   name={'info'}
+              //   color={info ? colors.steelBlue.color : colors.manatee.color}
+              //   style={{
+              //     fontSize: 15,
+              //     marginLeft: 2,
+              //     marginRight: -5,
+              //   }}
+              // />
+              <img
+                src={info ? SHARED_SVGS.InfoIconBlue : SHARED_SVGS.InputInfo}
+                alt="info icon"
                 style={{
-                  fontSize: 15,
+                  width: 20,
+                  height: 20,
                   marginLeft: 2,
                   marginRight: -5,
+                  marginTop: 3,
+                  cursor: 'pointer',
+                  filter: info ? 'none' : 'grayscale(0.6)',
                 }}
               />
             }
@@ -148,7 +161,7 @@ export const useReactTableCell = (
             onOpen={() => setInfo(true)}
             onClose={() => setInfo(false)}
             content={
-              <span>
+              <span style={{ marginTop: '-3px' }}>
                 {headerExtra?.iconTextArray ? (
                   <div className="info-text-container">
                     {headerExtra.iconTextArray.map((each) => (
@@ -159,7 +172,10 @@ export const useReactTableCell = (
                           className="info-text-container-each-item-img"
                         />
                         <span
-                          style={{ color: each?.textColor }}
+                          style={{
+                            color: each?.textColor,
+                            ...theme.fontConfig.regular,
+                          }}
                           className="info-text-container-each-item-text"
                         >
                           {each?.text}
@@ -442,11 +458,7 @@ export const useReactTableCell = (
               )}
             </div>
           )}
-
-          {/* ✅ Header Text */}
-          {getConfigBasedHeaderText(headerText)}
-
-          {/* ✅ Extra Element (non-linkButton) */}
+          {headerText}
           {extraElement &&
             extraElement.type !== 'linkButton' &&
             headerExtras(extraElement)}

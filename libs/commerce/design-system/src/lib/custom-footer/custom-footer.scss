@@ -1,0 +1,33 @@
+.custom_footer {
+  flex: 1;
+  height: 55px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid #2b355f1a;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box; /* prevents overflow */
+
+  &-container {
+    position: fixed;
+    bottom: 8px;
+    width: 90vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 10px;
+    box-sizing: border-box;
+  }
+
+  &-left {
+    display: flex;
+    align-items: center;
+  }
+
+  &-right {
+    display: flex;
+    align-items: center;
+  }
+}

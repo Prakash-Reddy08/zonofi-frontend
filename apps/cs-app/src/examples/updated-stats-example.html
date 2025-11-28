@@ -1,180 +1,232 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  
-  <title>CS App - Parameter Propagation Example</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 20px;
-      background: #f5f5f5;
-    }
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      background: white;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-    .example {
-      margin: 20px 0;
-      padding: 20px;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      background: #fafafa;
-    }
-    .code {
-      background: #f0f0f0;
-      padding: 10px;
-      border-radius: 3px;
-      font-family: monospace;
-      margin: 10px 0;
-      white-space: pre-wrap;
-    }
-    .highlight {
-      background: yellow;
-      padding: 2px 4px;
-      border-radius: 2px;
-    }
-    .success {
-      color: green;
-      font-weight: bold;
-    }
-    .info {
-      color: blue;
-      background: #e7f3ff;
-      padding: 10px;
-      border-radius: 5px;
-      margin: 10px 0;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>🚀 CS App - Parameter Propagation Example</h1>
-    
-    <div class="info">
-      <strong>How it works:</strong>
-      <ol>
-        <li>Parameters are passed to the launcher script via URL query string</li>
-        <li>The launcher extracts these parameters and adds them to the iframe URL</li>
-        <li>The launcher also sends parameters via postMessage for real-time communication</li>
-        <li>The iframe receives parameters through both URL and postMessage</li>
-      </ol>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+
+    <title>CS App - Parameter Propagation Example</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background: #f5f5f5;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      .example {
+        margin: 20px 0;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background: #fafafa;
+      }
+      .code {
+        background: #f0f0f0;
+        padding: 10px;
+        border-radius: 3px;
+        font-family: monospace;
+        margin: 10px 0;
+        white-space: pre-wrap;
+      }
+      .highlight {
+        background: yellow;
+        padding: 2px 4px;
+        border-radius: 2px;
+      }
+      .success {
+        color: green;
+        font-weight: bold;
+      }
+      .info {
+        color: blue;
+        background: #e7f3ff;
+        padding: 10px;
+        border-radius: 5px;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🚀 CS App - Parameter Propagation Example</h1>
+
+      <div class="info">
+        <strong>How it works:</strong>
+        <ol>
+          <li>
+            Parameters are passed to the launcher script via URL query string
+          </li>
+          <li>
+            The launcher extracts these parameters and adds them to the iframe
+            URL
+          </li>
+          <li>
+            The launcher also sends parameters via postMessage for real-time
+            communication
+          </li>
+          <li>
+            The iframe receives parameters through both URL and postMessage
+          </li>
+        </ol>
+      </div>
+
+      <div class="example">
+        <h3>✅ Current Implementation (Your stats.html approach)</h3>
+        <p>
+          This is how you're currently passing parameters -
+          <span class="success">Now enhanced!</span>
+        </p>
+
+        <div class="code">
+          &lt;script
+          src="https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/assets/launcher.js?<span
+            class="highlight"
+            >sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505</span
+          >"&gt;&lt;/script&gt;
+        </div>
+
+        <p><strong>What happens now:</strong></p>
+        <ul>
+          <li>
+            ✅ Launcher extracts <code>sellerWorkspaceId</code> from script URL
+          </li>
+          <li>
+            ✅ Iframe URL becomes:
+            <code
+              >https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/?sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505</code
+            >
+          </li>
+          <li>✅ Parameters also sent via postMessage for dynamic updates</li>
+          <li>
+            ✅ Your CS App receives parameters via the
+            <code>useIframeParams</code> hook
+          </li>
+        </ul>
+      </div>
+
+      <div class="example">
+        <h3>🔧 Multiple Parameters Example</h3>
+        <p>You can now pass multiple parameters:</p>
+
+        <div class="code">
+          &lt;script
+          src="https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/assets/launcher.js?<span
+            class="highlight"
+            >sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505&customerId=cust-123&theme=dark&locale=en-US</span
+          >"&gt;&lt;/script&gt;
+        </div>
+
+        <p>
+          <strong>Result:</strong> All parameters are automatically propagated
+          to the iframe!
+        </p>
+      </div>
+
+      <div class="example">
+        <h3>📋 How to Use Parameters in Your CS App</h3>
+        <p>
+          In your React components, use the <code>useIframeParams</code> hook:
+        </p>
+
+        <div class="code">
+          import { useIframeParams } from '../hooks/useIframeParams'; const
+          MyComponent = () => { const { getParam, getAllParams } =
+          useIframeParams(); // Get specific parameters const sellerWorkspaceId
+          = getParam('sellerWorkspaceId'); const customerId =
+          getParam('customerId'); const theme = getParam('theme'); const locale
+          = getParam('locale'); console.log('Seller Workspace ID:',
+          sellerWorkspaceId); console.log('All params:', getAllParams()); return
+          ( &lt;div&gt; &lt;h3&gt;Parameters received:&lt;/h3&gt;
+          &lt;p&gt;Workspace: {sellerWorkspaceId}&lt;/p&gt; &lt;p&gt;Customer:
+          {customerId}&lt;/p&gt; &lt;p&gt;Theme: {theme}&lt;/p&gt;
+          &lt;p&gt;Locale: {locale}&lt;/p&gt; &lt;/div&gt; ); };
+        </div>
+      </div>
+
+      <div class="example">
+        <h3>🔍 Testing & Debugging</h3>
+        <p>To see the parameter propagation in action:</p>
+        <ol>
+          <li>Open browser Developer Tools (F12)</li>
+          <li>Go to Console tab</li>
+          <li>Load a page with the launcher script</li>
+          <li>Look for these log messages:</li>
+        </ol>
+
+        <div class="code">
+          ✅ Script parameters extracted: {sellerWorkspaceId:
+          "aba9c750-ea37-4a1f-8d25-014b2209b505"} ✅ Built iframe URL:
+          https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/?sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505
+          ✅ Iframe is ready, sending parameters... ✅ Sending parameters to
+          iframe: {type: "INIT_PARAMS", params: {...}} ✅ Iframe created
+          successfully with parameters: {...}
+        </div>
+      </div>
+
+      <div class="example">
+        <h3>🎯 Real-world Usage Examples</h3>
+
+        <h4>E-commerce Integration:</h4>
+        <div class="code">
+          &lt;script
+          src="launcher.js?workspaceId=shop-123&customerId=user-456&cartId=cart-789&currency=USD"&gt;&lt;/script&gt;
+        </div>
+
+        <h4>Support Chat Integration:</h4>
+        <div class="code">
+          &lt;script
+          src="launcher.js?workspaceId=support-123&userId=user-456&ticketId=ticket-789&priority=high"&gt;&lt;/script&gt;
+        </div>
+
+        <h4>Multi-tenant SaaS:</h4>
+        <div class="code">
+          &lt;script
+          src="launcher.js?tenantId=company-123&userId=emp-456&role=admin&department=sales"&gt;&lt;/script&gt;
+        </div>
+      </div>
+
+      <div class="example">
+        <h3>🔒 Security Considerations</h3>
+        <ul>
+          <li>
+            ✅ Parameters are validated in the iframe using TypeScript types
+          </li>
+          <li>✅ PostMessage communication can verify origins in production</li>
+          <li>
+            ✅ Sensitive data should be passed via secure server-side APIs, not
+            URL parameters
+          </li>
+          <li>
+            ⚠️ URL parameters are visible in browser history and server logs
+          </li>
+        </ul>
+      </div>
+
+      <div class="info">
+        <strong>🎉 Summary:</strong><br />
+        Your existing approach with <code>stats.html</code> now automatically
+        works with enhanced parameter propagation! The launcher script extracts
+        parameters from its own URL and passes them to the iframe both via URL
+        parameters and postMessage for maximum compatibility and real-time
+        communication.
+      </div>
     </div>
 
-    <div class="example">
-      <h3>✅ Current Implementation (Your stats.html approach)</h3>
-      <p>This is how you're currently passing parameters - <span class="success">Now enhanced!</span></p>
-      
-      <div class="code">&lt;script
-  src="https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/assets/launcher.js?<span class="highlight">sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505</span>"&gt;&lt;/script&gt;</div>
-      
-      <p><strong>What happens now:</strong></p>
-      <ul>
-        <li>✅ Launcher extracts <code>sellerWorkspaceId</code> from script URL</li>
-        <li>✅ Iframe URL becomes: <code>https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/?sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505</code></li>
-        <li>✅ Parameters also sent via postMessage for dynamic updates</li>
-        <li>✅ Your CS App receives parameters via the <code>useIframeParams</code> hook</li>
-      </ul>
-    </div>
-
-    <div class="example">
-      <h3>🔧 Multiple Parameters Example</h3>
-      <p>You can now pass multiple parameters:</p>
-      
-      <div class="code">&lt;script
-  src="https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/assets/launcher.js?<span class="highlight">sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505&customerId=cust-123&theme=dark&locale=en-US</span>"&gt;&lt;/script&gt;</div>
-      
-      <p><strong>Result:</strong> All parameters are automatically propagated to the iframe!</p>
-    </div>
-
-    <div class="example">
-      <h3>📋 How to Use Parameters in Your CS App</h3>
-      <p>In your React components, use the <code>useIframeParams</code> hook:</p>
-      
-      <div class="code">import { useIframeParams } from '../hooks/useIframeParams';
-
-const MyComponent = () => {
-  const { getParam, getAllParams } = useIframeParams();
-  
-  // Get specific parameters
-  const sellerWorkspaceId = getParam('sellerWorkspaceId');
-  const customerId = getParam('customerId');
-  const theme = getParam('theme');
-  const locale = getParam('locale');
-  
-  console.log('Seller Workspace ID:', sellerWorkspaceId);
-  console.log('All params:', getAllParams());
-  
-  return (
-    &lt;div&gt;
-      &lt;h3&gt;Parameters received:&lt;/h3&gt;
-      &lt;p&gt;Workspace: {sellerWorkspaceId}&lt;/p&gt;
-      &lt;p&gt;Customer: {customerId}&lt;/p&gt;
-      &lt;p&gt;Theme: {theme}&lt;/p&gt;
-      &lt;p&gt;Locale: {locale}&lt;/p&gt;
-    &lt;/div&gt;
-  );
-};</div>
-    </div>
-
-    <div class="example">
-      <h3>🔍 Testing & Debugging</h3>
-      <p>To see the parameter propagation in action:</p>
-      <ol>
-        <li>Open browser Developer Tools (F12)</li>
-        <li>Go to Console tab</li>
-        <li>Load a page with the launcher script</li>
-        <li>Look for these log messages:</li>
-      </ol>
-      
-      <div class="code">✅ Script parameters extracted: {sellerWorkspaceId: "aba9c750-ea37-4a1f-8d25-014b2209b505"}
-✅ Built iframe URL: https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/?sellerWorkspaceId=aba9c750-ea37-4a1f-8d25-014b2209b505
-✅ Iframe is ready, sending parameters...
-✅ Sending parameters to iframe: {type: "INIT_PARAMS", params: {...}}
-✅ Iframe created successfully with parameters: {...}</div>
-    </div>
-
-    <div class="example">
-      <h3>🎯 Real-world Usage Examples</h3>
-      
-      <h4>E-commerce Integration:</h4>
-      <div class="code">&lt;script src="launcher.js?workspaceId=shop-123&customerId=user-456&cartId=cart-789&currency=USD"&gt;&lt;/script&gt;</div>
-      
-      <h4>Support Chat Integration:</h4>
-      <div class="code">&lt;script src="launcher.js?workspaceId=support-123&userId=user-456&ticketId=ticket-789&priority=high"&gt;&lt;/script&gt;</div>
-      
-      <h4>Multi-tenant SaaS:</h4>
-      <div class="code">&lt;script src="launcher.js?tenantId=company-123&userId=emp-456&role=admin&department=sales"&gt;&lt;/script&gt;</div>
-    </div>
-
-    <div class="example">
-      <h3>🔒 Security Considerations</h3>
-      <ul>
-        <li>✅ Parameters are validated in the iframe using TypeScript types</li>
-        <li>✅ PostMessage communication can verify origins in production</li>
-        <li>✅ Sensitive data should be passed via secure server-side APIs, not URL parameters</li>
-        <li>⚠️ URL parameters are visible in browser history and server logs</li>
-      </ul>
-    </div>
-
-    <div class="info">
-      <strong>🎉 Summary:</strong><br>
-      Your existing approach with <code>stats.html</code> now automatically works with enhanced parameter propagation! 
-      The launcher script extracts parameters from its own URL and passes them to the iframe both via URL parameters 
-      and postMessage for maximum compatibility and real-time communication.
-    </div>
-  </div>
-
-  <!-- Example of the actual implementation -->
-  <script>
-    console.log('📋 This page demonstrates the parameter propagation concept.');
-    console.log('🚀 Your actual launcher.js will handle the parameter extraction and iframe creation.');
-  </script>
-</body>
-</html> 
+    <!-- Example of the actual implementation -->
+    <script>
+      console.log(
+        '📋 This page demonstrates the parameter propagation concept.'
+      );
+      console.log(
+        '🚀 Your actual launcher.js will handle the parameter extraction and iframe creation.'
+      );
+    </script>
+  </body>
+</html>

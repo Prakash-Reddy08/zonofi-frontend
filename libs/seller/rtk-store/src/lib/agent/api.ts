@@ -59,9 +59,7 @@ export const agentApi = Api.injectEndpoints({
     }),
     getAgentAudience: builder.query<AudienceResponse, AudienceRequest>({
       query: (args) => ({
-        url: `hub/orgs/api/agent/audience/${
-          args.sellerWorkspaceId
-        }?${getQueryParams(args)}`,
+        url: `hub/orgs/api/agent/audience/${args.sellerWorkspaceId}?${getQueryParams(args)}`,
         method: 'GET',
       }),
     }),

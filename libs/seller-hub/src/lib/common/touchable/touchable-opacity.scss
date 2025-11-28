@@ -1,7 +1,7 @@
 .touchable-opacity {
   display: inline-flex;
   position: relative;
-  overflow: hidden;
+  overflow: visible !important;
   user-select: none;
   cursor: pointer;
   transition: opacity 0.2s ease;

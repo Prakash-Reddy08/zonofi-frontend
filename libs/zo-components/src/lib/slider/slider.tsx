@@ -168,9 +168,7 @@ export const Slider: React.FC<SliderProps> = ({
       {values.map((val, idx) => (
         <div
           key={idx}
-          className={`slider-markings ${
-            sliderMarkingsClassName ? sliderMarkingsClassName : ''
-          }`}
+          className={`slider-markings ${sliderMarkingsClassName ? sliderMarkingsClassName : ''}`}
           style={{ left: `${division * (idx + 1)}px` }}
         />
       ))}
@@ -212,9 +210,7 @@ export const Slider: React.FC<SliderProps> = ({
         })
       ) : (
         <div
-          className={`slider-pin ${isDragging ? 'dragging' : ''} ${
-            sliderPinClassName || ''
-          }`}
+          className={`slider-pin ${isDragging ? 'dragging' : ''} ${sliderPinClassName || ''}`}
           onMouseDown={handleMouseDown}
           style={{ left: `${pinPosition}px` }}
         >

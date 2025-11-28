@@ -1,4 +1,4 @@
-import { PaymentStatusCode } from '@zonofi/common';
+import { PaymentStatusCode } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../locales';
 import { colors } from '../../styles';
 

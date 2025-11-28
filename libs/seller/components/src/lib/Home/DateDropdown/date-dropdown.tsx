@@ -70,11 +70,9 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
           />
           <span className="primary-font-regular seller-font-size-regular">
             {selectedDate?.label === DateFilter.CUSTOM_DATE
-              ? `${moment(selectedDate?.range().startDate).format(
-                  'DD-MM-YYYY'
-                )} To ${moment(selectedDate?.range().endDate).format(
-                  'DD-MM-YYYY'
-                )}`
+              ? `${moment(selectedDate?.range().startDate).format('DD-MM-YYYY')} To ${moment(
+                  selectedDate?.range().endDate
+                ).format('DD-MM-YYYY')}`
               : selectedDate?.label}
           </span>
         </div>

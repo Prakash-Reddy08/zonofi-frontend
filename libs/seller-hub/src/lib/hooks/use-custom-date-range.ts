@@ -5,20 +5,27 @@ import { useUrlDateRange } from './use-url-date-range';
 
 export const useCustomDateRange = (
   dateRangeSelection?: DateRangeState,
-  setDateRangeSelection?: (val: DateRangeState | null) => void
+  setDateRangeSelection?: (val: DateRangeState | null) => void,
+  selectionMode?: 'date' | 'dateRange'
 ) => {
   const { dateRangeFromUrl, updateRange } = useUrlDateRange();
 
   const [showCalender, setShowCalender] = useState(false);
 
-  const handleSelect = useCallback((ranges: any) => {
-    const newRange: DateRangeState = {
-      key: 'selection',
-      startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-      endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-    };
-    setDateRangeSelection?.(newRange);
-  }, []);
+  const handleSelect = useCallback(
+    (ranges: any) => {
+      const newRange: DateRangeState = {
+        key: 'selection',
+        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
+        endDate:
+          selectionMode === 'dateRange'
+            ? moment(ranges.selection.endDate).endOf('day').toDate()
+            : moment(ranges.selection.startDate).startOf('day').toDate(),
+      };
+      setDateRangeSelection?.(newRange);
+    },
+    [selectionMode]
+  );
 
   const applyNewDateRange = (dateRange?: DateRangeState) => {
     updateRange(dateRange ?? (dateRangeSelection as DateRangeState));

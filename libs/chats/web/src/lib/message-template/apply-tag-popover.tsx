@@ -97,7 +97,8 @@ export const ApplyTagPopover: React.FC<{
 
     if (
       chatActionDrawer?.open &&
-      chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT &&
+      (chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT ||
+        chatActionDrawer?.type === ChatActionType?.ADD_TAGS) &&
       chatActionDrawer?.msgEnvolope?.message?._id === envelope?.message?._id
     ) {
       console.log('popup should be open');
@@ -123,13 +124,23 @@ export const ApplyTagPopover: React.FC<{
   ]);
 
   React.useEffect(() => {
-    if (!open && chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT) {
-      dispatch(
-        updateChatActionDrawer({
-          open: false,
-          type: ChatActionType.TAG_MANAGEMENT,
-        })
-      );
+    if (!open) {
+      if (chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT) {
+        dispatch(
+          updateChatActionDrawer({
+            open: false,
+            type: ChatActionType.TAG_MANAGEMENT,
+          })
+        );
+      }
+      if (chatActionDrawer?.type === ChatActionType?.ADD_TAGS) {
+        dispatch(
+          updateChatActionDrawer({
+            open: false,
+            type: ChatActionType.ADD_TAGS,
+          })
+        );
+      }
     }
   }, [open]);
 
@@ -210,7 +221,9 @@ export const ApplyTagPopover: React.FC<{
             style={{ ...theme.fontConfig.semiBold }}
           >
             <span className="apply-tag-header-name primary-font-semibold">
-              Modify Tags
+              {chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT
+                ? 'Modify Tags'
+                : 'Add Tags'}
             </span>
             <span
               className="apply-tag-clear"

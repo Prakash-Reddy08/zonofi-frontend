@@ -37,12 +37,10 @@ export const InvoiceBulkActionsDropdown: React.FC<
   return (
     <div className="invoice-bulk-actions-dropdown">
       <div
-        className={`invoice-bulk-actions-dropdown-trigger ${
-          isDropdownOpen && 'dropdown-open'
-        }`}
+        className={`invoice-bulk-actions-dropdown-trigger ${isDropdownOpen && 'dropdown-open'}`}
         onClick={handleClick}
       >
-        <span className="invoice-bulk-actions-dropdown-trigger-text primary-font-regular">
+        <span className="invoice-bulk-actions-dropdown-trigger-text primary-font-semibold">
           Bulk Actions
         </span>
         <img src={SHARED_SVGS.BlueArrowDown} alt="Dropdown" />
@@ -63,20 +61,20 @@ export const InvoiceBulkActionsDropdown: React.FC<
       >
         <div
           className="invoice-bulk-actions-dropdown-container-item"
-          onClick={handlePaymentRequest}
-        >
-          <img src={SHARED_SVGS.SendArrowBlack} alt="" width={20} />
-          <span className="invoice-bulk-actions-dropdown-container-item-text primary-font-regular">
-            Send Payment Request
-          </span>
-        </div>
-        <div
-          className="invoice-bulk-actions-dropdown-container-item"
           onClick={handleInvoiceDownload}
         >
           <img src={SHARED_SVGS.Download} alt="" width={20} />
           <span className="invoice-bulk-actions-dropdown-container-item-text primary-font-regular">
             Download Invoices
+          </span>
+        </div>
+        <div
+          className="invoice-bulk-actions-dropdown-container-item"
+          onClick={handlePaymentRequest}
+        >
+          <img src={SHARED_SVGS.SendArrowBlack} alt="" width={20} />
+          <span className="invoice-bulk-actions-dropdown-container-item-text primary-font-regular">
+            Send Payment Request
           </span>
         </div>
       </Menu>
