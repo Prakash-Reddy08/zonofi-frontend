@@ -256,7 +256,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
           className="message-bots-welcome-setting-header-title"
           onClick={() => {
             navigate(
-              `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatFormBot ? 0 : 1}`
+              `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatForm ? 0 : 1}`
             );
           }}
         >
@@ -269,7 +269,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
           <ZoButton
             onClick={() => {
               navigate(
-                `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatFormBot ? 0 : 1}`
+                `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatForm ? 0 : 1}`
               );
             }}
             label={'Cancel'}
