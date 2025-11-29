@@ -896,6 +896,13 @@ import customHtmlIcon from './svgs/custom-html.svg';
 import codeIcon from './svgs/code.svg';
 import TruckDispatch from './svgs/truck-dispatch.svg';
 import PaymentReceiptOutline from './svgs/payment-outline.svg';
+import AddCustomerIcon from './svgs/add-customer-icon.svg';
+import CircleMinusRedIcon from './svgs/circle-minus-red.svg';
+import AddCircleBlackIcon from './svgs/add-circle-black.svg';
+import RestApiIcon from './svgs/rest-api-icon.svg';
+import InternalGroupIcon from './svgs/internal-group-icon.svg';
+import CampaignBlackIcon from './svgs/campaign-black-icon.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1064,6 +1071,7 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  AddCustomerIcon,
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
   DownloadFile: DownloadFile,
@@ -1782,6 +1790,11 @@ export const SHARED_SVGS = {
   TruckDispatch,
   PaymentReceiptOutline,
   customHtmlIcon,
+  CircleMinusRedIcon,
+  AddCircleBlackIcon,
+  RestApiIcon,
+  InternalGroupIcon,
+  CampaignBlackIcon,
 };
 
 export * from './svgs/sidebar-icons';

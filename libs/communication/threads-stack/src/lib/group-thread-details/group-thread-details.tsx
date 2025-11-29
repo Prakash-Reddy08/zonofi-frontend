@@ -1,0 +1,299 @@
+import React from 'react';
+import './group-thread-details.scss';
+import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
+import { useGroupThreadDetails } from './hooks/use-group-thread-details';
+import { GroupMember } from './components/group-member/group-member';
+import { Avatar } from '@zonofi/chats-web';
+import {
+  ChannelTypeEnum,
+  dispatch,
+  GroupSubTypeEnum,
+  updateNonPlatformCustomerData,
+} from '@zonofi/seller-rtk-store';
+import { UserType } from './hooks';
+import { ZoButton } from '@zonofi/zo-components';
+import { CustomerSelectionDropdown, SubtypeClassification } from './components';
+
+interface GroupThreadDetailsProps {
+  onAddCustomer?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
+  openSalesTeamMemberDrawer?: (
+    displayName: string,
+    phoneNumber: string
+  ) => void;
+  setSelectedTab: (tab: SelectedTabEnum) => void;
+  setTagCustomerWarningData?: ({
+    open,
+    content,
+    onConfirm,
+  }: {
+    open: boolean;
+    content: string;
+    onConfirm: () => void;
+  }) => void;
+}
+
+export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
+  onAddCustomer,
+  openSalesTeamMemberDrawer,
+  setSelectedTab,
+  setTagCustomerWarningData,
+}) => {
+  const {
+    bottomListItems,
+    channelId,
+    channelSubtype,
+    channelType,
+    companyTeamMembers,
+    customers,
+    description,
+    groupName,
+    nonPlatformMembers,
+    onRemoveCustomerFromGroup,
+    onUpdateChannelSubtype,
+    profilePic,
+    selectedCustomer,
+    setChannelSubtype,
+    setSelectedCustomer,
+    taggedCustomerId,
+    teamMembers,
+  } = useGroupThreadDetails({ setSelectedTab, setTagCustomerWarningData });
+
+  const MEMBER_MENU_OPTIONS = [
+    {
+      title: 'Add as customer',
+      icon: SHARED_SVGS.AddCustomerIcon,
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        dispatch(
+          updateNonPlatformCustomerData({
+            id: id,
+            displayName: displayName,
+            phoneNumber: phoneNumber,
+          })
+        );
+        onAddCustomer?.(id, displayName, phoneNumber);
+      },
+      showFor: ['nonPlatform'],
+    },
+    {
+      title: 'Add as team member',
+      icon: SHARED_SVGS.AddCircleBlackIcon,
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        dispatch(
+          updateNonPlatformCustomerData({
+            id: id,
+            displayName: displayName,
+            phoneNumber: phoneNumber,
+          })
+        );
+        openSalesTeamMemberDrawer?.(displayName ?? '', phoneNumber ?? '');
+      },
+      showFor: ['nonPlatform'],
+    },
+    {
+      title: 'Remove from group',
+      titleColor: '#DD360C',
+      icon: SHARED_SVGS.CircleMinusRedIcon,
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        onRemoveCustomerFromGroup(id || '');
+      },
+      showFor: ['customer', 'teamMember', 'companyTeamMember', 'nonPlatform'],
+    },
+  ];
+
+  const sections = [
+    {
+      type: 'customer',
+      items: customers,
+      getUserType: () => 'customer' as const,
+      mapProps: (c: any) => ({
+        id: c.inviteId || '',
+        name: c.companyName || c.name || '',
+        phone: c.phoneNumber || '',
+      }),
+    },
+    {
+      type: 'companyTeamMember',
+      items: companyTeamMembers,
+      getUserType: () => 'member' as const,
+      mapProps: (m: any) => ({
+        id: m.inviteId || '',
+        name: m.employeeName || '',
+        phone: m.phoneNumber || '',
+      }),
+    },
+    {
+      type: 'teamMember',
+      items: teamMembers,
+      getUserType: (member: any) => {
+        const raw = member?.userType;
+
+        if (raw === 'M' || raw === 'Member') return 'member';
+        if (raw === 'Sales' || raw === 's') return 'sales';
+        if (raw === 'CFA') return 'cfa';
+
+        return 'member';
+      },
+      mapProps: (m: any) => ({
+        id: m.inviteId || '',
+        name: m.employeeName || '',
+        phone: m.phoneNumber || '',
+      }),
+    },
+    {
+      type: 'nonPlatform',
+      items: nonPlatformMembers,
+      getUserType: () => 'guest',
+      mapProps: (m: any) => ({
+        id: m.id,
+        name: m.displayName || m.phoneNumber,
+        phone: m.displayName ? m.phoneNumber || '' : '',
+      }),
+    },
+  ];
+
+  const totalCount = sections.reduce(
+    (acc, section) => acc + section.items.length,
+    0
+  );
+
+  return (
+    <div className="group-thread-details">
+      <div className="group-thread-details-header">
+        <span className="group-thread-details-header-text primary-font-semibold">
+          Group Details
+        </span>
+        <img
+          src={SHARED_SVGS.CloseIconNew}
+          alt="close-icon"
+          className="group-thread-details-header-close"
+          onClick={() => {}}
+        />
+      </div>
+
+      <div className="group-thread-details-body">
+        <div className="group-info">
+          {profilePic ? (
+            <img
+              src={profilePic}
+              alt="group-avatar"
+              className="group-info-avatar-img"
+            />
+          ) : (
+            <Avatar id={channelId} size="small" title={groupName} />
+          )}
+          <div className="group-info-name ">
+            <span className="group-info-name-text primary-font-regular">
+              {groupName}
+            </span>
+          </div>
+          {description && (
+            <span className="group-info-description primary-font-regular">
+              {description}
+            </span>
+          )}
+        </div>
+
+        <div className="group-media">
+          {bottomListItems?.map((item, index) => (
+            <>
+              <div className="group-media-item" onClick={item?.action}>
+                <div className="group-media-item-left">
+                  <img src={item?.icon} alt="*" />
+                  <span className="comms-font-size-regular primary-font-regular">
+                    {item?.name}
+                  </span>
+                </div>
+                <img src={SHARED_SVGS.ToggleClose} alt="right-arrow" />
+              </div>
+            </>
+          ))}
+        </div>
+
+        {channelType === 'WAHA' && (
+          <div className="group-type-selection">
+            <div className="group-type-selection-header">
+              <span className="group-type-selection-header-heading primary-font-regular">
+                Group Type
+              </span>
+              <span className="group-type-selection-header-text primary-font-regular">
+                WAHA
+              </span>
+            </div>
+            <div className="group-type-selection-classification">
+              <SubtypeClassification
+                channelSubtype={channelSubtype}
+                setChannelSubtype={setChannelSubtype}
+              />
+              {channelSubtype === GroupSubTypeEnum.CUST && (
+                <CustomerSelectionDropdown
+                  onSelect={(customer) => {
+                    setSelectedCustomer(customer);
+                  }}
+                  selectedCustomer={selectedCustomer}
+                  taggedCustomerId={taggedCustomerId}
+                />
+              )}
+            </div>
+            <div className="group-type-selection-footer">
+              <ZoButton
+                onClick={onUpdateChannelSubtype}
+                label={'Save'}
+                className="save-btn"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="group-members">
+          <div className="group-members-header">
+            <span className="group-members-header-text primary-font-regular">
+              Members ({totalCount})
+            </span>
+            <div className="group-members-header-btn">
+              <img
+                src={SHARED_SVGS.AddCircle}
+                alt="add-icon"
+                className="group-members-header-btn-icon"
+              />
+              <span className="group-members-header-btn-text primary-font-regular">
+                Add
+              </span>
+            </div>
+          </div>
+
+          <div className="group-members-list">
+            {sections.flatMap((section, sectionIdx) =>
+              section.items.map((item: any, itemIdx: number) => {
+                const isLastSection = sectionIdx === sections.length - 1;
+                const isLastItem = itemIdx === section.items.length - 1;
+
+                const noBorder = isLastSection && isLastItem;
+                const props = section.mapProps(item);
+
+                const userType = section.getUserType(item);
+
+                const visibleOptions = MEMBER_MENU_OPTIONS.filter((opt) =>
+                  opt.showFor.includes(section.type)
+                );
+
+                return (
+                  <GroupMember
+                    key={props.id}
+                    {...props}
+                    userType={userType as UserType}
+                    noBorder={noBorder}
+                    menuOptions={visibleOptions}
+                  />
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

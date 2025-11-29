@@ -66,6 +66,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { type } = actionDrawer;
 
   const {
     clearPageSelection,
@@ -101,6 +102,19 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     resetDrawerState: resetOnClose && !open,
     resetTrigger,
   });
+
+  const selectActionButtonText = useMemo(() => {
+    switch (type) {
+      case ChatActionType.CREATE_ORDER:
+        return 'Select & Create Order';
+      case ChatActionType.SEND_LEDGER:
+        return 'Select & Send Ledger';
+      case ChatActionType.SEND_INVOICES:
+        return 'Select & Send Invoices';
+      default:
+        return 'Select & Add Customer';
+    }
+  }, [type]);
 
   const suggestedCustomers = useMemo(() => {
     if (
@@ -491,7 +505,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             }}
           >
             <GetString
-              text="Select & Create Order"
+              text={selectActionButtonText}
               fontStyle="semibold"
               fontSize="14px"
               fontColor="#32a7e8"
@@ -563,6 +577,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                     ? 'Search Team Members'
                     : 'Search Customers',
                 handleKeyEnter: onSearchKeyEnter,
+                showEnterIcon: true,
               }}
             />
           </div>
@@ -583,37 +598,30 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             )}
           </div>
         </div>
-        {((currentVariant === 'teamMembers' && totalTeamMembersSelected > 0) ||
-          (drawerVariant === 'both' && totalCustomersSelected > 0)) && (
-          <div className="add-member-to-group-drawer-footer">
-            <div className="add-member-to-group-drawer-footer-left">
-              <span className="member-count-text primary-font-regular">
-                {totalCustomersSelected + totalTeamMembersSelected} Selected
+        <div className="add-member-to-group-drawer-footer">
+          <div className="add-member-to-group-drawer-footer-left">
+            <span className="member-count-text primary-font-regular">
+              {totalCustomersSelected + totalTeamMembersSelected} Selected
+            </span>
+            {totalCustomersSelected + totalTeamMembersSelected > 0 && (
+              <span
+                className="clear-selection-text-btn primary-font-regular"
+                onClick={clearSelection}
+              >
+                Clear Selection
               </span>
-              {totalCustomersSelected + totalTeamMembersSelected > 0 && (
-                <span
-                  className="clear-selection-text-btn primary-font-regular"
-                  onClick={clearSelection}
-                >
-                  Clear Selection
-                </span>
-              )}
-            </div>
-            <div className="add-member-to-group-drawer-footer-right">
-              <ZoButton
-                onClick={onClose}
-                label="Cancel"
-                className="cancel-btn"
-              />
-              <ZoButton
-                onClick={() => onAddMemberClick(selected)}
-                label={drawerVariant === 'both' ? 'Add' : buttonText}
-                className="add-btn"
-                isLoading={useInternalHandler && isAdding}
-              />
-            </div>
+            )}
           </div>
-        )}
+          <div className="add-member-to-group-drawer-footer-right">
+            <ZoButton onClick={onClose} label="Cancel" className="cancel-btn" />
+            <ZoButton
+              onClick={() => onAddMemberClick(selected)}
+              label={drawerVariant === 'both' ? 'Add' : buttonText}
+              className="add-btn"
+              isLoading={useInternalHandler && isAdding}
+            />
+          </div>
+        </div>
       </div>
     </DrawerWrapperNew>
   );
