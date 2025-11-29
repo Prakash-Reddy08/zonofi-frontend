@@ -118,7 +118,7 @@ export const GalleryViewScreen: React.FC = () => {
 
   const closePreview = () => setIsPreviewOpen(false);
 
-  type CanvasTagType = 'name' | 'sku' | 'price' | 'link';
+  type CanvasTagType = 'name' | 'sku' | 'price';
   type CanvasTagShape = 'rect' | 'pill' | 'burst';
 
   interface CanvasTag {
@@ -394,9 +394,6 @@ export const GalleryViewScreen: React.FC = () => {
         break;
       case 'price':
         tagText = `₹${price}`;
-        break;
-      case 'link':
-        tagText = 'Link';
         break;
       default:
         break;
@@ -1240,13 +1237,6 @@ export const GalleryViewScreen: React.FC = () => {
             aria-label="Show Price"
           >
             <img src={SVGS.PriceTag} alt="Price" />
-          </button>
-          <button
-            className={styles.actionBtn}
-            onClick={() => handleAddTag('link')}
-            aria-label="Show Link"
-          >
-            <img src={SVGS.linkIcon} alt="Link" />
           </button>
         </div>
 
