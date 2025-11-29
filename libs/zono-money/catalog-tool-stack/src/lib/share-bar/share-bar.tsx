@@ -1,13 +1,16 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import styles from './share-bar.module.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { getImageBlobFromLambda } from '../folder-list/hooks/use-folder-list';
+import {
+  getImageBlobFromLambda,
+  ImageItem,
+} from '../folder-list/hooks/use-folder-list';
 import { useLocation } from 'react-router-dom';
 
 const SHARE_TITLE = 'Shared from ZoTok Catalogue';
 
 interface ShareBarProps {
-  selectedImages: string[];
+  selectedImages: ImageItem[];
 }
 
 export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
@@ -16,30 +19,23 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
   const domainName =
     typeof window !== 'undefined'
       ? window.location.hostname
-      : location?.pathname ?? '';
+      : (location?.pathname ?? '');
 
   const isQa = domainName.includes('-qa') || !domainName.includes('mobile');
 
-  const shareText = useMemo(() => {
-    if (selectedImages.length > 1) {
-      return `Check out ${selectedImages.length} products from ZoTok Catalogue!`;
-    }
-    if (selectedImages.length === 1) {
-      return 'Check out this product from ZoTok Catalogue!';
-    }
-    return '';
-  }, [selectedImages]);
-
   const shareImageToWhatsapp = useCallback(
-    async (s3Urls: string[], caption = '') => {
+    async (images: ImageItem[]) => {
       try {
+        // Extract S3 URLs from image objects
+        const s3Urls = images.map((img) => img.src);
+
         // Fetch all image blobs in parallel
         const blobPromises = s3Urls.map((url) =>
           getImageBlobFromLambda(url, isQa)
         );
         const blobs = await Promise.all(blobPromises);
 
-        // Create File objects for all images
+        // Create File objects from blobs - mapping from blobs
         const files = blobs.map((blob, index) => {
           const extension = blob.type?.split('/')[1] || 'jpg';
           const filename = `image-${index + 1}.${extension}`;
@@ -48,9 +44,27 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
           });
         });
 
+        // Create text with individual linkUrls for each image
+        let shareText = '';
+        if (images.length === 1) {
+          const image = images[0];
+          shareText = image.linkUrl
+            ? `Check out this product: ${image.linkUrl}`
+            : `Check out this product: ${image.name || 'ZoTok Catalogue'}`;
+        } else {
+          // Create text with each product's linkUrl listed individually
+          const textLines = images.map((image, index) => {
+            if (image.linkUrl) {
+              return `${index + 1}. ${image.name || 'Product'}: ${image.linkUrl}`;
+            }
+            return `${index + 1}. ${image.name || 'Product'}`;
+          });
+          shareText = `Check out these ${images.length} products:\n${textLines.join('\n')}`;
+        }
+
         await navigator.share({
           files: files,
-          text: caption || shareText,
+          text: shareText,
           title: SHARE_TITLE,
         });
 
@@ -60,7 +74,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
         return false;
       }
     },
-    [shareText]
+    [isQa]
   );
 
   const shareOptions = useCallback(async () => {
@@ -69,14 +83,14 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
     }
     setIsLoading(true);
     try {
-      await shareImageToWhatsapp(selectedImages, shareText);
+      await shareImageToWhatsapp(selectedImages);
     } catch (error) {
       console.error('WhatsApp share failed', error);
       // openWhatsAppFallback();
     } finally {
       setIsLoading(false);
     }
-  }, [isLoading, selectedImages, shareImageToWhatsapp, shareText]);
+  }, [isLoading, selectedImages, shareImageToWhatsapp]);
 
   const handleShareClick = useCallback(async () => {
     if (isLoading || selectedImages.length === 0) {

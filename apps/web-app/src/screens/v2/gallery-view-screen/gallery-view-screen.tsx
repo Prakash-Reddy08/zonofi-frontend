@@ -76,9 +76,10 @@ export const GalleryViewScreen: React.FC = () => {
   const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
   const folderMeta = useMemo(() => {
-    if (!folderId) return undefined;
-    return (folders as any[]).find((f) => f.id === folderId);
-  }, [folderId]);
+    return folders?.find((f) => f.id === folderId);
+  }, [folderId, folders]);
+
+  console.log('metaData', folderMeta, folders, folderId);
 
   const handleToggleSelect = (src: string) => {
     setSelected((prev) => {
@@ -680,14 +681,20 @@ export const GalleryViewScreen: React.FC = () => {
       }
 
       // Capture all selected images sequentially to avoid conflicts
-      const files: File[] = [];
+      // Store as pairs to maintain file-image relationship
+      const filesWithImages: {
+        file: File;
+        image: (typeof imgs)[0];
+        src: string;
+      }[] = [];
       try {
         for (const src of selected) {
           const imageIndex = imgs.findIndex((img) => img.src === src);
           if (imageIndex < 0) continue;
+          const image = imgs[imageIndex];
           const file = await captureImageBySrc(src, imageIndex);
-          if (file) {
-            files.push(file);
+          if (file && image) {
+            filesWithImages.push({ file, image, src });
           }
         }
       } finally {
@@ -700,24 +707,41 @@ export const GalleryViewScreen: React.FC = () => {
         }
       }
 
-      if (files.length === 0) {
+      if (filesWithImages.length === 0) {
         console.error('No images were captured');
         setIsGeneratingSharePayload(false);
         return;
       }
 
+      // Prepare all files and create text with individual linkUrls for each file
+      const allFiles = filesWithImages.map(({ file }) => file);
+
+      // Create text with each product's linkUrl listed individually
+      const textLines = filesWithImages.map(({ image }, index) => {
+        if (image.linkUrl) {
+          return `${index + 1}. ${image.name || 'Product'}: ${image.linkUrl}`;
+        }
+        return `${index + 1}. ${image.name || 'Product'}`;
+      });
+
+      let shareText = '';
+      if (filesWithImages.length === 1) {
+        const image = filesWithImages[0].image;
+        shareText = image.linkUrl
+          ? `Check out this product: ${image.linkUrl}`
+          : `Check out this product: ${image.name || 'ZoTok Catalogue'}`;
+      } else {
+        shareText = `Check out these ${filesWithImages.length} products:\n${textLines.join('\n')}`;
+      }
+
       const shareTitle =
-        files.length > 1
-          ? `${files.length} Products • ZoTok Catalogue`
+        filesWithImages.length > 1
+          ? `${filesWithImages.length} Products • ZoTok Catalogue`
           : 'ZoTok Catalogue';
-      const shareText =
-        selected.length > 1
-          ? `Check out ${selected.length} products from ZoTok Catalogue!`
-          : 'Check out this product from ZoTok Catalogue!';
 
       try {
         await navigator.share({
-          files: files,
+          files: allFiles,
           text: shareText,
           title: shareTitle,
         });
@@ -1058,7 +1082,7 @@ export const GalleryViewScreen: React.FC = () => {
               <div className={styles.headerTitle}>
                 {selected.length} Selected
               </div>
-              <div className={styles.headerSub}>{folderMeta?.name}</div>
+              <div className={styles.headerSub}>{folderMeta?.name ?? ''}</div>
             </>
           ) : (
             <>
@@ -1412,7 +1436,11 @@ export const GalleryViewScreen: React.FC = () => {
         </div>
 
         <Masonry />
-        {selected.length > 0 && <ShareBar selectedImages={selected} />}
+        {selected.length > 0 && (
+          <ShareBar
+            selectedImages={imgs.filter((img) => selected.includes(img.src))}
+          />
+        )}
         {imgs.length > 0 && !isPreviewOpen && (
           <button
             className={styles.previewFab}
