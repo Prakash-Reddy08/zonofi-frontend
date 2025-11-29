@@ -228,6 +228,8 @@ export const useThreadsSpotlightSearch = (
           channel_channelSubType: item?.channelSubType,
           inviteId: item?.customerId,
           phone: item?.customer?.phone,
+          channelSubType: item?.channelSubType,
+          channelType: item?.channelType,
           channelId: item?.id,
           channelName: item?.name,
           createdAt: '',

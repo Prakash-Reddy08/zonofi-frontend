@@ -215,6 +215,7 @@ import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg?component';
 import UserIcon from './svgs/user-icon.svg';
+import UserIconDynamic from './svgs/user-icon.svg?component';
 import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
@@ -1795,6 +1796,7 @@ export const SHARED_SVGS = {
   RestApiIcon,
   InternalGroupIcon,
   CampaignBlackIcon,
+  UserIconDynamic,
 };
 
 export * from './svgs/sidebar-icons';
