@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { BodyComponentWithMarkdown } from './component/BodyComponentWithMarkdown';
 import {
   useAppSelector,
@@ -17,14 +17,16 @@ import {
   ButtonTypeEnum,
   ButtonURLSubTypeEnum,
   ButtonURLSubTypeDisplayText,
+  getActiveTemplate,
+  reorderTemplates,
+  getAllTemplates,
 } from '@zonofi/seller-rtk-store';
 import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
 import { FooterComponentWithMarkdown } from './component/FooterComponentWithMarkdown';
 import { FileUploadOutput, getConfigValue } from '@zonofi/common';
 import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMarkdown';
-// import { Toast } from '../toast';
-// import { ToastType } from '../types';
+import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
 
 export interface ToastMsgTemplateForm {
@@ -146,8 +148,11 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const templateName = useAppSelector(getTemplateName);
   const templateLanguage = useAppSelector(getTemplateLanguage);
   const templateCategory = useAppSelector(getTemplateCategory);
-  const components = useAppSelector(getTemplateComponents);
+  const allTemplates = useAppSelector(getAllTemplates);
+  console.log(allTemplates, 'return the allTemplates');
 
+  const activeTemplate = useAppSelector(getActiveTemplate);
+  const components = activeTemplate?.templateComponents || [];
   const isViewMode = screen === 'view';
   const isEditMode = screen === 'edit';
   const isAddMode = screen === 'add';
@@ -155,289 +160,380 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const isMetadataDisabled = isViewMode || isEditMode;
   const isComponentDisabled = isViewMode;
 
-  const getBaseUrl = () => {
+  const getBaseUrl = useCallback(() => {
     return getConfigValue('APP_ENV') === 'PROD'
       ? 'https://mobile.zotok.ai'
       : 'https://mobile-qa.zotok.ai';
-  };
+  }, []);
 
-  const handleTemplateNameChange = (value: string) => {
+  const handleTemplateNameChange = useCallback((value: string) => {
     const updatedValue = value?.split(' ')?.join('')?.toLowerCase();
     dispatch(updateTemplateName(updatedValue));
-  };
+  }, []);
 
-  const handleTemplateLanguageChange = (value: Languages) => {
+  const handleTemplateLanguageChange = useCallback((value: Languages) => {
     dispatch(updateTemplateLanguage(value));
-  };
+  }, []);
 
-  const handleTemplateCategoryChange = (value: TemplateCategory) => {
-    dispatch(updateTemplateCategory(value));
-  };
+  const handleTemplateCategoryChange = useCallback(
+    (value: TemplateCategory) => {
+      dispatch(updateTemplateCategory(value));
+    },
+    []
+  );
 
-  const handleAddHeaderComponent = (
-    format: HeaderComponent['format'],
-    value: string
-  ) => {
-    const newComponent = {
-      type: ComponentTypeEnum.HEADER,
-      format: format,
-      ...(format === 'TEXT'
-        ? { text: value }
-        : { example: { header_handle: [value] } }),
-    } as HeaderComponent;
+  const handleAddHeaderComponent = useCallback(
+    (format: HeaderComponent['format'], value: string) => {
+      if (!activeTemplate?.id) return;
+      const newComponent = {
+        type: ComponentTypeEnum.HEADER,
+        format: format,
+        ...(format === 'TEXT'
+          ? { text: value }
+          : { example: { header_handle: [value] } }),
+      } as HeaderComponent;
 
-    const updatedComponents = [...components, newComponent] as ComponentType[];
+      const updatedComponents = [
+        ...components,
+        newComponent,
+      ] as ComponentType[];
 
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate?.id, components]
+  );
 
-  const handleAddFooterComponent = (value: string) => {
-    const newComponent = {
-      type: ComponentTypeEnum.FOOTER,
-      text: value,
-    } as FooterComponent;
+  const handleAddFooterComponent = useCallback(
+    (value: string) => {
+      if (!activeTemplate?.id) return;
+      const newComponent = {
+        type: ComponentTypeEnum.FOOTER,
+        text: value,
+      } as FooterComponent;
 
-    const updatedComponents = [...components, newComponent] as ComponentType[];
+      const updatedComponents = [
+        ...components,
+        newComponent,
+      ] as ComponentType[];
 
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate?.id, components]
+  );
 
-  // In your parent component (TemplateForm)
-  const handleAddButtonsComponent = (
-    btnType: ButtonTypeEnum,
-    text: string,
-    url?: string,
-    urlSubType?: ButtonURLSubTypeEnum
-  ) => {
-    // Create the new button object WITHOUT id
-    const newButton: ButtonType = {
-      type: btnType,
-      text: text,
-      url: url,
-      example:
-        urlSubType && urlSubType !== ButtonURLSubTypeEnum.CUSTOM_URL
-          ? [`{{${urlSubType}}`]
-          : [],
-      _metadata: {
-        ...(urlSubType && { urlSubType: urlSubType }),
-        isExpanded: true,
-      },
-    };
+  const handleAddButtonsComponent = useCallback(
+    (
+      btnType: ButtonTypeEnum,
+      text: string,
+      url?: string,
+      urlSubType?: ButtonURLSubTypeEnum
+    ) => {
+      if (!activeTemplate?.id) return;
+      const newButton: ButtonType = {
+        type: btnType,
+        text: text,
+        url: url,
+        example:
+          urlSubType && urlSubType !== ButtonURLSubTypeEnum.CUSTOM_URL
+            ? [`{{${urlSubType}}`]
+            : [],
+        _metadata: {
+          ...(urlSubType && { urlSubType: urlSubType }),
+          isExpanded: true,
+        },
+      };
 
-    // Check if BUTTONS component already exists
-    const buttonsComponentExists = components.some(
-      (component) => component?.type === ComponentTypeEnum.BUTTONS
-    );
+      const buttonsComponentExists = components.some(
+        (component) => component?.type === ComponentTypeEnum.BUTTONS
+      );
 
-    let updatedComponents;
+      let updatedComponents;
 
-    if (buttonsComponentExists) {
-      // Update existing BUTTONS component
-      updatedComponents = components.map((component) => {
-        if (component?.type === ComponentTypeEnum.BUTTONS) {
+      if (buttonsComponentExists) {
+        updatedComponents = components.map((component) => {
+          if (component?.type === ComponentTypeEnum.BUTTONS) {
+            return {
+              ...component,
+              buttons: [...(component.buttons || []), newButton],
+            };
+          }
+          return component;
+        });
+      } else {
+        const newButtonsComponent = {
+          type: ComponentTypeEnum.BUTTONS,
+          buttons: [newButton],
+        } as ButtonsComponent;
+        updatedComponents = [...components, newButtonsComponent];
+      }
+
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate?.id, components]
+  );
+
+  const handleComponentChange = useCallback(
+    (componentType: ComponentTypeEnum, field: string, value: any) => {
+      if (!activeTemplate?.id) return;
+      const exisingComponent = components?.find(
+        (component) => component?.type === componentType
+      );
+      if (exisingComponent) {
+        const updatedComponents = components?.map((component, index) => {
+          if (component?.type === componentType) {
+            return {
+              ...(componentType === ComponentTypeEnum.HEADER
+                ? ({
+                    ...(field === 'text'
+                      ? { ...component, format: 'TEXT', text: `${value}` }
+                      : field === 'format'
+                        ? {
+                            ...component,
+                            format: value as HeaderComponent['format'],
+                            example: { header_handle: [] },
+                          }
+                        : {
+                            ...component,
+                            example: { header_handle: [value] },
+                          }),
+                  } as HeaderComponent)
+                : { ...component, [field]: value }),
+            };
+          }
+          return component;
+        });
+        dispatch(
+          updateTemplateComponents({
+            id: activeTemplate?.id,
+            components: updatedComponents,
+          })
+        );
+      } else {
+        if (field === 'text' && typeof value === 'string') {
+          componentType === ComponentTypeEnum.HEADER
+            ? handleAddHeaderComponent('TEXT', value)
+            : handleAddFooterComponent(value);
+        } else {
+          handleAddHeaderComponent(value as HeaderComponent['format'], '');
+        }
+      }
+    },
+    [
+      activeTemplate?.id,
+      components,
+      handleAddHeaderComponent,
+      handleAddFooterComponent,
+    ]
+  );
+
+  const handleItemsChange = useCallback(
+    (newItems: ButtonType[]) => {
+      if (!activeTemplate?.id) return;
+      const buttons = newItems.map(({ _metadata, ...rest }) => ({
+        ...rest,
+        _metadata: {
+          urlSubType: _metadata?.urlSubType,
+        },
+      }));
+
+      const existingButtonsIndex = components?.findIndex(
+        (c) => c.type === ComponentTypeEnum.BUTTONS
+      );
+
+      if (existingButtonsIndex >= 0) {
+        const updatedComponents = components.map((c, index) =>
+          index === existingButtonsIndex ? { ...c, buttons } : c
+        );
+        dispatch(
+          updateTemplateComponents({
+            id: activeTemplate?.id,
+            components: updatedComponents,
+          })
+        );
+      } else {
+        dispatch(
+          updateTemplateComponents({
+            id: activeTemplate?.id,
+            components: [
+              ...components,
+              { type: ComponentTypeEnum.BUTTONS, buttons },
+            ],
+          })
+        );
+      }
+    },
+    [activeTemplate?.id, components]
+  );
+
+  const handleTextChange = useCallback(
+    (componentType: ComponentTypeEnum, value: string) => {
+      handleComponentChange(componentType, 'text', value);
+    },
+    [handleComponentChange]
+  );
+
+  const handleURLChange = useCallback(
+    (componentType: ComponentTypeEnum, value: HeaderComponent['example']) => {
+      handleComponentChange(componentType, 'example', value);
+    },
+    [handleComponentChange]
+  );
+
+  const handleFormatChange = useCallback(
+    (value: HeaderComponent['format']) => {
+      handleComponentChange(ComponentTypeEnum.HEADER, 'format', value);
+    },
+    [handleComponentChange]
+  );
+
+  const handleBodyExampleChange = useCallback(
+    (exampleIndex: number, value: string) => {
+      const updatedComponents = components?.map((component) => {
+        if (component?.type === ComponentTypeEnum.BODY) {
+          const currentExamples = component.example?.body_text?.[0] || [];
           return {
             ...component,
-            buttons: [...(component.buttons || []), newButton],
+            example: {
+              body_text: [
+                currentExamples.map((text, j) =>
+                  j === exampleIndex ? value : text
+                ),
+              ],
+            },
           };
         }
         return component;
       });
-    } else {
-      // Create a new BUTTONS component
-      const newButtonsComponent = {
-        type: ComponentTypeEnum.BUTTONS,
-        buttons: [newButton],
-      } as ButtonsComponent;
-      updatedComponents = [...components, newButtonsComponent];
-    }
-
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
-
-  const handleComponentChange = (
-    componentType: ComponentTypeEnum,
-    field: string,
-    value: any
-  ) => {
-    console.log(
-      'Handle Text Change called hanleComponents change with componentType and field and value : ',
-      componentType,
-      field,
-      value
-    );
-    const exisingComponent = components?.find(
-      (component) => component?.type === componentType
-    );
-    if (exisingComponent) {
-      const updatedComponents = components?.map((component, index) => {
-        if (component?.type === componentType) {
-          return {
-            ...(componentType === ComponentTypeEnum.HEADER
-              ? ({
-                  ...(field === 'text'
-                    ? { ...component, format: 'TEXT', text: `${value}` }
-                    : field === 'format'
-                      ? {
-                          ...component,
-                          format: value as HeaderComponent['format'],
-                          example: { header_handle: [] },
-                        }
-                      : {
-                          ...component,
-                          example: { header_handle: [value] },
-                        }),
-                } as HeaderComponent)
-              : { ...component, [field]: value }),
-          };
-        }
-        return component;
-      });
-      dispatch(updateTemplateComponents(updatedComponents));
-    } else {
-      if (field === 'text' && typeof value === 'string') {
-        componentType === ComponentTypeEnum.HEADER
-          ? handleAddHeaderComponent('TEXT', value)
-          : handleAddFooterComponent(value);
-      } else {
-        handleAddHeaderComponent(value as HeaderComponent['format'], '');
-      }
-    }
-  };
-
-  // Handle items change
-  const handleItemsChange = (newItems: ButtonType[]) => {
-    const buttons = newItems.map(({ _metadata, ...rest }) => ({
-      ...rest,
-      _metadata: {
-        urlSubType: _metadata?.urlSubType,
-      },
-    }));
-
-    const existingButtonsIndex = components?.findIndex(
-      (c) => c.type === ComponentTypeEnum.BUTTONS
-    );
-
-    if (existingButtonsIndex >= 0) {
-      const updatedComponents = components.map((c, index) =>
-        index === existingButtonsIndex ? { ...c, buttons } : c
-      );
-      dispatch(updateTemplateComponents(updatedComponents));
-    } else {
+      if (!activeTemplate) return;
       dispatch(
-        updateTemplateComponents([
-          ...components,
-          { type: ComponentTypeEnum.BUTTONS, buttons },
-        ])
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
       );
-    }
-  };
+    },
+    [activeTemplate, components]
+  );
 
-  const handleTextChange = (
-    componentType: ComponentTypeEnum,
-    value: string
-  ) => {
-    handleComponentChange(componentType, 'text', value);
-  };
+  const addBodyExample = useCallback(
+    (value: string = '') => {
+      const updatedComponents = components?.map((component) => {
+        if (component?.type === ComponentTypeEnum.BODY) {
+          const currentExamples = component.example?.body_text?.[0] || [];
+          return {
+            ...component,
+            example: {
+              body_text: [[...currentExamples, value]],
+            },
+          };
+        }
+        return component;
+      });
+      if (!activeTemplate) return;
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate, components]
+  );
 
-  const handleURLChange = (
-    componentType: ComponentTypeEnum,
-    value: HeaderComponent['example']
-  ) => {
-    handleComponentChange(componentType, 'example', value);
-  };
+  const removeBodyExample = useCallback(
+    (exampleIndex: number) => {
+      const updatedComponents = components?.map((component) => {
+        if (component?.type === ComponentTypeEnum.BODY) {
+          return {
+            ...component,
+            example: {
+              body_text: [
+                (component.example?.body_text?.[0] || []).filter(
+                  (_, i) => i !== exampleIndex
+                ),
+              ],
+            },
+          };
+        }
+        return component;
+      });
+      if (!activeTemplate) return;
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate, components]
+  );
 
-  const handleFormatChange = (value: HeaderComponent['format']) => {
-    handleComponentChange(ComponentTypeEnum.HEADER, 'format', value);
-  };
+  const handleHeaderExampleChange = useCallback(
+    (value: string) => {
+      const updatedComponents = components?.map((component) => {
+        if (component?.type === ComponentTypeEnum.HEADER) {
+          const currentExample = component.example?.header_handle?.[0] || [];
+          return {
+            ...component,
+            example: {
+              header_handle:
+                currentExample === value ? [currentExample] : [value],
+            },
+          };
+        }
+        return component;
+      });
+      if (!activeTemplate) return;
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate, components]
+  );
 
-  const handleBodyExampleChange = (exampleIndex: number, value: string) => {
-    const updatedComponents = components?.map((component) => {
-      if (component?.type === ComponentTypeEnum.BODY) {
-        const currentExamples = component.example?.body_text?.[0] || [];
-        return {
-          ...component,
-          example: {
-            body_text: [
-              currentExamples.map((text, j) =>
-                j === exampleIndex ? value : text
-              ),
-            ],
-          },
-        };
-      }
-      return component;
-    });
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
+  const addHeaderExample = useCallback(
+    (value: string) => {
+      const updatedComponents = components?.map((component) => {
+        if (component?.type === ComponentTypeEnum.HEADER) {
+          return {
+            ...component,
+            example: {
+              header_handle: [value],
+            },
+          };
+        }
+        return component;
+      });
+      if (!activeTemplate) return;
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate, components]
+  );
 
-  const addBodyExample = (value: string = '') => {
-    const updatedComponents = components?.map((component) => {
-      if (component?.type === ComponentTypeEnum.BODY) {
-        const currentExamples = component.example?.body_text?.[0] || [];
-        return {
-          ...component,
-          example: {
-            body_text: [[...currentExamples, value]],
-          },
-        };
-      }
-      return component;
-    });
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
-
-  const removeBodyExample = (exampleIndex: number) => {
-    const updatedComponents = components?.map((component) => {
-      if (component?.type === ComponentTypeEnum.BODY) {
-        return {
-          ...component,
-          example: {
-            body_text: [
-              (component.example?.body_text?.[0] || []).filter(
-                (_, i) => i !== exampleIndex
-              ),
-            ],
-          },
-        };
-      }
-      return component;
-    });
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
-
-  const handleHeaderExampleChange = (value: string) => {
-    const updatedComponents = components?.map((component) => {
-      if (component?.type === ComponentTypeEnum.HEADER) {
-        const currentExample = component.example?.header_handle?.[0] || [];
-        return {
-          ...component,
-          example: {
-            header_handle:
-              currentExample === value ? [currentExample] : [value],
-          },
-        };
-      }
-      return component;
-    });
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
-
-  const addHeaderExample = (value: string) => {
-    const updatedComponents = components?.map((component) => {
-      if (component?.type === ComponentTypeEnum.HEADER) {
-        return {
-          ...component,
-          example: {
-            header_handle: [value],
-          },
-        };
-      }
-      return component;
-    });
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
-
-  const removeHeaderExample = () => {
+  const removeHeaderExample = useCallback(() => {
     const updatedComponents = components?.map((component) => {
       if (component?.type === ComponentTypeEnum.HEADER) {
         return {
@@ -449,140 +545,207 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       }
       return component;
     });
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
+    if (!activeTemplate) return;
+    dispatch(
+      updateTemplateComponents({
+        id: activeTemplate?.id,
+        components: updatedComponents,
+      })
+    );
+  }, [activeTemplate, components]);
 
-  const handleButtonChange = (
-    componentIndex: number,
-    buttonIndex: number,
-    field: string,
-    value: any
-  ) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.BUTTONS
-      ) {
-        const updatedButtons = component?.buttons?.map((button, i) => {
-          if (i === buttonIndex) {
-            const updatedButton = { ...button, [field]: value };
-            if (
-              field === 'type' &&
-              value === ButtonTypeEnum.URL &&
-              !updatedButton?.url
-            ) {
-              updatedButton.url = '';
+  const handleButtonChange = useCallback(
+    (
+      componentIndex: number,
+      buttonIndex: number,
+      field: string,
+      value: any
+    ) => {
+      const updatedComponents = components?.map((component, index) => {
+        if (
+          index === componentIndex &&
+          component?.type === ComponentTypeEnum.BUTTONS
+        ) {
+          const updatedButtons = component?.buttons?.map((button, i) => {
+            if (i === buttonIndex) {
+              const updatedButton = { ...button, [field]: value };
+              if (
+                field === 'type' &&
+                value === ButtonTypeEnum.URL &&
+                !updatedButton?.url
+              ) {
+                updatedButton.url = '';
+              }
+              return updatedButton;
             }
-            return updatedButton;
-          }
-          return button;
-        });
+            return button;
+          });
 
-        return { ...component, buttons: updatedButtons };
-      }
-      return component;
-    });
+          return { ...component, buttons: updatedButtons };
+        }
+        return component;
+      });
 
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
+      if (!activeTemplate) return;
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate, components]
+  );
 
-  const handleButtonExampleChange = (
-    componentIndex: number,
-    buttonIndex: number,
-    exampleIndex: number,
-    value: string
-  ) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.BUTTONS
-      ) {
-        const updatedButtons = component?.buttons?.map((button, i) => {
-          if (i === buttonIndex) {
-            return {
-              ...button,
-              example: button?.example?.map((example, j) =>
-                j === exampleIndex ? value : example
-              ),
-            };
-          }
-          return button;
-        });
+  const handleButtonExampleChange = useCallback(
+    (
+      componentIndex: number,
+      buttonIndex: number,
+      exampleIndex: number,
+      value: string
+    ) => {
+      const updatedComponents = components?.map((component, index) => {
+        if (
+          index === componentIndex &&
+          component?.type === ComponentTypeEnum.BUTTONS
+        ) {
+          const updatedButtons = component?.buttons?.map((button, i) => {
+            if (i === buttonIndex) {
+              return {
+                ...button,
+                example: button?.example?.map((example, j) =>
+                  j === exampleIndex ? value : example
+                ),
+              };
+            }
+            return button;
+          });
 
-        return { ...component, buttons: updatedButtons };
-      }
-      return component;
-    });
+          return { ...component, buttons: updatedButtons };
+        }
+        return component;
+      });
 
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
+      if (!activeTemplate) return;
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate, components]
+  );
 
-  const addButtonExample = (componentIndex: number, buttonIndex: number) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.BUTTONS
-      ) {
-        const updatedButtons = component?.buttons?.map((button, i) => {
-          if (i === buttonIndex) {
-            return {
-              ...button,
-              example: [...(button?.example || []), ''],
-            };
-          }
-          return button;
-        });
+  const addButtonExample = useCallback(
+    (componentIndex: number, buttonIndex: number) => {
+      const updatedComponents = components?.map((component, index) => {
+        if (
+          index === componentIndex &&
+          component?.type === ComponentTypeEnum.BUTTONS
+        ) {
+          const updatedButtons = component?.buttons?.map((button, i) => {
+            if (i === buttonIndex) {
+              return {
+                ...button,
+                example: [...(button?.example || []), ''],
+              };
+            }
+            return button;
+          });
 
-        return { ...component, buttons: updatedButtons };
-      }
-      return component;
-    });
+          return { ...component, buttons: updatedButtons };
+        }
+        return component;
+      });
 
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
+      if (!activeTemplate) return;
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate, components]
+  );
 
-  const removeButtonExample = (
-    componentIndex: number,
-    buttonIndex: number,
-    exampleIndex: number
-  ) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.BUTTONS
-      ) {
-        const updatedButtons = component?.buttons?.map((button, i) => {
-          if (i === buttonIndex) {
-            return {
-              ...button,
-              example: button?.example?.filter((_, j) => j !== exampleIndex),
-            };
-          }
-          return button;
-        });
+  const removeButtonExample = useCallback(
+    (componentIndex: number, buttonIndex: number, exampleIndex: number) => {
+      const updatedComponents = components?.map((component, index) => {
+        if (
+          index === componentIndex &&
+          component?.type === ComponentTypeEnum.BUTTONS
+        ) {
+          const updatedButtons = component?.buttons?.map((button, i) => {
+            if (i === buttonIndex) {
+              return {
+                ...button,
+                example: button?.example?.filter((_, j) => j !== exampleIndex),
+              };
+            }
+            return button;
+          });
 
-        return { ...component, buttons: updatedButtons };
-      }
-      return component;
-    });
+          return { ...component, buttons: updatedButtons };
+        }
+        return component;
+      });
 
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
+      if (!activeTemplate) return;
+      dispatch(
+        updateTemplateComponents({
+          id: activeTemplate?.id,
+          components: updatedComponents,
+        })
+      );
+    },
+    [activeTemplate, components]
+  );
+
+  // REMOVED: This useEffect was causing infinite loop
+  // useEffect(() => {
+  //   const buttonsComponent = components?.find(
+  //     (c) => c.type === ComponentTypeEnum.BUTTONS
+  //   ) as ButtonsComponent;
+
+  //   const itemsWithIds =
+  //     buttonsComponent?.buttons.map((b, idx) => ({
+  //       ...b,
+  //       id: `${b?.text}-${idx}`,
+  //     })) || [];
+
+  //   setDraggableItems(itemsWithIds);
+  // }, [components]);
+
+  // Initialize template components from templateDetails (only once)
 
   useEffect(() => {
-    const buttonsComponent = components?.find(
-      (c) => c.type === ComponentTypeEnum.BUTTONS
-    ) as ButtonsComponent;
+    if (
+      screen !== 'add' &&
+      templateDetails &&
+      activeTemplate?.id &&
+      (templateDetails?.templateData?.components ||
+        templateDetails?.templateBody?.components)
+    ) {
+      const existingComponents =
+        templateDetails?.templateData?.components ||
+        templateDetails?.templateBody?.components;
 
-    // Generate temporary IDs for existing buttons
-    const itemsWithIds =
-      buttonsComponent?.buttons.map((b, idx) => ({
-        ...b,
-        id: `${b?.text}-${idx}`,
-      })) || [];
+      // Only update if components are different
+      const currentComponentsStr = JSON.stringify(components);
+      const newComponentsStr = JSON.stringify(existingComponents);
 
-    setDraggableItems(itemsWithIds);
-  }, [components]);
+      if (currentComponentsStr !== newComponentsStr) {
+        dispatch(
+          updateTemplateComponents({
+            id: activeTemplate.id,
+            components: existingComponents,
+          })
+        );
+      }
+    }
+  }, [screen]);
 
   useEffect(() => {
     if (uploadedFile && uploadedFile?.uri) {
@@ -590,60 +753,51 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         header_handle: [uploadedFile?.uri],
       });
     }
-  }, [uploadedFile]);
+  }, [uploadedFile?.uri]); // Changed dependency to only watch uri
 
-  useEffect(() => {
-    console.log('addBodyExample called : New Component : ', components);
-  }, [components]);
+  // REMOVED: This useEffect was causing infinite loop
+  // useEffect(() => {
+  //   console.log('addBodyExample called : New Component : ', components);
+  // }, [components]);
 
-  useEffect(() => {
-    console.log('templateName, temlateLanguage and templateCategory : ', {
-      templateName,
-      templateLanguage,
-      templateCategory,
-    });
-  }, [templateName, templateLanguage, templateCategory]);
-
-  const getExamples = (
-    component: ComponentType,
-    type: 'body' | 'header' | 'buttons',
-    buttonIndex?: number
-  ): string[] => {
-    // Handle BODY component
-    if (type === 'body' && component?.type === ComponentTypeEnum.BODY) {
-      return component?.example?.body_text?.[0] || ['']; // Flatten the 2D array
-    }
-
-    // Handle HEADER component
-    if (type === 'header' && component?.type === ComponentTypeEnum.HEADER) {
-      return component?.example?.header_handle || [];
-    }
-
-    // Handle BUTTONS component
-    if (type === 'buttons' && component?.type === ComponentTypeEnum.BUTTONS) {
-      if (buttonIndex !== undefined && component?.buttons?.[buttonIndex]) {
-        const button = component.buttons[buttonIndex];
-        if (
-          button.type === ButtonTypeEnum.URL &&
-          button._metadata?.urlSubType
-        ) {
-          return button.example || [];
-        }
-        return button?.example || [];
+  const getExamples = useCallback(
+    (
+      component: ComponentType,
+      type: 'body' | 'header' | 'buttons',
+      buttonIndex?: number
+    ): string[] => {
+      if (type === 'body' && component?.type === ComponentTypeEnum.BODY) {
+        return component?.example?.body_text?.[0] || [''];
       }
+
+      if (type === 'header' && component?.type === ComponentTypeEnum.HEADER) {
+        return component?.example?.header_handle || [];
+      }
+
+      if (type === 'buttons' && component?.type === ComponentTypeEnum.BUTTONS) {
+        if (buttonIndex !== undefined && component?.buttons?.[buttonIndex]) {
+          const button = component.buttons[buttonIndex];
+          if (
+            button.type === ButtonTypeEnum.URL &&
+            button._metadata?.urlSubType
+          ) {
+            return button.example || [];
+          }
+          return button?.example || [];
+        }
+        return [];
+      }
+
       return [];
-    }
+    },
+    []
+  );
 
-    // Default return for unsupported types
-    return [];
-  };
-
-  // Update your url link.
-  const handleFileUpload = async () => {
+  const handleFileUpload = useCallback(async () => {
     handleURLChange(ComponentTypeEnum.HEADER, {
       header_handle: [uploadedFile?.uri],
     });
-  };
+  }, [uploadedFile?.uri, handleURLChange]);
 
   const foundComponentButtons = useMemo(() => {
     return components?.find((c) => c.type === ComponentTypeEnum.BUTTONS);
@@ -659,26 +813,26 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     return components?.find((c) => c.type === ComponentTypeEnum.FOOTER);
   }, [components]) as FooterComponent;
 
-  // 4. Cleanup Blob URLs when component unmounts
   useEffect(() => {
     return () => {
       if (headerMedia?.url) {
         URL.revokeObjectURL(headerMedia.url);
       }
     };
-  }, [headerMedia]);
+  }, [headerMedia?.url]); // Changed dependency
 
   useEffect(() => {
-    setDraggableItems(
-      (foundComponentButtons &&
-        'buttons' in foundComponentButtons &&
-        foundComponentButtons?.buttons) ||
-        []
-    );
-  }, [foundComponentButtons]);
+    const itemsWithIds =
+      foundComponentButtons?.buttons?.map((b, idx) => ({
+        ...b,
+        id: `${b?.text}-${idx}`,
+      })) || [];
 
+    setDraggableItems(itemsWithIds);
+  }, [foundComponentButtons?.buttons]); // Changed to watch buttons specifically
+
+  // Initialize template components from templateDetails (only once)
   useEffect(() => {
-    console.log('newTest', templateDetails);
     if (
       screen !== 'add' &&
       templateDetails &&
@@ -688,16 +842,18 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         templateDetails?.templateData?.components ||
         templateDetails?.templateBody?.components;
 
-      console.log(
-        'newTest',
-        templateDetails?.templateData?.components ||
-          templateDetails?.templateBody?.components
-      );
-      if (existingComponents)
-        dispatch(updateTemplateComponents(existingComponents));
+      if (existingComponents && activeTemplate?.id) {
+        dispatch(
+          updateTemplateComponents({
+            id: activeTemplate.id,
+            components: existingComponents,
+          })
+        );
+      }
     }
-  }, [screen, templateDetails]);
+  }, [screen, templateDetails?.templateData, templateDetails?.templateBody]); // More specific dependencies
 
+  // Update JSON when template data changes
   useEffect(() => {
     const updatedJsonData = {
       name: templateName,
@@ -705,9 +861,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       category: templateCategory,
       components: components
         ?.map((component) => {
-          // Body Component
           if (component?.type === ComponentTypeEnum.BODY) {
-            const text = String(component?.text || ''); // Safe conversion
+            const text = String(component?.text || '');
             if (!text.trim()) return null;
 
             return {
@@ -719,10 +874,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             };
           }
 
-          // Header Component
           if (component?.type === ComponentTypeEnum.HEADER) {
             if (component.format === 'TEXT') {
-              const text = String(component?.text || ''); // Safe conversion
+              const text = String(component?.text || '');
               if (!text.trim()) return null;
 
               return {
@@ -733,7 +887,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               };
             }
 
-            // Media format
             return {
               type: component.type,
               format: component.format,
@@ -745,9 +898,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             };
           }
 
-          // Footer Component
           if (component?.type === ComponentTypeEnum.FOOTER) {
-            const text = String(component?.text || ''); // Safe conversion
+            const text = String(component?.text || '');
             if (!text.trim()) return null;
 
             return {
@@ -756,7 +908,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             };
           }
 
-          // Buttons Component
           if (component?.type === ComponentTypeEnum.BUTTONS) {
             const validButtons = component?.buttons
               ?.map((button) => {
@@ -799,7 +950,25 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     };
 
     setUpdatedJson(updatedJsonData);
-  }, [templateName, templateLanguage, templateCategory, components]);
+  }, [
+    templateName,
+    templateLanguage,
+    templateCategory,
+    components,
+    getBaseUrl,
+    setUpdatedJson,
+  ]);
+
+  const handleTemplateDragEnd = useCallback((result: any) => {
+    if (!result.destination) return;
+
+    const sourceIndex = result.source.index;
+    const destinationIndex = result.destination.index;
+
+    if (sourceIndex === destinationIndex) return;
+
+    dispatch(reorderTemplates({ sourceIndex, destinationIndex }));
+  }, []);
 
   return (
     <>
@@ -1081,71 +1250,106 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             </div>
           </div>
 
-          {/* Header Component */}
-          <HeaderComponentWithMarkdown
-            componentIndex={components?.findIndex(
-              (c) => c.type === ComponentTypeEnum.HEADER
-            )}
-            isComponentDisabled={isComponentDisabled}
-            isViewMode={isViewMode}
-            templateCategory={templateCategory}
-            templateLanguage={templateLanguage}
-            foundComponentHeader={foundComponentHeader}
-            handleTextChange={handleTextChange}
-            handleHeaderExampleChange={handleHeaderExampleChange}
-            addHeaderExample={addHeaderExample}
-            removeHeaderExample={removeHeaderExample}
-            getExamples={getExamples}
-            components={components}
-            handleHeaderFormatChange={handleFormatChange}
-            handleFileUpload={handleFileUpload}
-            handleURLChange={handleURLChange}
-            uploadedFile={uploadedFile}
-            setUploadedFile={setUploadedFile}
-            isFileLoading={isFileLoading}
-            setIsFileLoading={setIsFileLoading}
-            setHeaderMedia={setHeaderMedia}
-            setToastMsg={setToastMsg}
-          />
+          <DragDropContext onDragEnd={handleTemplateDragEnd}>
+            <Droppable droppableId="templates">
+              {(provided) => (
+                <div
+                  className="segment-rules-container"
+                  {...provided.droppableProps}
+                  ref={provided.innerRef}
+                >
+                  {allTemplates.map((template, index) => (
+                    <Draggable
+                      key={template.id}
+                      draggableId={template.id}
+                      index={index}
+                    >
+                      {(provided, snapshot) => (
+                        <div
+                          className={`segment-rules-item ${
+                            snapshot.isDragging ? 'dragging' : ''
+                          }`}
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          {...provided.dragHandleProps}
+                        >
+                          {/* Header Component */}
+                          <HeaderComponentWithMarkdown
+                            componentIndex={components?.findIndex(
+                              (c) => c.type === ComponentTypeEnum.HEADER
+                            )}
+                            isComponentDisabled={isComponentDisabled}
+                            isViewMode={isViewMode}
+                            templateCategory={templateCategory}
+                            templateLanguage={templateLanguage}
+                            foundComponentHeader={foundComponentHeader}
+                            handleTextChange={handleTextChange}
+                            handleHeaderExampleChange={
+                              handleHeaderExampleChange
+                            }
+                            addHeaderExample={addHeaderExample}
+                            removeHeaderExample={removeHeaderExample}
+                            getExamples={getExamples}
+                            components={components}
+                            handleHeaderFormatChange={handleFormatChange}
+                            handleFileUpload={handleFileUpload}
+                            handleURLChange={handleURLChange}
+                            uploadedFile={uploadedFile}
+                            setUploadedFile={setUploadedFile}
+                            isFileLoading={isFileLoading}
+                            setIsFileLoading={setIsFileLoading}
+                            setHeaderMedia={setHeaderMedia}
+                            setToastMsg={setToastMsg}
+                          />
 
-          {/* Body Component */}
-          <BodyComponentWithMarkdown
-            isComponentDisabled={isComponentDisabled}
-            handleTextChange={handleTextChange}
-            handleBodyExampleChange={handleBodyExampleChange}
-            addBodyExample={addBodyExample}
-            removeBodyExample={removeBodyExample}
-            screen={screen}
-          />
+                          {/* Body Component */}
+                          <BodyComponentWithMarkdown
+                            isComponentDisabled={isComponentDisabled}
+                            handleTextChange={handleTextChange}
+                            handleBodyExampleChange={handleBodyExampleChange}
+                            addBodyExample={addBodyExample}
+                            removeBodyExample={removeBodyExample}
+                            screen={screen}
+                          />
 
-          {/* Footer Component */}
-          <FooterComponentWithMarkdown
-            componentIndex={components?.findIndex(
-              (c) => c.type === ComponentTypeEnum.FOOTER
-            )}
-            isComponentDisabled={isComponentDisabled}
-            isViewMode={isViewMode}
-            templateLanguage={templateLanguage}
-            foundComponentFooter={foundComponentFooter}
-            handleTextChange={handleTextChange}
-            components={components}
-          />
+                          {/* Footer Component */}
+                          <FooterComponentWithMarkdown
+                            componentIndex={components?.findIndex(
+                              (c) => c.type === ComponentTypeEnum.FOOTER
+                            )}
+                            isComponentDisabled={isComponentDisabled}
+                            isViewMode={isViewMode}
+                            templateLanguage={templateLanguage}
+                            foundComponentFooter={foundComponentFooter}
+                            handleTextChange={handleTextChange}
+                            components={components}
+                          />
 
-          {/* Buttons Component */}
-          <ButtonsComponentWithMarkdown
-            componentIndex={components?.findIndex(
-              (c) => c.type === ComponentTypeEnum.BUTTONS
-            )}
-            isComponentDisabled={isComponentDisabled}
-            isViewMode={isViewMode}
-            templateLanguage={templateLanguage}
-            foundComponentButtons={foundComponentButtons}
-            handleTextChange={handleTextChange}
-            components={components}
-            handleAddButtonsComponent={handleAddButtonsComponent}
-            items={draggableItems}
-            setItems={handleItemsChange}
-          />
+                          {/* Buttons Component */}
+                          <ButtonsComponentWithMarkdown
+                            componentIndex={components?.findIndex(
+                              (c) => c.type === ComponentTypeEnum.BUTTONS
+                            )}
+                            isComponentDisabled={isComponentDisabled}
+                            isViewMode={isViewMode}
+                            templateLanguage={templateLanguage}
+                            foundComponentButtons={foundComponentButtons}
+                            handleTextChange={handleTextChange}
+                            components={components}
+                            handleAddButtonsComponent={
+                              handleAddButtonsComponent
+                            }
+                            items={draggableItems}
+                            setItems={handleItemsChange}
+                          />
+                        </div>
+                      )}
+                    </Draggable>
+                  ))}
+                </div>
+              )}
+            </Droppable>
+          </DragDropContext>
         </div>
       </div>
       <Toast

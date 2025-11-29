@@ -21,9 +21,6 @@ export interface LastUpdated {
 // New interface for individual template
 export interface TemplateData {
   id: string; // Unique identifier for each template
-  templateName: string;
-  templateCategory: TemplateCategory | '';
-  templateLanguage: Languages | '';
   templateComponents: ComponentType[];
 }
 
@@ -31,19 +28,81 @@ export interface ConfigState {
   catologueView: CatalogueView;
   fieldAutomationConfig: FieldAutomationConfig;
   refreshTemplateList: boolean;
+  templateCategory: TemplateCategory | '';
+  templateName: string;
+  templateLanguage: Languages | '';
   lastUpdated?: LastUpdated[];
   isTemplateListLoading: boolean;
-
   // Multi-template support
   templates: TemplateData[]; // Array of all templates
   activeTemplateId: string | null; // Currently selected template
-
   selectedWabaUser: any;
 }
+
+const dummyTemplates = [
+  {
+    id: 'template_1',
+    templateComponents: [
+      {
+        type: ComponentTypeEnum.HEADER,
+        text: 'Welcome!',
+        example: { header_text: ['Welcome Header'] },
+      },
+      {
+        type: ComponentTypeEnum.BODY,
+        text: 'Hello {{1}}, thanks for joining our service.',
+        example: { body_text: [['John']] },
+      },
+      {
+        type: ComponentTypeEnum.FOOTER,
+        text: 'Reply STOP to unsubscribe',
+        example: { footer_text: ['STOP'] },
+      },
+    ],
+  },
+  {
+    id: 'template_2',
+    templateComponents: [
+      {
+        type: ComponentTypeEnum.HEADER,
+        text: 'Order Update',
+        example: { header_text: ['Order Update'] },
+      },
+      {
+        type: ComponentTypeEnum.BODY,
+        text: 'Your order #{{1}} has been shipped!',
+        example: { body_text: [['12345']] },
+      },
+      {
+        type: ComponentTypeEnum.FOOTER,
+        text: 'Thanks for shopping with us!',
+        example: { footer_text: ['Thanks'] },
+      },
+    ],
+  },
+  {
+    id: 'template_3',
+    templateComponents: [
+      {
+        type: ComponentTypeEnum.BODY,
+        text: 'Hi {{1}}, your appointment is scheduled for {{2}}.',
+        example: { body_text: [['Anna', 'Monday 10 AM']] },
+      },
+      {
+        type: ComponentTypeEnum.FOOTER,
+        text: 'See you soon!',
+        example: { footer_text: ['footer example'] },
+      },
+    ],
+  },
+];
 
 const initialState: ConfigState = {
   catologueView: CatalogueView.ListView,
   refreshTemplateList: false,
+  templateCategory: 'UTILITY',
+  templateLanguage: 'en',
+  templateName: '',
   lastUpdated: [],
   fieldAutomationConfig: {
     enableGeoTagging: false,
@@ -90,9 +149,6 @@ export const configSlice = createSlice({
     addTemplate(state, action: PayloadAction<Partial<TemplateData>>) {
       const newTemplate: TemplateData = {
         id: action.payload.id || `template_${Date.now()}`,
-        templateName: action.payload.templateName || '',
-        templateCategory: action.payload.templateCategory || 'UTILITY',
-        templateLanguage: action.payload.templateLanguage || 'en',
         templateComponents: action.payload.templateComponents || [
           {
             type: ComponentTypeEnum.BODY,
@@ -138,36 +194,21 @@ export const configSlice = createSlice({
     },
 
     // NEW: Update template name
-    updateTemplateName(
-      state,
-      action: PayloadAction<{ id: string; name: string }>
-    ) {
-      const template = state.templates.find((t) => t.id === action.payload.id);
-      if (template) {
-        template.templateName = action.payload.name;
-      }
+    updateTemplateName(state, action: PayloadAction<string>) {
+      state.templateName = action.payload;
     },
 
     // NEW: Update template language
-    updateTemplateLanguage(
-      state,
-      action: PayloadAction<{ id: string; language: Languages | '' }>
-    ) {
-      const template = state.templates.find((t) => t.id === action.payload.id);
-      if (template) {
-        template.templateLanguage = action.payload.language;
-      }
+    updateTemplateLanguage(state, action: PayloadAction<Languages | ''>) {
+      state.templateLanguage = action.payload;
     },
 
     // NEW: Update template category
     updateTemplateCategory(
       state,
-      action: PayloadAction<{ id: string; category: TemplateCategory | '' }>
+      action: PayloadAction<TemplateCategory | ''>
     ) {
-      const template = state.templates.find((t) => t.id === action.payload.id);
-      if (template) {
-        template.templateCategory = action.payload.category;
-      }
+      state.templateCategory = action.payload;
     },
 
     // NEW: Update template components
@@ -177,8 +218,36 @@ export const configSlice = createSlice({
     ) {
       const template = state.templates.find((t) => t.id === action.payload.id);
       if (template) {
-        template.templateComponents = action.payload.components;
+        // Deep comparison to check if components actually changed
+        const oldComponentsStr = JSON.stringify(template.templateComponents);
+        const newComponentsStr = JSON.stringify(action.payload.components);
+
+        // Only update if components actually changed
+        if (oldComponentsStr !== newComponentsStr) {
+          template.templateComponents = action.payload.components;
+        }
       }
+    },
+
+    reorderTemplates(
+      state,
+      action: PayloadAction<{ sourceIndex: number; destinationIndex: number }>
+    ) {
+      const { sourceIndex, destinationIndex } = action.payload;
+
+      // Bounds safety check
+      if (
+        sourceIndex < 0 ||
+        destinationIndex < 0 ||
+        sourceIndex >= state.templates.length ||
+        destinationIndex >= state.templates.length
+      ) {
+        return;
+      }
+
+      // Move the template
+      const [movedTemplate] = state.templates.splice(sourceIndex, 1);
+      state.templates.splice(destinationIndex, 0, movedTemplate);
     },
 
     // NEW: Duplicate a template
@@ -188,7 +257,9 @@ export const configSlice = createSlice({
         const duplicated: TemplateData = {
           ...original,
           id: `template_${Date.now()}`,
-          templateName: `${original.templateName}_copy`,
+          templateComponents: JSON.parse(
+            JSON.stringify(original.templateComponents)
+          ), // Deep clone
         };
         state.templates.push(duplicated);
         state.activeTemplateId = duplicated.id;
@@ -272,6 +343,7 @@ export const {
   updateTemplateLanguage,
   updateTemplateCategory,
   updateTemplateComponents,
+  reorderTemplates,
   duplicateTemplate,
   clearAllTemplates,
   updateSelectedWabaUser,
@@ -316,12 +388,10 @@ export const getActiveTemplateId = createSelector(
   (state) => state.activeTemplateId
 );
 
-export const getActiveTemplate = createSelector(
-  getConfigState,
-  (state) =>
-    state.templates.find((t) => t.id === state.activeTemplateId) || null
-);
-
+export const getActiveTemplate = createSelector([getConfigState], (state) => {
+  const template = state.templates.find((t) => t.id === state.activeTemplateId);
+  return template || null;
+});
 export const getTemplateById = (id: string) =>
   createSelector(
     getConfigState,
@@ -329,18 +399,18 @@ export const getTemplateById = (id: string) =>
   );
 
 export const getTemplateName = createSelector(
-  getActiveTemplate,
-  (template) => template?.templateName || ''
+  getConfigState,
+  (state) => state.templateName
 );
 
 export const getTemplateCategory = createSelector(
-  getActiveTemplate,
-  (template) => template?.templateCategory || ''
+  getConfigState,
+  (state) => state.templateCategory
 );
 
 export const getTemplateLanguage = createSelector(
-  getActiveTemplate,
-  (template) => template?.templateLanguage || ''
+  getConfigState,
+  (state) => state.templateLanguage
 );
 
 export const getTemplateComponents = createSelector(

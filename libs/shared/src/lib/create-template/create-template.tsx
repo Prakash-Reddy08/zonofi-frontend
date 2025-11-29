@@ -33,14 +33,18 @@ export const CreateTemplate: React.FC<CreateTemplateProps> = ({
         dispatch(updateTemplateLanguage(''));
         dispatch(updateTemplateCategory(''));
         dispatch(
-          updateTemplateComponents([
-            {
-              type: ComponentTypeEnum.BODY,
-              text: '',
-              example: { body_text: [] },
-            },
-          ])
+          updateTemplateComponents({
+            id: '',
+            components: [
+              {
+                type: ComponentTypeEnum.BODY,
+                text: '',
+                example: { body_text: [''] },
+              },
+            ],
+          })
         );
+
         navigate(
           `template-manager?templateId=${''}&wabaId=${wabaId}&pageNo=${pageNo}&pageSize=${pageSize}&screen=${'add'}&platformFlag=1`
         );

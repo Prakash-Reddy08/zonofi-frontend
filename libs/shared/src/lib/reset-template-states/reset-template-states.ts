@@ -13,8 +13,15 @@ export const resetTemplateStates = () => {
   dispatch(updateTemplateLanguage(''));
   dispatch(updateTemplateCategory(''));
   dispatch(
-    updateTemplateComponents([
-      { type: ComponentTypeEnum.BODY, text: '' },
-    ] as ComponentType[])
+    updateTemplateComponents({
+      id: '',
+      components: [
+        {
+          type: ComponentTypeEnum.BODY,
+          text: '',
+          example: { body_text: [] },
+        },
+      ],
+    })
   );
 };
