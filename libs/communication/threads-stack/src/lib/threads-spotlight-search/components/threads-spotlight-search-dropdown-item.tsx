@@ -91,10 +91,15 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
       >
         <div className="threads-spotlight-search-dropdown-item-details">
           <div className="threads-spotlight-search-dropdown-item-with-avatar">
-            <Avatar title={item.companyName} />
+            <Avatar title={(item.companyName || item?.channelName) ?? ''} />
             <div className="threads-spotlight-search-dropdown-item-details-data">
               <span className="primary-font-semibold comms-font-size-regular threads-spotlight-search-dropdown-item-details-data-container">
-                <span> {toCamelCase(item.companyName)}</span>
+                <span>
+                  {' '}
+                  {toCamelCase(
+                    (item.companyName || item.channelName) as string
+                  )}
+                </span>
                 <span
                   style={{ backgroundColor: threadTag?.bgColor }}
                   className="threads-spotlight-search-dropdown-item-details-data-container-tag"
