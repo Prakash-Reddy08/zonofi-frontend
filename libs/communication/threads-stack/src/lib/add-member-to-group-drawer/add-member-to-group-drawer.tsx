@@ -480,7 +480,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         action: (
           <div
             className="team-member-action"
-            onClick={() => {
+            onClick={(e: React.MouseEvent) => {
+              e.stopPropagation();
               const currentList = selected[currentVariant];
               const existingIndex = currentList.findIndex(
                 (x) => x.id === item.id
@@ -510,7 +511,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
               fontStyle="semibold"
               fontSize="14px"
               fontColor="#32a7e8"
-              style={{ cursor: 'pointer' }}
+              style={{ cursor: 'pointer', pointerEvents: 'none' }}
             />
           </div>
         ),
