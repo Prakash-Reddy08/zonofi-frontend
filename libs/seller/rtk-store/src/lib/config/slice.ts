@@ -18,16 +18,26 @@ export interface LastUpdated {
   updatedDate: string;
 }
 
+// New interface for individual template
+export interface TemplateData {
+  id: string; // Unique identifier for each template
+  templateName: string;
+  templateCategory: TemplateCategory | '';
+  templateLanguage: Languages | '';
+  templateComponents: ComponentType[];
+}
+
 export interface ConfigState {
   catologueView: CatalogueView;
   fieldAutomationConfig: FieldAutomationConfig;
   refreshTemplateList: boolean;
   lastUpdated?: LastUpdated[];
   isTemplateListLoading: boolean;
-  templateName: string;
-  templateCategory: TemplateCategory | '';
-  templateLanguage: Languages | '';
-  templateComponents: ComponentType[];
+
+  // Multi-template support
+  templates: TemplateData[]; // Array of all templates
+  activeTemplateId: string | null; // Currently selected template
+
   selectedWabaUser: any;
 }
 
@@ -35,16 +45,6 @@ const initialState: ConfigState = {
   catologueView: CatalogueView.ListView,
   refreshTemplateList: false,
   lastUpdated: [],
-  templateCategory: 'UTILITY',
-  templateLanguage: 'en',
-  templateName: '',
-  templateComponents: [
-    {
-      type: ComponentTypeEnum.BODY,
-      text: '',
-      example: { body_text: [] },
-    },
-  ],
   fieldAutomationConfig: {
     enableGeoTagging: false,
     geoFencingRadius: 100,
@@ -52,6 +52,8 @@ const initialState: ConfigState = {
     disableRetailingWithoutCheckIn: false,
   },
   isTemplateListLoading: false,
+  templates: [],
+  activeTemplateId: null,
   selectedWabaUser: {},
 };
 
@@ -83,21 +85,122 @@ export const configSlice = createSlice({
     updateIsTemplateListLoading(state, action: PayloadAction<boolean>) {
       state.isTemplateListLoading = action.payload;
     },
-    updateTemplateName(state, action: PayloadAction<string>) {
-      state.templateName = action.payload;
+
+    // NEW: Add a new template
+    addTemplate(state, action: PayloadAction<Partial<TemplateData>>) {
+      const newTemplate: TemplateData = {
+        id: action.payload.id || `template_${Date.now()}`,
+        templateName: action.payload.templateName || '',
+        templateCategory: action.payload.templateCategory || 'UTILITY',
+        templateLanguage: action.payload.templateLanguage || 'en',
+        templateComponents: action.payload.templateComponents || [
+          {
+            type: ComponentTypeEnum.BODY,
+            text: '',
+            example: { body_text: [[]] },
+          },
+        ],
+      };
+      state.templates.push(newTemplate);
+      state.activeTemplateId = newTemplate.id;
     },
-    updateTemplateLanguage(state, action: PayloadAction<Languages | ''>) {
-      state.templateLanguage = action.payload;
+
+    // NEW: Remove a template
+    removeTemplate(state, action: PayloadAction<string>) {
+      const index = state.templates.findIndex((t) => t.id === action.payload);
+      if (index !== -1) {
+        state.templates.splice(index, 1);
+        // If removed template was active, set active to first template or null
+        if (state.activeTemplateId === action.payload) {
+          state.activeTemplateId =
+            state.templates.length > 0 ? state.templates[0].id : null;
+        }
+      }
     },
+
+    // NEW: Set active template
+    setActiveTemplate(state, action: PayloadAction<string>) {
+      state.activeTemplateId = action.payload;
+    },
+
+    // NEW: Update specific template field
+    updateTemplate(
+      state,
+      action: PayloadAction<{
+        id: string;
+        updates: Partial<TemplateData>;
+      }>
+    ) {
+      const template = state.templates.find((t) => t.id === action.payload.id);
+      if (template) {
+        Object.assign(template, action.payload.updates);
+      }
+    },
+
+    // NEW: Update template name
+    updateTemplateName(
+      state,
+      action: PayloadAction<{ id: string; name: string }>
+    ) {
+      const template = state.templates.find((t) => t.id === action.payload.id);
+      if (template) {
+        template.templateName = action.payload.name;
+      }
+    },
+
+    // NEW: Update template language
+    updateTemplateLanguage(
+      state,
+      action: PayloadAction<{ id: string; language: Languages | '' }>
+    ) {
+      const template = state.templates.find((t) => t.id === action.payload.id);
+      if (template) {
+        template.templateLanguage = action.payload.language;
+      }
+    },
+
+    // NEW: Update template category
     updateTemplateCategory(
       state,
-      action: PayloadAction<TemplateCategory | ''>
+      action: PayloadAction<{ id: string; category: TemplateCategory | '' }>
     ) {
-      state.templateCategory = action.payload;
+      const template = state.templates.find((t) => t.id === action.payload.id);
+      if (template) {
+        template.templateCategory = action.payload.category;
+      }
     },
-    updateTemplateComponents(state, action: PayloadAction<ComponentType[]>) {
-      state.templateComponents = action.payload;
+
+    // NEW: Update template components
+    updateTemplateComponents(
+      state,
+      action: PayloadAction<{ id: string; components: ComponentType[] }>
+    ) {
+      const template = state.templates.find((t) => t.id === action.payload.id);
+      if (template) {
+        template.templateComponents = action.payload.components;
+      }
     },
+
+    // NEW: Duplicate a template
+    duplicateTemplate(state, action: PayloadAction<string>) {
+      const original = state.templates.find((t) => t.id === action.payload);
+      if (original) {
+        const duplicated: TemplateData = {
+          ...original,
+          id: `template_${Date.now()}`,
+          templateName: `${original.templateName}_copy`,
+        };
+        state.templates.push(duplicated);
+        state.activeTemplateId = duplicated.id;
+      }
+    },
+
+    // NEW: Clear all templates
+    clearAllTemplates(state) {
+      state.templates = [];
+      state.activeTemplateId = null;
+    },
+
     updateSelectedWabaUser(state, action: PayloadAction<string>) {
       state.selectedWabaUser = action.payload;
     },
@@ -161,11 +264,17 @@ export const {
   updateRefreshTemplateList,
   updateLastUpdated,
   updateIsTemplateListLoading,
+  addTemplate,
+  removeTemplate,
+  setActiveTemplate,
+  updateTemplate,
   updateTemplateName,
-  updateTemplateCategory,
   updateTemplateLanguage,
-  updateSelectedWabaUser,
+  updateTemplateCategory,
   updateTemplateComponents,
+  duplicateTemplate,
+  clearAllTemplates,
+  updateSelectedWabaUser,
 } = configSlice.actions;
 
 export const getConfigState = (rootState: RootState): ConfigState =>
@@ -195,22 +304,50 @@ export const getIsTemplateListLoading = createSelector(
   getConfigState,
   (state) => state.isTemplateListLoading
 );
+
+// NEW SELECTORS
+export const getAllTemplates = createSelector(
+  getConfigState,
+  (state) => state.templates
+);
+
+export const getActiveTemplateId = createSelector(
+  getConfigState,
+  (state) => state.activeTemplateId
+);
+
+export const getActiveTemplate = createSelector(
+  getConfigState,
+  (state) =>
+    state.templates.find((t) => t.id === state.activeTemplateId) || null
+);
+
+export const getTemplateById = (id: string) =>
+  createSelector(
+    getConfigState,
+    (state) => state.templates.find((t) => t.id === id) || null
+  );
+
 export const getTemplateName = createSelector(
-  getConfigState,
-  (state) => state.templateName
+  getActiveTemplate,
+  (template) => template?.templateName || ''
 );
+
 export const getTemplateCategory = createSelector(
-  getConfigState,
-  (state) => state.templateCategory
+  getActiveTemplate,
+  (template) => template?.templateCategory || ''
 );
+
 export const getTemplateLanguage = createSelector(
-  getConfigState,
-  (state) => state.templateLanguage
+  getActiveTemplate,
+  (template) => template?.templateLanguage || ''
 );
+
 export const getTemplateComponents = createSelector(
-  getConfigState,
-  (state) => state.templateComponents
+  getActiveTemplate,
+  (template) => template?.templateComponents || []
 );
+
 export const getSelectedWabaUser = createSelector(
   getConfigState,
   (state) => state.selectedWabaUser
