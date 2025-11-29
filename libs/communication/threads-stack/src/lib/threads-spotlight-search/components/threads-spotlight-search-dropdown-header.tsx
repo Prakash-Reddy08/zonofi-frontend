@@ -15,7 +15,7 @@ export const ThreadsSpotlightSearchDropdownHeader: React.FC<
       onClick={(e) => e.stopPropagation()}
     >
       <span className="header-text secondary-font-regular">
-        {noOfThreads} threads found for{' '}
+        {noOfThreads} Results found for{' '}
         <span className="secondary-font-semibold">"{query}"</span>
       </span>
       <div className="threads-spotlight-search-dropdown-header-keyboard">
@@ -32,12 +32,12 @@ export const ThreadsSpotlightSearchDropdownHeader: React.FC<
             Arrows to move
           </span>
         </div>
-        <div className="threads-spotlight-search-dropdown-header-keyboard-shortcut">
+        {/* <div className="threads-spotlight-search-dropdown-header-keyboard-shortcut">
           <COMMS_SVGS.TabKey />
           <span className="keyboard-text secondary-font-regular">
             Tab to choose
           </span>
-        </div>
+        </div> */}
       </div>
     </div>
   );

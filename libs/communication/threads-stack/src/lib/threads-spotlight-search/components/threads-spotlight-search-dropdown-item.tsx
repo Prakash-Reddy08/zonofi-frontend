@@ -2,6 +2,8 @@ import React, { forwardRef, useMemo } from 'react';
 import '../threads-spotlight-search-style.scss';
 import { Avatar } from '../../avatar/avatar';
 import { CustomerThreadItem } from '@zonofi/seller-rtk-store';
+import { globalStyles } from '@zonofi/shared';
+import { GetString } from '@zonofi/zo-components';
 
 interface ThreadsSpotlightSearchDropdownItemProps {
   index: number;
@@ -77,6 +79,8 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
       item.channelId,
       item.inviteId,
     ]);
+
+    console.log('item27', item);
     return (
       <div
         className={`threads-spotlight-search-dropdown-item ${
@@ -90,9 +94,20 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
           <div className="threads-spotlight-search-dropdown-item-with-avatar">
             <Avatar title={item.companyName} />
             <div className="threads-spotlight-search-dropdown-item-details-data">
-              <span className="primary-font-semibold comms-font-size-regular">
-                {toCamelCase(item.companyName)}
-              </span>
+              <div
+                style={{
+                  ...globalStyles.flexRowAlCenter,
+                  gap: 4,
+                  ...globalStyles.flexRow,
+                }}
+              >
+                <span className="primary-font-semibold comms-font-size-regular">
+                  {toCamelCase(item.companyName)}
+                </span>
+
+                <GetString text={''} />
+              </div>
+
               <span
                 className="primary-font-regular comms-font-size-small"
                 style={{ color: '#8C8C8C' }}
@@ -103,7 +118,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
             </div>
           </div>
 
-          {isFocusedItem && (
+          {/* {isFocusedItem && (
             <div className="threads-spotlight-search-dropdown-item-details-buttons">
               {buttonsData.map(({ label, onClick }, btnIndex) => {
                 const index = btnIndex + 1;
@@ -130,7 +145,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
                 );
               })}
             </div>
-          )}
+          )} */}
         </div>
         {/* {isFocusedItem && <COMMS_SVGS.Menu />} */}
       </div>
