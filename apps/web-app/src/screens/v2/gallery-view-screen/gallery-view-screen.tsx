@@ -79,8 +79,6 @@ export const GalleryViewScreen: React.FC = () => {
     return folders?.find((f) => f.id === folderId);
   }, [folderId, folders]);
 
-  console.log('metaData', folderMeta, folders, folderId);
-
   const handleToggleSelect = (src: string) => {
     setSelected((prev) => {
       const alreadySelected = prev.includes(src);
