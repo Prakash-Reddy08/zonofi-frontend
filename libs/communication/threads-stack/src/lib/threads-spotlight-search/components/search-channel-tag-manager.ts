@@ -19,7 +19,7 @@ const subTypeColors: Record<string, string> = {
 // LABELS PER SUBTYPE
 // ----------------------------------------------------------
 const subTypeLabels: Record<string, string> = {
-  null: 'Customer Thread',
+  null: 'Thread',
   THT: 'Issue Thread',
   THG: 'Internal Thread',
   INT: 'Internal Group',
@@ -33,14 +33,14 @@ const subTypeLabels: Record<string, string> = {
 // ICONS PER SUBTYPE
 // ----------------------------------------------------------
 const subTypeIcons: Record<string, string> = {
-  null: '',
-  THT: '',
-  THG: '',
-  INT: '',
-  CUST: '',
-  MKTG: '',
-  BROD: '',
-  CAPI: '',
+  null: SHARED_SVGS.customerThreadIcon,
+  THT: SHARED_SVGS.AllCustomers,
+  THG: SHARED_SVGS.AllCustomers,
+  INT: SHARED_SVGS.AllCustomers,
+  CUST: SHARED_SVGS.SearchGroupIcon,
+  MKTG: SHARED_SVGS.SearchCustomerThread,
+  BROD: SHARED_SVGS.SearchGroupIcon,
+  CAPI: SHARED_SVGS.SearchGroupIcon,
 };
 
 // ----------------------------------------------------------
