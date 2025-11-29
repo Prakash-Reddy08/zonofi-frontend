@@ -81,6 +81,11 @@
       .team-member-checkbox {
         cursor: pointer;
       }
+
+      .team-member-action {
+        z-index: 9999;
+        cursor: pointer;
+      }
     }
   }
 

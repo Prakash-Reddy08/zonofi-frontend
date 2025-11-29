@@ -20,6 +20,12 @@ interface GroupThreadDetailsProps {
     displayName?: string,
     phoneNumber?: string
   ) => void;
+  onAddMembersClick?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
+  onClose?: (value: React.SetStateAction<boolean>) => void;
   openSalesTeamMemberDrawer?: (
     displayName: string,
     phoneNumber: string
@@ -38,6 +44,8 @@ interface GroupThreadDetailsProps {
 
 export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
   onAddCustomer,
+  onAddMembersClick,
+  onClose,
   openSalesTeamMemberDrawer,
   setSelectedTab,
   setTagCustomerWarningData,
@@ -170,7 +178,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
           src={SHARED_SVGS.CloseIconNew}
           alt="close-icon"
           className="group-thread-details-header-close"
-          onClick={() => {}}
+          onClick={() => onClose?.(false)}
         />
       </div>
 
@@ -253,7 +261,10 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             <span className="group-members-header-text primary-font-regular">
               Members ({totalCount})
             </span>
-            <div className="group-members-header-btn">
+            <div
+              className="group-members-header-btn"
+              onClick={() => onAddMembersClick?.()}
+            >
               <img
                 src={SHARED_SVGS.AddCircle}
                 alt="add-icon"

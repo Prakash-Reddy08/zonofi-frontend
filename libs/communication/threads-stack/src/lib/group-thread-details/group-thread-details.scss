@@ -30,6 +30,8 @@
 
     &-close {
       cursor: pointer;
+      padding: 2px;
+      border-radius: 2px;
 
       &:hover {
         background-color: #ebf6fd;
@@ -155,6 +157,7 @@
       border: 1px solid #d9d9d9;
       border-radius: 8px;
       background-color: #ffffff;
+      flex: 1;
 
       &-header {
         @include flexGap(row, 4px);
@@ -194,6 +197,11 @@
             color: #32a7e8;
           }
         }
+      }
+
+      &-list {
+        @include flexGap(column, 8px);
+        flex: 1;
       }
     }
   }

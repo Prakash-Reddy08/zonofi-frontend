@@ -33,11 +33,7 @@ interface threadDetailsScreenProps {
     displayName?: string,
     phoneNumber?: string
   ) => void;
-  onAddMembersClick?: (
-    id?: string,
-    displayName?: string,
-    phoneNumber?: string
-  ) => void;
+  onAddMembersClick?: () => void;
   setTagCustomerWarningData?: ({
     open,
     content,
@@ -275,6 +271,8 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             ) : (
               <GroupThreadDetails
                 onAddCustomer={onAddCustomer}
+                onAddMembersClick={onAddMembersClick}
+                onClose={onClose}
                 openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
                 setSelectedTab={setSelectedTab}
                 setTagCustomerWarningData={setTagCustomerWarningData}
