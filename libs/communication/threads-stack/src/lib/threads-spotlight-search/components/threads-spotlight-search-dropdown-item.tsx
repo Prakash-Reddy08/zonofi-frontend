@@ -4,6 +4,7 @@ import { Avatar } from '../../avatar/avatar';
 import { CustomerThreadItem } from '@zonofi/seller-rtk-store';
 import { globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface ThreadsSpotlightSearchDropdownItemProps {
   index: number;
@@ -45,10 +46,10 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
 
     const toCamelCase = (str: string) => {
       return str
-        .toLowerCase()
-        .split(' ')
-        .map((word, index) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
+        ?.toLowerCase()
+        ?.split(' ')
+        ?.map((word, index) => word.charAt(0).toUpperCase() + word.slice(1))
+        ?.join(' ');
     };
 
     const buttonsData = useMemo(() => {
@@ -79,8 +80,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
       item.channelId,
       item.inviteId,
     ]);
-
-    console.log('item27', item);
+    const threadTag = getTagStyle(item.channelSubType);
     return (
       <div
         className={`threads-spotlight-search-dropdown-item ${
@@ -92,22 +92,25 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
       >
         <div className="threads-spotlight-search-dropdown-item-details">
           <div className="threads-spotlight-search-dropdown-item-with-avatar">
-            <Avatar title={item.companyName} />
+            <Avatar title={(item.companyName || item?.channelName) ?? ''} />
             <div className="threads-spotlight-search-dropdown-item-details-data">
-              <div
-                style={{
-                  ...globalStyles.flexRowAlCenter,
-                  gap: 4,
-                  ...globalStyles.flexRow,
-                }}
-              >
-                <span className="primary-font-semibold comms-font-size-regular">
-                  {toCamelCase(item.companyName)}
+              <span className="primary-font-semibold comms-font-size-regular threads-spotlight-search-dropdown-item-details-data-container">
+                <span>
+                  {' '}
+                  {toCamelCase(
+                    (item.companyName || item.channelName) as string
+                  )}
                 </span>
-
-                <GetString text={''} />
-              </div>
-
+                <span
+                  style={{ backgroundColor: threadTag?.bgColor }}
+                  className="threads-spotlight-search-dropdown-item-details-data-container-tag"
+                >
+                  <img src={threadTag.icon} alt="eachImage" />
+                  <span className="threads-spotlight-search-dropdown-item-details-data-container-title primary-font-regualr">
+                    {threadTag?.label}
+                  </span>
+                </span>
+              </span>
               <span
                 className="primary-font-regular comms-font-size-small"
                 style={{ color: '#8C8C8C' }}

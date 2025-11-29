@@ -35,6 +35,7 @@ interface AddMemberToGroupDrawerProps {
   groupCustomers?: any[];
   groupTeamMembers?: any[];
   headerText?: string;
+  hideFooter?: boolean;
   multiSelect?: boolean;
   onAddCustomers?: (members: any[]) => void;
   onAddMembers?: (members: any[]) => void;
@@ -54,6 +55,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   groupCustomers = [],
   groupTeamMembers = [],
   headerText,
+  hideFooter = false,
   multiSelect = true,
   onAddCustomers,
   onAddMembers,
@@ -66,6 +68,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { type } = actionDrawer;
 
   const {
     clearPageSelection,
@@ -101,6 +104,19 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     resetDrawerState: resetOnClose && !open,
     resetTrigger,
   });
+
+  const selectActionButtonText = useMemo(() => {
+    switch (type) {
+      case ChatActionType.CREATE_ORDER:
+        return 'Select & Create Order';
+      case ChatActionType.SEND_LEDGER:
+        return 'Select & Send Ledger';
+      case ChatActionType.SEND_INVOICES:
+        return 'Select & Send Invoices';
+      default:
+        return 'Select & Add Customer';
+    }
+  }, [type]);
 
   const suggestedCustomers = useMemo(() => {
     if (
@@ -464,38 +480,38 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         action: (
           <div
             className="team-member-action"
-            onClick={() => {
-              let updatedSelection: typeof selected | null = null;
-              setSelected((prev) => {
-                const currentList = prev[currentVariant];
-                const existingIndex = currentList.findIndex(
-                  (x) => x.id === item.id
-                );
+            onClick={(e: React.MouseEvent) => {
+              e.stopPropagation();
+              const currentList = selected[currentVariant];
+              const existingIndex = currentList.findIndex(
+                (x) => x.id === item.id
+              );
+              let newList;
+              if (existingIndex !== -1) {
+                newList = currentList;
+              } else if (multiSelect) {
+                newList = [...currentList, item];
+              } else {
+                newList = [item];
+              }
 
-                const newList =
-                  existingIndex !== -1
-                    ? currentList
-                    : multiSelect
-                      ? [...currentList, item]
-                      : [item];
-
-                const updated = {
-                  ...prev,
-                  [currentVariant]: newList,
-                };
-                updatedSelection = updated;
-                return updated;
+              onAddMemberClick({
+                ...selected,
+                [currentVariant]: newList,
               });
 
-              onAddMemberClick(updatedSelection ?? undefined);
+              setSelected((prev) => ({
+                ...prev,
+                [currentVariant]: newList,
+              }));
             }}
           >
             <GetString
-              text="Select & Create Order"
+              text={selectActionButtonText}
               fontStyle="semibold"
               fontSize="14px"
               fontColor="#32a7e8"
-              style={{ cursor: 'pointer' }}
+              style={{ cursor: 'pointer', pointerEvents: 'none' }}
             />
           </div>
         ),
@@ -563,6 +579,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                     ? 'Search Team Members'
                     : 'Search Customers',
                 handleKeyEnter: onSearchKeyEnter,
+                showEnterIcon: true,
               }}
             />
           </div>
@@ -583,8 +600,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             )}
           </div>
         </div>
-        {((currentVariant === 'teamMembers' && totalTeamMembersSelected > 0) ||
-          (drawerVariant === 'both' && totalCustomersSelected > 0)) && (
+        {!hideFooter && (
           <div className="add-member-to-group-drawer-footer">
             <div className="add-member-to-group-drawer-footer-left">
               <span className="member-count-text primary-font-regular">

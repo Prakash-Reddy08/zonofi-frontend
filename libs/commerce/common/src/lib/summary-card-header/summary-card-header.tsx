@@ -1,18 +1,16 @@
 import React, { useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import SummaryCard from '../summary-card/summary-card';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import './summary-card-header.scss';
 
-/* eslint-disable-next-line */
-
-interface Cards {
+export interface Cards {
   heading: string;
   value: string | number;
   color: string;
   isButton?: boolean;
   buttonAction?: () => void;
 }
+
 export interface SummaryCardHeaderProps {
   heading: string;
   description?: string;
@@ -20,6 +18,7 @@ export interface SummaryCardHeaderProps {
   extraCard?: React.ReactNode;
   setSelected?: React.Dispatch<React.SetStateAction<string>>;
   selected?: string;
+  onClose?: () => void;
 }
 
 export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
@@ -29,77 +28,67 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
   extraCard,
   setSelected,
   selected,
+  onClose,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
   return (
-    <View style={styles.container}>
-      <Text
-        style={[
-          styles.heading,
-          {
+    <div className="summary-header-container">
+      <div className="summary-header-left">
+        {onClose && (
+          <img
+            src={SHARED_SVGS.BackArrowLT}
+            onClick={onClose}
+            style={{ cursor: 'pointer', height: 16, width: 16, marginTop: 2 }}
+          />
+        )}
+
+        <h2
+          style={{
             color: theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
-          },
-        ]}
-      >
-        {heading}
-        {description && ` - ${description}`}
-      </Text>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {extraCard && extraCard}
+          }}
+        >
+          {heading}
+          {description && ` - ${description}`}
+        </h2>
+      </div>
+
+      <div className="summary-header-cards">
+        {extraCard}
+
         {cards.map((x, index) =>
           x?.isButton ? (
-            <TouchableOpacity
-              style={[
-                { marginLeft: 10 },
-                selected === x?.heading && {
-                  borderStyle: 'solid',
-                  borderWidth: 1.6,
-                  borderColor: '#4481B4',
-                  borderRadius: 6,
-                },
-              ]}
+            <div
               key={index}
-              onPress={() => {
-                setSelected && setSelected(x?.heading);
-                x?.buttonAction && x?.buttonAction();
+              className={`card-button ${selected === x.heading ? 'selected' : ''}`}
+              onClick={() => {
+                setSelected && setSelected(x.heading);
+                x?.buttonAction && x.buttonAction();
               }}
             >
               <SummaryCard
-                heading={x?.heading}
-                value={x?.value?.toString()}
-                color={x?.color ?? theme.text.primary}
+                heading={x.heading}
+                value={x.value?.toString()}
+                color={x.color ?? theme.text.primary}
                 module={heading}
               />
-            </TouchableOpacity>
+            </div>
           ) : (
-            <View style={{ marginLeft: 10 }} key={index}>
+            <div key={index} className="card-item">
               <SummaryCard
-                heading={x?.heading}
-                value={x?.value?.toString()}
-                color={x?.color ?? theme.text.primary}
+                heading={x.heading}
+                value={x.value?.toString()}
+                color={x.color ?? theme.text.primary}
                 module={heading}
               />
-            </View>
+            </div>
           )
         )}
-      </View>
-    </View>
+      </div>
+    </div>
   );
 };
-
-const styles = EStyleSheet.create({
-  container: {
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexDirection: 'row',
-    marginVertical: 8,
-  },
-  heading: {
-    fontSize: 20,
-    paddingLeft: 12,
-  },
-});
 
 export default SummaryCardHeader;

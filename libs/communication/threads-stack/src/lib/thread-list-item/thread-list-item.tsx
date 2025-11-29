@@ -88,11 +88,7 @@ interface threadListItemProps {
     displayName?: string,
     phoneNumber?: string
   ) => void;
-  onAddMembersClick?: (
-    id?: string,
-    displayName?: string,
-    phoneNumber?: string
-  ) => void;
+  onAddMembersClick?: () => void;
 }
 
 interface Member {
@@ -927,7 +923,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 width: '200px',
               }}
             >
-              {channelType !== ChannelTypeEnum.GROUPTHREAD
+              {channelType !== ChannelTypeEnum.GROUPTHREAD ||
+              (channelType === ChannelTypeEnum.GROUPTHREAD &&
+                memberType !== 'guest')
                 ? actions?.map(({ action, icon: Icon, text }) => {
                     const role =
                       member?.roleType === 'ADMIN' ? 'member' : 'admin';
@@ -1244,10 +1242,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               : {}),
           }}
         >
-          <div
-            className="thread-list-item"
-            style={{ ...globalStyles.pT0, paddingLeft: '0px' }}
-          >
+          <div className="thread-list-item">
             {getInitialValue() === ChannelTypeEnum.GROUPTHREAD ? (
               <div
                 style={{
