@@ -104,7 +104,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
                   style={{ backgroundColor: threadTag?.bgColor }}
                   className="threads-spotlight-search-dropdown-item-details-data-container-tag"
                 >
-                  {/* <SHARED_SVGS.UserIconDynamic color={threadTag.bgColor} /> */}
+                  <img src={threadTag.icon} alt="eachImage" />
                   <span className="threads-spotlight-search-dropdown-item-details-data-container-title primary-font-regualr">
                     {threadTag?.label}
                   </span>
