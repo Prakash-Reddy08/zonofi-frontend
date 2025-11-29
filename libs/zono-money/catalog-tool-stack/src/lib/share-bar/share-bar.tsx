@@ -35,36 +35,21 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
         );
         const blobs = await Promise.all(blobPromises);
 
-        // Create File objects from blobs - mapping from blobs
+        // Create File objects from blobs - mapping from blobs with linkUrl
         const files = blobs.map((blob, index) => {
           const extension = blob.type?.split('/')[1] || 'jpg';
-          const filename = `image-${index + 1}.${extension}`;
+          const image = images[index];
+          // Use linkUrl in filename if available, otherwise use default name
+          const filename = image.linkUrl
+            ? `${image.linkUrl.split('/').pop() || `image-${index + 1}`}.${extension}`
+            : `image-${index + 1}.${extension}`;
           return new File([blob], filename, {
             type: blob.type || 'image/jpeg',
           });
         });
 
-        // Create text with individual linkUrls for each image
-        let shareText = '';
-        if (images.length === 1) {
-          const image = images[0];
-          shareText = image.linkUrl
-            ? `Check out this product: ${image.linkUrl}`
-            : `Check out this product: ${image.name || 'ZoTok Catalogue'}`;
-        } else {
-          // Create text with each product's linkUrl listed individually
-          const textLines = images.map((image, index) => {
-            if (image.linkUrl) {
-              return `${index + 1}. ${image.name || 'Product'}: ${image.linkUrl}`;
-            }
-            return `${index + 1}. ${image.name || 'Product'}`;
-          });
-          shareText = `Check out these ${images.length} products:\n${textLines.join('\n')}`;
-        }
-
         await navigator.share({
           files: files,
-          text: shareText,
           title: SHARE_TITLE,
         });
 
