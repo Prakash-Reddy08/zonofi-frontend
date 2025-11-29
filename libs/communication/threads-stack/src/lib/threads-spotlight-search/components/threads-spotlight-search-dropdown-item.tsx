@@ -45,10 +45,10 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
 
     const toCamelCase = (str: string) => {
       return str
-        .toLowerCase()
-        .split(' ')
-        .map((word, index) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
+        ?.toLowerCase()
+        ?.split(' ')
+        ?.map((word, index) => word.charAt(0).toUpperCase() + word.slice(1))
+        ?.join(' ');
     };
 
     const buttonsData = useMemo(() => {
@@ -99,8 +99,10 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
                   style={{ backgroundColor: threadTag?.bgColor }}
                   className="threads-spotlight-search-dropdown-item-details-data-container-tag"
                 >
-                  <SHARED_SVGS.UserIconDynamic color={threadTag.bgColor} />
-                  <span>{threadTag?.label}</span>
+                  {/* <SHARED_SVGS.UserIconDynamic color={threadTag.bgColor} /> */}
+                  <span className="threads-spotlight-search-dropdown-item-details-data-container-title primary-font-regualr">
+                    {threadTag?.label}
+                  </span>
                 </span>
               </span>
               <span

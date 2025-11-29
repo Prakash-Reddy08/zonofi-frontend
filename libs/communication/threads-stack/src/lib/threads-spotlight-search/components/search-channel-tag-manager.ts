@@ -5,7 +5,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 
 // ----------------------------------------------------------
 const subTypeColors: Record<string, string> = {
-  null: '#FFE4B5', // Customer Thread
+  null: '#FFEBC2', // Customer Thread
   THT: '#FFB3B3', // Issue Thread
   THG: '#B3C6FF', // Internal Thread
   INT: '#C5E1FF', // WAHA Internal Group
