@@ -330,6 +330,7 @@ export const useThreadsSpotlightSearch = (
       searchThreadsAPI({
         searchKey: query,
         sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+        channelType: 'ALL',
       }).finally(() => {
         setIsSearching(false);
       });

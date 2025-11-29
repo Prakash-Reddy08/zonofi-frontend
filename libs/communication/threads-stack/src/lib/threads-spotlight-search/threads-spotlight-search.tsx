@@ -69,7 +69,7 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
         <input
           ref={inputRef}
           type="text"
-          placeholder="Search Customer"
+          placeholder="Search"
           value={query}
           onChange={handleInputChange}
           onKeyDown={(e) => {
