@@ -88,7 +88,8 @@ interface ThreadFilterCustomer {
   languageCode: string;
 }
 export interface SearchCustomerItem {
-  channelSubType: null;
+  channelSubType: null | string;
+  channelType: null | string;
   id: string;
   phone: string;
   customerId: string;
@@ -102,9 +103,11 @@ export interface SearchCustomerItem {
 }
 
 export interface CustomerThreadItem {
-  channel_channelSubType: null;
+  channel_channelSubType: string | null;
   inviteId: string;
   phone: string;
+  channelSubType: null | string;
+  channelType: null | string;
   channelId: string | null;
   channelName: string | null;
   createdAt: string;

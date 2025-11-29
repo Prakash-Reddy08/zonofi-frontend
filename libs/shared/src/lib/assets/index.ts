@@ -215,6 +215,7 @@ import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg?component';
 import UserIcon from './svgs/user-icon.svg';
+import UserIconDynamic from './svgs/user-icon.svg?component';
 import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
@@ -902,6 +903,9 @@ import AddCircleBlackIcon from './svgs/add-circle-black.svg';
 import RestApiIcon from './svgs/rest-api-icon.svg';
 import InternalGroupIcon from './svgs/internal-group-icon.svg';
 import CampaignBlackIcon from './svgs/campaign-black-icon.svg';
+import SearchCustomerThread from './svgs/search-customer-thread.svg';
+import SearchGroupIcon from './svgs/search-group-Icon.svg';
+import customerThreadIcon from './svgs/customerThread.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1795,6 +1799,10 @@ export const SHARED_SVGS = {
   RestApiIcon,
   InternalGroupIcon,
   CampaignBlackIcon,
+  UserIconDynamic,
+  SearchCustomerThread,
+  SearchGroupIcon,
+  customerThreadIcon,
 };
 
 export * from './svgs/sidebar-icons';
