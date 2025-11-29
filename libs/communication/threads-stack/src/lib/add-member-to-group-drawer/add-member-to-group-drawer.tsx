@@ -35,6 +35,7 @@ interface AddMemberToGroupDrawerProps {
   groupCustomers?: any[];
   groupTeamMembers?: any[];
   headerText?: string;
+  hideFooter?: boolean;
   multiSelect?: boolean;
   onAddCustomers?: (members: any[]) => void;
   onAddMembers?: (members: any[]) => void;
@@ -54,6 +55,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   groupCustomers = [],
   groupTeamMembers = [],
   headerText,
+  hideFooter = false,
   multiSelect = true,
   onAddCustomers,
   onAddMembers,
@@ -479,29 +481,28 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
           <div
             className="team-member-action"
             onClick={() => {
-              let updatedSelection: typeof selected | null = null;
-              setSelected((prev) => {
-                const currentList = prev[currentVariant];
-                const existingIndex = currentList.findIndex(
-                  (x) => x.id === item.id
-                );
+              const currentList = selected[currentVariant];
+              const existingIndex = currentList.findIndex(
+                (x) => x.id === item.id
+              );
+              let newList;
+              if (existingIndex !== -1) {
+                newList = currentList;
+              } else if (multiSelect) {
+                newList = [...currentList, item];
+              } else {
+                newList = [item];
+              }
 
-                const newList =
-                  existingIndex !== -1
-                    ? currentList
-                    : multiSelect
-                      ? [...currentList, item]
-                      : [item];
-
-                const updated = {
-                  ...prev,
-                  [currentVariant]: newList,
-                };
-                updatedSelection = updated;
-                return updated;
+              onAddMemberClick({
+                ...selected,
+                [currentVariant]: newList,
               });
 
-              onAddMemberClick(updatedSelection ?? undefined);
+              setSelected((prev) => ({
+                ...prev,
+                [currentVariant]: newList,
+              }));
             }}
           >
             <GetString
@@ -598,30 +599,36 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             )}
           </div>
         </div>
-        <div className="add-member-to-group-drawer-footer">
-          <div className="add-member-to-group-drawer-footer-left">
-            <span className="member-count-text primary-font-regular">
-              {totalCustomersSelected + totalTeamMembersSelected} Selected
-            </span>
-            {totalCustomersSelected + totalTeamMembersSelected > 0 && (
-              <span
-                className="clear-selection-text-btn primary-font-regular"
-                onClick={clearSelection}
-              >
-                Clear Selection
+        {!hideFooter && (
+          <div className="add-member-to-group-drawer-footer">
+            <div className="add-member-to-group-drawer-footer-left">
+              <span className="member-count-text primary-font-regular">
+                {totalCustomersSelected + totalTeamMembersSelected} Selected
               </span>
-            )}
+              {totalCustomersSelected + totalTeamMembersSelected > 0 && (
+                <span
+                  className="clear-selection-text-btn primary-font-regular"
+                  onClick={clearSelection}
+                >
+                  Clear Selection
+                </span>
+              )}
+            </div>
+            <div className="add-member-to-group-drawer-footer-right">
+              <ZoButton
+                onClick={onClose}
+                label="Cancel"
+                className="cancel-btn"
+              />
+              <ZoButton
+                onClick={() => onAddMemberClick(selected)}
+                label={drawerVariant === 'both' ? 'Add' : buttonText}
+                className="add-btn"
+                isLoading={useInternalHandler && isAdding}
+              />
+            </div>
           </div>
-          <div className="add-member-to-group-drawer-footer-right">
-            <ZoButton onClick={onClose} label="Cancel" className="cancel-btn" />
-            <ZoButton
-              onClick={() => onAddMemberClick(selected)}
-              label={drawerVariant === 'both' ? 'Add' : buttonText}
-              className="add-btn"
-              isLoading={useInternalHandler && isAdding}
-            />
-          </div>
-        </div>
+        )}
       </div>
     </DrawerWrapperNew>
   );

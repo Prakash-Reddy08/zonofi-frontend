@@ -11,6 +11,7 @@ import {
   useCreateGroupThreadMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListQuery,
+  useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { DrawerVariant } from './interface';
@@ -83,6 +84,8 @@ export const useAddMemberToGroupDrawer = ({
     useLazyGetChannelMembersSentInviteQuery();
   const [fetchCustomersReq, fetchCustomersRes] = useLazyGetCustomerListQuery();
   const [addMembersReq, addMembersRes] = useCreateGroupThreadMutation();
+  const [updateGroupMembersReq, updateGroupMembersRes] =
+    useUpdateGroupMembersMutation();
   const { getChannelDetails } = useGetChannelDetails({});
 
   const tabs = ['Team Members', 'Customers'];
@@ -112,27 +115,27 @@ export const useAddMemberToGroupDrawer = ({
   );
 
   const onAddClick = () => {
-    addMembersReq({
+    updateGroupMembersReq({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
         workspaceId: workspaceId,
-        id: dataForInternalHandler?.channelId || '',
-        channelName: dataForInternalHandler?.channelName || '',
+        channelId: dataForInternalHandler?.channelId || '',
         groupMembers: {
-          teamMembers: selected.teamMembers.map((member) => ({
-            customerId: member.id,
-            displayName: member.displayName,
-            mobile: member.mobile,
-            role: member.role,
-          })),
-          customers: selected.customers.map((member) => ({
-            customerId: member.id,
-            displayName: member.name,
-            mobile: member.mobile,
-            role: 'Customer',
-          })),
+          updateMembers: [
+            ...selected.teamMembers.map((member) => ({
+              id: member.id,
+              mobile: member.mobile,
+              role: member.role,
+              displayName: member.displayName,
+            })),
+            ...selected.customers.map((customer) => ({
+              id: customer.id,
+              mobile: customer.mobile,
+              displayName: customer.name,
+            })),
+          ],
         },
       },
     });
@@ -315,12 +318,12 @@ export const useAddMemberToGroupDrawer = ({
   }, [fetchCustomersRes]);
 
   useEffect(() => {
-    if (addMembersRes.isSuccess) {
-      fetchChannelDetails();
+    if (updateGroupMembersRes.isSuccess) {
       clearSelection();
       closeDrawer();
+      fetchChannelDetails();
     }
-  }, [addMembersRes]);
+  }, [updateGroupMembersRes]);
 
   useEffect(() => {
     if (drawerOpen) {

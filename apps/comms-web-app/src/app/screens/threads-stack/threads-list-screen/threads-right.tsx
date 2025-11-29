@@ -40,11 +40,7 @@ interface ThreadsRightProps {
     displayName?: string,
     phoneNumber?: string
   ) => void;
-  onAddMembersClick?: (
-    id?: string,
-    displayName?: string,
-    phoneNumber?: string
-  ) => void;
+  onAddMembersClick?: () => void;
   setTagCustomerWarningData?: ({
     open,
     content,

@@ -183,11 +183,7 @@ export const ThreadsListScreen: React.FC = () => {
     setOpenAddMembersDrawer(true);
   };
 
-  const onAddMembersToExistingGroup = (
-    id?: string,
-    displayName?: string,
-    phoneNumber?: string
-  ) => {
+  const onAddMembersToExistingGroup = () => {
     setAddMemberMode('addToExistingGroup');
     setOpenAddMembersDrawer(true);
     // The Redux state is already updated in thread-list-item.tsx if called from member action
@@ -349,6 +345,8 @@ export const ThreadsListScreen: React.FC = () => {
             channelName: channel?.channelName || '',
             channelType: channel?.channelType || '',
           },
+          groupCustomers: groupCustomers,
+          groupTeamMembers: groupTeamMembers,
           headerText: 'Add Members to the Group',
           resetOnClose: true,
           useInternalHandler: true,

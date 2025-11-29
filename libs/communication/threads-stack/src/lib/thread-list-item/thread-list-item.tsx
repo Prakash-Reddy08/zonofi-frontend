@@ -88,11 +88,7 @@ interface threadListItemProps {
     displayName?: string,
     phoneNumber?: string
   ) => void;
-  onAddMembersClick?: (
-    id?: string,
-    displayName?: string,
-    phoneNumber?: string
-  ) => void;
+  onAddMembersClick?: () => void;
 }
 
 interface Member {
