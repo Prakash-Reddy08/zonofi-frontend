@@ -906,6 +906,7 @@ import CampaignBlackIcon from './svgs/campaign-black-icon.svg';
 import SearchCustomerThread from './svgs/search-customer-thread.svg';
 import SearchGroupIcon from './svgs/search-group-Icon.svg';
 import customerThreadIcon from './svgs/customerThread.svg';
+import searchThreadCUST from './svgs/search-thread-cust.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1802,6 +1803,7 @@ export const SHARED_SVGS = {
   SearchCustomerThread,
   SearchGroupIcon,
   customerThreadIcon,
+  searchThreadCUST,
 };
 
 export * from './svgs/sidebar-icons';

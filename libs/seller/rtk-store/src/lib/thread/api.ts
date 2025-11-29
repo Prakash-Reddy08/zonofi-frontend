@@ -82,6 +82,7 @@ export const threadApi = Api.injectEndpoints({
       {
         searchKey: string;
         sellerWorkspaceId: string;
+        channelType?: string;
       }
     >({
       query(arg) {
