@@ -12,15 +12,19 @@ import {
   NetworkStatus,
   useCatalogDownlaodForCustomer,
   SelectAllToggleInHeader,
+  FIELD_OPS_ROUTES,
+  VirtualizedList,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
+  FieldOpsCustomerListData,
   getAllCustomersCart,
   getCustomerProfileSyncStatusForCustomer,
   getSelectedItemIds,
   getWorkspace,
+  RouteScheduleResponse,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
@@ -28,11 +32,12 @@ import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 import { ReactComponent as ArrowRightIcon } from '@zonofi/svg-icons/arrow_right.svg';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
 export const FieldOpsCustomerListScreen: React.FC = () => {
   const [_, setSearchParams] = useSearchParams();
+  const path = useLocation().pathname;
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const workspace = useAppSelector(getWorkspace);
@@ -61,18 +66,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   } = useFieldOpsCustomers();
 
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
-
-  const parentRef = useRef<HTMLDivElement | null>(null);
-  const customerCardRef = useRef<HTMLDivElement | null>(null);
-  const data = selectedTab === 0 ? fieldOpsCustomer : (routeData ?? []);
-
-  const virtualizer = useVirtualizer({
-    count: data.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () =>
-      customerCardRef.current?.getBoundingClientRect().height || 58,
-    overscan: 8,
-  });
 
   const isEmptyData = useMemo(() => {
     if (isLoading || isPageLoading || isPageLoadingRoute) return false;
@@ -119,7 +112,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
             },
-            // { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
             {
               icon: <DownloadIcon color="#ffffff" />,
               onPress: () => {
@@ -130,7 +122,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           ],
         }}
         screenProps={{
-          childrenClassName: 'field-ops-customers-list bottom-padding',
+          childrenClassName: `field-ops-customers-list  ${path.includes(FIELD_OPS_ROUTES.ROUTE_DETAILS.replace(':routeId', '')) ? 'normal-padding' : 'bottom-padding'}`,
         }}
         filterProps={{
           ...(selectedTab === 0 &&
@@ -168,87 +160,51 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             imageSrc={SVGS.NoCustomer}
             message="No Active Customers Found"
           />
+        ) : selectedTab === 0 ? (
+          <VirtualizedList<FieldOpsCustomerListData>
+            data={fieldOpsCustomer}
+            getItemKey={(customer) => customer.id}
+            itemClassName="field-ops-customer-list-card"
+            renderItem={(customer, index, customerCardRef) => (
+              <CustomerListCard
+                customer={{
+                  id: customer?.id,
+                  customerName: customer?.name,
+                  companyName: customer?.companyName,
+                  phone: customer?.phone,
+                  activity: customer?.activity,
+                }}
+                onCheckboxToggle={onSelectItem}
+                onCustomerSelect={onClickCustomer}
+                isFirst={index === 0}
+                isLast={index === fieldOpsCustomer.length - 1}
+                titleKey="customerName"
+                fallbackKeys={['companyName']}
+                selectionMode={showCheckboxes}
+                downloadStatus={customerProfileDownloadStatus(customer?.id)}
+                customerCardRef={customerCardRef}
+              />
+            )}
+          />
         ) : (
-          <div ref={parentRef} className="field-ops-customers-content">
-            <div
-              style={{
-                height: virtualizer.getTotalSize(),
-                width: '100%',
-                position: 'relative',
-              }}
-            >
-              {virtualizer.getVirtualItems().map((virtualRow) => {
-                const index = virtualRow.index;
-
-                if (selectedTab === 0) {
-                  const customer = fieldOpsCustomer[index];
-                  return (
-                    <div
-                      key={customer.id}
-                      ref={virtualizer.measureElement}
-                      className="field-ops-customer-list-card"
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        transform: `translateY(${virtualRow.start}px)`,
-                      }}
-                    >
-                      <CustomerListCard
-                        customer={{
-                          id: customer?.id,
-                          customerName: customer?.name,
-                          companyName: customer?.companyName,
-                          phone: customer?.phone,
-                          activity: customer?.activity,
-                        }}
-                        onCheckboxToggle={onSelectItem}
-                        onCustomerSelect={onClickCustomer}
-                        isFirst={index === 0}
-                        isLast={index === fieldOpsCustomer.length - 1}
-                        titleKey="customerName"
-                        fallbackKeys={['companyName']}
-                        selectionMode={showCheckboxes}
-                        downloadStatus={customerProfileDownloadStatus(
-                          customer?.id
-                        )}
-                        customerCardRef={customerCardRef}
-                      />
-                    </div>
-                  );
-                }
-
-                const route = routeData[index];
-                return (
-                  <div
-                    key={route.routeId}
-                    ref={virtualizer.measureElement}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      transform: `translateY(${virtualRow.start}px)`,
-                    }}
-                  >
-                    <RouteListCard
-                      route={{
-                        id: route?.routeId,
-                        name: route?.route?.name,
-                        numberOfCustomers: 0,
-                      }}
-                      isFirst={index === 0}
-                      isLast={index === routeData?.length - 1}
-                      selectionMode={showCheckboxes}
-                      onClick={onClickRoute}
-                      onCheckboxToggle={onSelectItem}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <VirtualizedList<RouteScheduleResponse>
+            data={routeData ?? []}
+            getItemKey={(route) => route.routeId}
+            renderItem={(route, index) => (
+              <RouteListCard
+                route={{
+                  id: route?.routeId,
+                  name: route?.route?.name,
+                  numberOfCustomers: 0,
+                }}
+                isFirst={index === 0}
+                isLast={index === routeData?.length - 1}
+                selectionMode={showCheckboxes}
+                onClick={onClickRoute}
+                onCheckboxToggle={onSelectItem}
+              />
+            )}
+          />
         )}
         {selectedCustomerIds?.length > 0 && (
           <div className="field-ops-customers-button">
