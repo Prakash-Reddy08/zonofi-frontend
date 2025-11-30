@@ -250,7 +250,7 @@ export const OfflineCartScreenContent: React.FC = () => {
             return (
               <CartCard
                 key={productInCart?.productVariantId}
-                variant={ProductCardVariant.ORDER_ADD}
+                variant={ProductCardVariant.ADD_TO_OFFLINE_CART}
                 product={product}
                 onProductRemoveAndUpdate={onProductRemoveAndUpdate}
               />
