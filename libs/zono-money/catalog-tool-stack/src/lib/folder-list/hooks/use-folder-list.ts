@@ -16,6 +16,7 @@ export type ImageItem = {
   sku: string;
   price: number;
   linkUrl: string;
+  id: string;
 };
 
 export interface S3File {
@@ -37,11 +38,8 @@ export function toImagesFormat(
     defaultSku?: string;
     defaultPrice?: number;
     defaultLinkUrl?: string;
-  }
+  },
 ): ImageItem[] {
-  const isImage = (n: string) =>
-    /\.(jpe?g|png|webp|gif|bmp|tiff|svg)$/i.test(n);
-
   const toTitle = (base: string) =>
     base
       .replace(/\.[^/.]+$/g, '') // strip extension
@@ -60,6 +58,7 @@ export function toImagesFormat(
         sku: f?.sku ?? opts?.defaultSku,
         price: f?.price ?? opts?.defaultPrice,
         linkUrl: f?.sourceLink ?? opts?.defaultLinkUrl,
+        id: f?.productId ?? '',
       };
     });
 }
@@ -67,7 +66,7 @@ export function toImagesFormat(
 export function toImagesObject(
   folderName: string,
   files: S3File[],
-  opts?: Parameters<typeof toImagesFormat>[1]
+  opts?: Parameters<typeof toImagesFormat>[1],
 ) {
   return { [folderName]: toImagesFormat(files, opts) };
 }
@@ -76,9 +75,9 @@ const BASE_URL_QA = `https://umk7dugplzeyuarkdzeefifvja0gwblu.lambda-url.ap-sout
 
 const BLOB_BASE_URL_QA = `https://veidemdwrtcvrrmqx3a32jwi440glfso.lambda-url.ap-south-1.on.aws`;
 
-const BASE_URL_PROD = `https://2ym7iirhraezwjg3u3jplm33im0yaexh.lambda-url.ap-south-1.on.aws/`;
+const BASE_URL_PROD = `https://2ym7iirhraezwjg3u3jplm33im0yaexh.lambda-url.ap-south-1.on.aws`;
 
-const BLOB_BASE_URL_PROD = `https://4dhieovjs2cd2gtasl5s3pajlq0nuqaj.lambda-url.ap-south-1.on.aws/`;
+const BLOB_BASE_URL_PROD = `https://4dhieovjs2cd2gtasl5s3pajlq0nuqaj.lambda-url.ap-south-1.on.aws`;
 
 async function listGallery(workspaceId: string, isQa: boolean) {
   const baseUrl = isQa ? BASE_URL_QA : BASE_URL_PROD;
@@ -95,11 +94,11 @@ async function listGallery(workspaceId: string, isQa: boolean) {
 async function getSignedImageUrl(
   workspaceId: string,
   objectPath: string,
-  isQa: boolean
+  isQa: boolean,
 ) {
   const baseUrl = isQa ? BASE_URL_QA : BASE_URL_PROD;
   const res = await fetch(
-    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(objectPath)}`
+    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(objectPath)}`,
   );
   if (!res.ok) throw new Error(`Failed to get image URL: ${res.statusText}`);
   const data = await res.json();
@@ -109,11 +108,11 @@ async function getSignedImageUrl(
 async function listFolderFiles(
   workspaceId: string,
   folderPath: string,
-  isQa: boolean
+  isQa: boolean,
 ) {
   const baseUrl = isQa ? BASE_URL_QA : BASE_URL_PROD;
   const res = await fetch(
-    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(folderPath)}`
+    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(folderPath)}`,
   );
   if (!res.ok)
     throw new Error(`Failed to fetch folder files: ${res.statusText}`);
@@ -123,7 +122,7 @@ async function listFolderFiles(
 
 export async function getImageBlobFromLambda(
   s3Url: string,
-  isQa: boolean
+  isQa: boolean,
 ): Promise<Blob> {
   const baseUrl = isQa ? BLOB_BASE_URL_QA : BLOB_BASE_URL_PROD;
 
@@ -133,7 +132,7 @@ export async function getImageBlobFromLambda(
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(
-      `Failed to fetch image blob: ${res.status} ${res.statusText}`
+      `Failed to fetch image blob: ${res.status} ${res.statusText}`,
     );
   }
 
@@ -151,9 +150,12 @@ export const useFolderList = () => {
   const params = useParams();
   const [searchParams] = useSearchParams(); // <-- add support for query string
   const location = useLocation();
-  const isQa =
-    location?.pathname?.includes('-qa') ||
-    !location?.pathname?.includes('mobile');
+  const domainName =
+    typeof window !== 'undefined'
+      ? window.location.hostname
+      : (location?.pathname ?? '');
+
+  const isQa = domainName.includes('-qa') || !domainName.includes('mobile');
 
   // Example: convert query params to an object
   const query = Object.fromEntries(searchParams.entries());

@@ -9,11 +9,8 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    background: linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.2) 0%,
-        rgba(0, 0, 0, 0.2) 100%
-      ),
+    background:
+      linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.2) 100%),
       linear-gradient(180deg, #2c95ce 0%, #164b68 100%);
     color: #fff;
     display: flex;
@@ -45,6 +42,8 @@
   .headerTitle {
     font-size: 18px;
     font-weight: 600;
+    width: 70%;
+    min-width: 100px;
   }
   .headerSub {
     font-size: 12px;
@@ -283,6 +282,23 @@
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 30%;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.35) 0%,
+        rgba(0, 0, 0, 0.15) 50%,
+        transparent 100%
+      );
+      z-index: 1;
+      pointer-events: none;
+    }
   }
 
   .canvasTag {
@@ -322,7 +338,9 @@
     font-weight: 600;
     letter-spacing: 0.02em;
     white-space: nowrap;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
     position: relative;
     background: var(--tag-bg-color, #00000099);
     color: var(--tag-text-color, #ffffff);
@@ -524,7 +542,9 @@
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
   }
 
   .tagControlTabActive {
@@ -560,7 +580,9 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease;
   }
 
   .shapeOptionActive {
@@ -619,7 +641,9 @@
     width: 38px;
     height: 38px;
     cursor: pointer;
-    transition: transform 0.18s ease, border-color 0.18s ease;
+    transition:
+      transform 0.18s ease,
+      border-color 0.18s ease;
 
     &:hover {
       transform: translateY(-4px);
@@ -706,7 +730,9 @@
     background: rgba(255, 255, 255, 0.12);
     color: #fff;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+      background 0.2s ease,
+      transform 0.2s ease;
 
     &:hover {
       background: rgba(255, 255, 255, 0.22);
@@ -734,7 +760,10 @@
     font-weight: 700;
     color: #fff;
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      filter 0.2s ease;
 
     &:hover:not(:disabled) {
       transform: translateY(-3px);
@@ -793,7 +822,9 @@
     justify-content: center;
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    transition: transform 0.15s ease, background 0.2s ease;
+    transition:
+      transform 0.15s ease,
+      background 0.2s ease;
     -webkit-tap-highlight-color: transparent;
 
     &:hover {
