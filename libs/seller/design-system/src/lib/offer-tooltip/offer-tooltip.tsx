@@ -325,8 +325,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
               ) : undefined
             }
             iconRight={
-              offerApplied || offerMissed ? undefined : // <CustomSvg
-              //   svg={icon}
+              offerApplied || offerMissed ? undefined : //   svg={icon} // <CustomSvg
               //   width={12}
               //   height={12}
               //   colors={{ fill: variant === 'Free Product' ? '#249F6C' : '' }}

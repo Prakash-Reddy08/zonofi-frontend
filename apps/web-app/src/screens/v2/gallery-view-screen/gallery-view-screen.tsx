@@ -5,7 +5,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import styles from './gallery-view-screen.module.scss';
 import {
   ShareBar,
@@ -17,6 +18,7 @@ import { toBlob } from 'html-to-image';
 
 export const GalleryViewScreen: React.FC = () => {
   const { folderId } = useParams();
+  const [searchParams] = useSearchParams();
   const { folders, images, files, loading, error } = useFolderList();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
@@ -27,12 +29,12 @@ export const GalleryViewScreen: React.FC = () => {
   const [imageTags, setImageTags] = useState<Record<string, CanvasTag[]>>({});
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
   const [activeControlTab, setActiveControlTab] = useState<'shape' | 'color'>(
-    'shape'
+    'shape',
   );
   const imageContainerRef = useRef<HTMLDivElement | null>(null);
   // Maintain refs for all selected image containers
   const selectedImageContainerRefs = useRef<Map<string, HTMLDivElement>>(
-    new Map()
+    new Map(),
   );
 
   interface ActiveDragState {
@@ -73,12 +75,12 @@ export const GalleryViewScreen: React.FC = () => {
     raf: null,
   });
 
-  const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
+  const id = searchParams.get('id');
 
+  const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
   const folderMeta = useMemo(() => {
-    if (!folderId) return undefined;
-    return (folders as any[]).find((f) => f.id === folderId);
-  }, [folderId]);
+    return folders?.find((f) => f.id === folderId);
+  }, [folderId, folders]);
 
   const handleToggleSelect = (src: string) => {
     setSelected((prev) => {
@@ -119,7 +121,7 @@ export const GalleryViewScreen: React.FC = () => {
 
   const closePreview = () => setIsPreviewOpen(false);
 
-  type CanvasTagType = 'name' | 'sku' | 'price' | 'link';
+  type CanvasTagType = 'name' | 'sku' | 'price';
   type CanvasTagShape = 'rect' | 'pill' | 'burst';
 
   interface CanvasTag {
@@ -295,7 +297,7 @@ export const GalleryViewScreen: React.FC = () => {
             targetEl.style.setProperty(
               key,
               computed.getPropertyValue(key),
-              computed.getPropertyPriority(key)
+              computed.getPropertyPriority(key),
             );
           } catch (err) {}
         }
@@ -310,16 +312,16 @@ export const GalleryViewScreen: React.FC = () => {
           const elem = el as HTMLElement;
           // Find original
           const original = node.querySelector(
-            `[data-canvas-tag-id="${elem.getAttribute('data-canvas-tag-id')}"]`
+            `[data-canvas-tag-id="${elem.getAttribute('data-canvas-tag-id')}"]`,
           );
           if (original) {
             copyComputedStyles(original, elem);
             // Also style any .canvasTagContent child
             const origContent = original.querySelector(
-              '[class*="canvasTagContent"]'
+              '[class*="canvasTagContent"]',
             );
             const cloneContent = elem.querySelector(
-              '[class*="canvasTagContent"]'
+              '[class*="canvasTagContent"]',
             ) as HTMLElement | null;
             if (origContent && cloneContent) {
               copyComputedStyles(origContent, cloneContent);
@@ -347,8 +349,8 @@ export const GalleryViewScreen: React.FC = () => {
               new Promise((resolve, reject) => {
                 img.onload = () => resolve(null);
                 img.onerror = reject;
-              })
-          )
+              }),
+          ),
       );
 
       try {
@@ -377,7 +379,7 @@ export const GalleryViewScreen: React.FC = () => {
         offscreenWrapper.remove();
       }
     },
-    [blobToDataUrl]
+    [blobToDataUrl],
   );
 
   const handleAddTag = (type: CanvasTagType) => {
@@ -395,9 +397,6 @@ export const GalleryViewScreen: React.FC = () => {
         break;
       case 'price':
         tagText = `₹${price}`;
-        break;
-      case 'link':
-        tagText = 'Link';
         break;
       default:
         break;
@@ -465,7 +464,7 @@ export const GalleryViewScreen: React.FC = () => {
       setImageTags((prev) => {
         const currentTags = prev[src] ?? [];
         const updatedTags = currentTags.map((tag) =>
-          tag.id === tagId ? updater(tag) : tag
+          tag.id === tagId ? updater(tag) : tag,
         );
         return {
           ...prev,
@@ -473,7 +472,7 @@ export const GalleryViewScreen: React.FC = () => {
         };
       });
     },
-    []
+    [],
   );
 
   const applyLatestDragPosition = () => {
@@ -533,7 +532,7 @@ export const GalleryViewScreen: React.FC = () => {
       }
       resetActiveResizeState();
     },
-    []
+    [],
   );
 
   const handleTagPositionUpdate = useCallback(
@@ -546,7 +545,7 @@ export const GalleryViewScreen: React.FC = () => {
         y: clamp(yPercent, 5, 95),
       }));
     },
-    [activeIndex, imgs, updateTagForImage]
+    [activeIndex, imgs, updateTagForImage],
   );
 
   const handleShapeChange = (shape: CanvasTagShape) => {
@@ -579,12 +578,12 @@ export const GalleryViewScreen: React.FC = () => {
         scale: clampedScale,
       }));
     },
-    [activeIndex, imgs, updateTagForImage]
+    [activeIndex, imgs, updateTagForImage],
   );
 
   const getDistance = (
     p1: { x: number; y: number },
-    p2: { x: number; y: number }
+    p2: { x: number; y: number },
   ) => {
     return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
   };
@@ -638,7 +637,7 @@ export const GalleryViewScreen: React.FC = () => {
         const payload = await captureCanvasImage();
         const file = base64ToFile(
           payload?.dataUrl,
-          `zotok-canvas-${targetIndex}.png`
+          `zotok-canvas-${targetIndex}.png`,
         );
         return file;
       } catch (error) {
@@ -646,7 +645,7 @@ export const GalleryViewScreen: React.FC = () => {
         return null;
       }
     },
-    [captureCanvasImage]
+    [captureCanvasImage],
   );
 
   const handleShareClick = useCallback(async () => {
@@ -659,7 +658,7 @@ export const GalleryViewScreen: React.FC = () => {
         setActiveTagId(null);
         setActiveControlTab('shape');
         await new Promise((resolve) =>
-          requestAnimationFrame(() => resolve(null))
+          requestAnimationFrame(() => resolve(null)),
         );
       }
 
@@ -680,14 +679,20 @@ export const GalleryViewScreen: React.FC = () => {
       }
 
       // Capture all selected images sequentially to avoid conflicts
-      const files: File[] = [];
+      // Store as pairs to maintain file-image relationship
+      const filesWithImages: {
+        file: File;
+        image: (typeof imgs)[0];
+        src: string;
+      }[] = [];
       try {
         for (const src of selected) {
           const imageIndex = imgs.findIndex((img) => img.src === src);
           if (imageIndex < 0) continue;
+          const image = imgs[imageIndex];
           const file = await captureImageBySrc(src, imageIndex);
-          if (file) {
-            files.push(file);
+          if (file && image) {
+            filesWithImages.push({ file, image, src });
           }
         }
       } finally {
@@ -700,25 +705,39 @@ export const GalleryViewScreen: React.FC = () => {
         }
       }
 
-      if (files.length === 0) {
+      if (filesWithImages.length === 0) {
         console.error('No images were captured');
         setIsGeneratingSharePayload(false);
         return;
       }
 
+      // Prepare all files and create text with individual linkUrls for each file
+      const allFiles = filesWithImages.map(({ file }) => file);
+
+      const textLines = filesWithImages.map(({ image }, index) => {
+        if (image.linkUrl) {
+          return `${image.name || 'Product'}: ${image.linkUrl}`;
+        }
+        return `${image.name || 'Product'}`;
+      });
+
+      let shareText = '';
+      const image = filesWithImages[0].image;
+      if (filesWithImages.length === 1) {
+        shareText = `${image.name}: ${image.linkUrl}`;
+      } else {
+        shareText = `${textLines.join('\n')}`;
+      }
+
       const shareTitle =
-        files.length > 1
-          ? `${files.length} Products • ZoTok Catalogue`
+        filesWithImages.length > 1
+          ? `${filesWithImages.length} Products • ZoTok Catalogue`
           : 'ZoTok Catalogue';
-      const shareText =
-        selected.length > 1
-          ? `Check out ${selected.length} products from ZoTok Catalogue!`
-          : 'Check out this product from ZoTok Catalogue!';
 
       try {
         await navigator.share({
-          files: files,
-          text: shareText,
+          files: allFiles,
+          text: `Check out these products:\n${shareText}`,
           title: shareTitle,
         });
         setIsGeneratingSharePayload(false);
@@ -731,7 +750,7 @@ export const GalleryViewScreen: React.FC = () => {
         }
         console.warn(
           'Native share failed, falling back to manual share',
-          error
+          error,
         );
       }
     } catch (error) {
@@ -811,7 +830,7 @@ export const GalleryViewScreen: React.FC = () => {
 
     const onCanvasPointerDown = (
       event: React.PointerEvent<HTMLDivElement>,
-      tagId: string
+      tagId: string,
     ) => {
       // Check if this is part of an active pinch gesture (2+ pointers)
       const resizeState = activeResizeRef.current;
@@ -912,7 +931,7 @@ export const GalleryViewScreen: React.FC = () => {
 
     const onCanvasWheel = (
       event: React.WheelEvent<HTMLDivElement>,
-      tagId: string
+      tagId: string,
     ) => {
       if (!activeTagId || activeTagId !== tagId) return;
       event.preventDefault();
@@ -928,7 +947,7 @@ export const GalleryViewScreen: React.FC = () => {
 
     const onCanvasPointerDownForResize = (
       event: React.PointerEvent<HTMLDivElement>,
-      tagId: string
+      tagId: string,
     ) => {
       // Only handle resize if tag is selected and we have 2 pointers
       if (!activeTagId || activeTagId !== tagId) return;
@@ -941,7 +960,7 @@ export const GalleryViewScreen: React.FC = () => {
 
       const pointerId = event.pointerId;
       const tagElement = event.currentTarget.closest(
-        `[data-canvas-tag-id="${tagId}"]`
+        `[data-canvas-tag-id="${tagId}"]`,
       ) as HTMLDivElement;
       if (!tagElement) return;
 
@@ -975,7 +994,7 @@ export const GalleryViewScreen: React.FC = () => {
           const pointersArray = Array.from(resizeState.pointers.values());
           const currentDistance = getDistance(
             pointersArray[0],
-            pointersArray[1]
+            pointersArray[1],
           );
           const scaleRatio = currentDistance / resizeState.initialDistance;
           const newScale = clamp(resizeState.initialScale * scaleRatio, 0.5, 3);
@@ -1058,7 +1077,7 @@ export const GalleryViewScreen: React.FC = () => {
               <div className={styles.headerTitle}>
                 {selected.length} Selected
               </div>
-              <div className={styles.headerSub}>{folderMeta?.name}</div>
+              <div className={styles.headerSub}>{folderMeta?.name ?? ''}</div>
             </>
           ) : (
             <>
@@ -1130,11 +1149,11 @@ export const GalleryViewScreen: React.FC = () => {
                           if (
                             dragState.container &&
                             dragState.container.hasPointerCapture(
-                              dragState.pointerId
+                              dragState.pointerId,
                             )
                           ) {
                             dragState.container.releasePointerCapture(
-                              dragState.pointerId
+                              dragState.pointerId,
                             );
                           }
                           resetActiveDragState();
@@ -1219,13 +1238,6 @@ export const GalleryViewScreen: React.FC = () => {
           >
             <img src={SVGS.PriceTag} alt="Price" />
           </button>
-          <button
-            className={styles.actionBtn}
-            onClick={() => handleAddTag('link')}
-            aria-label="Show Link"
-          >
-            <img src={SVGS.linkIcon} alt="Link" />
-          </button>
         </div>
 
         {!activeTagId && (
@@ -1304,7 +1316,7 @@ export const GalleryViewScreen: React.FC = () => {
                 <div className={styles.colorPalette}>
                   {colorPalette.map((color) => {
                     const activeTag = imageTagsForActive.find(
-                      (tag) => tag.id === activeTagId
+                      (tag) => tag.id === activeTagId,
                     );
                     const isActive = activeTag?.color === color;
                     return (
@@ -1382,7 +1394,10 @@ export const GalleryViewScreen: React.FC = () => {
               if (selected.length > 0) {
                 setSelected([]);
               } else {
-                navigate(-1);
+                const baseRoute = id
+                  ? `${WEBROUTES.CATALOG_TOOL}?id=${id}`
+                  : WEBROUTES.CATALOG_TOOL;
+                navigate(baseRoute);
               }
             }}
             className={styles.button}
@@ -1412,7 +1427,11 @@ export const GalleryViewScreen: React.FC = () => {
         </div>
 
         <Masonry />
-        {selected.length > 0 && <ShareBar selectedImages={selected} />}
+        {selected.length > 0 && (
+          <ShareBar
+            selectedImages={imgs.filter((img) => selected.includes(img.src))}
+          />
+        )}
         {imgs.length > 0 && !isPreviewOpen && (
           <button
             className={styles.previewFab}
