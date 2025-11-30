@@ -5,7 +5,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import styles from './gallery-view-screen.module.scss';
 import {
   ShareBar,
@@ -17,6 +18,7 @@ import { toBlob } from 'html-to-image';
 
 export const GalleryViewScreen: React.FC = () => {
   const { folderId } = useParams();
+  const [searchParams] = useSearchParams();
   const { folders, images, files, loading, error } = useFolderList();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
@@ -73,8 +75,9 @@ export const GalleryViewScreen: React.FC = () => {
     raf: null,
   });
 
-  const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
+  const id = searchParams.get('id');
 
+  const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
   const folderMeta = useMemo(() => {
     return folders?.find((f) => f.id === folderId);
   }, [folderId, folders]);
@@ -1391,7 +1394,10 @@ export const GalleryViewScreen: React.FC = () => {
               if (selected.length > 0) {
                 setSelected([]);
               } else {
-                navigate(-1);
+                const baseRoute = id
+                  ? `${WEBROUTES.CATALOG_TOOL}?id=${id}`
+                  : WEBROUTES.CATALOG_TOOL;
+                navigate(baseRoute);
               }
             }}
             className={styles.button}
