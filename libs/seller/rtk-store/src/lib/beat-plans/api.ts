@@ -1,10 +1,7 @@
 import { Api } from '../api';
-import {
-  SiftScreenEnum,
-  mapDataToInputItems,
-  updateSiftByScreen,
-} from '../filter';
-
+import { mapDataToInputItems } from '../filter/helpers';
+import { SiftScreenEnum } from '../filter/model';
+import { updateSiftByScreen } from '../filter/slice';
 import {
   GetBeatPlanByRouteResponse,
   GetBeatPlanByRouteRequest,

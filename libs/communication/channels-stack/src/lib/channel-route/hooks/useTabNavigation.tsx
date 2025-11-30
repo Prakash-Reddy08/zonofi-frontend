@@ -48,8 +48,8 @@ export const useTabNavigation = ({
     return tabs[tab].tabName === 'About'
       ? { showIcon: true, footerLabel: 'Create & Assign Members' }
       : tabs[tab].tabName === 'Members'
-      ? { showIcon: false, footerLabel: 'Assign To Channel' }
-      : {};
+        ? { showIcon: false, footerLabel: 'Assign To Channel' }
+        : {};
   }, [tab]);
   const clearSelectedMembers = () => {
     setSelectedCustomerIds([]);
@@ -98,9 +98,7 @@ export const useTabNavigation = ({
         updateActionToastData({
           visibility: true,
           title: actionToastContentData.title,
-          description: `"${
-            channelDetails.name
-          }" Channel has been successfully created & added ${
+          description: `"${channelDetails.name}" Channel has been successfully created & added ${
             channelDetails.folder?.label &&
             'to ' + channelDetails.folder?.label + ' Folder'
           }  in the Routes Section`,
@@ -121,9 +119,7 @@ export const useTabNavigation = ({
         updateActionToastData({
           visibility: true,
           title: actionToastContentData.title,
-          description: `"${
-            channelDetails.name
-          }" Channel has been successfully created ${
+          description: `"${channelDetails.name}" Channel has been successfully created ${
             channelDetails.folder?.label &&
             ' & added to ' + channelDetails.folder?.label + ' Folder'
           }  in the Routes Section`,

@@ -99,8 +99,8 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           {summary && summary?.length > 0
             ? summary
             : lastMessage && lastMessage?.length > 0
-            ? lastMessage
-            : ''}
+              ? lastMessage
+              : ''}
         </div>
         <div className="conversation-summary-top-tags">
           <div className="conversation-summary-add-tags-container">
@@ -190,8 +190,8 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
                     </span>
                     <div className="conversation-tags-modal-each-options">
                       <SHARED_SVGS.EditIcon
-                        width={16}
-                        height={16}
+                        width={14}
+                        height={14}
                         className="conversation-tags-modal-each-options-edit"
                         onClick={() => {
                           setTagtoEdit(x);

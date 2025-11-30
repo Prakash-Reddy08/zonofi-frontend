@@ -22,7 +22,7 @@ export const RadioButton: React.FC<RadioButtonProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
-    <TouchableOpacity style={[globalStyles.flexRowAlCenter]} onPress={onPress}>
+    <div style={globalStyles.flexRowAlCenter} onClick={onPress}>
       <Icon
         type="ionicon"
         name={isSelected ? 'radio-button-on' : 'radio-button-off'}
@@ -39,7 +39,7 @@ export const RadioButton: React.FC<RadioButtonProps> = ({
         {text}
       </Text>
       {component}
-    </TouchableOpacity>
+    </div>
   );
 };
 

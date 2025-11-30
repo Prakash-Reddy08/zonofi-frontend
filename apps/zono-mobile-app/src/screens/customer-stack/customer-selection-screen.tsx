@@ -215,9 +215,7 @@ export const CustomerSelectionScreen: React.FC<
       <TopHeader
         headerText="Customers"
         onGoBack={goBackHandler}
-        subHeaderText={`${
-          fetchCustomersResponse.data?.totalCount || 0
-        } ${'Customers'}`}
+        subHeaderText={`${fetchCustomersResponse.data?.totalCount || 0} ${'Customers'}`}
         onSearchClick={onSearchModalPress}
         onFilterClick={showFilter}
         filterScreen={MobileSiftScreen.CUSTOMERS}

@@ -157,8 +157,8 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
                     ? 'Customers'
                     : 'Customer'
                   : selectedIds?.length > 1
-                  ? 'Team Members'
-                  : 'Team Member'
+                    ? 'Team Members'
+                    : 'Team Member'
               } Selected`}
             </div>
           }

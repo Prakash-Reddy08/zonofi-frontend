@@ -63,9 +63,9 @@ export const ReviewInvoice: React.FC<
     }
   }, [fetchAllInvoicesResponse]);
 
-  const renderItem = ({ item }: { item: Invoice }) => (
+  const renderItem = ({ item, index }: { item: Invoice; index: number }) => (
     <InvoiceInfoCard
-      key={item.id}
+      key={`${item?.id}-${index}`}
       item={item}
       needDownload
       sellerWorkspaceId={sellerWorkspaceId}

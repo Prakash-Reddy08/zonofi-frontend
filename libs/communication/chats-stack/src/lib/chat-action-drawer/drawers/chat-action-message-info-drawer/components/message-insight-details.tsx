@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { COMMS_SVGS } from '../../../../assets';
 
 interface MessageInsightDetailsProps {
   onBack: () => any;

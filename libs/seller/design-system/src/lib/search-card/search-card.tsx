@@ -1,9 +1,5 @@
 import { View, StyleSheet } from 'react-native';
 import React, { useContext, useState } from 'react';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
 import { Divider } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
 
@@ -49,10 +45,10 @@ export const SearchCard: React.FC<SearchCardProps> = ({
                   ? theme.header.primary
                   : theme.table.card
                 : isKeyboardActive
-                ? '#E1F9DC'
-                : isHovered
-                ? '#53799F0D'
-                : 'white',
+                  ? '#E1F9DC'
+                  : isHovered
+                    ? '#53799F0D'
+                    : 'white',
               borderWidth: 1,
               borderColor: isKeyboardActive ? '#689C4980' : 'transparent',
             },

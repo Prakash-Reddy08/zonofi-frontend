@@ -1,12 +1,10 @@
 import React from 'react';
 import {
   FilterButton,
-  ProductFilters,
   ProductList,
   useProductList,
-  View,
-  Text,
   SELLER_WEBAPP_SHARE_ROUTES,
+  SVGS,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import {
@@ -48,6 +46,8 @@ export const ProductShareScreen: React.FC = () => {
     showImage,
   } = useProductList();
 
+  console.log('selectedProducts : ', selectedProducts, productsData);
+
   const navigate = useNavigate();
   return (
     <>
@@ -76,16 +76,8 @@ export const ProductShareScreen: React.FC = () => {
             },
           },
         }}
-        screenProps={{ onScroll }}
-        filterProps={{
-          chipFilters: (
-            <ProductFilters
-              segments={segmentFilters}
-              categories={categoryTree as CategoryTreeItem}
-              updateSelectedCategories={setSelectedCategories}
-              updateSelectedSegments={setSelectedSegment}
-            />
-          ),
+        screenProps={{
+          disableScroll: true,
         }}
       >
         <ProductList
@@ -104,13 +96,17 @@ export const ProductShareScreen: React.FC = () => {
           selectedProducts={selectedProducts}
           onSelectProduct={onSelectProduct}
           isEndOfList={isEndOfList}
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
         />
       </BaseLayout>
 
       {selectedProducts && selectedProducts?.size > 0 && (
-        <View
+        <div
           className="view-selected-items-button"
-          onPress={() => {
+          onClick={() => {
             dispatch(
               updateSelectedProducts(
                 productsData?.filter((i) => selectedProducts?.has(i?.id)) || []
@@ -121,12 +117,12 @@ export const ProductShareScreen: React.FC = () => {
           }}
         >
           {showImage && (
-            <View className="view-selected-items-button-icons">
+            <div className="view-selected-items-button-icons">
               {productsData
                 ?.filter((i) => selectedProducts?.has(i?.id))
                 ?.slice(0, 3)
                 ?.map((i, idx) => (
-                  <View
+                  <div
                     className="view-selected-items-button-icons-icon"
                     key={i?.productVariantId}
                     style={{
@@ -135,28 +131,28 @@ export const ProductShareScreen: React.FC = () => {
                     }}
                   >
                     <img
-                      src={i?.assets?.[0]?.redirectUrl}
+                      src={i?.assets?.[0]?.redirectUrl || SVGS.Products}
                       alt="selected-icon"
                     />
-                  </View>
+                  </div>
                 ))}
-            </View>
+            </div>
           )}
-          <View className="view-selected-items-button-container">
-            <Text className="view-selected-items-button-container-text font-semibold">
+          <div className="view-selected-items-button-container">
+            <span className="view-selected-items-button-container-text font-semibold">
               Share Selected
-            </Text>
-            <Text className="view-selected-items-button-container-sub-text font-semibold">{`${
+            </span>
+            <span className="view-selected-items-button-container-sub-text font-semibold">{`${
               selectedProducts?.size
-            } item${selectedProducts?.size > 1 ? 's' : ''}`}</Text>
-          </View>
-          <View className="view-selected-items-button-arrow">
+            } item${selectedProducts?.size > 1 ? 's' : ''}`}</span>
+          </div>
+          <div className="view-selected-items-button-arrow">
             <RightArrow
               color="#ffffff"
               className="view-selected-items-button-arrow-icon"
             />
-          </View>
-        </View>
+          </div>
+        </div>
       )}
     </>
   );

@@ -68,15 +68,13 @@ export const useGetDispatchList = (
         ...(thread_customerId
           ? { customerId: [thread_customerId] }
           : !isEmpty(customerId)
-          ? { customerId }
-          : {}),
+            ? { customerId }
+            : {}),
         ...(status[0] ? { status: status[0] } : {}),
         sortBy: 'createdDate',
         sortDirection: 'DESC',
         endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
-        startDate: `${moment(dateRange?.startDate).format(
-          'YYYY-MM-DD'
-        )} 00:00:00`,
+        startDate: `${moment(dateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
         ...(mobileSearch?.active && mobileSearch?.searchKey?.length > 2
           ? { searchKey: mobileSearch?.searchKey }
           : {}),

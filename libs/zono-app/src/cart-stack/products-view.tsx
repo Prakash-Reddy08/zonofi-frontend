@@ -11,7 +11,7 @@ import {
   clearMobileAppliedFiltersByScreen,
   dispatch,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import { isEmpty } from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
 import { colors, globalStyles } from '../styles';
@@ -101,7 +101,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, [refreshing]);
 
   const handleEndReached = () => {
-    if (!_.isEmpty(productsResponse?.data?.products)) {
+    if (!isEmpty(productsResponse?.data?.products)) {
       nextPage();
     }
   };
@@ -120,15 +120,14 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   const renderItem = useMemo(
     () =>
-      ({ item, index }: { item: ProductVariants; index: number }) =>
-        (
-          <ProductCard
-            key={item?.productVariantId}
-            item={item}
-            onProductCardPress={(id) => onProductCardPress(id)}
-            isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
-          />
-        ),
+      ({ item, index }: { item: ProductVariants; index: number }) => (
+        <ProductCard
+          key={item?.productVariantId}
+          item={item}
+          onProductCardPress={(id) => onProductCardPress(id)}
+          isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
+        />
+      ),
     [route?.params?.isHideAddToCartOrOrder]
   );
 

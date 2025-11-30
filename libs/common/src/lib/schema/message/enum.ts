@@ -26,6 +26,7 @@ export enum MessageType {
   SURVEY_FORM = 'survey-form',
   UNKNOWN = 'unknown',
   TRIAL = 'trial',
+  CONTACT = 'contact',
   CONTACTS = 'contacts',
   LOCATION = 'location',
 }
@@ -50,6 +51,7 @@ export const AudioFileExtensions = [
   'ogg',
   'aac',
   'mpga',
+  'oga',
 ];
 
 export enum PnGcmMessageType {
@@ -126,7 +128,8 @@ export type MessageActionType =
   | 'reject_payment'
   | 'create_customer'
   | 'modify_tags'
-  | 'accept_payment';
+  | 'accept_payment'
+  | 'view_contact';
 
 export enum MediaType {
   AUDIO = 'audio',

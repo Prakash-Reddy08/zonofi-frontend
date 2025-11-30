@@ -36,7 +36,7 @@ export const AutoCompleteInput: React.FC<{
     avatar?: any;
   }[];
 }> = ({
-  inputVal,
+  inputVal = [],
   name,
   onOpen,
   onBlur,

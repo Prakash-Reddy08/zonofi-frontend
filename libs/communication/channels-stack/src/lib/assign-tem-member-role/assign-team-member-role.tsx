@@ -26,8 +26,8 @@ export const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
       eachItemRes?.inviteId
       ? 'loading'
       : eachItemRes?.issueRole === IssueRole.ASSIGNED
-      ? 'assigned'
-      : 'unassigned';
+        ? 'assigned'
+        : 'unassigned';
 
   switch (condition) {
     case 'loading':

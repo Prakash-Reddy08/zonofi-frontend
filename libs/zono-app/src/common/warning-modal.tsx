@@ -29,14 +29,13 @@ export const WarningModal = forwardRef(
       cancelButtonText = Strings.CANCEL,
       primaryButtonText,
     } = props;
-    const snapPoints = React.useMemo(() => ['35%'], []);
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={snapPoints}
         handleIndicatorStyle={{ height: 0 }}
+        enableDynamicSizing
       >
         <View
           style={[

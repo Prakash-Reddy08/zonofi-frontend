@@ -64,7 +64,7 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
         totalPending: item?.invoice
           ? getFormattedAmount(
               item?.invoice?.invoiceAmount - item?.invoice?.paidAmount,
-              true,
+              true
             )
           : '-',
       };
@@ -77,7 +77,7 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
-    () => {},
+    () => {}
   );
 
   return (

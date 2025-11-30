@@ -282,10 +282,10 @@ export const useErpDataSyncList = () => {
                     }?${params?.toString()}`
                   )
                 : isActive
-                ? navigate(
-                    `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
-                  )
-                : null;
+                  ? navigate(
+                      `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
+                    )
+                  : null;
             }}
           >
             <span

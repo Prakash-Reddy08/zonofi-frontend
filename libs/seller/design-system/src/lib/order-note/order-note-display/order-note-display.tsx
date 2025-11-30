@@ -12,7 +12,6 @@ import { useOrderNote } from '../order-note-editor/use-order-note';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { ZoButton, ZoInputText, ZoInputTextArea } from '@zonofi/zo-components';
 import moment from 'moment';
-import { getShippingAddress } from '../helpers';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 interface OrderNoteDisplayProps {
@@ -112,15 +111,18 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
 
   const prevOrderNotesEntries = useMemo(() => {
     const orderNotesEntries = Object.entries(orderNotes);
-    return orderNotesEntries.reduce((acc, [key, value]) => {
-      if (typeof value === 'string') {
-        return {
-          ...acc,
-          [key]: value,
-        };
-      }
-      return acc;
-    }, {} as Record<string, any>);
+    return orderNotesEntries.reduce(
+      (acc, [key, value]) => {
+        if (typeof value === 'string') {
+          return {
+            ...acc,
+            [key]: value,
+          };
+        }
+        return acc;
+      },
+      {} as Record<string, any>
+    );
   }, [orderNotes]);
   return !isEmpty(orderNotes) ? (
     <div className="other-details-wrapper">
@@ -219,10 +221,10 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                     }}
                   /> */}
                   {isDisabled ? (
-                    inputValues[key] ??
+                    (inputValues[key] ??
                     (typeof value === 'string' || typeof value === 'number'
                       ? value.toString()
-                      : '-')
+                      : '-'))
                   ) : (
                     <ZoInputText
                       name="-"
@@ -315,7 +317,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
         <div className="other-details-wrapper-section-content">
           <div className="order-note-display-item">
             <span className="order-note-display-item-key primary-font-semibold seller-font-size-medium">
-              Po Number
+              PO Number
             </span>
             <div className="order-note-display-item-input">
               <ZoInputText

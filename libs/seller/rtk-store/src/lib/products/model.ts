@@ -3,7 +3,7 @@ import { existingProductList, Pricing } from '../price-list';
 
 export enum ProductSegmentMetric {
   NON_MOVING = 'Non Moving',
-  NEW_LAUNCH = 'New Lanuch',
+  NEW_LAUNCH = 'New Launch',
   SLOW_MOVING = 'Slow Moving',
   FAST_MOVING = 'Fast Moving',
   TOP_GROSSING = 'Top Grossing',
@@ -357,6 +357,7 @@ export interface ProductsRequestBody {
   priceListId?: string;
   groupByProduct?: boolean;
   productIds?: number[];
+  segmentIds?: string[];
 }
 
 interface ProductsRequestParams {

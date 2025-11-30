@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { RFPercentage } from 'react-native-responsive-fontsize';
 import { DateFilterOption } from '../../types';
 import { useTheme } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
@@ -64,10 +63,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
                 : theme.text.primary,
             fontFamily: 'Fira Sans',
             minWidth: 130,
-            fontSize:
-              selectedId === DateFilterOption.Select_Date
-                ? RFPercentage(1)
-                : 15,
+            fontSize: 15,
 
             marginRight: selectedId === DateFilterOption.Select_Date ? '8%' : 0,
           }}

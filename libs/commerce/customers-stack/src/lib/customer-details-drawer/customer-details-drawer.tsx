@@ -14,6 +14,7 @@ import {
   OutputCfa,
   getActionToastData,
   updateActionToastDataVisibility,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -34,7 +35,6 @@ import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
 import { CustomFieldsView } from './common';
 import { TailSpin } from 'react-loader-spinner';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
 import { MultiToast } from '@zonofi/seller-design-system';
 export interface CustomerDetailsDrawer {
   open: boolean;

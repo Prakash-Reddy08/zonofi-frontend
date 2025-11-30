@@ -209,9 +209,7 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
           return (
             <>
               <div
-                className={`scheme-progress-step-circle ${
-                  getClasses()?.circle
-                }`}
+                className={`scheme-progress-step-circle ${getClasses()?.circle}`}
               >
                 {index + 1}
               </div>
@@ -463,8 +461,8 @@ export const SchemeAddDrawer: React.FC<SchemeAddDrawerProps> = ({
             {isLoading
               ? 'Please wait...'
               : schemeDetailsResponseData?.id
-              ? 'Save'
-              : 'Create Scheme'}
+                ? 'Save'
+                : 'Create Scheme'}
           </button>
         </div>
       )}

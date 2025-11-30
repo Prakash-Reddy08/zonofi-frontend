@@ -4,11 +4,11 @@ import {
   StyleProp,
   ViewStyle,
   ColorValue,
-  TextInput,
   TextInputProps,
   NativeSyntheticEvent,
   TextInputFocusEventData,
   Text,
+  TextInput as RNTextInput,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -18,6 +18,9 @@ import Animated, {
   interpolate,
 } from 'react-native-reanimated';
 import { colors, globalStyles } from '../../styles';
+import { InputKeyboardType } from '../../types';
+import { TextInput } from '../../common';
+import { ValidationRule } from '@zonofi/common';
 
 interface AnimatedPaymentInputProps {
   value: string;
@@ -33,6 +36,8 @@ interface AnimatedPaymentInputProps {
   inputProps?: TextInputProps;
   prefix?: string;
   prefixTextStyle?: StyleProp<ViewStyle>;
+  keyboardType?: InputKeyboardType;
+  validateInput?: ValidationRule;
 }
 
 export const AnimatedPaymentInput = forwardRef<
@@ -53,9 +58,11 @@ export const AnimatedPaymentInput = forwardRef<
     inputProps,
     prefix,
     prefixTextStyle,
+    keyboardType = InputKeyboardType.TEXT,
+    validateInput,
   } = props;
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<RNTextInput>(null);
   const animatedShared = useSharedValue(0);
   const [heights, setHeights] = React.useState({
     containerHeight: 0,
@@ -118,15 +125,24 @@ export const AnimatedPaymentInput = forwardRef<
       }}
       style={containerStyle}
     >
-      <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
+      <View
+        style={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.width100,
+          globalStyles.borderSolid,
+          globalStyles.borderRd8,
+          globalStyles.pH12,
+          {
+            borderColor: borderColor,
+          },
+        ]}
+      >
         {prefix && (
           <Text
             style={
               prefixTextStyle || [
                 globalStyles.ttHovesMedium16,
-                globalStyles.posAbsolute,
-                globalStyles.posLeft12,
-                globalStyles.mR8,
+                globalStyles.mR4,
                 { color: colors['lightTheme'].textPrimary },
               ]
             }
@@ -146,17 +162,14 @@ export const AnimatedPaymentInput = forwardRef<
           style={[
             globalStyles.ttHovesMedium16,
             globalStyles.pV0,
-            prefix ? globalStyles.pH26 : globalStyles.pH14,
-            globalStyles.borderRd6,
-            globalStyles.borderWidth1,
-            globalStyles.height50,
+            globalStyles.height47,
             globalStyles.flex1,
             {
               color: colors['lightTheme'].textPrimary,
-              borderColor: borderColor,
             },
           ]}
-          blurOnSubmit={false}
+          keyboardType={keyboardType}
+          validateInput={validateInput}
           {...inputProps}
         />
       </View>

@@ -10,6 +10,7 @@ import {
   SortDirection,
   VisitsV2Res,
   getCurrentTripId,
+  getFieldAutomationConfig,
   getUserData,
   getWorkspaceId,
   useAppSelector,
@@ -46,41 +47,34 @@ export const useSalesHomeData = (
   const userData = useAppSelector(getUserData);
   const { inviteId: teamMemberId = '' } = userData;
   const tripId = useAppSelector(getCurrentTripId);
+  const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
   const [fetchTodayCheckInHistory] = useLazyTripCheckInHistoryQuery();
-  const [fetchVisits] = useLazyGetWebVisitsQuery();
   const [tripStockList] = useLazyTripStockListQuery();
-  const [fetchSalesLeaderBoard] = useGetSalesLeaderBoardMutation();
-  const [fetchSalesOrderReport] = useGetSalesOrdersReportMutation();
-  const [fetchSalesInvoicesReport] = useGetSalesInvoicesReportMutation();
-  const [fetchPaymentsOrderReport] = useGetSalesPaymentsReportMutation();
-  const [fetchCustomerByTopOrderValue] = useGetCustomersByOrderValueMutation();
-  const [fetchCustomerByBottomOrderValue] =
+  const [fetchVisits, fetchVisitsResponse] = useLazyGetWebVisitsQuery();
+  const [fetchSalesLeaderBoard, fetchSalesLeaderBoardResponse] =
+    useGetSalesLeaderBoardMutation();
+  const [fetchSalesOrderReport, fetchSalesOrderReportResponse] =
+    useGetSalesOrdersReportMutation();
+  const [fetchSalesInvoicesReport, fetchSalesInvoicesReportResponse] =
+    useGetSalesInvoicesReportMutation();
+  const [fetchPaymentsOrderReport, fetchPaymentsOrderReportResponse] =
+    useGetSalesPaymentsReportMutation();
+  const [fetchCustomerByTopOrderValue, fetchCustomerByTopOrderValueResponse] =
     useGetCustomersByOrderValueMutation();
+  const [
+    fetchCustomerByBottomOrderValue,
+    fetchCustomerByBottomOrderValueResponse,
+  ] = useGetCustomersByOrderValueMutation();
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [data, setData] = useState<SalesHomeData>({
-    visitsResponseData: null,
-    salesLeaderBoardData: null,
-    salesOrderReportData: null,
-    salesInvoicesReportData: null,
-    paymentsOrderReportData: null,
-    customerByTopOrderValue: null,
-    customerByBottomOrderValue: null,
-  });
 
   const prevDateRangeRef = useRef<DateRangeInString | null>(null);
 
   const fetchAdditionalData = useCallback(async () => {
     try {
-      await fetchConfigDetails({
-        workspaceId,
-        module: ConfigModule.FIELD_AUTOMATION,
-        rollback: false,
-      }).unwrap();
-
       const clockInHistory = await fetchTodayClockInHistory({
         sellerWorkspaceId: workspaceId,
         teamMemberId: teamMemberId,
@@ -96,21 +90,16 @@ export const useSalesHomeData = (
         }).unwrap();
       }
 
-      await fetchTodayCheckInHistory({
-        sellerWorkspaceId: String(workspaceId),
-        isActive: true,
-      }).unwrap();
-
-      if (tripId) {
+      if (fieldAutomationConfig.enableTripStockEntry && tripId) {
         await tripStockList({
           tripId,
           sellerWorkspaceId: workspaceId,
         }).unwrap();
       }
     } catch (error) {
-      console.error('Error in additional API calls:', error);
+      console.log('Error in additional API calls:', error);
     }
-  }, [workspaceId, teamMemberId, tripId]);
+  }, [teamMemberId, tripId, fieldAutomationConfig]);
 
   const fetchSalesHomeApis = useCallback(async () => {
     const payload = {
@@ -121,54 +110,40 @@ export const useSalesHomeData = (
     };
 
     try {
-      const visitsResponseData = await fetchVisits({
-        ...payload,
-        isSeller: false,
-      }).unwrap();
-
-      const salesLeaderBoardData = await fetchSalesLeaderBoard({
-        ...payload,
-        pageNo: 1,
-        pageSize: 3,
-      }).unwrap();
-
-      const salesOrderReportData = await fetchSalesOrderReport(
-        payload
-      ).unwrap();
-
-      const salesInvoicesReportData = await fetchSalesInvoicesReport(
-        payload
-      ).unwrap();
-
-      const paymentsOrderReportData = await fetchPaymentsOrderReport(
-        payload
-      ).unwrap();
-
-      const customerByTopOrderValue = await fetchCustomerByTopOrderValue({
-        ...payload,
-        sortBy: 'purchaseValue',
-        limit: 10,
-        sortDirection: SortDirection.DESCENDING,
-      }).unwrap();
-
-      const customerByBottomOrderValue = await fetchCustomerByBottomOrderValue({
-        ...payload,
-        sortBy: 'purchaseValue',
-        limit: 10,
-        sortDirection: SortDirection.ASCENDING,
-      }).unwrap();
-
-      setData({
-        visitsResponseData,
-        salesLeaderBoardData,
-        salesOrderReportData,
-        salesInvoicesReportData,
-        paymentsOrderReportData,
-        customerByTopOrderValue,
-        customerByBottomOrderValue,
-      });
+      await Promise.allSettled([
+        fetchConfigDetails({
+          workspaceId,
+          module: ConfigModule.FIELD_AUTOMATION,
+          rollback: false,
+        }),
+        fetchTodayCheckInHistory({
+          sellerWorkspaceId: String(workspaceId),
+          isActive: true,
+        }),
+        fetchVisits({ ...payload, isSeller: false }),
+        fetchSalesLeaderBoard({
+          ...payload,
+          pageNo: 1,
+          pageSize: 3,
+        }),
+        fetchSalesOrderReport(payload),
+        fetchSalesInvoicesReport(payload),
+        fetchPaymentsOrderReport(payload),
+        fetchCustomerByTopOrderValue({
+          ...payload,
+          sortBy: 'purchaseValue',
+          limit: 10,
+          sortDirection: SortDirection.DESCENDING,
+        }),
+        fetchCustomerByBottomOrderValue({
+          ...payload,
+          sortBy: 'purchaseValue',
+          limit: 10,
+          sortDirection: SortDirection.ASCENDING,
+        }),
+      ]);
     } catch (error) {
-      console.error('Error in API calls:', error);
+      console.log('Error in API calls:', error);
     } finally {
       setIsLoading(false);
     }
@@ -205,6 +180,17 @@ export const useSalesHomeData = (
       fetchSalesHomeApis();
     }
   }, [isRefetch]);
+
+  const data: SalesHomeData = {
+    visitsResponseData: fetchVisitsResponse?.data ?? null,
+    salesLeaderBoardData: fetchSalesLeaderBoardResponse?.data ?? null,
+    salesOrderReportData: fetchSalesOrderReportResponse?.data ?? null,
+    salesInvoicesReportData: fetchSalesInvoicesReportResponse?.data ?? null,
+    paymentsOrderReportData: fetchPaymentsOrderReportResponse?.data ?? null,
+    customerByTopOrderValue: fetchCustomerByTopOrderValueResponse?.data ?? null,
+    customerByBottomOrderValue:
+      fetchCustomerByBottomOrderValueResponse?.data ?? null,
+  };
 
   return { ...data, isLoading };
 };

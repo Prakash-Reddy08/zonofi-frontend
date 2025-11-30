@@ -67,15 +67,15 @@ export const useChatActionCreateOrderFooter = ({
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-            CurrentPage.GROUP_THREADS,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
-    [currentChannel, currentPage, selectedCustomer]
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
 
   const poFileId = useMemo(

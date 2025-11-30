@@ -100,8 +100,8 @@ export const CreateSchemeHeader: React.FC<CampaignHeaderProps> = ({
             currentStep === 'Details'
               ? 'Next'
               : fromSchemeEdit
-              ? 'Save'
-              : 'Publish Scheme',
+                ? 'Save'
+                : 'Publish Scheme',
           onClick: () => {
             if (currentStep === 'Details') {
               setCurrentStep(steps[steps.indexOf(currentStep) + 1]);

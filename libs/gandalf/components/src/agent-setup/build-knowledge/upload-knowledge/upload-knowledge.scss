@@ -157,7 +157,7 @@
     position: relative;
     width: 100%;
     text-align: center;
-    
+
     &::before {
       content: '';
       position: absolute;
@@ -196,7 +196,7 @@
       border: 1px solid #91d5ff;
       color: #1890ff;
       font-weight: 500;
-      
+
       &:hover {
         background-color: #e6f7ff;
         border-color: #40a9ff;
@@ -259,16 +259,16 @@
   }
 
   &-training-test-button {
-    background: linear-gradient(135deg, #40A9FF 0%, #9C3FFF 100%);
+    background: linear-gradient(135deg, #40a9ff 0%, #9c3fff 100%);
     color: white;
     border: none;
     margin-top: 16px;
     min-width: 200px;
     height: 48px;
     font-weight: 600;
-    
+
     &:hover {
-      background: linear-gradient(135deg, #1890FF 0%, #8B2FE8 100%);
+      background: linear-gradient(135deg, #1890ff 0%, #8b2fe8 100%);
       transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(64, 169, 255, 0.3);
     }

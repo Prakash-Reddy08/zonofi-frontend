@@ -5,6 +5,7 @@ import {
   GrowDashboardConversationView,
   GrowDashboardFunnelView,
   GrowDashboardInitView,
+  FunnelSettings,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
 import { LoadingSpinner } from '@zonofi/shared';
@@ -28,6 +29,10 @@ export const GrowDashboard: React.FC = () => {
     updateFunnelResponse,
     deleteFunnel,
     editFunnelAPIResponse,
+    openFunnelSettings,
+    setOpenFunnelSettings,
+    pinnedFunnelId,
+    onPinnedFunnelClick,
   } = useGrowDashboard();
 
   if (
@@ -57,15 +62,11 @@ export const GrowDashboard: React.FC = () => {
             setActiveTabId={onChangeActiveTab}
             setActiveTabName={setActiveTabName}
             tabs={tabs}
-            onDragEnd={onDragEnd}
             setIsListView={setIsListView}
             isListView={isListView}
             showViewType={true}
-            createNewFunnel={createNewFunnel}
-            updateFunnelResponse={updateFunnelResponse}
-            updateFunnel={updateFunnel}
-            deleteFunnel={deleteFunnel}
-            editFunnelAPIResponse={editFunnelAPIResponse}
+            pinnedFunnelId={pinnedFunnelId}
+            onPinnedFunnelClick={onPinnedFunnelClick}
           />
           {/* <div className="divider" /> */}
           {activeTabId === conversationId ? (
@@ -79,6 +80,19 @@ export const GrowDashboard: React.FC = () => {
               funnelsData={
                 getCustomerFunnelAPIResponse?.data?.data?.funnels || []
               }
+              openFunnelSettings={() => setOpenFunnelSettings(true)}
+            />
+          )}
+          {openFunnelSettings && (
+            <FunnelSettings
+              onClose={() => setOpenFunnelSettings(false)}
+              tabs={tabs}
+              onDragEnd={onDragEnd}
+              createNewFunnel={createNewFunnel}
+              updateFunnelResponse={updateFunnelResponse}
+              updateFunnel={updateFunnel}
+              deleteFunnel={deleteFunnel}
+              editFunnelAPIResponse={editFunnelAPIResponse}
             />
           )}
         </>

@@ -10,7 +10,7 @@ export const usePagination = () => {
   const [page, setPage] = React.useState(1);
 
   const paginate = <
-    T extends { isLoading: boolean; isSuccess: boolean; isError: boolean }
+    T extends { isLoading: boolean; isSuccess: boolean; isError: boolean },
   >(
     response: T,
     data: any,

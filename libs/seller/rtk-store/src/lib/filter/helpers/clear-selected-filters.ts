@@ -12,7 +12,7 @@ import {
 const updateTree = (inputData: TreeInputData[]): TreeInputData[] => {
   const items = inputData.map((item) => ({
     ...item,
-    selected: false,
+    selected: item.isDefault ?? false,
     data: item.data ? updateTree(item.data) : undefined,
   }));
   return items;
@@ -58,7 +58,10 @@ export const clearSelectedFilters = (filters: FiltersData): FiltersData => {
     const filterKey = item as ListFilterKeys;
     if (listFilter[filterKey]) {
       const listFilterItems = listFilter[filterKey].value || [];
-      const items = listFilterItems.map((x) => ({ ...x, selected: false }));
+      const items = listFilterItems.map((x) => ({
+        ...x,
+        selected: x.isDefault ?? false,
+      }));
       listFilter[filterKey].value = items;
     }
   }
@@ -69,7 +72,7 @@ export const clearSelectedFilters = (filters: FiltersData): FiltersData => {
       const sectionFilterItems = sectionFilter[filterKey]?.value || [];
       const items = sectionFilterItems.map(({ title, data }) => ({
         title,
-        data: data.map((x) => ({ ...x, selected: false })),
+        data: data.map((x) => ({ ...x, selected: x.isDefault ?? false })),
       }));
       sectionFilter[filterKey].value = items;
     }

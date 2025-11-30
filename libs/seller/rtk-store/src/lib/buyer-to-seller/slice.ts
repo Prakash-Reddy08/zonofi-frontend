@@ -1,6 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isNull } from 'lodash';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ProductVariantStateData } from './model';
 
 export const BUYER_TO_SELLER_FEATURE_KEY = 'buyerToSellerData';

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import './icon-selector.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import Picker, { Emoji, Theme } from 'emoji-picker-react';
-import { useOuterClick } from '@zonofi/communication-chats-stack';
+import { useOuterClick } from '@zonofi/shared';
 import { IssueAvatarMap } from '@zonofi/chats-web';
 import { ChannelDetails, IssueTransactionType } from '@zonofi/seller-rtk-store';
 import { ScreenType } from '../../../../channel-details-drawer-v2/channel-details-drawer-v2';
@@ -50,9 +50,7 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
             src={
               IssueAvatarMap?.[transactionType || IssueTransactionType.UNKNOWN]
             }
-            alt={`${
-              transactionType || transactionType || IssueTransactionType.UNKNOWN
-            } avatar`}
+            alt={`${transactionType || transactionType || IssueTransactionType.UNKNOWN} avatar`}
             width={'44px'}
           />
         )}

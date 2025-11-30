@@ -58,6 +58,7 @@ export const useSmartFilter = (screen: MobileSiftScreen) => {
             updateMobileFiltersByScreen({
               screen,
               filter: initialFilterState,
+              loading: false,
             })
           );
       } catch (error) {

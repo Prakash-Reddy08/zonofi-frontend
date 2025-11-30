@@ -27,8 +27,16 @@ interface threadDetailsScreenProps {
     displayName: string,
     phoneNumber: string
   ) => void;
-  onAddCustomer?: () => void;
-  onAddMembersClick?: () => void;
+  onAddCustomer?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
+  onAddMembersClick?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({

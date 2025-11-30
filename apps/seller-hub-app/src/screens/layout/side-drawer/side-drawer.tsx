@@ -16,6 +16,8 @@ import {
   useRegenerateTokenMutation,
   Workspace,
   logOut,
+  APP_TYPE,
+  updateAppType,
   // getAppState,
 } from '@zonofi/zono-money-store';
 
@@ -104,6 +106,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     } finally {
       setTimeout(() => {
         dispatch(logOut());
+        dispatch(updateAppType(APP_TYPE.SELLER_HUB));
       }, 100);
     }
   };

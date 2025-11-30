@@ -3,7 +3,6 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   useLazyValidateGSTDetailsQuery,
   useCreateSellerMutation,
-  SignUpStepEnum,
   useRegenerateTokenMutation,
   getToken,
   getRefreshToken,
@@ -11,10 +10,10 @@ import {
   JTBDEventType,
   authenticate,
   dispatch,
+  useEventTracking,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
-import { useEventTracking } from '../use-track-event/use-track-event';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { AGENT_SETUP_ROUTE } from '../navigation';

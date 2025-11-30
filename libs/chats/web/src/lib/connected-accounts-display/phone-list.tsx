@@ -30,9 +30,7 @@ const PhoneList: React.FC<PhoneListProps> = ({
               ...(phone?.isActive && { cursor: 'pointer' }),
             }}
             key={phone?.id}
-            className={`phone-item${
-              phone?.id === waConfigId ? '-selected' : ''
-            }`}
+            className={`phone-item${phone?.id === waConfigId ? '-selected' : ''}`}
           >
             <div className="phone-avatar-container">
               <div className="phone-avatar">
@@ -52,10 +50,7 @@ const PhoneList: React.FC<PhoneListProps> = ({
               <h3>{phone?.name || 'NA'}</h3>
               <p className="phone-number">
                 {phone?.phoneNumber?.length === 12
-                  ? `+${phone.phoneNumber.slice(
-                      0,
-                      2
-                    )} ${phone.phoneNumber.slice(
+                  ? `+${phone.phoneNumber.slice(0, 2)} ${phone.phoneNumber.slice(
                       2,
                       7
                     )} ${phone.phoneNumber.slice(7)}`

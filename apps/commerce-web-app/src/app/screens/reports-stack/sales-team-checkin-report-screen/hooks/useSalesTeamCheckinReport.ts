@@ -74,8 +74,8 @@ export const useSalesTeamCheckinReport = () => {
       type === 'search'
         ? salesTeamCheckinReportSearchReq
         : type === 'enter'
-        ? salesTeamCheckinReportEnterReq
-        : salesTeamCheckinReportReq;
+          ? salesTeamCheckinReportEnterReq
+          : salesTeamCheckinReportReq;
     apiRequest && apiRequest(payload);
   };
 

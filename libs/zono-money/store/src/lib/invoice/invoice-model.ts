@@ -444,30 +444,79 @@ export interface InvoiceSearchParameter {
   updateSearchValue?: string | string[];
 }
 
-export interface SendInvoiceRequest {
-  body: {
-    inviteIds: string[];
-    sellerWorkspaceId: string;
-    message: {
-      type: string;
-      _id: string;
-      cAt: string;
-      chnType: string;
-      _v: number;
-      source: string;
-      data: {
-        id: string;
-        docNumber: string;
-        dueDate: string;
-        invoiceAmount: number;
-        docs: string[];
-        invoiceDate: string;
-      }[];
-    };
-  };
-  params: {
-    sellerWorkspaceId: string;
-  };
+interface CustomerData {
+  customerId: string;
+  name: string;
 }
 
-export interface SendInvoiceResponse {}
+export interface DispatchListRequest {
+  workspaceId: string;
+  body?: DispatchListBody;
+  dispatchFilter?: boolean;
+}
+
+export interface DispatchListBody {
+  invoiceId?: string;
+  orderId?: number;
+  transporterName?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  destinationCity?: string;
+  destinationZipCode?: string;
+  sortBy?: string;
+  sortDirection?: string;
+  searchKey?: string;
+  startDate?: string;
+  endDate?: string;
+  page?: number;
+  pageSize?: number;
+  status?: string;
+  customerId?: string[];
+}
+
+export interface DispatchListResponse {
+  dispatchList: DispatchList[];
+  customers: CustomerData[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface DispatchList {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  type: string;
+  status: string;
+  customerName: string;
+  numOfBoxes: number;
+  totalWeightINKg: number;
+  transporterName: string;
+  vehicleNumber: string;
+  workspaceId: string;
+  inviteId: string;
+  isArchived: boolean;
+  driverName: string;
+  driverPhone: string;
+  destinationCity: string;
+  destinationZipCode: string;
+  destinationAddress: string;
+  termsOfDelivery: string;
+  orderIds: string[];
+  docs: Docs;
+  invoiceId?: string;
+  deliveryDate: string;
+}
+
+export type Docs = Partial<Record<DispatchNoteEnum, string>>;
+
+export enum DispatchNoteStatus {
+  All = 'All',
+  Dispatched = 'Dispatched',
+  Delivered = 'Delivered',
+}

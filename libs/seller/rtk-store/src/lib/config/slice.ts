@@ -9,7 +9,7 @@ import {
   TemplateCategory,
 } from './model';
 import { configApi } from './api';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 
 const CONFIQ_FEATURE_KEY = 'ConfigSettings';
 
@@ -18,7 +18,7 @@ export interface LastUpdated {
   updatedDate: string;
 }
 
-interface ConfigState {
+export interface ConfigState {
   catologueView: CatalogueView;
   fieldAutomationConfig: FieldAutomationConfig;
   refreshTemplateList: boolean;

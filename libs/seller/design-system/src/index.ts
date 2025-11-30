@@ -16,10 +16,6 @@ export * from './lib/smart-filter/smart-filter';
 export * from './lib/custom-header/custom-header';
 export * from './lib/patterned-backdrop/patterned-backdrop';
 export * from './lib/drop-down-input/drop-down-input';
-export * from './lib/react-native-date-picker/react-native-date-picker';
-export * from './lib/date-picker-modal-data/date-picker-modal-data';
-export * from './lib/date-picker-modal/date-picker-modal';
-export * from './lib/date-picker/date-picker';
 export * from './lib/fab-group/fab-group';
 export * from './lib/toast-component/toast-component';
 export * from './lib/tag/Tag';
@@ -66,7 +62,6 @@ export * from './lib/CampaignCustomerKebabMenu';
 export * from './lib/bulk-upload-success-modal/bulk-upload-success-modal';
 export * from './lib/upload-file/upload-file';
 export * from './lib/customer-segments-drawer/views/assign-segments-and-routes';
-
 export * from './lib/tool-tip/get-tool-tip';
 export * from './lib/border-dot-styles';
 export * from './lib/date-picker-with-defined-range';

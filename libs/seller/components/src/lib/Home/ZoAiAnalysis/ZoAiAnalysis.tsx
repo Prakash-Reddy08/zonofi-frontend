@@ -33,8 +33,8 @@ export const ZoAiAnalysis: React.FC<ZoAiAnalysisProps> = ({
               {item?.comparison_percent > 0
                 ? '↗️'
                 : item?.comparison_percent === 0
-                ? '➡️'
-                : '↘️'}{' '}
+                  ? '➡️'
+                  : '↘️'}{' '}
               &nbsp;
               {item?.kpi_description}
             </span>

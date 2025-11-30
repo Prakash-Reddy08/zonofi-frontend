@@ -1,4 +1,3 @@
-import { MultiToastType, actionToastContent } from '../helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -19,7 +18,6 @@ import {
   GetWhatsappTemplateResponse,
   LogZoAIActionsRequest,
   PublishMessagePayload,
-  WhatsappTemplateData,
   CheckWhatsAppSyncStatusRequest,
   PreviewWhatsAppSyncRequest,
   PreviewWhatsAppSyncResponse,
@@ -41,28 +39,41 @@ import {
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
-  WhatsappWebhookRequest,
   SendWhatsappMessageResponse,
   SendWhatsappMessageRequest,
   GetBotResponsesRequest,
   GetBotResponsesResponse,
   PublishMessageToBotPayload,
+  AddChannelMemberNonPlatformRequest,
 } from './model';
 import {
-  commsSlice,
+  updateActionToastData,
   updateChannelGroups,
   updateChannelMemberRoleLoader,
   updateZoaiChannel,
   upsertChannel,
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
-import { isWeb } from '@zonofi/common';
+import { WhatsappTemplateData, isWeb } from '@zonofi/common';
 import { updateShowRoutes } from '../thread';
 import { isNull } from 'lodash';
-import { SiftScreenEnum, updateSiftByScreen } from '../filter';
+import { updateSiftByScreen } from '../filter/slice';
+import { SiftScreenEnum } from '../filter/model';
+import { actionToastContent } from '../utils/helpers/action-toast-content';
+import { MultiToastType } from '../utils/helpers/enum';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
+    addChannelMemberNonPlatform: builder.mutation<
+      void,
+      AddChannelMemberNonPlatformRequest
+    >({
+      query: (arg) => ({
+        url: `hub/communication-v2/api/channel/member/${arg.nonPlatformMemberId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
+        method: 'PATCH',
+        body: { ...arg.payload },
+      }),
+    }),
     addChannelMember: builder.mutation<void, AddChannelMemberRequest>({
       query: (arg) => ({
         url: `hub/communication-v2/api/channel/member`,
@@ -190,7 +201,7 @@ export const communicationApi = Api.injectEndpoints({
               entity: 'channel',
             });
             dispatch(
-              commsSlice.actions.updateActionToastData({
+              updateActionToastData({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
@@ -215,7 +226,7 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
@@ -247,7 +258,7 @@ export const communicationApi = Api.injectEndpoints({
           entity: 'channel',
         });
         dispatch(
-          commsSlice.actions.updateActionToastData({
+          updateActionToastData({
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
@@ -280,9 +291,9 @@ export const communicationApi = Api.injectEndpoints({
             actionPerformed: request.id ? 'edited' : 'created',
             entity: 'channel',
           });
-          request.id &&
+          if (request.id)
             dispatch(
-              commsSlice.actions.updateActionToastData({
+              updateActionToastData({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
@@ -311,7 +322,7 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
@@ -340,7 +351,7 @@ export const communicationApi = Api.injectEndpoints({
             entity: 'folder',
           });
           dispatch(
-            commsSlice.actions.updateActionToastData({
+            updateActionToastData({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
@@ -840,4 +851,5 @@ export const {
   useSendWhatsappMessageMutation,
   useLazyGetBotResponsesQuery,
   usePublishMessageToBotMutation,
+  useAddChannelMemberNonPlatformMutation,
 } = communicationApi;

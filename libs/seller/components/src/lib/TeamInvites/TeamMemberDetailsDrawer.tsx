@@ -3,8 +3,6 @@ import { DrawerHeader } from './DrawerHeader';
 import { DrawerTab } from './DrawerTab';
 import { Environment, Strings, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import 'react-modern-drawer/dist/index.css';
-import { Modal } from 'react-native';
 import {
   TeamMember,
   UserType,

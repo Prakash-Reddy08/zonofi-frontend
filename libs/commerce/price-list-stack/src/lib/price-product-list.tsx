@@ -129,6 +129,7 @@ interface PriceProductListProps {
   ) => void;
   setIsSearchFocused?: (val: boolean) => void;
   isSearchFocused?: boolean;
+  isUpdated?: string;
 }
 
 export const PriceProductList: React.FC<PriceProductListProps> = ({
@@ -183,6 +184,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   isOpenDetailsDrawer,
   setIsSearchFocused,
   isSearchFocused,
+  isUpdated,
 }) => {
   const [visibleTagsCount, setVisibleTagsCount] = useState(2);
   const updateVisibleTags = () => {
@@ -311,7 +313,10 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             fontColor={'#B27800'}
           />
         ),
-        sellingPrice: getFormattedAmount(Number(item?.sellingPrice)),
+        sellingPrice:
+          isUpdated === 'Updated'
+            ? `₹${Number(item?.sellingPrice)} `
+            : `${getFormattedAmount(Number(item?.sellingPrice))}`,
         sellingPriceInput: (
           <ZoInputText
             key={priceInputKey}
@@ -330,7 +335,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               }
             }}
             value={
-              item?.isModified && item?.price ? Number(item.price) ?? 0 : ''
+              item?.isModified && item?.price ? (Number(item.price) ?? 0) : ''
             }
             inputVariant="currency"
             onKeyDown={(e, value) =>
@@ -373,7 +378,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             value={
               item?.isModified && item?.ptr && item?.ptr !== item?.marginPrice
-                ? Number(item.ptr) ?? 0
+                ? (Number(item.ptr) ?? 0)
                 : ''
             }
             inputVariant="currency"

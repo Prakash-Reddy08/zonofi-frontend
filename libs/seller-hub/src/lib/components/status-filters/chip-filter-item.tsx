@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChipDataItem } from '../../types';
+import './chip-filter.scss';
 
 interface ChipFilterItemProps extends ChipDataItem {
   onPress: () => void;

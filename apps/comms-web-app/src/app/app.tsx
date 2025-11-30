@@ -1,7 +1,7 @@
 import React from 'react';
 import { AppNavigator } from './navigation/app-navigator';
 import './app.scss';
-import { ZoeyDrawer } from './screens';
+import { ZoeyDrawer } from './screens/zoey-drawer/zoey-drawer';
 import {
   dispatch,
   getLinkedWorkspaces,

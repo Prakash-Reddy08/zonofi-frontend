@@ -233,7 +233,10 @@
       transform: scale(0.95);
       opacity: 0.7;
       filter: blur(2px);
-      transition: left 2.4s ease, transform 2.4s ease, opacity 2.4s ease,
+      transition:
+        left 2.4s ease,
+        transform 2.4s ease,
+        opacity 2.4s ease,
         filter 0.6s ease;
 
       // Top card styling
@@ -426,13 +429,16 @@
   box-sizing: border-box;
   font-size: 14px;
   line-height: 20px;
-  background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%) !important;
+  background: linear-gradient(
+    93.07deg,
+    #32a7e8 6.97%,
+    #8c3cff 113.11%
+  ) !important;
 
   color: white !important;
 
   &:disabled {
     background-color: gray !important;
-    
   }
 
   &:hover {
@@ -440,4 +446,3 @@
     color: white !important;
   }
 }
-

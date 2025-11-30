@@ -7,10 +7,14 @@ import {
 } from '../interface';
 import {
   dispatch,
+  getCurrentChannelId,
+  getNonPlatformTeamMemberData,
   getWorkspaceId,
   MultiToastType,
   Roles,
   updateActionToastData,
+  updateNonPlatformTeamMemberData,
+  useAddChannelMemberNonPlatformMutation,
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
@@ -138,16 +142,40 @@ export const useAddSalesTeamDrawer = (
     }
   };
 
-  useEffect(() => {
-    if (createTeamMemberResponse?.isSuccess) {
+  const nonPlatformTeamMemberData = useAppSelector(
+    getNonPlatformTeamMemberData
+  );
+
+  const [
+    addChannelMemberNonPlatformAPI,
+    addChannelMemberNonPlatformAPIResponse,
+  ] = useAddChannelMemberNonPlatformMutation();
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+
+  React.useEffect(() => {
+    if (addChannelMemberNonPlatformAPIResponse?.isSuccess) {
       dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: 'Member Created',
-          description: 'The sale team Member has been successfully created',
-          type: MultiToastType.SUCCESS,
+        updateNonPlatformTeamMemberData({
+          id: '',
+          displayName: '',
+          phoneNumber: '',
         })
       );
+    }
+  }, [addChannelMemberNonPlatformAPIResponse]);
+
+  useEffect(() => {
+    if (createTeamMemberResponse?.isSuccess) {
+      if (currentChannelId) {
+        addChannelMemberNonPlatformAPI({
+          nonPlatformMemberId: nonPlatformTeamMemberData?.id || '',
+          sellerWorkspaceId: workspaceId,
+          payload: {
+            channelId: currentChannelId,
+            teamMemberId: createTeamMemberResponse?.data?.teamMember?.id,
+          },
+        });
+      }
     } else if (createTeamMemberResponse?.isError) {
       dispatch(
         updateActionToastData({
@@ -166,7 +194,10 @@ export const useAddSalesTeamDrawer = (
     const validationResult = validationRules[name]?.(
       value,
       teamMemberDataValidation
-    ) || { error: false, message: '' };
+    ) || {
+      error: false,
+      message: '',
+    };
     setTeamMemberDataValidation((prev) => ({
       ...prev,
       [name]: validationResult,

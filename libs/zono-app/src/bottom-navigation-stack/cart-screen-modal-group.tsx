@@ -27,7 +27,7 @@ import React, { Ref, forwardRef } from 'react';
 import { CheckoutModal } from '../cart-stack';
 import { ZONOAPPROUTES } from '../constants';
 import { mapPoLineDataToComOrderDataLine } from '../helpers';
-import { AddOrderDiscountModal, OrderLineDetailModal } from '../order-stack';
+import { AddOrderDiscountModal } from '../order-stack';
 import {
   CartScreenModalGroupRefObject,
   CartSearchModalType,
@@ -62,7 +62,6 @@ export const CartScreenModalGroup = forwardRef(
     const congratulationsCartModalRef = React.useRef<BottomSheetModal>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const searchModalRef = React.useRef<BottomSheetModal>(null);
-    const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
     const orderDiscountModalRef = React.useRef<BottomSheetModal>(null);
 
     // API hooks
@@ -378,10 +377,6 @@ export const CartScreenModalGroup = forwardRef(
           onUpdatePoLine={onUpdatePoLine}
           searchType={cartSearchModalType}
           customerId={selectedPrincipal?.inviteId}
-        />
-        <OrderLineDetailModal
-          ref={orderLineDetailModalRef}
-          orderLine={selectedLine as ComOrderDataLine}
         />
         <AddOrderDiscountModal
           ref={orderDiscountModalRef}

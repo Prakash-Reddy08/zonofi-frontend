@@ -4,13 +4,22 @@
   &-trigger {
     display: flex;
     gap: 8px;
-    padding: 8px 12px;
+    padding: 7px 15px;
     border-radius: 4px;
     color: rgb(44, 154, 217);
     align-items: center;
+    background-color: #ebf6fd;
+    border: 1px solid transparent;
+    font-weight: 500;
 
     &:hover {
       background-color: #ebf6fd;
+      border: 1px solid #32a7e8;
+    }
+
+    &-text {
+      font-size: 14px;
+      letter-spacing: 0.02857em;
     }
   }
 
@@ -31,7 +40,7 @@
     top: 45px;
 
     &-item {
-      padding: 8px 16px;
+      padding: 10px 16px;
       cursor: pointer;
       display: flex;
       align-items: center;
