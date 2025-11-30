@@ -52,6 +52,10 @@
     border-bottom: 1px solid #f0f0f0;
     padding-bottom: 8px;
 
+    &.first-child {
+      padding-bottom: 6px !important;
+    }
+
     &-card {
       display: flex;
       flex-direction: row;

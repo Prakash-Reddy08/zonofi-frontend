@@ -447,6 +447,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         buttonText="Next"
         drawerVariant="customers"
         headerText="Select customer"
+        hideFooter={true}
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
         onClose={() => {
