@@ -35,36 +35,31 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
         );
         const blobs = await Promise.all(blobPromises);
 
-        // Create File objects from blobs - mapping from blobs
-        const files = blobs.map((blob, index) => {
+        // Create array of objects with file, name, and linkUrl
+        const filesWithLinks = blobs.map((blob, index) => {
           const extension = blob.type?.split('/')[1] || 'jpg';
-          const filename = `image-${index + 1}.${extension}`;
-          return new File([blob], filename, {
+          const filename = `${images[index].id}.${extension}`;
+          const file = new File([blob], filename, {
             type: blob.type || 'image/jpeg',
           });
+          return {
+            file: file,
+            name: images[index].name || '',
+            linkUrl: images[index].linkUrl || '',
+          };
         });
 
-        // Create text with individual linkUrls for each image
-        let shareText = '';
-        if (images.length === 1) {
-          const image = images[0];
-          shareText = image.linkUrl
-            ? `Check out this product: ${image.linkUrl}`
-            : `Check out this product: ${image.name || 'ZoTok Catalogue'}`;
-        } else {
-          // Create text with each product's linkUrl listed individually
-          const textLines = images.map((image, index) => {
-            if (image.linkUrl) {
-              return `${index + 1}. ${image.name || 'Product'}: ${image.linkUrl}`;
-            }
-            return `${index + 1}. ${image.name || 'Product'}`;
-          });
-          shareText = `Check out these ${images.length} products:\n${textLines.join('\n')}`;
-        }
+        const files = filesWithLinks.map((item) => item.file);
+
+        // Create detailed text with name and linkUrl for each item
+        const shareText = filesWithLinks
+          .filter((item) => item.linkUrl) // Remove items without links
+          .map((item) => `${item.name}: ${item.linkUrl}`)
+          .join('\n');
 
         await navigator.share({
           files: files,
-          text: shareText,
+          text: `Check out these products:\n${shareText}`,
           title: SHARE_TITLE,
         });
 
