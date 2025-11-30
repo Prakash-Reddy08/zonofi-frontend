@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { act, useEffect, useMemo, useState } from 'react';
 import { BodyComponentWithMarkdown } from './component/BodyComponentWithMarkdown';
 import {
   useAppSelector,
@@ -17,8 +17,17 @@ import {
   ButtonTypeEnum,
   ButtonURLSubTypeEnum,
   ButtonURLSubTypeDisplayText,
+  getAllTemplate,
+  getActiveTemplateId,
+  setActiveTemplate,
 } from '@zonofi/seller-rtk-store';
-import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import {
+  DragDropContext,
+  Draggable,
+  DropResult,
+  Droppable,
+} from '@hello-pangea/dnd';
+import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
 import { FooterComponentWithMarkdown } from './component/FooterComponentWithMarkdown';
 import { FileUploadOutput, getConfigValue } from '@zonofi/common';
@@ -26,6 +35,8 @@ import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMa
 // import { Toast } from '../toast';
 // import { ToastType } from '../types';
 import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
+import './template-form.scss';
+import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 
 export interface ToastMsgTemplateForm {
   toast: boolean;
@@ -137,6 +148,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const [newButtonText, setNewButtonText] = useState<string | null>(null);
   const [newButtonType, setNewButtonType] = useState<string | null>(null);
   const [newButtonUrl, setNewButtonUrl] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<number>(0);
 
   const APP_ENV = process.env.NX_APP_ENV;
 
@@ -147,6 +159,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const templateLanguage = useAppSelector(getTemplateLanguage);
   const templateCategory = useAppSelector(getTemplateCategory);
   const components = useAppSelector(getTemplateComponents);
+  const allTemplates = useAppSelector(getAllTemplate);
+  console.log(allTemplates, 'return the allTemplates');
+  const activeTemplateId = useAppSelector(getActiveTemplateId);
 
   const isViewMode = screen === 'view';
   const isEditMode = screen === 'edit';
@@ -1080,72 +1095,192 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               </div>
             </div>
           </div>
+          <div style={{ width: '100%' }} className="template-container-ele">
+            <div className="template-container-ele-tabs">
+              <span
+                className={`template-container-ele-tabs-frame ${activeTab === 0 ? 'Active' : ''}`}
+                onClick={() => setActiveTab(0)}
+              >
+                One Frame
+              </span>
+              <span
+                className={`template-container-ele-tabs-frame ${activeTab === 1 ? 'Active' : ''}`}
+                onClick={() => setActiveTab(1)}
+              >
+                Carousel
+              </span>
+            </div>
 
-          {/* Header Component */}
-          <HeaderComponentWithMarkdown
-            componentIndex={components?.findIndex(
-              (c) => c.type === ComponentTypeEnum.HEADER
-            )}
-            isComponentDisabled={isComponentDisabled}
-            isViewMode={isViewMode}
-            templateCategory={templateCategory}
-            templateLanguage={templateLanguage}
-            foundComponentHeader={foundComponentHeader}
-            handleTextChange={handleTextChange}
-            handleHeaderExampleChange={handleHeaderExampleChange}
-            addHeaderExample={addHeaderExample}
-            removeHeaderExample={removeHeaderExample}
-            getExamples={getExamples}
-            components={components}
-            handleHeaderFormatChange={handleFormatChange}
-            handleFileUpload={handleFileUpload}
-            handleURLChange={handleURLChange}
-            uploadedFile={uploadedFile}
-            setUploadedFile={setUploadedFile}
-            isFileLoading={isFileLoading}
-            setIsFileLoading={setIsFileLoading}
-            setHeaderMedia={setHeaderMedia}
-            setToastMsg={setToastMsg}
-          />
+            {/* Body Component */}
+            {/* <BodyComponentWithMarkdown
+              isComponentDisabled={isComponentDisabled}
+              handleTextChange={handleTextChange}
+              handleBodyExampleChange={handleBodyExampleChange}
+              addBodyExample={addBodyExample}
+              removeBodyExample={removeBodyExample}
+              screen={screen}
+            /> */}
 
-          {/* Body Component */}
-          <BodyComponentWithMarkdown
-            isComponentDisabled={isComponentDisabled}
-            handleTextChange={handleTextChange}
-            handleBodyExampleChange={handleBodyExampleChange}
-            addBodyExample={addBodyExample}
-            removeBodyExample={removeBodyExample}
-            screen={screen}
-          />
+            <div className="template-container-ele-drag-drop">
+              <div className="template-container-ele-drap-drop-cards">
+                <div className="template-container-ele-drap-drop-cards-left">
+                  <span className="template-container-ele-drap-drop-cards-left-title">
+                    Carousel Cards
+                  </span>
+                  <span className="template-container-ele-drap-drop-cards-left-text">
+                    you can add min 2 max 10 cards
+                  </span>
+                </div>
+                <div className="template-container-ele-drap-drop-cards-right">
+                  <span className="template-container-ele-drap-drop-cards-right-title">
+                    Added Cards
+                  </span>
+                </div>
+              </div>
+              <DragDropContext onDragEnd={() => {}}>
+                <Droppable droppableId="tabs-list" direction="vertical">
+                  {(dropProvided) => (
+                    <div
+                      ref={dropProvided.innerRef}
+                      {...dropProvided.droppableProps}
+                      className="all-template-container"
+                    >
+                      {allTemplates?.map((tab, index) => (
+                        <Draggable
+                          key={tab.id}
+                          draggableId={tab.id}
+                          index={index}
+                        >
+                          {(dragProvided, snapshot) => (
+                            <div
+                              ref={dragProvided.innerRef}
+                              {...dragProvided.draggableProps}
+                              {...dragProvided.dragHandleProps}
+                              style={{
+                                ...dragProvided.draggableProps.style,
+                              }}
+                            >
+                              <div className="template-form-draggable-container">
+                                <div className="template-form-draggable-container-card">
+                                  <span className="template-form-draggable-container-card-name">
+                                    Card
+                                  </span>
+                                  <button
+                                    onClick={() => {
+                                      dispatch(
+                                        setActiveTemplate(
+                                          tab?.id === activeTemplateId
+                                            ? ''
+                                            : tab?.id
+                                        )
+                                      );
+                                    }}
+                                    className="ml-4 p-2 hover:bg-gray-100 rounded transition-colors"
+                                  >
+                                    {activeTemplateId === tab?.id ? (
+                                      <ChevronDown className="w-5 h-5 text-gray-600" />
+                                    ) : (
+                                      <ChevronUp className="w-5 h-5 text-gray-600" />
+                                    )}
+                                  </button>
+                                </div>
+                                {activeTemplateId === tab?.id && (
+                                  <>
+                                    {/* Header Component */}
+                                    <HeaderComponentWithMarkdown
+                                      componentIndex={components?.findIndex(
+                                        (c) =>
+                                          c.type === ComponentTypeEnum.HEADER
+                                      )}
+                                      isComponentDisabled={isComponentDisabled}
+                                      isViewMode={isViewMode}
+                                      templateCategory={templateCategory}
+                                      templateLanguage={templateLanguage}
+                                      foundComponentHeader={
+                                        foundComponentHeader
+                                      }
+                                      handleTextChange={handleTextChange}
+                                      handleHeaderExampleChange={
+                                        handleHeaderExampleChange
+                                      }
+                                      addHeaderExample={addHeaderExample}
+                                      removeHeaderExample={removeHeaderExample}
+                                      getExamples={getExamples}
+                                      components={components}
+                                      handleHeaderFormatChange={
+                                        handleFormatChange
+                                      }
+                                      handleFileUpload={handleFileUpload}
+                                      handleURLChange={handleURLChange}
+                                      uploadedFile={uploadedFile}
+                                      setUploadedFile={setUploadedFile}
+                                      isFileLoading={isFileLoading}
+                                      setIsFileLoading={setIsFileLoading}
+                                      setHeaderMedia={setHeaderMedia}
+                                      setToastMsg={setToastMsg}
+                                    />
 
-          {/* Footer Component */}
-          <FooterComponentWithMarkdown
-            componentIndex={components?.findIndex(
-              (c) => c.type === ComponentTypeEnum.FOOTER
-            )}
-            isComponentDisabled={isComponentDisabled}
-            isViewMode={isViewMode}
-            templateLanguage={templateLanguage}
-            foundComponentFooter={foundComponentFooter}
-            handleTextChange={handleTextChange}
-            components={components}
-          />
+                                    {/* Body Component */}
+                                    <BodyComponentWithMarkdown
+                                      isComponentDisabled={isComponentDisabled}
+                                      handleTextChange={handleTextChange}
+                                      handleBodyExampleChange={
+                                        handleBodyExampleChange
+                                      }
+                                      addBodyExample={addBodyExample}
+                                      removeBodyExample={removeBodyExample}
+                                      screen={screen}
+                                    />
 
-          {/* Buttons Component */}
-          <ButtonsComponentWithMarkdown
-            componentIndex={components?.findIndex(
-              (c) => c.type === ComponentTypeEnum.BUTTONS
-            )}
-            isComponentDisabled={isComponentDisabled}
-            isViewMode={isViewMode}
-            templateLanguage={templateLanguage}
-            foundComponentButtons={foundComponentButtons}
-            handleTextChange={handleTextChange}
-            components={components}
-            handleAddButtonsComponent={handleAddButtonsComponent}
-            items={draggableItems}
-            setItems={handleItemsChange}
-          />
+                                    {/* Footer Component */}
+                                    <FooterComponentWithMarkdown
+                                      componentIndex={components?.findIndex(
+                                        (c) =>
+                                          c.type === ComponentTypeEnum.FOOTER
+                                      )}
+                                      isComponentDisabled={isComponentDisabled}
+                                      isViewMode={isViewMode}
+                                      templateLanguage={templateLanguage}
+                                      foundComponentFooter={
+                                        foundComponentFooter
+                                      }
+                                      handleTextChange={handleTextChange}
+                                      components={components}
+                                    />
+
+                                    {/* Buttons Component */}
+                                    <ButtonsComponentWithMarkdown
+                                      componentIndex={components?.findIndex(
+                                        (c) =>
+                                          c.type === ComponentTypeEnum.BUTTONS
+                                      )}
+                                      isComponentDisabled={isComponentDisabled}
+                                      isViewMode={isViewMode}
+                                      templateLanguage={templateLanguage}
+                                      foundComponentButtons={
+                                        foundComponentButtons
+                                      }
+                                      handleTextChange={handleTextChange}
+                                      components={components}
+                                      handleAddButtonsComponent={
+                                        handleAddButtonsComponent
+                                      }
+                                      items={draggableItems}
+                                      setItems={handleItemsChange}
+                                    />
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </Draggable>
+                      ))}
+                    </div>
+                  )}
+                </Droppable>
+              </DragDropContext>
+            </div>
+          </div>
         </div>
       </div>
       <Toast

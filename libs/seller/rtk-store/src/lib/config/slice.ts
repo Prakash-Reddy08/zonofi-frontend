@@ -18,6 +18,54 @@ export interface LastUpdated {
   updatedDate: string;
 }
 
+export interface TemplatesData {
+  id: string;
+  templateComponents: ComponentType[];
+}
+const dummyTemplates: TemplatesData[] = [
+  {
+    id: 'template_1',
+    templateComponents: [
+      {
+        type: ComponentTypeEnum.HEADER,
+        text: 'Welcome!',
+        example: { header_handle: ['Welcome Header'] },
+        format: 'TEXT', // ✅ REQUIRED
+      },
+      {
+        type: ComponentTypeEnum.BODY,
+        text: 'Hello {{1}}, thanks for joining our service.',
+        example: { body_text: [['John']] },
+        // ❗ Add if required by BodyComponent
+      },
+      {
+        type: ComponentTypeEnum.FOOTER,
+        text: 'Reply STOP to unsubscribe',
+      },
+    ],
+  },
+  {
+    id: 'template_2',
+    templateComponents: [
+      {
+        type: ComponentTypeEnum.HEADER,
+        text: 'Order Update',
+        example: { header_handle: ['Order Update'] },
+        format: 'TEXT',
+      },
+      {
+        type: ComponentTypeEnum.BODY,
+        text: 'Your order #{{1}} has been shipped!',
+        example: { body_text: [['12345']] },
+      },
+      {
+        type: ComponentTypeEnum.FOOTER,
+        text: 'Thanks for shopping with us!',
+      },
+    ],
+  },
+];
+
 export interface ConfigState {
   catologueView: CatalogueView;
   fieldAutomationConfig: FieldAutomationConfig;
@@ -27,7 +75,8 @@ export interface ConfigState {
   templateName: string;
   templateCategory: TemplateCategory | '';
   templateLanguage: Languages | '';
-  templateComponents: ComponentType[];
+  templates: TemplatesData[];
+  activeTemplateId: string | undefined;
   selectedWabaUser: any;
 }
 
@@ -38,13 +87,15 @@ const initialState: ConfigState = {
   templateCategory: 'UTILITY',
   templateLanguage: 'en',
   templateName: '',
-  templateComponents: [
-    {
-      type: ComponentTypeEnum.BODY,
-      text: '',
-      example: { body_text: [] },
-    },
-  ],
+  templates: dummyTemplates,
+  // templateComponents: [
+  //   {
+  //     type: ComponentTypeEnum.BODY,
+  //     text: '',
+  //     example: { body_text: [] },
+  //   },
+  // ],
+  activeTemplateId: undefined,
   fieldAutomationConfig: {
     enableGeoTagging: false,
     geoFencingRadius: 100,
@@ -96,7 +147,12 @@ export const configSlice = createSlice({
       state.templateCategory = action.payload;
     },
     updateTemplateComponents(state, action: PayloadAction<ComponentType[]>) {
-      state.templateComponents = action.payload;
+      const template = state.templates?.find(
+        (t) => t.id === state.activeTemplateId
+      );
+      if (template) {
+        template.templateComponents = action.payload;
+      }
     },
     updateSelectedWabaUser(state, action: PayloadAction<string>) {
       state.selectedWabaUser = action.payload;
@@ -120,7 +176,17 @@ export const configSlice = createSlice({
         state.lastUpdated?.push({ lastUpdated, updatedDate });
       }
     },
+    createTemplate(
+      state,
+      action: PayloadAction<{ id: string; templateComponents: ComponentType[] }>
+    ) {
+      state.templates.push(action.payload);
+    },
+    setActiveTemplate(state, action: PayloadAction<string | undefined>) {
+      state.activeTemplateId = action.payload;
+    },
   },
+
   extraReducers: (builder) => {
     builder.addMatcher(
       configApi.endpoints.getConfigDetails.matchFulfilled,
@@ -166,6 +232,7 @@ export const {
   updateTemplateLanguage,
   updateSelectedWabaUser,
   updateTemplateComponents,
+  setActiveTemplate,
 } = configSlice.actions;
 
 export const getConfigState = (rootState: RootState): ConfigState =>
@@ -207,11 +274,21 @@ export const getTemplateLanguage = createSelector(
   getConfigState,
   (state) => state.templateLanguage
 );
-export const getTemplateComponents = createSelector(
-  getConfigState,
-  (state) => state.templateComponents
-);
+export const getTemplateComponents = createSelector(getConfigState, (state) => {
+  const active = state.templates.find((t) => t.id === state.activeTemplateId);
+  return active?.templateComponents || [];
+});
+
 export const getSelectedWabaUser = createSelector(
   getConfigState,
   (state) => state.selectedWabaUser
+);
+
+export const getAllTemplate = createSelector(
+  getConfigState,
+  (state) => state.templates
+);
+export const getActiveTemplateId = createSelector(
+  getConfigState,
+  (state) => state.activeTemplateId
 );

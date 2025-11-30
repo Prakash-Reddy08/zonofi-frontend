@@ -300,9 +300,9 @@ export const HeaderComponentWithMarkdown: React.FC<{
         background: 'white',
         padding: '16px',
         boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
-        borderRadius: '8px',
         boxSizing: 'border-box',
         width: '100%',
+        borderBottom: '2px solid #F5F5F5',
       }}
     >
       <div
