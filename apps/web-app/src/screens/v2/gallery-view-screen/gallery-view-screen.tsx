@@ -711,22 +711,19 @@ export const GalleryViewScreen: React.FC = () => {
       // Prepare all files and create text with individual linkUrls for each file
       const allFiles = filesWithImages.map(({ file }) => file);
 
-      // Create text with each product's linkUrl listed individually
       const textLines = filesWithImages.map(({ image }, index) => {
         if (image.linkUrl) {
-          return `${index + 1}. ${image.name || 'Product'}: ${image.linkUrl}`;
+          return `${image.name || 'Product'}: ${image.linkUrl}`;
         }
-        return `${index + 1}. ${image.name || 'Product'}`;
+        return `${image.name || 'Product'}`;
       });
 
       let shareText = '';
+      const image = filesWithImages[0].image;
       if (filesWithImages.length === 1) {
-        const image = filesWithImages[0].image;
-        shareText = image.linkUrl
-          ? `Check out this product: ${image.linkUrl}`
-          : `Check out this product: ${image.name || 'ZoTok Catalogue'}`;
+        shareText = `${image.name}: ${image.linkUrl}`;
       } else {
-        shareText = `Check out these ${filesWithImages.length} products:\n${textLines.join('\n')}`;
+        shareText = `${textLines.join('\n')}`;
       }
 
       const shareTitle =
@@ -737,7 +734,7 @@ export const GalleryViewScreen: React.FC = () => {
       try {
         await navigator.share({
           files: allFiles,
-          text: shareText,
+          text: `Check out these products:\n${shareText}`,
           title: shareTitle,
         });
         setIsGeneratingSharePayload(false);

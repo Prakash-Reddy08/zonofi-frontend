@@ -59,7 +59,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
 
         await navigator.share({
           files: files,
-          text: shareText,
+          text: `Check out these products:\n${shareText}`,
           title: SHARE_TITLE,
         });
 
