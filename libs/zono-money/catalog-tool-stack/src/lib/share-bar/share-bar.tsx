@@ -35,7 +35,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
         );
         const blobs = await Promise.all(blobPromises);
 
-        // Create array of objects with file and linkUrl
+        // Create array of objects with file, name, and linkUrl
         const filesWithLinks = blobs.map((blob, index) => {
           const extension = blob.type?.split('/')[1] || 'jpg';
           const filename = `${images[index].id}.${extension}`;
@@ -44,18 +44,24 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
           });
           return {
             file: file,
+            name: images[index].name || '',
             linkUrl: images[index].linkUrl || '',
           };
         });
 
-        // Share each file individually with its own linkUrl
-        for (const { file, linkUrl } of filesWithLinks) {
-          await navigator.share({
-            files: [file],
-            text: linkUrl,
-            title: SHARE_TITLE,
-          });
-        }
+        const files = filesWithLinks.map((item) => item.file);
+
+        // Create detailed text with name and linkUrl for each item
+        const shareText = filesWithLinks
+          .filter((item) => item.linkUrl) // Remove items without links
+          .map((item) => `${item.name}: ${item.linkUrl}`)
+          .join('\n');
+
+        await navigator.share({
+          files: files,
+          text: shareText,
+          title: SHARE_TITLE,
+        });
 
         return true;
       } catch (err) {
