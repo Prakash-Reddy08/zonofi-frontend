@@ -449,12 +449,29 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       }
     : undefined;
 
+  // Handle both single contact and array of contacts
+  // Support two structures:
+  // 1. message.contact.contacts (array) - WhatsApp format
+  // 2. message.contact (single object or array) - legacy format
   const contactData = message?.contact
-    ? {
-        displayName: message.contact.displayName,
-        vcard: message.contact.vcard,
-        phoneNumber: parsePhoneFromVCard(message.contact.vcard || ''),
-      }
+    ? (() => {
+        const contactObj = message.contact as any;
+        // Check if contacts array exists (WhatsApp format: message.contact.contacts)
+        if (contactObj.contacts && Array.isArray(contactObj.contacts)) {
+          return contactObj.contacts.map((item: any) => ({
+            displayName: item.displayName,
+            vcard: item.vcard,
+            phoneNumber: parsePhoneFromVCard(item.vcard || ''),
+          }));
+        }
+        // Fallback to legacy format: message.contact (single or array)
+        const contacts = Array.isArray(contactObj) ? contactObj : [contactObj];
+        return contacts.map((item: any) => ({
+          displayName: item.displayName,
+          vcard: item.vcard,
+          phoneNumber: parsePhoneFromVCard(item.vcard || ''),
+        }));
+      })()
     : undefined;
 
   return {

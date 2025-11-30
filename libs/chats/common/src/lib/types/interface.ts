@@ -5,7 +5,12 @@ import {
   PaymentSubTag,
   SupportSubTag,
 } from './enum';
-import { MsgTemplate, TemplateButtons } from '@zonofi/common';
+import {
+  Media,
+  MessageAction,
+  MsgTemplate,
+  TemplateButtons,
+} from '@zonofi/common';
 
 export interface ChannelMetaData {
   id: string;
@@ -26,6 +31,8 @@ export interface ChannelMetaData {
   sellerWorkspaceId?: string;
   tags: string;
   updatedAt: string;
+  cSubType: string;
+  cType: string;
   lastVisitedTimeToken: string;
 }
 
@@ -67,13 +74,13 @@ export interface ExtractedMessageProperties {
   text: string;
   data: any;
   type: string;
-  media: any[];
+  media: Media[];
   inviteId?: string;
   fileUrl?: string;
   formAnswerId?: string;
   formId?: string;
   channelId: string;
-  actions: any;
+  actions: MessageAction;
 }
 
 export interface TemplateProcessResult {

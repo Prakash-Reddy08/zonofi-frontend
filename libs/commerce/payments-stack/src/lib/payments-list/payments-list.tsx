@@ -16,7 +16,7 @@ import { Tooltip } from '@mui/material';
 
 interface PaymentsListProps {
   paymentsList: PaymentList[];
-  columnConfig: Record<ColumnKey, ColumnConfig>;
+  columnConfig: any;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;

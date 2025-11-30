@@ -16,6 +16,7 @@ export type ImageItem = {
   sku: string;
   price: number;
   linkUrl: string;
+  id: string;
 };
 
 export interface S3File {
@@ -57,6 +58,7 @@ export function toImagesFormat(
         sku: f?.sku ?? opts?.defaultSku,
         price: f?.price ?? opts?.defaultPrice,
         linkUrl: f?.sourceLink ?? opts?.defaultLinkUrl,
+        id: f?.productId ?? '',
       };
     });
 }
@@ -151,7 +153,7 @@ export const useFolderList = () => {
   const domainName =
     typeof window !== 'undefined'
       ? window.location.hostname
-      : location?.pathname ?? '';
+      : (location?.pathname ?? '');
 
   const isQa = domainName.includes('-qa') || !domainName.includes('mobile');
 
