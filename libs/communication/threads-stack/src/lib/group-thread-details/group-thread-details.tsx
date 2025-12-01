@@ -124,7 +124,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       items: customers,
       getUserType: () => 'customer' as const,
       mapProps: (c: any) => ({
-        id: c.inviteId || '',
+        id: c.id || '',
         name: c.companyName || c.name || '',
         phone: c.phoneNumber || '',
       }),
@@ -134,7 +134,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       items: companyTeamMembers,
       getUserType: () => 'member' as const,
       mapProps: (m: any) => ({
-        id: m.inviteId || '',
+        id: m.id || '',
         name: m.employeeName || '',
         phone: m.phoneNumber || '',
       }),
