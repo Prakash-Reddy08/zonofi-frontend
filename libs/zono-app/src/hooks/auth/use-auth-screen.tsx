@@ -63,53 +63,63 @@ export const useAuthScreen = () => {
 
   const onVerifyOTPPress = (data: User) => {
     setAllAPILoading(true);
-    const { token, workspaceId, role } = data;
 
-    if (token && workspaceId) {
-      updateFCMTokenCall(data);
-    }
+    (async () => {
+      try {
+        const { token, workspaceId, role } = data;
 
-    if (!['support', 'admin'].includes(role)) {
-      getUserPermissions();
-      fetchWorkspaces()
-        .unwrap()
-        .then((data) => {
-          if (!isEmpty(data)) {
-            fetchPrincipalInvite();
-            dispatch(authenticate());
-          } else {
-            fetchTeamInvite().then(({ data: response }) => {
-              if (response && !isEmpty(response)) {
-                const invite = response[0];
-                dispatch(
-                  updateUser({
-                    ...user,
-                    firstName: invite?.name,
-                    inviteUserType: invite?.userType,
-                    newUser: true,
-                  })
-                );
-                acceptTeamInvite(invite?.id).then(() => {
-                  regenerateToken({
-                    token: user.token,
-                    refreshToken: user.refreshToken,
-                  }).then(() => {
-                    fetchWorkspaces();
-                    getUserPermissions();
-                  });
-                });
+        if (token && workspaceId) {
+          await updateFCMTokenCall(data);
+        }
+
+        if (!['support', 'admin'].includes(role)) {
+          getUserPermissions();
+          await fetchWorkspaces()
+            .unwrap()
+            .then(async (data) => {
+              if (!isEmpty(data)) {
+                fetchPrincipalInvite();
+                dispatch(authenticate());
               } else {
-                fetchPrincipalInvite().then(({ data: response }) => {
-                  if (!isEmpty(response)) {
-                    // @ts-ignore
-                    navigation.navigate(ZONOAPPROUTES.PRINCIPLE_INVITE_SCREEN);
+                await fetchTeamInvite().then(async ({ data: response }) => {
+                  if (response && !isEmpty(response)) {
+                    const invite = response[0];
+                    dispatch(
+                      updateUser({
+                        ...user,
+                        firstName: invite?.name,
+                        inviteUserType: invite?.userType,
+                        newUser: true,
+                      })
+                    );
+
+                    await acceptTeamInvite(invite?.id).then(() => {
+                      regenerateToken({
+                        token: user.token,
+                        refreshToken: user.refreshToken,
+                      }).then(() => {
+                        fetchWorkspaces();
+                        getUserPermissions();
+                      });
+                    });
+                  } else {
+                    await fetchPrincipalInvite().then(({ data: response }) => {
+                      if (!isEmpty(response)) {
+                        // @ts-ignore
+                        navigation.navigate(
+                          ZONOAPPROUTES.PRINCIPLE_INVITE_SCREEN
+                        );
+                      }
+                    });
                   }
                 });
               }
             });
-          }
-        });
-    }
+        }
+      } finally {
+        setAllAPILoading(false);
+      }
+    })();
   };
 
   return {
@@ -122,5 +132,6 @@ export const useAuthScreen = () => {
     verifyOTPApiReq,
     verifyOTPApiRes,
     onVerifyOTPPress,
+    allAPILoading,
   };
 };

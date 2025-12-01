@@ -1,14 +1,6 @@
 import React, { Ref, useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { isEmpty } from 'lodash';
-import {
-  getEmailOtp,
-  getOtp,
-  useAppSelector,
-  useResendOTPMutation,
-  useSendOTPMutation,
-  useVerifyOTPMutation,
-} from '@zonofi/seller-rtk-store';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {
@@ -25,7 +17,6 @@ import {
   Text,
   TouchableEvent,
 } from '../common';
-import { OtpLockMessage } from './otp-lock';
 import { PoweredBy } from './powered-by';
 import {
   ValidationRule,
@@ -49,6 +40,7 @@ import {
 } from 'react-native-confirmation-code-field';
 import CountDown from 'react-native-countdown-component';
 import { useAuthScreen } from '../hooks';
+import { digitCounts } from '@zonofi/i18n';
 
 const numberRegexCheck = (otpCode: string) => {
   const numbers = otpCode.match(/\d+/g);
@@ -108,6 +100,8 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
     resendOTPApiRes,
     verifyOTPApiReq,
     verifyOTPApiRes,
+    onVerifyOTPPress,
+    allAPILoading,
   } = useAuthScreen();
 
   const {
@@ -132,6 +126,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   } = useLogin({
     emailOtp,
     mobileOtp,
+    onVerifyOtpSuccess: onVerifyOTPPress,
     resendOTPApiRes,
     resendOTPApiReq,
     sendOTPAPI: sendOTPApiReq,
@@ -265,25 +260,16 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
             )}
           />
           <View style={[errorMessage ? globalStyles.pV10 : globalStyles.pT10]}>
-            {errorMessage &&
-              (timer > 0 ? (
-                <OtpLockMessage
-                  timeLeft={timer}
-                  onFinish={() => {
-                    setShowOtpInput(false);
-                    setErrorMessage('');
-                  }}
-                />
-              ) : (
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold14,
-                    { color: colors['lightTheme'].darkRed },
-                  ]}
-                >
-                  {errorMessage}
-                </Text>
-              ))}
+            {errorMessage && (
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].darkRed },
+                ]}
+              >
+                {errorMessage}
+              </Text>
+            )}
           </View>
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
             <View style={[globalStyles.flexRowAlCenter]}>
@@ -445,16 +431,18 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
 
       <GradientButton
         onPress={showOtpInput ? onVerifyOtp : onGenerateOtp}
-        text={showOtpInput ? Strings.CONTINUE : Strings.GEN_OTP}
+        text={showOtpInput ? Strings.LOG_IN : Strings.GEN_OTP}
         disabled={
           showOtpInput
             ? isEmpty(otpToLogin) || verifyOTPApiRes?.isLoading
             : isEmail
               ? isEmpty(loginVal)
-              : isEmpty(loginVal) && loginVal?.length !== 10
+              : loginVal?.length !== digitCounts[selectedCountry?.code || '']
         }
         isLoading={
-          showOtpInput ? verifyOTPApiRes?.isLoading : sendOTPApiRes?.isLoading
+          showOtpInput
+            ? verifyOTPApiRes?.isLoading || allAPILoading
+            : sendOTPApiRes?.isLoading
         }
         gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
         containerStyle={[
