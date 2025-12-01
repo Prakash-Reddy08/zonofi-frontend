@@ -215,6 +215,7 @@ import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg?component';
 import UserIcon from './svgs/user-icon.svg';
+import UserIconDynamic from './svgs/user-icon.svg?component';
 import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
@@ -897,6 +898,17 @@ import codeIcon from './svgs/code.svg';
 import TruckDispatch from './svgs/truck-dispatch.svg';
 import PaymentReceiptOutline from './svgs/payment-outline.svg';
 import DiscountTag from './svgs/discount-tag.svg';
+import AddCustomerIcon from './svgs/add-customer-icon.svg';
+import CircleMinusRedIcon from './svgs/circle-minus-red.svg';
+import AddCircleBlackIcon from './svgs/add-circle-black.svg';
+import RestApiIcon from './svgs/rest-api-icon.svg';
+import InternalGroupIcon from './svgs/internal-group-icon.svg';
+import CampaignBlackIcon from './svgs/campaign-black-icon.svg';
+import SearchCustomerThread from './svgs/search-customer-thread.svg';
+import SearchGroupIcon from './svgs/search-group-Icon.svg';
+import customerThreadIcon from './svgs/customerThread.svg';
+import searchThreadCUST from './svgs/search-thread-cust.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1065,6 +1077,7 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  AddCustomerIcon,
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
   DownloadFile: DownloadFile,
@@ -1784,6 +1797,16 @@ export const SHARED_SVGS = {
   PaymentReceiptOutline,
   customHtmlIcon,
   DiscountTag,
+  CircleMinusRedIcon,
+  AddCircleBlackIcon,
+  RestApiIcon,
+  InternalGroupIcon,
+  CampaignBlackIcon,
+  UserIconDynamic,
+  SearchCustomerThread,
+  SearchGroupIcon,
+  customerThreadIcon,
+  searchThreadCUST,
 };
 
 export * from './svgs/sidebar-icons';

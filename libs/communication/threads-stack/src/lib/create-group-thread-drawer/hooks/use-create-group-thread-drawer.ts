@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { GroupDetails } from '../components';
 import {
   getWorkspaceId,
+  GroupSubTypeEnum,
   GroupTypeEnum,
   useAppSelector,
   useCreateGroupThreadMutation,
@@ -9,7 +10,7 @@ import {
 
 const groupDetailsInitialState = {
   groupName: '',
-  grouptype: null,
+  channelType: null,
   description: '',
 };
 
@@ -51,7 +52,10 @@ export const useCreateGroupThreadDrawer = ({
       body: {
         workspaceId: workspaceId,
         channelName: groupDetails.groupName,
-        channelSubType: groupDetails.grouptype || GroupTypeEnum.BRODCAST,
+        channelType: groupDetails.channelType || GroupTypeEnum.WAGR,
+        ...(groupDetails.channelSubType && {
+          channelSubType: groupDetails.channelSubType,
+        }),
         description: groupDetails.description,
         groupMembers: {
           teamMembers: groupTeamMembers?.map((teamMember) => ({

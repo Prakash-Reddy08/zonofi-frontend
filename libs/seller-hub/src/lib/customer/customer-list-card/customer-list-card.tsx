@@ -136,7 +136,7 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
           style={{ marginRight: '12px' }}
         />
 
-        <div className="customer-details">
+        <div className={`customer-details ${isFirst ? 'first-child' : ''}`}>
           <div>
             <div className="customer-details-card">
               <span className="customer-details-name font-semibold">
