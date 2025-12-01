@@ -26,7 +26,7 @@ interface useAddMemberToGroupDrawerProps {
   groupTeamMembers: any[];
   multiSelect?: boolean;
   resetDrawerState: boolean;
-  resetTrigger?: number | string | boolean; // External reset trigger
+  resetTrigger?: number | string | boolean;
 }
 
 type listVariant = 'teamMembers' | 'customers';
@@ -319,33 +319,45 @@ export const useAddMemberToGroupDrawer = ({
 
   useEffect(() => {
     if (updateGroupMembersRes.isSuccess) {
-      fetchChannelDetails();
       clearSelection();
       closeDrawer();
+      fetchChannelDetails();
     }
   }, [updateGroupMembersRes]);
 
   useEffect(() => {
     if (drawerOpen) {
-      if (!groupTeamMembers || groupTeamMembers.length === 0) return;
+      if (!groupTeamMembers || groupTeamMembers.length === 0) {
+        setSelected((prev) => ({
+          ...prev,
+          teamMembers: [],
+        }));
+        return;
+      }
 
       setSelected((prev) => ({
         ...prev,
         teamMembers: groupTeamMembers,
       }));
     }
-  }, [drawerOpen, groupTeamMembers]);
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (drawerOpen) {
-      if (!groupCustomers || groupCustomers.length === 0) return;
+      if (!groupCustomers || groupCustomers.length === 0) {
+        setSelected((prev) => ({
+          ...prev,
+          customers: [],
+        }));
+        return;
+      }
 
       setSelected((prev) => ({
         ...prev,
         customers: groupCustomers,
       }));
     }
-  }, [drawerOpen, groupCustomers]);
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (resetDrawerState) {
@@ -392,7 +404,7 @@ export const useAddMemberToGroupDrawer = ({
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.data?.data || []
         : fetchCustomersRes?.data?.customers || [],
-    isAdding: updateGroupMembersRes?.isLoading,
+    isAdding: addMembersRes?.isLoading,
     isLoading:
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.isFetching
