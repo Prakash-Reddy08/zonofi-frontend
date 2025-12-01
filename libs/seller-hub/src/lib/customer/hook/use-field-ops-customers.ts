@@ -29,10 +29,7 @@ import { FIELD_OPS_ROUTES, SortDirection } from '../../constants';
 import { useNotificationToast } from '../../notification';
 import { DisplayNotificationObject } from '../../types';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
-import {
-  customerProfileSummaryRequestQueue,
-  RequestPriority,
-} from '../../helper/request-queue';
+import { customApiQueue } from '../../helper/request-queue';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
@@ -97,7 +94,7 @@ export const useFieldOpsCustomers = () => {
     companyName: string,
     mobile?: string
   ) => {
-    customerProfileSummaryRequestQueue.cancelTaskById(customerId);
+    customApiQueue.cancelTaskById(customerId);
     fetchProfileHighPriority(customerId)
       .then(() => {
         dispatch(

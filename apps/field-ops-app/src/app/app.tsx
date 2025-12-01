@@ -9,12 +9,14 @@ import {
   LoadingScreen,
   NetworkContextProvider,
   NotificationToastProvider,
+  Toast,
   useInstaller,
 } from '@zonofi/seller-hub';
 
 import { useEffect, useState } from 'react';
 import { i18nService } from '@zonofi/i18n';
 import { ErrorBoundary } from './error-boundry';
+import { VersionUpdateListener } from './version-update-listener';
 
 export function App() {
   useInstaller();
@@ -38,6 +40,8 @@ export function App() {
             <NetworkContextProvider>
               <NotificationToastProvider>
                 <ErrorBoundary>
+                  <Toast />
+                  <VersionUpdateListener />
                   <AppNavigator />
                 </ErrorBoundary>
               </NotificationToastProvider>
