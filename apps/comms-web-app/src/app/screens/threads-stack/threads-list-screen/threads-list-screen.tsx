@@ -228,6 +228,8 @@ export const ThreadsListScreen: React.FC = () => {
   useEffect(() => {
     if (threadTabNavigationValue === ChannelTypeEnum.GROUPTHREAD) {
       navigate(ALL_ROUTES.THREAD_GROUPS_ROUTE.path);
+    } else if (threadTabNavigationValue === ChannelTypeEnum.CUSTOMER) {
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
     }
   }, [threadTabNavigationValue]);
 
