@@ -103,7 +103,7 @@ export const ZoFileManager: React.FC = () => {
             documentType={documentType}
             subType={subType}
           />
-          <div className="file-manager-cards">
+          {/* <div className="file-manager-cards">
             {fileMangerCards?.map((each, index) => (
               <div key={each?.title} className="file-manager-cards-each">
                 <div className="file-manager-cards-each-header">
@@ -150,7 +150,7 @@ export const ZoFileManager: React.FC = () => {
                 </span>
               </div>
             ))}
-          </div>
+          </div> */}
         </div>
       </div>
       <ZoToast
