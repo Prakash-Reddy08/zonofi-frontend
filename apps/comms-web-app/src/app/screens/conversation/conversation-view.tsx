@@ -30,6 +30,7 @@ import {
   OrderStatusEnum,
   updateChatActionCustomerId,
   updateChatActionDrawerOpen,
+  GroupTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -63,7 +64,10 @@ import { Toast } from '@zonofi/seller-design-system';
 import './coonverstion-view.scss';
 import { ConversationHeaderRightSection } from './conversation-header-right-section';
 import { IdentifyCustomerBanner } from '@zonofi/comms-threads-stack/identify-customer';
-import { AddMemberToGroupDrawer } from '@zonofi/comms-threads-stack';
+import {
+  AddMemberToGroupDrawer,
+  SubtypeClassificationStrip,
+} from '@zonofi/comms-threads-stack';
 
 interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
@@ -90,6 +94,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
     customerId,
     channelName,
     customerDetails,
+    channelType,
+    channelSubType,
   } = useGetCurrentChannelData();
   const [fetchOrderAPI, fetchOrderAPIResponse] = useGetOrderDetailsMutation();
   const [fetchPOFileAPI, fetchPOFileAPIResponse] =
@@ -113,6 +119,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
     const { customerLifeCycleGroups = [] } = customerDetails || {};
     return customerLifeCycleGroups.some(({ name }) => name === 'New Lead');
   }, [customerDetails]);
+  const [showClassificationStrip, setShowClassificationStrip] =
+    useState<boolean>(false);
 
   const onCloseModal = () => {
     dispatch(
@@ -381,6 +389,16 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   }, [fetchOrderAPIResponse]);
 
+  useEffect(() => {
+    if (channelType === GroupTypeEnum.WAHA && !channelSubType) {
+      setShowClassificationStrip(true);
+    } else {
+      setShowClassificationStrip(false);
+    }
+    console.log('channelType', channelType);
+    console.log('channelSubType', channelSubType);
+  }, [channelType, channelSubType]);
+
   return (
     <>
       <Conversation
@@ -401,6 +419,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
         belowHeaderBanner={
           showIdentify ? (
             <IdentifyCustomerBanner onIdentify={onIdentifyPress} />
+          ) : showClassificationStrip ? (
+            <SubtypeClassificationStrip
+              onClick={onOpenDetails}
+              onClose={() => {
+                setShowClassificationStrip(false);
+              }}
+            />
           ) : undefined
         }
       />

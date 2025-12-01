@@ -6,3 +6,4 @@ export * from './lib/thread-summary/tab-content';
 export * from './lib/create-group-thread-drawer/create-group-thread-drawer';
 export * from './lib/add-member-to-group-drawer/add-member-to-group-drawer';
 export * from './lib/group-thread-details/group-thread-details';
+export * from './lib/subtype-classification-strip/subtype-classification-strip';
