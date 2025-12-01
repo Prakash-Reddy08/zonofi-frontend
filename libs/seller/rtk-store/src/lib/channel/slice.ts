@@ -5,7 +5,6 @@ import {
   StoredFolder,
   Folder,
   ChannelDetails,
-  WhatsappTemplateData,
   ChannelTypeEnum,
   ChannelThread,
 } from './model';
@@ -20,6 +19,7 @@ import { IssueStatus } from '../thread/model';
 import { getUnreadMesssageCount } from '../message';
 import { MultiToastType } from '../utils/helpers/enum';
 import { UnreadMessageCount } from '../utils/helpers/interfaces';
+import { WhatsappTemplateData } from '@zonofi/common';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 

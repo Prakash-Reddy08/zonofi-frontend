@@ -1,0 +1,14 @@
+.customer-product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  position: relative;
+  width: 100%;
+
+  &-total-text {
+    font-size: 10px;
+    color: var(--black);
+    padding: 0 16px;
+  }
+}

@@ -28,7 +28,11 @@ import { isArray } from 'lodash';
 import { i18nService } from '@zonofi/i18n';
 
 const handleCopy = async (text: string) => {
-  Clipboard.setString(text);
+  if (isWeb()) {
+    navigator.clipboard.writeText(text);
+  } else {
+    Clipboard.setString(text);
+  }
 };
 
 interface MsgActionToast {

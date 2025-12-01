@@ -1,4 +1,4 @@
-import { WhatsappTemplateData } from '@zonofi/seller-rtk-store';
+import { WhatsappTemplateData } from '@zonofi/common';
 import { TemplateComponentTypeEnum } from './interface ';
 
 export function updateTemplateWithHighlightedKeys(

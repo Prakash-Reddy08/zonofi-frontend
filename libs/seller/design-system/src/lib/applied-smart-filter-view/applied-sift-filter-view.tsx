@@ -35,6 +35,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
+import './applied-smart-filter-view.scss';
 
 interface DropDown {
   id: string;
@@ -667,9 +668,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     style={[
                       styles.filterContainer,
                       {
-                        backgroundColor: theme.enableEdit
-                          ? theme.secondary
-                          : theme.primary,
+                        // backgroundColor: theme.enableEdit
+                        //   ? theme.secondary
+                        //   : theme.primary,
                         paddingHorizontal: 0,
                         width: '100%',
                         borderWidth: 0,
@@ -689,7 +690,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           color: theme.text.primary,
                           ...theme.fontConfig.regular,
                           fontSize: 14,
-                          paddingHorizontal: 8,
+                          paddingHorizontal: 16,
                         },
                       ]}
                     >

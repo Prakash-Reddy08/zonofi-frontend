@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
@@ -7,6 +7,7 @@ import { PaymentStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount, PaymentStatusCode } from '@zonofi/common';
 import './payments-list.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
+import { Tooltip } from '@mui/material';
 
 interface PaymentsListProps {
   paymentsList: PaymentList[];
@@ -69,27 +70,80 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         //   textOverflowLimit: 25,
         // },
 
-        customerName: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ZoAvatar
-              title={item?.customerName ? item.customerName : ''}
-              shape="round"
-              variant={AvatarSizeVariants.LARGE}
-            />
-            <span
+        // customerName: (
+        //   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        //     <ZoAvatar
+        //       title={item?.customerName ? item.customerName : ''}
+        //       shape="round"
+        //       variant={AvatarSizeVariants.LARGE}
+        //     />
+        //     <span
+        //       style={{
+        //         fontSize: '16px',
+        //         color: '#454545',
+        //         whiteSpace: 'nowrap',
+        //         overflow: 'hidden',
+        //         textOverflow: 'ellipsis',
+        //         maxWidth: 180,
+        //       }}
+        //     >
+        //       {item?.customerName ?? '-'}
+        //     </span>
+        //   </div>
+        // ),
+        customerName: (() => {
+          const nameRef = React.createRef<HTMLSpanElement>();
+          const [isEllipsed, setIsEllipsed] = React.useState(false);
+
+          React.useEffect(() => {
+            const el = nameRef.current;
+            if (el) {
+              setIsEllipsed(el.scrollWidth > el.clientWidth);
+            }
+          }, [item?.customerName]);
+
+          return (
+            <div
               style={{
-                fontSize: '16px',
-                color: '#454545',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                maxWidth: 180,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                maxWidth: 220,
               }}
             >
-              {item?.customerName ?? '-'}
-            </span>
-          </div>
-        ),
+              <ZoAvatar
+                title={item?.customerName ?? ''}
+                shape="round"
+                variant={AvatarSizeVariants.LARGE}
+              />
+
+              <Tooltip
+                title={item?.customerName ?? '-'}
+                disableHoverListener={!isEllipsed}
+                componentsProps={{
+                  tooltip: {
+                    sx: { fontSize: '12px', padding: '5px 10px' },
+                  },
+                }}
+              >
+                <span
+                  ref={nameRef}
+                  style={{
+                    fontSize: '16px',
+                    color: '#454545',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: 180,
+                    display: 'inline-block',
+                  }}
+                >
+                  {item?.customerName ?? '-'}
+                </span>
+              </Tooltip>
+            </div>
+          );
+        })(),
 
         typeOfPayment: item?.paymentType ?? '-',
         modeOfPayment: item?.paymentMode ?? '-',

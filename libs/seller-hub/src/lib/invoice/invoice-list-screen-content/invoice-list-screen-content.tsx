@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import {
   APP_TYPE,
+  FilterRoute,
   Invoice,
   getAppState,
   getSearchKey,
@@ -17,6 +18,7 @@ import {
   EndListView,
   ListSkeleton,
   SpinnerLoader,
+  WrapperdFilterButton,
   searchComponents,
 } from '../../components';
 import { useScroll } from '../../hooks';
@@ -28,7 +30,7 @@ import {
   SELLER_WEBAPP_ROUTES,
   SearchConfig,
 } from '../../constants';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface InvoiceListScreenContentProps {
   setInvoiceData?: React.Dispatch<React.SetStateAction<Invoice[]>>;
@@ -36,6 +38,7 @@ interface InvoiceListScreenContentProps {
   setSelectInvoice?: (value: boolean) => void;
   setShowSearch?: (val: boolean) => void;
   searchConfig?: SearchConfig;
+  setShowFilter?: (val: boolean) => void;
 }
 
 export const InvoiceListScreenContent: React.FC<
@@ -46,8 +49,10 @@ export const InvoiceListScreenContent: React.FC<
   setSelectInvoice = () => {},
   searchConfig = {} as SearchConfig,
   setShowSearch = () => {},
+  setShowFilter = () => {},
 }) => {
   const navigate = useNavigate();
+  const path = useLocation().pathname;
 
   const {
     isLoading,
@@ -85,6 +90,22 @@ export const InvoiceListScreenContent: React.FC<
       ? { search: searchComponents({ searchConfig, setShowSearch }) }
       : undefined;
 
+  const filter =
+    appState === APP_TYPE.FIELDS_OPS
+      ? {
+          icon: (
+            <div className="filter">
+              <WrapperdFilterButton
+                key={path}
+                route={FilterRoute.Invoice}
+                color="#000000"
+                onClick={() => setShowFilter(true)}
+              />
+            </div>
+          ),
+        }
+      : undefined;
+
   return (
     <>
       <div
@@ -112,6 +133,7 @@ export const InvoiceListScreenContent: React.FC<
                 searchConfig?.enabled && { padding: 0 }),
             }}
             {...(searchProp && searchProp)}
+            filter={filter}
           />
         )}
         {searchConfig.enabled && searchKey.length > 0 && (

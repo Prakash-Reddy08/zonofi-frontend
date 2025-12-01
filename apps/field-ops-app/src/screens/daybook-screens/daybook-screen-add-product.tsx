@@ -5,8 +5,9 @@ import {
   ProductList,
   getTitleByVariant,
   FilterButton,
+  NetworkStatus,
 } from '@zonofi/seller-hub';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   useAppSelector,
   getExtraDetails,
@@ -17,9 +18,14 @@ import {
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ScreenWrapper } from '../layout';
+import './daybook-screen-add-product.scss';
 
 export const DaybookScreenAddProduct: React.FC = () => {
   const navigate = useNavigate();
+  const { orderId } = useParams();
+
+  console.log('orderId : ', orderId);
+
   const orderInfo = useAppSelector(getExtraDetails);
 
   const {
@@ -51,7 +57,7 @@ export const DaybookScreenAddProduct: React.FC = () => {
           orderInfo?.variantType as ProductCardVariant,
           orderInfo.customerName
         ),
-        subtitle: `Order ID: #${orderInfo.orderRefCode}`,
+        subtitle: `Order ID: #${orderId}`,
         leftIcon: {
           icon: <CrossIcon color="#ffffff" />,
           onPress: () => navigate(-1),
@@ -65,6 +71,10 @@ export const DaybookScreenAddProduct: React.FC = () => {
           },
         },
         rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
           {
             icon: <SearchIcon color="#ffffff" />,
             onPress: () => setShowSearch(true),

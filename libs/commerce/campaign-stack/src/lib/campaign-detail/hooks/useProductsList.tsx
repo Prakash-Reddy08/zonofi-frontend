@@ -89,13 +89,29 @@ export const useProductsList = (props: ProductsListProps) => {
   };
 
   const removeProduct = (productVariantIds: number[]) => {
+    const productFilterList: any = {};
+
+    // Conditionally add properties to productFilterList
+    if (searchKey) {
+      productFilterList.searchKey = searchKey;
+    }
+
+    const categoryCodes = getSelectedIds(ListInputItemOptions.categories) ?? [];
+    if (categoryCodes.length > 0) {
+      productFilterList.categoryCodes = categoryCodes;
+    }
+
+    const divisionIds = getSelectedIds(ListInputItemOptions.divisions) ?? [];
+    if (divisionIds.length > 0) {
+      productFilterList.divisionIds = divisionIds;
+    }
     removeProductFromCampaign({
       campaignId,
       sellerWorkspaceId: workspace.id,
       body: {
         productVariantIds: productVariantIds,
         ...(selectedAllProducts
-          ? { isSelectAllProducts: true, productFilters: {} }
+          ? { isSelectAllProducts: true, productFilters: productFilterList }
           : {}),
       },
     });
@@ -480,7 +496,11 @@ export const useProductsList = (props: ProductsListProps) => {
             onClick={() => {
               setWarningModal({
                 open: true,
-                heading: `Delete Product`,
+                heading: `Delete ${
+                  selectedAllProducts
+                    ? (campaignProductsResponse?.data?.data?.total ?? 0)
+                    : selectedIds?.length
+                } Product`,
                 description: `${product?.name} will be removed from the campaign`,
                 onClick: () => {
                   removeProduct([product?.id]);

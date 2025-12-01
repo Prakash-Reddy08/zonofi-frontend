@@ -1,10 +1,14 @@
 import { zonoApi } from '../api';
 import {
+  FetchCustomerProfileRequest,
+  FetchCustomerProfileResponse,
   FieldOpsCustomerListRequest,
   FieldOpsCustomerListResponse,
   GetGroupMembersRequest,
   GetGroupMembersResponse,
   GetScheduleRequest,
+  GetTripSummaryRequest,
+  GetTripSummaryResponse,
   RouteScheduleResponse,
 } from './field-ops-model';
 
@@ -47,6 +51,30 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getTripSummary: builder.query<
+      GetTripSummaryResponse[],
+      GetTripSummaryRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/orgs/api/trip/upload-summary',
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getFieldOpsCustomerProfileDetails: builder.mutation<
+      FetchCustomerProfileResponse,
+      FetchCustomerProfileRequest
+    >({
+      query({ sellerWorkspaceId, body, customerId }) {
+        return {
+          url: `hub/reports/api/v1/beat-plan-customer-summary/?sellerWorkspaceId=${sellerWorkspaceId}&profileCustomerId=${customerId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -55,4 +83,6 @@ export const {
   useLazyGetBeatPlanCustomerListQuery,
   useLazyGetRouteScheduleQuery,
   useLazyGetGroupMembersQuery,
+  useLazyGetTripSummaryQuery,
+  useGetFieldOpsCustomerProfileDetailsMutation,
 } = FieldOpsApi;

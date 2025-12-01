@@ -284,12 +284,12 @@
 
   .canvasTag {
     position: absolute;
-    transform: translate(-50%, -50%);
     cursor: grab;
     touch-action: none;
     z-index: 7;
     border-radius: 4px;
     will-change: transform;
+    transform-origin: center center;
     &:active {
       cursor: grabbing;
     }

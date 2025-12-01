@@ -22,6 +22,7 @@ interface FilterModalInterface {
   open: boolean;
   route: FilterRoute;
   filterPage?: string;
+  dateSelectionMode?: 'date' | 'dateRange' | undefined;
 }
 
 export const FilterModal: React.FC<FilterModalInterface> = ({
@@ -29,6 +30,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
   onClose,
   route,
   filterPage,
+  dateSelectionMode = 'dateRange',
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [dateRangeSelection, setDateRangeSelection] =
@@ -94,6 +96,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               dateRangeSelection={dateRangeSelection}
               setDateRangeSelection={setDateRangeSelection}
               route={route}
+              dateSelectionMode={dateSelectionMode}
             />
           </div>
         </div>

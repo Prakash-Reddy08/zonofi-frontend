@@ -29,7 +29,6 @@ import {
   NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
-import { GrClose } from 'react-icons/gr';
 
 interface OrderTagProps {
   orderRes: any;
@@ -711,8 +710,8 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                                   {' '}
                                   <SHARED_SVGS.EditIcon
                                     style={{
-                                      height: 17,
-                                      width: 17,
+                                      height: 14,
+                                      width: 14,
                                       marginRight: 5,
                                       opacity: 1,
                                     }}
@@ -868,11 +867,10 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
               if (setHandleCheckBox) setHandleCheckBox(false);
             }}
           >
-            <GrClose
-              name="close"
+            <img
+              src={SHARED_SVGS.CloseWhiteIcon}
               className="icon"
-              type="antdesign"
-              size={24}
+              height={24}
               color={'#fff'} // Change icon color on hover
             />
           </div>
@@ -1030,8 +1028,8 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                             {' '}
                             <SHARED_SVGS.EditIcon
                               style={{
-                                height: 17,
-                                width: 17,
+                                height: 14,
+                                width: 14,
                                 marginRight: 5,
                                 opacity: 1,
                               }}

@@ -444,34 +444,6 @@ export interface InvoiceSearchParameter {
   updateSearchValue?: string | string[];
 }
 
-export interface SendInvoiceRequest {
-  body: {
-    inviteIds: string[];
-    sellerWorkspaceId: string;
-    message: {
-      type: string;
-      _id: string;
-      cAt: string;
-      chnType: string;
-      _v: number;
-      source: string;
-      data: {
-        id: string;
-        docNumber: string;
-        dueDate: string;
-        invoiceAmount: number;
-        docs: string[];
-        invoiceDate: string;
-      }[];
-    };
-  };
-  params: {
-    sellerWorkspaceId: string;
-  };
-}
-
-export interface SendInvoiceResponse {}
-
 interface CustomerData {
   customerId: string;
   name: string;

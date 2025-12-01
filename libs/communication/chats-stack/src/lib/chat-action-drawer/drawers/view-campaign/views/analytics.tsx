@@ -2,7 +2,6 @@ import {
   CampaignDetails,
   CampaignMessage,
   Product,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';

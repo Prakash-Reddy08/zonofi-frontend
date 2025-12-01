@@ -39,7 +39,13 @@ interface InputTextAreaProps {
 
   inputFieldProps?: React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
+  inputTextAreaTitleStyle?: React.CSSProperties;
+
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+
+  hideResize?: boolean;
+
+  constraintIndicator?: string;
 }
 
 const Textarea = styled(BaseTextareaAutosize)(
@@ -88,12 +94,14 @@ export const ZoInputTextArea = ({
   inputTextAreaStyle,
   containerStyles,
   inputFieldProps,
+  inputTextAreaTitleStyle,
   onChange = () => {},
+  hideResize = false,
+  constraintIndicator,
 }: InputTextAreaProps) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
   }
-  const [val, setVal] = useState('');
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
@@ -104,31 +112,38 @@ export const ZoInputTextArea = ({
     }
   }, [focusInput]);
 
-  useEffect(() => {
-    setVal(value);
-  }, [value]);
-
   // const styleContainer = {
   //   height: '84px',
   //   ...inputTextAreaStyle,
   // };
   return (
     <div className="input_text_area font-regular">
-      {title && (
-        <span
-          className={`input_text_area__title ${isFocused ? 'input_text_area__focused' : ''}`}
-        >
-          {title}
-          {required && <span className="input_text__asterisk">*</span>}
-        </span>
-      )}
+      <div className="input_text_area__container">
+        {title && (
+          <span
+            className={`input_text_area__title ${
+              isFocused ? 'input_text_area__focused' : ''
+            }`}
+            style={{ ...inputTextAreaTitleStyle }}
+          >
+            {title}
+            {required && <span className="input_text__asterisk">*</span>}
+          </span>
+        )}
+        {constraintIndicator && (
+          <span className="input_text_area__constraint font-regular">
+            {constraintIndicator}
+          </span>
+        )}
+      </div>
       <Textarea
         className="font-regular"
         // style={styleContainer}
         style={{
           ...inputTextAreaStyle,
+          ...(hideResize ? { resize: 'none' } : {}),
         }}
-        value={val}
+        value={value}
         required={required}
         disabled={disabled}
         minRows={minRows}

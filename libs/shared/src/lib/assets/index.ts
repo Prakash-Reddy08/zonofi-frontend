@@ -195,6 +195,7 @@ import OrderIcon from './svgs/orders-icon.svg';
 import orderTagIcon from './svgs/orderTag-icon.svg';
 import TagIcon from './svgs/orderTag-icon.svg?component';
 import iconInfo from './svgs/icon-info.svg';
+import InfoIconBlue from './svgs/info_icon_blue.svg';
 import Rupee from './svgs/rupee.svg';
 import ColumnIcon from './svgs/column-icon.svg';
 import Rename from './svgs/rename.svg';
@@ -882,6 +883,14 @@ import AdSourceSquareIcon from './svgs/adsource-square-icon.svg';
 import EventSquareIcon from './svgs/event-square-icon.svg';
 import SegmentSquareIcon from './svgs/segement-square-icon.svg';
 import StandardSquareIcon from './svgs/standard-square-icon.svg';
+import PinComponent from './svgs/un-pinned.svg?component';
+import BroadcastIcon from './svgs/broadcast-icon.svg';
+import CoworkingIcon from './svgs/coworking-icon.svg';
+
+import BookTextIcon from './svgs/book-text.svg';
+import LayoutTemplateIcon from './svgs/layout-template.svg';
+import PackageSearchIcon from './svgs/package-search.svg';
+import htmlIcon from './svgs/htmlIcon.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1427,6 +1436,7 @@ export const SHARED_SVGS = {
   DocumentIcon,
   ScheduleIcon,
   iconInfo,
+  InfoIconBlue,
   SchedulerIcon,
   DeactivateIcon,
   ExecuteIcon,
@@ -1756,6 +1766,13 @@ export const SHARED_SVGS = {
   EventSquareIcon,
   SegmentSquareIcon,
   StandardSquareIcon,
+  PinComponent,
+  BroadcastIcon,
+  CoworkingIcon,
+  PackageSearchIcon,
+  LayoutTemplateIcon,
+  BookTextIcon,
+  htmlIcon,
 };
 
 export * from './svgs/sidebar-icons';

@@ -14,7 +14,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // Internal imports
-import { convertKebabToRegular } from '@zonofi/common';
+import { WhatsappTemplateData, convertKebabToRegular } from '@zonofi/common';
 import {
   getCampaignData,
   useAppSelector,
@@ -24,7 +24,6 @@ import {
   getIsTourActive,
   SelectedTemplate,
   useGetAllCampaignsMutation,
-  WhatsappTemplateData,
   CampaignMessage,
   dispatch,
   updateCampaignData,

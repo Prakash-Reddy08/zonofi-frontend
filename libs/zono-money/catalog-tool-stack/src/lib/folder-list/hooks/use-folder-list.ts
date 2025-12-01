@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useAppSelector, getWorkspaceId } from '@zonofi/zono-money-store';
 import { useParams, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
@@ -25,20 +24,21 @@ export interface S3File {
   key: string;
   size: number;
   lastModified: string | null;
+  productId: string;
+  productName: string;
+  sku: string;
+  price: number;
+  sourceLink: string;
 }
-
 export function toImagesFormat(
   files: S3File[],
   opts?: {
-    defaultName?: string; // fallback name for all
-    defaultSku?: string; // fallback SKU for all
-    defaultPrice?: number; // fallback price for all
-    defaultLinkUrl?: string; // fallback link for all
+    defaultName?: string;
+    defaultSku?: string;
+    defaultPrice?: number;
+    defaultLinkUrl?: string;
   }
 ): ImageItem[] {
-  const isImage = (n: string) =>
-    /\.(jpe?g|png|webp|gif|bmp|tiff|svg)$/i.test(n);
-
   const toTitle = (base: string) =>
     base
       .replace(/\.[^/.]+$/g, '') // strip extension
@@ -48,15 +48,15 @@ export function toImagesFormat(
       .replace(/\b\w/g, (c) => c.toUpperCase());
 
   return files
-    .filter((f) => f.name && !f.name.startsWith('.') && isImage(f.name))
+    ?.filter((f) => f.productName && !f.productName.startsWith('.'))
     .map((f, i) => {
-      const autoName = toTitle(f.name);
+      const autoName = toTitle(f.productName);
       return {
-        src: f.path, // <-- from Lambda
-        name: opts?.defaultName ?? autoName, // hard-code or filename
-        sku: opts?.defaultSku ?? `SKU${String(i + 1).padStart(9, '0')}`,
-        price: opts?.defaultPrice ?? 600,
-        linkUrl: opts?.defaultLinkUrl ?? f.path, // or any product page
+        src: f.path,
+        name: autoName ?? opts?.defaultName,
+        sku: f?.sku ?? opts?.defaultSku,
+        price: f?.price ?? opts?.defaultPrice,
+        linkUrl: f?.sourceLink ?? opts?.defaultLinkUrl,
       };
     });
 }
@@ -70,6 +70,7 @@ export function toImagesObject(
 }
 
 const BASE_URL = `https://umk7dugplzeyuarkdzeefifvja0gwblu.lambda-url.ap-south-1.on.aws`;
+const BLOB_BASE_URL = `https://veidemdwrtcvrrmqx3a32jwi440glfso.lambda-url.ap-south-1.on.aws`;
 
 async function listGallery(workspaceId: string) {
   const res = await fetch(`${BASE_URL}/gallery/${workspaceId}`);
@@ -99,6 +100,22 @@ async function listFolderFiles(workspaceId: string, folderPath: string) {
     throw new Error(`Failed to fetch folder files: ${res.statusText}`);
   const data = await res.json();
   return data.files as S3File[];
+}
+
+export async function getImageBlobFromLambda(s3Url: string): Promise<Blob> {
+  // We send the S3 key, not the full URL
+  const url = `${BLOB_BASE_URL}/blob/${encodeURIComponent(s3Url)}`;
+
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(
+      `Failed to fetch image blob: ${res.status} ${res.statusText}`
+    );
+  }
+
+  const contentType = res.headers.get('Content-Type') || 'image/png';
+  const arrayBuffer = await res.arrayBuffer();
+  return new Blob([arrayBuffer], { type: contentType });
 }
 
 // ✅ Hook: fetches folders + files from Lambda

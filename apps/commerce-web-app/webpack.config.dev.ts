@@ -21,6 +21,8 @@ export default composePlugins(
 
     config = fromModuleFederation(config, { options, context });
 
-    return applyDevConfig(config, 'commerce');
+    config = applyDevConfig(config, 'commerce');
+
+    return config;
   }
 );

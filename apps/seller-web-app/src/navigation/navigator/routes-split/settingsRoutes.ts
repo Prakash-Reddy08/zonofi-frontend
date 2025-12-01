@@ -55,6 +55,12 @@ const ZoFileManager = lazy(() =>
     })
   )
 );
+
+const PdfTemplate = lazy(() =>
+  import('../../../screens/pdf-template/pdf-template').then((m) => ({
+    default: m.PdfTemplate,
+  }))
+);
 const AiAgentScreen = lazy(() =>
   import('../../../screens/ai-agent/ai-agent').then((m) => ({
     default: m.AiAgentScreen,
@@ -222,6 +228,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.FILE_MANAGER.path,
     element: ZoFileManager,
     permissions: ALL_ROUTES.FILE_MANAGER.permissions,
+  },
+  {
+    value: ALL_ROUTES.PDF_TEMPLATE.path,
+    element: PdfTemplate,
+    permissions: ALL_ROUTES.PDF_TEMPLATE.permissions,
   },
   {
     value: ALL_ROUTES.BANK_DETAILS.path,

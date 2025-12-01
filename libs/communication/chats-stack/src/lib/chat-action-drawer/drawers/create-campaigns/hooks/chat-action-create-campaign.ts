@@ -8,13 +8,9 @@ import React, {
 } from 'react';
 import {
   ThemeContext,
-  SHARED_SVGS,
-  globalStyles,
   Strings,
   getDocumentAsync,
   getFileSize,
-  colors,
-  Modal,
   TostMsg,
   ToastType,
 } from '@zonofi/shared';
@@ -32,23 +28,23 @@ import {
   getWorkspace,
   getSelectedPrincipal,
   useGetLoggedInUserType,
-  useSendChannelCampaignMutation,
   getUserData,
   store,
-  SendChannelCampaignRequest,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignDetailsV2Query,
   usePublishCampaignMutation,
   useRemoveProductFromCampaignMutation,
   CampaignTemplate,
   CampaignMessage,
-  WhatsappTemplateData,
   useUploadOrgsWorkspaceDocumentsMutation,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
-import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
+import {
+  WhatsappTemplateData,
+  checkIsValidFile,
+  uploadVideoToS3,
+} from '@zonofi/common';
 import _ from 'lodash';
 import dayjs from 'dayjs';
 
@@ -100,7 +96,6 @@ export const useChatActionCreateCampaign = () => {
   const [sendCampaign] = useSendCampaignsMutation();
   const [publishCampaignAPI, publishCampaignAPIResponse] =
     usePublishCampaignMutation();
-  const [sendChannelCampaign] = useSendChannelCampaignMutation();
   const [campaignEdit, setCampaignEdit] = useState(true);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -520,7 +515,6 @@ export const useChatActionCreateCampaign = () => {
             isActive: false,
           }))
         : [];
-      const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
       const template = {
         campaignTitle: campaign?.name,
         environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
@@ -765,12 +759,7 @@ export const useChatActionCreateCampaign = () => {
       (x) => x?.type === 'BODY'
     );
     const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-    const campaignDescription =
-      bodyTextValues?.find(
-        (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
-      ) ?? '--';
 
-    const messages = selectedTemplate?.messages?.map((x) => x?.value) ?? [];
     formData.append('name', campaignName);
     formData.append('template', JSON.stringify(selectedTemplate?.template));
     if (varient === 'product' || type === 'create') {
@@ -942,43 +931,6 @@ export const useChatActionCreateCampaign = () => {
 
       conversation,
       inviteId: currentChannel?.customerId ?? '',
-      channelId: currentChannel?.id ?? '',
-    };
-    const messageId = uuidv4() as string;
-    const sendChannelCampaignPayload: SendChannelCampaignRequest = {
-      sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
-      message: {
-        _id: messageId,
-        type: 'campaign',
-        sId: userId,
-        cId: currentChannel?.id ?? '',
-        cAt: moment().valueOf(),
-        user: {
-          firstName: user?.firstName,
-          lastName: user?.lastName,
-          mobile: user?.mobile,
-          email: user?.email ?? '',
-          id: userId,
-        },
-        data: {
-          id: campaignItem?.id,
-          name: campaignItem?.name,
-          description: campaignItem?.description,
-          type: selectedCampaignType,
-          sellerName:
-            loggedInUserType === 'distributor'
-              ? (selectedSeller?.spaceName ?? '')
-              : workspace?.spaceName,
-          assetUrl: campaignItem?.source,
-          products: products,
-        },
-        intent: 'campaign',
-        workspaceId,
-        conversation: { id: uuidv4() },
-        chnType: 'T',
-        _v: 2,
-        source: 'system',
-      },
       channelId: currentChannel?.id ?? '',
     };
     formData.append('activity', JSON.stringify(activity));

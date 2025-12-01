@@ -9,7 +9,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from '../helpers/responsive-native';
 import { InputKeyboardType } from '../types';
 import _ from 'lodash';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';

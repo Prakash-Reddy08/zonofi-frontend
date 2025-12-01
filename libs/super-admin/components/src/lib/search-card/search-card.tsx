@@ -1,9 +1,5 @@
 import { View, StyleSheet } from 'react-native';
 import React, { useContext, useState } from 'react';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
 import { Divider } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
 

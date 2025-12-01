@@ -41,8 +41,6 @@ import {
   CampaignRequest,
   CampaignResponse,
   UpdateCampaignRequest,
-  SendChannelCampaignResponse,
-  SendChannelCampaignRequest,
   CampaignDetailsResponse,
   CampaignDetailsRequest,
   CampaignCustomersResponse,
@@ -201,18 +199,6 @@ export const campaginsApi = Api.injectEndpoints({
           method: 'PUT',
           params: { sellerWorkspaceId },
           body: body,
-        };
-      },
-    }),
-    sendChannelCampaign: builder.mutation<
-      SendChannelCampaignResponse,
-      SendChannelCampaignRequest
-    >({
-      query(props) {
-        return {
-          url: `hub/communication-v2/api/communicate/send`,
-          method: 'POST',
-          body: props,
         };
       },
     }),
@@ -845,7 +831,7 @@ export const campaginsApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/api-qa.zono.digital/hub/commerce-v2/campaigns/unassign-bots/${args.sellerWorkspaceId}`,
+          url: `/hub/commerce-v2/campaigns/unassign-bots/${args.sellerWorkspaceId}`,
           method: 'POST',
           params: { sellerWorkspaceId: args.sellerWorkspaceId },
           body: args.body,
@@ -861,7 +847,6 @@ export const {
   useGetAllCampaignsMutation,
   useLazyGetCampaignByIdQuery,
   useUpdateCampaignMutation,
-  useSendChannelCampaignMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
   useLazyGetCampaignDetailsV2Query,

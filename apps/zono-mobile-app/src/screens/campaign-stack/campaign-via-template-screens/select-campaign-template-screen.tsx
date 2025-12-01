@@ -7,7 +7,6 @@ import {
   updateHeaderSteps,
   getCurrentChannel,
   updateTemplateData,
-  WhatsappTemplateData,
   updateTemplateCampaignType,
   MobileSiftScreen,
   ListFilterKeys,
@@ -38,7 +37,7 @@ import {
   EmptyStateView,
   SVGS,
 } from '@zonofi/zono-app';
-import { getConfigValue } from '@zonofi/common';
+import { WhatsappTemplateData, getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';

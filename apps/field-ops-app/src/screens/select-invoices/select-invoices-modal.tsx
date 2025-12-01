@@ -13,6 +13,7 @@ import {
   View,
   usePaginatedList,
   EndListView,
+  NetworkStatus,
 } from '@zonofi/seller-hub';
 import {
   dispatch,
@@ -26,7 +27,7 @@ import {
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty } from 'lodash';
-import { ScreenWrapper } from '../../../../seller-hub-app/src/screens/layout';
+import { ScreenWrapper } from '../layout';
 
 interface SelectInvoicesModalProps {
   open: boolean;
@@ -134,6 +135,10 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
             onPress: () => onClose(),
           },
           rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
             {
               icon: <SearchIcon color="#ffffff" />,
               onPress: () => setShowSearch(true),

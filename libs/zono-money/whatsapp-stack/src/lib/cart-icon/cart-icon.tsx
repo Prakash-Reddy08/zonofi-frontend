@@ -12,9 +12,11 @@ export const CartIcon: React.FC<CartIconProps> = ({
   return (
     <div className="cart-icon-container" onClick={onCartClick}>
       <img className="cart-icon-container-image" src={SVGS.Cart} alt="" />
-      <span className="cart-icon-container-badge font-primary">
-        {itemsCount}
-      </span>
+      {itemsCount > 0 && (
+        <span className="cart-icon-container-badge font-primary">
+          {itemsCount}
+        </span>
+      )}
     </div>
   );
 };

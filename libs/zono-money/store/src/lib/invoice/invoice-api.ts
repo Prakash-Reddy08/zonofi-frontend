@@ -12,8 +12,6 @@ import {
   DispatchNoteParsedDataResponse,
   DispatchNoteParsedDataRequest,
   InvoiceListRequest,
-  SendInvoiceRequest,
-  SendInvoiceResponse,
   DispatchListRequest,
   DispatchListResponse,
 } from './invoice-model';
@@ -124,16 +122,6 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    sendInvoice: builder.mutation<SendInvoiceResponse, SendInvoiceRequest>({
-      query(args) {
-        return {
-          url: '/hub/communication-v2/api/communicate/send',
-          method: 'POST',
-          body: args.body,
-          params: args.params,
-        };
-      },
-    }),
     getDispatchNoteList: builder.query<
       DispatchListResponse,
       DispatchListRequest
@@ -160,6 +148,5 @@ export const {
   useLazyGetInvoiceParsedDataQuery,
   useLazyGetChannelDetailsQuery,
   useLazyGetDispatchNoteParsedDataQuery,
-  useSendInvoiceMutation,
   useLazyGetDispatchNoteListQuery,
 } = invoiceApi;

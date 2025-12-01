@@ -13,7 +13,7 @@ import { Divider, TextInput } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+} from '@zonofi/shared';
 import { CheckListItem } from './check-list-item';
 import { colors } from './floating-label-colors';
 import { titleTruncate } from '@zonofi/common';

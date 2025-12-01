@@ -40,7 +40,7 @@ export const InvoiceBulkActionsDropdown: React.FC<
         className={`invoice-bulk-actions-dropdown-trigger ${isDropdownOpen && 'dropdown-open'}`}
         onClick={handleClick}
       >
-        <span className="invoice-bulk-actions-dropdown-trigger-text primary-font-regular">
+        <span className="invoice-bulk-actions-dropdown-trigger-text primary-font-semibold">
           Bulk Actions
         </span>
         <img src={SHARED_SVGS.BlueArrowDown} alt="Dropdown" />

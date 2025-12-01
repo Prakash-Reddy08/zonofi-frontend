@@ -314,7 +314,7 @@ export const usePubnubListener = () => {
     if (!pubnub || !userId) return () => {};
 
     try {
-      pubnub.setUUID(userId);
+      pubnub.setUserId(userId);
       pubnub.addListener(listener);
 
       if (channelGroups.length > 0) {

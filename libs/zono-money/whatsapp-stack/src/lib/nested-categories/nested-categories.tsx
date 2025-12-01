@@ -3,6 +3,7 @@ import { useState } from 'react';
 import './nested-categories.scss';
 import { CategoryTreeItem } from '@zonofi/zono-money-store';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { useSearchParams } from 'react-router-dom';
 
 interface NestedCategoriesProps {
   categories: CategoryTreeItem;
@@ -30,7 +31,7 @@ const RenderCategories: React.FC<RenderCategoriesProps> = ({
     >
       {category?.name}
       {category?.children && category?.children?.length > 0 && (
-        <img src={SVGS.RightArrow} alt="" />
+        <img src={SVGS.RightArrow} alt="" width={4} />
       )}
     </button>
   ));
@@ -39,12 +40,25 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
   categories,
   updateSelectedCategories,
 }) => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
   const [activeParent, setActiveParent] = useState<CategoryTreeItem | null>(
     null
   );
+
+  const upsertParam = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set(key, value);
+    setSearchParams(params);
+  };
+
+  const deleteParam = (key: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.delete(key);
+    setSearchParams(params);
+  };
 
   const handleCategoryClick = useCallback(
     (category: CategoryTreeItem) => {
@@ -56,12 +70,17 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
         setSelectedCategories((prev) => {
           const newCategories = prev?.some((c) => c?.id === category?.id)
             ? prev?.filter((c) => c?.id !== category?.id)
-            : [...prev, category];
+            : // : [...prev, category];
+              [category];
+          if (newCategories?.length !== 0) {
+            upsertParam('categoryId', category?.categoryCode);
+          }
           if (newCategories?.length === 0) {
             if (activeParent) {
               updateSelectedCategories([activeParent]);
             } else {
               updateSelectedCategories([]);
+              deleteParam('categoryId');
             }
           }
           return newCategories;
@@ -98,6 +117,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
       } else {
         setSelectedCategories([]);
         updateSelectedCategories([]);
+        deleteParam('categoryId');
         setActiveParent(null);
       }
     } else {
@@ -122,6 +142,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
               onClick={() => {
                 setSelectedCategories([]);
                 updateSelectedCategories([]);
+                deleteParam('categoryId');
               }}
             >
               All
@@ -140,7 +161,8 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
                 onClickBack();
               }}
             >
-              <img src={SVGS.RightArrow} alt="" /> {activeParent?.name}
+              <img src={SVGS.RightArrow} alt="" width={4} />{' '}
+              {activeParent?.name}
             </button>
             <div className="child-categories">
               <button
@@ -149,6 +171,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
                 }`}
                 onClick={() => {
                   setSelectedCategories([]);
+                  deleteParam('categoryId');
                   updateSelectedCategories([activeParent]);
                 }}
               >

@@ -531,20 +531,20 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                 // backgroundColor: theme.enableEdit
                                 //   ? theme.secondary
                                 //   : theme.primary,
-                                paddingHorizontal: 0,
                                 width: '100%',
                                 borderWidth: 0,
                                 borderBottomWidth: 0,
                                 borderRadius: 0,
                                 margin: 0,
                                 padding: 0,
+                                paddingHorizontal: 16,
                                 justifyContent: 'flex-start',
                                 alignItems: 'center',
                               },
                             ]}
                             key={index}
                           >
-                            <Checkbox
+                            {/* <Checkbox
                               // checked={item.selected}
                               onChange={(e) => {
                                 const updatedValue = inputItem.map((opt) =>
@@ -579,7 +579,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                   backgroundColor: 'rgba(107, 190, 77, 0.1)', // Hover effect for checkbox
                                 },
                               }}
-                            />
+                            /> */}
                             <Text
                               style={[
                                 styles.regularText,
@@ -617,7 +617,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           </View>
                         </div>
                       ))}
-                  <div style={{ textAlign: 'center', margin: '4px 8px 0' }}>
+                  {/* <div style={{ textAlign: 'center', margin: '4px 8px 0' }}>
                     <Button
                       variant="contained"
                       color="primary"
@@ -653,7 +653,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     >
                       Apply Filter
                     </Button>
-                  </div>
+                  </div> */}
                 </Popup>
               )
             );

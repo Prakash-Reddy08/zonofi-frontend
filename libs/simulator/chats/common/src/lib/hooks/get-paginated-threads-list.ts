@@ -14,7 +14,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
 import { formatChannelMetaData } from '../functions';
 import { usePubNub } from 'pubnub-react';
-import Pubnub from 'pubnub';
+import { AppContext } from 'pubnub';
 
 const BATCH_SIZE = 100;
 type ChannelDataEntry = Record<string, Partial<ChannelDetails>>;
@@ -146,9 +146,9 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
     } | null> => {
       if (!pubnub) return null;
 
-      const response: Pubnub.ManageMembershipsResponse<
-        Pubnub.ObjectCustom,
-        Pubnub.ObjectCustom
+      const response: AppContext.GetMembershipsResponse<
+        AppContext.CustomData,
+        AppContext.CustomData
       > = await pubnub.objects.getMemberships({
         uuid,
         include: {

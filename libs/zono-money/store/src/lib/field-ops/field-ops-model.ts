@@ -44,6 +44,49 @@ export interface FieldOpsCustomerListData {
   activity?: ThreadListChannel;
 }
 
+export interface FetchCustomerProfileRequest {
+  customerId: string;
+  sellerWorkspaceId: string;
+  body: {
+    pageNo: number;
+    pageSize: number;
+    inviteIds: string[];
+  };
+}
+
+export interface FetchCustomerProfileResponse {
+  data: {
+    customerId: string;
+    customerName: string;
+    physicalAddress: {
+      address1: string;
+      address2: string;
+    };
+    phone: string;
+    latestOrder: string;
+    latestInvoice: {
+      invoiceNumber: string;
+      totalValue: number;
+      invoiceDate: string;
+    };
+    latestPayment: {
+      paymentCode: string;
+      totalValue: number;
+      paymentDate: string;
+    };
+    creditLimit: string;
+    outstandingAmount: number;
+    segmentName: string;
+    latestCheckInDate: string;
+    salesTeamMemberName: string;
+  }[];
+  endRecord: number;
+  last_updatedAt: string;
+  startRecord: number;
+  statusCode: number;
+  totalRecords: number;
+}
+
 export interface ThreadListChannel {
   latestMessageTimeToken?: string;
   name: string;
@@ -159,3 +202,38 @@ export interface CustomerGroupMember {
   totalPaymentValue: string;
   daysSinceLastOrder: string;
 }
+
+export interface GetTripSummaryRequest {
+  params: {
+    sellerWorkspaceId: string;
+    teamMemberId: string;
+    status: 'PROCESSED' | 'PENDING';
+    date: string;
+  };
+}
+
+export interface GetTripSummaryResponse {
+  customerId: string;
+  customerName: string;
+  groupedMessages: GroupedMessage[];
+}
+
+export interface GroupedMessage {
+  id: string;
+  entityType: GroupedMessageEntityType;
+  entityId: string;
+  totalLineItems: number;
+  totalWithTax: number;
+  originalMessages: OriginalMessage[];
+}
+
+export interface OriginalMessage {
+  content: string;
+  timestamp: string;
+}
+
+export type GroupedMessageEntityType =
+  | 'payment'
+  | 'issue'
+  | 'order'
+  | 'internal_note';

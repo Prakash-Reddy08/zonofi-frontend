@@ -8,6 +8,7 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
   srcDir: 'src/sw',
   filename: 'fo-sw.js',
   registerType: 'autoUpdate',
+  scope: '/',
   injectManifest: {
     swSrc: 'src/sw/fo-sw.js',
     globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
@@ -48,16 +49,15 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: true,
+    enabled: false,
     type: 'module',
   },
 };
 
 export default createViteConfig({
   root: __dirname,
-  appName: 'fields-ops-app',
+  appName: 'field-ops-app',
   base: '/',
-
   server: {
     host: '0.0.0.0',
     port: 4200,
@@ -68,39 +68,28 @@ export default createViteConfig({
       ],
     },
   },
-
+  svgrPlugin: {
+    svgrOptions: { exportType: 'named' },
+    include: ['**/svg-kit/src/icons/**/*.svg'],
+  },
   plugins: [
     VitePWA(VitePWAPluginOptions),
     analyzer({
       analyzerMode: 'json',
     }),
   ],
-
-  svgrPlugin: {
-    svgrOptions: { exportType: 'named' },
-    include: ['**/svg-kit/src/icons/**/*.svg'],
-  },
-
   build: {
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Replicate splitVendorChunkPlugin behavior
           if (id.includes('node_modules')) {
-            const parts = id.split('node_modules/')[1].split('/');
-            const pkgName = parts[0].startsWith('@')
-              ? parts.slice(0, 2).join('/')
-              : parts[0];
-            return `vendor-${pkgName.replace('@', '').replace('/', '-')}`;
+            return 'vendor';
           }
         },
       },
     },
   },
-
-  resolve: {
-    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
-  },
-
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
   },

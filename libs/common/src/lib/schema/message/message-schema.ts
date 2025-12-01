@@ -5,6 +5,7 @@ import { orderSchema } from './order-message';
 import {
   messageTemplateSchema,
   noIntentTemplateSchema,
+  sendMsgTemplateSchema,
 } from './template-schema';
 import { invoiceSchema } from './invoice-message';
 import { paymentSchema } from './payment-schema';
@@ -223,6 +224,10 @@ export const messagePayload = z.union([
   }),
   messagePayloadSchema(z.undefined(), contactTemplateSchema).extend({
     type: z.literal(MessageType.CONTACTS),
+    intent: messageTypeSchema.optional(),
+  }),
+  messagePayloadSchema(z.undefined(), sendMsgTemplateSchema).extend({
+    type: z.literal(MessageType.WHATSAPP_TEMPLATE),
     intent: messageTypeSchema.optional(),
   }),
   messagePayloadSchema(z.undefined()).extend({

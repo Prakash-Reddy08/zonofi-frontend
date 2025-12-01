@@ -20,7 +20,7 @@ import _, { isEmpty } from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
 import TimerComponent from '../otp/timeComponent';
 import { View, StyleSheet } from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from '@zonofi/shared';
 import { ZO_SVGS } from '../../assets/svg';
 
 export const Login: React.FC = () => {

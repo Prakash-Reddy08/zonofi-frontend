@@ -14,7 +14,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
 import { formatChannelMetaData } from '../functions';
 import { usePubNub } from 'pubnub-react';
-import Pubnub, { AppContext } from 'pubnub';
+import { AppContext } from 'pubnub';
 
 const BATCH_SIZE = 100;
 type ChannelDataEntry = Record<string, Partial<ChannelDetails>>;

@@ -3,6 +3,7 @@ import {
   PaymentEditScreenContent,
   useInitializePaymentData,
   PaymentModeType,
+  NetworkStatus,
 } from '@zonofi/seller-hub';
 import { useParams } from 'react-router-dom';
 import {
@@ -48,6 +49,12 @@ export const DaybookScreenPaymentEdit: React.FC = () => {
           leftIcon: {
             onPress: handleBackState,
           },
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+          ],
         }}
         disableScroll
       >

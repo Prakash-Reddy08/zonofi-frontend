@@ -6,6 +6,7 @@ export interface ProductsRequest {
   params: ProductsRequestParams;
   workspaceId: string;
   body: ProductsRequestBody;
+  customerId?: string;
 }
 
 export interface ProductsRequestParams {
@@ -23,6 +24,7 @@ export interface ProductsRequestBody {
   includeCollections?: boolean;
   includeCategoryCodesList?: boolean;
   includeCategoryTreeList?: boolean;
+  includeFields?: string[];
   categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;

@@ -18,7 +18,6 @@ import {
   GetWhatsappTemplateResponse,
   LogZoAIActionsRequest,
   PublishMessagePayload,
-  WhatsappTemplateData,
   CheckWhatsAppSyncStatusRequest,
   PreviewWhatsAppSyncRequest,
   PreviewWhatsAppSyncResponse,
@@ -54,8 +53,8 @@ import {
   upsertChannel,
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
-import { isWeb } from '@zonofi/common';
-import { updateShowRoutes } from '../thread/slice';
+import { WhatsappTemplateData, isWeb } from '@zonofi/common';
+import { updateShowRoutes } from '../thread';
 import { isNull } from 'lodash';
 import { updateSiftByScreen } from '../filter/slice';
 import { SiftScreenEnum } from '../filter/model';
@@ -817,7 +816,6 @@ export const {
   useAcceptChannelInviteMutation,
   useGetChannelNameMutation,
   usePublishMessageMutation,
-
   usePublishToBotMutation,
   useGetWhatsappTemplatesMutation,
   useForwardToCustomerMutation,
