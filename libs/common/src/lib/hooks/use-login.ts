@@ -158,9 +158,9 @@ export const useLogin = ({
   }, [loginVal, loginDetails.isEmail, selectedCountry]);
 
   const onVerifyOtp = useCallback(() => {
+    setIsLoading(true);
     // Only allow email on login screen
     if (loginDetails.isEmail) {
-      setIsLoading(true);
       verifyOTPApiReq({
         authChannel: 'email' as AuthChannel,
         email: loginVal,
@@ -168,7 +168,6 @@ export const useLogin = ({
         mfaStatus: false,
       });
     } else {
-      setIsLoading(true);
       // For non-login screens, always use mobile
       verifyOTPApiReq({
         authChannel: 'mobile' as AuthChannel,

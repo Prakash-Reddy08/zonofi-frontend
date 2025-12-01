@@ -1,12 +1,9 @@
 import React, { Ref, useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
-import _, { isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import {
-  AuthChannel,
   getEmailOtp,
   getOtp,
-  OTPResponseMobile,
-  SendOTPResponse,
   useAppSelector,
   useResendOTPMutation,
   useSendOTPMutation,
@@ -16,11 +13,10 @@ import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {
   AnimatedTextInputRef,
-  AuthErrorState,
   AuthErrorStateRefObject,
   InputKeyboardType,
 } from '../types';
-import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import {
@@ -40,15 +36,15 @@ import {
   emailValidate,
   mobileWithCodeValidate,
 } from '@zonofi/common';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';
 import { useLogin } from '@zonofi/common/hooks/use-login';
 import {
   CodeField,
   Cursor,
+  useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import CountDown from 'react-native-countdown-component';
@@ -58,6 +54,23 @@ const numberRegexCheck = (otpCode: string) => {
   const validCode = Array.isArray(numbers) ? numbers.join('') : '';
   return validCode;
 };
+
+const maskText = (value: string, type: string) => {
+  if (!value) return '';
+
+  if (type === 'email') {
+    const index = value.indexOf('@');
+    if (index <= 1) return value;
+    const maskedPart = '*'.repeat(Math.max(0, index - 1));
+    return value[0] + maskedPart + value.slice(index);
+  }
+  const len = value.length;
+  if (len <= 4) return appendCountryCode(value);
+  const maskedPart = 'x'.repeat(Math.max(0, len - 5));
+  const maskedValue = value.slice(0, 2) + maskedPart + value.slice(-3);
+  return appendCountryCode(maskedValue);
+};
+
 const CELL_COUNT = 4;
 
 interface LoginScreenViewProps {
@@ -102,14 +115,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
     showOtpInput,
     onVerifyOtp,
     timer,
-    formatTime,
     resendEnabled,
     errorMessage,
     resendOTPInput,
     setErrorMessage,
     inputErrors,
     validateInput,
-    isLoading,
     selectedCountry,
     setSelectedCountry,
   } = useLogin({
@@ -143,23 +154,9 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         'X',
         `${isEmail ? 'email' : 'phone'}`
       ),
-      inputValue: maskText(otpToLogin, isEmail ? 'email' : 'mobile'),
+      inputValue: maskText(loginVal ?? '', isEmail ? 'email' : 'mobile'),
     };
-  }, []);
-
-  const maskText = (value: string, type: string) => {
-    if (type === 'email') {
-      const index = value.indexOf('@');
-      const maskedPart = '*'.repeat(index - 1);
-      const maskedValue = value[0] + maskedPart + value.slice(index);
-      return maskedValue;
-    } else {
-      const tempVal = value;
-      const maskedPart = 'x'.repeat(tempVal.length - 4);
-      const maskedValue = tempVal.slice(0, 1) + maskedPart + tempVal.slice(-3);
-      return appendCountryCode(maskedValue);
-    }
-  };
+  }, [loginVal, isEmail]);
 
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: otpToLogin,
@@ -167,6 +164,8 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       setOtpToLogin(text);
     },
   });
+
+  const ref = useBlurOnFulfill({ value: otpToLogin, cellCount: CELL_COUNT });
 
   return (
     <KeyboardAwareScrollView
@@ -180,6 +179,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         <SVGS.LogoWithName height={70} width={110} />
       </View>
       {showOtpInput ? (
+        // OTP View
         <View style={[globalStyles.alignSelfFlexStart, globalStyles.mB60]}>
           <Text
             style={[
@@ -219,14 +219,17 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 color={colors['lightTheme'].grey87Opacity}
                 style={[globalStyles.mT6]}
                 size={14}
-                onPress={() => {}}
+                onPress={() => {
+                  setShowOtpInput(false);
+                  setErrorMessage('');
+                }}
                 type="feather"
               />
             )}
           </View>
           <CodeField
             {...props}
-            // ref={ref}
+            ref={ref}
             value={otpToLogin}
             onChangeText={(code: string) => {
               setOtpToLogin(numberRegexCheck(code));
@@ -242,14 +245,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 style={[
                   globalStyles.ttHovesRegular24,
                   globalStyles.borderRd8,
-                  {
-                    color: colors['lightTheme'].textPrimary,
-                  },
+                  { color: colors['lightTheme'].textPrimary },
                   styles.cell,
                   isFocused && { borderColor: colors['lightTheme'].black },
-                  // error?.disabled && {
-                  //   borderColor: colors['lightTheme'].darkRed,
-                  // },
+                  errorMessage && {
+                    borderColor: colors['lightTheme'].darkRed,
+                  },
                   { marginLeft: index === 0 ? 0 : 10 },
                 ]}
               >
@@ -258,18 +259,13 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
             )}
           />
           <View style={[errorMessage ? globalStyles.pV10 : globalStyles.pT10]}>
-            {/* {error?.errorMessage &&
-              (error?.locked?.timeLeft ? (
+            {errorMessage &&
+              (timer > 0 ? (
                 <OtpLockMessage
-                  timeLeft={error?.locked?.timeLeft}
-                  uom={error?.locked?.uom}
+                  timeLeft={timer}
                   onFinish={() => {
-                    navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
-                    setError({
-                      ...error,
-                      errorMessage: '',
-                      disabled: false,
-                    });
+                    setShowOtpInput(false);
+                    setErrorMessage('');
                   }}
                 />
               ) : (
@@ -281,9 +277,9 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 >
                   {errorMessage}
                 </Text>
-              ))} */}
+              ))}
           </View>
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
             <View style={[globalStyles.flexRowAlCenter]}>
               <Text
                 style={[
@@ -294,22 +290,14 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 {Strings.RESENT_OTP_IN}
               </Text>
               <CountDown
-                key={timerKey}
-                until={error?.locked?.timeLeft ? 0 : 120}
+                key={timer}
+                until={timer > 0 ? timer : 0}
                 digitStyle={styles.digitStyle}
                 digitTxtStyle={{
                   ...globalStyles.ttHovesMedium14,
                   color: colors['lightTheme'].textSecondary,
                 }}
-                onFinish={() => {
-                  // if (!error?.disabled && !error?.locked?.timeLeft) {
-                  //   setError({
-                  //     ...error,
-                  //     resendCode: true,
-                  //   });
-                  // }
-                  setOtpToLogin('');
-                }}
+                onFinish={() => setOtpToLogin('')}
                 separatorStyle={{
                   ...globalStyles.ttHovesRegular10,
                   color: colors['lightTheme'].grey,
@@ -321,15 +309,15 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
               />
             </View>
             <TouchableEvent
-              style={[globalStyles.flexRowAlCenter, globalStyles.mL40]}
-              disabled={!error?.resendCode}
+              style={[globalStyles.flexRowAlCenter]}
+              disabled={!resendEnabled}
               onPress={resendOTPInput}
             >
               <Text
                 style={[
                   globalStyles.ttHovesMedium14,
                   {
-                    color: error?.resendCode
+                    color: resendEnabled
                       ? colors['lightTheme'].textFour
                       : colors['lightTheme'].grey,
                   },
@@ -450,14 +438,18 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       )}
 
       <GradientButton
-        onPress={onGenerateOtp}
-        text={Strings.GEN_OTP}
+        onPress={showOtpInput ? onVerifyOtp : onGenerateOtp}
+        text={showOtpInput ? Strings.CONTINUE : Strings.GEN_OTP}
         disabled={
-          isEmail
-            ? isEmpty(loginVal)
-            : isEmpty(loginVal) && loginVal?.length !== 10
+          showOtpInput
+            ? isEmpty(otpToLogin) || verifyOTPApiRes?.isLoading
+            : isEmail
+              ? isEmpty(loginVal)
+              : isEmpty(loginVal) && loginVal?.length !== 10
         }
-        isLoading={sendOTPApiRes?.isLoading}
+        isLoading={
+          showOtpInput ? verifyOTPApiRes?.isLoading : sendOTPApiRes?.isLoading
+        }
         gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
         containerStyle={[
           globalStyles.alignItemsCenter,
@@ -478,7 +470,6 @@ const styles = StyleSheet.create({
     height: 50,
     flex: 1,
     borderColor: colors['lightTheme'].grey75Opacity,
-    paddingTop: 8,
   },
   digitStyle: {
     backgroundColor: colors['lightTheme'].transparent,
