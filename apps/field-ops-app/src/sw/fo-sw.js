@@ -60,7 +60,7 @@ self.addEventListener('activate', (event) => {
       // Notify all controlled windows that a new version is ready
       const clients = await self.clients.matchAll({ type: 'window' });
       clients.forEach((client) => {
-        console.log('[Fo-SW] : app_version from sw : ', APP_VERSION);
+        console.log('[Fo-SW] : app_version from fo-sw.js : ', APP_VERSION);
         client.postMessage({
           type: 'NEW_VERSION_READY',
           version: APP_VERSION,
