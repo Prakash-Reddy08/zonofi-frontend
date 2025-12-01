@@ -216,59 +216,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         //     </span>
         //   </div>
         // ),
-        customerName: (() => {
-          const nameRef = React.createRef<HTMLSpanElement>();
-          const [isEllipsed, setIsEllipsed] = React.useState(false);
-
-          React.useEffect(() => {
-            const el = nameRef.current;
-            if (el) {
-              setIsEllipsed(el.scrollWidth > el.clientWidth);
-            }
-          }, [item?.customerName]);
-
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                maxWidth: 220,
-              }}
-            >
-              <ZoAvatar
-                title={item?.customerName ?? ''}
-                shape="round"
-                variant={AvatarSizeVariants.LARGE}
-              />
-
-              <Tooltip
-                title={item?.customerName ?? '-'}
-                disableHoverListener={!isEllipsed}
-                componentsProps={{
-                  tooltip: {
-                    sx: { fontSize: '12px', padding: '5px 10px' },
-                  },
-                }}
-              >
-                <span
-                  ref={nameRef}
-                  style={{
-                    fontSize: '16px',
-                    color: '#454545',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    maxWidth: 180,
-                    display: 'inline-block',
-                  }}
-                >
-                  {item?.customerName ?? '-'}
-                </span>
-              </Tooltip>
-            </div>
-          );
-        })(),
+        customerName: <CustomerNameCell name={item?.customerName} />,
 
         typeOfPayment: item?.paymentType ?? '-',
         modeOfPayment: item?.paymentMode ?? '-',
@@ -314,5 +262,44 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
       minHeight={'76vh'}
       maxHeight={'76vh'}
     />
+  );
+};
+
+const CustomerNameCell: React.FC<{ name: string }> = ({ name }) => {
+  const nameRef = React.useRef<HTMLSpanElement>(null);
+  const [isEllipsed, setIsEllipsed] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = nameRef.current;
+    if (el) {
+      setIsEllipsed(el.scrollWidth > el.clientWidth);
+    }
+  }, [name]);
+
+  return (
+    <div
+      style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: 220 }}
+    >
+      <ZoAvatar
+        title={name ?? ''}
+        shape="round"
+        variant={AvatarSizeVariants.LARGE}
+      />
+      <Tooltip title={name ?? '-'} disableHoverListener={!isEllipsed}>
+        <span
+          ref={nameRef}
+          style={{
+            fontSize: '16px',
+            color: '#454545',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            maxWidth: 180,
+          }}
+        >
+          {name ?? '-'}
+        </span>
+      </Tooltip>
+    </div>
   );
 };
