@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -68,6 +68,7 @@ import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
 import { ZoButton } from '@zonofi/zo-components';
 import Icon from 'react-native-easy-icon';
 import { usePublishMessage } from '@zonofi/chats-common';
+import { eo } from 'date-fns/locale';
 
 export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -170,6 +171,16 @@ export const PaymentsScreen: React.FC = () => {
 
   const columnConfig = UseTableConfigSelector('Payments');
 
+  const tempConfig = useMemo(() => {
+    if (!checkBoxEnable) {
+      return {
+        ...columnConfig,
+        paymentId: { ...columnConfig?.paymentId, isCheckboxField: false },
+      };
+    } else {
+      return columnConfig;
+    }
+  }, [columnConfig, checkBoxEnable]);
   const renderSearchCard = (item: PaymentList, searchKey: string) => {
     return (
       <PaymentsSearchCard
@@ -746,7 +757,7 @@ export const PaymentsScreen: React.FC = () => {
           ) : listData?.length > 0 ? (
             <PaymentsList
               paymentsList={listData}
-              columnConfig={columnConfig}
+              columnConfig={tempConfig}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}

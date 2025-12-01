@@ -31,7 +31,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
 
         // Fetch all image blobs in parallel
         const blobPromises = s3Urls.map((url) =>
-          getImageBlobFromLambda(url, isQa),
+          getImageBlobFromLambda(url, isQa)
         );
         const blobs = await Promise.all(blobPromises);
 
@@ -69,7 +69,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
         return false;
       }
     },
-    [isQa],
+    [isQa]
   );
 
   const shareOptions = useCallback(async () => {
