@@ -270,6 +270,7 @@ export const ThreadsListScreen: React.FC = () => {
         onAddCustomer={onAddCustomer}
         onAddMembersClick={onAddMembersToExistingGroup}
         setTagCustomerWarningData={setTagCustomerWarningData}
+        setGroupCreationToast={setGroupCreationToast}
       />
       {actionToastData.visibility && (
         <MultiToast

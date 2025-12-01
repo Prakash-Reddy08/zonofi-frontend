@@ -1,20 +1,21 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CustomerData } from '@zonofi/seller-rtk-store';
+import React, { useMemo } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './customer-selection-dropdown.scss';
 import { useCustomerSelectionDropdown } from './use-customer-selection-dropdown';
 import { Avatar } from '@zonofi/chats-web';
 import { splitPhoneNumber } from '@zonofi/common';
+import { SelectedCustomer } from '../../hooks';
 
 interface CustomerSelectionDropdownProps {
-  onSelect: (customer: CustomerData) => void;
-  selectedCustomer: CustomerData | null;
+  onSelect: (customer: SelectedCustomer) => void;
+  selectedCustomer: SelectedCustomer | null;
+  setSelectedCustomer: (customer: SelectedCustomer) => void;
   taggedCustomerId: string;
 }
 
 export const CustomerSelectionDropdown: React.FC<
   CustomerSelectionDropdownProps
-> = ({ onSelect, selectedCustomer, taggedCustomerId }) => {
+> = ({ onSelect, selectedCustomer, setSelectedCustomer, taggedCustomerId }) => {
   const {
     closeDropdown,
     customerListContainerRef,
@@ -22,12 +23,11 @@ export const CustomerSelectionDropdown: React.FC<
     dropdownRef,
     inputRef,
     isDropdownOpen,
-    searchResults,
     searchTerm,
     setIsDropdownOpen,
     setSearchTerm,
     totalCustomers,
-  } = useCustomerSelectionDropdown();
+  } = useCustomerSelectionDropdown({ setSelectedCustomer, taggedCustomerId });
 
   const phoneObject = useMemo(
     () => splitPhoneNumber(selectedCustomer?.phone || ''),
@@ -78,7 +78,11 @@ export const CustomerSelectionDropdown: React.FC<
               className={`customer-selection-dropdown-content-item ${customer.id === selectedCustomer?.id ? 'selected' : ''}`}
               key={customer.id}
               onClick={() => {
-                onSelect?.(customer);
+                onSelect?.({
+                  id: customer.id,
+                  name: customer.name || '',
+                  phone: customer.phone || '',
+                });
                 closeDropdown();
               }}
               style={{

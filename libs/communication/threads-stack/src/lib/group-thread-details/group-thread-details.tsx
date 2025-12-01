@@ -40,6 +40,7 @@ interface GroupThreadDetailsProps {
     content: string;
     onConfirm: () => void;
   }) => void;
+  setGroupCreationToast: (val: { display: boolean; message: string }) => void;
 }
 
 export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
@@ -49,6 +50,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
   openSalesTeamMemberDrawer,
   setSelectedTab,
   setTagCustomerWarningData,
+  setGroupCreationToast,
 }) => {
   const {
     bottomListItems,
@@ -68,7 +70,11 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     setSelectedCustomer,
     taggedCustomerId,
     teamMembers,
-  } = useGroupThreadDetails({ setSelectedTab, setTagCustomerWarningData });
+  } = useGroupThreadDetails({
+    setSelectedTab,
+    setTagCustomerWarningData,
+    setGroupCreationToast,
+  });
 
   const MEMBER_MENU_OPTIONS = [
     {
@@ -146,7 +152,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         return 'member';
       },
       mapProps: (m: any) => ({
-        id: m.inviteId || '',
+        id: m.id || '',
         name: m.employeeName || '',
         phone: m.phoneNumber || '',
       }),
@@ -242,6 +248,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                     setSelectedCustomer(customer);
                   }}
                   selectedCustomer={selectedCustomer}
+                  setSelectedCustomer={setSelectedCustomer}
                   taggedCustomerId={taggedCustomerId}
                 />
               )}

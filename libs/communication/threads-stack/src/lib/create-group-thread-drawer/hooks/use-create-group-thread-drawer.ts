@@ -58,18 +58,20 @@ export const useCreateGroupThreadDrawer = ({
         }),
         description: groupDetails.description,
         groupMembers: {
-          teamMembers: groupTeamMembers?.map((teamMember) => ({
-            role: teamMember?.teamMemberRole?.[0]?.title,
-            displayName: teamMember?.name,
-            customerId: teamMember?.id,
-            mobile: teamMember?.mobile,
-          })),
-          customers: groupCustomers?.map((customer) => ({
-            role: 'Customer',
-            customerId: customer?.id,
-            displayName: customer?.displayName,
-            mobile: customer?.mobile,
-          })),
+          members: [
+            ...groupTeamMembers?.map((teamMember) => ({
+              role: teamMember?.teamMemberRole?.[0]?.title,
+              displayName: teamMember?.name,
+              customerId: teamMember?.id,
+              mobile: teamMember?.mobile,
+            })),
+            ...groupCustomers?.map((customer) => ({
+              role: 'Customer',
+              customerId: customer?.id,
+              displayName: customer?.displayName,
+              mobile: customer?.mobile,
+            })),
+          ],
         },
       },
     });
