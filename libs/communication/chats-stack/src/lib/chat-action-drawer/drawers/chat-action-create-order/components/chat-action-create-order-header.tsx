@@ -130,29 +130,25 @@ export const ChatActionCreateOrderHeader: React.FC<
         />
       ) : (
         <>
-          <div
-            className="headerleft_section"
-            style={{ ...globalStyles.flexRowAlCenter, gap: 12 }}
-          >
-            {actionDrawer.subType === 'addCustomerToGroup' && (
-              <img
-                src={SHARED_SVGS.BackArrowLT}
-                alt="back"
-                style={{ cursor: 'pointer', height: 16 }}
-                onClick={() => {
-                  dispatch(
-                    updateChatActionDrawer({
-                      ...actionDrawer,
-                      customerId: '',
-                      openCustomerSelectionDrawer: true,
-                    })
-                  );
-                  // onCloseDrawer()
-                }}
-              />
-            )}
-
+          <div className="headerleft_section">
             <div className="title">
+              {actionDrawer.subType === 'addCustomerToGroup' && (
+                <img
+                  src={SHARED_SVGS.BackArrowLT}
+                  alt="back"
+                  style={{ cursor: 'pointer', height: 16 }}
+                  onClick={() => {
+                    dispatch(
+                      updateChatActionDrawer({
+                        ...actionDrawer,
+                        customerId: '',
+                        openCustomerSelectionDrawer: true,
+                      })
+                    );
+                    // onCloseDrawer()
+                  }}
+                />
+              )}
               <span className="head" style={theme.fontConfig.semiBold}>
                 {[
                   OrderStatusEnum.DRAFT,
