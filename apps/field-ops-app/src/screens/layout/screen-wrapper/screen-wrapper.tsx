@@ -70,15 +70,6 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
       </div>
 
       <div
-        className={`refresh-loader-wrapper ${
-          pullDistance > 0 || isRefreshing ? 'visible' : ''
-        }`}
-        style={{ top: 60 + pullDistance }}
-      >
-        <div className="refresh-loader" />
-      </div>
-
-      <div
         className={`screen-children ${childrenClassName} ${
           disableScroll ? 'no-scroll' : ''
         }`}
