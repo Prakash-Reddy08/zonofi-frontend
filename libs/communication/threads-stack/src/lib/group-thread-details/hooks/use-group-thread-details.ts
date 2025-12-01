@@ -1,20 +1,19 @@
 import {
   ChannelTypeEnum,
-  CustomerData,
   getCurrentChannel,
   getWorkspaceId,
   GroupSubTypeEnum,
   GroupTypeEnum,
   useAppSelector,
   useCreateGroupThreadMutation,
-  useLazyGetCustomerListQuery,
-  useLazyGetCustomerListSearchQuery,
   useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
+import { SelectedCustomer } from './interface';
 
 interface useGroupThreadDetailsProps {
+  setGroupCreationToast: (val: { display: boolean; message: string }) => void;
   setSelectedTab: (tab: SelectedTabEnum) => void;
   setTagCustomerWarningData?: ({
     open,
@@ -28,6 +27,7 @@ interface useGroupThreadDetailsProps {
 }
 
 export const useGroupThreadDetails = ({
+  setGroupCreationToast,
   setSelectedTab,
   setTagCustomerWarningData,
 }: useGroupThreadDetailsProps) => {
@@ -36,9 +36,8 @@ export const useGroupThreadDetails = ({
   const [channelSubtype, setChannelSubtype] = useState<GroupSubTypeEnum | null>(
     null
   );
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerData | null>(
-    null
-  );
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<SelectedCustomer | null>(null);
   const [updateGroupReq, updateGroupRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
@@ -69,7 +68,7 @@ export const useGroupThreadDetails = ({
         channelId: channel?.id || '',
         workspaceId: workspaceId,
         groupMembers: {
-          removeMembers: [{ id: id }],
+          deleteMembers: [{ id: id }],
         },
       },
     });
@@ -107,7 +106,9 @@ export const useGroupThreadDetails = ({
     if (updateGroupRes.isError) {
       setTagCustomerWarningData?.({
         open: true,
-        content: 'Are you sure you want to tag this customer to this group?',
+        content:
+          (updateGroupRes.error as any)?.data?.warnings?.[0] ||
+          'Are you sure you want to tag this customer to this group?',
         onConfirm: () => {
           updateGroupReq({
             params: {
@@ -132,6 +133,10 @@ export const useGroupThreadDetails = ({
         open: false,
         content: '',
         onConfirm: () => {},
+      });
+      setGroupCreationToast?.({
+        display: true,
+        message: 'Subtype added successfully',
       });
     }
   }, [updateGroupRes]);

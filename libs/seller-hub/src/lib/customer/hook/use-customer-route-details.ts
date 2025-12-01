@@ -78,6 +78,7 @@ export const useCustomerRouteDetails = () => {
 
   const {
     data: fieldOpsCustomer,
+    completed,
     resetAll,
     isPageLoading,
   } = useLoadAllApiData<CustomerGroupMember>({
@@ -106,14 +107,14 @@ export const useCustomerRouteDetails = () => {
   };
 
   useEffect(() => {
-    if (memoizedCustomersList.length > 0) {
+    if (fieldOpsCustomer.length > 0 && completed) {
       dispatch(
         addCatalogDownloadItems(
-          memoizedCustomersList.map((customer) => customer.id)
+          fieldOpsCustomer.map((customer) => customer.customerId)
         )
       );
     }
-  }, [memoizedCustomersList]);
+  }, [fieldOpsCustomer]);
 
   return {
     fieldOpsCustomer,

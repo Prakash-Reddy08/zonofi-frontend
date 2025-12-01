@@ -106,6 +106,7 @@ export const GroupMember: React.FC<GroupMemberProps> = ({
               padding: '8px 16px',
               color: option.titleColor || 'inherit',
             }}
+            className="primary-font-regular"
           >
             {option.icon && (
               <img

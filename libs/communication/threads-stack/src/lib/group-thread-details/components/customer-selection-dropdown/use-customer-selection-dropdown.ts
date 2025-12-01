@@ -4,10 +4,20 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { SelectedCustomer } from '../../hooks';
 
-export const useCustomerSelectionDropdown = () => {
+interface UseCustomerSelectionDropdownProps {
+  setSelectedCustomer: (customer: SelectedCustomer) => void;
+  taggedCustomerId: string;
+}
+
+export const useCustomerSelectionDropdown = ({
+  setSelectedCustomer,
+  taggedCustomerId,
+}: UseCustomerSelectionDropdownProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [pageNo, setPageNo] = useState<number>(1);
   const [customers, setCustomers] = useState<CustomerData[]>([]);
@@ -21,6 +31,7 @@ export const useCustomerSelectionDropdown = () => {
     useLazyGetCustomerListQuery();
   const [fetchCustomersSearchReq, fetchCustomersSearchRes] =
     useLazyGetCustomerListSearchQuery();
+  const [getCustomerByIdReq, getCustomerByIdRes] = useLazySearchCustomerQuery();
 
   const closeDropdown = () => {
     setIsDropdownOpen(false);
@@ -33,8 +44,20 @@ export const useCustomerSelectionDropdown = () => {
       inputRef.current?.focus();
     } else {
       inputRef.current?.blur();
+      setSearchTerm('');
     }
   }, [isDropdownOpen]);
+
+  useEffect(() => {
+    if (taggedCustomerId) {
+      getCustomerByIdReq({
+        workspaceId: workspaceId,
+        inviteId: taggedCustomerId,
+        includeInactive: true,
+        includeCFA: true,
+      });
+    }
+  }, [taggedCustomerId]);
 
   useEffect(() => {
     if (searchTerm) {
@@ -78,6 +101,16 @@ export const useCustomerSelectionDropdown = () => {
       setSearchResults(fetchCustomersSearchRes.data?.customers || []);
     }
   }, [fetchCustomersSearchRes]);
+
+  useEffect(() => {
+    if (getCustomerByIdRes.isSuccess && getCustomerByIdRes.data) {
+      setSelectedCustomer({
+        id: getCustomerByIdRes.data?.inviteId || '',
+        name: getCustomerByIdRes.data?.name || '',
+        phone: getCustomerByIdRes.data?.telephone || '',
+      });
+    }
+  }, [getCustomerByIdRes]);
 
   useEffect(() => {
     if (!isDropdownOpen) return;
@@ -139,7 +172,6 @@ export const useCustomerSelectionDropdown = () => {
     dropdownRef,
     inputRef,
     isDropdownOpen,
-    searchResults,
     searchTerm,
     setIsDropdownOpen,
     setSearchTerm,

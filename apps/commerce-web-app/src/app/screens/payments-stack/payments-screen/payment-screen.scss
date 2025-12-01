@@ -42,3 +42,11 @@ button.close-btn.btn {
     background-color: #ebf6fd !important;
   }
 }
+
+img.arrow-rotate-icon {
+  transition: transform 0.3s ease;
+}
+
+.rotate-arrow {
+  transform: rotate(180deg);
+}

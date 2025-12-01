@@ -542,17 +542,12 @@ export interface CreateGroupRequest {
     description?: string;
     forceUpdate?: boolean;
     groupMembers?: {
-      customers?: {
-        mobile: string;
-        role: string;
-        displayName: string;
-        customerId: string;
-      }[];
-      teamMembers?: {
+      members?: {
         mobile?: string;
         role: string;
         displayName: string;
-        customerId: string;
+        teamMemberId?: string;
+        customerId?: string;
       }[];
     };
   };
@@ -569,12 +564,13 @@ export interface UpdateGroupMembersRequest {
     workspaceId: string;
     groupMembers?: {
       updateMembers?: {
-        id: string;
+        teamMemberId?: string;
+        customerId?: string;
         mobile?: string;
         role?: string;
         displayName?: string;
       }[];
-      removeMembers?: {
+      deleteMembers?: {
         id: string;
       }[];
     };

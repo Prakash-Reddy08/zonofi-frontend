@@ -163,6 +163,10 @@ const MessageTemplateView = forwardRef(
 
     const whatsappPhoneNo = envelope?.message?.waConfig?.whatsappPhoneNo;
 
+    if (isGroupThread && isInternalNote) {
+      return null;
+    }
+
     return (
       <div
         ref={ref}

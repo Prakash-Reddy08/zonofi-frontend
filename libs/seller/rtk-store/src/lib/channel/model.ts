@@ -276,6 +276,7 @@ export interface ChannelCustomer {
 
 export interface ChannelTeamMember {
   teamMemberRole?: any;
+  id?: string;
   inviteId: string;
   employeeCode?: string;
   employeeName?: string;
