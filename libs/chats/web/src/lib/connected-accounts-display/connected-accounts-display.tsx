@@ -63,7 +63,13 @@ export const ConnectedAccountsDisplay: React.FC<
 
   React.useEffect(() => {
     if (phones?.length > 0) {
-      if (phones.find((phone) => phone?.isDefault && phone?.provider)) {
+      if (isWaha) {
+        dispatch(
+          updateWaConfigId(
+            phones.find((phone) => phone?.provider === 'WAHA')?.id
+          )
+        );
+      } else if (phones.find((phone) => phone?.isDefault && phone?.provider)) {
         dispatch(
           updateWaConfigId(phones.find((phone) => phone?.isDefault)?.id)
         );
