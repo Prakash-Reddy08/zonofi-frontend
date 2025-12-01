@@ -527,8 +527,8 @@ export const useCreateOrderWorkbook = ({
     );
   };
 
-  const onApplyDiscount = (val: DiscountPayloadData, rowIndex: number) => {
-    const temp = dataRows?.[rowIndex];
+  const onApplyDiscount = (val: DiscountPayloadData, data: RowItem) => {
+    const temp = data;
     const selectedProduct = {
       quantity: temp?.qty,
       productVariantId: temp?.productVariantId,
@@ -775,6 +775,15 @@ export const useCreateOrderWorkbook = ({
       ) {
         setTimeout(() => {
           gridRef.current?.api?.setFocusedCell(activeRow, 'productTitle');
+        }, 50);
+      }
+      if (
+        editOrderResponse?.originalArgs?.actionIntention ===
+        ActionIntention.LINE_LEVEL_DISCOUNT
+      ) {
+        console.log('---->inDiscountLevel', activeRow);
+        setTimeout(() => {
+          gridRef.current?.api?.setFocusedCell(activeRow, 'qty');
         }, 50);
       }
     }
@@ -1089,7 +1098,17 @@ export const useCreateOrderWorkbook = ({
       console.log(event, 'eventNode');
       if (event.event?.key === 'Delete') {
         const rowData = event.node.data;
-        onDeleteProduct(rowData);
+        if (event?.colDef?.field === 'discount') {
+          onApplyDiscount(
+            {
+              discount: 0,
+              discountType: 'percent',
+            },
+            event.data
+          );
+        } else {
+          onDeleteProduct(rowData);
+        }
       }
       if (event.event?.key === 'Escape' && dropdownState.open) {
         event.event.stopPropagation();

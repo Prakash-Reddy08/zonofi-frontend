@@ -269,6 +269,7 @@ export const useCart = () => {
     } else {
       editOrder({
         workspaceId: sellerWorkspaceId,
+        actionIntention: ActionIntention.LINE_LEVEL_DISCOUNT,
         body: {
           customerId: customerId,
           lines: [

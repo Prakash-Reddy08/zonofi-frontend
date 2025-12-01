@@ -42,7 +42,7 @@ export const DiscountRenderer: React.FC<
           discount: 0,
           discountType: 'percent',
         },
-        0
+        data
       );
     }
     // Open popover on Enter
@@ -90,7 +90,7 @@ export const DiscountRenderer: React.FC<
     >
       <DiscountDetailsPopover
         handleApplyDiscount={(val) => {
-          context.onApplyDiscount(val, 0);
+          context.onApplyDiscount(val, data);
         }}
         discountDetails={{
           oldPrice: data?.price || 0,

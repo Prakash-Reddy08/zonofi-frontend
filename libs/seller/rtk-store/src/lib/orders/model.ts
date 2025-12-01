@@ -1739,6 +1739,7 @@ export enum ActionIntention {
   DELETE = 'DELETE',
   CREATE = 'CREATE',
   REPLACE = 'REPLACE',
+  LINE_LEVEL_DISCOUNT = 'LINE_LEVEL_DISCOUNT',
 }
 export interface UpdatedLine {
   productVariantId?: number;
