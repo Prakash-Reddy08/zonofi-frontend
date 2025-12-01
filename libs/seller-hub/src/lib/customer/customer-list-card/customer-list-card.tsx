@@ -102,14 +102,16 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
       }}
     >
       {selectionMode &&
-        (isSelected ? (
+        (isSelected ||
+        customerCatalogDownloadStatus?.[customer?.id]?.catalog ? (
           <Checked
             className="customer-list-card-checkbox"
-            color={'#000000'}
+            color={`${customerCatalogDownloadStatus?.[customer?.id]?.catalog ? '#f0f0f0' : '#000000'}`}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              dispatch(updateSelectedItemIds(customer?.id));
+              !customerCatalogDownloadStatus?.[customer?.id]?.catalog &&
+                dispatch(updateSelectedItemIds(customer?.id));
             }}
           />
         ) : (

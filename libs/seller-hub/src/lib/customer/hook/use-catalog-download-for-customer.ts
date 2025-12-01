@@ -12,10 +12,11 @@ import {
 } from '@zonofi/zono-money-store';
 import { SortDirection } from '../../constants';
 import { useNotificationToast } from '../../notification';
+import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 export const useCatalogDownlaodForCustomer = () => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
 
-  const [getProductsListApi] = useGetProductsByCustomerMutation();
+  const { fetchCatalogListLowPriority } = useCustomerProfileFetcher();
 
   const { onShowToast, onCloseToast } = useNotificationToast();
 
@@ -60,18 +61,16 @@ export const useCatalogDownlaodForCustomer = () => {
       },
     };
     promiseList.push(
-      getProductsListApi(payload)
+      fetchCatalogListLowPriority(payload)
         ?.then((res) => {
-          if ('data' in res) {
-            if (res?.data?.total && res?.data?.endRecord) {
-              handleGetAllDataApi(
-                pageNo + 1,
-                res?.data?.total,
-                res?.data?.endRecord,
-                customerId,
-                promiseList
-              );
-            }
+          if (res?.total && res?.endRecord) {
+            handleGetAllDataApi(
+              pageNo + 1,
+              res?.total,
+              res?.endRecord,
+              customerId,
+              promiseList
+            );
           }
         })
         .catch((err) => {
