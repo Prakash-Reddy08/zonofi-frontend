@@ -564,7 +564,8 @@ export interface UpdateGroupMembersRequest {
     workspaceId: string;
     groupMembers?: {
       updateMembers?: {
-        id: string;
+        teamMemberId?: string;
+        customerId?: string;
         mobile?: string;
         role?: string;
         displayName?: string;
