@@ -22,6 +22,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowRightIcon } from '@mui/x-date-pickers';
 import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
+import { ReactComponent as RightArrow } from '@zonofi/svg-icons/right_arrow_pointed.svg';
 
 export const FieldOpsProductsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -132,14 +133,15 @@ export const FieldOpsProductsScreen: React.FC = () => {
               <span>
                 {String(customerCart?.lines?.length).padStart(2, '0')} Items
               </span>
-              {'   '}•{'   '}
+              <span>•</span>
               <span>
                 {String(getQuantityFromCustomerCart()).padStart(2, '0')}{' '}
                 Quantity
               </span>
             </div>
             <div className="add-to-cart-action">
-              Go To Cart <ArrowRightIcon htmlColor="#ffffff" />
+              Go To Cart{' '}
+              <RightArrow color="#ffffff" height="28px" width="28px" />
             </div>
           </div>
         </div>
