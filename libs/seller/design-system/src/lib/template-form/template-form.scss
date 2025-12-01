@@ -31,17 +31,17 @@
       padding: 6px 8px;
       justify-content: center;
       align-items: center;
-      border-radius: var(--Radious-round, 50px);
-      border: 1px solid var(--Web-Colours-Text-g-bl4, #d9d9d9);
-      background: var(--Web-Colours-Text-White, #fff);
+      border-radius: 50px;
+      border: 1px solid #d9d9d9;
+      background: #fff;
       &.Active {
-        border-radius: var(--Radious-round, 50px);
-        border: 1px solid var(--Web-Colours-Primary---Cyan-p-prim-c6, #32a7e8);
-        background: var(--Primary-Cyan-prim-c2, #ceeaf9);
+        border-radius: 50px;
+        border: 1px solid #32a7e8;
+        background: #ceeaf9;
       }
     }
   }
-  &-drag-drop{
+  &-drag-drop {
     display: flex;
     flex-direction: column;
     background-color: #f5f5f5;
@@ -62,20 +62,16 @@
     gap: 8px;
     justify-content: space-between;
     align-self: stretch;
-    border-radius: var(--Radious-lg, 8px) var(--Radious-lg, 8px)
-      var(--Radious-none, 0) var(--Radious-none, 0);
-    background: var(--Text-Black-grey2, #f5f5f5);
+    border-radius: 8px 8px 0 0;
+    background: #f5f5f5;
     &-name {
-      color: var(--Web-Colours-Text-bl9, #262626);
+      color: #262626;
       font-variant-numeric: lining-nums proportional-nums;
-
-      /* Body/Semibold/Body Md */
-      font-family: Typeface/Family/Body Md;
-      font-size: var(--Typeface-Size-Body---Md, 16px);
+      font-size: 16px;
       font-style: normal;
       font-weight: 600;
-      line-height: var(--Typeface-Line-Height-16-PX, 22px); /* 137.5% */
-      letter-spacing: var(--Typeface-Letter-Spacing-0-PX, 0);
+      line-height:  22px; /* 137.5% */
+      letter-spacing:  0;
     }
   }
 }
