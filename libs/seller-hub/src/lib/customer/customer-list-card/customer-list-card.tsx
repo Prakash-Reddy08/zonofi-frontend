@@ -76,8 +76,6 @@ export const CustomerListCard: React.FC<CustomerListCardProps> = ({
     getCatalogDownloadStatus
   );
 
-  console.log('customerCatalogDownloadStatus', customerCatalogDownloadStatus);
-
   const status: any[] = ['PENDING', 'VISITED'];
 
   const isSelected = selectedCustomerIds?.includes(customer?.id);

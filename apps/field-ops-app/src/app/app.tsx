@@ -9,6 +9,7 @@ import {
   LoadingScreen,
   NetworkContextProvider,
   NotificationToastProvider,
+  Toast,
   useInstaller,
 } from '@zonofi/seller-hub';
 
@@ -38,8 +39,9 @@ export function App() {
           <div className="app-container">
             <NetworkContextProvider>
               <NotificationToastProvider>
-                <VersionUpdateListener />
                 <ErrorBoundary>
+                  <Toast />
+                  <VersionUpdateListener />
                   <AppNavigator />
                 </ErrorBoundary>
               </NotificationToastProvider>

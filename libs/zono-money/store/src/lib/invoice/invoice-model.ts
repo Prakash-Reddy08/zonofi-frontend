@@ -157,6 +157,7 @@ export interface InvoiceRequest {
   inviteId?: string;
   invoiceStatus?: string[];
   searchKey?: string;
+  customerIds?: string[];
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }
 
