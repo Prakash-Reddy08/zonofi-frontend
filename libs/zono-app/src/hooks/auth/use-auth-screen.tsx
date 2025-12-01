@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useState } from 'react';
 import {
   getEmailOtp,
   getOtp,
@@ -37,13 +37,14 @@ export const useAuthScreen = () => {
   const [resendOTPApiReq, resendOTPApiRes] = useResendOTPMutation();
   const [verifyOTPApiReq, verifyOTPApiRes] = useVerifyOTPMutation();
   const [getUserPermissions] = useLazyGetUserPermissionsQuery();
-  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
   const [fetchTeamInvite] = useLazyGetTeamInviteQuery();
   const [fetchPrincipalInvite] = useLazyGetPrincipalInviteQuery();
-  const [acceptTeamInvite, acceptTeamInviteResponse] =
-    useAcceptTeamInviteMutation();
+  const [acceptTeamInvite] = useAcceptTeamInviteMutation();
   const [updateFCMToken] = useUpdateFCMTokenMutation();
   const [regenerateToken] = useRegenerateTokenMutation();
+
+  const [allAPILoading, setAllAPILoading] = useState<boolean>(false);
 
   const updateFCMTokenCall = async (data: User) => {
     const app = getApp();
@@ -61,6 +62,7 @@ export const useAuthScreen = () => {
   };
 
   const onVerifyOTPPress = (data: User) => {
+    setAllAPILoading(true);
     const { token, workspaceId, role } = data;
 
     if (token && workspaceId) {
@@ -69,62 +71,46 @@ export const useAuthScreen = () => {
 
     if (!['support', 'admin'].includes(role)) {
       getUserPermissions();
-      fetchWorkspaces();
-    }
-  };
-
-  React.useEffect(() => {
-    if (
-      !(
-        workspaces.isFetching ||
-        workspaces.isLoading ||
-        workspaces.isUninitialized
-      ) &&
-      workspaces.isSuccess &&
-      workspaces.data
-    ) {
-      if (!isEmpty(workspaces.data)) {
-        fetchPrincipalInvite();
-        dispatch(authenticate());
-      } else {
-        fetchTeamInvite().then(({ data: response }) => {
-          if (response && !isEmpty(response)) {
-            const invite = response[0];
-            acceptTeamInvite(invite?.id);
-            dispatch(
-              updateUser({
-                ...user,
-                firstName: invite?.name,
-                inviteUserType: invite?.userType,
-                newUser: true,
-              })
-            );
+      fetchWorkspaces()
+        .unwrap()
+        .then((data) => {
+          if (!isEmpty(data)) {
+            fetchPrincipalInvite();
+            dispatch(authenticate());
           } else {
-            fetchPrincipalInvite().then(({ data: response }) => {
-              if (!isEmpty(response)) {
-                // @ts-ignore
-                navigation.navigate(ZONOAPPROUTES.PRINCIPLE_INVITE_SCREEN);
+            fetchTeamInvite().then(({ data: response }) => {
+              if (response && !isEmpty(response)) {
+                const invite = response[0];
+                dispatch(
+                  updateUser({
+                    ...user,
+                    firstName: invite?.name,
+                    inviteUserType: invite?.userType,
+                    newUser: true,
+                  })
+                );
+                acceptTeamInvite(invite?.id).then(() => {
+                  regenerateToken({
+                    token: user.token,
+                    refreshToken: user.refreshToken,
+                  }).then(() => {
+                    fetchWorkspaces();
+                    getUserPermissions();
+                  });
+                });
+              } else {
+                fetchPrincipalInvite().then(({ data: response }) => {
+                  if (!isEmpty(response)) {
+                    // @ts-ignore
+                    navigation.navigate(ZONOAPPROUTES.PRINCIPLE_INVITE_SCREEN);
+                  }
+                });
               }
             });
           }
         });
-      }
     }
-  }, [workspaces]);
-
-  useEffect(() => {
-    if (acceptTeamInviteResponse?.isSuccess) {
-      if (acceptTeamInviteResponse?.data?.success) {
-        regenerateToken({
-          token: user.token,
-          refreshToken: user.refreshToken,
-        }).then(() => {
-          fetchWorkspaces();
-          getUserPermissions();
-        });
-      }
-    }
-  }, [acceptTeamInviteResponse]);
+  };
 
   return {
     emailOtp,
