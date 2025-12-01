@@ -4,32 +4,78 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheFirst } from 'workbox-strategies';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { createHandlerBoundToURL } from 'workbox-precaching';
+import { APP_VERSION } from '../app-version';
 
 /**
  * -------------------------------------------------------------------
- * 0. Activate immediately & take control
+ * 0. Runtime cache names (versioned)
+ * -------------------------------------------------------------------
+ */
+const RUNTIME_CACHES = {
+  CDN_IMAGES: `cdn-image-cache-${APP_VERSION}`,
+  FONTS: `font-cache-${APP_VERSION}`,
+  CUSTOMER_LIST: `customer-list-cache-${APP_VERSION}`,
+  CUSTOMER_PROFILE: `customer-profile-summary-cache-${APP_VERSION}`,
+  CUSTOMER_ROUTE_LIST: `customer-route-list-cache-${APP_VERSION}`,
+  CUSTOMER_ROUTE_GROUP_MEMBERS: `customer-route-group-members-cache-${APP_VERSION}`,
+  CATALOGUE: `catalogue-cache-${APP_VERSION}`,
+};
+
+const RUNTIME_CACHE_SET = new Set(Object.values(RUNTIME_CACHES));
+
+/**
+ * -------------------------------------------------------------------
+ * 1. Activate immediately & take control
  * -------------------------------------------------------------------
  */
 self.skipWaiting();
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    (async () => {
+      // Delete old runtime caches (keep workbox precache caches)
+      const keys = await caches.keys();
+
+      await Promise.all(
+        keys.map((key) => {
+          // Ignore workbox precache caches – Workbox manages them
+          if (key.startsWith('workbox-precache')) return undefined;
+
+          // Remove any runtime cache that is not from this APP_VERSION
+          if (!RUNTIME_CACHE_SET.has(key)) {
+            return caches.delete(key);
+          }
+
+          return undefined;
+        })
+      );
+
+      // Claim clients so new SW controls all open tabs
+      await self.clients.claim();
+
+      // Optional: force reload all controlled windows so they use the new assets
+      const clients = await self.clients.matchAll({ type: 'window' });
+      clients.forEach((client) => {
+        client.navigate(client.url);
+      });
+    })()
+  );
 });
 
 /**
  * -------------------------------------------------------------------
- * 1. Precache build assets
+ * 2. Precache build assets
  * -------------------------------------------------------------------
  */
 precacheAndRoute(self.__WB_MANIFEST);
 
 /**
- * CDN cache
+ * 3. CDN image cache (image)
  */
 registerRoute(
   ({ url }) => url.origin === 'https://images-qa.zotok.ai', // CDN
   new CacheFirst({
-    cacheName: 'cdn-image-cache',
+    cacheName: RUNTIME_CACHES.CDN_IMAGES,
     plugins: [
       new ExpirationPlugin({
         maxEntries: 200,
@@ -40,16 +86,16 @@ registerRoute(
 );
 
 /**
- * Font assets cache
+ * 4. Font assets cache
  */
 registerRoute(
   ({ url }) => /\.(woff2?|ttf|otf|eot)(\?.*)?$/i.test(url.href),
   new CacheFirst({
-    cacheName: 'font-cache',
+    cacheName: RUNTIME_CACHES.FONTS,
     plugins: [
       new ExpirationPlugin({
         maxEntries: 50,
-        maxAgeSeconds: 60 * 86400,
+        maxAgeSeconds: 60 * 86400, // 60 days
       }),
     ],
   })
@@ -57,7 +103,7 @@ registerRoute(
 
 /**
  * -------------------------------------------------------------------
- * 2. Constants
+ * 5. Constants
  * -------------------------------------------------------------------
  */
 const API_ORIGIN = 'https://api-qa.zotok.ai';
@@ -70,7 +116,7 @@ const CUSTOMER_ROUTE_GROUP_MEMBERS_PATH = '/hub/orgs/api/customer-group/';
 
 /**
  * -------------------------------------------------------------------
- * 3. Utility: manual CacheFirst handler for GET APIs
+ * 6. Utility: manual CacheFirst handler for GET APIs
  * -------------------------------------------------------------------
  */
 const cacheFirstApiHandler =
@@ -108,7 +154,7 @@ const cacheFirstApiHandler =
 
 /**
  * -------------------------------------------------------------------
- * 4. Customer list GET – true CacheFirst (no network if cached)
+ * 7. Customer list GET – true CacheFirst (no network if cached)
  * -------------------------------------------------------------------
  */
 registerRoute(
@@ -116,13 +162,13 @@ registerRoute(
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_LIST_PATH),
-  cacheFirstApiHandler('customer-list-cache'),
+  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_LIST),
   'GET'
 );
 
 /**
  * -------------------------------------------------------------------
- * 5. Customer profile GET – true CacheFirst (no network if cached)
+ * 8. Customer profile GET – true CacheFirst (no network if cached)
  * -------------------------------------------------------------------
  */
 registerRoute(
@@ -130,13 +176,13 @@ registerRoute(
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_PROFILE_PATH),
-  cacheFirstApiHandler('customer-profile-summary-cache'),
+  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_PROFILE),
   'GET'
 );
 
 /**
  * -------------------------------------------------------------------
- * 6. Customer route list GET – true CacheFirst (no network if cached)
+ * 9. Customer route list GET – true CacheFirst (no network if cached)
  * -------------------------------------------------------------------
  */
 registerRoute(
@@ -144,13 +190,13 @@ registerRoute(
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_ROUTE_LIST_PATH),
-  cacheFirstApiHandler('customer-route-list-cache'),
+  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_ROUTE_LIST),
   'GET'
 );
 
 /**
  * -------------------------------------------------------------------
- * 7. Customer route group members GET – true CacheFirst (no network if cached)
+ * 10. Customer route group members GET – true CacheFirst (no network if cached)
  * -------------------------------------------------------------------
  */
 registerRoute(
@@ -158,13 +204,13 @@ registerRoute(
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_ROUTE_GROUP_MEMBERS_PATH),
-  cacheFirstApiHandler('customer-route-group-members-cache'),
+  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_ROUTE_GROUP_MEMBERS),
   'GET'
 );
 
 /**
  * -------------------------------------------------------------------
- * 8. Catalogue POST – body-hash cache
+ * 11. Catalogue POST – body-hash cache
  * -------------------------------------------------------------------
  */
 self.addEventListener('fetch', (event) => {
@@ -179,7 +225,7 @@ self.addEventListener('fetch', (event) => {
   if (isCataloguePost) {
     event.respondWith(
       (async () => {
-        const cacheName = 'catalogue-cache';
+        const cacheName = RUNTIME_CACHES.CATALOGUE;
         const cache = await caches.open(cacheName);
 
         const clonedRequest = req.clone();
@@ -241,16 +287,35 @@ self.addEventListener('fetch', (event) => {
 });
 
 /**
- * registers navigation route after precache is ready and handle offline serving of index.html
+ * 12. SPA navigation route – fresh index when online, cached when offline
  */
-const handler = createHandlerBoundToURL('/index.html');
+const navigationHandler = async () => {
+  // When online, try to fetch a fresh index.html version-busted by APP_VERSION
+  try {
+    return await fetch(`/index.html?v=${encodeURIComponent(APP_VERSION)}`, {
+      cache: 'reload',
+    });
+  } catch (err) {
+    // Offline: fall back to precached index.html
+    const cached = await caches.match('/index.html');
+    if (cached) return cached;
+
+    return new Response('You are offline.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain' },
+    });
+  }
+};
 
 // Register App-Shell route for all navigation requests
 registerRoute(
-  new NavigationRoute(handler, {
+  new NavigationRoute(navigationHandler, {
     denylist: [
       /\/api\//, // do NOT treat API as navigations
       /\/hub\//, // backend routes
+      /\/sockjs-node\//,
+      /\/__vite_ping/,
+      /\/assets\//, // JS/CSS/fonts/images are handled by other routes or precache
     ],
   })
 );

@@ -7,6 +7,8 @@ frontend:
     preBuild:
       commands:
         - 'yarn install --ignore-scripts'
+        - export APP_VERSION="$(date +%Y%m%d%H%M%S)-${AWS_JOB_ID}"
+        - echo "export const APP_VERSION = '$APP_VERSION';" > apps/field-ops-app/src/app-version.ts
         - 'if [ "$DEBUG" = "true" ]; then find apps/cs-app/src/assets/fonts -name "*.otf" -exec file {} \;; fi'
     build:
       commands:
