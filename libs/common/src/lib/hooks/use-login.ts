@@ -12,7 +12,7 @@ import {
   UserData,
   VerifyOTPMutationState,
   VerifyOTPRequest,
-} from '../../types/interface';
+} from '../../../../auth/src/types/interface';
 import { SerializedError } from '@reduxjs/toolkit';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 
