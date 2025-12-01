@@ -506,7 +506,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
           <div className="add-member-to-group-drawer-footer-right">
             <ZoButton onClick={onClose} label="Cancel" className="cancel-btn" />
             <ZoButton
-              onClick={() => onAddMemberClick(selected)}
+              onClick={() => onAddMemberClick()}
               label={drawerVariant === 'both' ? 'Add' : buttonText}
               className="add-btn"
               isLoading={useInternalHandler && isAdding}
