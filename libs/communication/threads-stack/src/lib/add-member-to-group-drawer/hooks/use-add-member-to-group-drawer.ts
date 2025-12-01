@@ -319,21 +319,15 @@ export const useAddMemberToGroupDrawer = ({
 
   useEffect(() => {
     if (updateGroupMembersRes.isSuccess) {
+      fetchChannelDetails();
       clearSelection();
       closeDrawer();
-      fetchChannelDetails();
     }
   }, [updateGroupMembersRes]);
 
   useEffect(() => {
     if (drawerOpen) {
-      if (!groupTeamMembers || groupTeamMembers.length === 0) {
-        setSelected((prev) => ({
-          ...prev,
-          teamMembers: [],
-        }));
-        return;
-      }
+      if (!groupTeamMembers || groupTeamMembers.length === 0) return;
 
       setSelected((prev) => ({
         ...prev,
@@ -344,13 +338,7 @@ export const useAddMemberToGroupDrawer = ({
 
   useEffect(() => {
     if (drawerOpen) {
-      if (!groupCustomers || groupCustomers.length === 0) {
-        setSelected((prev) => ({
-          ...prev,
-          customers: [],
-        }));
-        return;
-      }
+      if (!groupCustomers || groupCustomers.length === 0) return;
 
       setSelected((prev) => ({
         ...prev,
@@ -404,7 +392,7 @@ export const useAddMemberToGroupDrawer = ({
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.data?.data || []
         : fetchCustomersRes?.data?.customers || [],
-    isAdding: addMembersRes?.isLoading,
+    isAdding: updateGroupMembersRes?.isLoading,
     isLoading:
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.isFetching
