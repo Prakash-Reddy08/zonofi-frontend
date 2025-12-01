@@ -4,7 +4,7 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheFirst } from 'workbox-strategies';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { APP_VERSION } from '../app-version';
-import { offlineFallback } from 'workbox-recipes';
+// import { offlineFallback } from 'workbox-recipes';
 
 /* ------------------------------------------
  * 0. RUNTIME CACHES
@@ -90,10 +90,15 @@ registerRoute(
  * 6. FONT CACHE
  * ------------------------------------------ */
 registerRoute(
-  ({ url }) => /\.(woff2?|ttf|otf|eot)(\?.*)?$/i.test(url.href),
+  ({ url, request }) => url.pathname.match(/\.(woff2?|ttf|otf|eot)$/i),
   new CacheFirst({
     cacheName: RUNTIME_CACHES.FONTS,
-    plugins: [new ExpirationPlugin({ maxEntries: 50 })],
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 50,
+        maxAgeSeconds: 60 * 60 * 24 * 60,
+      }),
+    ],
   })
 );
 
@@ -223,19 +228,19 @@ self.addEventListener('fetch', (event) => {
 /* ------------------------------------------
  * 11. Navigation Route (NO reload loop)
  * ------------------------------------------ */
-offlineFallback({
-  pageFallback: '/index.html',
-});
-// const handler = createHandlerBoundToURL('/index.html');
+// offlineFallback({
+//   pageFallback: '/index.html',
+// });
+const handler = createHandlerBoundToURL('/index.html');
 
-// registerRoute(
-//   new NavigationRoute(handler, {
-//     denylist: [
-//       /\/api\//,
-//       /\/hub\//,
-//       /sockjs-node/,
-//       /__vite_ping/,
-//       /\/assets\//,
-//     ],
-//   })
-// );
+registerRoute(
+  new NavigationRoute(handler, {
+    denylist: [
+      /\/api\//,
+      /\/hub\//,
+      /sockjs-node/,
+      /__vite_ping/,
+      /\/assets\//,
+    ],
+  })
+);
