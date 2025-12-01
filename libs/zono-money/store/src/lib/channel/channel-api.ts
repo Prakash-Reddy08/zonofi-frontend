@@ -1,4 +1,4 @@
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 
 export const channelApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({

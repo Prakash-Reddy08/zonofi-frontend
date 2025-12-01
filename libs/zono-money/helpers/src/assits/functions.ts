@@ -46,7 +46,3 @@ export const getBrowserType = () => {
     return BrowserType.DESKTOP;
   }
 };
-
-export const areNil = (args: any[]) => {
-  return _.some(args, (val) => _.isNil(val));
-};

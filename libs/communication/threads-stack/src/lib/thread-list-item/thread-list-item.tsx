@@ -358,8 +358,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             alreadyAdded
               ? SHARED_SVGS.ChechBoxGreySVG
               : selectedTeamMembers?.some((item) => item?.id === teamMember?.id)
-              ? SHARED_SVGS.CheckBoxBlueSVG
-              : SHARED_SVGS.CheckBoxDefault
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.CheckBoxDefault
           }
           style={{
             height: 15,
@@ -861,8 +861,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                   ? loggedInUser === 'distributor'
                     ? ' (You)'
                     : userType === 'seller' && loggedInUser === 'principal'
-                    ? ' (You)'
-                    : ''
+                      ? ' (You)'
+                      : ''
                   : ''
               }`}{' '}
               <MemberChip memberType={memberType} />
@@ -927,7 +927,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 width: '200px',
               }}
             >
-              {channelType !== ChannelTypeEnum.GROUPTHREAD
+              {channelType !== ChannelTypeEnum.GROUPTHREAD ||
+              (channelType === ChannelTypeEnum.GROUPTHREAD &&
+                memberType !== 'guest')
                 ? actions?.map(({ action, icon: Icon, text }) => {
                     const role =
                       member?.roleType === 'ADMIN' ? 'member' : 'admin';
@@ -1046,8 +1048,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const title = titleTruncate(
     userType === 'teamMember'
-      ? teamMember?.employeeName ?? 'NA'
-      : customer?.companyName ?? 'NA',
+      ? (teamMember?.employeeName ?? 'NA')
+      : (customer?.companyName ?? 'NA'),
     50
   );
 
@@ -1467,10 +1469,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 member?.userType === 'M' || member?.userType === 'Member'
                   ? 'member'
                   : member?.userType === 'Sales' || member?.userType === 's'
-                  ? 'sales'
-                  : member?.userType === 'CFA'
-                  ? 'cfa'
-                  : undefined
+                    ? 'sales'
+                    : member?.userType === 'CFA'
+                      ? 'cfa'
+                      : undefined
               )}
               <div className="hr-line" />
             </>

@@ -6,7 +6,6 @@ import {
   BottomSheetModal,
   BottomSheetModalProvider,
 } from '@gorhom/bottom-sheet';
-import moment from 'moment-timezone';
 import { PubNubProvider } from 'pubnub-react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -45,8 +44,8 @@ import {
   dispatch,
   getIsAuthenticated,
   getUserId,
+  getWorkspace,
   getWorkspaceId,
-  getWorkspaceTimezone,
   updateChannelMemberInvite,
   useAppSelector,
   useLazyGetUserChannelGroupsQuery,
@@ -59,6 +58,11 @@ import { isNull } from 'lodash';
 import { CampaignStack } from './campaign-stack';
 import { SalesStack } from './sales-stack';
 import Bugsnag from '@bugsnag/react-native';
+import {
+  i18nService,
+  SupportedCurrency,
+  SupportedLanguage,
+} from '@zonofi/i18n';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -131,7 +135,7 @@ export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserId);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
+  const workspacesDetails = useAppSelector(getWorkspace);
   const shareFileRef = React.useRef<BottomSheetModal>(null);
   const showShareFileModal = () => {
     shareFileRef.current?.present();
@@ -139,10 +143,15 @@ export const RootNavigator = () => {
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
 
   useEffect(() => {
-    if (workspaceTimezone) {
-      moment.tz.setDefault(workspaceTimezone);
+    if (workspacesDetails) {
+      i18nService.updateConfig({
+        currency: workspacesDetails.defaultCurrencyCode as SupportedCurrency,
+        language: workspacesDetails.isoLanguageCode as SupportedLanguage,
+        timezone: workspacesDetails.timeZone,
+        countryCode: workspacesDetails.isoCountryCode,
+      });
     }
-  }, [workspaceTimezone]);
+  }, [workspacesDetails]);
 
   useEffect(() => {
     if (isAuthenticated)
@@ -161,7 +170,7 @@ export const RootNavigator = () => {
 
   React.useEffect(() => {
     if (userId) {
-      pubnub.setUUID(userId);
+      pubnub.setUserId(userId);
       if (isNewrelicStarted) NewRelic.setUserId(userId);
       if (isBugsnagStarted) Bugsnag.setUser(userId);
     }
@@ -198,6 +207,7 @@ export const RootNavigator = () => {
         onStateChange={(state) => {
           if (isNewrelicStarted) NewRelic.onStateChange(state);
         }}
+        navigationInChildEnabled
       >
         <PubNubProvider client={pubnub}>
           <BottomSheetModalProvider>

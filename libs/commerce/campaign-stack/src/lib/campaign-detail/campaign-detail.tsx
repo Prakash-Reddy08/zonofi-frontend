@@ -1,22 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import './campaign-detail.scss';
 import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
-
 import { useCampaignDetail } from './hooks/useCampaignDetail';
 import { CreateCampaign } from '../create-campaigns/CreateCampaigns';
 import {
   CampaignActionType,
-  PublishStatus,
   useAppSelector,
   getActionToastData,
   dispatch,
   updateActionToastDataVisibility,
-  MultiToastType,
   clearAppliedFilter,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { CampaignAttempts } from './section/campaign-attempts';
 import { CampaignProducts } from './section/campaign-products';
@@ -24,7 +22,6 @@ import { useAttempts } from './hooks/useAttempts';
 import { useProductsList } from './hooks/useProductsList';
 import { CampaignLatestInfoToast } from './views/campaign-latest-info-toast';
 import {
-  Button,
   CustomBeacon,
   CustomFooter,
   CustomSvg,
@@ -43,8 +40,6 @@ import {
 } from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
 import { CampaignAudience } from './section/campaign-audience';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { SearchSelectAudienceDrawer } from './views/search-select-audience-drawer';
 
 interface Customer {
   id: string;
@@ -363,13 +358,6 @@ export const CampaignDetail = () => {
             productsdata?.selectedIds?.length > 0) ||
             productsdata?.selectedAllProducts) && (
             <CustomFooter
-              customInnerStyles={{
-                paddingLeft: 16,
-                paddingRight: 16,
-                paddingTop: 8,
-                paddingBottom: 8,
-              }}
-              // position=''
               left={
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <GetString
@@ -386,7 +374,6 @@ export const CampaignDetail = () => {
                   <div
                     onClick={() => {
                       productsdata?.setSelectedIds([]);
-                      productsdata?.setSelectedAllProducts(false);
                     }}
                     style={{ cursor: 'ponter' }}
                   >
@@ -442,12 +429,12 @@ export const CampaignDetail = () => {
                             productsdata?.selectedAllProducts
                               ? `${productsdata?.totalRecords}`
                               : productsdata?.selectedIds?.every((x) =>
-                                  productsdata?.productIds?.includes(
-                                    x?.toString()
+                                    productsdata?.productIds?.includes(
+                                      x?.toString()
+                                    )
                                   )
-                                )
-                              ? `${productsdata?.selectedIds?.length}`
-                              : `${productsdata?.selectedIds?.length}`
+                                ? `${productsdata?.selectedIds?.length}`
+                                : `${productsdata?.selectedIds?.length}`
                           }  ${selectedTab} will be removed from the campaign`,
                           onClick: () => {
                             productsdata?.removeProduct(

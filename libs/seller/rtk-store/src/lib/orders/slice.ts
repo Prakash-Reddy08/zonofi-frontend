@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ordersApi } from './api';
 import {
   CreateOrderRequest,
@@ -27,7 +27,7 @@ import { Platform } from 'react-native';
 
 const SLICE_FEATURE_KEY = 'Orders';
 const emptyPOFileArray: PoFile[] = [];
-interface OrderData {
+export interface OrderState {
   order: CreateOrderResponse | null;
   request: CreateOrderRequest | null;
   principalWorkspaceDetails: PrincipalWorkspaceDetails;
@@ -54,7 +54,7 @@ interface OrderData {
   defaultOrderSourceFiles: OrderSourceFiles[];
 }
 
-export const initialOrderState: OrderData = {
+export const initialOrderState: OrderState = {
   order: null,
   request: null,
   principalWorkspaceDetails: {
@@ -262,7 +262,7 @@ export const ordersSlice = createSlice({
               status: '',
               proratedPriceWithTax: 0,
             };
-            let updatedActiveOrder = {
+            const updatedActiveOrder = {
               ...activeOrder,
               files: activeOrder?.files
                 ? [...activeOrder?.files, newFile]
@@ -518,7 +518,7 @@ export const {
   updateDefaultOrderSourceFiles,
 } = ordersSlice.actions;
 
-export const getOrdersSliceState = (rootState: RootState): OrderData =>
+export const getOrdersSliceState = (rootState: RootState): OrderState =>
   rootState[SLICE_FEATURE_KEY];
 
 // export const getActiveOrder = createSelector(

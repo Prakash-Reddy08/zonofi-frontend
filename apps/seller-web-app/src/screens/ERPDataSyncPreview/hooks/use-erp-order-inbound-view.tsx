@@ -25,7 +25,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import { getTaskTag } from './getTaskStatus';
-import { useJsonToCsv } from 'react-json-csv';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { startCase } from 'lodash';
 import { getData as getParsedData } from '../utils/utils';
 import { ERPDataSyncOrderInboundConfig } from '../configs/order-inbound';
@@ -56,7 +56,7 @@ export const useErpOrderInboundView = (
     useUpdateProcessingStatusMutation();
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
-  const { saveAsCsv } = useJsonToCsv();
+  // CSV export using export-to-csv
   const headers: any = {};
   const [tabs, setTabs] = useState(['All']);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -561,8 +561,8 @@ export const useErpOrderInboundView = (
         let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
           ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
           : fileDataResponse?.data?.records
-          ? fileDataResponse?.data?.records
-          : [];
+            ? fileDataResponse?.data?.records
+            : [];
         if (fileDataResponse?.data?.records[0]?.customerDetails) {
           data = fileDataResponse?.data?.records?.map((i) => {
             const newObj = {
@@ -615,13 +615,19 @@ export const useErpOrderInboundView = (
           return val;
         });
 
-        const csvReport = {
-          data: csvArray ?? [],
-          fields: headers,
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
           filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-        };
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
 
-        saveAsCsv({ ...csvReport });
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
       }
     }
   }, [fileDataResponse]);

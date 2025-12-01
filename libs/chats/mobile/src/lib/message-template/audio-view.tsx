@@ -1,0 +1,217 @@
+import { useCallback, useRef, useState } from 'react';
+import { View, StyleSheet, Animated, ActivityIndicator } from 'react-native';
+import { isEmpty } from 'lodash';
+import Sound from 'react-native-sound';
+import { FileParams, theme } from '@zonofi/common';
+import { TouchableEvent } from '../touchable-event';
+import { ChatSVGS, useHandleMediaDownload } from '@zonofi/chats-common';
+import { ACTUAL_WIDTH } from '../styles';
+import { useFileDownloader } from '../helpers';
+import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
+import { WaveformComp } from './waveform-comp';
+import { useFocusEffect } from '@react-navigation/native';
+
+interface AudioViewParams extends FileParams {
+  onLongPress?: () => void;
+  canDownlaod?: boolean;
+}
+
+const width = ACTUAL_WIDTH / 3;
+const height = 40;
+
+export const AudioView: React.FC<AudioViewParams> = ({
+  link = '',
+  filename = '',
+  canDownlaod = true,
+  onLongPress = () => {},
+  generateLinkParams,
+}) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [pauseTime, setPauseTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const progressAnim = useRef(new Animated.Value(0)).current;
+  const animationRef = useRef<Animated.CompositeAnimation | null>(null);
+  const soundRef = useRef<Sound | null>(null);
+
+  const { downloadFile, loading } = useFileDownloader();
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (soundRef.current) {
+          soundRef.current.stop(() => {
+            soundRef.current?.release();
+            soundRef.current = null;
+          });
+        }
+
+        if (animationRef.current) {
+          animationRef.current.stop();
+          animationRef.current = null;
+        }
+
+        progressAnim.setValue(0);
+        setIsPlaying(false);
+        setPauseTime(0);
+        setAudioDuration(0);
+      };
+    }, [])
+  );
+
+  const onError = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'Error downloading media',
+        responseStatus: 'Error',
+        type: ErrorVariants.DANGER,
+      })
+    );
+  };
+
+  const onSuccess = (url: string, action: 'open' | 'download') => {
+    if (action === 'open') {
+      playAudio(url);
+    } else if (action === 'download') {
+      downloadFile(url, filename);
+    }
+  };
+
+  const { getMedia, isLoading } = useHandleMediaDownload({
+    onSuccess,
+    onError,
+    filename,
+    link,
+  });
+
+  const onMediaLink = async (action: 'open' | 'download') => {
+    if (generateLinkParams) await getMedia(generateLinkParams, action);
+    else if (link) onSuccess(link, action);
+  };
+
+  // 🎵 Play audio and sync animation
+  const playAudio = (url: string) => {
+    if (soundRef.current) {
+      // If already playing, stop and release the old one
+      soundRef.current.stop(() => soundRef.current?.release());
+      soundRef.current = null;
+    }
+
+    Sound.setCategory('Playback');
+    const sound = new Sound(url, '', (error) => {
+      if (error) return;
+
+      soundRef.current = sound;
+      const durationMs = sound.getDuration() * 1000;
+      setAudioDuration(durationMs);
+      setPauseTime(0);
+      progressAnim.setValue(0);
+
+      startAnimation(durationMs, 0);
+      setIsPlaying(true);
+
+      sound.play((success) => {
+        setIsPlaying(false);
+        if (success) {
+          progressAnim.setValue(1);
+          setPauseTime(0);
+          setTimeout(() => progressAnim.setValue(0), 500);
+        }
+      });
+    });
+  };
+
+  const startAnimation = (durationMs: number, fromValue = pauseTime) => {
+    const remaining = 1 - fromValue;
+    const remainingDuration = durationMs * remaining;
+
+    animationRef.current = Animated.timing(progressAnim, {
+      toValue: 1,
+      duration: remainingDuration,
+      useNativeDriver: false,
+    });
+
+    animationRef.current.start();
+  };
+
+  // Handle play/pause toggle
+  const togglePlay = () => {
+    const sound = soundRef.current;
+    if (!sound) {
+      onMediaLink('open');
+      return;
+    }
+
+    if (isPlaying) {
+      sound.pause();
+      animationRef.current?.stop();
+      setIsPlaying(false);
+
+      sound.getCurrentTime((time) => {
+        const duration = sound.getDuration();
+        const progress = duration ? time / duration : 0;
+        setPauseTime(progress);
+        progressAnim.setValue(progress);
+      });
+    } else {
+      // Resume logic
+      const duration = sound.getDuration();
+      const fromSec = pauseTime * duration;
+
+      sound.setCurrentTime(fromSec);
+      startAnimation(audioDuration, pauseTime);
+      setIsPlaying(true);
+
+      sound.play((success) => {
+        setIsPlaying(false);
+        if (success) {
+          progressAnim.setValue(1);
+          setPauseTime(0);
+          setTimeout(() => progressAnim.setValue(0), 500);
+        }
+      });
+    }
+  };
+
+  return (
+    <View style={styles.wrapper}>
+      <TouchableEvent
+        disabled={isEmpty(filename) || isLoading}
+        onPress={togglePlay}
+        onLongPress={() => onLongPress?.()}
+        style={{ opacity: isEmpty(filename) || isLoading ? 0.6 : 1 }}
+      >
+        {isPlaying ? <ChatSVGS.PauseIcon /> : <ChatSVGS.PlayIcon />}
+      </TouchableEvent>
+
+      {/* waveform */}
+      <WaveformComp width={width} height={height} progressAnim={progressAnim} />
+
+      {canDownlaod && generateLinkParams && (
+        <TouchableEvent
+          disabled={isEmpty(filename)}
+          onPress={(e) => {
+            e.stopPropagation();
+            onMediaLink('download');
+          }}
+        >
+          {loading || isLoading ? (
+            <ActivityIndicator size={20} color={theme.text.highlight} />
+          ) : (
+            <ChatSVGS.DownloadIcon />
+          )}
+        </TouchableEvent>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  wrapper: {
+    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 5,
+    gap: 12,
+  },
+});

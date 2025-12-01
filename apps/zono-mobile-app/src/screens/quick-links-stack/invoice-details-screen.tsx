@@ -68,9 +68,7 @@ export const InvoiceDetailsScreen: React.FC<
     {
       text: Strings.DOWNLOAD,
       onPress: () => {
-        const fileName = `invoice-${
-          invoiceDetailsRes?.data?.id
-        }-${moment().format('DD-YYYY-MM')}`;
+        const fileName = `invoice-${invoiceDetailsRes?.data?.id}-${moment().format('DD-YYYY-MM')}`;
 
         downloadFile({
           filename: fileName,

@@ -71,14 +71,10 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
     const requestObject = {
       endDate: !isEmpty(selectedDateFilters)
-        ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 23:59:59`
+        ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`
         : endDate,
       startDate: !isEmpty(selectedDateFilters)
-        ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 00:00:00`
+        ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 00:00:00`
         : startDate,
       pageNo: pageNo,
       pageSize: pageSize,
@@ -120,6 +116,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
             paymentId: eachPayment?.paymentRefCode,
             paymentDate: eachPayment?.paymentDate,
             amount: eachPayment?.amountPaid,
+            status: eachPayment?.status,
             paymentType: eachPayment?.paymentMode,
             invoiceRefCode: formatInvoices(eachPayment?.invoices),
             paymentRefCode: eachPayment?.paymentRefCode,

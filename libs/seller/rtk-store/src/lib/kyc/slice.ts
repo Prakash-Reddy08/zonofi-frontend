@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { kycApi } from './api';
 import { KycStatusResponse, KycSummary, PanImage } from './model';
 

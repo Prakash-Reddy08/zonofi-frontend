@@ -7,15 +7,19 @@ import {
   BannerTypeKeys,
   FileParams,
   TemplateComponentsProps,
+  ContactItem,
 } from '@zonofi/common';
 import { VideoView } from './video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
 import { AudioBubble } from './audio-bubble/audio-bubble';
+import { ContactView } from './contact-view';
+import { Avatar } from '../avatar';
 
 export const TemplateComponents = (
-  variant: MessageVariant
+  variant: MessageVariant,
+  userName?: string
 ): TemplateComponentsProps => ({
   header: (_: string, text: string) =>
     text.length > 0 ? (
@@ -136,8 +140,20 @@ export const TemplateComponents = (
     return <MessageBody text={text} />;
   },
   contact: (_: string, text: string, contactData?: any) => {
-    if (contactData?.displayName || contactData?.vcard) {
-      const { displayName, phoneNumber } = contactData;
+    // Handle both single contact and array of contacts
+    const contacts: ContactItem[] = Array.isArray(contactData)
+      ? contactData
+      : contactData
+        ? [contactData]
+        : [];
+
+    if (contacts.length === 0) {
+      return <MessageBody text={text} />;
+    }
+
+    // Single contact - show full card
+    if (contacts.length === 1) {
+      const { displayName, phoneNumber } = contacts[0];
       return (
         <div
           key="contact-card"
@@ -150,12 +166,6 @@ export const TemplateComponents = (
             cursor: 'pointer',
             marginTop: '8px',
           }}
-          onClick={() => {
-            // Open contact in phone dialer if phone number is available
-            // if (phoneNumber) {
-            //   window.open(`tel:${phoneNumber}`, '_self');
-            // }
-          }}
         >
           <div
             style={{
@@ -164,23 +174,12 @@ export const TemplateComponents = (
               gap: '12px',
             }}
           >
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '50%',
-                backgroundColor: theme.nameColors?.[0] || '#632BB5',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-                fontSize: '20px',
-                fontWeight: 'bold',
-                flexShrink: 0,
-              }}
-            >
-              {displayName?.charAt(0)?.toUpperCase() || '?'}
-            </div>
+            <Avatar
+              id={phoneNumber || displayName || '-'}
+              title={displayName || 'Unknown'}
+              variant="user"
+              size="medium"
+            />
             <div
               style={{
                 flex: 1,
@@ -216,6 +215,8 @@ export const TemplateComponents = (
         </div>
       );
     }
-    return <MessageBody text={text} />;
+
+    // Multiple contacts - show compact view with "View all" button
+    return <ContactView contacts={contacts} userName={userName || ''} />;
   },
 });

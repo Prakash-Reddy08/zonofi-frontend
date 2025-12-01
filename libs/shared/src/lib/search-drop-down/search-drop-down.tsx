@@ -8,7 +8,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from '../helpers/responsive-native';
 import Icon from 'react-native-easy-icon';
 import { DropDownOptions } from '../types';
 import { Text } from 'react-native';

@@ -29,8 +29,8 @@ export const downloadOrder = async ({
   const contentType = isCsv
     ? 'text/csv'
     : isXlsx
-    ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    : 'application/pdf';
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      : 'application/pdf';
   const fileExtension = isCsv ? '.csv' : isXlsx ? '.xlsx' : '.pdf';
 
   // Fetch the file

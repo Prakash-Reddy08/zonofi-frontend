@@ -605,9 +605,7 @@ const CFAsTab: React.FC<{
 
         {data?.divisionSummary?.length > 0 && (
           <button
-            className={`edit-button ${
-              isTourActive ? 'edit-button-disabled' : ''
-            }`}
+            className={`edit-button ${isTourActive ? 'edit-button-disabled' : ''}`}
             onClick={() =>
               !isTourActive && !isEditing
                 ? setIsEditing(true)

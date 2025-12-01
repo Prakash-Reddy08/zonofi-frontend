@@ -56,9 +56,8 @@ const recurseCategory = (
 ) => {
   if (categoryInput.children.length) {
     for (let i = 0; i < categoryInput.children.length; i++) {
-      categoryInput.children[
-        i
-      ].name = `${categoryInput.name}-${categoryInput.children[i].name}`;
+      categoryInput.children[i].name =
+        `${categoryInput.name}-${categoryInput.children[i].name}`;
       recurseCategory(categoryInput.children[i], categoryOutput);
     }
   } else {

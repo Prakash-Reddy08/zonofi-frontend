@@ -25,6 +25,7 @@ interface HeaderWithStepsProps {
   searchPlaceHolder?: string;
   showSearchBar?: boolean;
   autoFocus?: boolean;
+  hideSteps?: boolean;
 
   onGoBack?: (() => void) | false;
   onSearchClick?: (() => void) | false;
@@ -44,6 +45,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   searchPlaceHolder = '',
   showSearchBar = false,
   autoFocus = false,
+  hideSteps = false,
 
   onGoBack,
   onCrossPress,
@@ -192,92 +194,97 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           globalStyles.mT12,
         ]}
       />
-      <ScrollView
-        ref={scrollViewRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={[
-          globalStyles.pV8,
-          globalStyles.pH16,
-          { backgroundColor: stepsBackgroundColor },
-        ]}
-      >
-        {steps.map((item) => {
-          const isCurrent = item.id === currentStep;
-          const isPassed = item.id < currentStep;
-          const isUpcoming = item.id > currentStep;
+      {!hideSteps && (
+        <>
+          <ScrollView
+            ref={scrollViewRef}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={[
+              globalStyles.pV8,
+              globalStyles.pH16,
+              { backgroundColor: stepsBackgroundColor },
+            ]}
+          >
+            {steps.map((item) => {
+              const isCurrent = item.id === currentStep;
+              const isPassed = item.id < currentStep;
+              const isUpcoming = item.id > currentStep;
 
-          return (
-            <View key={item.id}>
-              <View>
-                <View
-                  style={[
-                    globalStyles.alCentJcCenter,
-                    globalStyles.borderWidth1,
-                    globalStyles.borderRd100,
-                    globalStyles.WH20,
-                    isCurrent && {
-                      backgroundColor: colors['lightTheme'].black,
-                      borderColor: colors['lightTheme'].black,
-                    },
-                    isUpcoming && {
-                      backgroundColor: isUpcomingBackgroundColor,
-                      borderStyle: 'dashed',
-                      borderColor: colors['lightTheme'].ashGray,
-                    },
-                    isPassed && {
-                      backgroundColor: colors['lightTheme'].limeGreen,
-                      borderColor: colors['lightTheme'].limeGreen,
-                    },
-                  ]}
-                >
+              return (
+                <View key={item.id}>
+                  <View>
+                    <View
+                      style={[
+                        globalStyles.alCentJcCenter,
+                        globalStyles.borderWidth1,
+                        globalStyles.borderRd100,
+                        globalStyles.WH20,
+                        isCurrent && {
+                          backgroundColor: colors['lightTheme'].black,
+                          borderColor: colors['lightTheme'].black,
+                        },
+                        isUpcoming && {
+                          backgroundColor: isUpcomingBackgroundColor,
+                          borderStyle: 'dashed',
+                          borderColor: colors['lightTheme'].ashGray,
+                        },
+                        isPassed && {
+                          backgroundColor: colors['lightTheme'].limeGreen,
+                          borderColor: colors['lightTheme'].limeGreen,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium10,
+                          { color: colors['lightTheme'].black },
+                          isCurrent && { color: colors['lightTheme'].white },
+                          isPassed && { color: colors['lightTheme'].white },
+                        ]}
+                      >
+                        {item.id}
+                      </Text>
+                    </View>
+                    {item.id < steps.length && (
+                      <View
+                        style={[
+                          globalStyles.borderRd8,
+                          globalStyles.mL24,
+                          globalStyles.mTMinus10,
+                          globalStyles.mR4,
+                          globalStyles.width72,
+                          globalStyles.height2,
+                          { backgroundColor: colors['lightTheme'].ashGray },
+                          isPassed && {
+                            backgroundColor: colors['lightTheme'].limeGreen,
+                          },
+                        ]}
+                      />
+                    )}
+                  </View>
                   <Text
                     style={[
                       globalStyles.ttHovesMedium10,
-                      { color: colors['lightTheme'].black },
-                      isCurrent && { color: colors['lightTheme'].white },
-                      isPassed && { color: colors['lightTheme'].white },
+                      item.id < 5 && globalStyles.mT10,
+                      { color: colors['lightTheme'].dimGray },
+                      isPassed && { color: colors['lightTheme'].limeGreen },
+                      isCurrent && { color: colors['lightTheme'].black },
                     ]}
                   >
-                    {item.id}
+                    {item.label}
                   </Text>
                 </View>
-                {item.id < steps.length && (
-                  <View
-                    style={[
-                      globalStyles.borderRd8,
-                      globalStyles.mL24,
-                      globalStyles.mTMinus10,
-                      globalStyles.mR4,
-                      globalStyles.width72,
-                      globalStyles.height2,
-                      { backgroundColor: colors['lightTheme'].ashGray },
-                      isPassed && {
-                        backgroundColor: colors['lightTheme'].limeGreen,
-                      },
-                    ]}
-                  />
-                )}
-              </View>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium10,
-                  item.id < 5 && globalStyles.mT10,
-                  { color: colors['lightTheme'].dimGray },
-                  isPassed && { color: colors['lightTheme'].limeGreen },
-                  isCurrent && { color: colors['lightTheme'].black },
-                ]}
-              >
-                {item.label}
-              </Text>
-            </View>
-          );
-        })}
-      </ScrollView>
+              );
+            })}
+          </ScrollView>
+          <Divider
+            style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+          />
+        </>
+      )}
+
       <Toast />
-      <Divider
-        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
-      />
     </View>
   );
 };

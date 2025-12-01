@@ -134,7 +134,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                 }`}
                 truncateValue={28}
                 color="#595959"
-                fontSize={11}
+                fontSize={12}
               />
             </span>
             {(product && 'facets' in product ? product?.facets : [])?.length !==

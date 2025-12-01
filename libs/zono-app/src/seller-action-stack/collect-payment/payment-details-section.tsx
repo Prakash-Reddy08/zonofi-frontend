@@ -8,6 +8,7 @@ import {
   PaymentDetailsState,
   PaymentFieldKeys,
   PaymentFieldState,
+  PaymentModeType,
 } from '../../types';
 import {
   AnimatedDatePicker,
@@ -24,6 +25,7 @@ import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { AnimatedPaymentInput } from './animated-payment-input';
 import { Strings } from '../../locales';
+import { getCurrencySign } from '@zonofi/common';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -75,6 +77,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 valueType="value"
               />
             );
+
           case 'date':
             return (
               <AnimatedDatePicker
@@ -98,6 +101,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 onConfirmSingle={(params) => onConfirmDateTime(params, 'date')}
               />
             );
+
           case 'time':
             return (
               <AnimatedTimePicker
@@ -114,16 +118,23 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 onConfirmTime={(params) => onConfirmDateTime(params, 'time')}
               />
             );
+
           default:
             return (
               <AnimatedPaymentInput
                 key={index}
                 label={label}
                 value={String(currentValue)}
-                prefix={item?.prefix || undefined}
+                prefix={item?.prefix ? getCurrencySign() : ''}
                 onChangeText={(text) => handleValueChange(item.key, text)}
                 containerStyle={[globalStyles.width100, globalStyles.mB24]}
                 labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
+                keyboardType={item?.keyboardType}
+                validateInput={
+                  item.key === PaymentFieldKeys.AMOUNT_PAID
+                    ? item?.validateInput
+                    : undefined
+                }
               />
             );
         }
@@ -133,9 +144,14 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
 
     const renderPaymentFields = useMemo(() => {
       const defaultFields = [...defaultPaymentDetails];
+      const selectedMode = paymentState?.selectedPaymentMode ?? '';
 
-      const paymentModeFields = paymentState.selectedPaymentMode
-        ? [...paymentTypeFields[paymentState.selectedPaymentMode]] || []
+      const selectedModeFields = selectedMode
+        ? paymentTypeFields[selectedMode as PaymentModeType]
+        : [];
+
+      const paymentModeFields = Array.isArray(selectedModeFields)
+        ? [...selectedModeFields]
         : [];
 
       const narrationIndex = paymentModeFields.findIndex(
@@ -157,7 +173,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
           {renderInputField(field, index)}
         </View>
       ));
-    }, [paymentState.selectedPaymentMode, renderInputField]);
+    }, [paymentState?.selectedPaymentMode, renderInputField]);
 
     return (
       <View style={[globalStyles.mT24]}>

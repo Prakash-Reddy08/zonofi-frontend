@@ -10,12 +10,19 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH } from '../../constants';
 import { TouchableEvent } from '../../common';
-import { ThreadsScreenTabs } from '../../types';
+import {
+  FilterSelectionItemOptions,
+  InviteUserType,
+  ThreadsScreenTabs,
+} from '../../types';
 import { Strings } from '../../locales';
+import { ConversationFilterComp, CustomerFilterComp } from '../threads-list';
 
 interface ThreadsTabNavigatorProps {
   selectedTab: number;
   onTabPress: (val: number) => void;
+  onFilterPress?: () => void;
+  openAppliedFilters?: (filter: FilterSelectionItemOptions) => void;
 }
 
 const MIN_TAB_WIDTH = ACTUAL_WIDTH / 3;
@@ -24,6 +31,7 @@ interface ThreadsTabData {
   headerText: string;
   hasUnread: boolean;
   eventType?: TrackEventType;
+  chipFilterComp?: React.ReactNode;
 }
 
 export const ThreadsTabNavigator = forwardRef(
@@ -31,6 +39,8 @@ export const ThreadsTabNavigator = forwardRef(
     const workspace = useAppSelector(getWorkspace);
     const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
     const loggedInUser = useGetLoggedInUserType();
+
+    const { onFilterPress, openAppliedFilters, selectedTab } = props;
 
     const {
       customerThreadUnreadCount,
@@ -40,29 +50,44 @@ export const ThreadsTabNavigator = forwardRef(
 
     const threadsData: Partial<Record<ThreadsScreenTabs, ThreadsTabData>> =
       useMemo(() => {
-        const data: Partial<Record<ThreadsScreenTabs, ThreadsTabData>> = {
-          [ThreadsScreenTabs.Routes]: {
+        const data: Partial<Record<ThreadsScreenTabs, ThreadsTabData>> = {};
+
+        if (loggedInUser === InviteUserType.SALES_LOWER) {
+          data[ThreadsScreenTabs.Routes] = {
             headerText: Strings.ROUTES,
             hasUnread: false,
-          },
-          [ThreadsScreenTabs.Customers]: {
-            headerText: isBuyerAndSeller ? Strings.PARTIES : Strings.CUSTOMERS,
-            hasUnread: customerThreadUnreadCount > 0,
-          },
-          [ThreadsScreenTabs.Issues]: {
-            headerText: Strings.ISSUES,
-            hasUnread: issueThreadUnreadCount > 0,
-            eventType: TrackEventType.CLICK_ISSUES,
-          },
-          [ThreadsScreenTabs.Groups]: {
-            headerText: Strings.GROUPS,
-            hasUnread: groupThreadUnreadCount > 0,
-          },
+          };
+        } else {
+          data[ThreadsScreenTabs.Conversations] = {
+            headerText: Strings.CONVERSATIONS,
+            hasUnread: false,
+            chipFilterComp: (
+              <ConversationFilterComp
+                onFilterPress={onFilterPress}
+                openAppliedFilters={openAppliedFilters}
+              />
+            ),
+          };
+        }
+
+        // Common tabs
+        data[ThreadsScreenTabs.Customers] = {
+          headerText: isBuyerAndSeller ? Strings.PARTIES : Strings.CUSTOMERS,
+          hasUnread: customerThreadUnreadCount > 0,
+          chipFilterComp: <CustomerFilterComp onFilterPress={onFilterPress} />,
         };
 
-        if (loggedInUser !== 'sales') {
-          delete data[ThreadsScreenTabs.Routes];
-        }
+        data[ThreadsScreenTabs.Groups] = {
+          headerText: Strings.GROUPS,
+          hasUnread: groupThreadUnreadCount > 0,
+        };
+
+        data[ThreadsScreenTabs.Issues] = {
+          headerText: Strings.ISSUES,
+          hasUnread: issueThreadUnreadCount > 0,
+          eventType: TrackEventType.CLICK_ISSUES,
+        };
+
         return data;
       }, [
         customerThreadUnreadCount,
@@ -72,21 +97,21 @@ export const ThreadsTabNavigator = forwardRef(
         loggedInUser,
       ]);
 
+    const activeChipFilter = useMemo(() => {
+      return Object.values(threadsData)[selectedTab]?.chipFilterComp ?? null;
+    }, [threadsData, selectedTab]);
+
     return (
       <View>
         <ScrollView
           ref={ref}
           style={[
             globalStyles.borderBWith1,
-            {
-              borderBottomColor: colors['lightTheme'].background,
-            },
+            { borderBottomColor: colors['lightTheme'].background },
           ]}
           contentContainerStyle={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
+            { backgroundColor: colors['lightTheme'].white },
           ]}
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -95,6 +120,7 @@ export const ThreadsTabNavigator = forwardRef(
             <ThreadsTab key={id} {...props} {...item} id={index} />
           ))}
         </ScrollView>
+        {activeChipFilter && <View>{activeChipFilter}</View>}
       </View>
     );
   }

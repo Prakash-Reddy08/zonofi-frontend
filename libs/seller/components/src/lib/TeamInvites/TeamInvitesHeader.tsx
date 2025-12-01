@@ -40,6 +40,7 @@ import {
   useAppSelector,
   getWorkspace,
   CreateTeamMemberDropDown,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
 import {
@@ -393,8 +394,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           teamDetails?.type === 'Member (Default)'
             ? 'M'
             : teamDetails?.type === 'Member'
-            ? 'M'
-            : teamDetails?.type,
+              ? 'M'
+              : teamDetails?.type,
         roleIds: roles,
         divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
         CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
@@ -573,14 +574,14 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 .map((y) => y?.name)
             : divisionsResponse?.data?.divisions?.map((y) => y.name)
           : searchInput.length > 0 && !clear
-          ? CFAResponse?.data?.cfas
-              ?.filter((x) =>
-                x.supplierName
-                  ?.toLowerCase()
-                  .includes(searchInput.toLowerCase())
-              )
-              .map((y) => y?.supplierName)
-          : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+            ? CFAResponse?.data?.cfas
+                ?.filter((x) =>
+                  x.supplierName
+                    ?.toLowerCase()
+                    .includes(searchInput.toLowerCase())
+                )
+                .map((y) => y?.supplierName)
+            : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
       const names = clear
         ? list?.map((x) => x[key])
         : itemList?.map((x) => x[key]);
@@ -879,10 +880,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               inputItem[item?.name]?.errorType === 'required'
                 ? 'Required field'
                 : inputItem[item?.name]?.errorType === 'invalid'
-                ? 'Invalid'
-                : !isEmpty(inputItem[item?.name]?.errorType)
-                ? inputItem[item?.name]?.errorType
-                : null
+                  ? 'Invalid'
+                  : !isEmpty(inputItem[item?.name]?.errorType)
+                    ? inputItem[item?.name]?.errorType
+                    : null
             }
           />
         );

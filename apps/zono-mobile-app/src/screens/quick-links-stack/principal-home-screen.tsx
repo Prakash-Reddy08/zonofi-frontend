@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, ScrollView, Image, Pressable, Linking } from 'react-native';
 import {
-  FeedsModal,
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
   Strings,
@@ -43,8 +42,6 @@ export const PrincipalHomeScreen: React.FC<
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
-
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
   const allCampaigns = getCampaigns(store.getState());
 
@@ -334,11 +331,6 @@ export const PrincipalHomeScreen: React.FC<
               textStyles={[fonts.ttHovesRegular]}
             />
           )}
-          <FeedsModal
-            ref={bottomSheetModalRef}
-            entityTypes={[EntityType.Order, EntityType.Claim]}
-            navigation={navigation}
-          />
         </View>
       </ScrollView>
     </ScreenWrapper>

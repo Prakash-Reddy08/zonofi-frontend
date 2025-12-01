@@ -16,7 +16,7 @@ export const usePagination = () => {
       isUninitialized: boolean;
       isError: boolean;
       isFetching?: boolean;
-    }
+    },
   >(
     response: T,
     data: any,

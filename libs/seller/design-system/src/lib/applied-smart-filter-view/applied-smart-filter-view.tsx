@@ -20,7 +20,7 @@ import {
   updateListInputItemWithSearch,
   TreeInput,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -51,6 +51,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
+  const [isFilterChanged, setIsFilterChanged] = useState(false);
+
   const getSelectedListItemFilters = () => {
     let hasSelectedValues = false;
     loopOuter: for (const key in filterInputs.listInputItem) {
@@ -382,7 +384,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         style={[
                           styles.filterContainer,
                           {
+                            gap: 4,
                             padding: 4,
+                            margin: 0,
                           },
                         ]}
                       >
@@ -392,7 +396,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             {
                               backgroundColor: theme.enableEdit
                                 ? colors.white.color
-                                : '#6BBE4D',
+                                : '#164B68',
                             },
                           ]}
                         >
@@ -412,17 +416,17 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           style={[
                             styles.regularText,
                             {
-                              color: theme.text.primary,
+                              color: '#000',
                               ...theme.fontConfig.regular,
                               minWidth: 78,
-                              marginLeft: 4,
-                              marginRight: 0,
+                              fontSize: 14,
+                              fontWeight: '400',
                             },
                           ]}
                         >
                           {key}
                         </Text>
-                        <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
+                        {/* <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
                           <Icon
                             type="font-awesome"
                             name={
@@ -433,8 +437,29 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                             color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
                             size={18}
                           />
-                        </View>
-                        <div>
+                        </View> */}
+                        <div style={{ paddingTop: 1, marginInline: 2 }}>
+                          {dropDown?.id === key && dropDown.isOpen ? (
+                            <SHARED_SVGS.SelectArrowUpComp
+                              width={20}
+                              height={20}
+                              style={{
+                                fill: theme.enableEdit ? '#cfcdcc' : '#9295A5',
+                                transition: 'transform 0.2s ease',
+                              }}
+                            />
+                          ) : (
+                            <SHARED_SVGS.SelectArrowDownComp
+                              width={20}
+                              height={20}
+                              style={{
+                                fill: theme.enableEdit ? '#cfcdcc' : '#9295A5',
+                                transition: 'transform 0.2s ease',
+                              }}
+                            />
+                          )}
+                        </div>
+                        {/* <div>
                           <TouchableOpacity
                             style={[
                               styles.circle,
@@ -456,6 +481,25 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                               color={colors.grey.secondary}
                             />
                           </TouchableOpacity>
+                        </div> */}
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            marginRight: 4,
+                          }}
+                          onClick={() => handleItemCancellation(key)}
+                        >
+                          <SHARED_SVGS.CloseIconNewComp
+                            width={16}
+                            height={16}
+                            style={{
+                              fill: colors.grey.tertiary,
+                              transition: 'all 0.2s ease',
+                            }}
+                          />
                         </div>
                       </View>
                     )
@@ -478,7 +522,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     inputItem
                       .filter((x) => x.selected)
                       .map((item, index) => (
-                        <div className="applyfilter_hover">
+                        // inputItem?.map((item, index) => (
+                        <div className="applyfilter_hover" key={index}>
                           <View
                             style={[
                               styles.filterContainer,
@@ -486,22 +531,37 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                 // backgroundColor: theme.enableEdit
                                 //   ? theme.secondary
                                 //   : theme.primary,
-                                paddingHorizontal: 0,
                                 width: '100%',
                                 borderWidth: 0,
                                 borderBottomWidth: 0,
                                 borderRadius: 0,
                                 margin: 0,
                                 padding: 0,
+                                paddingHorizontal: 16,
                                 justifyContent: 'flex-start',
                                 alignItems: 'center',
                               },
                             ]}
                             key={index}
                           >
-                            <Checkbox
+                            {/* <Checkbox
+                              // checked={item.selected}
+                              onChange={(e) => {
+                                const updatedValue = inputItem.map((opt) =>
+                                  opt.id === item.id
+                                    ? { ...opt, selected: e.target.checked }
+                                    : { ...opt }
+                                );
+                                dispatch(
+                                  updateListInputItem({
+                                    value: updatedValue,
+                                    key: key,
+                                  })
+                                );
+                                setIsFilterChanged(true);
+                              }}
                               sx={{
-                                color: '#ccc', // Unchecked state color
+                                color: '#999', // Unchecked state color
                                 padding: '2px',
                                 borderRadius: 0,
                                 margin: '0 4px',
@@ -519,7 +579,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                                   backgroundColor: 'rgba(107, 190, 77, 0.1)', // Hover effect for checkbox
                                 },
                               }}
-                            />
+                            /> */}
                             <Text
                               style={[
                                 styles.regularText,
@@ -557,15 +617,18 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                           </View>
                         </div>
                       ))}
-                  <div style={{ textAlign: 'center', margin: '4px 8px 0' }}>
+                  {/* <div style={{ textAlign: 'center', margin: '4px 8px 0' }}>
                     <Button
                       variant="contained"
                       color="primary"
+                      disabled={!isFilterChanged}
                       sx={{
-                        width: '100%', // Full width button
+                        width: '100%',
                         padding: '4px 0px',
                         borderRadius: '4px',
-                        backgroundColor: 'rgb(52, 167, 232)', // Use theme primary color
+                        backgroundColor: isFilterChanged
+                          ? 'rgb(52, 167, 232)'
+                          : 'rgba(52, 167, 232, 0.5)',
                         minWidth: 'inherit',
                         textTransform: 'inherit',
                         fontSize: '14px',
@@ -573,23 +636,24 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         boxShadow: 'none',
                         margin: 'auto',
                         '&:hover': {
-                          backgroundColor:
-                            'rgb(52, 167, 232)' || 'rgb(52, 167, 232)', // Hover color
+                          backgroundColor: isFilterChanged
+                            ? 'rgb(52, 167, 232)'
+                            : 'rgba(52, 167, 232, 0.5)',
                           boxShadow: 'none',
                         },
                       }}
                       onClick={() => {
-                        // Your apply filters logic here
                         console.log('Apply Filters clicked');
                         // Example: Close the popup and apply filters
                         setDropdown({ id: key, isOpen: false });
                         // You might also want to dispatch an action to apply the filters
                         // dispatch(applyFiltersAction());
+                        setIsFilterChanged(false);
                       }}
                     >
                       Apply Filter
                     </Button>
-                  </div>
+                  </div> */}
                 </Popup>
               )
             );
@@ -758,7 +822,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         >
           <span
             style={{
-              ...theme.fontConfig.bold,
+              ...theme.fontConfig.regular,
               fontSize: 14,
               whiteSpace: 'nowrap',
             }}
@@ -789,9 +853,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           >
             <Text
               style={{
-                color: theme.enableEdit ? colors.white.color : '#6BBE4D',
+                color: theme.enableEdit ? colors.white.color : '#DD360C',
                 fontSize: 14,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               Clear All Filters

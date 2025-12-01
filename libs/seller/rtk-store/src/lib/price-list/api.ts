@@ -1,13 +1,15 @@
 import { getQueryParams } from '@zonofi/common';
 import { Api } from '../api';
 import {
-  ListInputItemOptions,
-  SiftScreenEnum,
-  addListInputItems,
   mapDataToInputItems,
   mapDataToInputItemsFromAppliedFilter,
+} from '../filter/helpers';
+import {
+  addListInputItems,
+  getAppliedFilters,
   updateSiftByScreen,
-} from '../filter';
+} from '../filter/slice';
+import { ListInputItemOptions, SiftScreenEnum } from '../filter/model';
 import { Products, ProductsRequestBody } from '../products';
 import {
   PriceListResponse,
@@ -26,6 +28,7 @@ import {
   GetPriceListCriteriaListRequest,
 } from './model';
 import { updatePriceListSearchData } from './slice';
+import { RootState } from '../root/root-types';
 
 export const priceListApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -139,8 +142,10 @@ export const priceListApi = Api.injectEndpoints({
           body: priceListFilterReq,
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         queryFulfilled.then((response) => {
+          const state = getState() as RootState;
+          const appliedFilters = getAppliedFilters(state);
           const criteriaList = response?.data?.criteria?.map((item) => ({
             id: item,
             name: item,
@@ -151,6 +156,7 @@ export const priceListApi = Api.injectEndpoints({
           }));
 
           const customer = mapDataToInputItemsFromAppliedFilter(
+            appliedFilters,
             response?.data?.customers ?? [],
             'id',
             'name',
@@ -158,6 +164,7 @@ export const priceListApi = Api.injectEndpoints({
           )?.filter((x: any) => x.value);
 
           const cfa = mapDataToInputItemsFromAppliedFilter(
+            appliedFilters,
             response?.data?.cfa,
             'id',
             'name',
@@ -165,6 +172,7 @@ export const priceListApi = Api.injectEndpoints({
           )?.filter((x: any) => x.value);
 
           const segments = mapDataToInputItemsFromAppliedFilter(
+            appliedFilters,
             response?.data?.segment,
             'channelId',
             'channelName',
@@ -172,6 +180,7 @@ export const priceListApi = Api.injectEndpoints({
           )?.filter((x: any) => x.value);
 
           const criteria = mapDataToInputItemsFromAppliedFilter(
+            appliedFilters,
             criteriaList,
             'id',
             'name',
@@ -179,6 +188,7 @@ export const priceListApi = Api.injectEndpoints({
           )?.filter((x: any) => x.value);
 
           const status = mapDataToInputItemsFromAppliedFilter(
+            appliedFilters,
             statusList,
             'id',
             'name',

@@ -1,4 +1,4 @@
-import { RootState } from '../root/ReduxStore.store';
+import { RootState } from '../root/root-types';
 import { FieldOpsCustomerListData } from './field-ops-model';
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 

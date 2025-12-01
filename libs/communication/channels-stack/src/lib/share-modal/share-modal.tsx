@@ -80,9 +80,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             overflow: 'auto',
           }}
         >
-          {`${window.location.hostname === 'localhost' ? 'http' : 'https'}://${
-            window.location.host
-          }
+          {`${window.location.hostname === 'localhost' ? 'http' : 'https'}://${window.location.host}
           /channels/invite?channelId=${channelId}
           &principalWorkspaceId=${workspaceId}`}
         </span>

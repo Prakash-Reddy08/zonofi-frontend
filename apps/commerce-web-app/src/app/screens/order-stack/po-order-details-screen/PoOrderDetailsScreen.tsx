@@ -50,6 +50,7 @@ import {
   getSelectedPrincipalAccount,
   useCancelOrderMutation,
   useUpdatePoFileMutation,
+  useGetIsUserPermitted,
   SchemaFields,
   OrderDataLine,
   OtherAdditionState,
@@ -73,7 +74,6 @@ import {
   ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   Linking,
   View,
@@ -480,6 +480,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                     {
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                       color: '#5281B0',
+                      textAlign: 'center',
                     },
                   ]}
                 >
@@ -625,7 +626,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
           id,
           selectedPrincipalName
         ),
-        { state: location.state }
+        {
+          state: location.state,
+        }
       );
     } else if (loggedInUserType === 'principal') {
       navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
@@ -1406,7 +1409,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             unitPrice: line?.unitPrice,
             orderId: line?.orderId,
             customerId: response?.data?.customerId,
-          } as UpdatedLine)
+          }) as UpdatedLine
       ) ?? ([] as UpdatedLine[])
     );
   }, [response?.data?.lines, response?.data?.customerId]);
@@ -1772,7 +1775,7 @@ const styles = StyleSheet.create({
     width: '48%',
     marginRight: '1%',
     paddingVertical: '1%',
-    border: '1px solid #5281B0',
+    // border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
   },

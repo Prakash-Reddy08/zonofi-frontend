@@ -113,8 +113,8 @@ export const useWabaTemplateDetails = ({
         updatedJson?.templateContent
           ? updatedJson?.templateContent
           : updatedJson
-          ? updatedJson
-          : '{}'
+            ? updatedJson
+            : '{}'
       );
       templateContent = JSON.stringify({
         ...parsedTemplateContent,

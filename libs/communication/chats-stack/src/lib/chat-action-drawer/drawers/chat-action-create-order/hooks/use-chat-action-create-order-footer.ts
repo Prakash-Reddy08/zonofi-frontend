@@ -69,12 +69,12 @@ export const useChatActionCreateOrderFooter = ({
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId || actionDrawer?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-            CurrentPage.GROUP_THREADS,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
     [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
 

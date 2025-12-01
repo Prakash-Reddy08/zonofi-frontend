@@ -130,7 +130,7 @@ export const WorkspaceScreen: React.FC = () => {
     if (schemaResonse?.data && schemaResonse?.isSuccess) {
       const workspaceData: Promise<workspaceData>[] = schemaResonse?.data?.map(
         async (x) => {
-          const activeSettings = Object.keys(x).length - 1 ?? 0;
+          const activeSettings = Object.keys(x ?? {}).length - 1;
           const value = await getLastUpdatedDate(activeSettings, x.module);
           const data: workspaceData = {
             id: v4(),

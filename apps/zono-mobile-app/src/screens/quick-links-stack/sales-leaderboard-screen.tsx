@@ -281,7 +281,6 @@ export const SalesLeaderboardScreen: React.FC<
         startDate={moment(dateRange.startDate).toDate()}
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
-        saveLabel="apply"
         label="Select Range"
       />
     </ScreenWrapper>

@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment';
 import { paymentApi } from '../payment';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import {
   FilterType,
   SelectedDateFilter,
@@ -20,11 +20,10 @@ interface Toast {
 }
 
 const USER_PREFERENCE_FEATURE_KEY = 'userPreference';
-const DATE_FORMAT = 'YYYY-MM-DD';
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
 
-interface userPreferenceState {
+export interface UserPreferenceState {
   selectedDateFilters: SelectedDateFilters;
   dayBookLastRefreshedDateTime: number | null;
   homePageLastRefreshedDateTime: number | null;
@@ -39,7 +38,7 @@ interface userPreferenceState {
   version: string;
 }
 
-export const initialUserPreferenceState: userPreferenceState = {
+export const initialUserPreferenceState: UserPreferenceState = {
   selectedDateFilters: {
     [SelectedDateFilterType.INVOICE]: {
       endDate: moment().endOf('week').format('DD/MM/YYYY'),
@@ -264,7 +263,7 @@ export const {
   updateAppVersion,
 } = userPreferenceSlice.actions;
 
-const getUserPreferenceState = (rootState: RootState): userPreferenceState =>
+const getUserPreferenceState = (rootState: RootState): UserPreferenceState =>
   rootState[USER_PREFERENCE_FEATURE_KEY];
 
 export const getDateFilters = createSelector(

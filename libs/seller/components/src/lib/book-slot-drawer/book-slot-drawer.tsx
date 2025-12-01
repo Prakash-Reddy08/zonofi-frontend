@@ -1,7 +1,7 @@
 import { Drawer } from '@mui/material';
 import React from 'react';
 import './book-slot-drawer.scss';
-import { InlineWidget, PopupButton, PopupWidget } from 'react-calendly';
+import { InlineWidget } from 'react-calendly';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 export const BookSlotDrawer: React.FC<{

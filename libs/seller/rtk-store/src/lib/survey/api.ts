@@ -1,5 +1,6 @@
 import { Api } from '../api';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import { ListInputItemOptions } from '../filter/model';
+import { addListInputItems } from '../filter/slice';
 import {
   CreateSurveyFormRequest,
   GetSurveyFormByIdRequest,

@@ -86,8 +86,8 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
                     isChecklistCompleted(3)
                       ? ' - COMPLETED'
                       : activeTourModuleIndex === 2
-                      ? ' - IN PROGRESS'
-                      : ''
+                        ? ' - IN PROGRESS'
+                        : ''
                   }`}
                 </span>
               )}
@@ -119,8 +119,8 @@ export const SidebarWABAChecklist: React.FC<SidebarChecklistProps> = ({
                           fill: item?.isCompleted
                             ? 'var(--secondary-green-p-g6)'
                             : activeChecklistItemIndex === item?.order
-                            ? '#32A7E8'
-                            : '#8C8C8C',
+                              ? '#32A7E8'
+                              : '#8C8C8C',
                         }}
                         svg={
                           item?.isCompleted

@@ -83,8 +83,8 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
     variant === AvatarSizeVariants.SMALL
       ? 20
       : variant === AvatarSizeVariants.MEDIUM
-      ? 28
-      : 32;
+        ? 28
+        : 32;
   const fontSize = variant === AvatarSizeVariants.SMALL ? 8 : 12;
 
   // Logic to determine the initials

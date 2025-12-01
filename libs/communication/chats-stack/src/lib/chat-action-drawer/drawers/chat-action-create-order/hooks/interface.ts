@@ -47,5 +47,6 @@ export enum FooterFocusedAction {
   ADD_PO_NUMBER = 'ADD_PO_NUMBER',
   MODIFY_PO_NUMBER = 'MODIFY_PO_NUMBER',
   DISCOUNT = 'DISCOUNT',
+  DRAFT = 'DRAFT',
   CHECKOUT = 'CHECKOUT',
 }

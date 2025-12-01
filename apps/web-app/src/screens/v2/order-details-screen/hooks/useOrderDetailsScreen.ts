@@ -347,10 +347,14 @@ export const useOrderDetailsScreen = () => {
     if (isSimulation) {
       dispatch(updateCurrentTooltipIndex(3));
     }
+    let poFileIds =
+      orderDetails?.poFileIds && orderDetails?.poFileIds?.length !== 0
+        ? [...orderDetails?.poFileIds]
+        : [orderDetails?.poFileId];
     checkoutAPI({
       sellerWorkspaceId: seller?.workspaceId,
       customerId: inviteId,
-      poFileIds: [...(orderDetails?.poFileIds || orderDetails?.poFileId)],
+      poFileIds: poFileIds,
       ...(shippingAddress && {
         shippingAddress: shippingAddress,
         // billingAddress: shippingAddress,

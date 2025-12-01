@@ -56,7 +56,9 @@ export const Ledger: React.FC<LedgerProps> = ({
     selectedTab,
     setSelectedTab,
     tabs,
-  } = useErpLedgerView(onContinue, uploadBatchId);
+    firstButtonText,
+    secondButtonText,
+  } = useErpLedgerView(onContinue, uploadBatchId, isLastPage);
   const tableHeaderRightItems = useMemo(() => {
     const items: HeaderFeatures[] = [
       'search',
@@ -142,21 +144,9 @@ export const Ledger: React.FC<LedgerProps> = ({
                     getLedgerPreviewAPIResponse?.data?.records?.length,
                   mappedValue: mappedValue,
                 }}
-                firstButtonText={
-                  !['COMPLETED'].includes(erpBatchStatus) ? 'Done' : undefined
-                }
+                firstButtonText={firstButtonText}
                 onClickFirstButton={onContinue}
-                secondButtonText={
-                  ['COMPLETED'].includes(erpBatchStatus)
-                    ? undefined
-                    : updateRecordAPIResponse?.isLoading
-                    ? 'Please Wait...'
-                    : isLastPage
-                    ? ['COMPLETED'].includes(erpBatchStatus)
-                      ? undefined
-                      : 'Done'
-                    : 'Confirm & Continue'
-                }
+                secondButtonText={secondButtonText}
                 onClickSecondButton={onConfirm}
               />
             </>

@@ -74,6 +74,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
     onDeleteCampaignAudience,
     allCustomerSelection,
     setAllCustomerSelection,
+    isHovered,
+    setIsHovered,
   } = useAudienceList({ campaignDetails, setOpenAudienceDrawer });
 
   const optionsAction = [
@@ -180,8 +182,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                   allCustomerSelection
                     ? SHARED_SVGS.CheckBoxBlueSVG
                     : selectedIds?.includes(id)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.CheckBoxDefault
+                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      : SHARED_SVGS.CheckBoxDefault
                 }
                 style={{
                   height: 15,
@@ -206,6 +208,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
               options={optionsAction}
               CamId={id}
               item={{ name: item?.name, id }}
+              height={'auto'}
               width={audienceType === 'Dynamic Segments' ? '240px' : '200px'}
             />
           </div>
@@ -216,19 +219,30 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
 
   const renderDownlodAction = () => {
     return (
-      <CustomSvg
-        svg={SHARED_SVGS.DownloadComponent}
-        height={20}
-        width={20}
-        colors={{
-          fill: '#000',
-        }}
+      <div
         style={{
-          ...globalStyles.m12,
+          ...globalStyles.mT3,
           cursor: 'pointer',
+          display: 'inline-block',
+          background: isHovered ? '#EBF6FD' : 'transparent',
         }}
-        onClick={() => {}}
-      />
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <CustomSvg
+          svg={SHARED_SVGS.DownloadComponent}
+          height={24}
+          width={24}
+          colors={{
+            fill: isHovered ? '#32A7E8' : '#262626',
+          }}
+          style={{
+            ...globalStyles.m12,
+            cursor: 'pointer',
+          }}
+          onClick={() => {}}
+        />
+      </div>
     );
   };
 

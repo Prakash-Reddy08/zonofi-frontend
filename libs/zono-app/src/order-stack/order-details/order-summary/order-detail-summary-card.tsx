@@ -28,7 +28,8 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
         globalStyles.mH16,
         globalStyles.pV12,
         globalStyles.pH12,
-        globalStyles.mV6,
+        globalStyles.mB6,
+        globalStyles.mT12,
         {
           backgroundColor: colors['lightTheme'].secondary,
           borderWidth: 1,
@@ -40,15 +41,15 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
       {isShowSummary && (
         <>
           <TouchableOpacity
-            style={[globalStyles.flexRow, globalStyles.gap12, globalStyles.mT8]}
+            style={[globalStyles.flexRow, globalStyles.gap8, globalStyles.mT8]}
             onPress={() => setIsOpen((prev) => !prev)}
           >
             <Icon
-              type="entypo"
+              type="feather"
               name={`chevron-${isOpen ? 'up' : 'down'}`}
-              size={18}
+              size={20}
               color={colors['lightTheme'].brandiesBlue}
-              style={[isOpen && globalStyles.mT4]}
+              style={globalStyles.mL2}
             />
             <Text
               style={[

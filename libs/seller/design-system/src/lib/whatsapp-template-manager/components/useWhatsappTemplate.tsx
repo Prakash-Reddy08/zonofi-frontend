@@ -923,8 +923,8 @@ export const useWhatsappTemplate = () => {
               item?.uploadStatusMessage && item?.uploadStatusMessage !== 'NONE'
                 ? item?.uploadStatusMessage
                 : item?.uploadStatusMessage !== 'NONE'
-                ? 'Rejection reason does not exist'
-                : 'None'
+                  ? 'Rejection reason does not exist'
+                  : 'None'
             }
           >
             <div
@@ -1082,9 +1082,7 @@ export const useWhatsappTemplate = () => {
       '',
     catalogueID:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.catalogId ?? '',
-    productsSynced:
-      `${getTemplateListDataRefreshResponse?.data?.catalogDetails?.productsCount}` ??
-      '',
+    productsSynced: `${getTemplateListDataRefreshResponse?.data?.catalogDetails?.productsCount}`,
     lastSyncedDate:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.lastSyncedAt ??
       '',

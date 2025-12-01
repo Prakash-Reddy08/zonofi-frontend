@@ -88,8 +88,8 @@ export const useInvoiceReport = () => {
       type === 'search'
         ? invoicePerformanceReportSearchAPI
         : type === 'enter'
-        ? invoicePerformanceReportEnterAPI
-        : invoicePerformanceReportAPI;
+          ? invoicePerformanceReportEnterAPI
+          : invoicePerformanceReportAPI;
     const payload = {
       sellerWorkspaceId: workspaceId,
       searchKey: searchText,

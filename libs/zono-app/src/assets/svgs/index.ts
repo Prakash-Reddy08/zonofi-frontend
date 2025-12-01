@@ -91,7 +91,7 @@ import ZoTokLogo from './ZoTok_Logo.svg';
 import Airplane from './airplane.svg';
 import Delete from './delete.svg';
 import ForwardGray from './forward_gray.svg';
-import InfoIcon from './thread-detail-infoIcon.svg';
+import InfoIcon from './info-Icon.svg';
 import MediaThread from './media-thread.svg';
 import MakeAsAdmin from './make_as_admin.svg';
 import RemoveThread from './remove_thread.svg';
@@ -113,7 +113,7 @@ import PhoneBlue from './phoneBlue.svg';
 import ThreadBlue from './threadBlue.svg';
 import Replace from './replace.svg';
 import PromotionPurple from './promotionPurple.svg';
-import PhoneBlack from './phoneBlack.svg';
+import PhoneBlack from './phone-black.svg';
 import FirmEdit from './firm_edit.svg';
 import FirmName from './firm_name.svg';
 import FirmMail from './firm_mail.svg';
@@ -212,6 +212,10 @@ import BlueTick from './campaign/blue-tick.svg';
 import ImpressionBlue from './campaign/impression.svg';
 import EngagedPurple from './campaign/engaged.svg';
 import OrderedGreen from './campaign/ordered-green.svg';
+import CampaignProducts from './campaign/product.svg';
+import CampaignCustomers from './campaign/customers.svg';
+import CampaignGraph from './campaign/graph.svg';
+import CampaignReports from './campaign/reports.svg';
 import ArrowRightFilled from './arrow-right-filled.svg';
 import ArrowDownFilled from './arrow-down-filled.svg';
 import InfoWhite from './info_white.svg';
@@ -264,7 +268,6 @@ import SmallCross from './small-close.svg';
 import DispatchNote from './dispatch-note.svg';
 import Company from './firm_company.svg';
 import Map from './map.svg';
-
 import DispatchAddress from './dispatch-note/dispatch-address.svg';
 import DispatchBox from './dispatch-note/dispatch-box.svg';
 import DispatchCalendar from './dispatch-note/dispatch-calendar.svg';
@@ -282,8 +285,52 @@ import DispatchWheel from './dispatch-note/dispatch-wheel.svg';
 import NoProductColored from './no_product_colored.svg';
 import NoCustomerColored from './no_customer_colored.svg';
 import Share from './share.svg';
+import UserGreen from './user-green.svg';
+import ThreeDotFrame from './three-dot-frame.svg';
+import UserPurpleFrame from './user-purple-frame.svg';
+import ChangeStatus from './change-status.svg';
+import ChatMessagePurple from './chat_message-purple.svg';
+import FlagGreen from './flag-green.svg';
+import SandTimerBrown from './sand-timer-brown.svg';
+import UserGrayFrame from './user-gray-frame.svg';
+import ConvoWhatsapp from './convo-whatsapp.svg';
+import SentMessage from './send-message.svg';
+import DocBlueIcon from './doc-icon.svg';
+import CalendarWhite from './calendar_white.svg';
+import CalendarCircle from './calendar-circle.svg';
+import DownloadCircle from './download-circle.svg';
+import FacebookIcon from './facebook.svg';
+import Notepad from './notepad.svg';
+import UserSmall from './user-small.svg';
+import AttachClip from './attach-clip.svg';
+import SelectedMinusBox from './selected_minus_box.svg';
+import Resend from './resend.svg';
 
 export const SVGS = {
+  Resend,
+  SelectedMinusBox,
+  Notepad,
+  UserSmall,
+  AttachClip,
+  FacebookIcon,
+  CalendarCircle,
+  DownloadCircle,
+  CampaignProducts,
+  CampaignCustomers,
+  CampaignGraph,
+  CampaignReports,
+  CalendarWhite,
+  DocBlueIcon,
+  SentMessage,
+  UserGrayFrame,
+  ConvoWhatsapp,
+  SandTimerBrown,
+  FlagGreen,
+  ChatMessagePurple,
+  ChangeStatus,
+  UserPurpleFrame,
+  ThreeDotFrame,
+  UserGreen,
   NoCustomerColored,
   NoProductColored,
   DispatchAddress,

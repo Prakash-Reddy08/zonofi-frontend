@@ -48,13 +48,9 @@ export const useOrderDetailsList = (
         !isSubmitted ||
         (isSubmitted && ['C', 'Customer'].includes(orderDetails?.userType));
       navigate(
-        `${
-          WEBROUTES.PRODUCT_DETAILS
-        }/?pvId=${productVariantId}&source=order&orderId=${orderId}${
+        `${WEBROUTES.PRODUCT_DETAILS}/?pvId=${productVariantId}&source=order&orderId=${orderId}${
           hidePrice ? '&hp=true' : ''
-        }${hideAddToCart ? '&hideAddToCart=true' : ''}${
-          !showImage ? '&hImg=true' : ''
-        }`
+        }${hideAddToCart ? '&hideAddToCart=true' : ''}${!showImage ? '&hImg=true' : ''}`
       );
     } else {
       const queryParams = new URLSearchParams();

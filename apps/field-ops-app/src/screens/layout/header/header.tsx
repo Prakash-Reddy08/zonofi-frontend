@@ -1,32 +1,27 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 import './header.scss';
 import {
   TouchableOpacity,
-  View,
   Text,
   SearchBar,
   Avatar,
+  SearchConfig,
 } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
-import { dispatch, updateSearchKey, Workspace } from '@zonofi/zono-money-store';
+import {
+  clearExtraDetails,
+  dispatch,
+  updateSearchKey,
+  Workspace,
+} from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 
 interface RightIconConfig {
   icon: string | JSX.Element;
   onPress?: () => void;
   allowCustomStyle?: boolean;
-}
-
-interface SearchConfig {
-  enabled?: boolean;
-  showWindow?: boolean;
-  setShowWindow?: (val: boolean) => void;
-  placeholderText?: string;
-  onSearchAction?: () => void;
-  customElement?: ReactNode;
-  results?: ReactNode;
 }
 
 interface LeftIconConfig {
@@ -59,7 +54,10 @@ export const Header: React.FC<HeaderProps> = ({
   layout = {},
 }) => {
   const navigate = useNavigate();
-  const DEFAULT_LEFT_PRESS = () => navigate(-1);
+  const DEFAULT_LEFT_PRESS = () => {
+    navigate(-1);
+    dispatch(clearExtraDetails());
+  };
 
   const {
     enabled: showSearch = false,
@@ -172,7 +170,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {rightIcons.length > 0 && (
           <div className="header-container--right">
-            {rightIcons.map(renderRightIcon)}
+            {rightIcons?.filter(Boolean)?.map(renderRightIcon)}
           </div>
         )}
       </>
