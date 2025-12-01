@@ -11,6 +11,15 @@ registerSW({
   },
 });
 
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data?.type === 'NEW_VERSION_READY') {
+      console.log('New version available → reloading');
+      window.location.reload();
+    }
+  });
+}
+
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );

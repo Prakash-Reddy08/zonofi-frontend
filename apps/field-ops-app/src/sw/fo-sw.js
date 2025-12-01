@@ -3,7 +3,6 @@ import { precacheAndRoute } from 'workbox-precaching';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheFirst } from 'workbox-strategies';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { createHandlerBoundToURL } from 'workbox-precaching';
 import { APP_VERSION } from '../app-version';
 
 /**
@@ -33,30 +32,21 @@ self.skipWaiting();
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      // Delete old runtime caches (keep workbox precache caches)
       const keys = await caches.keys();
 
       await Promise.all(
         keys.map((key) => {
-          // Ignore workbox precache caches – Workbox manages them
-          if (key.startsWith('workbox-precache')) return undefined;
-
-          // Remove any runtime cache that is not from this APP_VERSION
+          if (key.startsWith('workbox-precache')) return;
           if (!RUNTIME_CACHE_SET.has(key)) {
             return caches.delete(key);
           }
-
-          return undefined;
         })
       );
 
-      // Claim clients so new SW controls all open tabs
       await self.clients.claim();
-
-      // Optional: force reload all controlled windows so they use the new assets
-      const clients = await self.clients.matchAll({ type: 'window' });
-      clients.forEach((client) => {
-        client.navigate(client.url);
+      const clientList = await self.clients.matchAll();
+      clientList.forEach((client) => {
+        client.postMessage({ type: 'NEW_VERSION_READY' });
       });
     })()
   );
@@ -67,6 +57,9 @@ self.addEventListener('activate', (event) => {
  * 2. Precache build assets
  * -------------------------------------------------------------------
  */
+// Disable Workbox's default navigation route
+self.__WB_DISABLE_NAVIGATION_PRELOAD__ = true;
+
 precacheAndRoute(self.__WB_MANIFEST);
 
 /**
@@ -290,20 +283,15 @@ self.addEventListener('fetch', (event) => {
  * 12. SPA navigation route – fresh index when online, cached when offline
  */
 const navigationHandler = async () => {
-  // When online, try to fetch a fresh index.html version-busted by APP_VERSION
   try {
-    return await fetch(`/index.html?v=${encodeURIComponent(APP_VERSION)}`, {
-      cache: 'reload',
-    });
-  } catch (err) {
-    // Offline: fall back to precached index.html
-    const cached = await caches.match('/index.html');
-    if (cached) return cached;
+    // Check if online and a new version exists
+    await fetch('/index.html', { method: 'HEAD', cache: 'reload' });
 
-    return new Response('You are offline.', {
-      status: 503,
-      headers: { 'Content-Type': 'text/plain' },
-    });
+    // Since we got a valid response → load normal index.html
+    return await fetch('/index.html');
+  } catch {
+    const cached = await caches.match('/index.html');
+    return cached || new Response('You are offline.', { status: 503 });
   }
 };
 
