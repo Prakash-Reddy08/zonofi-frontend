@@ -50,6 +50,7 @@ interface ThreadsRightProps {
     content: string;
     onConfirm: () => void;
   }) => void;
+  setGroupCreationToast: (val: { display: boolean; message: string }) => void;
 }
 
 export const ThreadsRight: React.FC<ThreadsRightProps> = ({
@@ -63,6 +64,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   onAddCustomer,
   onAddMembersClick,
   setTagCustomerWarningData,
+  setGroupCreationToast,
 }) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
@@ -180,6 +182,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           onAddCustomer={onAddCustomer}
           onAddMembersClick={onAddMembersClick}
           setTagCustomerWarningData={setTagCustomerWarningData}
+          setGroupCreationToast={setGroupCreationToast}
         />
       )}
 
