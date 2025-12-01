@@ -68,6 +68,8 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     selectedCustomer,
     setChannelSubtype,
     setSelectedCustomer,
+    setShowSubtypeEdit,
+    showSubtypeEdit,
     taggedCustomerId,
     teamMembers,
   } = useGroupThreadDetails({
@@ -180,12 +182,22 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         <span className="group-thread-details-header-text primary-font-semibold">
           Group Details
         </span>
-        <img
-          src={SHARED_SVGS.CloseIconNew}
-          alt="close-icon"
-          className="group-thread-details-header-close"
-          onClick={() => onClose?.(false)}
-        />
+        <div className="group-thread-details-header-right">
+          {channelType === 'WAHA' && (
+            <img
+              src={SHARED_SVGS.EditBlackIcon}
+              alt="edit-icon"
+              className="group-thread-details-header-right-edit"
+              onClick={() => setShowSubtypeEdit(true)}
+            />
+          )}
+          <img
+            src={SHARED_SVGS.CloseIconNew}
+            alt="close-icon"
+            className="group-thread-details-header-right-close"
+            onClick={() => onClose?.(false)}
+          />
+        </div>
       </div>
 
       <div className="group-thread-details-body">
@@ -227,7 +239,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
           ))}
         </div>
 
-        {channelType === 'WAHA' && (
+        {channelType === 'WAHA' && showSubtypeEdit && (
           <div className="group-type-selection">
             <div className="group-type-selection-header">
               <span className="group-type-selection-header-heading primary-font-regular">

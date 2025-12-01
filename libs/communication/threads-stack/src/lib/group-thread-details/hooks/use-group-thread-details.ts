@@ -38,6 +38,7 @@ export const useGroupThreadDetails = ({
   );
   const [selectedCustomer, setSelectedCustomer] =
     useState<SelectedCustomer | null>(null);
+  const [showSubtypeEdit, setShowSubtypeEdit] = useState<boolean>(false);
   const [updateGroupReq, updateGroupRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
@@ -100,7 +101,12 @@ export const useGroupThreadDetails = ({
 
   useEffect(() => {
     setChannelSubtype(channel?.channelSubType as GroupSubTypeEnum);
-  }, [channel?.channelSubType]);
+    setShowSubtypeEdit(
+      channel?.channelSubType === null ||
+        channel?.channelSubType === undefined ||
+        channel?.channelSubType === ''
+    );
+  }, [channel]);
 
   useEffect(() => {
     if (updateGroupRes.isError) {
@@ -138,6 +144,7 @@ export const useGroupThreadDetails = ({
         display: true,
         message: 'Subtype added successfully',
       });
+      setShowSubtypeEdit(false);
     }
   }, [updateGroupRes]);
 
@@ -157,6 +164,8 @@ export const useGroupThreadDetails = ({
     selectedCustomer,
     setChannelSubtype,
     setSelectedCustomer,
+    setShowSubtypeEdit,
+    showSubtypeEdit,
     taggedCustomerId: channel?.customerId || '',
     teamMembers: channel?.teamMembers || [],
   };

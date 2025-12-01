@@ -28,13 +28,27 @@
       color: #000000;
     }
 
-    &-close {
-      cursor: pointer;
-      padding: 2px;
-      border-radius: 2px;
+    &-right {
+      @include flexGap(row, 12px);
+      align-items: center;
 
-      &:hover {
-        background-color: #ebf6fd;
+      &-edit {
+        cursor: pointer;
+        padding: 2px;
+        border-radius: 2px;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
+      &-close {
+        cursor: pointer;
+        padding: 2px;
+        border-radius: 2px;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
       }
     }
   }
