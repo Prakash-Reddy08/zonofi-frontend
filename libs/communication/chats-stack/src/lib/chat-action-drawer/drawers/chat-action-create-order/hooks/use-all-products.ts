@@ -104,16 +104,6 @@ export const useAllProducts = ({
       const selectedCategories = !_.isUndefined(findCategories)
         ? findCategories[1]
         : [];
-      selectedFilters
-        .filter(
-          (x) =>
-            x[0] !== 'Divisions' &&
-            'Status ' &&
-            'Category' &&
-            'CFA Inventory' &&
-            'Stock Level'
-        )
-        ?.map((x) => (temp = [...temp, ...x[1]]));
       const collections = selectedCollections
         ?.filter((x) => x.selected)
         ?.map((x) => x.id);
