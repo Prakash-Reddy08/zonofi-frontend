@@ -12,11 +12,7 @@ import {
   replaceXmlSpecialCharacters,
   addLedgerTags,
   sanitizeCompanyName,
-  extractLedgerNamesFromCustomers,
-  addTrialBalanceTags,
-  formatDate,
-  formatDateTrialBalance,
-  fetchTrialBalanceFromCustomerResponse,
+  getFiscalYearStartDate,
 } from '../helpers/xml-helpers';
 
 interface TallyVoucherCustomersAPIProps {
@@ -48,6 +44,9 @@ export const TallyVoucherCustomersAPI = async ({
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
   console.log('newFromDate', newFromDate);
 
+  const fiscalStartDate = getFiscalYearStartDate();
+  console.log('fiscalStartDate', fiscalStartDate);
+
   try {
     //@ts-ignore
     voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
@@ -66,9 +65,9 @@ export const TallyVoucherCustomersAPI = async ({
     console.log(
       'Request Payload VoucherCustomers(Ledger): ',
       getTallyVoucherCustomer(
+        fiscalStartDate,
         newFromDate,
-        VOUCHERS_CUSTOMERS_ALTERID,
-        replacedCompanyName
+        VOUCHERS_CUSTOMERS_ALTERID
       )
     );
 
@@ -76,8 +75,8 @@ export const TallyVoucherCustomersAPI = async ({
     const response = await window.electron.getTallyVoucherCustomers({
       hostname,
       xmlReqData: getTallyVoucherCustomer(
+        fiscalStartDate,
         newFromDate,
-        VOUCHERS_CUSTOMERS_ALTERID,
         replacedCompanyName
       ),
       workspaceId: pref?.userData?.workspaceId,
@@ -86,26 +85,29 @@ export const TallyVoucherCustomersAPI = async ({
 
     if (response) {
       VoucherCustomersResponse = await replaceXmlSpecialCharacters(response);
-      VoucherCustomersResponse = addLedgerTags(VoucherCustomersResponse);
+      VoucherCustomersResponse = addLedgerTags(
+        VoucherCustomersResponse,
+        fiscalStartDate,
+        newFromDate
+      );
     }
 
     console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);
 
-    // Extract ledger names and make trial balance call
-    const trialBalanceResponse = VoucherCustomersResponse
-      ? await fetchTrialBalanceFromCustomerResponse(
-          VoucherCustomersResponse,
-          hostname,
-          pref?.userData?.workspaceId,
-          replacedCompanyName,
-          'voucher customers'
-        )
-      : null;
+    // // Extract ledger names and make trial balance call
+    // const trialBalanceResponse = VoucherCustomersResponse
+    //   ? await fetchTrialBalanceFromCustomerResponse(
+    //       VoucherCustomersResponse,
+    //       hostname,
+    //       pref?.userData?.workspaceId,
+    //       replacedCompanyName,
+    //       'voucher customers'
+    //     )
+    //   : null;
 
     return {
       voucherCustomerGroupsResponse: voucherCustomerGroupsResponse || '',
       VoucherCustomersResponse: VoucherCustomersResponse || '',
-      trialBalanceResponse,
     };
   } catch (error) {
     console.error('Error in TallyVoucherCustomersAPI:', error);

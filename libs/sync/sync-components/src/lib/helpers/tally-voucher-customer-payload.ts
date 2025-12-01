@@ -1,5 +1,6 @@
 export const getTallyVoucherCustomerWithDateRange = (
   fromDate: string,
+  toDate: string,
   companyName?: string
 ) => {
   return `
@@ -15,6 +16,7 @@ export const getTallyVoucherCustomerWithDateRange = (
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                  <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+                 <SVTODATE Type="DATE">${toDate}</SVTODATE>
                  ${
                    companyName
                      ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
@@ -42,6 +44,7 @@ export const getTallyVoucherCustomerWithDateRange = (
 
 export const getTallyVoucherCustomersWithAlterId = (
   fromDate: string,
+  toDate: string,
   alterId: string,
   companyName?: string
 ) => {
@@ -58,6 +61,7 @@ export const getTallyVoucherCustomersWithAlterId = (
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE TYPE="Date">${fromDate}</SVFROMDATE>
+                <SVTODATE TYPE="Date">${toDate}</SVTODATE>
                  ${
                    companyName
                      ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
@@ -86,6 +90,7 @@ export const getTallyVoucherCustomersWithAlterId = (
 
 export const getTallyVoucherCustomer = (
   fromDate: string,
+  toDate: string,
   alterId?: string,
   companyName?: string
 ) => {
@@ -106,6 +111,7 @@ export const getTallyVoucherCustomer = (
         <STATICVARIABLES>
           <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
           <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+          <SVTODATE Type="DATE">${toDate}</SVTODATE>
            ${
              companyName
                ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`

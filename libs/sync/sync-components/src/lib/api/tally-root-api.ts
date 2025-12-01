@@ -85,7 +85,7 @@ export const TallyAPIProductsCustomers = async ({
         const {
           customerGroupsResponse: groupsResponse,
           customersResponse: custResponse,
-          trialBalanceResponse,
+          // trialBalanceResponse,
         } = await TallyCustomerAPI({
           CUSTOMER_ALTERID,
           hostname,
@@ -96,12 +96,12 @@ export const TallyAPIProductsCustomers = async ({
         });
         customerGroupsResponse = groupsResponse;
         customersResponse = custResponse;
-        customerTrialBalanceResponse = trialBalanceResponse;
+        // customerTrialBalanceResponse = trialBalanceResponse;
       } else {
         const {
           customerGroupsResponse: groupsResponse,
           customersResponse: custResponse,
-          trialBalanceResponse,
+          // trialBalanceResponse,
         } = await TallyCustomerAPI({
           CUSTOMER_ALTERID: '0',
           hostname,
@@ -112,7 +112,7 @@ export const TallyAPIProductsCustomers = async ({
         });
         customerGroupsResponse = groupsResponse;
         customersResponse = custResponse;
-        customerTrialBalanceResponse = trialBalanceResponse;
+        // customerTrialBalanceResponse = trialBalanceResponse;
       }
     }
 
@@ -335,8 +335,8 @@ export const TallyVouchersProductsCustomersAPI = async ({
       voucherCustomerGroupsResponse =
         voucherCustomerData.voucherCustomerGroupsResponse;
       voucherCustomersResponse = voucherCustomerData.VoucherCustomersResponse;
-      voucherCustomerTrialBalanceResponse =
-        voucherCustomerData.trialBalanceResponse;
+      // voucherCustomerTrialBalanceResponse =
+      //   voucherCustomerData.trialBalanceResponse;
 
       console.log(
         'voucherCustomerGroupsResponse:',

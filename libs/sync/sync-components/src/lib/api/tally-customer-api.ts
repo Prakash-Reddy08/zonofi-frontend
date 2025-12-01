@@ -1,3 +1,4 @@
+import moment from 'moment';
 import {
   tallyCustomersGroupRequestPayload,
   replaceSpecialCharsForNameTags,
@@ -6,15 +7,10 @@ import {
   getTallyCustomerWithDateRange,
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
-import { toast } from 'react-toastify';
 import {
   addLedgerTags,
   sanitizeCompanyName,
-  extractLedgerNamesFromCustomers,
-  addTrialBalanceTags,
-  formatDate,
-  formatDateTrialBalance,
-  fetchTrialBalanceFromCustomerResponse,
+  getFiscalYearStartDate,
 } from '../helpers/xml-helpers';
 
 interface TallyCustomerAPIProps {
@@ -40,6 +36,9 @@ export const TallyCustomerAPI = async ({
   let groupNames = null;
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
+  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
+  const fiscalStartDate = getFiscalYearStartDate();
+  console.log('fiscalStartDate', fiscalStartDate);
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
   if (
@@ -97,14 +96,18 @@ export const TallyCustomerAPI = async ({
 
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomerWithDateRange(fromDate, toDate, replacedCompanyNames)
+      getTallyCustomerWithDateRange(
+        fiscalStartDate,
+        newFromDate,
+        replacedCompanyNames
+      )
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
       xmlReqData: getTallyCustomerWithDateRange(
-        fromDate,
-        toDate,
+        fiscalStartDate,
+        newFromDate,
         replacedCompanyNames
       ),
       workspaceId: pref?.userData?.workspaceId,
@@ -115,7 +118,11 @@ export const TallyCustomerAPI = async ({
   // Process XML responses
   if (customersResponse) {
     customersResponse = replaceSpecialCharsForNameTags(customersResponse);
-    customersResponse = addLedgerTags(customersResponse);
+    customersResponse = addLedgerTags(
+      customersResponse,
+      fiscalStartDate,
+      newFromDate
+    );
   }
 
   if (customerGroupsResponse) {
@@ -124,21 +131,20 @@ export const TallyCustomerAPI = async ({
     );
   }
 
-  // Extract ledger names and make trial balance call
-  const trialBalanceResponse = customersResponse
-    ? await fetchTrialBalanceFromCustomerResponse(
-        customersResponse,
-        hostname,
-        pref?.userData?.workspaceId,
-        replacedCompanyName,
-        'customers'
-      )
-    : null;
+  // // Extract ledger names and make trial balance call
+  // const trialBalanceResponse = customersResponse
+  //   ? await fetchTrialBalanceFromCustomerResponse(
+  //       customersResponse,
+  //       hostname,
+  //       pref?.userData?.workspaceId,
+  //       replacedCompanyName,
+  //       'customers'
+  //     )
+  //   : null;
 
   return {
     customerGroupsResponse,
     customersResponse,
-    trialBalanceResponse,
   };
 };
 

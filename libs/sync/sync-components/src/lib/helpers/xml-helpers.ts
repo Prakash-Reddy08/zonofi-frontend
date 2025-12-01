@@ -305,7 +305,11 @@ export const addStockItemTags = (xmlResponse: string): string => {
   }
 };
 
-export const addLedgerTags = (xmlResponse: string): string => {
+export const addLedgerTags = (
+  xmlResponse: string,
+  fromDate?: string,
+  toDate?: string
+): string => {
   try {
     const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
     const match = dataCollectionRegex.exec(xmlResponse);
@@ -315,7 +319,25 @@ export const addLedgerTags = (xmlResponse: string): string => {
       const beforeData = xmlResponse.substring(0, dataTagEnd);
       const afterData = xmlResponse.substring(dataTagEnd);
 
-      const tagsToInsert = `<TYPE>LEDGERS</TYPE>`;
+      let formattedFromDate = '';
+
+      if (fromDate) {
+        if (fromDate.includes('-')) {
+          formattedFromDate = fromDate.split('-').reverse().join('');
+        } else {
+          formattedFromDate = fromDate;
+        }
+      } else {
+        // Default to current date if not provided
+        formattedFromDate = new Date()
+          .toISOString()
+          .slice(0, 10)
+          .replace(/-/g, '');
+      }
+
+      const tagsToInsert = `<TYPE>LEDGERS</TYPE>
+        <FROMDATE>${formattedFromDate}</FROMDATE>
+        <TODATE>${toDate}</TODATE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {
@@ -512,6 +534,19 @@ export function formatDateVoucherDate(dateStr: any) {
   if (!dateStr) return '';
   return `${dateStr.slice(6, 8)}-${dateStr.slice(4, 6)}-${dateStr.slice(0, 4)}`;
 }
+
+export const getFiscalYearStartDate = (): string => {
+  const d = new Date();
+  const fyStart = new Date(
+    d.getFullYear() - (d.getMonth() + 1 < 4 ? 1 : 0),
+    3,
+    1
+  );
+  return `${fyStart.getFullYear()}${String(fyStart.getMonth() + 1).padStart(
+    2,
+    '0'
+  )}${String(fyStart.getDate()).padStart(2, '0')}`;
+};
 
 export const sanitizeCompanyName = (companyName: string): string => {
   if (!companyName || typeof companyName !== 'string') return '';
