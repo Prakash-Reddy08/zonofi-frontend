@@ -125,13 +125,13 @@ export const useAddMemberToGroupDrawer = ({
         groupMembers: {
           updateMembers: [
             ...selected.teamMembers.map((member) => ({
-              id: member.id,
+              teamMemberId: member.id,
               mobile: member.mobile,
               role: member.role,
               displayName: member.displayName,
             })),
             ...selected.customers.map((customer) => ({
-              id: customer.id,
+              customerId: customer.id,
               mobile: customer.mobile,
               displayName: customer.name,
             })),
