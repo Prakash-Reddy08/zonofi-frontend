@@ -1095,34 +1095,69 @@ export const useCreateOrderWorkbook = ({
   /** 🔹 Delete using keyboard Delete when on Action/row */
   const handleCellKeyDown = useCallback(
     (event: any) => {
-      console.log(event, 'eventNode');
-      if (event.event?.key === 'Delete') {
-        const rowData = event.node.data;
-        if (event?.colDef?.field === 'discount') {
-          onApplyDiscount(
-            {
-              discount: 0,
-              discountType: 'percent',
-            },
-            event.data
-          );
+      const key = event.event?.key;
+      const colField = event.colDef?.field;
+      const rowData = event.node.data;
+
+      // Delete key
+      if (key === 'Delete') {
+        if (colField === 'discount') {
+          onApplyDiscount({ discount: 0, discountType: 'percent' }, rowData);
         } else {
           onDeleteProduct(rowData);
         }
+        return;
       }
-      if (event.event?.key === 'Escape' && dropdownState.open) {
+
+      // Escape when dropdown is open
+      if (key === 'Escape' && dropdownState.open) {
         event.event.stopPropagation();
         closeDropdown();
+        return;
       }
+
+      // Tab when dropdown is open
+      if (key === 'Tab' && dropdownState.open) {
+        event.event.stopPropagation();
+        closeDropdown();
+        return;
+      }
+
+      // Tab from empty row to footer
+      const isEmptyRow = !rowData?.productVariantId && !rowData?.poFileLineId;
+
       if (
-        (event.event?.key === 'Tab' || event.event?.key === 'Shift+Tab') &&
-        dropdownState.open
+        key === 'Tab' &&
+        !event.event.shiftKey &&
+        !dropdownState.open &&
+        isEmptyRow
       ) {
+        event.event.preventDefault();
         event.event.stopPropagation();
-        closeDropdown();
+
+        // Clear grid focus and stop editing
+        gridRef.current?.api?.clearFocusedCell();
+        gridRef.current?.api?.stopEditing();
+
+        // Trigger footer focus
+        setTriggerFooterKeyboardEvents(true);
+        setActiveRow(-1);
+        setActiveCell(-1);
+
+        if (currentPoNumber) {
+          setFooterFocusedAction(FooterFocusedAction.MODIFY_PO_NUMBER);
+        } else {
+          setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+        }
       }
     },
-    [closeDropdown, dropdownState.open, onDeleteProduct]
+    [
+      closeDropdown,
+      dropdownState.open,
+      onDeleteProduct,
+      onApplyDiscount,
+      currentPoNumber,
+    ]
   );
 
   const onClickProduct = (item: Product) => {
