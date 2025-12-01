@@ -112,13 +112,15 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
                   </span>
                 </span>
               </span>
-              <span
-                className="primary-font-regular comms-font-size-small"
-                style={{ color: '#8C8C8C' }}
-              >
-                {phoneNumber(item.phone)}
-                {item.name && `・${item.name}`}
-              </span>
+              {item?.channelType === 'C' && (
+                <span
+                  className="primary-font-regular comms-font-size-small"
+                  style={{ color: '#8C8C8C' }}
+                >
+                  {phoneNumber(item.phone)}
+                  {item.name && `・${item.name}`}
+                </span>
+              )}
             </div>
           </div>
 
