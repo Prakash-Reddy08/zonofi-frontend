@@ -12,7 +12,7 @@ interface ThreadsSpotlightSearchDropdownItemProps {
   handleMouseEnter: (index: number) => void;
   handleMouseHoverBtn: (index: number) => void;
   focusedBtnIndex: number;
-  handleCustomerClick: (channelId: string) => void;
+  handleCustomerClick: (channelId: string, type?: string) => void;
   isKeyboardFocus: boolean;
   handleCreateOrderClick: (customerId: string, channelId: string) => void;
   handleSendPaymentRequest: (customerId: string, channelId: string) => void;
@@ -87,17 +87,19 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
         }`}
         onMouseEnter={() => handleMouseEnter(index)}
         ref={ref}
-        onClick={() => handleCustomerClick(item?.channelId || '')}
+        onClick={() =>
+          handleCustomerClick(item?.channelId || '', item?.channelSubType || '')
+        }
       >
         <div className="threads-spotlight-search-dropdown-item-details">
           <div className="threads-spotlight-search-dropdown-item-with-avatar">
-            <Avatar title={(item.companyName || item?.channelName) ?? ''} />
+            <Avatar title={(item?.channelName || item.companyName) ?? ''} />
             <div className="threads-spotlight-search-dropdown-item-details-data">
               <span className="primary-font-semibold comms-font-size-regular threads-spotlight-search-dropdown-item-details-data-container">
                 <span>
                   {' '}
                   {toCamelCase(
-                    (item.companyName || item.channelName) as string
+                    (item?.channelName || item.companyName) as string
                   )}
                 </span>
                 <span
@@ -120,7 +122,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
             </div>
           </div>
 
-          {isFocusedItem && (
+          {/* {isFocusedItem && (
             <div className="threads-spotlight-search-dropdown-item-details-buttons">
               {buttonsData.map(({ label, onClick }, btnIndex) => {
                 const index = btnIndex + 1;
@@ -147,7 +149,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
                 );
               })}
             </div>
-          )}
+          )} */}
         </div>
         {/* {isFocusedItem && <COMMS_SVGS.Menu />} */}
       </div>
