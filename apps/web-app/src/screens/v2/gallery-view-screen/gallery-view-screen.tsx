@@ -32,16 +32,22 @@ export const GalleryViewScreen: React.FC = () => {
     'shape'
   );
   // Store zoom/pan state per image (by src)
+  type ZoomPanState = {
+    scale: number;
+    translate: { x: number; y: number };
+  };
+
   const [imageZoomPan, setImageZoomPan] = useState<
-    Record<
-      string,
-      {
-        scale: number;
-        translate: { x: number; y: number };
-      }
-    >
+    Record<string, ZoomPanState>
   >({});
+  const imageZoomPanRef = useRef<Record<string, ZoomPanState>>({});
+
+  const createDefaultZoomPan = () => ({
+    scale: 1,
+    translate: { x: 0, y: 0 },
+  });
   const imageContainerRef = useRef<HTMLDivElement | null>(null);
+  const suppressCanvasGesturesRef = useRef(false);
   // Maintain refs for all selected image containers
   const selectedImageContainerRefs = useRef<Map<string, HTMLDivElement>>(
     new Map()
@@ -103,51 +109,58 @@ export const GalleryViewScreen: React.FC = () => {
         if (!img?.src || next[img.src]) {
           return;
         }
-        next[img.src] = {
-          scale: 1,
-          translate: { x: 0, y: 0 },
-        };
+        const defaultState = createDefaultZoomPan();
+        next[img.src] = defaultState;
+        imageZoomPanRef.current[img.src] = defaultState;
         mutated = true;
       });
       return mutated ? next : prev;
     });
   }, [imgs]);
 
+  const updateZoomPanForImage = useCallback(
+    (src: string, updater: (current: ZoomPanState) => ZoomPanState) => {
+      setImageZoomPan((prev) => {
+        const current = prev[src] || createDefaultZoomPan();
+        const updated = updater(current);
+        imageZoomPanRef.current[src] = updated;
+        if (
+          current.scale === updated.scale &&
+          current.translate.x === updated.translate.x &&
+          current.translate.y === updated.translate.y
+        ) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [src]: updated,
+        };
+      });
+    },
+    []
+  );
+
   // Get current image's zoom/pan state
   const getCurrentImageZoomPan = useCallback(() => {
     const activeImage = imgs[activeIndex];
     if (!activeImage) {
-      return { scale: 1, translate: { x: 0, y: 0 } };
+      return createDefaultZoomPan();
     }
     return (
-      imageZoomPan[activeImage.src] || { scale: 1, translate: { x: 0, y: 0 } }
+      imageZoomPanRef.current[activeImage.src] ||
+      imageZoomPan[activeImage.src] ||
+      createDefaultZoomPan()
     );
   }, [activeIndex, imgs, imageZoomPan]);
 
   // Update current image's zoom/pan state
   const updateCurrentImageZoomPan = useCallback(
-    (
-      updater: (current: {
-        scale: number;
-        translate: { x: number; y: number };
-      }) => { scale: number; translate: { x: number; y: number } }
-    ) => {
+    (updater: (current: ZoomPanState) => ZoomPanState) => {
       const activeImage = imgs[activeIndex];
       if (!activeImage) return;
-
-      setImageZoomPan((prev) => {
-        const current = prev[activeImage.src] || {
-          scale: 1,
-          translate: { x: 0, y: 0 },
-        };
-        const updated = updater(current);
-        return {
-          ...prev,
-          [activeImage.src]: updated,
-        };
-      });
+      updateZoomPanForImage(activeImage.src, updater);
     },
-    [activeIndex, imgs]
+    [activeIndex, imgs, updateZoomPanForImage]
   );
 
   const handleToggleSelect = (src: string) => {
@@ -282,187 +295,109 @@ export const GalleryViewScreen: React.FC = () => {
 
   const captureCanvasImage = useCallback(
     async (containerRef?: HTMLDivElement | null): Promise<SharePayload> => {
-      const node = containerRef || imageContainerRef.current;
+      // Instead of using stale/react state, get the ACTUAL canvas div rendered onscreen
+      const liveNode = document.querySelector(
+        `.${styles.imageCanvas}`
+      ) as HTMLDivElement | null;
+      if (!liveNode) throw new Error('Preview canvas not available');
 
-      if (!node) {
-        throw new Error('Preview canvas not available');
-      }
+      // Deep clone the DOM subtree
+      const clone = liveNode.cloneNode(true) as HTMLDivElement;
 
-      const {
-        scale: zoomScale,
-        translate: { x: zoomTranslateX, y: zoomTranslateY },
-      } = getCurrentImageZoomPan();
-      const safeScale = zoomScale ?? 1;
-      const effectiveScale = safeScale === 0 ? 1 : safeScale;
-      const translateX = zoomTranslateX ?? 0;
-      const translateY = zoomTranslateY ?? 0;
-      const hasCustomZoomPan =
-        Math.abs(effectiveScale - 1) > 0.001 ||
-        Math.abs(translateX) > 0.001 ||
-        Math.abs(translateY) > 0.001;
-      const zoomTransform = `scale(${effectiveScale}) translate(${
-        translateX / effectiveScale
-      }px, ${translateY / effectiveScale}px)`;
-
-      // Always use the same canvas dimensions that are currently rendered
-      const measurementNode = imageContainerRef.current ?? node;
-      const rect = measurementNode.getBoundingClientRect();
-      let targetWidth = Math.round(rect.width);
-      let targetHeight = Math.round(rect.height);
-
-      if (!hasCustomZoomPan) {
-        const expectedAspectRatio = 3 / 4;
-        const currentAspectRatio = targetWidth / targetHeight;
-
-        if (currentAspectRatio > expectedAspectRatio) {
-          targetWidth = Math.round(targetHeight * expectedAspectRatio);
-        } else if (currentAspectRatio < expectedAspectRatio) {
-          targetHeight = Math.round(targetWidth / expectedAspectRatio);
+      // Helper: Copy ALL computed styles from one element to another
+      function copyComputedStyles(source: Element, target: HTMLElement) {
+        const style = window.getComputedStyle(source);
+        for (let i = 0; i < style.length; ++i) {
+          const name = style[i];
+          target.style.setProperty(
+            name,
+            style.getPropertyValue(name),
+            style.getPropertyPriority(name)
+          );
         }
       }
 
-      const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
-      const computedStyles = window.getComputedStyle(node);
-      const backgroundColor =
-        computedStyles.backgroundColor &&
-        computedStyles.backgroundColor !== 'rgba(0, 0, 0, 0)'
-          ? computedStyles.backgroundColor
-          : '#000000';
-
-      const offscreenWrapper = document.createElement('div');
-
-      offscreenWrapper.style.width = `${targetWidth}px`;
-      offscreenWrapper.style.height = `${targetHeight}px`;
-
-      // FIX: Always set background for iOS/Safari PNG/JPG composition
-      offscreenWrapper.style.background = backgroundColor || '#111111';
-      offscreenWrapper.style.display = 'flex';
-      offscreenWrapper.style.transformOrigin = 'center center';
-      offscreenWrapper.style.transform = 'none';
-      offscreenWrapper.style.position = 'relative';
-      offscreenWrapper.style.alignItems = 'center';
-      offscreenWrapper.style.justifyContent = 'center';
-      offscreenWrapper.style.overflow = 'visible';
-      // offscreenWrapper.style.pointerEvents = 'none';
-      // offscreenWrapper.style.opacity = '0';
-      offscreenWrapper.style.zIndex = '0';
-
-      // deep clone
-      const clone = node.cloneNode(true) as HTMLDivElement;
-      clone.style.width = `${targetWidth}px`;
-      clone.style.height = `${targetHeight}px`;
-      clone.style.background = backgroundColor || '#111111';
-      clone.style.transform = 'none';
-      clone.style.transformOrigin = 'center center';
-      if (!hasCustomZoomPan) {
-        clone.style.display = 'flex';
-        clone.style.alignItems = 'center';
-        clone.style.justifyContent = 'center';
-        clone.style.aspectRatio = '3 / 4';
-      }
-
-      // Also, set background for .imageCanvas if present
-      // Remove any zoomed classes and reset overflow
-      const canvasDiv = clone.querySelector(
-        '[class*="imageCanvas"]'
-      ) as HTMLElement | null;
-      if (canvasDiv) {
-        canvasDiv.style.background = backgroundColor || '#111111';
-        if (!hasCustomZoomPan) {
-          canvasDiv.style.overflow = 'hidden';
-          canvasDiv.classList.remove('imageCanvasZoomed');
-          canvasDiv.style.removeProperty('transform');
-          canvasDiv.style.removeProperty('-webkit-transform');
+      // Copy previewImage <img> exact styles (clone has the same className selector)
+      const liveImg = liveNode.querySelector(
+        '[data-preview-image="true"]'
+      ) as HTMLImageElement | null;
+      const cloneImg = clone.querySelector(
+        '[data-preview-image="true"]'
+      ) as HTMLImageElement | null;
+      if (liveImg && cloneImg) {
+        copyComputedStyles(liveImg, cloneImg);
+        // Explicitly copy 'transform' and critical attributes to clone (zoom/pan)
+        cloneImg.style.transform = liveImg.style.transform;
+        cloneImg.style.objectFit = liveImg.style.objectFit;
+        // Copy width and height in pixels for better fidelity
+        if (liveImg.width && liveImg.height) {
+          cloneImg.width = liveImg.width;
+          cloneImg.height = liveImg.height;
         }
       }
-      const imageWrapper = clone.querySelector(
+
+      // FORCE: Solid background and visible styling for html-to-image snapshot
+      clone.style.background = '#fff'; // fallback white
+      clone.style.borderRadius = '16px';
+      clone.style.overflow = 'hidden';
+      clone.style.display = 'block';
+      clone.style.opacity = '1';
+      // Remove mask-image/WebkitMaskImage for html-to-image (as fallback, optional)
+      clone.style.webkitMaskImage = 'none';
+      clone.style.maskImage = 'none';
+
+      // Copy wrapper (overflow etc) to clone
+      const liveWrapper = liveImg?.closest(
         '[class*="imageWrapper"]'
       ) as HTMLElement | null;
-      const cloneImg =
-        imageWrapper?.querySelector('img') || clone.querySelector('img');
-      if (cloneImg && cloneImg instanceof HTMLImageElement) {
-        cloneImg.style.width = '100%';
-        cloneImg.style.height = '100%';
-        if (!hasCustomZoomPan) {
-          cloneImg.style.objectFit = 'cover';
-          cloneImg.style.transform = 'none';
-          cloneImg.style.transformOrigin = 'center center';
-        } else {
-          cloneImg.style.objectFit = effectiveScale > 1 ? 'contain' : 'cover';
-          cloneImg.style.transformOrigin = 'center center';
-          cloneImg.style.transform = zoomTransform;
-        }
-        cloneImg.style.touchAction = 'none';
-        cloneImg.width = targetWidth;
-        cloneImg.height = targetHeight;
-      }
+      const cloneWrapper = cloneImg?.closest(
+        '[class*="imageWrapper"]'
+      ) as HTMLElement | null;
+      if (liveWrapper && cloneWrapper)
+        copyComputedStyles(liveWrapper, cloneWrapper);
 
-      if (
-        hasCustomZoomPan &&
-        imageWrapper &&
-        imageWrapper instanceof HTMLElement
-      ) {
-        imageWrapper.style.overflow = 'hidden';
-        imageWrapper.classList.remove('imageWrapperZoomed');
-      }
-      // Defensive: Insert solid BG rect absolutely positioned as first child
+      // Tag overlays: copy style for exact match
+      const liveTags = liveNode.querySelectorAll('[class*="canvasTag"]');
+      const cloneTags = clone.querySelectorAll('[class*="canvasTag"]');
+      liveTags.forEach((liveTag, idx) => {
+        if (cloneTags[idx])
+          copyComputedStyles(
+            liveTag as HTMLElement,
+            cloneTags[idx] as HTMLElement
+          );
+      });
+
+      // Use the onscreen width (client rendered size always matches!)
+      const rect = liveNode.getBoundingClientRect();
+      const targetWidth = Math.round(rect.width);
+      const targetHeight = Math.round(rect.height);
+      const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+      // handle background color
+      const computedStyles = window.getComputedStyle(liveNode);
+
       const bgRect = document.createElement('div');
       bgRect.style.position = 'absolute';
       bgRect.style.inset = '0';
       bgRect.style.zIndex = '99999999';
       bgRect.style.pointerEvents = 'none';
-      bgRect.style.borderRadius = '16px'; // matches main container
+      bgRect.style.borderRadius = '16px';
       clone.insertBefore(bgRect, clone.firstChild);
-      // Helper: Copy all computed styles (and children) from source to target
-      function copyComputedStyles(sourceEl: Element, targetEl: HTMLElement) {
-        const computed = window.getComputedStyle(sourceEl);
-        for (let i = 0; i < computed.length; i++) {
-          const key = computed[i];
-          try {
-            targetEl.style.setProperty(
-              key,
-              computed.getPropertyValue(key),
-              computed.getPropertyPriority(key)
-            );
-          } catch (err) {}
-        }
-      }
-      // --- Begin diagnostic for canvas tag overlays ---
-      const tagElems = clone.querySelectorAll('[class*="canvasTag"]');
-      if (tagElems.length === 0) {
-        // eslint-disable-next-line no-console
-        console.warn('No .canvasTag elements found in clone!');
-      } else {
-        tagElems.forEach((el) => {
-          const elem = el as HTMLElement;
-          // Find original
-          const original = node.querySelector(
-            `[data-canvas-tag-id="${elem.getAttribute('data-canvas-tag-id')}"]`
-          );
-          if (original) {
-            copyComputedStyles(original, elem);
-            // Also style any .canvasTagContent child
-            const origContent = original.querySelector(
-              '[class*="canvasTagContent"]'
-            );
-            const cloneContent = elem.querySelector(
-              '[class*="canvasTagContent"]'
-            ) as HTMLElement | null;
-            if (origContent && cloneContent) {
-              copyComputedStyles(origContent, cloneContent);
-            }
-          }
-        });
-      }
-      // --- End diagnostic ---
 
+      // Build offscreen wrapper targeting same width/height as live preview
+      const offscreenWrapper = document.createElement('div');
+      offscreenWrapper.style.width = `${targetWidth}px`;
+      offscreenWrapper.style.height = `${targetHeight}px`;
+      // Add forced solid background and visible wrapper styling _here_
+      offscreenWrapper.style.background = '#fff';
+      offscreenWrapper.style.borderRadius = '16px';
+      offscreenWrapper.style.overflow = 'hidden';
+      offscreenWrapper.style.display = 'block';
+      offscreenWrapper.style.opacity = '1';
       offscreenWrapper.appendChild(clone);
       document.body.appendChild(offscreenWrapper);
 
-      // Force layout to ensure pixels are painted (iOS Safari workaround)
-      await new Promise((resolve) => setTimeout(resolve, 20)); // short delay for paint
-
-      // Wait for ALL images in the clone to fully load (fixes iOS blank export)
+      // Wait for DOM to paint, ensure all images loaded
+      await new Promise((resolve) => setTimeout(resolve, 30));
       const imgsInClone = Array.from(clone.querySelectorAll('img'));
       await Promise.all(
         imgsInClone
@@ -482,8 +417,6 @@ export const GalleryViewScreen: React.FC = () => {
           pixelRatio,
           width: targetWidth,
           height: targetHeight,
-
-          backgroundColor,
           style: {
             width: `${targetWidth}px`,
             height: `${targetHeight}px`,
@@ -491,9 +424,7 @@ export const GalleryViewScreen: React.FC = () => {
             transformOrigin: 'top left',
           },
         });
-        if (!blob) {
-          throw new Error('Failed to generate edited image');
-        }
+        if (!blob) throw new Error('Failed to generate edited image');
         const dataUrl = await blobToDataUrl(blob);
         const fileName = `zotok-canvas-${Date.now()}.png`;
         const file = new File([blob], fileName, { type: 'image/png' });
@@ -502,7 +433,7 @@ export const GalleryViewScreen: React.FC = () => {
         offscreenWrapper.remove();
       }
     },
-    [activeIndex, blobToDataUrl, getCurrentImageZoomPan, imageZoomPan, imgs]
+    [blobToDataUrl]
   );
 
   const handleAddTag = (type: CanvasTagType) => {
@@ -775,12 +706,16 @@ export const GalleryViewScreen: React.FC = () => {
 
       try {
         const payload = await captureCanvasImage();
-
-        const file = base64ToFile(
-          payload?.dataUrl,
-          `zotok-canvas-${targetIndex}.png`
-        );
-        return payload?.file;
+        if (payload?.file) {
+          return payload.file;
+        }
+        if (payload?.dataUrl) {
+          return base64ToFile(
+            payload.dataUrl,
+            `zotok-canvas-${targetIndex}.png`
+          );
+        }
+        return null;
       } catch (error) {
         console.error(`Failed to capture image ${src}:`, error);
         return null;
@@ -1002,7 +937,13 @@ export const GalleryViewScreen: React.FC = () => {
 
     const imageCanvasRef = useRef<HTMLDivElement | null>(null);
 
+    const isCanvasInteractionSuppressed = () =>
+      suppressCanvasGesturesRef.current;
+
     const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+      if (isCanvasInteractionSuppressed()) {
+        return;
+      }
       if (e.touches.length === 2) {
         setIsGesture(true);
         const dx = e.touches[0].clientX - e.touches[1].clientX;
@@ -1027,6 +968,9 @@ export const GalleryViewScreen: React.FC = () => {
     };
 
     const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+      if (isCanvasInteractionSuppressed()) {
+        return;
+      }
       if (e.touches.length === 2 && pinchStateRef.current) {
         setIsGesture(true);
         e.preventDefault();
@@ -1068,20 +1012,22 @@ export const GalleryViewScreen: React.FC = () => {
       }
     };
 
+    const persistLiveZoomPan = () => {
+      const activeImg = imgs[activeIndex];
+      if (!activeImg) return;
+      updateZoomPanForImage(activeImg.src, () => ({
+        scale: liveScaleRef.current,
+        translate: { ...liveTranslateRef.current },
+      }));
+    };
+
     const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+      if (isCanvasInteractionSuppressed()) {
+        return;
+      }
       if (e.touches.length === 0) {
         // Persist to parent state after gesture ends
-        setImageZoomPan((prev) => {
-          const activeImg = imgs[activeIndex];
-          if (!activeImg) return prev;
-          return {
-            ...prev,
-            [activeImg.src]: {
-              scale: liveScaleRef.current,
-              translate: { ...liveTranslateRef.current },
-            },
-          };
-        });
+        persistLiveZoomPan();
         setIsGesture(false);
       }
     };
@@ -1090,6 +1036,9 @@ export const GalleryViewScreen: React.FC = () => {
     const isMouseDown = useRef(false);
     const lastMousePos = useRef({ x: 0, y: 0 });
     const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+      if (isCanvasInteractionSuppressed()) {
+        return;
+      }
       if (liveScaleRef.current > 1) {
         setIsGesture(true);
         isMouseDown.current = true;
@@ -1098,6 +1047,9 @@ export const GalleryViewScreen: React.FC = () => {
       }
     };
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+      if (isCanvasInteractionSuppressed()) {
+        return;
+      }
       if (isMouseDown.current) {
         setIsGesture(true);
         if (liveScaleRef.current > 1) {
@@ -1117,23 +1069,19 @@ export const GalleryViewScreen: React.FC = () => {
       }
     };
     const handleMouseUp = () => {
+      if (isCanvasInteractionSuppressed()) {
+        return;
+      }
       if (isGesture) {
-        setImageZoomPan((prev) => {
-          const activeImg = imgs[activeIndex];
-          if (!activeImg) return prev;
-          return {
-            ...prev,
-            [activeImg.src]: {
-              scale: liveScaleRef.current,
-              translate: { ...liveTranslateRef.current },
-            },
-          };
-        });
+        persistLiveZoomPan();
         isMouseDown.current = false;
         setIsGesture(false);
       }
     };
     const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+      if (isCanvasInteractionSuppressed()) {
+        return;
+      }
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const delta = e.deltaY > 0 ? -0.1 : 0.1;
@@ -1164,8 +1112,10 @@ export const GalleryViewScreen: React.FC = () => {
       event.preventDefault();
       event.stopPropagation();
       handleTagSelection(tagId);
+      suppressCanvasGesturesRef.current = true;
       const container = imageContainerRef.current;
       if (!container) return;
+      suppressCanvasGesturesRef.current = true;
 
       const pointerId = event.pointerId;
       const tagElement = event.currentTarget as HTMLDivElement;
@@ -1239,6 +1189,7 @@ export const GalleryViewScreen: React.FC = () => {
         }
 
         resetActiveDragState();
+        suppressCanvasGesturesRef.current = false;
 
         // Clean up pointer from resize state if it was tracked
         if (resizeState.pointers.has(pointerId)) {
@@ -1299,6 +1250,7 @@ export const GalleryViewScreen: React.FC = () => {
       resizeState.initialScale = activeTag?.scale || 1;
       resizeState.initialDistance = distance;
       container.setPointerCapture(pointerId);
+      suppressCanvasGesturesRef.current = true;
 
       const moveHandler = (moveEvent: PointerEvent) => {
         if (!resizeState.pointers.has(moveEvent.pointerId)) return;
@@ -1351,6 +1303,7 @@ export const GalleryViewScreen: React.FC = () => {
           document.removeEventListener('pointercancel', handlePointerEnd);
           // Reset resize state when we drop below 2 pointers
           resetActiveResizeState();
+          suppressCanvasGesturesRef.current = false;
         }
       };
 
@@ -1429,6 +1382,7 @@ export const GalleryViewScreen: React.FC = () => {
               className={`${styles.imageWrapper} ${imgScale > 1 ? styles.imageWrapperZoomed : ''}`}
             >
               <img
+                data-preview-image="true"
                 className={styles.previewImage}
                 src={active.src}
                 alt="preview"
