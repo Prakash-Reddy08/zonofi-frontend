@@ -48,6 +48,7 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import CountDown from 'react-native-countdown-component';
+import { useAuthScreen } from '../hooks';
 
 const numberRegexCheck = (otpCode: string) => {
   const numbers = otpCode.match(/\d+/g);
@@ -98,11 +99,16 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   const emailOrMobileValueRequired: ValidationRule = (value: string) =>
     valueRequired(value, ERROR_MESSAGES.EMAIL_OR_MOBILE);
 
-  const emailOtp = useAppSelector(getEmailOtp);
-  const mobileOtp = useAppSelector(getOtp);
-  const [sendOTPApiReq, sendOTPApiRes] = useSendOTPMutation();
-  const [resendOTPApiReq, resendOTPApiRes] = useResendOTPMutation();
-  const [verifyOTPApiReq, verifyOTPApiRes] = useVerifyOTPMutation();
+  const {
+    emailOtp,
+    mobileOtp,
+    sendOTPApiReq,
+    sendOTPApiRes,
+    resendOTPApiReq,
+    resendOTPApiRes,
+    verifyOTPApiReq,
+    verifyOTPApiRes,
+  } = useAuthScreen();
 
   const {
     loginVal,
