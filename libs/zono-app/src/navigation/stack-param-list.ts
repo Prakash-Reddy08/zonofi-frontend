@@ -81,23 +81,12 @@ export type RootStackNavProps<T extends keyof RootStackParamList> = {
  * @property OnboardingScreen - Screen for onboarding new users.
  * @property LoginScreen - Login screen parameters.
  * - `errorState` (optional): An object containing details about an authentication error.
- * @property OtpScreen - OTP screen parameters.
- * - `inputValue` (optional): The user's input value, such as an OTP code.
- * - `isMobile`: Indicates whether the channel is mobile.
- * - `mfaStatus` (optional): The multi-factor authentication status.
- * - `notAvailableChannel` (optional): Specifies an unavailable channel ('email' or 'mobile').
  * @property PrincipleInviteScreen - Screen for managing principal invites.
  */
 export type AuthStackParamList = {
   OnboardingScreen: undefined;
   LoginScreen?: {
     errorState?: AuthErrorState;
-  };
-  OtpScreen: {
-    inputValue?: string;
-    isMobile: boolean;
-    mfaStatus?: boolean;
-    notAvailableChannel?: 'email' | 'mobile';
   };
   PrincipleInviteScreen: undefined;
 };

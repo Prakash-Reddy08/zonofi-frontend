@@ -1,5 +1,5 @@
 import {
-  ImageFileExtentions,
+  ImageFileExtensions,
   Media,
   MessageEnvelope,
   MessageType,
@@ -69,7 +69,7 @@ export const usePubnubListener = () => {
         const filePromises = media.map(async (file) => {
           const { path, cUrl, cntType, name, provider } = file;
           const isImage =
-            ImageFileExtentions.includes(cntType) || cntType.includes('image');
+            ImageFileExtensions.includes(cntType) || cntType.includes('image');
           if (provider === 'redington' || path || cUrl || !isImage) return file;
           const presignedUrl = await getPresignedUrl({
             name: name ?? '',

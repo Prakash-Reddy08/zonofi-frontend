@@ -43,19 +43,19 @@ export const ConversationMessageCard: React.FC<
     isWhatsapp,
     locationData,
     template,
+    msgId,
   } = useGetConversationMessageData({
     pubnubMessage,
     timetoken,
   });
 
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
-    null,
-    TemplateComponentsCard,
+    templateUI: TemplateComponentsCard,
     msgType,
-    undefined,
-    locationData
-  );
+    locationData,
+  });
 
   const Badge = ({
     label,

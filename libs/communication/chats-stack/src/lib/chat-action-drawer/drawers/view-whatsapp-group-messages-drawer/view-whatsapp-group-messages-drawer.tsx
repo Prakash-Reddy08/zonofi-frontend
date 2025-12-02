@@ -16,7 +16,7 @@ import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
   ChatActionType,
-  ImageFileExtentions,
+  ImageFileExtensions,
   MediaType,
   MessageType,
   messageEnvelopeSchema,
@@ -46,7 +46,7 @@ interface WhatsAppMessage {
 }
 
 const getMediaType = (cntType: string): MediaType => {
-  return cntType.includes('image') || ImageFileExtentions.includes(cntType)
+  return cntType.includes('image') || ImageFileExtensions.includes(cntType)
     ? MediaType.IMAGE
     : MediaType.DOCUMENT;
 };

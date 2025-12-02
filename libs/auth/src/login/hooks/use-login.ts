@@ -62,7 +62,7 @@ export const useLogin = ({
     isEmail: false,
   });
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [loginVal, setLoginVal] = useState<string>();
+  const [loginVal, setLoginVal] = useState<string>('');
   const [otpToLogin, setOtpToLogin] = useState<string>('');
   const [showOtpInput, setShowOtpInput] = useState<boolean>(false);
   const [inputErrors, setInputErrors] = useState<{
@@ -99,34 +99,6 @@ export const useLogin = ({
       ...prev,
       [key]: value,
     }));
-  };
-
-  const handleInputChange = (e: { target: { value: string } }) => {
-    const inputValue = e.target.value;
-
-    // Only allow email on login screen
-    if (loginDetails.isEmail) {
-      setLoginVal(inputValue);
-    } else {
-      // For non-login screens, only allow numeric input
-      if (inputValue.length > 0 && !/^\d+$/.test(inputValue)) {
-        setInputErrors({
-          isError: true,
-          errorMsg: 'Only numbers allowed',
-        });
-        return;
-      }
-
-      const value = inputValue.replace(/\D/g, '');
-      setLoginVal(value);
-
-      // Clear or validate error message
-      if (value.length === 0) {
-        setInputErrors({ isError: false, errorMsg: '' });
-      } else if (inputErrors?.isError) {
-        validateInput(value);
-      }
-    }
   };
 
   const validateInput = (val: string): boolean => {
@@ -186,23 +158,25 @@ export const useLogin = ({
   }, [loginVal, loginDetails.isEmail, selectedCountry]);
 
   const onVerifyOtp = useCallback(() => {
+    setIsLoading(true);
+    const payload = {
+      mfaStatus: false,
+      otp: otpToLogin,
+    };
+
     // Only allow email on login screen
     if (loginDetails.isEmail) {
-      setIsLoading(true);
       verifyOTPApiReq({
+        ...payload,
         authChannel: 'email' as AuthChannel,
         email: loginVal,
-        otp: otpToLogin,
-        mfaStatus: false,
       });
     } else {
-      setIsLoading(true);
       // For non-login screens, always use mobile
       verifyOTPApiReq({
+        ...payload,
         authChannel: 'mobile' as AuthChannel,
         mobile: `${selectedCountry?.dial_code}${loginVal}`,
-        otp: otpToLogin,
-        mfaStatus: false,
       });
     }
   }, [loginVal, otpToLogin, loginDetails.isEmail]);
@@ -341,7 +315,6 @@ export const useLogin = ({
             setOtpToLogin('');
             setResendEnabled(false);
             setTimer(timeLeft);
-            // setTimeLeft({ time: timeLeft, uom: uom });
           }
         }
       }
@@ -363,7 +336,6 @@ export const useLogin = ({
         setErrorMessage(resendOTPApiRes?.error?.data?.message);
       }
     }
-    // handleOTPResponse(resendOTPApiRes);
   }, [resendOTPApiRes]);
 
   useEffect(() => {
@@ -406,7 +378,6 @@ export const useLogin = ({
     inputErrors,
     validateInput,
     setInputErrors,
-    handleInputChange,
     isLoading,
     selectedCountry,
     setSelectedCountry,

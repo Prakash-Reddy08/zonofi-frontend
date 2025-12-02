@@ -77,10 +77,10 @@ export const ThreadsTabNavigator = forwardRef(
           chipFilterComp: <CustomerFilterComp onFilterPress={onFilterPress} />,
         };
 
-        data[ThreadsScreenTabs.Groups] = {
-          headerText: Strings.GROUPS,
-          hasUnread: groupThreadUnreadCount > 0,
-        };
+        // data[ThreadsScreenTabs.Groups] = {
+        //   headerText: Strings.GROUPS,
+        //   hasUnread: groupThreadUnreadCount > 0,
+        // };
 
         data[ThreadsScreenTabs.Issues] = {
           headerText: Strings.ISSUES,
