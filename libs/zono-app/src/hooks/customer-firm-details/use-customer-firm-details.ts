@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useMemo } from 'react';
 import {
   CreateCustomerRequest,
   getSellerCustomerDetail,
@@ -20,12 +20,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Strings } from '../../locales';
-
-const firmList = [
-  { key: 'first', title: Strings.DETAILS },
-  { key: 'second', title: Strings.ADDRESS },
-  { key: 'third', title: Strings.CFA_DIVISION },
-];
 
 function isValidValue(value: any): boolean {
   return (
@@ -183,6 +177,15 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
       });
     },
     [getCustomer]
+  );
+
+  const firmList = useMemo(
+    () => [
+      { key: 'first', title: Strings.DETAILS },
+      { key: 'second', title: Strings.ADDRESS },
+      { key: 'third', title: Strings.CFA_DIVISION },
+    ],
+    []
   );
 
   return {
