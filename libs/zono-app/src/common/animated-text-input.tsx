@@ -5,6 +5,8 @@ import React, {
   useEffect,
   useImperativeHandle,
   useRef,
+  SetStateAction,
+  Dispatch,
 } from 'react';
 import {
   Pressable,
@@ -81,6 +83,8 @@ interface AnimatedTextInputProps {
   needErrorIcon?: boolean;
   validateInput?: ValidationRule;
   needCountryCode?: boolean;
+  setSelectedCountry?: Dispatch<SetStateAction<CountryObject>>;
+  selectedCountry?: CountryObject;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -117,6 +121,8 @@ export const AnimatedTextInput = forwardRef(
       needErrorIcon,
       validateInput,
       needCountryCode = false,
+      setSelectedCountry,
+      selectedCountry,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -131,9 +137,6 @@ export const AnimatedTextInput = forwardRef(
     const [inputHeight, setInputHeight] = useState<number | undefined>(
       typeof textInputheight === 'number' ? textInputheight : undefined
     );
-    const [selectedCountry, setSelectedCountry] = useState<
-      CountryObject | undefined
-    >();
     const [dynamicMaxLength, setDynamicMaxLength] = useState<
       number | undefined
     >(maxLength);
@@ -149,14 +152,6 @@ export const AnimatedTextInput = forwardRef(
         onValidate(isValid, value);
       }
     };
-
-    useEffect(() => {
-      const currentCountryCode = i18nService.getCurrentCountryCode();
-      const currentCountry = COUNTRIES_DATA.find(
-        (x) => x.code === currentCountryCode
-      );
-      setSelectedCountry(currentCountry);
-    }, []);
 
     useEffect(() => {
       if (needCountryCode && selectedCountry) {
@@ -467,7 +462,7 @@ export const AnimatedTextInput = forwardRef(
           ref={countryListModalRef}
           handleClose={() => countryListModalRef?.current?.dismiss()}
           onCountrySelectPress={(item: CountryObject) => {
-            setSelectedCountry(item);
+            setSelectedCountry?.(item);
             i18nService.setCurrentCountryCode(item.code);
             countryListModalRef?.current?.dismiss();
 

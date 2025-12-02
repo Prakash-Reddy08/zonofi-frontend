@@ -8,7 +8,6 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-  useCreateGroupThreadMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListQuery,
   useUpdateGroupMembersMutation,
@@ -83,7 +82,6 @@ export const useAddMemberToGroupDrawer = ({
   const [fetchTeamMembersReq, fetchTeamMembersRes] =
     useLazyGetChannelMembersSentInviteQuery();
   const [fetchCustomersReq, fetchCustomersRes] = useLazyGetCustomerListQuery();
-  const [addMembersReq, addMembersRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
   const { getChannelDetails } = useGetChannelDetails({});
@@ -404,7 +402,7 @@ export const useAddMemberToGroupDrawer = ({
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.data?.data || []
         : fetchCustomersRes?.data?.customers || [],
-    isAdding: addMembersRes?.isLoading,
+    isAdding: updateGroupMembersRes?.isLoading,
     isLoading:
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.isFetching

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ContactItem, theme } from '@zonofi/common';
 import { chatStyles } from '@zonofi/chats-common/styles';
-import { Avatar } from '../avatar';
+import { Avatar } from '../../avatar';
 import { ContactViewAllPopup } from './contact-view-all-popup';
 
 interface ContactViewProps {

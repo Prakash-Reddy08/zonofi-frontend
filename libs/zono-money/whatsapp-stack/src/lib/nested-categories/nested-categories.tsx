@@ -4,6 +4,7 @@ import './nested-categories.scss';
 import { CategoryTreeItem } from '@zonofi/zono-money-store';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { useSearchParams } from 'react-router-dom';
+import { CategoryButton } from '../category-button/category-button';
 
 interface NestedCategoriesProps {
   categories: CategoryTreeItem;
@@ -22,8 +23,9 @@ const RenderCategories: React.FC<RenderCategoriesProps> = ({
   selectedCategories,
 }) => {
   return categories?.map((category, id) => (
-    <button
+    <CategoryButton
       key={id}
+      item={category}
       className={`category-button ${
         selectedCategories?.some(
           (c) => c?.categoryCode === category?.categoryCode
@@ -32,12 +34,9 @@ const RenderCategories: React.FC<RenderCategoriesProps> = ({
           : ''
       }`}
       onClick={() => handleCategoryClick(category)}
-    >
-      {category?.name}
-      {category?.children && category?.children?.length > 0 && (
-        <img src={SVGS.RightArrow} alt="" width={4} />
-      )}
-    </button>
+      buttonName={category?.name || ''}
+      hasChildren={category?.children && category?.children?.length > 0}
+    />
   ));
 };
 export const NestedCategories: React.FC<NestedCategoriesProps> = ({

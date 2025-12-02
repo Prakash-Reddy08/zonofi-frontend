@@ -22,11 +22,11 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   const { variant, userName, userNameColor, template, msgId } =
     useGetMessageData(envelope);
 
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
-    null,
-    TemplateComponents
-  );
+    templateUI: TemplateComponents,
+  });
 
   return (
     <TouchableOpacity

@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { ContactItem } from '@zonofi/common';
-import { Avatar } from '../avatar';
+import { Avatar } from '../../avatar';
 import { chatStyles } from '@zonofi/chats-common/styles';
 import { theme } from '@zonofi/common';
 import { SHARED_SVGS } from '@zonofi/shared';

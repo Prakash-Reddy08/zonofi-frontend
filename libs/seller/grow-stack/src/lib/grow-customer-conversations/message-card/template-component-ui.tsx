@@ -41,12 +41,8 @@ export const TemplateComponents: TemplateComponentsProps = {
     console.log('test: file: ', file);
     return (
       <div>
-        {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-          <AudioBubble
-            filename={filename}
-            link={link || ''}
-            generateLinkParams={generateLinkParams}
-          />
+        {file?.map((f, index) => (
+          <AudioBubble key={index} {...f} />
         ))}
       </div>
     );
