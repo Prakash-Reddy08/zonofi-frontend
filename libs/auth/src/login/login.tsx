@@ -9,7 +9,6 @@ import { CommonButton } from '../common-button/common-button';
 import { CountriesList } from '../countries-list/countries-list';
 import { SwipeableDrawer } from '../swipeable-drawer/swipeable-drawer';
 import { digitCounts } from '@zonofi/i18n';
-import { useLogin } from './hooks/use-login';
 import { SVGS } from '../assets';
 import { SignUpContainer } from '../sign-up-container';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
@@ -26,6 +25,7 @@ import {
   VerifyOTPRequest,
 } from '../types/interface';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
+import { useLogin } from './hooks/use-login';
 
 interface SignUpNowProps {
   areApisLoading?: boolean;
