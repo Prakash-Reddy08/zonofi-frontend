@@ -1,5 +1,6 @@
 import { Parser, Builder } from 'xml2js';
 import { decodeXML, encodeXML } from 'entities';
+import moment from 'moment';
 import { getTallyTrailBalanceWithDateRange } from './tally-customer-payload';
 import { replaceSpecialCharsForNameTags } from './constants';
 
@@ -445,6 +446,23 @@ export const formatDateTrialBalance = (dateStr: string): string => {
   const month = dateStr.substring(4, 6);
   const day = dateStr.substring(6, 8);
   return `${day}-${month}-${year}`;
+};
+
+export const formatSyncDateForPreferences = (
+  syncDate: string
+): { dateObj: Date; formattedDate: string } => {
+  if (!syncDate) {
+    const defaultDate = new Date();
+    return {
+      dateObj: defaultDate,
+      formattedDate: moment(defaultDate).format('YYYYMMDD'),
+    };
+  }
+
+  const dateObj = moment(syncDate).toDate();
+  const formattedDate = moment(syncDate).format('YYYYMMDD');
+
+  return { dateObj, formattedDate };
 };
 
 const hasLedger = (response: string) =>

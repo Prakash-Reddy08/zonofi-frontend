@@ -309,8 +309,6 @@ export default class App {
         console.log('Initializing cron jobs on app startup...');
         const savedPreferences = loadPreferences();
 
-        migrateAlterIdsFromGuidToName(savedPreferences);
-
         if (
           savedPreferences?.settings?.syncType === 'Automatic Sync' &&
           savedPreferences?.settings?.frequency > 0
@@ -1754,122 +1752,11 @@ export default class App {
     function loadPreferences() {
       try {
         const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
-
-        const migratedPreferences = checkAndMigrateAlterIds(preferences);
-
-        if (migratedPreferences !== preferences) {
-          savePreferences(migratedPreferences);
-        }
-
-        return migratedPreferences;
+        const updatedPreferences = initializeStartDate(preferences);
+        return updatedPreferences;
       } catch (error) {
         return {};
       }
-    }
-
-    function checkAndMigrateAlterIds(preferences) {
-      if (!preferences) return preferences;
-
-      const workspaceId = preferences?.userData?.workspaceId;
-      const lastSyncedCompanyName = preferences?.settings?.companyNamePrev;
-
-      console.log('Alter ID migration check started...');
-
-      if (!workspaceId || !lastSyncedCompanyName) {
-        console.log(
-          'Missing workspace ID or last synced company name, skipping migration.'
-        );
-        return preferences;
-      }
-
-      const alterIdKeys = [
-        'TEMP_PRODUCT_ALTERID',
-        'PRODUCT_ALTERID',
-        'TEMP_CUSTOMER_ALTERID',
-        'CUSTOMER_ALTERID',
-        'TEMP_VOUCHERS_ALTERID',
-        'VOUCHERS_ALTERID',
-        'TEMP_VOUCHERS_PRODUCTS_ALTERID',
-        'VOUCHERS_PRODUCTS_ALTERID',
-        'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
-        'VOUCHERS_CUSTOMERS_ALTERID',
-      ];
-
-      let hasChanges = false;
-      const migratedPreferences = { ...preferences };
-
-      alterIdKeys.forEach((key) => {
-        const alterIdData = preferences[key];
-
-        if (alterIdData && typeof alterIdData === 'object') {
-          if (alterIdData[workspaceId]) {
-            // Old format (string or number)
-            if (
-              typeof alterIdData[workspaceId] === 'string' ||
-              typeof alterIdData[workspaceId] === 'number'
-            ) {
-              console.log(
-                `Migrating ${key} (workspaceId: ${workspaceId}) from old to new format.`
-              );
-              const alterIdValue = alterIdData[workspaceId];
-              migratedPreferences[key] = {
-                [workspaceId]: {
-                  [lastSyncedCompanyName]: alterIdValue,
-                },
-              };
-              hasChanges = true;
-            }
-            // else already new format, no log needed
-          } else {
-            const existingWorkspaceIds = Object.keys(alterIdData);
-            if (existingWorkspaceIds.length > 0) {
-              let needsMigration = false;
-              const oldFormatData = {};
-
-              existingWorkspaceIds.forEach((existingWorkspaceId) => {
-                const value = alterIdData[existingWorkspaceId];
-                if (typeof value === 'string' || typeof value === 'number') {
-                  oldFormatData[existingWorkspaceId] = value;
-                  needsMigration = true;
-                }
-              });
-
-              if (needsMigration) {
-                console.log(
-                  `Migrating ${key} from old format(s) under other workspaceIds to current workspaceId.`
-                );
-                const newFormatData = { [workspaceId]: {} };
-
-                Object.keys(oldFormatData).forEach((existingWorkspaceId) => {
-                  newFormatData[workspaceId][lastSyncedCompanyName] =
-                    oldFormatData[existingWorkspaceId];
-                });
-
-                if (
-                  alterIdData[workspaceId] &&
-                  typeof alterIdData[workspaceId] === 'object'
-                ) {
-                  newFormatData[workspaceId] = {
-                    ...newFormatData[workspaceId],
-                    ...alterIdData[workspaceId],
-                  };
-                }
-
-                migratedPreferences[key] = newFormatData;
-                hasChanges = true;
-              }
-            }
-          }
-        }
-      });
-
-      if (hasChanges) {
-        console.log('Alter ID migration completed with some changes.');
-      } else {
-        console.log('Alter ID migration not needed.');
-      }
-
-      return migratedPreferences;
     }
 
     // Save preferences
@@ -1877,6 +1764,48 @@ export default class App {
       console.log('userDataPath: ', userDataPath);
       console.log('preferencesFile: ', preferencesFile);
       writeFileSync(preferencesFile, JSON.stringify(preferences, null, 2));
+    }
+
+    function initializeStartDate(preferences) {
+      if (!preferences || !preferences.settings) {
+        return preferences;
+      }
+
+      const { startDate, customerStartDate, voucherCustomerStartDate } =
+        preferences.settings;
+
+      if (startDate) {
+        console.log('startDate already exists:', startDate);
+        return preferences;
+      }
+
+      const dateToUse = voucherCustomerStartDate || customerStartDate;
+
+      if (dateToUse) {
+        const updatedPreferences = {
+          ...preferences,
+          settings: {
+            ...(preferences.settings || {}),
+            startDate: dateToUse,
+          },
+        };
+
+        console.log(
+          `Setting startDate to: ${dateToUse} (from ${
+            voucherCustomerStartDate
+              ? 'voucherCustomerStartDate'
+              : 'customerStartDate'
+          })`
+        );
+
+        savePreferences(updatedPreferences);
+        return updatedPreferences;
+      }
+
+      console.log(
+        'No customerStartDate or voucherCustomerStartDate found, startDate not set'
+      );
+      return preferences;
     }
 
     // Listen for IPC events
@@ -2773,56 +2702,5 @@ export default class App {
         }
       }
     );
-
-    function migrateAlterIdsFromGuidToName(preferences) {
-      if (
-        !preferences?.userData?.workspaceId ||
-        !preferences?.settings?.companyGuidPrev ||
-        !preferences?.settings?.companyNamePrev
-      ) {
-        return preferences;
-      }
-
-      const workspaceId = preferences.userData.workspaceId;
-      const companyGuidPrev = preferences.settings.companyGuidPrev;
-      const companyNamePrev = preferences.settings.companyNamePrev;
-
-      const alterIdKeys = [
-        'TEMP_PRODUCT_ALTERID',
-        'PRODUCT_ALTERID',
-        'TEMP_CUSTOMER_ALTERID',
-        'CUSTOMER_ALTERID',
-        'TEMP_VOUCHERS_ALTERID',
-        'VOUCHERS_ALTERID',
-        'TEMP_VOUCHERS_PRODUCTS_ALTERID',
-        'VOUCHERS_PRODUCTS_ALTERID',
-        'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
-        'VOUCHERS_CUSTOMERS_ALTERID',
-      ];
-
-      let hasChanges = false;
-      const migratedPreferences = { ...preferences };
-
-      alterIdKeys.forEach((key) => {
-        const alterIdValue = preferences[key]?.[workspaceId]?.[companyGuidPrev];
-        if (alterIdValue !== undefined) {
-          const newWorkspaceData = { ...preferences[key][workspaceId] };
-          delete newWorkspaceData[companyGuidPrev];
-          newWorkspaceData[companyNamePrev] = alterIdValue;
-
-          migratedPreferences[key] = {
-            ...preferences[key],
-            [workspaceId]: newWorkspaceData,
-          };
-          hasChanges = true;
-        }
-      });
-
-      if (hasChanges) {
-        savePreferences(migratedPreferences);
-      }
-
-      return migratedPreferences;
-    }
   }
 }

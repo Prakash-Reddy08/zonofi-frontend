@@ -5,6 +5,9 @@ import moment from 'moment';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { ToolTip } from '../helper/toolTip';
+import { useLazyGetSyncWorkspaceQuery } from '@zonofi/sync-store';
+import { toast } from 'react-toastify';
+import { formatSyncDateForPreferences } from '@zonofi/sync-components';
 
 const AlterIdWarningTooltip: React.FC<{
   isVisible: boolean;
@@ -112,12 +115,88 @@ const TallyConfiguration: React.FC<Props> = ({
   const [openVoucherCustomer, setOpenVoucherCustomer] = useState(false);
   const [openVoucher, setOpenVoucher] = useState(false);
   const [openSalesOrder, setOpenSalesOrder] = useState(false);
+  const [getSyncWorkspace, { isLoading: isSyncing }] =
+    useLazyGetSyncWorkspaceQuery();
+  const [isSyncComplete, setIsSyncComplete] = useState(false);
 
   useEffect(() => {
     if (!salesOrderDate && latestAuditLogDate) {
       setSalesOrderDate(moment(latestAuditLogDate).toDate());
     }
   }, [latestAuditLogDate]);
+
+  useEffect(() => {
+    const loadSyncComplete = async () => {
+      try {
+        // @ts-ignore
+        const preferences = await window.electron?.getPreferences();
+        const syncComplete = preferences?.settings?.syncComplete || false;
+        setIsSyncComplete(syncComplete);
+      } catch (error) {
+        console.error('Error loading syncComplete from preferences:', error);
+      }
+    };
+    loadSyncComplete();
+  }, []);
+
+  const handleSyncDate = async () => {
+    try {
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+      const workspaceId = preferences?.userData?.workspaceId;
+
+      const response = await getSyncWorkspace({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      }).unwrap();
+
+      if (response?.syncDate) {
+        const syncDate = response.syncDate;
+        const { dateObj, formattedDate } =
+          formatSyncDateForPreferences(syncDate);
+
+        setStartDate(dateObj);
+        onChangeVal('startDate', formattedDate);
+
+        const updatedPreferences = {
+          ...preferences,
+          settings: {
+            ...(preferences?.settings || {}),
+            startDate: formattedDate,
+          },
+        };
+
+        // @ts-ignore
+        await window.electron
+          .setPreferences(updatedPreferences)
+          .then(() => {
+            toast.success('Sync date updated successfully', {
+              position: 'top-right',
+              autoClose: 3000,
+            });
+          })
+          .catch((err) => {
+            console.error('Failed to update startDate in preferences:', err);
+            toast.error('Failed to save sync date', {
+              position: 'top-right',
+              autoClose: 3000,
+            });
+          });
+      } else {
+        toast.error('No sync date found in response', {
+          position: 'top-right',
+          autoClose: 3000,
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching sync date:', error);
+      toast.error('Failed to fetch sync date', {
+        position: 'top-right',
+        autoClose: 3000,
+      });
+    }
+  };
 
   return (
     <>
@@ -248,9 +327,13 @@ const TallyConfiguration: React.FC<Props> = ({
                   />
                 </ToolTip>
               </label>
-              <div>
+              <div
+                style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
+              >
                 <div
-                  className="my-date-container"
+                  className={`my-date-container ${
+                    isSyncComplete ? 'disabled-field' : ''
+                  }`}
                   style={{ paddingBottom: '3px' }}
                 >
                   <DatePicker
@@ -261,7 +344,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     minDate={lastYear}
                     dropdownMode="select"
                     onChange={(date: Date | null) => {
-                      if (date) {
+                      if (date && !isSyncComplete) {
                         setStartDate(date);
                         onChangeVal(
                           'startDate',
@@ -271,6 +354,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       }
                     }}
                     onChangeRaw={(e) => {
+                      if (isSyncComplete) return;
                       const inputValue = (e.target as HTMLInputElement).value;
                       const parsedDate = moment(inputValue, 'YYYY-MM-DD', true);
 
@@ -282,12 +366,23 @@ const TallyConfiguration: React.FC<Props> = ({
                     }}
                     dateFormat="yyyy-MM-dd"
                     placeholderText="YYYY-MM-DD"
-                    open={openProduct}
-                    onInputClick={() => setOpenProduct(!openProduct)}
+                    open={isSyncComplete ? false : openProduct}
+                    onInputClick={() => {
+                      if (!isSyncComplete) {
+                        setOpenProduct(!openProduct);
+                      }
+                    }}
                     onClickOutside={() => setOpenProduct(false)}
                   />
 
-                  <div onClick={() => setOpenProduct(!openProduct)}>
+                  <div
+                    onClick={() => {
+                      if (!isSyncComplete) {
+                        setOpenProduct(!openProduct);
+                      }
+                    }}
+                    className={isSyncComplete ? 'disabled-field' : ''}
+                  >
                     <img
                       src={ZO_SVGS.Calendar}
                       alt="Calendar Icon"
@@ -295,6 +390,25 @@ const TallyConfiguration: React.FC<Props> = ({
                     />
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={handleSyncDate}
+                  disabled={isSyncing}
+                  style={{
+                    padding: '8px 16px',
+                    backgroundColor: '#32a7e8',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: isSyncing ? 'not-allowed' : 'pointer',
+                    fontSize: '14px',
+                    fontWeight: '500',
+                    opacity: isSyncing ? 0.6 : 1,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {isSyncing ? 'Syncing...' : 'Sync'}
+                </button>
               </div>
             </div>
             <div

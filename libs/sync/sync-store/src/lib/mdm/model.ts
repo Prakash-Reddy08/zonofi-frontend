@@ -983,3 +983,33 @@ export interface ErpSyncSettingsResponse {
   excludedProductCategories: string;
   orderStatus: OrderStatusSettings;
 }
+
+export interface SyncWorkspaceRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    syncDate: string;
+  };
+}
+
+export interface SyncWorkspaceResponse {
+  message?: string;
+  status?: string;
+}
+
+export interface GetSyncWorkspaceRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface GetSyncWorkspaceResponse {
+  workspaceId: string;
+  syncDate: string;
+  customerMasterAlterId: string | null;
+  productMasterAlterId: string | null;
+  invoiceInboundAlterId: string | null;
+  ledgerDetailsAlterId: string | null;
+  deletionStatus: string;
+}

@@ -9,6 +9,7 @@ import {
   useAppSelector,
   useErpFileUploadMutation,
   useGetErpColumnMappingMutation,
+  useSyncWorkspaceMutation,
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -34,6 +35,7 @@ export const useSettings = () => {
   const [voucherCustomerHideAlterId, setVoucherCustomerHideAlterId] =
     useState(null);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  const [syncWorkspace] = useSyncWorkspaceMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
   const [salesOrderDate, setSalesOrderDate] = useState(null);
@@ -215,6 +217,7 @@ export const useSettings = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     let isSalesDateUpdated = false;
     //@ts-ignore
     const pref = await window.electron.getPreferences();
@@ -345,14 +348,48 @@ export const useSettings = () => {
         });
       }
 
+      // Validate startDate after saving preferences
+      //@ts-ignore
+      const savedPref = await window.electron?.getPreferences();
+      const savedStartDate = savedPref?.settings?.startDate;
+
+      if (!config?.startDate || !savedStartDate) {
+        toast.error('Sync date is required', {
+          position: 'top-right',
+          autoClose: 3000,
+        });
+        return;
+      }
+
+      // Call sync workspace API with startDate
+      if (workspaceIdPref) {
+        try {
+          const syncDate = savedStartDate.replace(
+            /(\d{4})(\d{2})(\d{2})/,
+            (_, y, m, d) => `${y}-${m}-${d}`
+          );
+
+          await syncWorkspace({
+            params: {
+              sellerWorkspaceId: workspaceIdPref,
+            },
+            body: {
+              syncDate,
+            },
+          }).unwrap();
+
+          console.log('Workspace synced with startDate:', syncDate);
+        } catch (error) {
+          console.error('Failed to sync workspace with startDate:', error);
+        }
+      }
+
       // @ts-ignore
       window.electron.initializeAutomaticSync();
 
-      // Get preferences before using them
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
 
-      // Update alter ID handler to use preferences
       // @ts-ignore
       window.electron.setAlterId4({
         workspaceId: preferences?.userData?.workspaceId,
