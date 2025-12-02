@@ -221,7 +221,14 @@ export const ThreadsListScreen: React.FC = () => {
       openCreateGroupDrawer?.open &&
       openCreateGroupDrawer?.drawer === 'edit'
     ) {
-      setGroupTeamMembers(channel?.teamMembers ?? []);
+      const updateTeamMembers = channel?.teamMembers?.map((each) => ({
+        id: each?.id,
+        mobile: each?.phoneNumber,
+        name: each?.employeeName,
+        title: '',
+        userType: each?.userType,
+      }));
+      setGroupTeamMembers(updateTeamMembers ?? []);
       setGroupCustomers(channel?.customers ?? []);
     }
   }, [openCreateGroupDrawer]);
