@@ -1775,7 +1775,6 @@ export default class App {
         preferences.settings;
 
       if (startDate) {
-        console.log('startDate already exists:', startDate);
         return preferences;
       }
 
