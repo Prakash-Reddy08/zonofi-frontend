@@ -1,5 +1,9 @@
-import React from 'react';
-import { ImageViewProps, useHandleMediaDownload } from '@zonofi/chats-common';
+import React, { useEffect, useState } from 'react';
+import {
+  ImageViewProps,
+  MediaAction,
+  useHandleMediaDownload,
+} from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
 import { useFileDownloader } from '../helpers';
 import { ActivityIndicator } from 'react-native';
@@ -18,13 +22,21 @@ export const ImageView: React.FC<ImageViewProps> = ({
   caption,
   generateLinkParams,
 }) => {
+  const [imageSrc, setImageSrc] = useState<string | null>(null);
   const { downloadFile, loading } = useFileDownloader();
-  const onSuccess = (url: string, action: 'open' | 'download') => {
+
+  const onSuccess = (url: string, action: MediaAction) => {
     if (action === 'open') {
       window.open(url, '_blank');
     }
+
     if (action === 'download') {
       downloadFile(url, filename || uuidv4());
+    }
+
+    // ✅ Set image source when rendering inline
+    if (action === 'render') {
+      setImageSrc(url);
     }
   };
 
@@ -33,8 +45,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
       updateActionToastData({
         visibility: true,
         title: 'Error downloading media',
-        description:
-          'Unable to download media at the moment, please try after sometime',
+        description: 'Unable to load media at the moment, please try again.',
         type: MultiToastType.ERROR,
       })
     );
@@ -46,19 +57,36 @@ export const ImageView: React.FC<ImageViewProps> = ({
     link,
   });
 
+  // ✅ Load initial signed URL for rendering
+  useEffect(() => {
+    getMedia(generateLinkParams, 'render');
+  }, [generateLinkParams, link]);
+
+  // ✅ Retry on expiration / load failure
+  const handleImageError = () => {
+    getMedia(generateLinkParams, 'render');
+  };
+
   const onMediaLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams) await getMedia(generateLinkParams, action);
+    await getMedia(generateLinkParams, action);
   };
 
   return (
     <div className="image-wrapper">
-      <img
-        className="template-image"
-        src={link}
-        alt={filename || templateName}
-        onClick={() => onMediaLink('open')}
-      />
+      {!imageSrc || isLoading ? (
+        <ActivityIndicator size={20} color={theme.text.secondary} />
+      ) : (
+        <img
+          className="template-image"
+          src={imageSrc}
+          alt={filename || templateName}
+          onError={handleImageError}
+          onClick={() => onMediaLink('open')}
+        />
+      )}
+
       <div className="image-caption">{caption || ''}</div>
+
       {generateLinkParams && (
         <button
           className="download-button"
