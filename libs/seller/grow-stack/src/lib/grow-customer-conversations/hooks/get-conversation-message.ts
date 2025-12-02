@@ -167,5 +167,13 @@ export const useGetConversationMessage = ({
 
   console.log(timetoken, originalTemplate, template.template);
 
-  return { userId, userName, isWhatsapp, isSeller, msgTime, ...template };
+  return {
+    userId,
+    userName,
+    isWhatsapp,
+    isSeller,
+    msgTime,
+    ...template,
+    msgId: message._id,
+  };
 };

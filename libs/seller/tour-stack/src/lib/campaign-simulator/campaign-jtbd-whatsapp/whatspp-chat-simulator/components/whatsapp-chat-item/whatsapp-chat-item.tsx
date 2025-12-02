@@ -97,11 +97,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       ? ERPMessageType.outstanding_qa
       : ERPMessageType.outstanding_prod;
 
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
     bannerData,
-    TemplateComponents(variant)
-  );
+    templateUI: TemplateComponents(variant),
+  });
   const isTourActive = useAppSelector(getIsTourActive);
   const [feedback, setFeedback] = useState<'good' | 'bad'>();
   const [showFeedbackButtons, setShowFeedbackButtons] = useState<boolean>(true);
