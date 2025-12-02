@@ -11,6 +11,7 @@ import {
   addLedgerTags,
   sanitizeCompanyName,
   getFiscalYearStartDate,
+  getFiscalStartDateForDate,
 } from '../helpers/xml-helpers';
 
 interface TallyCustomerAPIProps {
@@ -37,7 +38,7 @@ export const TallyCustomerAPI = async ({
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
-  const fiscalStartDate = getFiscalYearStartDate();
+  const fiscalStartDate = getFiscalStartDateForDate(newFromDate);
   console.log('fiscalStartDate', fiscalStartDate);
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');

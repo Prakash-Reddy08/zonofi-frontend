@@ -566,6 +566,22 @@ export const getFiscalYearStartDate = (): string => {
   )}${String(fyStart.getDate()).padStart(2, '0')}`;
 };
 
+export const getFiscalStartDateForDate = (fromDate: string): string => {
+  let fiscalStartDate = getFiscalYearStartDate();
+
+  const fromDateMoment = moment(fromDate, 'YYYYMMDD');
+  const fiscalStartDateMoment = moment(fiscalStartDate, 'YYYYMMDD');
+
+  if (fromDateMoment.isBefore(fiscalStartDateMoment)) {
+    const previousFiscalYear = fiscalStartDateMoment.subtract(1, 'year');
+    fiscalStartDate = `${previousFiscalYear.year()}${String(
+      previousFiscalYear.month() + 1
+    ).padStart(2, '0')}${String(previousFiscalYear.date()).padStart(2, '0')}`;
+  }
+
+  return fiscalStartDate;
+};
+
 export const sanitizeCompanyName = (companyName: string): string => {
   if (!companyName || typeof companyName !== 'string') return '';
   return companyName

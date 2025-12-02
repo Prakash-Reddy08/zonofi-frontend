@@ -308,7 +308,7 @@ export default class App {
       try {
         console.log('Initializing cron jobs on app startup...');
         const savedPreferences = loadPreferences();
-
+        initializeStartDate(savedPreferences);
         if (
           savedPreferences?.settings?.syncType === 'Automatic Sync' &&
           savedPreferences?.settings?.frequency > 0

@@ -12,7 +12,7 @@ import {
   replaceXmlSpecialCharacters,
   addLedgerTags,
   sanitizeCompanyName,
-  getFiscalYearStartDate,
+  getFiscalStartDateForDate,
 } from '../helpers/xml-helpers';
 
 interface TallyVoucherCustomersAPIProps {
@@ -44,7 +44,7 @@ export const TallyVoucherCustomersAPI = async ({
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
   console.log('newFromDate', newFromDate);
 
-  const fiscalStartDate = getFiscalYearStartDate();
+  const fiscalStartDate = getFiscalStartDateForDate(newFromDate);
   console.log('fiscalStartDate', fiscalStartDate);
 
   try {
