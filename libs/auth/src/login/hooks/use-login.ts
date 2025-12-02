@@ -62,7 +62,7 @@ export const useLogin = ({
     isEmail: false,
   });
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [loginVal, setLoginVal] = useState<string>();
+  const [loginVal, setLoginVal] = useState<string>('');
   const [otpToLogin, setOtpToLogin] = useState<string>('');
   const [showOtpInput, setShowOtpInput] = useState<boolean>(false);
   const [inputErrors, setInputErrors] = useState<{
