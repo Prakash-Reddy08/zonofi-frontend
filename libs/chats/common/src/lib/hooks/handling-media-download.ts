@@ -27,7 +27,9 @@ function extractMessageIdFromS3Url(
     const parts = pathname.split('/').filter(Boolean);
 
     const channelsIndex = parts.indexOf('channels');
-    if (channelsIndex === -1 || parts.length < channelsIndex + 3) return;
+    if (channelsIndex === -1 || parts.length < channelsIndex + 3) {
+      return undefined;
+    }
 
     return {
       channelId: parts[channelsIndex + 1],
@@ -35,7 +37,7 @@ function extractMessageIdFromS3Url(
       filename: parts[channelsIndex + 3],
     };
   } catch {
-    return;
+    return undefined;
   }
 }
 
