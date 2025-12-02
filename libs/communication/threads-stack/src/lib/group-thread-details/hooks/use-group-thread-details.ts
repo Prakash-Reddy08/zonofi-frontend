@@ -123,6 +123,10 @@ export const useGroupThreadDetails = ({
   }, [channel]);
 
   useEffect(() => {
+    setSelectedCustomer(null);
+  }, []);
+
+  useEffect(() => {
     if (channel?.customerId) {
       getCustomerByIdReq({
         workspaceId: workspaceId,
