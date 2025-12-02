@@ -25,7 +25,7 @@ import {
   VerifyOTPRequest,
 } from '../types/interface';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
-import { useLogin } from '@zonofi/common/hooks/use-login';
+import { useLogin } from './hooks/use-login';
 
 interface SignUpNowProps {
   areApisLoading?: boolean;

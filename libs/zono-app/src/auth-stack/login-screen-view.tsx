@@ -31,7 +31,6 @@ import { RouteProp, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
 import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';
-import { useLogin } from '@zonofi/common/hooks/use-login';
 import {
   CodeField,
   Cursor,
@@ -41,6 +40,7 @@ import {
 import CountDown from 'react-native-countdown-component';
 import { useAuthScreen } from '../hooks';
 import { digitCounts } from '@zonofi/i18n';
+import { useLogin } from '@zonofi/auth/login/hooks/use-login';
 
 const numberRegexCheck = (otpCode: string) => {
   const numbers = otpCode.match(/\d+/g);
