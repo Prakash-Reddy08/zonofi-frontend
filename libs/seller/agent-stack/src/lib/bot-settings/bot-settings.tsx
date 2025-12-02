@@ -8,6 +8,7 @@ import {
   ZoInputTextArea,
   ZoSelect,
   ZoSwitch,
+  ZoToast,
   ZoTooltip,
 } from '@zonofi/zo-components';
 import { useBotSettings } from './hooks/use-bot-settings';
@@ -44,6 +45,7 @@ export const BotSettings: React.FC = () => {
     updatePrimaryColor,
     updatePrimaryColorPalette,
     widgetScript,
+    zoToastObj,
   } = useBotSettings();
 
   return (
@@ -549,6 +551,11 @@ export const BotSettings: React.FC = () => {
           />
         )}
       </div>
+      <ZoToast
+        displayToast={zoToastObj.displayToast}
+        toastMessage={zoToastObj.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };
