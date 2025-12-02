@@ -8,6 +8,7 @@ import {
   CommonButton,
   NetworkStatus,
   useCustomerRouteDetails,
+  VirtualizedList,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import { SVGS } from '../../assets';
@@ -19,12 +20,14 @@ import {
   dispatch,
   getCustomerProfileSyncStatusForCustomer,
   getSelectedItemIds,
+  getWorkspace,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
 export const FieldOpsRouteDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
+  const workspace = useAppSelector(getWorkspace);
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
@@ -45,6 +48,7 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Beat Plan',
+        subtitle: workspace?.user?.firstName || '',
         leftIcon: {
           icon: SVGS.BackIcon,
           onPress: () => {
@@ -92,27 +96,31 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
               message="No Active Customers Found"
             />
           ) : (
-            fieldOpsCustomer.map((customer, index) => (
-              <CustomerListCard
-                key={customer.customerId}
-                customer={{
-                  id: customer?.customerId,
-                  customerName: customer?.name,
-                  companyName: customer?.companyName,
-                  phone: customer?.phone,
-                }}
-                onCheckboxToggle={onSelectItem}
-                onCustomerSelect={onClickCustomer}
-                isFirst={index === 0}
-                isLast={index === fieldOpsCustomer.length - 1}
-                titleKey="customerName"
-                fallbackKeys={['companyName']}
-                selectionMode={showCheckboxes}
-                downloadStatus={customerProfileDownloadStatus(
-                  customer.customerId
-                )}
-              />
-            ))
+            <VirtualizedList<CustomerGroupMember>
+              data={fieldOpsCustomer}
+              getItemKey={(customer) => customer.customerId}
+              renderItem={(customer, index, customerCardRef) => (
+                <CustomerListCard
+                  customer={{
+                    id: customer?.customerId,
+                    customerName: customer?.name,
+                    companyName: customer?.companyName,
+                    phone: customer?.phone,
+                  }}
+                  onCheckboxToggle={onSelectItem}
+                  onCustomerSelect={onClickCustomer}
+                  isFirst={index === 0}
+                  isLast={index === fieldOpsCustomer.length - 1}
+                  titleKey="customerName"
+                  fallbackKeys={['companyName']}
+                  selectionMode={showCheckboxes}
+                  downloadStatus={customerProfileDownloadStatus(
+                    customer.customerId
+                  )}
+                  customerCardRef={customerCardRef}
+                />
+              )}
+            />
           )}
         </div>
       )}

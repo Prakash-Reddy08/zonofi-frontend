@@ -33,6 +33,7 @@ interface AddMemberToGroupDrawerProps {
   groupCustomers?: any[];
   groupTeamMembers?: any[];
   headerText?: string;
+  hideFooter?: boolean;
   multiSelect?: boolean;
   onAddCustomers?: (members: any[]) => void;
   onAddMembers?: (members: any[]) => void;
@@ -52,6 +53,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   groupCustomers = [],
   groupTeamMembers = [],
   headerText = 'Add Team Member to Group',
+  hideFooter = false,
   multiSelect = true,
   onAddCustomers,
   onAddMembers,
@@ -330,7 +332,6 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             />
           ),
         },
-        customerCode: customerItem.distributorCode || '-',
         mobileNumber: customerItem.mobile || '-',
       };
     });
@@ -409,6 +410,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       onAddCustomers(allSelectedCustomers);
     }
   };
+
+  console.log('test: this is a function');
 
   return (
     <DrawerWrapperNew
@@ -503,8 +506,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
           <div className="add-member-to-group-drawer-footer-right">
             <ZoButton onClick={onClose} label="Cancel" className="cancel-btn" />
             <ZoButton
-              onClick={onAddMemberClick}
-              label={buttonText}
+              onClick={() => onAddMemberClick()}
+              label={drawerVariant === 'both' ? 'Add' : buttonText}
               className="add-btn"
               isLoading={useInternalHandler && isAdding}
             />

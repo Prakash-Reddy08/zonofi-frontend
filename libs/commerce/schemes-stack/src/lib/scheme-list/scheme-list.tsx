@@ -27,6 +27,7 @@ import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -81,6 +82,23 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
   const [openPopupId, setOpenPopupId] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const handleMouseMove = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+
+      const isInsideDot = target.closest('.dots_icon');
+
+      if (!isInsideDot && openPopupId === null) {
+        setHoveredId(null);
+      }
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, [openPopupId]);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -308,7 +326,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             <Popup
               open={openPopupId === item.id}
               onOpen={() => setOpenPopupId(item.id)}
-              onClose={() => setOpenPopupId(null)}
+              onClose={() => {
+                setOpenPopupId(null);
+                setHoveredId(null);
+              }}
               trigger={
                 <span
                   className="dots_icon"
@@ -329,7 +350,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                         : 'transparent',
                   }}
                   onMouseEnter={() => setHoveredId(item.id)}
-                  onMouseLeave={() => setHoveredId(null)}
+                  onMouseLeave={() => {
+                    if (openPopupId !== item.id) {
+                      setHoveredId(null);
+                    }
+                  }}
                 >
                   <img
                     src={
@@ -406,6 +431,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                             paddingLeft: 16,
                             paddingVertical: 10,
                             paddingRight: 16,
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 12,
                           },
                         ]}
                         onPress={() =>
@@ -417,17 +446,23 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                           )
                         }
                       >
+                        <Icon
+                          type={'font-awesome'}
+                          name={'toggle-off'}
+                          size={14}
+                          color={item?.enabled ? '#DD360C' : '#414854'}
+                        />
                         <Text
                           style={[
                             {
                               fontSize: 16,
-                              color: theme.text.primary,
+                              color: item?.enabled ? '#DD360C' : '#414854',
                               ...theme.fontConfig.regular,
                             },
                           ]}
                           nativeID="generic-table-cell-text"
                         >
-                          {item?.enabled ? 'De-Activate' : 'Activate'}
+                          {item?.enabled ? 'Deactivate' : 'Activate'}
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -468,7 +503,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                         style={[
                           {
                             fontSize: 16,
-                            color: '#FF0000',
+                            color: '#DD360C',
                           },
                         ]}
                         nativeID="generic-table-cell-text"

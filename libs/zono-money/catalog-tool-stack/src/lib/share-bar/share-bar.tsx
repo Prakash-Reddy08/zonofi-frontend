@@ -31,7 +31,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
 
         // Fetch all image blobs in parallel
         const blobPromises = s3Urls.map((url) =>
-          getImageBlobFromLambda(url, isQa),
+          getImageBlobFromLambda(url, isQa)
         );
         const blobs = await Promise.all(blobPromises);
 
@@ -52,15 +52,18 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
         const files = filesWithLinks.map((item) => item.file);
 
         // Create detailed text with name and linkUrl for each item
-        const shareText = filesWithLinks
-          .filter((item) => item.linkUrl) // Remove items without links
-          .map((item) => `${item.name}: ${item.linkUrl}`)
-          .join('\n');
+        const shareText =
+          filesWithLinks?.length === 1
+            ? `${filesWithLinks?.[0]?.name}: ${filesWithLinks?.[0]?.linkUrl}`
+            : filesWithLinks
+                .filter((item) => item.linkUrl) // Remove items without links
+                .map((item) => `${item.name}: ${item.linkUrl}`)
+                .join('\n');
 
         await navigator.share({
           files: files,
           text: `Check out these products:\n${shareText}`,
-          title: SHARE_TITLE,
+          title: `Check out these products:\n${shareText}`,
         });
 
         return true;
@@ -69,7 +72,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
         return false;
       }
     },
-    [isQa],
+    [isQa]
   );
 
   const shareOptions = useCallback(async () => {

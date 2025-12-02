@@ -38,7 +38,7 @@ export function toImagesFormat(
     defaultSku?: string;
     defaultPrice?: number;
     defaultLinkUrl?: string;
-  },
+  }
 ): ImageItem[] {
   const toTitle = (base: string) =>
     base
@@ -57,7 +57,7 @@ export function toImagesFormat(
         name: autoName ?? opts?.defaultName,
         sku: f?.sku ?? opts?.defaultSku,
         price: f?.price ?? opts?.defaultPrice,
-        linkUrl: f?.sourceLink ?? opts?.defaultLinkUrl,
+        linkUrl: f?.sourceLink ?? '',
         id: f?.productId ?? '',
       };
     });
@@ -66,7 +66,7 @@ export function toImagesFormat(
 export function toImagesObject(
   folderName: string,
   files: S3File[],
-  opts?: Parameters<typeof toImagesFormat>[1],
+  opts?: Parameters<typeof toImagesFormat>[1]
 ) {
   return { [folderName]: toImagesFormat(files, opts) };
 }
@@ -94,11 +94,11 @@ async function listGallery(workspaceId: string, isQa: boolean) {
 async function getSignedImageUrl(
   workspaceId: string,
   objectPath: string,
-  isQa: boolean,
+  isQa: boolean
 ) {
   const baseUrl = isQa ? BASE_URL_QA : BASE_URL_PROD;
   const res = await fetch(
-    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(objectPath)}`,
+    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(objectPath)}`
   );
   if (!res.ok) throw new Error(`Failed to get image URL: ${res.statusText}`);
   const data = await res.json();
@@ -108,11 +108,11 @@ async function getSignedImageUrl(
 async function listFolderFiles(
   workspaceId: string,
   folderPath: string,
-  isQa: boolean,
+  isQa: boolean
 ) {
   const baseUrl = isQa ? BASE_URL_QA : BASE_URL_PROD;
   const res = await fetch(
-    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(folderPath)}`,
+    `${baseUrl}/gallery/${workspaceId}/${encodeURIComponent(folderPath)}`
   );
   if (!res.ok)
     throw new Error(`Failed to fetch folder files: ${res.statusText}`);
@@ -122,7 +122,7 @@ async function listFolderFiles(
 
 export async function getImageBlobFromLambda(
   s3Url: string,
-  isQa: boolean,
+  isQa: boolean
 ): Promise<Blob> {
   const baseUrl = isQa ? BLOB_BASE_URL_QA : BLOB_BASE_URL_PROD;
 
@@ -132,7 +132,7 @@ export async function getImageBlobFromLambda(
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(
-      `Failed to fetch image blob: ${res.status} ${res.statusText}`,
+      `Failed to fetch image blob: ${res.status} ${res.statusText}`
     );
   }
 

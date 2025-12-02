@@ -12,6 +12,7 @@ import { paymentSlice } from '../payment/payment-slice';
 import { commonDataSlice } from '../common/common-slice';
 import { tourSlice } from '../tour/tour-slice';
 import { conversationSlice } from '../conversations/conversations-slice';
+import { fieldOpsSlice } from '../field-ops';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 const persistConfig = {
@@ -28,6 +29,7 @@ const persistConfig = {
     commonDataSlice.name,
     tourSlice.name,
     conversationSlice.name,
+    fieldOpsSlice.name,
   ],
 };
 

@@ -1,256 +1,246 @@
 /* eslint-disable no-restricted-globals */
-import { precacheAndRoute } from 'workbox-precaching';
+import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheFirst } from 'workbox-strategies';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { createHandlerBoundToURL } from 'workbox-precaching';
+import { APP_VERSION } from '../app-version';
+// import { offlineFallback } from 'workbox-recipes';
 
-/**
- * -------------------------------------------------------------------
- * 0. Activate immediately & take control
- * -------------------------------------------------------------------
- */
-self.skipWaiting();
+/* ------------------------------------------
+ * 0. RUNTIME CACHES
+ * ------------------------------------------ */
+const RUNTIME_CACHES = {
+  CDN_IMAGES: 'cdn-image-cache',
+  FONTS: 'font-cache',
+  CUSTOMER_LIST: 'customer-list-cache',
+  CUSTOMER_PROFILE: 'customer-profile-summary-cache',
+  CUSTOMER_ROUTE_LIST: 'customer-route-list-cache',
+  CUSTOMER_ROUTE_GROUP_MEMBERS: 'customer-route-group-members-cache',
+  CATALOGUE: 'catalogue-cache',
+};
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+/* ------------------------------------------
+ * 1. INSTALL
+ * ------------------------------------------ */
+self.addEventListener('install', () => {
+  self.skipWaiting();
 });
 
-/**
- * -------------------------------------------------------------------
- * 1. Precache build assets
- * -------------------------------------------------------------------
- */
+/* ------------------------------------------
+ * 2. ALLOW CLIENT TO TRIGGER SKIP_WAITING
+ * ------------------------------------------ */
+self.addEventListener('message', async (event) => {
+  if (event.data?.type === 'REQUEST_VERSION') {
+    console.log(
+      '[Fo-SW] : app_version from current active service worker : ',
+      APP_VERSION
+    );
+    event.waitUntil(
+      (async () => {
+        const clients = await self.clients.matchAll({ type: 'window' });
+        for (const client of clients) {
+          client.postMessage({
+            type: 'NEW_VERSION_READY',
+            version: APP_VERSION,
+          });
+        }
+      })()
+    );
+  }
+});
+
+/* ------------------------------------------
+ * 3. ACTIVATE — claim clients + notify version
+ * ------------------------------------------ */
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      await self.clients.claim();
+
+      // Notify all controlled windows that a new version is ready
+      const clients = await self.clients.matchAll({ type: 'window' });
+      clients.forEach((client) => {
+        console.log('[Fo-SW] : app_version from fo-sw.js : ', APP_VERSION);
+        client.postMessage({
+          type: 'NEW_VERSION_READY',
+          version: APP_VERSION,
+        });
+      });
+    })()
+  );
+});
+/* ------------------------------------------
+ * 4. PRECACHE BUILD FILES
+ * ------------------------------------------ */
+self.__WB_DISABLE_NAVIGATION_PRELOAD__ = true;
 precacheAndRoute(self.__WB_MANIFEST);
 
-/**
- * CDN cache
- */
+/* ------------------------------------------
+ * 5. CDN IMAGE CACHE
+ * ------------------------------------------ */
 registerRoute(
-  ({ url }) => url.origin === 'https://images-qa.zotok.ai', // CDN
+  ({ url }) => url.origin === 'https://images-qa.zotok.ai',
   new CacheFirst({
-    cacheName: 'cdn-image-cache',
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 200,
-        maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
-      }),
-    ],
+    cacheName: RUNTIME_CACHES.CDN_IMAGES,
+    plugins: [new ExpirationPlugin({ maxEntries: 200 })],
   })
 );
 
-/**
- * Font assets cache
- */
+/* ------------------------------------------
+ * 6. FONT CACHE
+ * ------------------------------------------ */
 registerRoute(
-  ({ url }) => /\.(woff2?|ttf|otf|eot)(\?.*)?$/i.test(url.href),
+  ({ url, request }) => url.pathname.match(/\.(woff2?|ttf|otf|eot)$/i),
   new CacheFirst({
-    cacheName: 'font-cache',
+    cacheName: RUNTIME_CACHES.FONTS,
     plugins: [
       new ExpirationPlugin({
         maxEntries: 50,
-        maxAgeSeconds: 60 * 86400,
+        maxAgeSeconds: 60 * 60 * 24 * 60,
       }),
     ],
   })
 );
 
-/**
- * -------------------------------------------------------------------
- * 2. Constants
- * -------------------------------------------------------------------
- */
+/* ------------------------------------------
+ * 7. API CONSTANTS (NO TRAILING SLASHES)
+ * ------------------------------------------ */
 const API_ORIGIN = 'https://api-qa.zotok.ai';
 
-const CUSTOMER_LIST_PATH = '/hub/orgs/api/beat-plan/team/customers/';
+const CUSTOMER_LIST_PATH = '/hub/orgs/api/beat-plan/team/customers';
 const CUSTOMER_PROFILE_PATH = '/hub/reports/api/v1/beat-plan-customer-summary';
-const CATALOGUE_PATH = '/hub/commerce-v2/products/search/customer/';
-const CUSTOMER_ROUTE_LIST_PATH = '/hub/orgs/api/beat-plan/team/routes/';
-const CUSTOMER_ROUTE_GROUP_MEMBERS_PATH = '/hub/orgs/api/customer-group/';
+const CATALOGUE_PATH = '/hub/commerce-v2/products/search/customer';
+const CUSTOMER_ROUTE_LIST_PATH = '/hub/orgs/api/beat-plan/team/routes';
+const CUSTOMER_ROUTE_GROUP_MEMBERS_PATH = '/hub/orgs/api/customer-group';
 
-/**
- * -------------------------------------------------------------------
- * 3. Utility: manual CacheFirst handler for GET APIs
- * -------------------------------------------------------------------
- */
+/* ------------------------------------------
+ * 8. API CacheFirst Handler
+ * ------------------------------------------ */
 const cacheFirstApiHandler =
   (cacheName) =>
   async ({ request }) => {
     const cache = await caches.open(cacheName);
 
-    // 1. Try cache first
     const cached = await cache.match(request);
-    if (cached) {
-      return cached; // do NOT touch network if cached exists
-    }
+    if (cached) return cached;
 
-    // 2. No cache → try network and cache if successful
     try {
-      const response = await fetch(request);
-      if (response && response.ok) {
-        cache.put(request, response.clone());
-      }
-      return response;
-    } catch (err) {
-      // 3. Offline and no cache
+      const res = await fetch(request);
+      if (res.ok) cache.put(request, res.clone());
+      return res;
+    } catch {
       return new Response(
         JSON.stringify({
           error: 'offline',
-          message: 'No cached data and network unavailable.',
+          message: 'No cached API response.',
         }),
-        {
-          status: 503,
-          headers: { 'Content-Type': 'application/json' },
-        }
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
       );
     }
   };
 
-/**
- * -------------------------------------------------------------------
- * 4. Customer list GET – true CacheFirst (no network if cached)
- * -------------------------------------------------------------------
- */
+/* ------------------------------------------
+ * 9. GET API ROUTES
+ * ------------------------------------------ */
 registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_LIST_PATH),
-  cacheFirstApiHandler('customer-list-cache'),
-  'GET'
+  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_LIST)
 );
 
-/**
- * -------------------------------------------------------------------
- * 5. Customer profile GET – true CacheFirst (no network if cached)
- * -------------------------------------------------------------------
- */
 registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_PROFILE_PATH),
-  cacheFirstApiHandler('customer-profile-summary-cache'),
-  'GET'
+  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_PROFILE)
 );
 
-/**
- * -------------------------------------------------------------------
- * 6. Customer route list GET – true CacheFirst (no network if cached)
- * -------------------------------------------------------------------
- */
 registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_ROUTE_LIST_PATH),
-  cacheFirstApiHandler('customer-route-list-cache'),
-  'GET'
+  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_ROUTE_LIST)
 );
 
-/**
- * -------------------------------------------------------------------
- * 7. Customer route group members GET – true CacheFirst (no network if cached)
- * -------------------------------------------------------------------
- */
 registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_ROUTE_GROUP_MEMBERS_PATH),
-  cacheFirstApiHandler('customer-route-group-members-cache'),
-  'GET'
+  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_ROUTE_GROUP_MEMBERS)
 );
 
-/**
- * -------------------------------------------------------------------
- * 8. Catalogue POST – body-hash cache
- * -------------------------------------------------------------------
- */
+/* ------------------------------------------
+ * 10. POST Catalogue API Cache
+ * ------------------------------------------ */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  const isCataloguePost =
-    req.method === 'POST' &&
-    url.origin === API_ORIGIN &&
-    url.pathname.startsWith(CATALOGUE_PATH);
-
-  if (isCataloguePost) {
-    event.respondWith(
-      (async () => {
-        const cacheName = 'catalogue-cache';
-        const cache = await caches.open(cacheName);
-
-        const clonedRequest = req.clone();
-        const bodyText = await clonedRequest.text();
-
-        // Make body deterministic
-        let stableBody = bodyText;
-        try {
-          const parsed = JSON.parse(bodyText);
-          const sortedKeys = Object.keys(parsed).sort();
-          stableBody = JSON.stringify(parsed, sortedKeys);
-        } catch (_) {
-          // if body is not JSON, keep as-is
-        }
-
-        const hashBuffer = await crypto.subtle.digest(
-          'SHA-256',
-          new TextEncoder().encode(stableBody)
-        );
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const bodyHash = hashArray
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('');
-
-        const cacheKeyUrl = `${url.toString()}|bodyHash=${bodyHash}`;
-        const cacheKey = new Request(cacheKeyUrl, { method: 'GET' });
-
-        // 1. Try cache first
-        const cached = await cache.match(cacheKey);
-        if (cached) return cached;
-
-        // 2. Try network; if ok, cache it
-        try {
-          const response = await fetch(req);
-          if (response && response.ok) {
-            cache.put(cacheKey, response.clone());
-          }
-          return response;
-        } catch (err) {
-          // 3. Offline and no cached POST
-          return new Response(
-            JSON.stringify({
-              error: 'offline',
-              message:
-                'Network request failed and no cached catalogue response was found.',
-            }),
-            {
-              status: 503,
-              headers: { 'Content-Type': 'application/json' },
-            }
-          );
-        }
-      })()
-    );
-
+  if (
+    req.method !== 'POST' ||
+    url.origin !== API_ORIGIN ||
+    !url.pathname.startsWith(CATALOGUE_PATH)
+  )
     return;
-  }
-  // All other requests fall back to network
+
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(RUNTIME_CACHES.CATALOGUE);
+      const bodyText = await req.clone().text();
+
+      let stable = bodyText;
+      try {
+        const obj = JSON.parse(bodyText);
+        stable = JSON.stringify(obj, Object.keys(obj).sort());
+      } catch {}
+
+      const hash = await crypto.subtle.digest(
+        'SHA-256',
+        new TextEncoder().encode(stable)
+      );
+      const hex = Array.from(new Uint8Array(hash))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+
+      const cacheKey = new Request(url.toString() + '|body=' + hex);
+
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+
+      try {
+        const res = await fetch(req);
+        if (res.ok) cache.put(cacheKey, res.clone());
+        return res;
+      } catch {
+        return new Response(JSON.stringify({ error: 'offline' }), {
+          status: 503,
+        });
+      }
+    })()
+  );
 });
 
-/**
- * registers navigation route after precache is ready and handle offline serving of index.html
- */
+/* ------------------------------------------
+ * 11. Navigation Route (NO reload loop)
+ * ------------------------------------------ */
+// offlineFallback({
+//   pageFallback: '/index.html',
+// });
 const handler = createHandlerBoundToURL('/index.html');
 
-// Register App-Shell route for all navigation requests
 registerRoute(
   new NavigationRoute(handler, {
     denylist: [
-      /\/api\//, // do NOT treat API as navigations
-      /\/hub\//, // backend routes
+      /\/api\//,
+      /\/hub\//,
+      /sockjs-node/,
+      /__vite_ping/,
+      /\/assets\//,
     ],
   })
 );

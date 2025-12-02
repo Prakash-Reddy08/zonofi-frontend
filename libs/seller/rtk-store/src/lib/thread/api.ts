@@ -20,6 +20,8 @@ import {
   ThreadListChannel,
   CreateGroupResponse,
   CreateGroupRequest,
+  UpdateGroupMembersRequest,
+  UpdateGroupMembersResponse,
 } from './model';
 import {
   updateCurrentChannel,
@@ -82,6 +84,7 @@ export const threadApi = Api.injectEndpoints({
       {
         searchKey: string;
         sellerWorkspaceId: string;
+        channelType?: string;
       }
     >({
       query(arg) {
@@ -311,7 +314,20 @@ export const threadApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `hub/communication-v2/api/channels/group`,
+          url: `hub/communication-v2/api/channels`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
+    updateGroupMembers: builder.mutation<
+      UpdateGroupMembersResponse,
+      UpdateGroupMembersRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/channels/members`,
           method: 'POST',
           params: args.params,
           body: args.body,
@@ -333,4 +349,5 @@ export const {
   useAddMessageReactionMutation,
   useUpdateThreadLastVisitTimeMutation,
   useCreateGroupThreadMutation,
+  useUpdateGroupMembersMutation,
 } = threadApi;

@@ -1,6 +1,10 @@
 .offline-cart-button-section {
   display: flex;
   flex-direction: column;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
 
   &-warning {
     background-color: #ffb938;
