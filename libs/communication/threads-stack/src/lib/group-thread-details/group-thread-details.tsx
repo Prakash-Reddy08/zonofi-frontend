@@ -247,6 +247,16 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               />
             )}
           </div>
+          {selectedCustomer?.name && (
+            <div className="group-info-customer">
+              <span className="group-info-customer-title primary-font-regular">
+                Customer Name
+              </span>
+              <span className="group-info-customer-description primary-font-regular">
+                {selectedCustomer?.name}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="group-media">
