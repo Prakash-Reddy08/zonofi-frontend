@@ -109,16 +109,14 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
             : `${Strings.MOBILE_NUM_PREFIX}${displayTexts?.inputValue}`}
         </Text>
 
-        {errorMessage && (
-          <Icon
-            name="edit-2"
-            color={colors['lightTheme'].grey87Opacity}
-            style={[globalStyles.mT6]}
-            size={14}
-            onPress={onEditLoginVal}
-            type="feather"
-          />
-        )}
+        <Icon
+          name="edit-2"
+          color={colors['lightTheme'].grey87Opacity}
+          style={[globalStyles.mT6]}
+          size={14}
+          onPress={onEditLoginVal}
+          type="feather"
+        />
       </View>
       <CodeField
         {...props}
