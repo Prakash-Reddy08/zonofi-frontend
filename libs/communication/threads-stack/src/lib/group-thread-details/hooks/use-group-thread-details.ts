@@ -43,6 +43,17 @@ export const useGroupThreadDetails = ({
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
 
+  const subTypeLabels: Record<string, string> = {
+    null: 'Thread',
+    THT: 'Issue Group',
+    THG: 'Internal Group',
+    INT: 'Internal Group',
+    CUST: 'Customer Group',
+    MKTG: 'Marketing Group',
+    BROD: 'Broadcast Group',
+    CAPI: 'CloudAPI Group',
+  };
+
   const bottomListItems = [
     {
       icon: SHARED_SVGS.Media,
@@ -168,5 +179,6 @@ export const useGroupThreadDetails = ({
     showSubtypeEdit,
     taggedCustomerId: channel?.customerId || '',
     teamMembers: channel?.teamMembers || [],
+    subTypeLabels,
   };
 };
