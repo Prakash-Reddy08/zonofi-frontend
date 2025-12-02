@@ -142,6 +142,7 @@ export interface ConversationModalRef {
   onCheckInOrOut: (onBackPress?: boolean, isDirect?: boolean) => void;
   onModifyTags: () => void;
   onViewContact: () => void;
+  onCustomerSelection: () => void;
 }
 
 export interface AssignSegmentsOrRoutesModalRef {

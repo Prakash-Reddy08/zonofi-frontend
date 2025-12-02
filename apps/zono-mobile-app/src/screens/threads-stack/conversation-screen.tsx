@@ -215,7 +215,11 @@ export const ConversationScreen: React.FC<
         break;
       case ChatActionType.CREATE_INVOICE:
       case ChatActionType.CREATE_INVOICE_ACTION:
-        ref?.current?.onUploadAction(UploadActionType.INVOICE);
+        if (type === ChannelTypeEnum.GROUPTHREAD) {
+          ref?.current?.onCustomerSelection();
+        } else {
+          ref?.current?.onUploadAction(UploadActionType.INVOICE);
+        }
         break;
       case ChatActionType.VIEW_INVOICE:
         //@ts-ignore
@@ -237,7 +241,13 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.SEND_ORDERS:
-        checkCheckinForAction(() => ref?.current?.onCreateOrder());
+        checkCheckinForAction(() => {
+          if (type === ChannelTypeEnum.GROUPTHREAD) {
+            ref?.current?.onCustomerSelection();
+          } else {
+            ref?.current?.onCreateOrder();
+          }
+        });
         break;
       case ChatActionType.SEND_LEDGER:
         //@ts-ignore
@@ -254,10 +264,14 @@ export const ConversationScreen: React.FC<
 
       case ChatActionType.UPLOAD_PAYMENT:
         checkCheckinForAction(() => {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
-          });
+          if (type === ChannelTypeEnum.GROUPTHREAD) {
+            ref?.current?.onCustomerSelection?.();
+          } else {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+              screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+            });
+          }
         });
         break;
       case ChatActionType.VIEW_CAMPAIGN:
@@ -285,7 +299,11 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.CREATE_DISPATCH_NOTES:
-        ref?.current?.onUploadAction(UploadActionType.DISPATCH);
+        if (type === ChannelTypeEnum.GROUPTHREAD) {
+          ref?.current?.onCustomerSelection();
+        } else {
+          ref?.current?.onUploadAction(UploadActionType.DISPATCH);
+        }
         break;
       case ChatActionType.VIEW_DISPATCH_NOTE:
         onUpdateSelectedPrincipal();

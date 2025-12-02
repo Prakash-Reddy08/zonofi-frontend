@@ -43,6 +43,7 @@ import { useNavigation } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
 import { ModifyTagModal } from './modify-tag-modal';
 import { ContactViewAllModal } from './contact-view-all-modal';
+import { CustomerSelectionModal } from './customer-selection-modal';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -68,6 +69,7 @@ export const ConversationModalGroup = forwardRef(
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const modifyTagsModalRef = React.useRef<BottomSheetModal>(null);
     const viewContactModalRef = React.useRef<BottomSheetModal>(null);
+    const customerSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
     const [checkoutOnBack, setCheckoutOnBack] = React.useState(false);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
@@ -234,6 +236,7 @@ export const ConversationModalGroup = forwardRef(
       onCheckInOrOut: onCheckInOrOut,
       onModifyTags: () => modifyTagsModalRef.current?.present(),
       onViewContact: () => viewContactModalRef.current?.present(),
+      onCustomerSelection: () => customerSelectionModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
@@ -294,6 +297,10 @@ export const ConversationModalGroup = forwardRef(
             onCloseModal();
           }}
           envelope={envelope}
+        />
+        <CustomerSelectionModal
+          ref={customerSelectionModalRef}
+          handleClose={() => customerSelectionModalRef.current?.dismiss()}
         />
         <CreateIssueModal
           ref={createIssueModalRef}
