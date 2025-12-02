@@ -4,6 +4,7 @@ import {
   MobileSiftScreen,
   RecentSearchTypes,
   dispatch,
+  getCurrentChannel,
   getMobileAppliedFilterByScreen,
   getSearchKey,
   getSelectedPrincipalAccount,
@@ -32,8 +33,11 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const channel = useAppSelector(getCurrentChannel);
+
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
   const navigation = useNavigation();
+
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
   );
@@ -43,16 +47,26 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
       DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.INVOICES],
     [appliedFilters?.dateRange]
   );
+
   React.useEffect(() => {
     if (searchKey && searchKey?.length > 2) {
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         searchKey: searchKey,
-        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+        pageNo: 1,
+        pageSize: 20,
+        sortBy: screen === 'thread' ? 'dueDate' : 'createdDate',
+        sortDirection: screen === 'thread' ? 'ASC' : 'DESC',
+        ...(screen === 'thread'
+          ? { inviteId: channel?.customerId }
+          : {
+              endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+              startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+            }),
       });
     }
   }, [
+    screen,
     dateRange,
     searchKey,
     selectedPrincipal?.principalWorkspaceId,

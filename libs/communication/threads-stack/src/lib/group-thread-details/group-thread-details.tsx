@@ -9,6 +9,7 @@ import {
   dispatch,
   GroupSubTypeEnum,
   updateNonPlatformCustomerData,
+  updateOpenDrawer,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
 import { ZoButton } from '@zonofi/zo-components';
@@ -72,6 +73,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     showSubtypeEdit,
     taggedCustomerId,
     teamMembers,
+    subTypeLabels,
   } = useGroupThreadDetails({
     setSelectedTab,
     setTagCustomerWarningData,
@@ -183,12 +185,16 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
           Group Details
         </span>
         <div className="group-thread-details-header-right">
-          {channelType === 'WAHA' && (
+          {channelType !== 'WAHA' && (
             <img
               src={SHARED_SVGS.EditBlackIcon}
               alt="edit-icon"
               className="group-thread-details-header-right-edit"
-              onClick={() => setShowSubtypeEdit(true)}
+              onClick={() => {
+                dispatch(updateOpenDrawer({ open: true, drawer: 'edit' }));
+              }}
+              width={20}
+              height={20}
             />
           )}
           <img
@@ -221,6 +227,26 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               {description}
             </span>
           )}
+          <div className="group-info-type">
+            <div className="group-info-type-left">
+              <span className="group-info-type-left-title primary-font-regular">
+                Group Type
+              </span>
+              <span className="group-info-type-left-description primary-font-regular">
+                {subTypeLabels[channelSubtype ?? null]}
+              </span>
+            </div>
+            {channelType === 'WAHA' && (
+              <img
+                src={SHARED_SVGS.EditBlackIcon}
+                alt="edit-icon"
+                className="group-thread-details-header-right-edit"
+                onClick={() => setShowSubtypeEdit(true)}
+                width={20}
+                height={20}
+              />
+            )}
+          </div>
         </div>
 
         <div className="group-media">

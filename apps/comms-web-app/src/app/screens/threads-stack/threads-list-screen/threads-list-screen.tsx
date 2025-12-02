@@ -20,6 +20,8 @@ import {
   getCurrentChannel,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
+  updateOpenDrawer,
+  selectDrawer,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -61,8 +63,7 @@ export const ThreadsListScreen: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const listRef = useRef<HTMLDivElement | null>(null);
   const listRefGroupMessages = useRef<HTMLDivElement | null>(null);
-  const [openCreateGroupDrawer, setOpenCreateGroupDrawer] =
-    useState<boolean>(false);
+  const openCreateGroupDrawer = useAppSelector(selectDrawer);
   const [openAddMemberDrawer, setOpenAddMembersDrawer] =
     useState<boolean>(false);
   const [groupTeamMembers, setGroupTeamMembers] = useState<any[]>([]);
@@ -147,13 +148,14 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   const onOpenCreateGroupDrawer = () => {
-    setOpenCreateGroupDrawer(true);
+    dispatch(updateOpenDrawer({ open: true, drawer: 'new' }));
+
     setResetDrawerState(false);
   };
 
   const onCloseCreateGroupDrawer = () => {
     setResetDrawerState(true);
-    setOpenCreateGroupDrawer(false);
+    dispatch(updateOpenDrawer({ open: false }));
   };
 
   const onCloseAddMemberDrawer = () => {
@@ -166,6 +168,7 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   const onAddCustomers = (customers: any[]) => {
+    console.log(customers, 'return the customers');
     setGroupCustomers(customers);
     onCloseAddMemberDrawer();
   };
@@ -212,6 +215,23 @@ export const ThreadsListScreen: React.FC = () => {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+
+  useEffect(() => {
+    if (
+      openCreateGroupDrawer?.open &&
+      openCreateGroupDrawer?.drawer === 'edit'
+    ) {
+      const updateTeamMembers = channel?.teamMembers?.map((each) => ({
+        id: each?.id,
+        mobile: each?.phoneNumber,
+        name: each?.employeeName,
+        title: '',
+        userType: each?.userType,
+      }));
+      setGroupTeamMembers(updateTeamMembers ?? []);
+      setGroupCustomers(channel?.customers ?? []);
+    }
+  }, [openCreateGroupDrawer]);
 
   useEffect(() => {
     let timer;
@@ -321,7 +341,7 @@ export const ThreadsListScreen: React.FC = () => {
         }}
       />
       <CreateGroupThreadDrawer
-        open={openCreateGroupDrawer}
+        openCreateGroupDrawer={openCreateGroupDrawer}
         onClose={onCloseCreateGroupDrawer}
         onOpenAddMemberDrawer={onAddMembersForNewGroup}
         groupCustomers={groupCustomers}

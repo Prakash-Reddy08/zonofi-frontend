@@ -92,6 +92,29 @@
         line-height: 16px;
         color: #8c8c8c;
       }
+      &-type {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        justify-content: space-between;
+        &-left {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          &-title {
+            color: #8c8c8c;
+            font-size: 12px;
+            line-height: 16px;
+            letter-spacing: 0px;
+          }
+          &-description {
+            color: #262626;
+            font-size: 14px;
+            line-height: 20px;
+            letter-spacing: 0px;
+          }
+        }
+      }
     }
 
     .group-media {
