@@ -483,7 +483,7 @@
   }
 
   .thumbItem {
-    border: 2px solid transparent;
+    // border: 3px solid transparent;
     border-radius: 50px;
     background: transparent;
     padding: 0;
@@ -516,6 +516,17 @@
     .customSelectIcon {
       width: 16px;
       height: 16px;
+    }
+
+    .thumbProgressRing {
+      position: absolute;
+      left: -3px;
+      top: -3px;
+      width: 70px;
+      height: 70px;
+      pointer-events: none;
+      z-index: 11;
+      display: block;
     }
   }
 

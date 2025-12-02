@@ -26,6 +26,7 @@ export const GalleryViewScreen: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isGeneratingSharePayload, setIsGeneratingSharePayload] =
     useState(false);
+  const [pendingShare, setPendingShare] = useState(false);
   const [imageTags, setImageTags] = useState<Record<string, CanvasTag[]>>({});
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
   const [activeControlTab, setActiveControlTab] = useState<'shape' | 'color'>(
@@ -709,12 +710,12 @@ export const GalleryViewScreen: React.FC = () => {
         if (payload?.file) {
           return payload.file;
         }
-        if (payload?.dataUrl) {
-          return base64ToFile(
-            payload.dataUrl,
-            `zotok-canvas-${targetIndex}.png`
-          );
-        }
+        // if (payload?.dataUrl) {
+        //   return base64ToFile(
+        //     payload.dataUrl,
+        //     `zotok-canvas-${targetIndex}.png`
+        //   );
+        // }
         return null;
       } catch (error) {
         console.error(`Failed to capture image ${src}:`, error);
@@ -724,9 +725,14 @@ export const GalleryViewScreen: React.FC = () => {
     [activeIndex, activeTagId, captureCanvasImage]
   );
 
-  const handleShareClick = useCallback(async () => {
-    if (isGeneratingSharePayload || imgs.length === 0 || selected.length === 0)
+  const doShare = useCallback(async () => {
+    if (
+      isGeneratingSharePayload ||
+      imgs.length === 0 ||
+      selected.length === 0
+    ) {
       return;
+    }
     setIsGeneratingSharePayload(true);
 
     try {
@@ -813,6 +819,30 @@ export const GalleryViewScreen: React.FC = () => {
           ? `${filesWithImages.length} Products • ZoTok Catalogue`
           : 'ZoTok Catalogue';
 
+      if (allFiles.length !== selected.length) {
+        alert(
+          `Sharing mismatch: Will share ${allFiles.length}, Selected ${selected.length}. May indicate capture failures. Check browser/mobile permissions for canvas/image capture. Try again if issue persists.`
+        );
+      }
+      allFiles.forEach((file, idx) => {
+        if (
+          !(file instanceof File) ||
+          !file.name ||
+          !file.type.startsWith('image/')
+        ) {
+          alert(
+            `File at index ${idx} is not a proper image file: ${JSON.stringify(file)}. This may break share. Try reloading or updating your browser/app.`
+          );
+        }
+        console.log(
+          'File info:',
+          idx,
+          file && file.name,
+          file && file.type,
+          file && file.size
+        );
+      });
+
       try {
         await navigator.share({
           files: allFiles,
@@ -847,6 +877,37 @@ export const GalleryViewScreen: React.FC = () => {
     isPreviewOpen,
     selected,
   ]);
+
+  const handleShareClick = useCallback(() => {
+    if (
+      isGeneratingSharePayload ||
+      pendingShare ||
+      imgs.length === 0 ||
+      selected.length === 0
+    ) {
+      return;
+    }
+    if (!isPreviewOpen) {
+      setPendingShare(true);
+      setIsPreviewOpen(true);
+      return;
+    }
+    void doShare();
+  }, [
+    doShare,
+    imgs.length,
+    isGeneratingSharePayload,
+    isPreviewOpen,
+    pendingShare,
+    selected.length,
+  ]);
+
+  useEffect(() => {
+    if (isPreviewOpen && pendingShare && !isGeneratingSharePayload) {
+      setPendingShare(false);
+      void doShare();
+    }
+  }, [doShare, isGeneratingSharePayload, isPreviewOpen, pendingShare]);
 
   if (!folderId) {
     return (
@@ -902,7 +963,10 @@ export const GalleryViewScreen: React.FC = () => {
     </div>
   );
 
-  const FullscreenPreview: React.FC = () => {
+  const FullscreenPreview: React.FC<{
+    isEditMode: boolean;
+    setIsEditMode: (cb: (v: boolean) => boolean) => void;
+  }> = (props) => {
     // Local refs for instant gesture response
     const liveScaleRef = useRef(1);
     const liveTranslateRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -1093,6 +1157,43 @@ export const GalleryViewScreen: React.FC = () => {
         forceRerender((v) => v + 1);
       }
     };
+
+    const STORY_DURATION = 10000; // 10 seconds
+    const [storyProgress, setStoryProgress] = useState(0); // 0..1
+    const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const lastStartTimeRef = useRef<number | null>(null);
+
+    // Auto-advance stories on timer
+    useEffect(() => {
+      if (!isPreviewOpen || imgs.length === 0 || props.isEditMode) return;
+      setStoryProgress(0);
+      lastStartTimeRef.current = Date.now();
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = setInterval(() => {
+        const since = Date.now() - (lastStartTimeRef.current ?? 0);
+        setStoryProgress(Math.min(since / STORY_DURATION, 1));
+      }, 50);
+      return () => timerRef.current && clearInterval(timerRef.current);
+    }, [activeIndex, isPreviewOpen, imgs.length, props.isEditMode]);
+
+    // Advance story on full
+    useEffect(() => {
+      if (!isPreviewOpen) return;
+      if (storyProgress >= 1) {
+        if (activeIndex < imgs.length - 1) {
+          setActiveIndex(activeIndex + 1);
+        } else {
+          setIsPreviewOpen(false); // Optionally close, or reset to 0
+        }
+      }
+    }, [storyProgress, imgs.length, activeIndex, isPreviewOpen]);
+
+    // Manual navigation resets timer
+    const setActiveIndexWithRestart = useCallback((idx: number) => {
+      setActiveIndex(idx);
+      setStoryProgress(0);
+      lastStartTimeRef.current = Date.now();
+    }, []);
 
     if (!isPreviewOpen) return null;
     const active = imgs[activeIndex];
@@ -1550,10 +1651,10 @@ export const GalleryViewScreen: React.FC = () => {
               className={styles.fab}
               onClick={handleShareClick}
               aria-label="Share"
-              disabled={isGeneratingSharePayload}
-              aria-busy={isGeneratingSharePayload}
+              disabled={isGeneratingSharePayload || pendingShare}
+              aria-busy={isGeneratingSharePayload || pendingShare}
             >
-              {isGeneratingSharePayload ? (
+              {isGeneratingSharePayload || pendingShare ? (
                 <span className={styles.loadingSpinner} aria-hidden="true" />
               ) : (
                 <img src={SVGS.ForwardIcon} alt="forward" />
@@ -1644,14 +1745,13 @@ export const GalleryViewScreen: React.FC = () => {
           <div className={styles.thumbStrip} role="list">
             {imgs.map((im, idx) => {
               const isSelected = selected.includes(im.src);
+              const isActive = idx === activeIndex;
               return (
                 <div
                   key={im.src}
                   role="listitem"
-                  className={`${styles.thumbItem} ${
-                    idx === activeIndex ? styles.thumbActive : ''
-                  }`}
-                  onClick={() => setActiveIndex(idx)}
+                  className={`${styles.thumbItem} ${isActive ? styles.thumbActive : ''}`}
+                  onClick={() => setActiveIndexWithRestart(idx)}
                   aria-label={`Preview ${idx + 1}`}
                 >
                   <img src={im.src} alt={`thumb ${idx + 1}`} />
@@ -1659,9 +1759,7 @@ export const GalleryViewScreen: React.FC = () => {
                     type="button"
                     aria-pressed={isSelected}
                     aria-label={isSelected ? 'Deselect' : 'Select'}
-                    className={`${styles.customSelectBtn} ${
-                      isSelected ? styles.customSelectBtnSelected : ''
-                    }`}
+                    className={`${styles.customSelectBtn} ${isSelected ? styles.customSelectBtnSelected : ''}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleToggleSelect(im.src);
@@ -1673,6 +1771,48 @@ export const GalleryViewScreen: React.FC = () => {
                       className={styles.customSelectIcon}
                     />
                   </button>
+                  {isActive && (
+                    <svg
+                      className={styles.thumbProgressRing}
+                      width="70"
+                      height="70"
+                      style={{
+                        position: 'absolute',
+                        left: -3,
+                        top: -3,
+                        pointerEvents: 'none',
+                        zIndex: 11,
+                      }}
+                    >
+                      <circle
+                        cx="35"
+                        cy="35"
+                        r="33"
+                        stroke={props.isEditMode ? '#bbb' : '#32a7e8'}
+                        strokeWidth="5"
+                        fill="none"
+                        style={{ opacity: 0.21 }}
+                      />
+                      <circle
+                        cx="35"
+                        cy="35"
+                        r="33"
+                        stroke={props.isEditMode ? '#bbb' : '#32a7e8'}
+                        strokeWidth="5"
+                        fill="none"
+                        strokeDasharray={2 * Math.PI * 33}
+                        strokeDashoffset={
+                          2 * Math.PI * 33 * (1 - storyProgress)
+                        }
+                        style={{
+                          transition: props.isEditMode
+                            ? ''
+                            : 'stroke-dashoffset 0.2s linear',
+                          opacity: 1,
+                        }}
+                      />
+                    </svg>
+                  )}
                 </div>
               );
             })}
@@ -1681,6 +1821,8 @@ export const GalleryViewScreen: React.FC = () => {
       </div>
     );
   };
+
+  const [isEditMode, setIsEditMode] = useState(false); // Top-level state
 
   return (
     <div className="catalog-tool">
@@ -1738,7 +1880,10 @@ export const GalleryViewScreen: React.FC = () => {
             <img src={SVGS.CarouselViewIcon} alt="grid" />
           </button>
         )}
-        <FullscreenPreview />
+        <FullscreenPreview
+          isEditMode={isEditMode}
+          setIsEditMode={setIsEditMode}
+        />
       </div>
     </div>
   );
