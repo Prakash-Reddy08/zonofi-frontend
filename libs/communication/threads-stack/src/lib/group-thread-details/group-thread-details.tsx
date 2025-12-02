@@ -184,7 +184,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
           Group Details
         </span>
         <div className="group-thread-details-header-right">
-          {channelType === 'WAHA' && (
+          {channelType !== 'WAHA' && (
             <img
               src={SHARED_SVGS.EditBlackIcon}
               alt="edit-icon"

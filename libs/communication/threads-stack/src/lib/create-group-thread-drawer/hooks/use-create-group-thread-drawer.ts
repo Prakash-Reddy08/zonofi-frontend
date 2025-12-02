@@ -95,7 +95,7 @@ export const useCreateGroupThreadDrawer = ({
         groupName: channel?.channelName ?? '',
         channelType: (channel?.channelType as GroupTypeEnum) ?? null,
         channelSubType: (channel?.channelSubType as GroupSubTypeEnum) ?? null,
-        description: '',
+        description: channel?.description ?? '',
       }));
     }
   }, [openCreateGroupDrawer]);

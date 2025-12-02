@@ -71,7 +71,8 @@ export const CreateGroupThreadDrawer: React.FC<
       <div className="create-group-thread-drawer">
         <div className="create-group-thread-drawer-header">
           <span className="create-group-thread-drawer-header-text primary-font-semibold">
-            Create New Group
+            {openCreateGroupDrawer?.drawer === 'new' ? 'Create' : 'Edit'} New
+            Group
           </span>
           <img
             src={SHARED_SVGS.CloseIconNew}
@@ -239,7 +240,7 @@ export const CreateGroupThreadDrawer: React.FC<
           <ZoButton onClick={onClose} label={'Cancel'} className="cancel-btn" />
           <ZoButton
             onClick={onCreateGroupClick}
-            label={'Create'}
+            label={`${openCreateGroupDrawer?.drawer === 'new' ? 'Create' : 'Update'}`}
             className="create-btn"
             isLoading={isLoading}
           />
