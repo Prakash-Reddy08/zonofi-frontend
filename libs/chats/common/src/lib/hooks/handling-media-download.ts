@@ -22,18 +22,21 @@ export type MediaAction = 'open' | 'download' | 'render';
 function extractMessageIdFromS3Url(
   url: string
 ): { channelId: string; messageId: string; filename?: string } | undefined {
-  const parts = url.split('/');
-  const channelsIndex = parts.indexOf('channels');
+  try {
+    const { pathname } = new URL(url);
+    const parts = pathname.split('/').filter(Boolean);
 
-  if (channelsIndex !== -1 && parts.length > channelsIndex + 2) {
+    const channelsIndex = parts.indexOf('channels');
+    if (channelsIndex === -1 || parts.length < channelsIndex + 3) return;
+
     return {
       channelId: parts[channelsIndex + 1],
       messageId: parts[channelsIndex + 2],
       filename: parts[channelsIndex + 3],
     };
+  } catch {
+    return;
   }
-
-  return undefined;
 }
 
 /**
