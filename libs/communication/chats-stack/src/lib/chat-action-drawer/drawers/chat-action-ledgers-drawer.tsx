@@ -199,17 +199,17 @@ export const ChatActionsLedgersDrawer: React.FC<
 
   const columns = useReactTableCell(columnConfig);
 
-  // React.useEffect(() => {
-  //   const summaryPayload = {
-  //     sellerWorkspaceId: workspaceId,
-  //     inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
-  //     startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-  //     endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+  React.useEffect(() => {
+    const summaryPayload = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
+      startDate: moment(fromDate).format('YYYY-MM-DD'),
+      endDate: moment(toDate).format('YYYY-MM-DD'),
 
-  //     filter: JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] }),
-  //   };
-  //   fetchSummary(summaryPayload);
-  // }, []);
+      filter: JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] }),
+    };
+    fetchSummary(summaryPayload);
+  }, [fromDate, toDate]);
 
   const listItemProps = {
     className: 'comms-font-size-regular',
@@ -362,12 +362,8 @@ export const ChatActionsLedgersDrawer: React.FC<
                   workspaceId: workspaceId,
                   text: 'Ledger Request',
                   sendLedgerRequest: {
-                    startDate: moment(dateSelectionRange.startDate).format(
-                      'DD-MM-YYYY'
-                    ),
-                    endDate: moment(dateSelectionRange.endDate).format(
-                      'DD-MM-YYYY'
-                    ),
+                    startDate: moment(fromDate).format('DD-MM-YYYY'),
+                    endDate: moment(toDate).format('DD-MM-YYYY'),
                     totalCredit: summaryData?.creditAmount,
                     totalDebit: summaryData?.debitAmount,
                     outStandingBalance: summaryData?.outStandingBalance,
