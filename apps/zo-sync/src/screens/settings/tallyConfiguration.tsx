@@ -218,9 +218,21 @@ const TallyConfiguration: React.FC<Props> = ({
         <h3 className="head">Import data from Tally</h3>
         <div className="tallyDetails">
           <div className="masterDatesection" style={{ borderBottom: 0 }}>
-            <div className="startDateGap" style={{ maxWidth: '215px' }}>
+            <div
+              className="startDateGap"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '22px',
+                maxWidth: 'none',
+              }}
+            >
               <label
-                style={{ marginBottom: '4px', display: 'block' }}
+                style={{
+                  marginBottom: '0',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
                 htmlFor="startDate"
                 className="labelStartDate"
               >
@@ -287,7 +299,7 @@ const TallyConfiguration: React.FC<Props> = ({
             </div>
             <div
               className="line"
-              style={{ marginTop: '30px', marginBottom: '30px' }}
+              style={{ marginTop: '20px', marginBottom: '20px' }}
             ></div>
             <div className="form-group">
               <div className="checkbox-container">
@@ -381,7 +393,7 @@ const TallyConfiguration: React.FC<Props> = ({
             </div>
             <div
               className="line"
-              style={{ marginTop: '30px', marginBottom: '30px' }}
+              style={{ marginTop: '20px', marginBottom: '20px' }}
             ></div>
 
             <div className="form-group">
