@@ -224,7 +224,7 @@ export const ThreadsListScreen: React.FC = () => {
       openCreateGroupDrawer?.drawer === 'edit'
     ) {
       const updateTeamMembers = channel?.teamMembers?.map((each) => ({
-        id: each?.id,
+        id: each?.inviteId,
         mobile: each?.phoneNumber,
         name: each?.employeeName,
         title: '',
