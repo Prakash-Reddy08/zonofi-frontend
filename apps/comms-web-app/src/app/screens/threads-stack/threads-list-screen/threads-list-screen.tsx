@@ -238,6 +238,9 @@ export const ThreadsListScreen: React.FC = () => {
       console.log(channel?.customers, 'return the customers');
       setGroupTeamMembers(updateTeamMembers ?? []);
       setGroupCustomers(updateCustomer ?? []);
+    } else {
+      setGroupCustomers([]);
+      setGroupTeamMembers([]);
     }
   }, [openCreateGroupDrawer]);
 

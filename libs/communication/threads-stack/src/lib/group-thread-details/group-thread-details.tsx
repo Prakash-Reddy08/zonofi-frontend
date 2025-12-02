@@ -247,7 +247,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               />
             )}
           </div>
-          {selectedCustomer?.name && (
+          {selectedCustomer?.name && channelSubtype === 'CUST' && (
             <div className="group-info-customer">
               <span className="group-info-customer-title primary-font-regular">
                 Customer Name
