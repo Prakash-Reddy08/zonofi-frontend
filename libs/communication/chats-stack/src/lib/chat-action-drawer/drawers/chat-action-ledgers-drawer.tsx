@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useState } from 'react';
 import {
   AllInclusiveTable,
   TableSkeleton,
@@ -6,6 +6,9 @@ import {
   colors,
   TostMsg,
   ToastType,
+  SHARED_SVGS,
+  SHARED_PNGS,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import { Toast } from '@zonofi/seller-design-system';
 import {
@@ -29,6 +32,7 @@ import {
   store,
   ChannelTypeEnum,
   getChannelById,
+  useLazyDownloadLedgerQuery,
 } from '@zonofi/seller-rtk-store';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -43,11 +47,37 @@ import { getFormattedAmount, MessageType } from '@zonofi/common';
 import { View, TouchableOpacity } from 'react-native';
 import { LedgerSummaryCard } from './ledger-summary-card';
 import { DrawerHeader } from './drawer-header';
+import { ZoButton } from '@zonofi/zo-components';
+import DatePicker from 'react-datepicker';
+import './chat-action-ledgers-drawer.scss';
+import { Worker, Viewer, SpecialZoomLevel } from '@react-pdf-viewer/core';
+import '@react-pdf-viewer/core/lib/styles/index.css';
 
 interface ChatActionSchemesDrawerProps {
   publishMessage: (type: MessageType, data: any[], text?: string) => void;
 }
 
+const CustomTrigger = forwardRef<HTMLInputElement, any>(
+  ({ value, onClick }, ref) => {
+    return (
+      <button
+        ref={ref as unknown as React.RefObject<HTMLButtonElement>}
+        onClick={onClick}
+        className="ledger-calendar-custom-trigger"
+        type="button"
+      >
+        <img src={SHARED_SVGS.Calender} />
+        <span
+          style={{ flex: 1 }}
+          className="primary-font-regular seller-font-size-regular"
+        >
+          {value || 'Select'}
+        </span>
+        <img src={SHARED_SVGS.DropdownOpen} />
+      </button>
+    );
+  }
+);
 export const ChatActionsLedgersDrawer: React.FC<
   ChatActionSchemesDrawerProps
 > = ({ publishMessage }) => {
@@ -76,7 +106,9 @@ export const ChatActionsLedgersDrawer: React.FC<
 
   const [fetchCustomerLedgers, fetchCustomerLedgersResponse] =
     useGetCustomerLedgerMutation();
-
+  const [downloadLedgerAPI, downloadLedgerAPIResponse] =
+    useLazyDownloadLedgerQuery();
+  const [pdfUrl, setPdfUrl] = useState('');
   /// CALENDAR VARIABLES
   const currentDate = new Date(moment().format());
   const addDays = (date: Date) => {
@@ -87,6 +119,12 @@ export const ChatActionsLedgersDrawer: React.FC<
     startDate: moment().subtract(30, 'days').startOf('day').toDate(), // 30 days ago, 00:00:00
     endDate: moment().endOf('day').toDate(), // today, 23:59:59
   };
+  const [fromDate, setFromDate] = useState<Date | null>(
+    defaultInitialDates.startDate
+  );
+  const [toDate, setToDate] = useState<Date | null>(
+    defaultInitialDates.endDate
+  );
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
 
@@ -111,7 +149,28 @@ export const ChatActionsLedgersDrawer: React.FC<
       onCloseLedgerDrawer();
     }
   }, [postBotMessageAPIResponse]);
-
+  const generateLedgerPdf = () => {
+    downloadLedgerAPI({
+      startDate: moment(fromDate).format('YYYY-MM-DD'),
+      endDate: moment(toDate).format('YYYY-MM-DD'),
+      inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
+      sellerWorkspaceId: workspaceId,
+      downloadContentType: 'pdf',
+      filter: '',
+      searchKey: '',
+      pageNo: 1,
+      pageSize: 20,
+    });
+  };
+  useEffect(() => {
+    if (downloadLedgerAPIResponse.isSuccess) {
+      const blob = new Blob([downloadLedgerAPIResponse.data], {
+        type: 'application/pdf',
+      });
+      const url = URL.createObjectURL(blob);
+      setPdfUrl(url);
+    }
+  }, [downloadLedgerAPIResponse]);
   const getRowCellDataMap = (data: PartyAccountBook[]) => {
     return data.map((ledger, index) => {
       return {
@@ -140,17 +199,17 @@ export const ChatActionsLedgersDrawer: React.FC<
 
   const columns = useReactTableCell(columnConfig);
 
-  React.useEffect(() => {
-    const summaryPayload = {
-      sellerWorkspaceId: workspaceId,
-      inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
-      startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+  // React.useEffect(() => {
+  //   const summaryPayload = {
+  //     sellerWorkspaceId: workspaceId,
+  //     inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
+  //     startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+  //     endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
 
-      filter: JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] }),
-    };
-    fetchSummary(summaryPayload);
-  }, []);
+  //     filter: JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] }),
+  //   };
+  //   fetchSummary(summaryPayload);
+  // }, []);
 
   const listItemProps = {
     className: 'comms-font-size-regular',
@@ -285,93 +344,86 @@ export const ChatActionsLedgersDrawer: React.FC<
 
   const renderFooter = () => {
     return (
-      <div className="action-footer">
-        <div className="action-bar">
-          <span className="selected-text" style={theme.fontConfig.semiBold}>
-            {moment(dateSelectionRange.startDate).format('MMM Do')} -{' '}
-            {moment(dateSelectionRange.endDate).format('Do MMM YYYY')}
-          </span>
-          <button
-            style={theme.fontConfig.semiBold}
-            disabled={postBotMessageAPIResponse?.isLoading}
-            onClick={() => {
-              if (!currentChannel?.isLockedCustomer) {
-                const formData = new FormData();
-                formData.append(
-                  'activity',
-                  JSON.stringify({
-                    type: 'send',
-                    intent: 'ledger',
-                    ...(isIssue && { channelType: 'issue' }),
-                    conversation: { id: uuidv4() },
-                    channelId: currentChannel?.id,
+      <div className="send-ledger-action-footer">
+        <ZoButton
+          disabled={postBotMessageAPIResponse?.isLoading || !pdfUrl}
+          onClick={() => {
+            if (!currentChannel?.isLockedCustomer) {
+              const formData = new FormData();
+              formData.append(
+                'activity',
+                JSON.stringify({
+                  type: 'send',
+                  intent: 'ledger',
+                  ...(isIssue && { channelType: 'issue' }),
+                  conversation: { id: uuidv4() },
+                  channelId: currentChannel?.id,
+                  inviteId: currentChannel?.customerId,
+                  workspaceId: workspaceId,
+                  text: 'Ledger Request',
+                  sendLedgerRequest: {
+                    startDate: moment(dateSelectionRange.startDate).format(
+                      'DD-MM-YYYY'
+                    ),
+                    endDate: moment(dateSelectionRange.endDate).format(
+                      'DD-MM-YYYY'
+                    ),
+                    totalCredit: summaryData?.creditAmount,
+                    totalDebit: summaryData?.debitAmount,
+                    outStandingBalance: summaryData?.outStandingBalance,
                     inviteId: currentChannel?.customerId,
-                    workspaceId: workspaceId,
-                    text: 'Ledger Request',
-                    sendLedgerRequest: {
-                      startDate: moment(dateSelectionRange.startDate).format(
-                        'DD-MM-YYYY'
-                      ),
-                      endDate: moment(dateSelectionRange.endDate).format(
-                        'DD-MM-YYYY'
-                      ),
-                      totalCredit: summaryData?.creditAmount,
-                      totalDebit: summaryData?.debitAmount,
-                      outStandingBalance: summaryData?.outStandingBalance,
-                      inviteId: currentChannel?.customerId,
-                    },
-                  })
-                );
-                !postBotMessageAPIResponse?.isLoading &&
-                  postBotMessage({
-                    body: {
-                      formData,
-                      sellerWorkspaceId: workspaceId,
-                    },
-                  });
-              } else {
-                setToastMsg({
-                  toast: true,
-                  toastType: ToastType.ERROR,
-                  msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
-                  title: `Error`,
+                  },
+                })
+              );
+              !postBotMessageAPIResponse?.isLoading &&
+                postBotMessage({
+                  body: {
+                    formData,
+                    sellerWorkspaceId: workspaceId,
+                  },
                 });
-              }
-            }}
-          >
-            {postBotMessageAPIResponse?.isLoading
-              ? 'Sending...'
-              : 'Send Ledger'}
-          </button>
-        </div>
+            } else {
+              setToastMsg({
+                toast: true,
+                toastType: ToastType.ERROR,
+                msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+                title: `Error`,
+              });
+            }
+          }}
+          label={
+            postBotMessageAPIResponse?.isLoading ? 'Sending...' : 'Send Ledger'
+          }
+          isLoading={postBotMessageAPIResponse?.isLoading}
+        />
       </div>
     );
   };
 
   // Get LIST DATA
 
-  useEffect(() => {
-    if (actionDrawer?.open) {
-      fetchCustomerLedgers({
-        sellerWorkspaceId: workspaceId,
-        inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
-        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
-        pageNo: 1,
-        pageSize: 20,
-        sortDirection: 'DESC',
-      });
-    }
-  }, [actionDrawer?.open, dateSelectionRange]);
+  // useEffect(() => {
+  //   if (actionDrawer?.open) {
+  //     fetchCustomerLedgers({
+  //       sellerWorkspaceId: workspaceId,
+  //       inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
+  //       startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+  //       endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+  //       pageNo: 1,
+  //       pageSize: 20,
+  //       sortDirection: 'DESC',
+  //     });
+  //   }
+  // }, [actionDrawer?.open, dateSelectionRange]);
 
-  useEffect(() => {
-    if (
-      fetchCustomerLedgersResponse?.isSuccess &&
-      fetchCustomerLedgersResponse?.data
-    ) {
-      setListOptions(fetchCustomerLedgersResponse?.data?.partyAccountBook);
-    }
-  }, [fetchCustomerLedgersResponse]);
+  // useEffect(() => {
+  //   if (
+  //     fetchCustomerLedgersResponse?.isSuccess &&
+  //     fetchCustomerLedgersResponse?.data
+  //   ) {
+  //     setListOptions(fetchCustomerLedgersResponse?.data?.partyAccountBook);
+  //   }
+  // }, [fetchCustomerLedgersResponse]);
 
   const loggedInUser = useGetLoggedInUserType();
 
@@ -456,7 +508,7 @@ export const ChatActionsLedgersDrawer: React.FC<
           action={actionDrawer?.type || ''}
         />
         <div className="divider" />
-        <div
+        {/* <div
           style={{
             marginTop: 10,
             marginLeft: 24,
@@ -490,7 +542,78 @@ export const ChatActionsLedgersDrawer: React.FC<
           {renderTopSection()}
           <div className="list-container">{renderTable()}</div>
           {listOptions.length > 0 && renderFooter()}
+        </div> */}
+        <div className="send-ledger-body">
+          <div className="send-ledger-body-actions">
+            <div className="send-ledger-body-actions-left">
+              <div className="send-ledger-body-actions-left-from primary-font-semibold seller-font-size-regular">
+                From
+                <DatePicker
+                  selected={fromDate}
+                  onChange={(value: Date | null) => {
+                    if (value) {
+                      setFromDate(value);
+                    }
+                  }}
+                  customInput={<CustomTrigger />}
+                  dateFormat={'dd/MM/yyyy'}
+                />
+              </div>
+              <div className="send-ledger-body-actions-left-to primary-font-semibold seller-font-size-regular">
+                To
+                <DatePicker
+                  selected={toDate}
+                  onChange={(value: Date | null) => {
+                    if (value) {
+                      setToDate(value);
+                    }
+                  }}
+                  customInput={<CustomTrigger />}
+                  dateFormat={'dd/MM/yyyy'}
+                />
+              </div>
+            </div>
+            <div className="send-ledger-body-actions-right">
+              <ZoButton
+                label={'Generate'}
+                size="small"
+                onClick={() => {
+                  generateLedgerPdf();
+                }}
+              />
+            </div>
+          </div>
+          <div className="send-ledger-body-content">
+            {downloadLedgerAPIResponse.isUninitialized &&
+            !downloadLedgerAPIResponse.isFetching ? (
+              <div className="send-ledger-initial-state primary-font-regular">
+                <img src={SHARED_PNGS.CalendarNew} alt="" />
+                Select From & To date to generate the Ledger
+              </div>
+            ) : downloadLedgerAPIResponse.isFetching &&
+              !downloadLedgerAPIResponse.isSuccess ? (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flex: '1',
+                }}
+              >
+                <LoadingSpinner size={'large'} />
+              </div>
+            ) : downloadLedgerAPIResponse.isSuccess && pdfUrl ? (
+              <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
+                <Viewer
+                  fileUrl={pdfUrl}
+                  renderLoader={() => <div>Loading...</div>}
+                  defaultScale={SpecialZoomLevel.PageWidth}
+                />
+              </Worker>
+            ) : null}
+          </div>
         </div>
+        {renderFooter()}
       </div>
       <Toast
         open={toastMsg.toast}
