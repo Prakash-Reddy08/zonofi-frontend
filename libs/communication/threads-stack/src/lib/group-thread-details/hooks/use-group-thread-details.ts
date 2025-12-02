@@ -6,6 +6,7 @@ import {
   GroupTypeEnum,
   useAppSelector,
   useCreateGroupThreadMutation,
+  useLazySearchCustomerQuery,
   useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
@@ -42,6 +43,8 @@ export const useGroupThreadDetails = ({
   const [updateGroupReq, updateGroupRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
+
+  const [getCustomerByIdReq, getCustomerByIdRes] = useLazySearchCustomerQuery();
 
   const subTypeLabels: Record<string, string> = {
     null: 'Thread',
@@ -118,6 +121,27 @@ export const useGroupThreadDetails = ({
         channel?.channelSubType === ''
     );
   }, [channel]);
+
+  useEffect(() => {
+    if (channel?.customerId) {
+      getCustomerByIdReq({
+        workspaceId: workspaceId,
+        inviteId: channel?.customerId,
+        includeInactive: true,
+        includeCFA: true,
+      });
+    }
+  }, [channel?.customerId]);
+
+  useEffect(() => {
+    if (getCustomerByIdRes.isSuccess && getCustomerByIdRes.data) {
+      setSelectedCustomer({
+        id: getCustomerByIdRes.data?.inviteId || '',
+        name: getCustomerByIdRes.data?.name || '',
+        phone: getCustomerByIdRes.data?.telephone || '',
+      });
+    }
+  }, [getCustomerByIdRes]);
 
   useEffect(() => {
     if (updateGroupRes.isError) {
