@@ -9,6 +9,7 @@ import {
   dispatch,
   GroupSubTypeEnum,
   updateNonPlatformCustomerData,
+  updateOpenDrawer,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
 import { ZoButton } from '@zonofi/zo-components';
@@ -188,7 +189,9 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               src={SHARED_SVGS.EditBlackIcon}
               alt="edit-icon"
               className="group-thread-details-header-right-edit"
-              onClick={() => setShowSubtypeEdit(true)}
+              onClick={() => {
+                dispatch(updateOpenDrawer({ open: true, drawer: 'edit' }));
+              }}
             />
           )}
           <img

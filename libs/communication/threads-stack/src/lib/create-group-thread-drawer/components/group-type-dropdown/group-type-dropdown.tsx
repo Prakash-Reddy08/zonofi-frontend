@@ -56,26 +56,16 @@ export const GROUP_TYPE_REGISTRY: Record<string, GroupTypeConfig> = {
     platform: 'internal',
   },
 
-  WAHA: {
-    id: 'WAHA',
-    title: 'WAHA',
-    description: 'Create synchronized WhatsApp groups using WAHA integration.',
-    channelType: GroupTypeEnum.WAHA,
-    icon: SHARED_SVGS.WhatsAppIconOutlined,
-    platform: 'whatsapp',
-    platFormHeader: 'WhatsApp',
-  },
-
-  WABA: {
-    id: 'WABA',
-    title: 'WABA (Cloud API)',
-    description: 'Create WhatsApp groups using your WABA number.',
-    channelType: GroupTypeEnum.WAGR,
-    channelSubType: GroupSubTypeEnum.CAPI,
-    icon: SHARED_SVGS.RestApiIcon,
-    platform: 'whatsapp',
-    platFormHeader: 'WhatsApp',
-  },
+  // WABA: {
+  //   id: 'WABA',
+  //   title: 'WABA (Cloud API)',
+  //   description: 'Create WhatsApp groups using your WABA number.',
+  //   channelType: GroupTypeEnum.WAGR,
+  //   channelSubType: GroupSubTypeEnum.CAPI,
+  //   icon: SHARED_SVGS.RestApiIcon,
+  //   platform: 'whatsapp',
+  //   platFormHeader: 'WhatsApp',
+  // },
 };
 
 export const groupTypesByPlatform = Object.values(GROUP_TYPE_REGISTRY)

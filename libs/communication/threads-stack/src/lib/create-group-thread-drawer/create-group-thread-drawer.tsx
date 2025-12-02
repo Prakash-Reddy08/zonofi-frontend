@@ -12,9 +12,10 @@ import { Drawer } from '@mui/material';
 import { useCreateGroupThreadDrawer } from './hooks/use-create-group-thread-drawer';
 import { GroupTypeDropdown } from './components';
 import { isEmpty } from 'lodash';
+import { CreateGroupDrawerState } from '@zonofi/seller-rtk-store';
 
 interface CreateGroupThreadDrawerProps {
-  open: boolean;
+  openCreateGroupDrawer: CreateGroupDrawerState;
   onClose: () => void;
   onOpenAddMemberDrawer: () => void;
   groupCustomers: any[];
@@ -28,7 +29,7 @@ interface CreateGroupThreadDrawerProps {
 export const CreateGroupThreadDrawer: React.FC<
   CreateGroupThreadDrawerProps
 > = ({
-  open,
+  openCreateGroupDrawer,
   onClose,
   onOpenAddMemberDrawer,
   groupCustomers,
@@ -40,7 +41,7 @@ export const CreateGroupThreadDrawer: React.FC<
 }) => {
   const { groupDetails, isLoading, onCreateGroupClick, onUpdateValue } =
     useCreateGroupThreadDrawer({
-      drawerOpen: open,
+      openCreateGroupDrawer: openCreateGroupDrawer,
       groupCustomers: groupCustomers,
       groupTeamMembers: groupTeamMembers,
       onClose: onClose,
@@ -49,7 +50,7 @@ export const CreateGroupThreadDrawer: React.FC<
     });
   return (
     <Drawer
-      open={open}
+      open={openCreateGroupDrawer?.open}
       onClose={onClose}
       anchor="right"
       sx={{
