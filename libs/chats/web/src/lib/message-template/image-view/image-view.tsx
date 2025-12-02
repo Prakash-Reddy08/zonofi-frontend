@@ -5,7 +5,7 @@ import {
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
-import { useFileDownloader } from '../helpers';
+import { useFileDownloader } from '../../helpers';
 import { ActivityIndicator } from 'react-native';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {

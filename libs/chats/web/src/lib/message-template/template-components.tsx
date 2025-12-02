@@ -1,7 +1,7 @@
 import React from 'react';
 import { chatStyles } from '@zonofi/chats-common/styles';
 import { MessageVariant } from '@zonofi/chats-common/components/interface';
-import { ImageView } from './image-view';
+import { ImageView } from './image-view/image-view';
 import {
   theme,
   BannerTypeKeys,
@@ -14,8 +14,8 @@ import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
 import { AudioBubble } from './audio-bubble/audio-bubble';
-import { ContactView } from './contact-view';
 import { Avatar } from '../avatar';
+import { ContactView } from './contact-view/contact-view';
 
 export const TemplateComponents = (
   variant: MessageVariant,
@@ -40,15 +40,8 @@ export const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-        <ImageView
-          key={index}
-          link={link}
-          filename={filename}
-          templateName={templateName}
-          caption={caption}
-          generateLinkParams={generateLinkParams}
-        />
+      {file?.map((f, index) => (
+        <ImageView key={index} {...f} templateName={templateName} />
       ))}
     </div>
   ),
@@ -63,24 +56,19 @@ export const TemplateComponents = (
             {text}
           </div>
         )}
-        {file?.map(({ link }, index) => (
-          <VideoView key={index} link={link} />
+        {file?.map((f, index) => (
+          <VideoView key={index} {...f} />
         ))}
       </div>
     );
   },
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
-  audio: (templateName: string, text: string, file?: FileParams[]) => {
-    console.log('test: file: ', file);
+  audio: (_x: string, _y: string, file?: FileParams[]) => {
     return (
       <div>
-        {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-          <AudioBubble
-            filename={filename}
-            link={link || ''}
-            generateLinkParams={generateLinkParams}
-          />
+        {file?.map((f, index) => (
+          <AudioBubble key={index} {...f} />
         ))}
       </div>
     );
@@ -95,12 +83,11 @@ export const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ filename, generateLinkParams, link }, index) => (
+      {file?.map((f, index) => (
         <DocumentView
           key={index}
-          link={link}
-          filename={filename || templateName}
-          generateLinkParams={generateLinkParams}
+          {...f}
+          filename={f.filename || templateName}
         />
       ))}
     </div>
