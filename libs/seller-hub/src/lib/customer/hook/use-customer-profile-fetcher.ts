@@ -1,17 +1,25 @@
 import {
   getWorkspaceId,
+  ProductsRequest,
   useAppSelector,
   useGetFieldOpsCustomerProfileDetailsMutation,
+  useGetProductsByCustomerMutation,
 } from '@zonofi/zono-money-store';
 import { RequestPriority } from '../../helper/request-queue';
-import { createCustomerProfileEnqueuer } from '../../helper';
+import {
+  createCatalogListEnqueuer,
+  createCustomerProfileEnqueuer,
+} from '../../helper';
 
 export function useCustomerProfileFetcher() {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [getProfileMutation] = useGetFieldOpsCustomerProfileDetailsMutation();
+  const [getCatalogListMutation] = useGetProductsByCustomerMutation();
 
   const enqueueCustomerProfile =
     createCustomerProfileEnqueuer(getProfileMutation);
+
+  const enqueueCatalogList = createCatalogListEnqueuer(getCatalogListMutation);
 
   // For user clicking a customer card → should always get result ASAP
   const fetchProfileHighPriority = (customerId: string) =>
@@ -37,8 +45,20 @@ export function useCustomerProfileFetcher() {
       customerId
     );
 
+  const fetchCatalogListLowPriority = (payload: ProductsRequest) =>
+    enqueueCatalogList(payload, RequestPriority.LOW, payload.params.customerId);
+
+  const fetchCatalogListHighPriority = (payload: ProductsRequest) =>
+    enqueueCatalogList(
+      payload,
+      RequestPriority.HIGH,
+      payload.params.customerId
+    );
+
   return {
     fetchProfileHighPriority,
     fetchProfileLowPriority,
+    fetchCatalogListHighPriority,
+    fetchCatalogListLowPriority,
   };
 }
