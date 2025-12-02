@@ -304,7 +304,7 @@ export enum ThreadsScreenTabs {
   Routes = 'Routes',
   Conversations = 'Conversations',
   Customers = 'Customers',
-  Groups = 'Groups',
+  // Groups = 'Groups',
   Issues = 'Issues',
 }
 
