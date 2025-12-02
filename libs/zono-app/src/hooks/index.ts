@@ -25,3 +25,4 @@ export * from './order-details';
 export * from './cart';
 export * from './dispatch';
 export * from './auth';
+export * from './use-customer-selection';
