@@ -206,7 +206,10 @@ export const useBotSettings = () => {
       params: {
         sellerWorkspaceId: workspaceId,
       },
-      body: chatWidgetSettings,
+      body: {
+        ...chatWidgetSettings,
+        welcomeMessage: '',
+      },
     });
   };
 
