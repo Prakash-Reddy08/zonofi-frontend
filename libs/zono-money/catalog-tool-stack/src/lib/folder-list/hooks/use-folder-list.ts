@@ -57,7 +57,7 @@ export function toImagesFormat(
         name: autoName ?? opts?.defaultName,
         sku: f?.sku ?? opts?.defaultSku,
         price: f?.price ?? opts?.defaultPrice,
-        linkUrl: f?.sourceLink ?? opts?.defaultLinkUrl,
+        linkUrl: f?.sourceLink ?? '',
         id: f?.productId ?? '',
       };
     });
