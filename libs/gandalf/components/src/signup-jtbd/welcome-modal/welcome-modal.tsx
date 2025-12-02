@@ -4,7 +4,16 @@ import { TransitionProps } from '@mui/material/transitions';
 import React from 'react';
 import './welcome-modal.scss';
 import { PNGS } from '../../assets';
-import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getWorkspace,
+  updateShowAgentWorkingModal,
+  updateShowOnboardingDialogSignup,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
+import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
+import { useNavigate } from 'react-router-dom';
 
 const FadeTransition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -15,7 +24,12 @@ const FadeTransition = React.forwardRef(function Transition(
   return <Fade ref={ref} {...props} timeout={500} />;
 });
 
-export const WelcomeModal: React.FC<{ open: boolean }> = ({ open }) => {
+export const WelcomeModal: React.FC<{
+  open: boolean;
+  isSampleFileLoadError: boolean;
+  retrain: () => void;
+}> = ({ open, isSampleFileLoadError, retrain }) => {
+  const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   return (
     <Dialog
@@ -46,6 +60,31 @@ export const WelcomeModal: React.FC<{ open: boolean }> = ({ open }) => {
             have successfully registered as a seller.
           </div>
         </div>
+        {isSampleFileLoadError && (
+          <div className="welcome-modal-error-strip">
+            <span className="welcome-modal-error-strip-text primary-font-regular">
+              There was an error loading the sample file. Please try again later
+              or retrain using your own data.
+            </span>
+            <div className="welcome-modal-error-strip-buttons">
+              <ZoButton
+                label={'Retry'}
+                onClick={() => {
+                  retrain();
+                }}
+                className="welcome-modal-retry-button"
+              />
+              <ZoButton
+                label={'Upload file'}
+                onClick={() => {
+                  navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path);
+                  dispatch(updateShowOnboardingDialogSignup(false));
+                }}
+                className="welcome-modal-upload-button"
+              />
+            </div>
+          </div>
+        )}
       </div>
     </Dialog>
   );
