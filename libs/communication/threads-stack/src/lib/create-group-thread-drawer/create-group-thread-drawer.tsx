@@ -39,15 +39,20 @@ export const CreateGroupThreadDrawer: React.FC<
   setGroupCreationToast,
   resetDrawerState,
 }) => {
-  const { groupDetails, isLoading, onCreateGroupClick, onUpdateValue } =
-    useCreateGroupThreadDrawer({
-      openCreateGroupDrawer: openCreateGroupDrawer,
-      groupCustomers: groupCustomers,
-      groupTeamMembers: groupTeamMembers,
-      onClose: onClose,
-      setGroupCreationToast: setGroupCreationToast,
-      resetDrawerState: resetDrawerState,
-    });
+  const {
+    groupDetails,
+    isLoading,
+    onCreateGroupClick,
+    onUpdateValue,
+    channelType,
+  } = useCreateGroupThreadDrawer({
+    openCreateGroupDrawer: openCreateGroupDrawer,
+    groupCustomers: groupCustomers,
+    groupTeamMembers: groupTeamMembers,
+    onClose: onClose,
+    setGroupCreationToast: setGroupCreationToast,
+    resetDrawerState: resetDrawerState,
+  });
   return (
     <Drawer
       open={openCreateGroupDrawer?.open}
@@ -71,8 +76,7 @@ export const CreateGroupThreadDrawer: React.FC<
       <div className="create-group-thread-drawer">
         <div className="create-group-thread-drawer-header">
           <span className="create-group-thread-drawer-header-text primary-font-semibold">
-            {openCreateGroupDrawer?.drawer === 'new' ? 'Create' : 'Edit'} New
-            Group
+            {openCreateGroupDrawer?.drawer === 'new' ? 'Create' : 'Edit'} Group
           </span>
           <img
             src={SHARED_SVGS.CloseIconNew}
@@ -104,7 +108,10 @@ export const CreateGroupThreadDrawer: React.FC<
                 }}
                 customZoInputContainerTitle={{ fontSize: '12px' }}
               />
-              <GroupTypeDropdown onUpdateValue={onUpdateValue} />
+              <GroupTypeDropdown
+                onUpdateValue={onUpdateValue}
+                channelType={channelType ?? null}
+              />
               <ZoInputTextArea
                 onChange={(e) => {
                   const value = e.currentTarget.value;
