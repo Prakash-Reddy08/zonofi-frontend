@@ -108,6 +108,8 @@ interface ImageWithAltProps extends ImageProps {
   onRequestRefresh?: () => Promise<string | void>;
 }
 
+const MAX_RETRIES = 2;
+
 const ImageWithAlt: React.FC<ImageWithAltProps> = ({
   alt = '',
   source,
@@ -116,35 +118,39 @@ const ImageWithAlt: React.FC<ImageWithAltProps> = ({
   ...rest
 }) => {
   const [showAltText, setShowAltText] = useState(false);
-  const [imageUri, setImageUri] = useState(
-    // hydrate from initial prop
-    (source as any)?.uri ?? ''
-  );
+  const [imageUri, setImageUri] = useState((source as any)?.uri ?? '');
+  const [retryCount, setRetryCount] = useState(0);
 
-  // keep internal URI synced with prop updates
   useEffect(() => {
     setImageUri((source as any)?.uri ?? '');
+    setRetryCount(0);
   }, [(source as any)?.uri]);
 
   const onImageError = async (
     error: NativeSyntheticEvent<ImageErrorEventData>
   ) => {
-    // Try silent refresh first
-    if (onRequestRefresh) {
-      try {
-        const newUrl = await onRequestRefresh();
-
-        if (newUrl) {
-          setImageUri(newUrl);
-          setShowAltText(false);
-          return;
-        }
-      } catch {
-        // swallow here & fall through to alt display
-      }
+    // ✅ Stop infinite retry loop
+    if (retryCount >= MAX_RETRIES || !onRequestRefresh) {
+      setShowAltText(true);
+      onError(error);
+      return;
     }
 
-    // Fallback UX if refresh fails
+    try {
+      setRetryCount((r) => r + 1);
+      await new Promise((r) => setTimeout(r, 300 * (retryCount + 1)));
+
+      const newUrl = await onRequestRefresh();
+
+      if (newUrl) {
+        setImageUri(newUrl);
+        setShowAltText(false);
+        return;
+      }
+    } catch {
+      // fall through to fallback
+    }
+
     setShowAltText(true);
     onError(error);
   };
