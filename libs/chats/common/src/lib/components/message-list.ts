@@ -1,5 +1,5 @@
 import {
-  ImageFileExtentions,
+  ImageFileExtensions,
   MessageEnvelope,
   MessagePayload,
   MessageType,
@@ -252,7 +252,7 @@ export const useMessageListCore = ({
           media.map(async (file) => {
             const { path, cUrl, cntType, name, provider } = file;
             const isImage =
-              ImageFileExtentions.includes(cntType) ||
+              ImageFileExtensions.includes(cntType) ||
               cntType.includes('image');
 
             if (provider === 'redington' || path || cUrl || !isImage) {

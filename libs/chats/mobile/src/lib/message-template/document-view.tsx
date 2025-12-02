@@ -1,5 +1,9 @@
 import React from 'react';
-import { chatStyles, useHandleMediaDownload } from '@zonofi/chats-common';
+import {
+  chatStyles,
+  MediaAction,
+  useHandleMediaDownload,
+} from '@zonofi/chats-common';
 import {
   GestureResponderEvent,
   Linking,
@@ -28,7 +32,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   const { downloadFile, loading } = useFileDownloader();
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
-  const onSuccess = (url: string, action: 'open' | 'download') => {
+  const onSuccess = (url: string, action: MediaAction) => {
     if (action === 'open') {
       Linking.openURL(url);
     }
@@ -56,7 +60,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   });
 
   const getDocLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams) await getMedia(generateLinkParams, action);
+    await getMedia(generateLinkParams, action);
   };
 
   const openFile = async () => {
