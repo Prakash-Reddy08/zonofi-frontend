@@ -908,7 +908,7 @@ import SearchGroupIcon from './svgs/search-group-Icon.svg';
 import customerThreadIcon from './svgs/customerThread.svg';
 import searchThreadCUST from './svgs/search-thread-cust.svg';
 import EditBlackIcon from './svgs/editPencilIconBlack.svg';
-
+import CalendarNew from './pngs/calendar-new.png';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1074,6 +1074,7 @@ export const SHARED_PNGS = {
   DeleteBucketLargeImage,
   NoInternalNotesImage,
   EmptyApiKeys,
+  CalendarNew,
 };
 
 export const SHARED_SVGS = {
