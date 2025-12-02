@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { GroupDetails } from '../components';
 import {
   getWorkspaceId,
+  GroupSubTypeEnum,
   GroupTypeEnum,
   useAppSelector,
   useCreateGroupThreadMutation,
@@ -9,12 +10,13 @@ import {
 
 const groupDetailsInitialState = {
   groupName: '',
-  grouptype: null,
+  channelType: null,
   description: '',
 };
 
 interface useCreateGroupThreadDrawerProps {
   drawerOpen: boolean;
+  groupCustomers: any[];
   groupTeamMembers: any[];
   onClose: () => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
@@ -23,6 +25,7 @@ interface useCreateGroupThreadDrawerProps {
 
 export const useCreateGroupThreadDrawer = ({
   drawerOpen,
+  groupCustomers,
   groupTeamMembers,
   onClose,
   setGroupCreationToast,
@@ -49,15 +52,26 @@ export const useCreateGroupThreadDrawer = ({
       body: {
         workspaceId: workspaceId,
         channelName: groupDetails.groupName,
-        channelSubType: groupDetails.grouptype || GroupTypeEnum.BRODCAST,
+        channelType: groupDetails.channelType || GroupTypeEnum.WAGR,
+        ...(groupDetails.channelSubType && {
+          channelSubType: groupDetails.channelSubType,
+        }),
         description: groupDetails.description,
         groupMembers: {
-          teamMembers: groupTeamMembers?.map((teamMember) => ({
-            role: teamMember?.teamMemberRole?.[0]?.title,
-            displayName: teamMember?.name,
-            customerId: teamMember?.id,
-            mobile: teamMember?.mobile,
-          })),
+          members: [
+            ...groupTeamMembers?.map((teamMember) => ({
+              role: teamMember?.teamMemberRole?.[0]?.title,
+              displayName: teamMember?.name,
+              teamMemberId: teamMember?.id,
+              mobile: teamMember?.mobile,
+            })),
+            ...groupCustomers?.map((customer) => ({
+              role: 'Customer',
+              customerId: customer?.id,
+              displayName: customer?.displayName,
+              mobile: customer?.mobile,
+            })),
+          ],
         },
       },
     });
@@ -87,6 +101,7 @@ export const useCreateGroupThreadDrawer = ({
 
   return {
     groupDetails,
+    isLoading: createGroupRes?.isLoading,
     onCreateGroupClick,
     onUpdateValue,
   };

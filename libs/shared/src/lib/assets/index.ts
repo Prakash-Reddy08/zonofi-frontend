@@ -215,6 +215,7 @@ import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg?component';
 import UserIcon from './svgs/user-icon.svg';
+import UserIconDynamic from './svgs/user-icon.svg?component';
 import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
@@ -263,6 +264,7 @@ import ShareIconComp from './svgs/share.svg?component';
 import CloneIcon from './svgs/clone.svg';
 import CloneWhiteIcon from './svgs/copy-new.svg';
 import Copy from './svgs/copy-icon.svg';
+import copySvg from './svgs/copy-icon.svg?component';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
 import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
 import EnableIcon from './svgs/enableIcon.svg';
@@ -891,6 +893,21 @@ import BookTextIcon from './svgs/book-text.svg';
 import LayoutTemplateIcon from './svgs/layout-template.svg';
 import PackageSearchIcon from './svgs/package-search.svg';
 import htmlIcon from './svgs/htmlIcon.svg';
+import customHtmlIcon from './svgs/custom-html.svg';
+import codeIcon from './svgs/code.svg';
+import TruckDispatch from './svgs/truck-dispatch.svg';
+import PaymentReceiptOutline from './svgs/payment-outline.svg';
+import AddCustomerIcon from './svgs/add-customer-icon.svg';
+import CircleMinusRedIcon from './svgs/circle-minus-red.svg';
+import AddCircleBlackIcon from './svgs/add-circle-black.svg';
+import RestApiIcon from './svgs/rest-api-icon.svg';
+import InternalGroupIcon from './svgs/internal-group-icon.svg';
+import CampaignBlackIcon from './svgs/campaign-black-icon.svg';
+import SearchCustomerThread from './svgs/search-customer-thread.svg';
+import SearchGroupIcon from './svgs/search-group-Icon.svg';
+import customerThreadIcon from './svgs/customerThread.svg';
+import searchThreadCUST from './svgs/search-thread-cust.svg';
+import EditBlackIcon from './svgs/editPencilIconBlack.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1060,6 +1077,7 @@ export const SHARED_PNGS = {
 };
 
 export const SHARED_SVGS = {
+  AddCustomerIcon,
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
   DownloadFile: DownloadFile,
@@ -1157,6 +1175,7 @@ export const SHARED_SVGS = {
   ShareIconComp,
   WalletComp,
   ArrowRightWhite,
+  copySvg,
   CloneIcon: CloneIcon,
   CloneWhiteIcon: CloneWhiteIcon,
   ErrorIconRed: ErrorIconRed,
@@ -1773,6 +1792,21 @@ export const SHARED_SVGS = {
   LayoutTemplateIcon,
   BookTextIcon,
   htmlIcon,
+  codeIcon,
+  TruckDispatch,
+  PaymentReceiptOutline,
+  customHtmlIcon,
+  CircleMinusRedIcon,
+  AddCircleBlackIcon,
+  RestApiIcon,
+  InternalGroupIcon,
+  CampaignBlackIcon,
+  UserIconDynamic,
+  SearchCustomerThread,
+  SearchGroupIcon,
+  customerThreadIcon,
+  searchThreadCUST,
+  EditBlackIcon,
 };
 
 export * from './svgs/sidebar-icons';

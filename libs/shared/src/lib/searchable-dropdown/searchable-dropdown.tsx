@@ -3,6 +3,7 @@ import './searchable-dropdown.scss';
 import { useOuterClick } from '../helpers/use-outer-click';
 import { debounce } from 'lodash';
 import { SHARED_SVGS } from '../assets';
+import { CustomSvg } from '@zonofi/shared';
 
 export interface GenericOption {
   id: string;
@@ -87,6 +88,14 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
   return (
     <div ref={dropdownRef} className={`searchable-dropdown ${className}`}>
       <div className="searchable-dropdown__input-container">
+        <CustomSvg
+          svg={SHARED_SVGS.GroupTabIconComponent}
+          width={20}
+          height={20}
+          colors={{
+            fill: '#262626',
+          }}
+        />
         <input
           type="text"
           className={`searchable-dropdown__input primary-font-regular ${

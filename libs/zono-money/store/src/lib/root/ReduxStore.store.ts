@@ -1,18 +1,18 @@
-import appReducer from './AppReducer';
-import { persistReducer, persistStore } from 'redux-persist';
 import { configureStore } from '@reduxjs/toolkit';
-import { zonoApi } from '../api';
-import { userAuthSlice } from '../user-auth';
-import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
+import { persistReducer, persistStore } from 'redux-persist';
 import { localAppStorage } from './local-storage';
-import { TypedUseSelectorHook, useSelector } from 'react-redux';
-import { orderDataSlice } from '../order';
+import { zonoApi } from '../api/zonoApi';
+import { userAuthSlice } from '../user-auth/userAuth.slice';
+import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
+import appReducer from './AppReducer';
+import { orderDataSlice } from '../order/order-slice';
 import { dateStateSlice } from '../date/date-slice';
-import { productSlice } from '../product';
+import { productSlice } from '../product/product-slice';
 import { paymentSlice } from '../payment/payment-slice';
-import { commonDataSlice } from '../common';
-import { tourSlice } from '../tour';
-import { conversationSlice } from '../conversations';
+import { commonDataSlice } from '../common/common-slice';
+import { tourSlice } from '../tour/tour-slice';
+import { conversationSlice } from '../conversations/conversations-slice';
+import { fieldOpsSlice } from '../field-ops';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 const persistConfig = {
@@ -29,6 +29,7 @@ const persistConfig = {
     commonDataSlice.name,
     tourSlice.name,
     conversationSlice.name,
+    fieldOpsSlice.name,
   ],
 };
 
@@ -47,11 +48,9 @@ const reduxStore = configureStore({
     getDefaultMiddleware({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat(zonoApi.middleware),
+    }).concat([zonoApi.middleware]),
 });
 
-export type RootState = ReturnType<typeof store.getState>;
-export const persistor = persistStore(reduxStore);
 export const store = reduxStore;
+export const persistor = persistStore(reduxStore);
 export const dispatch = reduxStore?.dispatch;
-export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

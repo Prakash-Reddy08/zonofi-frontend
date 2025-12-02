@@ -8,6 +8,11 @@
   gap: 5px;
   transition: all 0.5s ease;
 
+  &.disabled {
+    cursor: not-allowed;
+    background-color: var(--gray-200);
+  }
+
   &.first-card {
     padding-top: 12px;
     border-top-left-radius: 12px;
@@ -47,6 +52,10 @@
     border-bottom: 1px solid #f0f0f0;
     padding-bottom: 8px;
 
+    &.first-child {
+      padding-bottom: 6px !important;
+    }
+
     &-card {
       display: flex;
       flex-direction: row;
@@ -83,5 +92,12 @@
     width: 70vw;
     align-self: flex-end;
     margin-top: 12px;
+  }
+
+  &-checkbox {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-inline: 5px;
   }
 }

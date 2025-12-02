@@ -1,56 +1,78 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { SVGS } from '../../../assets';
-import { FIELD_OPS_ROUTES } from '@zonofi/seller-hub';
+import {
+  DisplayNotificationObject,
+  FIELD_OPS_ROUTES,
+  SVGS,
+  useNotificationToast,
+} from '@zonofi/seller-hub';
 import {
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
-  getWorkspaceId,
   useAppSelector,
-  useGetFieldOpsCustomerProfileDetailsMutation,
 } from '@zonofi/zono-money-store';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
+import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 
 export const useCustomerProfileScreen = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
 
-  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const catalogDownloadData = useAppSelector(
     getCatalogDownloadStatusForCustomer
   );
 
-  const catalogDownloaded = catalogDownloadData(customerId);
+  const catalogDownloaded = catalogDownloadData(customerId ?? '');
 
-  const [
-    getFieldOpsCustomerProfileDetails,
-    getFieldOpsCustomerProfileResponse,
-  ] = useGetFieldOpsCustomerProfileDetailsMutation();
+  // NEW: priority-based API fetcher
+  const { fetchProfileHighPriority } = useCustomerProfileFetcher();
 
   const [customerProfileData, setCustomerProfileData] =
     useState<FetchCustomerProfileResponse>({} as FetchCustomerProfileResponse);
 
-  useEffect(() => {
-    if (customerId) {
-      getFieldOpsCustomerProfileDetails({
-        customerId,
-        sellerWorkspaceId,
-        body: { pageNo: 1, pageSize: 200, inviteIds: [customerId] },
-      });
-    }
-  }, []);
+  const { onShowToast, onCloseToast } = useNotificationToast();
 
+  const displayNotification = useCallback(
+    (payload: { title: string; body: string }) => {
+      const data = payload as unknown as DisplayNotificationObject;
+
+      onShowToast({
+        body: data.body,
+        title: data.title,
+      });
+
+      setTimeout(() => {
+        onCloseToast();
+      }, 8000);
+    },
+    []
+  );
+
+  /**
+   * Fetch customer profile (HIGH priority) when user opens a profile screen.
+   * This ensures:
+   * ✔ Cached result -> instant
+   * ✔ If queue is busy -> user jumps ahead to front of queue
+   * ✔ No blocking on background sync tasks
+   */
   useEffect(() => {
-    if (getFieldOpsCustomerProfileResponse?.data) {
-      setCustomerProfileData(getFieldOpsCustomerProfileResponse.data);
-    }
-  }, [getFieldOpsCustomerProfileResponse]);
+    if (!customerId) return;
+
+    fetchProfileHighPriority(customerId)
+      .then((data) => {
+        setCustomerProfileData(data);
+      })
+      .catch((err) => {
+        console.error('Error fetching customer profile (screen open): ', err);
+      });
+  }, [customerId]);
 
   const modules: {
     moduleName: string;
     icon: string;
     extraIcon?: JSX.Element;
     onClick: () => void;
+    disabled?: boolean;
   }[] = useMemo(
     () => [
       {
@@ -60,14 +82,25 @@ export const useCustomerProfileScreen = () => {
           extraIcon: <DownloadIcon color="#D9D9D9" width={16} />,
         }),
         onClick: () => {
-          navigate(
-            FIELD_OPS_ROUTES.PRODUCTS_LIST?.replace(':customerId', customerId)
-          );
+          if (catalogDownloaded) {
+            navigate(
+              FIELD_OPS_ROUTES.PRODUCTS_LIST?.replace(
+                ':customerId',
+                customerId ?? ''
+              )
+            );
+          } else {
+            displayNotification({
+              title: 'Missing Catalog Data',
+              body: 'Please download product catalog for this customer first.',
+            });
+          }
         },
+        disabled: !catalogDownloaded,
       },
       {
         moduleName: 'Orders',
-        icon: SVGS.OrdersIcon,
+        icon: SVGS.OrderIcon,
         onClick: () => {},
       },
       {
@@ -77,7 +110,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Invoices',
-        icon: SVGS.OrdersIcon,
+        icon: SVGS.OrderIcon,
         onClick: () => {},
       },
       {
@@ -87,7 +120,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Check-in List',
-        icon: SVGS.OrdersIcon,
+        icon: SVGS.OrderIcon,
         onClick: () => {},
       },
     ],
@@ -120,5 +153,6 @@ export const useCustomerProfileScreen = () => {
     outStandingAmount: customerProfileData?.data?.[0]?.outstandingAmount || 0,
     onBack,
     lastUpdateAt: customerProfileData?.last_updatedAt,
+    salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
   };
 };

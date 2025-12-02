@@ -171,6 +171,10 @@ export const useSendInvoiceDrawer = ({
         endDate: '',
       };
       setDownloadOptions(downloadOptions);
+      const selectedDoc =
+        Array.isArray(data?.docs) && data?.docs.length > 1
+          ? data?.docs.find((doc) => doc?.subtype === 'official')
+          : data?.docs?.[0];
       const invoice = {
         id: data?.id,
         inviteId: data?.inviteId,
@@ -181,7 +185,7 @@ export const useSendInvoiceDrawer = ({
         lrNumber: data?.LRNumber || '-',
         docNumber: data?.docNumber || '-',
         dueDate: data?.dueDate || '-',
-        docs: data?.docs || '',
+        docs: selectedDoc?.url || '',
         invoiceDate: data?.invoiceDate || '',
         invoiceStatus: data?.invoiceStatus || '',
         customerName: data?.customerName || '',

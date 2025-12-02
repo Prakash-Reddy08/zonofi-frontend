@@ -5,6 +5,7 @@ import {
 } from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
 import {
+  ChannelTypeEnum,
   CustomerThreadItem,
   dispatch,
   getCustomerThreads,
@@ -13,6 +14,7 @@ import {
   updateChatActionDrawer,
   updateCurrentChannel,
   updateNotFoundChannelId,
+  updateThreadTabNavigationValue,
   useAppSelector,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -125,7 +127,7 @@ export const useThreadsSpotlightSearch = (
   }, []);
 
   const handleCustomerClick = useCallback(
-    async (channelId: string) => {
+    async (channelId: string, type?: string) => {
       const foundChannel = customerThreads?.find(
         (thread) => thread.id === channelId
       );
@@ -134,6 +136,12 @@ export const useThreadsSpotlightSearch = (
         dispatch(updateNotFoundChannelId(channelId));
       }
       dispatch(updateCurrentChannel(channelId));
+
+      if (type && type !== 'C') {
+        dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.GROUPTHREAD));
+      } else {
+        dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMER));
+      }
       closeSearch();
       getChannelDetails(channelId);
     },
@@ -228,6 +236,8 @@ export const useThreadsSpotlightSearch = (
           channel_channelSubType: item?.channelSubType,
           inviteId: item?.customerId,
           phone: item?.customer?.phone,
+          channelSubType: item?.channelSubType,
+          channelType: item?.channelType,
           channelId: item?.id,
           channelName: item?.name,
           createdAt: '',
@@ -328,6 +338,7 @@ export const useThreadsSpotlightSearch = (
       searchThreadsAPI({
         searchKey: query,
         sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+        channelType: 'ALL',
       }).finally(() => {
         setIsSearching(false);
       });

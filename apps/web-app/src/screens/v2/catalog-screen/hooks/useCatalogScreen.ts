@@ -51,8 +51,6 @@ export const useCatalogScreen = () => {
   const segmentIds = querySegmentIds?.split(',');
   const queryPvIds = searchParams.get('pvIds');
   const pvIds = queryPvIds?.split(',');
-  let categoryId = searchParams.get('categoryId');
-  const queryCategoryIds = categoryId?.split(',');
   let querySkuCode = searchParams.get('skuCode');
 
   const inviteData = useAppSelector(getCustomerInvite);
@@ -655,13 +653,21 @@ export const useCatalogScreen = () => {
     if (editOrderResponse?.isLoading) {
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+      const isDeleting =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.quantity === 0;
       if (pvid) {
         setProductsList((prevState) => {
           return prevState?.map((i) => {
             if (i?.productVariantId === pvid) {
               return {
                 ...i,
-                isLoading: true,
+                ...(isDeleting
+                  ? {
+                      isDeleting: isDeleting,
+                    }
+                  : {
+                      isLoading: true,
+                    }),
               };
             }
             return i;
@@ -674,6 +680,7 @@ export const useCatalogScreen = () => {
           return {
             ...i,
             isLoading: false,
+            isDeleting: false,
           };
         });
       });
@@ -1161,18 +1168,6 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
-
-  useEffect(() => {
-    if (queryCategoryIds) {
-      setSelectedCategories(
-        queryCategoryIds?.map((i) => {
-          return {
-            categoryCode: i,
-          };
-        })
-      );
-    }
-  }, []);
 
   useEffect(() => {
     window.addEventListener('scroll', onScroll);

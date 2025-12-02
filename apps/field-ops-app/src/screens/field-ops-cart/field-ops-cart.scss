@@ -24,25 +24,53 @@
       align-items: center;
 
       &-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
         flex: 1;
+        font-size: 16px;
+        line-height: 22px;
+
+        &-orderId {
+          font-size: 12px;
+          line-height: 16px;
+          color: #8c8c8c;
+        }
       }
     }
 
     &-section-2 {
-      display: flex;
-      justify-content: space-between;
-
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      
       &-item {
         display: flex;
         flex-direction: column;
 
+        &.gap {
+          gap: 2px !important;
+        }
+        
         &-header {
           color: #8c8c8c;
-          font-size: 13px;
+          font-size: 12px;
+          line-height: 16px;
         }
 
         &-content {
-          font-size: 15px;
+          font-size: 14px;
+          line-height: 20px;
+
+          &.status {
+            display: flex;
+            background-color: #ffebc2;
+            padding: 2px 4px;
+            box-sizing: border-box;
+            border-radius: 4px;
+            font-size: 10px !important;
+            line-height: 14px !important;
+            width: fit-content
+          }
         }
       }
     }

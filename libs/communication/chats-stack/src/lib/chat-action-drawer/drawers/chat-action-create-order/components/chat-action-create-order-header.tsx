@@ -1,4 +1,11 @@
-import { NewSwitchTabs, Theme, ThemeContext, Tooltip } from '@zonofi/shared';
+import {
+  globalStyles,
+  NewSwitchTabs,
+  SHARED_SVGS,
+  Theme,
+  ThemeContext,
+  Tooltip,
+} from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import {
@@ -7,6 +14,8 @@ import {
   getCurrentChannel,
   getSelectedCustomerDetails,
   useAppSelector,
+  updateChatActionDrawer,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
 import { CurrentPage, FileDetails } from '../hooks/interface';
@@ -69,6 +78,9 @@ export const ChatActionCreateOrderHeader: React.FC<
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
+    }
     return CurrentPage.THREADS;
   }, []);
 
@@ -92,6 +104,8 @@ export const ChatActionCreateOrderHeader: React.FC<
       isEmpty(currentChannel?.channelName)
     ) {
       return currentChannel?.companyName;
+    } else if (currentPage === CurrentPage.GROUP_THREADS) {
+      return selectedCustomer?.name || '';
     }
     return currentPage === CurrentPage.THREADS
       ? currentChannel?.channelName
@@ -118,6 +132,23 @@ export const ChatActionCreateOrderHeader: React.FC<
         <>
           <div className="headerleft_section">
             <div className="title">
+              {actionDrawer.subType === 'addCustomerToGroup' && (
+                <img
+                  src={SHARED_SVGS.BackArrowLT}
+                  alt="back"
+                  style={{ cursor: 'pointer', height: 16 }}
+                  onClick={() => {
+                    dispatch(
+                      updateChatActionDrawer({
+                        ...actionDrawer,
+                        customerId: '',
+                        openCustomerSelectionDrawer: true,
+                      })
+                    );
+                    // onCloseDrawer()
+                  }}
+                />
+              )}
               <span className="head" style={theme.fontConfig.semiBold}>
                 {[
                   OrderStatusEnum.DRAFT,

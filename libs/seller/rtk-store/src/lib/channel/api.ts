@@ -44,6 +44,7 @@ import {
   GetBotResponsesRequest,
   GetBotResponsesResponse,
   PublishMessageToBotPayload,
+  AddChannelMemberNonPlatformRequest,
 } from './model';
 import {
   updateActionToastData,
@@ -63,6 +64,16 @@ import { MultiToastType } from '../utils/helpers/enum';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
+    addChannelMemberNonPlatform: builder.mutation<
+      void,
+      AddChannelMemberNonPlatformRequest
+    >({
+      query: (arg) => ({
+        url: `hub/communication-v2/api/channel/member/${arg.nonPlatformMemberId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
+        method: 'POST',
+        body: { ...arg.payload },
+      }),
+    }),
     addChannelMember: builder.mutation<void, AddChannelMemberRequest>({
       query: (arg) => ({
         url: `hub/communication-v2/api/channel/member`,
@@ -816,6 +827,7 @@ export const {
   useAcceptChannelInviteMutation,
   useGetChannelNameMutation,
   usePublishMessageMutation,
+
   usePublishToBotMutation,
   useGetWhatsappTemplatesMutation,
   useForwardToCustomerMutation,
@@ -839,4 +851,5 @@ export const {
   useSendWhatsappMessageMutation,
   useLazyGetBotResponsesQuery,
   usePublishMessageToBotMutation,
+  useAddChannelMemberNonPlatformMutation,
 } = communicationApi;

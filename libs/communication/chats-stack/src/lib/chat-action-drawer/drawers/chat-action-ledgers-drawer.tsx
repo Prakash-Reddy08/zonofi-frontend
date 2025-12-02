@@ -143,7 +143,7 @@ export const ChatActionsLedgersDrawer: React.FC<
   React.useEffect(() => {
     const summaryPayload = {
       sellerWorkspaceId: workspaceId,
-      inviteId: currentChannel?.customerId,
+      inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
       startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
 
@@ -354,7 +354,7 @@ export const ChatActionsLedgersDrawer: React.FC<
     if (actionDrawer?.open) {
       fetchCustomerLedgers({
         sellerWorkspaceId: workspaceId,
-        inviteId: currentChannel?.customerId || '',
+        inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
         startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
         pageNo: 1,

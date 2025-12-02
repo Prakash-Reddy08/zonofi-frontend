@@ -31,7 +31,6 @@
 
           &-container {
             display: flex;
-            gap: 5px;
           }
         }
         .product-title {
@@ -41,21 +40,24 @@
         }
         .product-price {
           color: #172b4d;
-          font-size: 16px;
+          font-size: 20px;
           font-weight: 700;
         }
       }
       .description {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 6px;
+
         &-header {
-          color: rgba(140, 140, 140, 1);
+          color: #091e42;
           font-size: 10px;
           font-weight: 600;
+          letter-spacing: 1px;
         }
+
         .product-description {
-          color: #091e42;
+          color: #595959;
           font-size: 14px;
           font-weight: 400;
         }

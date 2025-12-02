@@ -470,6 +470,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.ORDER_LINE_SCREEN,
                   SiftScreenEnum.INVOICE_REPORTS,
                   SiftScreenEnum.PAYMENTS_REPORT,
+                  SiftScreenEnum.PAYMENTS_SCREEN,
                   SiftScreenEnum.SUPPLY_TRACKER,
                   SiftScreenEnum.CAMPAIGN_ATTEMPTS,
                   SiftScreenEnum.PRICE_LIST_SCREEN,
@@ -580,7 +581,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
-            iconSize={20}
           />
         </div>
       ) : null,

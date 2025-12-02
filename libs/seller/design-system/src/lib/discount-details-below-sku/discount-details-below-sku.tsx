@@ -66,7 +66,8 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
       return `${discountDetails?.lineDiscount?.discount}%`;
     } else {
       return getFormattedAmount(
-        Number(discountDetails?.lineDiscount?.discount)
+        Number(discountDetails?.lineDiscount?.discount),
+        true
       );
     }
   }, [discountDetails]);

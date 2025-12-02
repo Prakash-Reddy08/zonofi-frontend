@@ -6,7 +6,7 @@
   align-items: center;
   box-sizing: border-box;
   padding: 10px 12px 10px 12px;
-  box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.24);
+  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.22);
   background-color: #ffffff;
   position: sticky;
   left: 0;
@@ -63,6 +63,8 @@
     display: flex;
     gap: 6px;
     justify-content: space-between;
+    color: #000;
+
     &.selected {
       background-color: #000000;
       color: #fff;
@@ -90,11 +92,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      background-color: #ceeaf9;
-      border-color: #32a7e8;
-      img {
-        transform: rotate(180deg);
-      }
+      background-color: #000;
+      color: #fff;
     }
 
     .child-categories {

@@ -54,6 +54,7 @@ interface ChatActionsProps {
   inputDisabled?: boolean;
   actionEvents: Partial<Record<ChatActions, () => void>>;
   onCustomerLocked?: () => void;
+  treatAsCustomer?: boolean;
 }
 
 export const useGetChatActions = (
@@ -64,6 +65,7 @@ export const useGetChatActions = (
     inputDisabled = false,
     actionEvents,
     onCustomerLocked = () => {},
+    treatAsCustomer = false,
   } = props;
   const loggedInUser = useGetLoggedInUserType();
   const user = getUserData(store.getState());
@@ -94,7 +96,8 @@ export const useGetChatActions = (
       updateChatActionDrawer({
         open: true,
         type,
-        customerId,
+        customerId: isGroup ? '' : customerId,
+        openCustomerSelectionDrawer: isGroup ? true : false,
       })
     );
   };
@@ -214,6 +217,7 @@ export const useGetChatActions = (
       color: colors.mistyRose,
       disabled: isMember,
       eventType: TrackEventType.SEND_LEDGER,
+      hideInWeb: false,
     },
     paymentRequest: {
       title: i18nService.t('chats:SEND_PAYMENT_REQUEST'),
@@ -230,19 +234,19 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
       eventType: TrackEventType.CLICKS_CAMPAIGN,
+      hideInWeb: true,
     },
-    ...(isWeb()
-      ? {
-          bot: {
-            title: 'Trigger Bot',
-            icon: 'Bot',
-            onPress: () => actionPress(ChatActionType.TRIGGER_BOT),
-            color: colors.azureishWhite,
-            disabled: isMember,
-            eventType: TrackEventType.CLICKS_BOT,
-          },
-        }
-      : {}),
+
+    bot: {
+      title: 'Trigger Bot',
+      icon: 'Bot',
+      onPress: () => actionPress(ChatActionType.TRIGGER_BOT),
+      color: colors.azureishWhite,
+      disabled: isMember,
+      eventType: TrackEventType.CLICKS_BOT,
+      hideInMobile: true,
+    },
+
     uploadPayment: {
       title: isWeb()
         ? i18nService.t('chats:UPLOAD_PAYMENT')
@@ -273,7 +277,7 @@ export const useGetChatActions = (
     return [templateItem];
   } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
-  } else if (isGroup) {
+  } else if (isGroup && !treatAsCustomer) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
         [

@@ -51,7 +51,7 @@ export const ZoFileManager: React.FC = () => {
     toastObj,
     loadMoreFiles,
     nextToken,
-    dummyArrayList,
+    fileMangerCards,
   } = useZoFileManager();
 
   return (
@@ -80,15 +80,16 @@ export const ZoFileManager: React.FC = () => {
               <FileList />
               <FileContextMenu />
             </FileBrowser>
+            {nextToken && (
+              <ZoButton
+                className="load-more-btn primary-font-semibold"
+                label="Load More"
+                onClick={() => loadMoreFiles(nextToken)}
+                size="small"
+              />
+            )}
           </div>
-          {nextToken && (
-            <ZoButton
-              className="load-more-btn primary-font-semibold"
-              label="Load More"
-              onClick={() => loadMoreFiles(nextToken)}
-              size="small"
-            />
-          )}
+
           <AddTagsDrawer
             open={addTagsDrawerOpen}
             onClose={() => {
@@ -102,8 +103,8 @@ export const ZoFileManager: React.FC = () => {
             documentType={documentType}
             subType={subType}
           />
-          <div className="file-manager-cards">
-            {dummyArrayList?.map((each, index) => (
+          {/* <div className="file-manager-cards">
+            {fileMangerCards?.map((each, index) => (
               <div key={each?.title} className="file-manager-cards-each">
                 <div className="file-manager-cards-each-header">
                   <div className="file-manager-cards-each-header-left">
@@ -131,6 +132,7 @@ export const ZoFileManager: React.FC = () => {
                         src={item?.icon}
                         alt={item?.title}
                         className="file-manager-cards-each-body-item-image"
+                        height={each?.title === 'PDF Templates' ? 20 : 13}
                       />
                       <span className="file-manager-cards-each-body-item-title primary-font-regular">
                         {item?.title}{' '}
@@ -138,12 +140,17 @@ export const ZoFileManager: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <span className="file-manager-cards-each-more primary-font-semibold">
-                  {each?.moreText}
+                <span
+                  className="file-manager-cards-each-more primary-font-semibold"
+                  onClick={() => {
+                    each.moreText?.onClick();
+                  }}
+                >
+                  {each?.moreText?.text}
                 </span>
               </div>
             ))}
-          </div>
+          </div> */}
         </div>
       </div>
       <ZoToast

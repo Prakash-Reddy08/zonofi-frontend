@@ -222,7 +222,7 @@ export const ThreadMediaLinkDoc: React.FC<ThreadMediaLinkDoc> = ({
                 color: '#808285',
               }}
             >
-              No Data Avialable
+              No Data Available
             </div>
           </div>
         )}

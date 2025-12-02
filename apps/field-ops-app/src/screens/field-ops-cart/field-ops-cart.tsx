@@ -204,20 +204,25 @@ export const FieldOpsCart: React.FC = () => {
                     iconBgColor="#E5EFFF"
                   />
                   <div className="field-ops-cart-customer-card-section-1-info">
-                    <span className=" font-semibold">
+                    <span className="font-semibold">
                       {details?.customerName}
+                    </span>
+                    <span className="field-ops-cart-customer-card-section-1-info-orderId font-medium">
+                      #{details?.poFileId || '-'}
                     </span>
                   </div>
                   <ArrowRightIcon color="#8C8C8C" width={16} />
                 </div>
                 <div className="field-ops-cart-customer-card-divider" />
                 <div className="field-ops-cart-customer-card-section-2 font-semibold">
-                  <div className="field-ops-cart-customer-card-section-2-item">
+                  <div className="field-ops-cart-customer-card-section-2-item gap">
                     <div className="field-ops-cart-customer-card-section-2-item-header">
                       Status
                     </div>
-                    <div className="field-ops-cart-customer-card-section-2-item-content">
-                      Synced
+                    <div className="field-ops-cart-customer-card-section-2-item-content status">
+                      {details?.lines?.every((i) => i?.id)
+                        ? 'Synced'
+                        : 'Not Synced'}
                     </div>
                   </div>
                   <div className="field-ops-cart-customer-card-section-2-item">

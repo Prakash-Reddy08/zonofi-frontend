@@ -550,7 +550,6 @@ export const SchemesScreen: React.FC = () => {
                     color: '#33A7E8',
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
                     fontSize: 16,
-                    marginBottom: 3,
                   }}
                 >
                   Add Scheme

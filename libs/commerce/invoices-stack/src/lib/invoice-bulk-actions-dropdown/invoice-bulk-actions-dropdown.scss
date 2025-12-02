@@ -4,13 +4,15 @@
   &-trigger {
     display: flex;
     gap: 8px;
-    padding: 7px 15px;
+    padding: 5px 15px;
     border-radius: 4px;
-    color: rgb(44, 154, 217);
+    color: #33A7E8;
     align-items: center;
     background-color: #ebf6fd;
     border: 1px solid transparent;
     font-weight: 500;
+    height: 38px;
+    box-sizing: border-box;
 
     &:hover {
       background-color: #ebf6fd;
@@ -18,13 +20,23 @@
     }
 
     &-text {
-      font-size: 14px;
+      font-size: 16px;
       letter-spacing: 0.02857em;
     }
+
+    img.arrowIcon {
+      transition: transform 0.3s ease;
+    }
+
+
   }
 
   .dropdown-open {
     background-color: #ebf6fd;
+
+    img.arrowIcon {
+      transform: rotate(180deg);
+    }
   }
 
   &-container {
@@ -40,7 +52,7 @@
     top: 45px;
 
     &-item {
-      padding: 8px 16px;
+      padding: 10px 16px;
       cursor: pointer;
       display: flex;
       align-items: center;

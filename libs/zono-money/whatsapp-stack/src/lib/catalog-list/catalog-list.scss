@@ -17,6 +17,7 @@
     background-color: #ffffff;
     overflow: auto;
     scrollbar-width: none;
+    padding: 0 4px;
     grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
 
     @media (max-width: 768px) {
@@ -278,6 +279,7 @@
     display: flex;
     flex-direction: column;
     background-color: white;
+    margin: 6px 0;
   }
 
   &-img-container {
@@ -292,16 +294,16 @@
     // height: 184px;
     height: auto;
     object-fit: cover;
-    padding: 8px;
+    padding: 0 4px;
     box-sizing: border-box;
-    border-radius: 25px;
+    border-radius: 8px;
   }
 
   &-info-container {
     display: flex;
     // height: 126px;
     gap: 6px;
-    padding: 12px;
+    padding: 4px 8px;
     box-sizing: border-box;
   }
 
@@ -403,6 +405,7 @@
     align-items: center;
     width: 100%;
     justify-content: space-between;
+    gap: 15px;
     padding-left: 8px;
     padding-right: 8px;
   }
@@ -415,14 +418,13 @@
     border-radius: 20px;
     font-size: 14px;
     height: 34px;
-    width: 140px;
+    flex: 1;
     text-align: center;
     align-items: center;
     display: flex;
-    justify-content: space-between;
+    justify-content: space-around;
     position: relative;
     box-sizing: border-box;
-    padding: 6px 8px 6px 8px;
 
     input {
       color: #fff;

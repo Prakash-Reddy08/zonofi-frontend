@@ -59,7 +59,6 @@ export const CatalogScreen: React.FC = () => {
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
     catalogueView,
-    isParentView,
   } = useCatalogScreen();
 
   return (

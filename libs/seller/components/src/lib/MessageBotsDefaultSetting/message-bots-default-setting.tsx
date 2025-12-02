@@ -113,6 +113,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     removeSupportMenuSurveyFormItem,
     setSelectIntent,
     selectedIntent,
+    botCode,
+    setBotCode,
     intentOptions,
     agentSettings,
     setAgentSettings,
@@ -139,7 +141,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div
             className="message-bots-default-setting-header-title"
             onClick={() => {
-              navigate(ALL_ROUTES.AI_AGENT_WORKFLOWS.path);
+              navigate(
+                `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatFormBot ? 0 : 1}`
+              );
             }}
           >
             <img src={SHARED_SVGS.LeftArrowIcon} />
@@ -150,7 +154,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div className="message-bots-default-setting-header-btns">
             <ZoButton
               onClick={() => {
-                navigate(ALL_ROUTES.AI_AGENT_WORKFLOWS.path);
+                navigate(
+                  `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatFormBot ? 0 : 1}`
+                );
               }}
               label={'Cancel'}
               variant="secondary"
@@ -244,6 +250,32 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         ))}
                       </div>
                     )}
+                  </div>
+                </div>
+                <div className="message-bot-welcome-setting-top-container-language-top-container">
+                  <div className="primary-font-semibold seller-font-size-medium">
+                    Bot Code
+                  </div>
+                  <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
+                    Enter bot code
+                  </div>
+                </div>
+                <div className="message-bots-welcome-setting-body-menu-item-inputs">
+                  <div
+                    className="message-bot-welcome-menu"
+                    ref={messageDropDownRef}
+                  >
+                    <ZoInputText
+                      name="menu-option-title"
+                      onBlur={() => {}}
+                      inputFieldProps={{
+                        name: 'Name',
+                        value: botCode,
+                        onChange: (e) => {
+                          setBotCode(e?.target.value);
+                        },
+                      }}
+                    />
                   </div>
                 </div>
               </div>

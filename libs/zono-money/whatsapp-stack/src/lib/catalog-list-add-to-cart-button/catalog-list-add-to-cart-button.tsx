@@ -111,16 +111,22 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
       className={`catalog-list-item${listView ? '-grid-' : '-'}qty-selector-container`}
     >
       <div className={`catalog-list-item${listView ? '-grid-' : '-'}delete`}>
-        <img
-          src={SVGS.DeleteRed}
-          alt="delete"
-          width={20}
-          height={20}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(item?.lineInOrder, seller?.workspaceId, inviteId);
-          }}
-        />
+        {item?.isDeleting ? (
+          <div className="catalog-list-item-qty-selector-loader">
+            <TailSpin width={15} />
+          </div>
+        ) : (
+          <img
+            src={SVGS.DeleteRed}
+            alt="delete"
+            width={20}
+            height={20}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(item?.lineInOrder, seller?.workspaceId, inviteId);
+            }}
+          />
+        )}
       </div>
 
       <div

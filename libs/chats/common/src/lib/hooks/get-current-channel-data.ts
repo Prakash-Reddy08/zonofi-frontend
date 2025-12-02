@@ -39,6 +39,8 @@ export const useGetCurrentChannelData = () => {
     customerInfo,
     customerName,
     customerCode,
+    channelType,
+    channelSubType,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -117,5 +119,7 @@ export const useGetCurrentChannelData = () => {
     customerDetails: customerInfo,
     customerName,
     customerCode,
+    channelType,
+    channelSubType,
   };
 };

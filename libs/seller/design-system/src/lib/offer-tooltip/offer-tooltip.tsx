@@ -182,9 +182,9 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     ? Z_SVGS.DoubleTickComp
     : offerMissed
       ? Z_SVGS.DangerComp
-      : variant === 'Free Product'
-        ? Z_SVGS.FreeProduct
-        : Z_SVGS.DiscountOffer;
+      : // : variant === 'Free Product'
+        //   ? Z_SVGS.FreeProduct
+        Z_SVGS.DiscountOffer;
 
   useEffect(() => {
     if (highlight && promotionId !== 0) {
@@ -325,12 +325,22 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
               ) : undefined
             }
             iconRight={
-              offerApplied || offerMissed ? undefined : (
+              offerApplied ||
+              offerMissed ? undefined : //   colors={{ fill: variant === 'Free Product' ? '#249F6C' : '' }} //   height={12} //   width={12} //   svg={icon} // <CustomSvg
+              // />
+              variant === 'Free Product' ? (
+                <Player
+                  src={SHARED_LOTTIES.FreeBadgeLottie}
+                  loop
+                  autoplay
+                  style={{ width: 18, height: 18 }}
+                />
+              ) : (
                 <CustomSvg
                   svg={icon}
                   width={12}
                   height={12}
-                  colors={{ fill: variant === 'Free Product' ? '#249F6C' : '' }}
+                  colors={{ fill: '' }}
                 />
               )
             }
@@ -342,7 +352,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         </View>
       }
       event="hover"
-      arrow={true}
+      arrow={false}
       arrowStyles={{
         backgroundColor: '#fff',
       }}
@@ -353,7 +363,9 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
             : '#B57900'
           : theme.primary
       }
-      contentStyles={{ borderRadius: 12 }}
+      contentStyles={{
+        borderRadius: 12,
+      }}
       containerStyles={{ borderRadius: 12 }}
       onOpen={() => setHighlight(true)}
       onClose={() => setHighlight(false)}

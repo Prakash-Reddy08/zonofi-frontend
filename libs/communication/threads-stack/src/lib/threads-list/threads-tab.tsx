@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getCurrentChannelId,
@@ -214,7 +214,9 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     description,
     transactionType = IssueTransactionType.UNKNOWN,
     type,
+    channelSubType,
   } = tab;
+  console.log('channelSubType', channelSubType);
   const currentThread = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
 
@@ -252,7 +254,14 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
             />
             {type !== ChannelTypeEnum.CUSTOMERTHREAD && (
               <div className="avatar-icon-badge">
-                <img src={ChatSVGS.WhatsappIcon} alt="status" />
+                <img
+                  src={
+                    channelSubType === 'THG' || channelSubType === 'BROD'
+                      ? SHARED_SVGS.ZotokCircle
+                      : ChatSVGS.WhatsappIcon
+                  }
+                  alt="status"
+                />
               </div>
             )}
           </div>

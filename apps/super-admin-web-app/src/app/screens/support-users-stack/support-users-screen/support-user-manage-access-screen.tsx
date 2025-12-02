@@ -186,7 +186,6 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       )}
       {selectedIds?.length > 0 && (
         <CustomFooter
-          // bgColor={'#132C45'}
           left={
             <div className="support-user-manage-footer-left primary-font-regular">
               <span className="support-user-manage-footer-left-count">{`${selectedIds.length} Selected`}</span>

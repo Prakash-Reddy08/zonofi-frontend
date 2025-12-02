@@ -1,19 +1,33 @@
 .field-ops-customers-list {
   display: flex;
   flex-direction: column;
+  padding-bottom: 0 !important;
+  overflow-y: hidden;
+
+  &.bottom-padding {
+    padding-bottom: 12px;
+  }
+
+  &-normal-padding {
+    padding: 12px 16px !important;
+  }
 
   .field-ops-customer-tabs {
     display: flex;
     gap: 5px;
     background-color: white;
     padding: 10px;
+    box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.24);
+    z-index: 999;
   }
 
   .field-ops-customers-content {
     display: flex;
     flex-direction: column;
-    padding: 12px 16px;
     flex: 1;
+    overflow-y: auto;
+    height: 100%;
+    box-sizing: border-box;
 
     &.with-padding-bottom {
       padding-bottom: 80px;
@@ -73,14 +87,15 @@
   }
 
   .field-ops-customers-button {
-    position: fixed;
+    display: flex;
+    position: sticky;
     bottom: 0;
     left: 0;
     right: 0;
     padding: 8px 12px;
     box-shadow: 0px -2px 6px 0px var(--black-20);
     background-color: var(--white);
-    display: flex;
+    z-index: 99999;
 
     &-spinner {
       background-color: var(--black);

@@ -103,7 +103,7 @@ export const LedgerCustomerScreen: React.FC = () => {
   const getData = () => {
     return ledgerCustomersData?.data?.map((item, index) => {
       return {
-        sNo: item?.sNo,
+        // sNo: item?.sNo,
         customerName: (
           <ZoCustomerDetails
             customer={{

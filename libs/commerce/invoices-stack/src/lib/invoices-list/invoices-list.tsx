@@ -110,10 +110,9 @@ const useEllipsisTooltip = () => {
 
 // Helper function for getting display doc number
 const getDisplayDocNumber = (item: Invoice): string => {
-  return item?.referenceInvoiceNumber &&
-    !_.isEmpty(item?.referenceInvoiceNumber)
-    ? item?.referenceInvoiceNumber
-    : item?.docNumber;
+  return item?.docNumber && !_.isEmpty(item?.docNumber)
+    ? item?.docNumber
+    : item?.referenceInvoiceNumber;
 };
 
 // Separate component for customer name cell to use hooks properly
@@ -231,29 +230,30 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             }
             textOverflowLimit={25}
             image={
-              <button
-                disabled={bulkSendPaymentRequest && disabled}
-                onClick={() => {
-                  selectedIds?.some((obj) => obj.id === item?.id)
-                    ? setSelectedIds(
-                        selectedIds.filter((x) => x.id !== item?.id)
-                      )
-                    : setSelectedIds([
-                        ...selectedIds,
-                        {
-                          id: item?.id,
-                          docNumber: getDisplayDocNumber(item),
-                          inviteId: item?.inviteId,
-                          amount:
-                            (item?.invoiceAmount || 0) -
-                            (item?.paidAmount || 0),
-                          invoiceDate: item?.invoiceDate,
-                        },
-                      ]);
-                }}
-                style={styles.checkboxButton}
-              >
-                {(bulkInvoiceDownload || bulkSendPaymentRequest) && (
+              bulkInvoiceDownload || bulkSendPaymentRequest ? (
+                <button
+                  disabled={bulkSendPaymentRequest && disabled}
+                  onClick={() => {
+                    selectedIds?.some((obj) => obj.id === item?.id)
+                      ? setSelectedIds(
+                          selectedIds.filter((x) => x.id !== item?.id)
+                        )
+                      : setSelectedIds([
+                          ...selectedIds,
+                          {
+                            id: item?.id,
+                            docNumber: getDisplayDocNumber(item),
+                            inviteId: item?.inviteId,
+                            amount:
+                              (item?.invoiceAmount || 0) -
+                              (item?.paidAmount || 0),
+                            invoiceDate: item?.invoiceDate,
+                          },
+                        ]);
+                  }}
+                  style={styles.checkboxButton}
+                >
+                  {/* {(bulkInvoiceDownload || bulkSendPaymentRequest) && ( */}
                   <img
                     src={
                       bulkSendPaymentRequest && disabled
@@ -265,8 +265,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                     style={styles.checkboxImage}
                     alt="checkbox"
                   />
-                )}
-              </button>
+                  {/* )} */}
+                </button>
+              ) : null
             }
             isHyperLink={true}
             navigate={() => {
