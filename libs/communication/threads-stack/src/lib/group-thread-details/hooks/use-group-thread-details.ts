@@ -161,9 +161,10 @@ export const useGroupThreadDetails = ({
               channelName: channel?.channelName,
               channelType: channel?.channelType as GroupTypeEnum,
               channelSubType: channelSubtype || undefined,
-              ...(selectedCustomer && {
-                customerId: selectedCustomer?.id,
-              }),
+              ...(selectedCustomer &&
+                channelSubtype === 'CUST' && {
+                  customerId: selectedCustomer?.id,
+                }),
               forceUpdate: true,
             },
           });
