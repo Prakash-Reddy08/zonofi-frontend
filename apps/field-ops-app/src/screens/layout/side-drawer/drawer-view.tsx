@@ -85,7 +85,15 @@ export const DrawerView: React.FC<DrawerViewProps> = ({
 
         <div className="side-drawer-list">
           {drawerItems.map(
-            ({ icon, label, route, children = [], isExpanded }) => (
+            ({
+              icon,
+              label,
+              route,
+              children = [],
+              isExpanded,
+              sublabel,
+              actionType,
+            }) => (
               <Fragment key={label}>
                 <div
                   className="side-drawer-list-item font-semibold"
@@ -95,11 +103,20 @@ export const DrawerView: React.FC<DrawerViewProps> = ({
                   onMouseLeave={(e) =>
                     (e.currentTarget.style.background = 'transparent')
                   }
-                  onClick={() => onDrawerItemPress(route as string, label)}
+                  onClick={() =>
+                    onDrawerItemPress(route as string, label, actionType)
+                  }
                 >
                   <div className="side-drawer-list-item-label">
                     <img src={icon} alt={label} />
-                    <span>{label}</span>
+                    <div>
+                      <span>{label}</span>
+                      {sublabel && (
+                        <div className="side-drawer-list-item-sub-label font-regular">
+                          {sublabel}
+                        </div>
+                      )}
+                    </div>
                   </div>
                   {children.length > 0 && (
                     <img

@@ -18,6 +18,8 @@ import {
   logOut,
   APP_TYPE,
   updateAppType,
+  getClockInInfo,
+  updateShowClockInOutModal,
 } from '@zonofi/zono-money-store';
 
 import { useInstaller } from '@zonofi/seller-hub';
@@ -27,6 +29,7 @@ import { isEmpty } from 'lodash';
 import { FIELD_OPS_DRAWER_ITEMS } from './drawer-items';
 import { WorkspaceSwitcher } from './workspace-switcher';
 import { DrawerView } from './drawer-view';
+import moment from 'moment';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -39,6 +42,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const workspacesList = useAppSelector(getWorkspaces);
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
+  const clockInInfo = useAppSelector(getClockInInfo);
 
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const [regenerateToken] = useRegenerateTokenMutation();
@@ -68,6 +72,28 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       })
     );
   }, [currentPath, open]);
+
+  useEffect(() => {
+    if (clockInInfo?.clockIn) {
+      setItems((prev) =>
+        prev.map((item) => {
+          if (item.actionType === 'CLOCK_TOGGLE') {
+            const isClockedIn =
+              Boolean(clockInInfo?.clockIn) && !Boolean(clockInInfo?.clockOut);
+
+            return {
+              ...item,
+              label: isClockedIn ? 'Clock Out' : 'Clock In',
+              sublabel: isClockedIn
+                ? `Clock in at ${moment.tz(clockInInfo.clockIn, 'Asia/Kolkata').format('hh:mm A')}`
+                : undefined,
+            };
+          }
+          return item;
+        })
+      );
+    }
+  }, [clockInInfo?.clockIn]);
 
   const onWorkspaceSelect = async (workspace: Workspace) => {
     setLoadingWorkspaceId(workspace.id);
@@ -101,8 +127,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       }, 100);
     }
   };
-
-  const handleClockToggle = () => {};
 
   return (
     <Drawer
@@ -140,7 +164,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           workspacesList={filteredWorkspaces}
           onDrawerItemPress={(route, label, actionType) => {
             if (actionType === 'CLOCK_TOGGLE') {
-              handleClockToggle();
+              dispatch(updateShowClockInOutModal(true));
+              onClose?.();
               return;
             }
             if (route) {

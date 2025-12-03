@@ -1,8 +1,3 @@
-interface ActiveCheckinCustomer {
-  id: string;
-  name: string;
-}
-
 export enum VisitLocationStatus {
   CORRECT = 'correct',
   INCORRECT = 'incorrect',
@@ -20,17 +15,24 @@ export interface TripLocation {
   address: string;
 }
 
-export interface CurrentTrip {
-  tripId: string | null;
-  visitId: string | null;
-  activeCustomer?: ActiveCheckinCustomer;
+export interface DayActivity {
+  tripId: string;
+  clockIn: string;
+  clockOut: string;
+  clockInLocation?: TripLocation;
 }
 
-export interface ClockInData {
-  lastClockIn?: string;
-  clockIn?: string;
-  clockOut?: string;
+export interface ClockInRecord {
+  date: string;
   totalWorkingHours: TotalWorkingHours;
+  dayActivity: DayActivity[];
+}
+
+export interface ClockInInfo {
+  tripId: string;
+  clockIn: string;
+  clockInLocation: TripLocation;
+  clockOut?: string;
 }
 
 export interface TripCheckinRequest {
@@ -116,4 +118,18 @@ export interface TripClockoutRequest {
     clockOutLocation: TripLocation;
     tripId: string;
   };
+}
+
+export interface TripClockInHistoryResponse {
+  totalRecords: number;
+  records: ClockInRecord[];
+}
+
+export interface TripClockInHistoryRequest {
+  sellerWorkspaceId: string;
+  teamMemberId: string;
+  startDate?: string; // format (YYYY-MM-DD)
+  endDate?: string;
+  isActive?: boolean;
+  isToday?: boolean;
 }

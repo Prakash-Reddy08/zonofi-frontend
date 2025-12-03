@@ -10,7 +10,8 @@ export interface DrawerItems {
   icon?: string;
   route?: string;
   isExpanded?: boolean;
-  actionType?: 'CLOCK_TOGGLE';
+  actionType?: string;
+  sublabel?: string;
   children?: Omit<DrawerItems, 'children' | 'isExpanded'>[];
 }
 
@@ -61,5 +62,6 @@ export const FIELD_OPS_DRAWER_ITEMS: DrawerItems[] = [
     label: 'Clock In',
     icon: ClockOutIcon,
     actionType: 'CLOCK_TOGGLE',
+    sublabel: '',
   },
 ];

@@ -26,6 +26,9 @@ import {
   updateWorkspaces,
   getWorkspace,
   logOut,
+  getUserData,
+  useLazyTripClockInHistoryQuery,
+  updateClockInInfo,
 } from '@zonofi/zono-money-store';
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 // import { useFirebasePushNotifications } from './firebase-push-notifications';
@@ -40,6 +43,8 @@ export const useAppInitialization = () => {
   const token = useAppSelector(getToken);
   const workspaceDetails = useAppSelector(getWorkspace);
   const workspace = workspaceDetails?.id ?? '';
+  const userData = useAppSelector(getUserData);
+  const { inviteId: teamMemberId = '' } = userData;
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,6 +53,7 @@ export const useAppInitialization = () => {
   const [fetchWorkspaces, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getConfigAPI] = useGetConfigDetailsMutation();
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
+  const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
 
   const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
     useState(false);
@@ -214,6 +220,33 @@ export const useAppInitialization = () => {
       });
     }
   }, [workspaceDetails]);
+
+  useEffect(() => {
+    if (teamMemberId) {
+      fetchTodayClockInHistory({
+        sellerWorkspaceId: workspace,
+        teamMemberId: teamMemberId,
+        isActive: true,
+      })
+        .unwrap()
+        .then((data) => {
+          const record = data?.records?.[0];
+          const activity = record?.dayActivity?.[0];
+          if (activity?.clockIn) {
+            dispatch(
+              updateClockInInfo({
+                tripId: activity?.tripId,
+                clockIn: activity?.clockIn,
+                clockInLocation: activity?.clockInLocation,
+                clockOut: activity?.clockOut,
+              })
+            );
+          } else {
+            dispatch(updateClockInInfo(undefined));
+          }
+        });
+    }
+  }, [teamMemberId, workspace]);
 
   return {
     isLoading:

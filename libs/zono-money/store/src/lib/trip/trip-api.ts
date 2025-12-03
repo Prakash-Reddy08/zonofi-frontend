@@ -2,6 +2,8 @@ import { zonoApi } from '../api';
 import {
   TripCheckinRequest,
   TripCheckoutRequest,
+  TripClockInHistoryRequest,
+  TripClockInHistoryResponse,
   TripClockinRequest,
   TripClockinResponse,
   TripClockoutRequest,
@@ -52,6 +54,22 @@ export const tripApi = zonoApi.injectEndpoints({
       },
       invalidatesTags: ['trip-clockout'],
     }),
+    tripClockInHistory: builder.query<
+      TripClockInHistoryResponse,
+      TripClockInHistoryRequest
+    >({
+      query(arg) {
+        const { isToday, ...params } = arg;
+        return {
+          url: 'hub/orgs/api/trip',
+          method: 'GET',
+          params: params,
+          headers: {
+            'Cache-control': 'no-cache',
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -60,4 +78,5 @@ export const {
   useTripClockoutMutation,
   useTripCheckinMutation,
   useTripCheckoutMutation,
+  useLazyTripClockInHistoryQuery,
 } = tripApi;
