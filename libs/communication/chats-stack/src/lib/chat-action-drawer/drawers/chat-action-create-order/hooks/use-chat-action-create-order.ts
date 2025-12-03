@@ -26,6 +26,7 @@ import {
   getCurrentTooltipId,
   getCurrentTooltipIndex,
   updateCurrentTooltipIndex,
+  GroupSubTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';

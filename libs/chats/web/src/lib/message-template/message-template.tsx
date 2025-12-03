@@ -25,7 +25,10 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getChatActionDrawer,
+  getCurrentChannel,
+  GroupSubTypeEnum,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag/apply-tag-popover';
@@ -55,6 +58,8 @@ const MessageTemplateView = forwardRef(
     const {
       chat: { message: msgTheme },
     } = theme;
+
+    const currentChannel = useAppSelector(getCurrentChannel);
 
     const {
       variant,
@@ -147,13 +152,37 @@ const MessageTemplateView = forwardRef(
         createOrder: () => {
           dispatch(
             updateChatActionDrawer({
-              open: isGroupThread ? false : true,
-              openCustomerSelectionDrawer: isGroupThread ? true : false,
+              open: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? true
+                  : false
+                : true,
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
               type: ChatActionType.CREATE_ORDER,
-              customerId: isGroupThread ? '' : customerId,
+              customerId: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : ''
+                : customerId,
               orderText: text,
             })
           );
+          if (currentChannel?.channelSubType === GroupSubTypeEnum.CUST) {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: currentChannel?.customerId || '',
+                name: currentChannel?.channelName || '',
+              })
+            );
+          }
+          console.log('Create Order clicked from tag actions');
         },
       },
     });
