@@ -190,6 +190,19 @@ export const useGroupThreadDetails = ({
     }
   }, [updateGroupRes]);
 
+  useEffect(() => {
+    if (
+      channel?.channelSubType === GroupSubTypeEnum.CUST &&
+      channel?.customerId
+    ) {
+      setSelectedCustomer({
+        id: channel?.customerId || '',
+        name: channel?.customerName || '',
+        phone: channel?.phoneNumber || '',
+      });
+    }
+  }, [channel?.channelSubType]);
+
   return {
     bottomListItems,
     channelId: channel?.id || '',
