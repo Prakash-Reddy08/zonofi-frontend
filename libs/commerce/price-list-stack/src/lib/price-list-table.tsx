@@ -133,7 +133,7 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                   paddingHorizontal: 16,
                   display: 'flex',
                   flexDirection: 'row',
-                  gap: 10,
+                  gap: 8,
                   alignItems: 'center',
                 }}
                 onPress={() => {
@@ -162,10 +162,12 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                 />
                 <Text
                   style={{
-                    fontSize: 14,
+                    fontSize: 16,
                     color: !isActive ? '#414854' : '#DD360C',
                     ...theme.fontConfig.regular,
+                    fontWeight: 400,
                   }}
+                  nativeID="generic-table-cell-text"
                 >
                   {!isActive ? 'Activate' : 'Deactivate'}
                 </Text>
@@ -183,7 +185,7 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                   paddingHorizontal: 16,
                   display: 'flex',
                   flexDirection: 'row',
-                  gap: 10,
+                  gap: 8,
                   alignItems: 'center',
                 }}
                 onPress={() => {
@@ -203,10 +205,12 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                 />
                 <Text
                   style={{
-                    fontSize: 14,
+                    fontSize: 16,
                     color: '#DD360C',
                     ...theme.fontConfig.regular,
+                    fontWeight: 400,
                   }}
+                  nativeID="generic-table-cell-text"
                 >
                   Delete
                 </Text>
