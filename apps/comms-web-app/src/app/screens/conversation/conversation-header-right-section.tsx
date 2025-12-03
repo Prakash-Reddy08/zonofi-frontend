@@ -13,6 +13,7 @@ import {
 import {
   ChannelTypeEnum,
   dispatch,
+  GroupSubTypeEnum,
   IssueStatus,
   updateChatActionDrawer,
   useCartSummaryMutation,
@@ -44,6 +45,7 @@ export const ConversationHeaderRightSection: React.FC<
     issueStatus,
     optedOut,
     locked,
+    channelSubType,
   } = useGetCurrentChannelData();
   const [assignTeamPop, setAssignTeamPop] = useState(false);
   const loggedInUser = useGetLoggedInUserType();
@@ -305,6 +307,40 @@ export const ConversationHeaderRightSection: React.FC<
           </Tooltip>
         )}
       </div>
+    );
+  } else if (
+    type === ChannelTypeEnum.GROUPTHREAD &&
+    channelSubType === GroupSubTypeEnum.CUST &&
+    customerId
+  ) {
+    return (
+      <Tooltip title="Cart">
+        <div className="conversation-view-cart-container" onClick={onCartOpen}>
+          <CustomSvg
+            svg={ChatSVGS.CartIcon}
+            colors={{
+              fill: '#3E3C3C',
+            }}
+          />
+          <div
+            className="conversation-view-cart-bubble"
+            style={{ backgroundColor: colors.vividSkyBlue.color }}
+          >
+            <span
+              className="conversation-view-cart-count"
+              style={{
+                color: cartButtonStyle.textColor,
+              }}
+            >
+              {cartSummaryResponse?.isLoading
+                ? '...'
+                : cartCount > 999
+                  ? '999+'
+                  : cartCount}
+            </span>
+          </div>
+        </div>
+      </Tooltip>
     );
   }
   return null;

@@ -10,6 +10,7 @@ import {
   updateActionToastData,
   MultiToastType,
   getChannelById,
+  GroupSubTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { i18nService } from '@zonofi/i18n';
 
@@ -96,8 +97,20 @@ export const useGetChatActions = (
       updateChatActionDrawer({
         open: true,
         type,
-        customerId: isGroup ? '' : customerId,
-        openCustomerSelectionDrawer: isGroup ? true : false,
+        customerId: isGroup
+          ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+            currentChannel?.customerId
+            ? currentChannel?.customerId
+            : ''
+          : customerId,
+        openCustomerSelectionDrawer:
+          isGroup &&
+          !(
+            currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+            currentChannel?.customerId
+          )
+            ? true
+            : false,
       })
     );
   };
