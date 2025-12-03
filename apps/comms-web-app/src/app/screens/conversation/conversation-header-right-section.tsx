@@ -16,6 +16,7 @@ import {
   GroupSubTypeEnum,
   IssueStatus,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
   useCartSummaryMutation,
   useGetLoggedInUserType,
   useUpdateThreadStateMutation,
@@ -42,6 +43,7 @@ export const ConversationHeaderRightSection: React.FC<
     sellerWorkspaceId,
     type,
     customerId,
+    customerName,
     issueStatus,
     optedOut,
     locked,
@@ -79,6 +81,12 @@ export const ConversationHeaderRightSection: React.FC<
         open: true,
         type: ChatActionType.CREATE_ORDER,
         customerId,
+      })
+    );
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: customerId || '',
+        name: customerName || '',
       })
     );
   };

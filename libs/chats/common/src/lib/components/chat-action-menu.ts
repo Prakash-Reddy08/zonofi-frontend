@@ -11,6 +11,7 @@ import {
   MultiToastType,
   getChannelById,
   GroupSubTypeEnum,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { i18nService } from '@zonofi/i18n';
 
@@ -111,6 +112,12 @@ export const useGetChatActions = (
           )
             ? true
             : false,
+      })
+    );
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: currentChannel?.customerId || '',
+        name: currentChannel?.customerName || '',
       })
     );
   };

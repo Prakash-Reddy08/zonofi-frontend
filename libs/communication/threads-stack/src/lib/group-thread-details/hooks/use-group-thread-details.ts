@@ -12,6 +12,7 @@ import {
 import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 import { SelectedCustomer } from './interface';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface useGroupThreadDetailsProps {
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
@@ -45,7 +46,7 @@ export const useGroupThreadDetails = ({
     useUpdateGroupMembersMutation();
   const [subTypeError, setSubTypeError] = useState<string>('');
 
-  const [getCustomerByIdReq, getCustomerByIdRes] = useLazySearchCustomerQuery();
+  const { getChannelDetails } = useGetChannelDetails({});
 
   const subTypeLabels: Record<string, string> = {
     null: 'Thread',
@@ -116,6 +117,11 @@ export const useGroupThreadDetails = ({
 
   useEffect(() => {
     setChannelSubtype(channel?.channelSubType as GroupSubTypeEnum);
+    setSelectedCustomer({
+      id: channel?.customerId || '',
+      name: channel?.customerName || '',
+      phone: channel?.phoneNumber || '',
+    });
     // setShowSubtypeEdit(
     //   channel?.channelSubType === null ||
     //     channel?.channelSubType === undefined ||
@@ -131,27 +137,6 @@ export const useGroupThreadDetails = ({
     setSelectedCustomer(null);
     setShowSubtypeEdit(false);
   }, []);
-
-  useEffect(() => {
-    if (channel?.customerId) {
-      getCustomerByIdReq({
-        workspaceId: workspaceId,
-        inviteId: channel?.customerId,
-        includeInactive: true,
-        includeCFA: true,
-      });
-    }
-  }, [channel?.customerId]);
-
-  useEffect(() => {
-    if (getCustomerByIdRes.isSuccess && getCustomerByIdRes.data) {
-      setSelectedCustomer({
-        id: getCustomerByIdRes.data?.inviteId || '',
-        name: getCustomerByIdRes.data?.name || '',
-        phone: getCustomerByIdRes.data?.telephone || '',
-      });
-    }
-  }, [getCustomerByIdRes]);
 
   useEffect(() => {
     if (updateGroupRes.isError) {
@@ -197,6 +182,7 @@ export const useGroupThreadDetails = ({
         message: 'Subtype added successfully',
       });
       setShowSubtypeEdit(false);
+      getChannelDetails(channel?.id ?? '');
     }
   }, [updateGroupRes]);
 
