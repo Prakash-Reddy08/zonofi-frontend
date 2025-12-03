@@ -28,6 +28,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
 }) => {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const retryCount = useRef(0);
+
   const { downloadFile, loading } = useFileDownloader();
 
   const onSuccess = async (url: string, action: MediaAction) => {
@@ -43,6 +44,26 @@ export const ImageView: React.FC<ImageViewProps> = ({
 
     if (action === 'render') {
       const blobUrl = await loadImageBlob(messageId, url);
+
+      // ✅ If blob failed → retry with forced S3 presign
+      if (!blobUrl) {
+        if (retryCount.current >= MAX_RETRIES) {
+          onError();
+          return;
+        }
+
+        retryCount.current += 1;
+
+        console.warn(
+          `Image blob load failed (attempt ${retryCount.current}). Retrying with forced S3`
+        );
+
+        await new Promise((r) => setTimeout(r, 300 * retryCount.current));
+
+        await getMedia(generateLinkParams, 'render', true);
+        return;
+      }
+
       setImageSrc(blobUrl);
       retryCount.current = 0;
     }
@@ -83,7 +104,10 @@ export const ImageView: React.FC<ImageViewProps> = ({
     }
 
     retryCount.current += 1;
+
     await new Promise((r) => setTimeout(r, 300 * retryCount.current));
+
+    console.warn(`Image element error retry #${retryCount.current}`);
 
     getMedia(generateLinkParams, 'render');
   };

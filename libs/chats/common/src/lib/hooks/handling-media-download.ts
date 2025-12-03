@@ -77,24 +77,41 @@ function getContentTypeFromFilename(filename: string): string {
   }
 }
 
+function isValidUrl(value: string): boolean {
+  if (!value) return false;
+
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+interface HandleMediaDownloadPayload {
+  onSuccess: (url: string, action: MediaAction) => void;
+  onError: (error?: any) => void;
+  filename?: string;
+  link?: string;
+}
+
 export const useHandleMediaDownload = ({
   onSuccess,
   onError,
   filename,
   link,
-}: {
-  onSuccess: (url: string, action: MediaAction) => void;
-  onError: (error?: any) => void;
-  filename?: string;
-  link?: string;
-}) => {
+}: HandleMediaDownloadPayload) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchDoc, docResponse] = useLazyGetDocumentsQuery();
   const [fetchMedia, mediaResponse] = useLazyGetMediaFromRedingtonQuery();
   const { getPresignedUrl } = useGetPresignedUrl();
 
   const getMedia = useCallback(
-    async (generateLinkParams?: GenerateLinkParams, action?: MediaAction) => {
+    async (
+      generateLinkParams?: GenerateLinkParams,
+      action?: MediaAction,
+      skipLink: boolean = false
+    ) => {
       try {
         let url: string | undefined;
 
@@ -117,7 +134,7 @@ export const useHandleMediaDownload = ({
         }
 
         // 3️⃣ Case: Direct Link (try presigned URL first)
-        else if (link) {
+        else if (!skipLink && link && isValidUrl(link)) {
           const foundIds = extractMessageIdFromS3Url(link);
           if (foundIds) {
             const fileNameToUse = filename || foundIds.filename || '';
@@ -140,18 +157,24 @@ export const useHandleMediaDownload = ({
         // 4️⃣ Case: S3 Media
         else if (generateLinkParams && isS3Media(generateLinkParams)) {
           const fileNameToUse = filename || generateLinkParams.name;
+          const cntType =
+            generateLinkParams?.cntType ||
+            getContentTypeFromFilename(fileNameToUse);
           const presignedUrlParams: PresignedUrlPayload = {
             method: 'get',
             ...generateLinkParams,
             name: fileNameToUse,
-            cntType: getContentTypeFromFilename(fileNameToUse),
+            cntType,
           };
 
           url = await getPresignedUrl(presignedUrlParams);
         }
 
         // 5️⃣ Fallback
-        if (!url) throw new Error('No valid media source found');
+        if (!url) {
+          console.error('No valid media source found');
+          return;
+        }
 
         onSuccess(url, action ?? 'open');
       } catch (error) {
