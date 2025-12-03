@@ -51,11 +51,11 @@ export const useGroupThreadDetails = ({
     null: 'Thread',
     THT: 'Issue Group',
     THG: 'Internal Platform',
-    INT: 'Internal Communication',
-    CUST: 'Customer Communication',
-    MKTG: 'Marketing Communication',
-    BROD: 'Broadcast Communication',
-    CAPI: 'CloudAPI Communication',
+    INT: 'Internal',
+    CUST: 'Customer',
+    MKTG: 'Marketing',
+    BROD: 'Broadcast',
+    CAPI: 'CloudAPI',
   };
 
   const bottomListItems = [
