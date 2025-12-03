@@ -309,14 +309,16 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               </div>
 
               <div className="group-type-selection-footer">
-                <ZoButton
-                  onClick={() => {
-                    setShowSubtypeEdit(false);
-                  }}
-                  label={'Cancel'}
-                  variant="secondary"
-                  className="save-btn"
-                />
+                {channelSubtype && (
+                  <ZoButton
+                    onClick={() => {
+                      setShowSubtypeEdit(false);
+                    }}
+                    label={'Cancel'}
+                    variant="secondary"
+                    className="save-btn"
+                  />
+                )}
                 <ZoButton
                   onClick={onUpdateChannelSubtype}
                   label={'Save'}
