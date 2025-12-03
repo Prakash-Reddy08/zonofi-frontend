@@ -38,6 +38,7 @@ export const Settings: React.FC = () => {
     handleCheckConfiguration,
     handleGoToWebApp,
     setStartDate,
+    getDataFromPrefAndUpdateStore,
   } = useSettings();
 
   return (
@@ -74,6 +75,7 @@ export const Settings: React.FC = () => {
                   customerHideAlterId={customerHideAlterId}
                   voucherCustomerHideAlterId={voucherCustomerHideAlterId}
                   handleInvoicedFolderChange={handleInvoicedFolderChange}
+                  getDataFromPrefAndUpdateStore={getDataFromPrefAndUpdateStore}
                 />
               ) : (
                 <CustomConfiguration

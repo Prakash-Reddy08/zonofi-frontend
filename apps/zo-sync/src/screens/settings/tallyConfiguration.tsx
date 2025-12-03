@@ -43,6 +43,7 @@ interface Props {
   isChanged: boolean;
   latestAuditLogDate: Date | null;
   handleInvoicedFolderChange: () => void;
+  getDataFromPrefAndUpdateStore?: () => Promise<void>;
 }
 
 const TallyConfiguration: React.FC<Props> = ({
@@ -60,6 +61,7 @@ const TallyConfiguration: React.FC<Props> = ({
   isChanged,
   latestAuditLogDate,
   handleInvoicedFolderChange,
+  getDataFromPrefAndUpdateStore,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
   const [showAlterIdWarning, setShowAlterIdWarning] = useState(false);
@@ -132,6 +134,7 @@ const TallyConfiguration: React.FC<Props> = ({
         const preferences = await window.electron?.getPreferences();
         const syncComplete = preferences?.settings?.syncComplete || false;
         setIsSyncComplete(syncComplete);
+        handleSyncDate();
       } catch (error) {
         console.error('Error loading syncComplete from preferences:', error);
       }
@@ -172,11 +175,12 @@ const TallyConfiguration: React.FC<Props> = ({
           .setPreferences(updatedPreferences)
           .catch((err) => {
             console.error('Failed to update startDate in preferences:', err);
-            toast.error('Failed to save sync date', {
-              position: 'top-right',
-              autoClose: 3000,
-            });
           });
+
+        // Refresh Redux store to ensure UI reflects the updated data
+        if (getDataFromPrefAndUpdateStore) {
+          await getDataFromPrefAndUpdateStore();
+        }
       }
     } catch (error) {
       console.error('Error fetching sync date:', error);
