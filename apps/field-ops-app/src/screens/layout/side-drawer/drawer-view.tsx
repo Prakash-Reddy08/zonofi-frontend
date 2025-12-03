@@ -26,7 +26,11 @@ interface DrawerViewProps {
   pathWithParams: string;
   workspace: Workspace;
   workspacesList: Workspace[];
-  onDrawerItemPress: (route: string, label: string) => void;
+  onDrawerItemPress: (
+    route: string,
+    label: string,
+    actionType?: string
+  ) => void;
   onLogOutPress: () => void;
   onCrossPress?: () => void;
   canInstall?: boolean;

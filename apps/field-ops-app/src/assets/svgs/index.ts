@@ -13,6 +13,8 @@ import VisitedGreenIcon from './visited-green-icon.svg';
 import SearchWhite from './search-white.svg';
 import RadioCheckboxBlackChecked from './radio-checkbox-black-checked.svg';
 import RadioCheckboxBlackDefault from './radio-checkbox-black-default.svg';
+import ClockOutIcon from './clock-out.svg';
+
 export const SVGS = {
   ArrowRight,
   BackIcon,
@@ -29,4 +31,5 @@ export const SVGS = {
   SearchWhite,
   RadioCheckboxBlackChecked,
   RadioCheckboxBlackDefault,
+  ClockOutIcon,
 };

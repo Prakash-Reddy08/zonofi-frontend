@@ -102,6 +102,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     }
   };
 
+  const handleClockToggle = () => {};
+
   return (
     <Drawer
       anchor="left"
@@ -136,7 +138,11 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           pathWithParams={currentPathWithParams}
           workspace={currentWorkspace as Workspace}
           workspacesList={filteredWorkspaces}
-          onDrawerItemPress={(route, label) => {
+          onDrawerItemPress={(route, label, actionType) => {
+            if (actionType === 'CLOCK_TOGGLE') {
+              handleClockToggle();
+              return;
+            }
             if (route) {
               navigate(route);
               onClose?.();
