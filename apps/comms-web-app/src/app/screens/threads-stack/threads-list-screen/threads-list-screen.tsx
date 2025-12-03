@@ -198,6 +198,8 @@ export const ThreadsListScreen: React.FC = () => {
     if (connectedWabaAccounts.length === 0) {
       getConnectedWabaWahaAccounts({ sellerWorkspaceId });
     }
+    setGroupCustomers([]);
+    setGroupTeamMembers([]);
   }, []);
 
   // useEffect(() => {
@@ -222,14 +224,23 @@ export const ThreadsListScreen: React.FC = () => {
       openCreateGroupDrawer?.drawer === 'edit'
     ) {
       const updateTeamMembers = channel?.teamMembers?.map((each) => ({
-        id: each?.id,
+        id: each?.inviteId,
         mobile: each?.phoneNumber,
         name: each?.employeeName,
         title: '',
         userType: each?.userType,
       }));
+      const updateCustomer = channel?.customers?.map((each) => ({
+        id: each?.inviteId,
+        mobile: each?.phoneNumber,
+        name: each.name,
+      }));
+      console.log(channel?.customers, 'return the customers');
       setGroupTeamMembers(updateTeamMembers ?? []);
-      setGroupCustomers(channel?.customers ?? []);
+      setGroupCustomers(updateCustomer ?? []);
+    } else {
+      setGroupCustomers([]);
+      setGroupTeamMembers([]);
     }
   }, [openCreateGroupDrawer]);
 

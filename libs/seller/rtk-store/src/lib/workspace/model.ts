@@ -425,6 +425,7 @@ export interface ChatWidgetSettings {
     sideSpacing: number;
     bottomSpacing: number;
   };
+  welcomeMessage?: string;
 }
 
 export interface UpdateChatWidgetSettingsRequest {

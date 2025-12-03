@@ -132,6 +132,7 @@ export interface InvoiceListRequest {
 }
 
 export interface InvoiceList {
+  total: number;
   invoices: Invoice[];
   totalInvoices: number;
   startRecord: number;

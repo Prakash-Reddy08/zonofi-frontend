@@ -13,6 +13,7 @@ interface GroupTypeDropdownProps {
     key: K,
     value: GroupDetails[K]
   ) => void;
+  channelType: string | null;
 }
 
 const GROUP_TYPES: GroupType[] = [
@@ -82,14 +83,18 @@ export const groupTypesByPlatform = Object.values(GROUP_TYPE_REGISTRY)
 
 export const GroupTypeDropdown: React.FC<GroupTypeDropdownProps> = ({
   onUpdateValue,
+  channelType,
 }) => {
   const [selectedType, setSelectedType] = useState<GroupTypeConfig>({
     id: '',
-    title: '',
+    title:
+      channelType === GroupTypeEnum.WAGR ? 'Broadcast' : 'Internal Platform',
     description: '',
-    channelType: null,
+    channelType: (channelType as GroupTypeEnum) ?? null,
     icon: '',
   });
+
+  console.log(channelType, 'return the channelTyoe');
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -128,7 +133,7 @@ export const GroupTypeDropdown: React.FC<GroupTypeDropdownProps> = ({
       <div
         className={`group-type-dropdown-trigger ${
           isDropdownOpen ? 'dropdown-open' : ''
-        }`}
+        } ${channelType ? 'disabled' : ''}`}
         onClick={(e) => setIsDropdownOpen(!isDropdownOpen)}
       >
         <span className="group-type-dropdown-trigger-text primary-font-regular">

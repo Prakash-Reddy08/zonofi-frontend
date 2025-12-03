@@ -12,6 +12,7 @@ import {
 import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 import { SelectedCustomer } from './interface';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface useGroupThreadDetailsProps {
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
@@ -43,18 +44,19 @@ export const useGroupThreadDetails = ({
   const [updateGroupReq, updateGroupRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
+  const [subTypeError, setSubTypeError] = useState<string>('');
 
-  const [getCustomerByIdReq, getCustomerByIdRes] = useLazySearchCustomerQuery();
+  const { getChannelDetails } = useGetChannelDetails({});
 
   const subTypeLabels: Record<string, string> = {
     null: 'Thread',
     THT: 'Issue Group',
-    THG: 'Internal Group',
-    INT: 'Internal Group',
-    CUST: 'Customer Group',
-    MKTG: 'Marketing Group',
-    BROD: 'Broadcast Group',
-    CAPI: 'CloudAPI Group',
+    THG: 'Internal Platform',
+    INT: 'Internal',
+    CUST: 'Customer',
+    MKTG: 'Marketing',
+    BROD: 'Broadcast',
+    CAPI: 'CloudAPI',
   };
 
   const bottomListItems = [
@@ -115,61 +117,61 @@ export const useGroupThreadDetails = ({
 
   useEffect(() => {
     setChannelSubtype(channel?.channelSubType as GroupSubTypeEnum);
-    setShowSubtypeEdit(
-      channel?.channelSubType === null ||
-        channel?.channelSubType === undefined ||
-        channel?.channelSubType === ''
-    );
+    setSelectedCustomer({
+      id: channel?.customerId || '',
+      name: channel?.customerName || '',
+      phone: channel?.phoneNumber || '',
+    });
+    // setShowSubtypeEdit(
+    //   channel?.channelSubType === null ||
+    //     channel?.channelSubType === undefined ||
+    //     channel?.channelSubType === ''
+    // );
   }, [channel]);
 
   useEffect(() => {
-    if (channel?.customerId) {
-      getCustomerByIdReq({
-        workspaceId: workspaceId,
-        inviteId: channel?.customerId,
-        includeInactive: true,
-        includeCFA: true,
-      });
-    }
-  }, [channel?.customerId]);
+    setChannelSubtype(channel?.channelSubType as GroupSubTypeEnum);
+  }, [showSubtypeEdit]);
 
   useEffect(() => {
-    if (getCustomerByIdRes.isSuccess && getCustomerByIdRes.data) {
-      setSelectedCustomer({
-        id: getCustomerByIdRes.data?.inviteId || '',
-        name: getCustomerByIdRes.data?.name || '',
-        phone: getCustomerByIdRes.data?.telephone || '',
-      });
-    }
-  }, [getCustomerByIdRes]);
+    setSelectedCustomer(null);
+    setShowSubtypeEdit(false);
+  }, []);
 
   useEffect(() => {
     if (updateGroupRes.isError) {
-      setTagCustomerWarningData?.({
-        open: true,
-        content:
-          (updateGroupRes.error as any)?.data?.warnings?.[0] ||
-          'Are you sure you want to tag this customer to this group?',
-        onConfirm: () => {
-          updateGroupReq({
-            params: {
-              sellerWorkspaceId: workspaceId,
-            },
-            body: {
-              workspaceId: workspaceId,
-              id: channel?.id,
-              channelName: channel?.channelName,
-              channelType: channel?.channelType as GroupTypeEnum,
-              channelSubType: channelSubtype || undefined,
-              ...(selectedCustomer && {
-                customerId: selectedCustomer?.id,
-              }),
-              forceUpdate: true,
-            },
-          });
-        },
-      });
+      const err = updateGroupRes.error as any;
+      if (err?.status === 422) {
+        setSubTypeError(err?.data?.message);
+      } else {
+        setTagCustomerWarningData?.({
+          open: true,
+          content:
+            (updateGroupRes.error as any)?.data?.warnings?.[0] ||
+            'Are you sure you want to tag this customer to this group?',
+          onConfirm: () => {
+            updateGroupReq({
+              params: {
+                sellerWorkspaceId: workspaceId,
+              },
+              body: {
+                workspaceId: workspaceId,
+                id: channel?.id,
+                channelName: channel?.channelName,
+                channelType: channel?.channelType as GroupTypeEnum,
+                channelSubType: channelSubtype || undefined,
+                ...(selectedCustomer &&
+                  channelSubtype === 'CUST' && {
+                    customerId: selectedCustomer?.id,
+                  }),
+                forceUpdate: true,
+              },
+            });
+          },
+        });
+      }
     } else if (updateGroupRes.isSuccess) {
+      setSubTypeError('');
       setTagCustomerWarningData?.({
         open: false,
         content: '',
@@ -180,6 +182,7 @@ export const useGroupThreadDetails = ({
         message: 'Subtype added successfully',
       });
       setShowSubtypeEdit(false);
+      getChannelDetails(channel?.id ?? '');
     }
   }, [updateGroupRes]);
 
@@ -204,5 +207,8 @@ export const useGroupThreadDetails = ({
     taggedCustomerId: channel?.customerId || '',
     teamMembers: channel?.teamMembers || [],
     subTypeLabels,
+    subTypeError,
+    channel,
+    existenChannelSubType: channel?.channelSubType,
   };
 };

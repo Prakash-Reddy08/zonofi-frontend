@@ -13,8 +13,10 @@ import {
 import {
   ChannelTypeEnum,
   dispatch,
+  GroupSubTypeEnum,
   IssueStatus,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
   useCartSummaryMutation,
   useGetLoggedInUserType,
   useUpdateThreadStateMutation,
@@ -41,9 +43,11 @@ export const ConversationHeaderRightSection: React.FC<
     sellerWorkspaceId,
     type,
     customerId,
+    customerName,
     issueStatus,
     optedOut,
     locked,
+    channelSubType,
   } = useGetCurrentChannelData();
   const [assignTeamPop, setAssignTeamPop] = useState(false);
   const loggedInUser = useGetLoggedInUserType();
@@ -77,6 +81,12 @@ export const ConversationHeaderRightSection: React.FC<
         open: true,
         type: ChatActionType.CREATE_ORDER,
         customerId,
+      })
+    );
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: customerId || '',
+        name: customerName || '',
       })
     );
   };
@@ -305,6 +315,40 @@ export const ConversationHeaderRightSection: React.FC<
           </Tooltip>
         )}
       </div>
+    );
+  } else if (
+    type === ChannelTypeEnum.GROUPTHREAD &&
+    channelSubType === GroupSubTypeEnum.CUST &&
+    customerId
+  ) {
+    return (
+      <Tooltip title="Cart">
+        <div className="conversation-view-cart-container" onClick={onCartOpen}>
+          <CustomSvg
+            svg={ChatSVGS.CartIcon}
+            colors={{
+              fill: '#3E3C3C',
+            }}
+          />
+          <div
+            className="conversation-view-cart-bubble"
+            style={{ backgroundColor: colors.vividSkyBlue.color }}
+          >
+            <span
+              className="conversation-view-cart-count"
+              style={{
+                color: cartButtonStyle.textColor,
+              }}
+            >
+              {cartSummaryResponse?.isLoading
+                ? '...'
+                : cartCount > 999
+                  ? '999+'
+                  : cartCount}
+            </span>
+          </div>
+        </div>
+      </Tooltip>
     );
   }
   return null;
