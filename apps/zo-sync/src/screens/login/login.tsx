@@ -430,12 +430,16 @@ export const Login: React.FC = () => {
 
       // @ts-ignore
       window.electron
-        .setPreferences({
-          ...userPref,
-          userData: {
-            ...verifyOtpResponse.data,
-            code: workspaceCode,
-          },
+        ?.getPreferences()
+        ?.then((pref) => {
+          // @ts-ignore
+          return window.electron.setPreferences({
+            ...pref,
+            userData: {
+              ...verifyOtpResponse.data,
+              code: workspaceCode,
+            },
+          });
         })
         .then((res) => console.log(res))
         .catch((err) => console.error('Error setting preferences:', err));

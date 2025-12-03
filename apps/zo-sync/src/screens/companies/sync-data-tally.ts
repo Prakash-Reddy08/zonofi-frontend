@@ -12,9 +12,11 @@ import {
   useUpdateErpSyncAdvancedSettingsMutation,
   ErpSyncSettingsResponse,
   useLazyGetSyncWorkspaceQuery,
+  useSyncWorkspaceMutation,
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
+import { callSyncWorkspace } from '../helper/utils';
 import { useNavigate } from 'react-router-dom';
 import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
@@ -77,6 +79,7 @@ export const useSyncData = () => {
   const [updateErpSyncAdvancedSettings] =
     useUpdateErpSyncAdvancedSettingsMutation();
   const [getSyncWorkspace] = useLazyGetSyncWorkspaceQuery();
+  const [syncWorkspace] = useSyncWorkspaceMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
@@ -270,7 +273,6 @@ export const useSyncData = () => {
       // Upload log files
       await uploadLogFiles();
 
-      // Save syncComplete to preferences
       try {
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
@@ -286,6 +288,8 @@ export const useSyncData = () => {
       } catch (prefError) {
         console.error('Failed to save syncComplete to preferences:', prefError);
       }
+
+      await callSyncWorkspace(syncWorkspace, getCurrentTimestamp);
     } catch (error) {
       console.error('Error in API calls or combining XML data:', error);
       // Upload log files
@@ -437,7 +441,7 @@ export const useSyncData = () => {
 
       // Upload log files
       await uploadLogFiles();
-
+      await callSyncWorkspace(syncWorkspace, getCurrentTimestamp);
       setOrderLoading(false);
     } catch (error) {
       console.error('Error in SyncOrder:', error);

@@ -170,12 +170,6 @@ const TallyConfiguration: React.FC<Props> = ({
         // @ts-ignore
         await window.electron
           .setPreferences(updatedPreferences)
-          .then(() => {
-            toast.success('Sync date updated successfully', {
-              position: 'top-right',
-              autoClose: 3000,
-            });
-          })
           .catch((err) => {
             console.error('Failed to update startDate in preferences:', err);
             toast.error('Failed to save sync date', {
@@ -183,11 +177,6 @@ const TallyConfiguration: React.FC<Props> = ({
               autoClose: 3000,
             });
           });
-      } else {
-        toast.error('No sync date found in response', {
-          position: 'top-right',
-          autoClose: 3000,
-        });
       }
     } catch (error) {
       console.error('Error fetching sync date:', error);
@@ -267,7 +256,7 @@ const TallyConfiguration: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="form-group arrow" style={{ width: '360px' }}>
+          <div className="form-group arrow" style={{ width: '382px' }}>
             <label htmlFor="syncFrequency">Sync Frequency:</label>
             <select
               id="syncFrequency"
@@ -301,34 +290,42 @@ const TallyConfiguration: React.FC<Props> = ({
               className="startDateGap"
               style={{
                 display: 'flex',
-                alignItems: 'center',
+                alignItems: 'flex-start',
                 gap: '22px',
                 maxWidth: 'none',
               }}
             >
-              <label
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <label
+                  style={{
+                    marginBottom: '0',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                  htmlFor="startDate"
+                  className="labelStartDate"
+                >
+                  Sync Start Date
+                </label>
+                <p
+                  style={{
+                    fontSize: '12px',
+                    color: '#666',
+                    marginTop: '10px',
+                    marginBottom: '0',
+                  }}
+                >
+                  Contact the help desk to change the sync date, changing it
+                  will erase all imported data.
+                </p>
+              </div>
+              <div
                 style={{
-                  marginBottom: '0',
                   display: 'flex',
                   alignItems: 'center',
+                  gap: '5px',
+                  marginRight: '291px',
                 }}
-                htmlFor="startDate"
-                className="labelStartDate"
-              >
-                Sync Start Date
-                <ToolTip
-                  title="Sync date changes must be done through web app and will purge existing synced data."
-                  placement="top"
-                >
-                  <img
-                    src={ZO_SYNC_PNGS.info}
-                    alt="info Icon"
-                    className="info-icon"
-                  />
-                </ToolTip>
-              </label>
-              <div
-                style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
               >
                 <div
                   className={`my-date-container ${
@@ -395,10 +392,12 @@ const TallyConfiguration: React.FC<Props> = ({
                   onClick={handleSyncDate}
                   disabled={isSyncing}
                   style={{
-                    padding: '8px 16px',
-                    backgroundColor: '#32a7e8',
-                    color: 'white',
-                    border: 'none',
+                    padding: '6px 16px',
+                    backgroundColor: '#ffffff',
+                    color: '#32a7e8',
+                    borderStyle: 'solid',
+                    borderWidth: '1px',
+                    borderColor: '#32a7e8',
                     borderRadius: '4px',
                     cursor: isSyncing ? 'not-allowed' : 'pointer',
                     fontSize: '14px',
@@ -407,7 +406,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {isSyncing ? 'Syncing...' : 'Sync'}
+                  {isSyncing ? 'Fetching...' : 'Fetch Date'}
                 </button>
               </div>
             </div>

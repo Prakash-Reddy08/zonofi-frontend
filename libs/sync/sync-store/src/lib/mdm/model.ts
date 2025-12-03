@@ -990,6 +990,9 @@ export interface SyncWorkspaceRequest {
   };
   body: {
     syncDate: string;
+    version?: string;
+    lastSyncedAt?: string;
+    syncSettings?: Record<string, any>;
   };
 }
 

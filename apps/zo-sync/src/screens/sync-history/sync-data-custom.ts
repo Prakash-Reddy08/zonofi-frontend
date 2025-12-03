@@ -10,10 +10,12 @@ import {
   useErpFileUploadMutation,
   useGetErpColumnMappingMutation,
   useGetSalesOrdersMutation,
+  useSyncWorkspaceMutation,
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
-import { convertToString } from '../helper/utils';
+import { convertToString, callSyncWorkspace } from '../helper/utils';
 import { toMajorCurrency } from '@zonofi/common';
+import { getCurrentTimestamp } from '../companies/sync-data-helpers';
 
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -31,6 +33,7 @@ export const useSyncNowCustom = () => {
   const config = useAppSelector(getSettingsPreference);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isOrder, setIsOrder] = useState(false);
+  const [syncWorkspace] = useSyncWorkspaceMutation();
 
   const [status, setStatus] = useState('');
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
@@ -302,7 +305,8 @@ export const useSyncNowCustom = () => {
                 workspaceId: sellerWorkspaceIdUserData || workspaceId,
                 body: formData,
               });
-              toast.success(`Upload successful`);
+              toast.success(`Uploaded successfully`);
+              callSyncWorkspace(syncWorkspace, getCurrentTimestamp);
               uploadLogFiles();
             } else {
               toast.warn(`Sync failed! No files found in the selected folder`);

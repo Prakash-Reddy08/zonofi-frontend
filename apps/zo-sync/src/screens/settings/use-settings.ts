@@ -15,6 +15,8 @@ import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import moment from 'moment';
+import { formatSyncDate, callSyncWorkspace } from '../helper/utils';
+import { getCurrentTimestamp } from '../companies/sync-data-helpers';
 
 export const useSettings = () => {
   const location = useLocation();
@@ -99,12 +101,16 @@ export const useSettings = () => {
   const [isOrderInboundMapped, setIsOrderInboundMapped] = useState(false);
 
   const getDataFromPrefAndUpdateStore = async () => {
-    //@ts-ignore
-    const pref = await window.electron.getPreferences();
-    const workspaceIdPref = pref?.userData?.workspaceId;
-    // @ts-ignore
-    window.electron?.getPreferences()?.then((pref) => {
+    try {
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+      if (!pref) {
+        console.error('Preferences could not be fetched');
+        return;
+      }
+
       console.log('Preferences Response:', pref);
+      const workspaceIdPref = pref?.userData?.workspaceId;
 
       setProductHideAlterId(
         Number(
@@ -204,7 +210,9 @@ export const useSettings = () => {
             ],
         })
       );
-    });
+    } catch (error) {
+      console.error('Error loading preferences:', error);
+    }
   };
 
   const saveChangesNavigation = () => {
@@ -348,7 +356,6 @@ export const useSettings = () => {
         });
       }
 
-      // Validate startDate after saving preferences
       //@ts-ignore
       const savedPref = await window.electron?.getPreferences();
       const savedStartDate = savedPref?.settings?.startDate;
@@ -361,27 +368,8 @@ export const useSettings = () => {
         return;
       }
 
-      // Call sync workspace API with startDate
       if (workspaceIdPref) {
-        try {
-          const syncDate = savedStartDate.replace(
-            /(\d{4})(\d{2})(\d{2})/,
-            (_, y, m, d) => `${y}-${m}-${d}`
-          );
-
-          await syncWorkspace({
-            params: {
-              sellerWorkspaceId: workspaceIdPref,
-            },
-            body: {
-              syncDate,
-            },
-          }).unwrap();
-
-          console.log('Workspace synced with startDate:', syncDate);
-        } catch (error) {
-          console.error('Failed to sync workspace with startDate:', error);
-        }
+        await callSyncWorkspace(syncWorkspace, getCurrentTimestamp);
       }
 
       // @ts-ignore
@@ -738,7 +726,7 @@ export const useSettings = () => {
 
   useEffect(() => {
     getDataFromPrefAndUpdateStore();
-  }, [workspaceId]);
+  }, [workspaceId, location?.pathname]);
 
   useEffect(() => {
     if (!config.isCustomerMaster) {
