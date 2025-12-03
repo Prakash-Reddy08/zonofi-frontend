@@ -8,24 +8,22 @@ import {
   TouchableOpacity,
   Linking,
 } from 'react-native';
-import { Text } from '../../text';
+import { Text } from '../text';
 import {
   chatStyles,
   ImageViewProps,
   MediaAction,
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
-import { useFileDownloader } from '../../helpers';
+import { useFileDownloader } from '../helpers';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
-import { TouchableEvent } from '../../touchable-event';
+import { TouchableEvent } from '../touchable-event';
 import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
-import { getCachedImageUri, addCachedImageUri } from './imageMemoryCache';
 
 export const ImageView: React.FC<ImageViewProps> = ({
-  messageId,
   link = '',
   filename = '',
   templateName,
@@ -34,9 +32,6 @@ export const ImageView: React.FC<ImageViewProps> = ({
 }) => {
   const { downloadFile, loading } = useFileDownloader();
   const onSuccess = (url: string, action: MediaAction) => {
-    if (action === 'render') {
-      addCachedImageUri(messageId, url);
-    }
     if (action === 'open') {
       Linking.openURL(url);
     }
@@ -75,12 +70,13 @@ export const ImageView: React.FC<ImageViewProps> = ({
       onLongPress={onLongPress}
     >
       <ImageWithAlt
-        source={{ uri: getCachedImageUri(messageId) || link }}
+        source={{ uri: link }}
         style={styles.image}
         resizeMode="cover"
         alt={filename || templateName}
         onRequestRefresh={async () => {
-          await getMedia(generateLinkParams, 'render');
+          const newUrl = await getMedia(generateLinkParams, 'render');
+          return newUrl;
         }}
       />
 
