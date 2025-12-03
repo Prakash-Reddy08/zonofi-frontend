@@ -204,7 +204,7 @@ export const SalesTeamContainer: React.FC = () => {
           <KebabMenu
             options={[
               {
-                icon: SHARED_SVGS.EditIcon,
+                icon: SHARED_SVGS.EditIconNew,
                 text: 'Edit',
                 onClick: () => {
                   setAddSalesTeamDetails((prev) => ({
@@ -221,7 +221,8 @@ export const SalesTeamContainer: React.FC = () => {
                   });
                 },
                 fontColor: 'black',
-                className: 'kebab-menu-each-option',
+                // className: 'kebab-menu-each-option',
+                className: 'custom-kabab-option',
               },
               {
                 icon: eachSales?.isActive
@@ -235,9 +236,12 @@ export const SalesTeamContainer: React.FC = () => {
                   );
                 },
                 fontColor: eachSales?.isActive ? '#DD360C' : '#07bc0c',
+                className: eachSales?.isActive
+                  ? 'custom-kabab-option deactivate-item'
+                  : 'custom-kabab-option activate-item',
               },
               {
-                icon: SHARED_SVGS.DeleteIcon,
+                icon: SHARED_SVGS.DeleteIconNew,
                 text: 'Delete',
                 onClick: () => {
                   setWarningModal({
@@ -256,6 +260,7 @@ export const SalesTeamContainer: React.FC = () => {
                   });
                 },
                 fontColor: '#DD360C',
+                className: 'custom-kabab-option delete-item',
               },
             ]}
             anchorOrigin={{

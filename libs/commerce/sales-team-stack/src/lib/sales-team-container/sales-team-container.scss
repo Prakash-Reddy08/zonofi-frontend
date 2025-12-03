@@ -68,10 +68,12 @@
   }
 }
 
-.fixActionColumn.product-data-table.tour-campaign-data-table
-  .generic-table.table
-  tr
-  td:first-child {
+.custom-kabab-option.deactivate-item:hover,
+.custom-kabab-option.delete-item:hover {
+  background-color: #FCEBE7 !important;
+}
+
+.fixActionColumn.product-data-table.tour-campaign-data-table .generic-table.table tr td:first-child {
   padding-left: 28px !important;
 }
 

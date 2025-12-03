@@ -14,10 +14,12 @@ import {
   updateActionToastData,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
+import { loadImageBlob, getCachedImageBlob } from './imageBlobCache';
 
 const MAX_RETRIES = 2;
 
 export const ImageView: React.FC<ImageViewProps> = ({
+  messageId,
   link = '',
   filename = '',
   templateName,
@@ -26,9 +28,10 @@ export const ImageView: React.FC<ImageViewProps> = ({
 }) => {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const retryCount = useRef(0);
+
   const { downloadFile, loading } = useFileDownloader();
 
-  const onSuccess = (url: string, action: MediaAction) => {
+  const onSuccess = async (url: string, action: MediaAction) => {
     if (action === 'open') {
       window.open(url, '_blank');
       return;
@@ -40,7 +43,28 @@ export const ImageView: React.FC<ImageViewProps> = ({
     }
 
     if (action === 'render') {
-      setImageSrc(url);
+      const blobUrl = await loadImageBlob(messageId, url);
+
+      // ✅ If blob failed → retry with forced S3 presign
+      if (!blobUrl) {
+        if (retryCount.current >= MAX_RETRIES) {
+          onError();
+          return;
+        }
+
+        retryCount.current += 1;
+
+        console.warn(
+          `Image blob load failed (attempt ${retryCount.current}). Retrying with forced S3`
+        );
+
+        await new Promise((r) => setTimeout(r, 300 * retryCount.current));
+
+        await getMedia(generateLinkParams, 'render', true);
+        return;
+      }
+
+      setImageSrc(blobUrl);
       retryCount.current = 0;
     }
   };
@@ -62,20 +86,29 @@ export const ImageView: React.FC<ImageViewProps> = ({
     link,
   });
 
-  // ✅ Initial load
   useEffect(() => {
-    if (generateLinkParams) {
-      getMedia(generateLinkParams, 'render');
+    const cached = getCachedImageBlob(messageId);
+
+    if (cached) {
+      setImageSrc(cached);
+      return;
     }
-  }, [generateLinkParams, link]);
+
+    getMedia(generateLinkParams, 'render');
+  }, [messageId]);
 
   const handleImageError = async () => {
     if (retryCount.current >= MAX_RETRIES) {
       onError();
       return;
     }
+
     retryCount.current += 1;
+
     await new Promise((r) => setTimeout(r, 300 * retryCount.current));
+
+    console.warn(`Image element error retry #${retryCount.current}`);
+
     getMedia(generateLinkParams, 'render');
   };
 

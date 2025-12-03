@@ -121,5 +121,7 @@ export const useCreateGroupThreadDrawer = ({
     isLoading: createGroupRes?.isLoading,
     onCreateGroupClick,
     onUpdateValue,
+    channelType:
+      openCreateGroupDrawer?.drawer === 'edit' ? channel?.channelType : null,
   };
 };

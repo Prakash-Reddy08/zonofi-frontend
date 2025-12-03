@@ -172,6 +172,8 @@ export const useMessageBotsList = ({
           icon: SHARED_SVGS.CloneIcon,
           text: 'Clone',
           onClick: () => onClickClone(item),
+          className: 'custom-kabab-option',
+          nativeID: 'generic-table-cell-text',
         });
       }
 
@@ -181,12 +183,14 @@ export const useMessageBotsList = ({
           icon: SHARED_SVGS.SettingsBlack,
           text: 'Settings',
           onClick: () => onClickSettings(item),
+          className: 'custom-kabab-option',
+          nativeID: 'generic-table-cell-text',
         });
       }
 
       // Delete option (always present)
       kebabOptions.push({
-        icon: SHARED_SVGS.DeleteNewIcon,
+        icon: SHARED_SVGS.DeleteIconNew,
         text: 'Delete',
         fontColor: '#DD360C',
         onClick: () => {
@@ -198,6 +202,8 @@ export const useMessageBotsList = ({
           });
           deleteMessageBot(item?.id);
         },
+        className: 'custom-kabab-option delete-item',
+        nativeID: 'generic-table-cell-text',
       });
 
       const onViewResults = () => {
@@ -277,6 +283,7 @@ export const useMessageBotsList = ({
                   vertical: 'top',
                   horizontal: 'right',
                 }}
+                styles={{ marginTop: 5 }}
               />
             ) : (
               '-'

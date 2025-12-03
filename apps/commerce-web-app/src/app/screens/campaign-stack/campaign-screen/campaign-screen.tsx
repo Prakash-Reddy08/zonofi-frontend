@@ -376,6 +376,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                         ? { fontColor: '#DD360C' }
                         : {}),
                       onClick: () => option.onClick(item.id, item?.name),
+                      className:
+                        option.text === 'Delete'
+                          ? 'custom-kabab-option delete-item'
+                          : 'custom-kabab-option',
+                      nativeID: 'generic-table-cell-text',
                     }))
                   : kebabMenuOptions(
                       item?.customersCount ? item?.customersCount : 0
@@ -385,6 +390,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                         ? { fontColor: '#DD360C' }
                         : {}),
                       onClick: () => option.onClick(item.id, item?.name),
+                      className:
+                        option.text === 'Delete'
+                          ? 'custom-kabab-option delete-item'
+                          : 'custom-kabab-option',
+                      nativeID: 'generic-table-cell-text',
                     }))
               }
               CamId={item?.id}
@@ -396,6 +406,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 vertical: 'top',
                 horizontal: 'right',
               }}
+              styles={{ marginTop: 5 }}
             />{' '}
           </div>
         ),

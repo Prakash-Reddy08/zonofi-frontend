@@ -2,7 +2,6 @@ import React from 'react';
 import './header.scss';
 import {
   TouchableOpacity,
-  Text,
   SearchBar,
   Avatar,
   SearchConfig,
@@ -36,6 +35,7 @@ interface LayoutConfig {
 
 export interface HeaderProps {
   title?: string;
+  titleTag?: React.ReactNode;
   subtitle?: string;
   leftIcon?: LeftIconConfig;
   rightIcons?: RightIconConfig[];
@@ -47,6 +47,7 @@ const DEFAULT_LEFT_ICON = <BackArrow color="#ffffff" />;
 
 export const Header: React.FC<HeaderProps> = ({
   title = '',
+  titleTag,
   subtitle = '',
   leftIcon = {},
   rightIcons = [],
@@ -161,9 +162,11 @@ export const Header: React.FC<HeaderProps> = ({
           </TouchableOpacity>
 
           <div className="header-container-left-text">
-            <Text className="header-title font-semibold">{title}</Text>
+            <span className="header-title font-semibold">
+              {title} {titleTag && titleTag}
+            </span>
             {subtitle && (
-              <Text className="header-subtitle font-regular">{subtitle}</Text>
+              <span className="header-subtitle font-regular">{subtitle}</span>
             )}
           </div>
         </div>
