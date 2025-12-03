@@ -13,6 +13,7 @@ export const PriceEditor: React.FC<ICellEditorParams & { context: any }> = (
       : ''
   );
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const isEditable = !!row?.productVariantId;
 
   React.useEffect(() => {
     inputRef.current?.focus();
@@ -37,6 +38,7 @@ export const PriceEditor: React.FC<ICellEditorParams & { context: any }> = (
       onChange={onChange}
       onBlur={onBlur}
       className="create-order-workbook-table-input"
+      disabled={!isEditable}
     />
   );
 };

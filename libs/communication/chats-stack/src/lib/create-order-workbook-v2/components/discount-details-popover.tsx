@@ -158,8 +158,8 @@ export function DiscountDetailsPopover(props: DiscountDetailsPopoverProps) {
           >
             <SHARED_SVGS.EditIcon
               color={'#0067FF'}
-              height={20}
-              width={20}
+              height={13}
+              width={14}
               onClick={handleOpen}
             />
           </div>
@@ -181,7 +181,7 @@ export function DiscountDetailsPopover(props: DiscountDetailsPopoverProps) {
         >
           <SHARED_SVGS.DeleteIcon
             color={'#DD360C'}
-            height={18}
+            height={17}
             width={18}
             onClick={() => {
               handleApplyDiscount({
