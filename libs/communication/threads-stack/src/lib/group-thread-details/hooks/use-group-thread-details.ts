@@ -116,12 +116,16 @@ export const useGroupThreadDetails = ({
 
   useEffect(() => {
     setChannelSubtype(channel?.channelSubType as GroupSubTypeEnum);
-    // setShowSubtypeEdit(
-    //   channel?.channelSubType === null ||
-    //   channel?.channelSubType === undefined ||
-    //   channel?.channelSubType === ''
-    // );
+    setShowSubtypeEdit(
+      channel?.channelSubType === null ||
+        channel?.channelSubType === undefined ||
+        channel?.channelSubType === ''
+    );
   }, [channel]);
+
+  useEffect(() => {
+    setChannelSubtype(channel?.channelSubType as GroupSubTypeEnum);
+  }, [showSubtypeEdit]);
 
   useEffect(() => {
     setSelectedCustomer(null);
@@ -218,5 +222,6 @@ export const useGroupThreadDetails = ({
     teamMembers: channel?.teamMembers || [],
     subTypeLabels,
     subTypeError,
+    channel,
   };
 };
