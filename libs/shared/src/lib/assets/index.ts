@@ -902,6 +902,7 @@ import customHtmlIcon from './svgs/custom-html.svg';
 import codeIcon from './svgs/code.svg';
 import TruckDispatch from './svgs/truck-dispatch.svg';
 import PaymentReceiptOutline from './svgs/payment-outline.svg';
+import DiscountTag from './svgs/discount-tag.svg';
 import AddCustomerIcon from './svgs/add-customer-icon.svg';
 import CircleMinusRedIcon from './svgs/circle-minus-red.svg';
 import AddCircleBlackIcon from './svgs/add-circle-black.svg';
@@ -1807,6 +1808,7 @@ export const SHARED_SVGS = {
   TruckDispatch,
   PaymentReceiptOutline,
   customHtmlIcon,
+  DiscountTag,
   CircleMinusRedIcon,
   AddCircleBlackIcon,
   RestApiIcon,
