@@ -310,8 +310,10 @@ export const useMessageListCore = ({
         )) as unknown as ProperFetchMessagesResponse;
 
         newMessages = await Promise.all(
-          (response?.channels[channelId] || []).map((m) =>
-            updateMediaUrl(m as MessageEnvelope)
+          (response?.channels[channelId] || []).map(
+            (m) =>
+              // updateMediaUrl(m as MessageEnvelope)
+              m
           ) as unknown as MessageEnvelope[]
         );
 
