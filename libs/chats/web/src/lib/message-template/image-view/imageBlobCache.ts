@@ -70,23 +70,29 @@ export const loadImageBlob = async (
   cacheKey: string,
   presignedUrl: string
 ): Promise<string> => {
-  // ✅ Cache hit
-  const cached = getFromCache(cacheKey);
-  if (cached) return cached;
+  try {
+    // ✅ Cache hit
+    const cached = getFromCache(cacheKey);
+    if (cached) return cached;
 
-  // ❌ Cache miss
-  const res = await fetch(presignedUrl);
-  if (!res.ok) {
-    throw new Error('Image fetch failed');
+    // ❌ Cache miss
+    const res = await fetch(presignedUrl);
+
+    if (!res.ok) {
+      console.error('Image fetch failed:', res.status, res.statusText);
+      return '';
+    }
+
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
+    addToCache(cacheKey, blobUrl, blob.size);
+
+    return blobUrl;
+  } catch (err) {
+    console.error('loadImageBlob error:', err);
+    return '';
   }
-
-  const blob = await res.blob();
-
-  const blobUrl = URL.createObjectURL(blob);
-
-  addToCache(cacheKey, blobUrl, blob.size);
-
-  return blobUrl;
 };
 
 export const getCachedImageBlob = (key: string): string | null => {
