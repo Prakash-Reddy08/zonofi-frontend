@@ -17,6 +17,8 @@ const RUNTIME_CACHES = {
   CUSTOMER_ROUTE_LIST: 'customer-route-list-cache',
   CUSTOMER_ROUTE_GROUP_MEMBERS: 'customer-route-group-members-cache',
   CATALOGUE: 'catalogue-cache',
+  INVOICE_LIST_CACHE: 'invoice-list-cache',
+  INVOICE_DETAILS_CACHE: 'invoice-details-cache',
 };
 
 /* ------------------------------------------
@@ -112,6 +114,8 @@ const CUSTOMER_PROFILE_PATH = '/hub/reports/api/v1/beat-plan-customer-summary';
 const CATALOGUE_PATH = '/hub/commerce-v2/products/search/customer';
 const CUSTOMER_ROUTE_LIST_PATH = '/hub/orgs/api/beat-plan/team/routes';
 const CUSTOMER_ROUTE_GROUP_MEMBERS_PATH = '/hub/orgs/api/customer-group';
+const INVOICE_LIST_PATH = '/invoiceservice/invoices';
+const INVOICE_DETAILS_PATH = '/invoiceservice/invoice/';
 
 /* ------------------------------------------
  * 8. API CacheFirst Handler
@@ -172,6 +176,23 @@ registerRoute(
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_ROUTE_GROUP_MEMBERS_PATH),
   cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_ROUTE_GROUP_MEMBERS)
+);
+
+registerRoute(
+  ({ url, request }) =>
+    request.method === 'GET' &&
+    url.origin === API_ORIGIN &&
+    url.pathname.startsWith(INVOICE_LIST_PATH),
+  cacheFirstApiHandler(RUNTIME_CACHES.INVOICE_LIST_CACHE)
+);
+
+registerRoute(
+  ({ url, request }) =>
+    request.method === 'GET' &&
+    url.origin === API_ORIGIN &&
+    url.pathname.startsWith(INVOICE_DETAILS_PATH) &&
+    url.searchParams?.length > 0,
+  cacheFirstApiHandler(RUNTIME_CACHES.INVOICE_DETAILS_CACHE)
 );
 
 /* ------------------------------------------
