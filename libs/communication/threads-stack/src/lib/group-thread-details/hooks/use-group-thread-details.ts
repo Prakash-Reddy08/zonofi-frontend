@@ -223,5 +223,6 @@ export const useGroupThreadDetails = ({
     subTypeLabels,
     subTypeError,
     channel,
+    existenChannelSubType: channel?.channelSubType,
   };
 };
