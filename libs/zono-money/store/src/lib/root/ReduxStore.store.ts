@@ -14,6 +14,7 @@ import { tourSlice } from '../tour/tour-slice';
 import { conversationSlice } from '../conversations/conversations-slice';
 import { fieldOpsSlice } from '../field-ops';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { tripSlice } from '../trip/trip-slice';
 
 const persistConfig = {
   key: `root-${process.env[getConfigValue('APP_ID')]}`,
@@ -30,6 +31,7 @@ const persistConfig = {
     tourSlice.name,
     conversationSlice.name,
     fieldOpsSlice.name,
+    tripSlice.name,
   ],
 };
 
