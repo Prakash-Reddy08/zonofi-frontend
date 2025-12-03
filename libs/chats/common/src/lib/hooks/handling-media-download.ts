@@ -5,27 +5,73 @@ import {
   useLazyGetMediaFromRedingtonQuery,
 } from '@zonofi/seller-rtk-store';
 import { isDocumentRequest, isRedingtonMedia, isS3Media } from '../functions';
-import { GenerateLinkParams, PresignedUrlPayload } from '@zonofi/common';
+import {
+  GenerateLinkParams,
+  PresignedUrlPayload,
+  ImageFileExtensions,
+  AudioFileExtensions,
+} from '@zonofi/common';
 import { useGetPresignedUrl } from './get-presigned-url';
 import { useCallback } from 'react';
 
-type FileAction = 'open' | 'download';
+export type MediaAction = 'open' | 'download' | 'render';
 
+/**
+ * Extracts channelId, messageId, and filename from an S3-like URL.
+ */
 function extractMessageIdFromS3Url(
   url: string
-): { channelId: string; messageId: string } | undefined {
-  const parts = url.split('/');
-  const channelsIndex = parts.indexOf('channels');
+): { channelId: string; messageId: string; filename?: string } | undefined {
+  try {
+    const { pathname } = new URL(url);
+    const parts = pathname.split('/').filter(Boolean);
 
-  // channels is at index, messageId is at index + 2
-  if (channelsIndex !== -1 && parts.length > channelsIndex + 2) {
+    const channelsIndex = parts.indexOf('channels');
+    if (channelsIndex === -1 || parts.length < channelsIndex + 3) {
+      return undefined;
+    }
+
     return {
       channelId: parts[channelsIndex + 1],
       messageId: parts[channelsIndex + 2],
+      filename: parts[channelsIndex + 3],
     };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Infers MIME type from filename or extension.
+ */
+function getContentTypeFromFilename(filename: string): string {
+  if (!filename.length) return 'application/octet-stream';
+
+  const ext = filename.split('.').pop()?.toLowerCase();
+  if (!ext) return 'application/octet-stream';
+
+  // 🖼️ Image Files
+  if (ImageFileExtensions.includes(ext)) {
+    if (['whatsapp-image', 'sendPaymentRequestQR'].includes(ext)) return ext;
+    if (ext === 'svg') return 'image/svg+xml';
+    return 'image/' + (ext === 'jpg' ? 'jpeg' : ext);
   }
 
-  return undefined;
+  // 🔊 Audio Files
+  if (AudioFileExtensions.includes(ext)) {
+    if (ext === 'mpga' || ext === 'mpeg') return 'audio/mpeg';
+    return 'audio/' + ext;
+  }
+
+  // 📄 Document or Data Files
+  switch (ext) {
+    case 'pdf':
+      return 'application/pdf';
+    case 'csv':
+      return 'text/csv';
+    default:
+      return 'application/octet-stream';
+  }
 }
 
 export const useHandleMediaDownload = ({
@@ -34,7 +80,7 @@ export const useHandleMediaDownload = ({
   filename,
   link,
 }: {
-  onSuccess: (url: string, action: FileAction) => void;
+  onSuccess: (url: string, action: MediaAction) => void;
   onError: (error?: any) => void;
   filename?: string;
   link?: string;
@@ -45,54 +91,80 @@ export const useHandleMediaDownload = ({
   const { getPresignedUrl } = useGetPresignedUrl();
 
   const getMedia = useCallback(
-    async (generateLinkParams: GenerateLinkParams, action: FileAction) => {
+    async (generateLinkParams?: GenerateLinkParams, action?: MediaAction) => {
       try {
-        if (isDocumentRequest(generateLinkParams)) {
+        let url: string | undefined;
+
+        // 1️⃣ Case: Document Request
+        if (generateLinkParams && isDocumentRequest(generateLinkParams)) {
           const response = await fetchDoc({
             workspaceId,
             ...generateLinkParams,
           }).unwrap();
+          url = response?.[0]?.url;
+        }
 
-          const url = response[0]?.url;
-          if (url) {
-            onSuccess(url, action);
-          }
-        } else if (isS3Media(generateLinkParams)) {
-          const presignedUrlParams: PresignedUrlPayload = {
-            method: 'get',
-            ...generateLinkParams,
-            name: filename || generateLinkParams.name,
-          };
-
-          if (link) {
-            const foundIds = extractMessageIdFromS3Url(link);
-            if (foundIds) {
-              presignedUrlParams.channelId = foundIds.channelId;
-              presignedUrlParams.messageId = foundIds.messageId;
-            }
-          }
-
-          const presignedUrl = await getPresignedUrl(presignedUrlParams);
-          if (presignedUrl) {
-            onSuccess(presignedUrl, action);
-          }
-        } else if (isRedingtonMedia(generateLinkParams)) {
-          const { url } = await fetchMedia({
+        // 2️⃣ Case: Redington Media
+        else if (generateLinkParams && isRedingtonMedia(generateLinkParams)) {
+          const response = await fetchMedia({
             workspaceId,
             ...generateLinkParams,
           }).unwrap();
-
-          onSuccess(url, action);
-        } else if (link) {
-          onSuccess(link, action);
-        } else {
-          onError(new Error('No valid media source found'));
+          url = response?.url;
         }
+
+        // 3️⃣ Case: Direct Link (try presigned URL first)
+        else if (link) {
+          const foundIds = extractMessageIdFromS3Url(link);
+          if (foundIds) {
+            const fileNameToUse = filename || foundIds.filename || '';
+
+            const presignedUrlParams: PresignedUrlPayload = {
+              method: 'get',
+              channelId: foundIds.channelId,
+              messageId: foundIds.messageId,
+              name: fileNameToUse,
+              cntType: getContentTypeFromFilename(fileNameToUse),
+            };
+
+            url = await getPresignedUrl(presignedUrlParams);
+          } else {
+            // ✅ Fallback: if link exists but no S3 pattern, use the link directly
+            url = link;
+          }
+        }
+
+        // 4️⃣ Case: S3 Media
+        else if (generateLinkParams && isS3Media(generateLinkParams)) {
+          const fileNameToUse = filename || generateLinkParams.name;
+          const presignedUrlParams: PresignedUrlPayload = {
+            method: 'get',
+            ...generateLinkParams,
+            name: fileNameToUse,
+            cntType: getContentTypeFromFilename(fileNameToUse),
+          };
+
+          url = await getPresignedUrl(presignedUrlParams);
+        }
+
+        // 5️⃣ Fallback
+        if (!url) throw new Error('No valid media source found');
+
+        onSuccess(url, action ?? 'open');
       } catch (error) {
-        onError(error);
+        if (action !== 'render') onError(error);
       }
     },
-    [workspaceId, fetchDoc, fetchMedia, getPresignedUrl, onSuccess, onError]
+    [
+      workspaceId,
+      fetchDoc,
+      fetchMedia,
+      getPresignedUrl,
+      onSuccess,
+      onError,
+      link,
+      filename,
+    ]
   );
 
   const isLoading =

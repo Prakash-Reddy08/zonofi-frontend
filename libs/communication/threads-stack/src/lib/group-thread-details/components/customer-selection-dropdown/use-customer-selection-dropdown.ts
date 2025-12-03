@@ -4,10 +4,20 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { SelectedCustomer } from '../../hooks';
 
-export const useCustomerSelectionDropdown = () => {
+interface UseCustomerSelectionDropdownProps {
+  setSelectedCustomer: (customer: SelectedCustomer) => void;
+  taggedCustomerId: string;
+}
+
+export const useCustomerSelectionDropdown = ({
+  setSelectedCustomer,
+  taggedCustomerId,
+}: UseCustomerSelectionDropdownProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [pageNo, setPageNo] = useState<number>(1);
   const [customers, setCustomers] = useState<CustomerData[]>([]);
@@ -33,6 +43,7 @@ export const useCustomerSelectionDropdown = () => {
       inputRef.current?.focus();
     } else {
       inputRef.current?.blur();
+      setSearchTerm('');
     }
   }, [isDropdownOpen]);
 
@@ -139,7 +150,6 @@ export const useCustomerSelectionDropdown = () => {
     dropdownRef,
     inputRef,
     isDropdownOpen,
-    searchResults,
     searchTerm,
     setIsDropdownOpen,
     setSearchTerm,

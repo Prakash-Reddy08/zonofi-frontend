@@ -1,82 +1,111 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './invoice-screen.scss';
+import { useInvoiceScreen } from './hooks/use-invoice-screen';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
-  getCustomerInvite,
-  useAppSelector,
-  useLazyGetDocumentsQuery,
-  useLazyGetWorkspaceDocumentQuery,
-} from '@zonofi/zono-money-store';
-import { useParams, useSearchParams } from 'react-router-dom';
+  CategoryButton,
+  FallBackScreen,
+  InvoiceHeader,
+} from '@zonofi/zono-money-whatsapp-stack';
 
 export const InvoiceScreen: React.FC = () => {
-  const params = useParams();
-  const [searchParams] = useSearchParams();
-
-  const subFolder = searchParams?.get('subFolder');
-  const docNumber = searchParams?.get('docNumber');
-  const { invoiceId } = params;
-
-  const inviteDetails = useAppSelector(getCustomerInvite);
-  const { seller } = inviteDetails;
-
-  const [pdfURL, setPdfURL] = useState<string>();
-
-  const [getPDFUrlAPI, getPDFUrlAPIResponse] = useLazyGetDocumentsQuery();
-  const [getInvoicePDFUrlAPI, getInvoicePDFUrlAPIResponse] =
-    useLazyGetWorkspaceDocumentQuery();
-
-  useEffect(() => {
-    // if (invoiceId) {
-    // getPDFUrlAPI({
-    //   workspaceId: seller?.workspaceId,
-    //   documentType: 'invoice',
-    //   entityId: invoiceId,
-    //   subType: subFolder,
-    // });
-    getInvoicePDFUrlAPI({
-      sellerWorkspaceId: seller?.workspaceId,
-      documentType: 'invoice',
-      entityId: invoiceId,
-    });
-    // }
-  }, []);
-
-  // useEffect(() => {
-  //   if (getPDFUrlAPIResponse?.isSuccess) {
-  //     let res = getPDFUrlAPIResponse?.data;
-  //     if (res?.length !== 0) {
-  //       let src = res?.filter((i) => i?.subType === 'official')?.[0]?.url;
-  //       if (src) {
-  //         setPdfURL(src);
-  //       }
-  //     }
-  //   }
-  // }, [getPDFUrlAPIResponse]);
-
-  useEffect(() => {
-    if (getInvoicePDFUrlAPIResponse?.isSuccess) {
-      let res = getInvoicePDFUrlAPIResponse?.data;
-      console.log('res: ', res);
-      if (res?.[0]?.url) {
-        setPdfURL(res?.[0]?.url);
-      }
-    }
-  }, [getInvoicePDFUrlAPIResponse]);
+  const {
+    showSearch,
+    setShowSearch,
+    searchKey,
+    setSearchKey,
+    filters,
+    selectedFilters,
+    invoiceList,
+    isEmpty,
+    setIsEmpty,
+    error,
+    setError,
+    isLoading,
+    pageNo,
+    lastItemRef,
+    onScroll,
+    getInvoiceListAPIResponse,
+  } = useInvoiceScreen();
 
   return (
     <div className="invoice-screen">
-      <div className="invoice-screen-header">
-        <span className=" font-primary-semibold">
-          Invoice Details - {docNumber}
-        </span>
+      <div className="invoice-screen-header-category-container">
+        <InvoiceHeader
+          showSearch={showSearch}
+          setShowSearch={setShowSearch}
+          searchKey={searchKey}
+          setSearchKey={setSearchKey}
+          showCategory={true}
+        />
+        {filters &&
+          searchKey?.length <= 0 &&
+          filters?.map((i, id) => {
+            return (
+              <CategoryButton
+                key={id}
+                item={filters}
+                className={`category-button ${
+                  selectedFilters?.some((c) => c?.id === i?.id)
+                    ? 'selected'
+                    : ''
+                }`}
+                onClick={(val) => {}}
+                buttonName={i?.name || ''}
+              />
+            );
+          })}
       </div>
-      {pdfURL ? (
-        <iframe src={pdfURL} title="PDF Viewer" />
-      ) : (
-        <div className="invoice-screen-body">
-          <span className="font-semibold">Something went wrong!</span>
+      {error?.show && (
+        <div className="invoice-screen-error-section font-primary">
+          <h2 className=" font-primary">{error?.code}</h2>
+          <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
+      {isLoading ? (
+        <div className="invoice-screen-loading">
+          <LoadingSpinner />
+        </div>
+      ) : isEmpty ? (
+        <FallBackScreen
+          image={SVGS.EmptySearch}
+          message="Oops! No products found."
+          description=""
+          contentStyle={{
+            justifyContent: 'flex-start',
+          }}
+        />
+      ) : invoiceList?.length > 0 ? (
+        <>
+          <div className={`invoice-list`} onTouchMove={onScroll}>
+            {/* <CatalogList
+              catalogueView={catalogueView}
+              products={productsList}
+              onIncrement={onIncrement}
+              onDecrement={onDecrement}
+              onAddToCart={onAddToCart}
+              onDelete={onDelete}
+              onChangeQuantity={onChangeQuantity}
+              showImage={showImage}
+              showPrice={showPrice}
+              listView={listView}
+            /> */}
+            <div ref={lastItemRef} className="lastItemRef" />
+          </div>
+          {getInvoiceListAPIResponse?.isLoading && pageNo !== 1 && (
+            <div className="invoice-screen-list-loading font-primary">
+              <LoadingSpinner size={'small'} />
+            </div>
+          )}
+        </>
+      ) : (
+        !error?.show && (
+          <div className="invoice-screen-loading">
+            <LoadingSpinner />
+          </div>
+        )
+      )}
+      {/* main section end  */}
     </div>
   );
 };

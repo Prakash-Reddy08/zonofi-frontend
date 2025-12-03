@@ -276,6 +276,7 @@ export interface ChannelCustomer {
 
 export interface ChannelTeamMember {
   teamMemberRole?: any;
+  id?: string;
   inviteId: string;
   employeeCode?: string;
   employeeName?: string;
@@ -691,6 +692,7 @@ export interface ListMessageBotsData {
   updatedAt: string;
   icon: any;
   name: string;
+  code?: string;
   folderId: any;
   publicId?: string;
   description?: string;
@@ -781,6 +783,7 @@ export interface UpdateMessageBotSettingRequest {
   body: {
     name?: string;
     intent?: string;
+    botCode?: string;
     settings?: {
       whatsApp?: {
         isEnabled?: boolean;

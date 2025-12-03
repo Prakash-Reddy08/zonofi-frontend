@@ -169,6 +169,9 @@ export const useCustomerProductListForCart = () => {
           sortDirection: SortDirection.ASCENDING,
           customerId: customerId,
           includeCategoryTreeList: true,
+          ...(searchKey && {
+            searchKey: debouncedSearchValue,
+          }),
         },
       });
 

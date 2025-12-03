@@ -22,7 +22,7 @@ export const ListSearchScreen: React.FC<
   };
 
   const renderSearchView = () => {
-    return <InvoiceSearchView screen="payment" />;
+    return <InvoiceSearchView screen="thread" />;
   };
 
   return (

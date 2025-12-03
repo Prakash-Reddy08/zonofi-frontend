@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ImageProps,
   Image,
@@ -12,6 +12,7 @@ import { Text } from '../text';
 import {
   chatStyles,
   ImageViewProps,
+  MediaAction,
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
 import { useFileDownloader } from '../helpers';
@@ -30,7 +31,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   generateLinkParams,
 }) => {
   const { downloadFile, loading } = useFileDownloader();
-  const onSuccess = (url: string, action: 'open' | 'download') => {
+  const onSuccess = (url: string, action: MediaAction) => {
     if (action === 'open') {
       Linking.openURL(url);
     }
@@ -58,7 +59,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   });
 
   const onMediaLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams) await getMedia(generateLinkParams, action);
+    await getMedia(generateLinkParams, action);
   };
 
   return (
@@ -73,6 +74,10 @@ export const ImageView: React.FC<ImageViewProps> = ({
         style={styles.image}
         resizeMode="cover"
         alt={filename || templateName}
+        onRequestRefresh={async () => {
+          const newUrl = await getMedia(generateLinkParams, 'render');
+          return newUrl;
+        }}
       />
 
       {generateLinkParams && (
@@ -99,17 +104,59 @@ export const ImageView: React.FC<ImageViewProps> = ({
   );
 };
 
-const ImageWithAlt: React.FC<ImageProps> = (props) => {
-  const [showAltText, setShowAltText] = useState(false);
-  const { alt = '', onError = () => {} } = props;
+interface ImageWithAltProps extends ImageProps {
+  onRequestRefresh?: () => Promise<string | void>;
+}
 
-  const onImageError = (error: NativeSyntheticEvent<ImageErrorEventData>) => {
+const MAX_RETRIES = 2;
+
+const ImageWithAlt: React.FC<ImageWithAltProps> = ({
+  alt = '',
+  source,
+  onError = () => {},
+  onRequestRefresh,
+  ...rest
+}) => {
+  const [showAltText, setShowAltText] = useState(false);
+  const [imageUri, setImageUri] = useState((source as any)?.uri ?? '');
+  const [retryCount, setRetryCount] = useState(0);
+
+  useEffect(() => {
+    setImageUri((source as any)?.uri ?? '');
+    setRetryCount(0);
+  }, [(source as any)?.uri]);
+
+  const onImageError = async (
+    error: NativeSyntheticEvent<ImageErrorEventData>
+  ) => {
+    // ✅ Stop infinite retry loop
+    if (retryCount >= MAX_RETRIES || !onRequestRefresh) {
+      setShowAltText(true);
+      onError(error);
+      return;
+    }
+
+    try {
+      setRetryCount((r) => r + 1);
+      await new Promise((r) => setTimeout(r, 300 * (retryCount + 1)));
+
+      const newUrl = await onRequestRefresh();
+
+      if (newUrl) {
+        setImageUri(newUrl);
+        setShowAltText(false);
+        return;
+      }
+    } catch {
+      // fall through to fallback
+    }
+
     setShowAltText(true);
     onError(error);
   };
 
   return !showAltText ? (
-    <Image {...props} onError={onImageError} />
+    <Image {...rest} source={{ uri: imageUri }} onError={onImageError} />
   ) : (
     <Text style={[chatStyles.fontRegular14Primary]}>
       <Icon name="broken-image" type="material" color={theme.text.primary} />

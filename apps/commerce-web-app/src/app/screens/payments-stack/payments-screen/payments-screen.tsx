@@ -485,7 +485,11 @@ export const PaymentsScreen: React.FC = () => {
                 >
                   Bulk Action
                 </Text>
-                <img src={SHARED_SVGS.ArrowDownBlue} alt="arrowDownBlue" />
+                <img
+                  src={SHARED_SVGS.ArrowDownBlue}
+                  alt="arrowDownBlue"
+                  className={`arrow-rotate-icon ${popup ? 'rotate-arrow' : ''}`}
+                />
               </View>
             }
             iconStyles={{
@@ -501,20 +505,28 @@ export const PaymentsScreen: React.FC = () => {
               borderRadius: 4,
               backgroundColor: 'inherit',
             }}
-            contentStyles={{ marginLeft: -16 }}
+            contentStyles={{
+              marginTop: -6,
+              marginLeft: 4,
+              paddingTop: 0,
+              transform: 'translateY(0px) !important',
+              boxShadow: '0px 0px 12px 0px #00000040',
+            }}
             event="click"
             arrow={false}
-            position={['bottom left', 'bottom right']}
+            position={['bottom right', 'top right']}
             content={
               <div
                 style={{
                   backgroundColor: theme.dropDown.background,
                   borderWidth: 1,
                   borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
+                  borderRadius: 8,
                   borderStyle: 'solid',
                   paddingTop: 8,
                   paddingBottom: 8,
+                  // boxShadow:
+                  //   "0px 0px 12px 0px #00000040",
                 }}
               >
                 <div

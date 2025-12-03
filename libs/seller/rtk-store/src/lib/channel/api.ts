@@ -70,7 +70,7 @@ export const communicationApi = Api.injectEndpoints({
     >({
       query: (arg) => ({
         url: `hub/communication-v2/api/channel/member/${arg.nonPlatformMemberId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
-        method: 'PATCH',
+        method: 'POST',
         body: { ...arg.payload },
       }),
     }),

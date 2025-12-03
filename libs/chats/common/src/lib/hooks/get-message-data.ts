@@ -51,8 +51,6 @@ import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useMemo, useRef } from 'react';
 import { ThreadInfo } from '../types';
-import { useLocation } from 'react-router-dom';
-import { ALL_ROUTES } from '@zonofi/shared';
 
 interface TextActionButtons {
   text: string;
@@ -173,7 +171,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const type =
     (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
 
-  const { customerId } = useGetCurrentChannelData();
+  const { customerId, isGroupThread } = useGetCurrentChannelData();
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
@@ -283,8 +281,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
         envelope,
       })
     );
-    const pathName = useLocation().pathname;
-    const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
     dispatch(
       updateChatActionDrawer({
         open: isGroupThread ? false : true,

@@ -8,7 +8,6 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-  useCreateGroupThreadMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListQuery,
   useUpdateGroupMembersMutation,
@@ -26,7 +25,7 @@ interface useAddMemberToGroupDrawerProps {
   groupTeamMembers: any[];
   multiSelect?: boolean;
   resetDrawerState: boolean;
-  resetTrigger?: number | string | boolean; // External reset trigger
+  resetTrigger?: number | string | boolean;
 }
 
 type listVariant = 'teamMembers' | 'customers';
@@ -83,7 +82,6 @@ export const useAddMemberToGroupDrawer = ({
   const [fetchTeamMembersReq, fetchTeamMembersRes] =
     useLazyGetChannelMembersSentInviteQuery();
   const [fetchCustomersReq, fetchCustomersRes] = useLazyGetCustomerListQuery();
-  const [addMembersReq, addMembersRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
   const { getChannelDetails } = useGetChannelDetails({});
@@ -125,13 +123,13 @@ export const useAddMemberToGroupDrawer = ({
         groupMembers: {
           updateMembers: [
             ...selected.teamMembers.map((member) => ({
-              id: member.id,
+              teamMemberId: member.id,
               mobile: member.mobile,
               role: member.role,
               displayName: member.displayName,
             })),
             ...selected.customers.map((customer) => ({
-              id: customer.id,
+              customerId: customer.id,
               mobile: customer.mobile,
               displayName: customer.name,
             })),
@@ -340,7 +338,7 @@ export const useAddMemberToGroupDrawer = ({
         teamMembers: groupTeamMembers,
       }));
     }
-  }, [drawerOpen, groupTeamMembers]);
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (drawerOpen) {
@@ -357,7 +355,7 @@ export const useAddMemberToGroupDrawer = ({
         customers: groupCustomers,
       }));
     }
-  }, [drawerOpen, groupCustomers]);
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (resetDrawerState) {
@@ -404,7 +402,7 @@ export const useAddMemberToGroupDrawer = ({
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.data?.data || []
         : fetchCustomersRes?.data?.customers || [],
-    isAdding: addMembersRes?.isLoading,
+    isAdding: updateGroupMembersRes?.isLoading,
     isLoading:
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.isFetching

@@ -13,6 +13,7 @@ interface GroupTypeDropdownProps {
     key: K,
     value: GroupDetails[K]
   ) => void;
+  channelType: string | null;
 }
 
 const GROUP_TYPES: GroupType[] = [
@@ -56,26 +57,16 @@ export const GROUP_TYPE_REGISTRY: Record<string, GroupTypeConfig> = {
     platform: 'internal',
   },
 
-  WAHA: {
-    id: 'WAHA',
-    title: 'WAHA',
-    description: 'Create synchronized WhatsApp groups using WAHA integration.',
-    channelType: GroupTypeEnum.WAHA,
-    icon: SHARED_SVGS.WhatsAppIconOutlined,
-    platform: 'whatsapp',
-    platFormHeader: 'WhatsApp',
-  },
-
-  WABA: {
-    id: 'WABA',
-    title: 'WABA (Cloud API)',
-    description: 'Create WhatsApp groups using your WABA number.',
-    channelType: GroupTypeEnum.WAGR,
-    channelSubType: GroupSubTypeEnum.CAPI,
-    icon: SHARED_SVGS.RestApiIcon,
-    platform: 'whatsapp',
-    platFormHeader: 'WhatsApp',
-  },
+  // WABA: {
+  //   id: 'WABA',
+  //   title: 'WABA (Cloud API)',
+  //   description: 'Create WhatsApp groups using your WABA number.',
+  //   channelType: GroupTypeEnum.WAGR,
+  //   channelSubType: GroupSubTypeEnum.CAPI,
+  //   icon: SHARED_SVGS.RestApiIcon,
+  //   platform: 'whatsapp',
+  //   platFormHeader: 'WhatsApp',
+  // },
 };
 
 export const groupTypesByPlatform = Object.values(GROUP_TYPE_REGISTRY)
@@ -92,14 +83,18 @@ export const groupTypesByPlatform = Object.values(GROUP_TYPE_REGISTRY)
 
 export const GroupTypeDropdown: React.FC<GroupTypeDropdownProps> = ({
   onUpdateValue,
+  channelType,
 }) => {
   const [selectedType, setSelectedType] = useState<GroupTypeConfig>({
     id: '',
-    title: '',
+    title:
+      channelType === GroupTypeEnum.WAGR ? 'Broadcast' : 'Internal Platform',
     description: '',
-    channelType: null,
+    channelType: (channelType as GroupTypeEnum) ?? null,
     icon: '',
   });
+
+  console.log(channelType, 'return the channelTyoe');
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -138,7 +133,7 @@ export const GroupTypeDropdown: React.FC<GroupTypeDropdownProps> = ({
       <div
         className={`group-type-dropdown-trigger ${
           isDropdownOpen ? 'dropdown-open' : ''
-        }`}
+        } ${channelType ? 'disabled' : ''}`}
         onClick={(e) => setIsDropdownOpen(!isDropdownOpen)}
       >
         <span className="group-type-dropdown-trigger-text primary-font-regular">
