@@ -19,6 +19,7 @@ interface getStringProps {
     | string;
   isTextCentered?: boolean;
   size?: number;
+  nativeID?: string;
 }
 export const GetString: React.FC<getStringProps> = ({
   text,
@@ -28,6 +29,7 @@ export const GetString: React.FC<getStringProps> = ({
   onClick,
   style,
   size,
+  nativeID,
   isTextCentered,
   showAvatar = false,
   showTextUnderLine = false,
@@ -82,6 +84,7 @@ export const GetString: React.FC<getStringProps> = ({
         )
       ) : null}
       <span
+        id={nativeID}
         style={{
           fontSize: fontSize || '14px',
           color: fontColor || '#000',

@@ -394,16 +394,16 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                           display: 'flex',
                           flexDirection: 'row',
                           alignItems: 'center',
-                          gap: 12,
+                          gap: 8,
                         },
                       ]}
                       onPress={() => onClickEdit && onClickEdit(item?.id)}
                     >
-                      <SHARED_SVGS.EditIcon
+                      <SHARED_SVGS.EditIconNew
                         color="black"
                         style={{
-                          height: 16,
-                          width: 16,
+                          height: 20,
+                          width: 20,
                         }}
                       />
                       <Text
@@ -412,6 +412,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                             fontSize: 16,
                             color: theme.text.primary,
                             ...theme.fontConfig.regular,
+                            fontWeight: 400,
                           },
                         ]}
                         nativeID="generic-table-cell-text"
@@ -427,14 +428,18 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                       <TouchableOpacity
                         style={[
                           {
-                            backgroundColor: hovered ? '#EBF6FD' : 'white',
+                            backgroundColor: hovered
+                              ? item?.enabled
+                                ? '#FCEBE7'
+                                : '#EBF6FD'
+                              : 'white',
                             paddingLeft: 16,
                             paddingVertical: 10,
                             paddingRight: 16,
                             display: 'flex',
                             flexDirection: 'row',
                             alignItems: 'center',
-                            gap: 12,
+                            gap: 8,
                           },
                         ]}
                         onPress={() =>
@@ -446,11 +451,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                           )
                         }
                       >
-                        <Icon
-                          type={'font-awesome'}
-                          name={'toggle-off'}
-                          size={14}
-                          color={item?.enabled ? '#DD360C' : '#414854'}
+                        <img
+                          src={
+                            item?.enabled
+                              ? SHARED_SVGS.ToggleOffDeActive
+                              : SHARED_SVGS.ToggleOnActive
+                          }
+                          alt="toggle-icon"
+                          style={{ width: 20, height: 20 }}
                         />
                         <Text
                           style={[
@@ -458,6 +466,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                               fontSize: 16,
                               color: item?.enabled ? '#DD360C' : '#414854',
                               ...theme.fontConfig.regular,
+                              fontWeight: 400,
                             },
                           ]}
                           nativeID="generic-table-cell-text"
@@ -473,14 +482,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     <TouchableOpacity
                       style={[
                         {
-                          backgroundColor: hovered ? '#EBF6FD' : 'white',
+                          backgroundColor: hovered ? '#FCEBE7' : 'white',
                           paddingLeft: 16,
                           paddingVertical: 10,
                           paddingRight: 16,
                           display: 'flex',
                           flexDirection: 'row',
                           alignItems: 'center',
-                          gap: 12,
+                          gap: 8,
                         },
                       ]}
                       onPress={() =>
@@ -492,18 +501,19 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                         )
                       }
                     >
-                      <SHARED_SVGS.DeleteNewIcon
-                        color="black"
-                        style={{
-                          height: 20,
-                          width: 20,
-                        }}
+                      <img
+                        width={20}
+                        height={20}
+                        alt="trash"
+                        src={SHARED_SVGS.DeleteIconNew}
                       />
                       <Text
                         style={[
                           {
                             fontSize: 16,
                             color: '#DD360C',
+                            ...theme.fontConfig.regular,
+                            fontWeight: 400,
                           },
                         ]}
                         nativeID="generic-table-cell-text"
