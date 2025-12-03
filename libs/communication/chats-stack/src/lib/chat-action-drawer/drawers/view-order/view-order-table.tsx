@@ -19,9 +19,11 @@ import {
   BeforeConfirmedOrderStatuses,
 } from '@zonofi/seller-rtk-store';
 import {
-  amountValidate,
   getCurrencySign,
   getFormattedAmount,
+  isValidCurrencyAmount,
+  toMajorCurrency,
+  toMinorCurrency,
 } from '@zonofi/common';
 import { Button } from '@mui/material';
 import './view-order.scss';
@@ -94,7 +96,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
   };
 
   const updatePrice = (listIndex: number, updatedPrice: number) => {
-    const isValid = amountValidate(updatedPrice.toString()).success;
+    const isValid = isValidCurrencyAmount(updatedPrice.toString());
     const updatedLine = data?.find((line, index) => {
       return index === listIndex;
     });
@@ -103,7 +105,9 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
         {
           ...updatedLine,
           newPrice:
-            updatedPrice > 0 ? updatedPrice : updatedLine?.discountedPrice,
+            updatedPrice > 0
+              ? toMajorCurrency(updatedPrice)
+              : updatedLine?.discountedPrice,
           isEdited: true,
         },
         true,
@@ -266,7 +270,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               <InputField
                 prefix={getCurrencySign()}
                 theme={theme}
-                initialVal={item?.newPrice}
+                initialVal={toMinorCurrency(item?.newPrice)}
                 onChange={(index, val) => {
                   setEditLineId(
                     item?.productVariantId || item?.poFileLineId || ''
