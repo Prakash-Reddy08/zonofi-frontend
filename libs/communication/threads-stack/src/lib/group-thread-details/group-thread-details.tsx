@@ -75,6 +75,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     teamMembers,
     subTypeLabels,
     subTypeError,
+    existenChannelSubType,
   } = useGroupThreadDetails({
     setSelectedTab,
     setTagCustomerWarningData,
@@ -284,49 +285,50 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               </div>
             </div>
           )}
-          {channelType === 'WAHA' && (showSubtypeEdit || !channelSubtype) && (
-            <div className="group-type-selection">
-              <div className="group-type-selection-classification">
-                <SubtypeClassification
-                  channelSubtype={channelSubtype}
-                  setChannelSubtype={setChannelSubtype}
-                />
-                {channelSubtype === GroupSubTypeEnum.CUST && (
-                  <CustomerSelectionDropdown
-                    onSelect={(customer) => {
-                      setSelectedCustomer(customer);
-                    }}
-                    selectedCustomer={selectedCustomer}
-                    setSelectedCustomer={setSelectedCustomer}
-                    taggedCustomerId={taggedCustomerId}
+          {channelType === 'WAHA' &&
+            (showSubtypeEdit || !existenChannelSubType) && (
+              <div className="group-type-selection">
+                <div className="group-type-selection-classification">
+                  <SubtypeClassification
+                    channelSubtype={channelSubtype}
+                    setChannelSubtype={setChannelSubtype}
                   />
-                )}
-                {subTypeError && (
-                  <span className="group-type-selection-error primary-font-regular">
-                    {subTypeError}*
-                  </span>
-                )}
-              </div>
+                  {channelSubtype === GroupSubTypeEnum.CUST && (
+                    <CustomerSelectionDropdown
+                      onSelect={(customer) => {
+                        setSelectedCustomer(customer);
+                      }}
+                      selectedCustomer={selectedCustomer}
+                      setSelectedCustomer={setSelectedCustomer}
+                      taggedCustomerId={taggedCustomerId}
+                    />
+                  )}
+                  {subTypeError && (
+                    <span className="group-type-selection-error primary-font-regular">
+                      {subTypeError}*
+                    </span>
+                  )}
+                </div>
 
-              <div className="group-type-selection-footer">
-                {channelSubtype && (
+                <div className="group-type-selection-footer">
+                  {existenChannelSubType && (
+                    <ZoButton
+                      onClick={() => {
+                        setShowSubtypeEdit(false);
+                      }}
+                      label={'Cancel'}
+                      variant="secondary"
+                      className="save-btn"
+                    />
+                  )}
                   <ZoButton
-                    onClick={() => {
-                      setShowSubtypeEdit(false);
-                    }}
-                    label={'Cancel'}
-                    variant="secondary"
+                    onClick={onUpdateChannelSubtype}
+                    label={'Save'}
                     className="save-btn"
                   />
-                )}
-                <ZoButton
-                  onClick={onUpdateChannelSubtype}
-                  label={'Save'}
-                  className="save-btn"
-                />
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </div>
 
         <div className="group-media">
