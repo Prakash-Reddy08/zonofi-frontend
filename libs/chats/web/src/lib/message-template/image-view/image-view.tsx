@@ -1,7 +1,11 @@
-import React from 'react';
-import { ImageViewProps, useHandleMediaDownload } from '@zonofi/chats-common';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ImageViewProps,
+  MediaAction,
+  useHandleMediaDownload,
+} from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
-import { useFileDownloader } from '../helpers';
+import { useFileDownloader } from '../../helpers';
 import { ActivityIndicator } from 'react-native';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
@@ -11,6 +15,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 
+const MAX_RETRIES = 2;
+
 export const ImageView: React.FC<ImageViewProps> = ({
   link = '',
   filename = '',
@@ -18,13 +24,24 @@ export const ImageView: React.FC<ImageViewProps> = ({
   caption,
   generateLinkParams,
 }) => {
+  const [imageSrc, setImageSrc] = useState<string | null>(null);
+  const retryCount = useRef(0);
   const { downloadFile, loading } = useFileDownloader();
-  const onSuccess = (url: string, action: 'open' | 'download') => {
+
+  const onSuccess = (url: string, action: MediaAction) => {
     if (action === 'open') {
       window.open(url, '_blank');
+      return;
     }
+
     if (action === 'download') {
       downloadFile(url, filename || uuidv4());
+      return;
+    }
+
+    if (action === 'render') {
+      setImageSrc(url);
+      retryCount.current = 0;
     }
   };
 
@@ -33,8 +50,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
       updateActionToastData({
         visibility: true,
         title: 'Error downloading media',
-        description:
-          'Unable to download media at the moment, please try after sometime',
+        description: 'Unable to load media at the moment, please try again.',
         type: MultiToastType.ERROR,
       })
     );
@@ -46,19 +62,43 @@ export const ImageView: React.FC<ImageViewProps> = ({
     link,
   });
 
+  // ✅ Initial load
+  useEffect(() => {
+    if (generateLinkParams) {
+      getMedia(generateLinkParams, 'render');
+    }
+  }, [generateLinkParams, link]);
+
+  const handleImageError = async () => {
+    if (retryCount.current >= MAX_RETRIES) {
+      onError();
+      return;
+    }
+    retryCount.current += 1;
+    await new Promise((r) => setTimeout(r, 300 * retryCount.current));
+    getMedia(generateLinkParams, 'render');
+  };
+
   const onMediaLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams) await getMedia(generateLinkParams, action);
+    await getMedia(generateLinkParams, action);
   };
 
   return (
     <div className="image-wrapper">
-      <img
-        className="template-image"
-        src={link}
-        alt={filename || templateName}
-        onClick={() => onMediaLink('open')}
-      />
+      {!imageSrc || isLoading ? (
+        <ActivityIndicator size={20} color={theme.text.secondary} />
+      ) : (
+        <img
+          className="template-image"
+          src={imageSrc}
+          alt={filename || templateName}
+          onError={handleImageError}
+          onClick={() => onMediaLink('open')}
+        />
+      )}
+
       <div className="image-caption">{caption || ''}</div>
+
       {generateLinkParams && (
         <button
           className="download-button"

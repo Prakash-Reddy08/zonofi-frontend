@@ -18,13 +18,13 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
   ...props
 }) => {
   console.log('isWidgetChat : ', isWidgetChat);
-  const { userId, userName, msgTime, isWhatsapp, template } =
+  const { userId, userName, msgTime, isWhatsapp, template, msgId } =
     useGetConversationMessage(props);
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
-    null,
-    TemplateComponents
-  );
+    templateUI: TemplateComponents,
+  });
   return (
     <div className="message-with-avatar">
       <div

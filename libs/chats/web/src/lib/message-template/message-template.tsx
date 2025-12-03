@@ -23,13 +23,12 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
-  ChannelTypeEnum,
   dispatch,
   getChatActionDrawer,
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ApplyTagPopover } from './apply-tag-popover';
+import { ApplyTagPopover } from './apply-tag/apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
@@ -93,18 +92,16 @@ const MessageTemplateView = forwardRef(
 
     console.log('msgType + text', msgType, text, envelope);
 
-    // Extract location data for location messages
-    const message = envelope?.message as any;
-
-    const renderedComponents = useRenderTemplateUi(
+    const renderedComponents = useRenderTemplateUi({
+      messageId: msgId,
       template,
       bannerData,
-      TemplateComponents(variant, userName),
+      templateUI: TemplateComponents(variant, userName),
       msgType,
       generateFileUrlPayload,
       locationData,
-      contactData
-    );
+      contactData,
+    });
 
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
@@ -250,7 +247,7 @@ const MessageTemplateView = forwardRef(
                 trigger={
                   <div
                     style={{
-                      backgroundColor: getMessageTagColor(tagValue),
+                      backgroundColor: getMessageTagColor(tagValue ?? ''),
                       color: 'white',
                       padding: '2px 4px',
                       gap: 2,

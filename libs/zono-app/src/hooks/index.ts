@@ -24,3 +24,4 @@ export * from './get-cart-data';
 export * from './order-details';
 export * from './cart';
 export * from './dispatch';
+export * from './auth';

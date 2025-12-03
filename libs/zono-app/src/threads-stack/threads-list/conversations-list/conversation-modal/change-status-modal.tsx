@@ -1,4 +1,4 @@
-import { forwardRef, Ref, useEffect, useState } from 'react';
+import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, Divider, Text } from '../../../../common';
@@ -30,35 +30,38 @@ enum MoreModalType {
   CHILD = 'Child',
 }
 
-const statusChildOptions = [
-  {
-    key: 0,
-    icon: <SVGS.ChatMessagePurple />,
-    title: Strings.OPEN,
-    status: 'Open',
-  },
-  {
-    key: 1,
-    icon: <SVGS.SandTimerBrown />,
-    title: Strings.IN_PROGRESS,
-    status: 'InProgress',
-  },
-  {
-    key: 2,
-    icon: <SVGS.SandTimerBrown />,
-    title: Strings.AASIGNED,
-    status: 'Assigned',
-  },
-  {
-    key: 3,
-    icon: <SVGS.FlagGreen />,
-    title: Strings.CLOSE,
-    status: 'Close',
-  },
-];
-
 export const ChangeStatusModal = forwardRef(
   (props: ChangeStatusModalProps, ref: Ref<BottomSheetModal>) => {
+    const statusChildOptions = useMemo(
+      () => [
+        {
+          key: 0,
+          icon: <SVGS.ChatMessagePurple />,
+          title: Strings.OPEN,
+          status: 'Open',
+        },
+        {
+          key: 1,
+          icon: <SVGS.SandTimerBrown />,
+          title: Strings.IN_PROGRESS,
+          status: 'InProgress',
+        },
+        {
+          key: 2,
+          icon: <SVGS.SandTimerBrown />,
+          title: Strings.AASIGNED,
+          status: 'Assigned',
+        },
+        {
+          key: 3,
+          icon: <SVGS.FlagGreen />,
+          title: Strings.CLOSE,
+          status: 'Close',
+        },
+      ],
+      []
+    );
+
     const workspaceId = useAppSelector(getWorkspaceId);
 
     const [modalType, setModalType] = useState(MoreModalType.PARENT);

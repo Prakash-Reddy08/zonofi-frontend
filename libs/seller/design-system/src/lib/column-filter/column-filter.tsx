@@ -106,13 +106,31 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
         open={open}
         anchorEl={anchorEl}
         onClose={handleClosePopover}
+        // anchorOrigin={{
+        //   vertical: 'bottom',
+        //   horizontal: 'left',
+        // }}
+        // transformOrigin={{
+        //   vertical: 'top',
+        //   horizontal: 'center',
+        // }}
         anchorOrigin={{
           vertical: 'bottom',
-          horizontal: 'left',
+          horizontal: 'right',
         }}
         transformOrigin={{
           vertical: 'top',
-          horizontal: 'center',
+          horizontal: 'right',
+        }}
+        slotProps={{
+          paper: {
+            sx: {
+              boxShadow: '0px 0px 12px 0px #00000040',
+              borderRadius: '8px',
+              overflow: 'hidden',
+              mt: '4px',
+            },
+          },
         }}
       >
         <div

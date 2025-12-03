@@ -24,6 +24,7 @@
     "baseUrl": ".",
     "paths": {
       "@zonofi/auth": ["libs/auth/src/index.ts"],
+      "@zonofi/auth/*": ["libs/auth/src/*"],
       "@zonofi/bank-details-stack": [
         "libs/seller/bank-details-stack/src/index.ts"
       ],

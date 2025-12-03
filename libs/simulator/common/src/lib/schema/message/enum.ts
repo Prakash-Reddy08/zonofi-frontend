@@ -28,7 +28,7 @@ export enum MessageType {
   TRIAL = 'trial',
 }
 
-export const ImageFileExtentions = [
+export const ImageFileExtensions = [
   'svg',
   'gif',
   'jpeg',

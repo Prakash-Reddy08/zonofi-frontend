@@ -69,11 +69,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     reply,
   } = useGetMessageData(envelope);
 
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
     bannerData,
-    TemplateComponents(variant)
-  );
+    templateUI: TemplateComponents(variant),
+  });
   const navigate = useNavigate();
   const isTourActive = useAppSelector(getIsTourActive);
   const feedback = getEmojiFromUnicode(reactions?.[0]?.emoji);
