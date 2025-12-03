@@ -12,6 +12,7 @@ import {
   IssueTransactionType,
   ThreadTagListItem,
   getChannelUnreadMesssageCount,
+  GroupSubTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
@@ -106,6 +107,35 @@ const UnreadMessageCount: React.FC<{ unreadCount: number }> = ({
   );
 };
 
+const getSubtypeTag = (
+  channelSubType?: string | null
+): ThreadTagListItem | null => {
+  if (!channelSubType) return null;
+
+  const subtypeMap: Record<
+    string,
+    { text: string; color: string; backgroundColor: string }
+  > = {
+    [GroupSubTypeEnum.CUST]: {
+      text: 'Customer',
+      color: '#00398c',
+      backgroundColor: '#E6F0FF',
+    },
+    [GroupSubTypeEnum.INT]: {
+      text: 'Internal',
+      color: '#1D8459',
+      backgroundColor: '#CCEFE0',
+    },
+    [GroupSubTypeEnum.MKTG]: {
+      text: 'Marketing',
+      color: '#370085',
+      backgroundColor: '#E3D0FF',
+    },
+  };
+
+  return subtypeMap[channelSubType] || null;
+};
+
 const TabContents: React.FC<{
   tab: ChannelDetails;
   activeTheadTab: ChannelTypeEnum;
@@ -120,6 +150,7 @@ const TabContents: React.FC<{
     latestMessage = 'No message available',
     latestMessageTimeToken = '0',
     threadTags = [],
+    channelSubType,
   } = tab || {};
   const unreadMessages = useAppSelector(getChannelUnreadMesssageCount(tab?.id));
   const dateTime = useMemo(
@@ -139,8 +170,22 @@ const TabContents: React.FC<{
     message = null;
     userName = null;
   }
+
+  const subtypeTag = useMemo(
+    () =>
+      type === ChannelTypeEnum.GROUPTHREAD
+        ? getSubtypeTag(channelSubType)
+        : null,
+    [type, channelSubType]
+  );
+
   return (
     <div className="contents-column">
+      {subtypeTag && (
+        <div className="tags-list">
+          <ThreadTag {...subtypeTag} />
+        </div>
+      )}
       <div className="contents-row">
         <div className="contents-column">
           <div
@@ -176,13 +221,9 @@ const TabContents: React.FC<{
             ...theme.fontConfig.regular,
             color: theme.text.tertiary,
             fontSize: 14,
-            lineHeight: type === ChannelTypeEnum.GROUPTHREAD ? 'unset' : '20px',
+            lineHeight: '20px',
           }}
-          className={` thread-description ${
-            type === ChannelTypeEnum.GROUPTHREAD
-              ? 'text-ellipsis-two-lines'
-              : 'text-ellipsis'
-          }`}
+          className="thread-description text-ellipsis"
         >
           {userName ? `${userName}: ${message}` : latestMessage}
         </div>
@@ -216,7 +257,6 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     type,
     channelSubType,
   } = tab;
-  console.log('channelSubType', channelSubType);
   const currentThread = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
 

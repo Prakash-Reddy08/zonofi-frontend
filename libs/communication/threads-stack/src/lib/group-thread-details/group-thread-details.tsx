@@ -12,7 +12,7 @@ import {
   updateOpenDrawer,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { CustomerSelectionDropdown, SubtypeClassification } from './components';
 
 interface GroupThreadDetailsProps {
@@ -74,6 +74,8 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     taggedCustomerId,
     teamMembers,
     subTypeLabels,
+    subTypeError,
+    existenChannelSubType,
   } = useGroupThreadDetails({
     setSelectedTab,
     setTagCustomerWarningData,
@@ -227,36 +229,106 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               {description}
             </span>
           )}
-          <div className="group-info-type">
-            <div className="group-info-type-left">
-              <span className="group-info-type-left-title primary-font-regular">
-                Group Type
-              </span>
-              <span className="group-info-type-left-description primary-font-regular">
-                {subTypeLabels[channelSubtype ?? null]}
-              </span>
+          <span className="group-info-underline"></span>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              gap: '12px',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div className="group-info-type">
+              <div className="group-info-type-left">
+                <span className="group-info-type-left-title primary-font-regular">
+                  Group Type
+                </span>
+                <span className="group-info-type-left-description primary-font-regular">
+                  {channelType} Group
+                </span>
+              </div>
             </div>
-            {channelType === 'WAHA' && (
-              <img
-                src={SHARED_SVGS.EditBlackIcon}
-                alt="edit-icon"
-                className="group-thread-details-header-right-edit"
-                onClick={() => setShowSubtypeEdit(true)}
-                width={20}
-                height={20}
-              />
+            {channelSubtype && (
+              <div className="group-info-type">
+                <div className="group-info-type-left">
+                  <span className="group-info-type-left-title primary-font-regular">
+                    classification
+                  </span>
+
+                  <span className="group-info-type-left-description primary-font-regular">
+                    {subTypeLabels[channelSubtype ?? null]}
+                  </span>
+                </div>
+                {channelType === 'WAHA' && (
+                  <img
+                    src={SHARED_SVGS.EditBlackIcon}
+                    alt="edit-icon"
+                    className="group-thread-details-header-right-edit"
+                    onClick={() => setShowSubtypeEdit(true)}
+                    width={20}
+                    height={20}
+                  />
+                )}
+              </div>
             )}
           </div>
           {selectedCustomer?.name && channelSubtype === 'CUST' && (
             <div className="group-info-customer">
-              <span className="group-info-customer-title primary-font-regular">
-                Customer Name
-              </span>
-              <span className="group-info-customer-description primary-font-regular">
-                {selectedCustomer?.name}
-              </span>
+              <ZoAvatar title={selectedCustomer?.name} />
+              <div className="group-info-customer-container">
+                <span className="group-info-customer-container-title primary-font-regular">
+                  Customer Name
+                </span>
+                <span className="group-info-customer-container-description primary-font-regular">
+                  {selectedCustomer?.name}
+                </span>
+              </div>
             </div>
           )}
+          {channelType === 'WAHA' &&
+            (showSubtypeEdit || !existenChannelSubType) && (
+              <div className="group-type-selection">
+                <div className="group-type-selection-classification">
+                  <SubtypeClassification
+                    channelSubtype={channelSubtype}
+                    setChannelSubtype={setChannelSubtype}
+                  />
+                  {channelSubtype === GroupSubTypeEnum.CUST && (
+                    <CustomerSelectionDropdown
+                      onSelect={(customer) => {
+                        setSelectedCustomer(customer);
+                      }}
+                      selectedCustomer={selectedCustomer}
+                      setSelectedCustomer={setSelectedCustomer}
+                      taggedCustomerId={taggedCustomerId}
+                    />
+                  )}
+                  {subTypeError && (
+                    <span className="group-type-selection-error primary-font-regular">
+                      {subTypeError}*
+                    </span>
+                  )}
+                </div>
+
+                <div className="group-type-selection-footer">
+                  {existenChannelSubType && (
+                    <ZoButton
+                      onClick={() => {
+                        setShowSubtypeEdit(false);
+                      }}
+                      label={'Cancel'}
+                      variant="secondary"
+                      className="save-btn"
+                    />
+                  )}
+                  <ZoButton
+                    onClick={onUpdateChannelSubtype}
+                    label={'Save'}
+                    className="save-btn"
+                  />
+                </div>
+              </div>
+            )}
         </div>
 
         <div className="group-media">
@@ -274,42 +346,6 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             </>
           ))}
         </div>
-
-        {channelType === 'WAHA' && showSubtypeEdit && (
-          <div className="group-type-selection">
-            <div className="group-type-selection-header">
-              <span className="group-type-selection-header-heading primary-font-regular">
-                Group Type
-              </span>
-              <span className="group-type-selection-header-text primary-font-regular">
-                WAHA
-              </span>
-            </div>
-            <div className="group-type-selection-classification">
-              <SubtypeClassification
-                channelSubtype={channelSubtype}
-                setChannelSubtype={setChannelSubtype}
-              />
-              {channelSubtype === GroupSubTypeEnum.CUST && (
-                <CustomerSelectionDropdown
-                  onSelect={(customer) => {
-                    setSelectedCustomer(customer);
-                  }}
-                  selectedCustomer={selectedCustomer}
-                  setSelectedCustomer={setSelectedCustomer}
-                  taggedCustomerId={taggedCustomerId}
-                />
-              )}
-            </div>
-            <div className="group-type-selection-footer">
-              <ZoButton
-                onClick={onUpdateChannelSubtype}
-                label={'Save'}
-                className="save-btn"
-              />
-            </div>
-          </div>
-        )}
 
         <div className="group-members">
           <div className="group-members-header">

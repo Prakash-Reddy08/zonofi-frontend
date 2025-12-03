@@ -18,6 +18,7 @@ export interface KebabMenuProps {
     isDivider?: boolean;
     disabled?: boolean;
     className?: string;
+    nativeID?: string;
   }[];
 
   CamId?: string;
@@ -48,6 +49,7 @@ export interface KebabMenuCampaignProps {
     isDivider?: boolean;
     disabled?: boolean;
     className?: string;
+    nativeID?: string;
   }[];
   optionsForNotPublished?: {
     text?: string;
@@ -213,6 +215,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                 fontColor={option.fontColor}
                 Icon={option.icon}
                 size={option.size || 20}
+                nativeID={option.nativeID}
               />
             </MenuItem>
           );

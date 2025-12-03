@@ -1,5 +1,6 @@
 import React from 'react';
 import './chat-action-create-order.scss';
+import { CreateOrderWorkbookV2 } from '../../../create-order-workbook-v2/create-order-workbook-v2';
 import { CreateOrderWorkbook } from '../../../create-order-workbook/create-order-workbook';
 import { ChatActionCreateOrderFooter } from './components/chat-action-create-order-footer';
 import { ChatActionCreateOrderHeader } from './components/chat-action-create-order-header';
