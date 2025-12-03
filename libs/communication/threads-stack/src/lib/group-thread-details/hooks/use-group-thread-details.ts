@@ -43,18 +43,19 @@ export const useGroupThreadDetails = ({
   const [updateGroupReq, updateGroupRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
+  const [subTypeError, setSubTypeError] = useState<string>('');
 
   const [getCustomerByIdReq, getCustomerByIdRes] = useLazySearchCustomerQuery();
 
   const subTypeLabels: Record<string, string> = {
     null: 'Thread',
     THT: 'Issue Group',
-    THG: 'Internal Group',
-    INT: 'Internal Group',
-    CUST: 'Customer Group',
-    MKTG: 'Marketing Group',
-    BROD: 'Broadcast Group',
-    CAPI: 'CloudAPI Group',
+    THG: 'Internal Platform',
+    INT: 'Internal Communication',
+    CUST: 'Customer Communication',
+    MKTG: 'Marketing Communication',
+    BROD: 'Broadcast Communication',
+    CAPI: 'CloudAPI Communication',
   };
 
   const bottomListItems = [
@@ -115,12 +116,17 @@ export const useGroupThreadDetails = ({
 
   useEffect(() => {
     setChannelSubtype(channel?.channelSubType as GroupSubTypeEnum);
-    setShowSubtypeEdit(
-      channel?.channelSubType === null ||
-        channel?.channelSubType === undefined ||
-        channel?.channelSubType === ''
-    );
+    // setShowSubtypeEdit(
+    //   channel?.channelSubType === null ||
+    //   channel?.channelSubType === undefined ||
+    //   channel?.channelSubType === ''
+    // );
   }, [channel]);
+
+  useEffect(() => {
+    setSelectedCustomer(null);
+    setShowSubtypeEdit(false);
+  }, []);
 
   useEffect(() => {
     if (channel?.customerId) {
@@ -145,31 +151,38 @@ export const useGroupThreadDetails = ({
 
   useEffect(() => {
     if (updateGroupRes.isError) {
-      setTagCustomerWarningData?.({
-        open: true,
-        content:
-          (updateGroupRes.error as any)?.data?.warnings?.[0] ||
-          'Are you sure you want to tag this customer to this group?',
-        onConfirm: () => {
-          updateGroupReq({
-            params: {
-              sellerWorkspaceId: workspaceId,
-            },
-            body: {
-              workspaceId: workspaceId,
-              id: channel?.id,
-              channelName: channel?.channelName,
-              channelType: channel?.channelType as GroupTypeEnum,
-              channelSubType: channelSubtype || undefined,
-              ...(selectedCustomer && {
-                customerId: selectedCustomer?.id,
-              }),
-              forceUpdate: true,
-            },
-          });
-        },
-      });
+      const err = updateGroupRes.error as any;
+      if (err?.status === 422) {
+        setSubTypeError(err?.data?.message);
+      } else {
+        setTagCustomerWarningData?.({
+          open: true,
+          content:
+            (updateGroupRes.error as any)?.data?.warnings?.[0] ||
+            'Are you sure you want to tag this customer to this group?',
+          onConfirm: () => {
+            updateGroupReq({
+              params: {
+                sellerWorkspaceId: workspaceId,
+              },
+              body: {
+                workspaceId: workspaceId,
+                id: channel?.id,
+                channelName: channel?.channelName,
+                channelType: channel?.channelType as GroupTypeEnum,
+                channelSubType: channelSubtype || undefined,
+                ...(selectedCustomer &&
+                  channelSubtype === 'CUST' && {
+                    customerId: selectedCustomer?.id,
+                  }),
+                forceUpdate: true,
+              },
+            });
+          },
+        });
+      }
     } else if (updateGroupRes.isSuccess) {
+      setSubTypeError('');
       setTagCustomerWarningData?.({
         open: false,
         content: '',
@@ -204,5 +217,6 @@ export const useGroupThreadDetails = ({
     taggedCustomerId: channel?.customerId || '',
     teamMembers: channel?.teamMembers || [],
     subTypeLabels,
+    subTypeError,
   };
 };

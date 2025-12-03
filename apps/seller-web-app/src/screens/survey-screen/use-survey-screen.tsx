@@ -95,8 +95,8 @@ export const useSurveyScreen = () => {
                     );
                   },
                   text: 'Edit',
-                  icon: SHARED_SVGS.EditIcon,
-                  size: 16,
+                  icon: SHARED_SVGS.EditIconNew,
+                  size: 20,
                   className: 'custom-kabab-option',
                 },
                 {
@@ -107,8 +107,8 @@ export const useSurveyScreen = () => {
                     });
                   },
                   text: 'Preview',
-                  icon: SHARED_SVGS.ViewEye,
-                  size: 16,
+                  icon: SHARED_SVGS.ViewEyeNew,
+                  size: 20,
                   className: 'custom-kabab-option',
                 },
                 {
@@ -117,11 +117,13 @@ export const useSurveyScreen = () => {
                   },
                   text: item?.isActive ? 'Deactivate' : 'Activate',
                   icon: item?.isActive
-                    ? SHARED_SVGS.ToggleOff
-                    : SHARED_SVGS.EnableIcon,
-                  fontColor: item?.isActive ? '#DD360C' : '#414854',
+                    ? SHARED_SVGS.ToggleOffDeActive
+                    : SHARED_SVGS.ToggleOnActive,
+                  fontColor: item?.isActive ? '#DD360C' : '#000000',
                   size: 20,
-                  className: 'custom-kabab-option',
+                  className: item?.isActive
+                    ? 'custom-kabab-option deactivate-item'
+                    : 'custom-kabab-option activate-item',
                 },
               ]}
               kebabMenuCustomStyles={{

@@ -74,6 +74,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     taggedCustomerId,
     teamMembers,
     subTypeLabels,
+    subTypeError,
   } = useGroupThreadDetails({
     setSelectedTab,
     setTagCustomerWarningData,
@@ -233,21 +234,34 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                 Group Type
               </span>
               <span className="group-info-type-left-description primary-font-regular">
-                {subTypeLabels[channelSubtype ?? null]}
+                {channelType} Group
               </span>
             </div>
-            {channelType === 'WAHA' && (
-              <img
-                src={SHARED_SVGS.EditBlackIcon}
-                alt="edit-icon"
-                className="group-thread-details-header-right-edit"
-                onClick={() => setShowSubtypeEdit(true)}
-                width={20}
-                height={20}
-              />
-            )}
           </div>
-          {selectedCustomer?.name && (
+          {channelSubtype && (
+            <div className="group-info-type">
+              <div className="group-info-type-left">
+                <span className="group-info-type-left-title primary-font-regular">
+                  classification
+                </span>
+
+                <span className="group-info-type-left-description primary-font-regular">
+                  {subTypeLabels[channelSubtype ?? null]}
+                </span>
+              </div>
+              {channelType === 'WAHA' && (
+                <img
+                  src={SHARED_SVGS.EditBlackIcon}
+                  alt="edit-icon"
+                  className="group-thread-details-header-right-edit"
+                  onClick={() => setShowSubtypeEdit(true)}
+                  width={20}
+                  height={20}
+                />
+              )}
+            </div>
+          )}
+          {selectedCustomer?.name && channelSubtype === 'CUST' && (
             <div className="group-info-customer">
               <span className="group-info-customer-title primary-font-regular">
                 Customer Name
@@ -255,6 +269,47 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               <span className="group-info-customer-description primary-font-regular">
                 {selectedCustomer?.name}
               </span>
+            </div>
+          )}
+          {channelType === 'WAHA' && showSubtypeEdit && channelSubtype && (
+            <div className="group-type-selection">
+              <div className="group-type-selection-classification">
+                <SubtypeClassification
+                  channelSubtype={channelSubtype}
+                  setChannelSubtype={setChannelSubtype}
+                />
+                {channelSubtype === GroupSubTypeEnum.CUST && (
+                  <CustomerSelectionDropdown
+                    onSelect={(customer) => {
+                      setSelectedCustomer(customer);
+                    }}
+                    selectedCustomer={selectedCustomer}
+                    setSelectedCustomer={setSelectedCustomer}
+                    taggedCustomerId={taggedCustomerId}
+                  />
+                )}
+                {subTypeError && (
+                  <span className="group-type-selection-error primary-font-regular">
+                    {subTypeError}*
+                  </span>
+                )}
+              </div>
+
+              <div className="group-type-selection-footer">
+                <ZoButton
+                  onClick={() => {
+                    setShowSubtypeEdit(false);
+                  }}
+                  label={'Cancel'}
+                  variant="secondary"
+                  className="save-btn"
+                />
+                <ZoButton
+                  onClick={onUpdateChannelSubtype}
+                  label={'Save'}
+                  className="save-btn"
+                />
+              </div>
             </div>
           )}
         </div>
@@ -274,42 +329,6 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             </>
           ))}
         </div>
-
-        {channelType === 'WAHA' && showSubtypeEdit && (
-          <div className="group-type-selection">
-            <div className="group-type-selection-header">
-              <span className="group-type-selection-header-heading primary-font-regular">
-                Group Type
-              </span>
-              <span className="group-type-selection-header-text primary-font-regular">
-                WAHA
-              </span>
-            </div>
-            <div className="group-type-selection-classification">
-              <SubtypeClassification
-                channelSubtype={channelSubtype}
-                setChannelSubtype={setChannelSubtype}
-              />
-              {channelSubtype === GroupSubTypeEnum.CUST && (
-                <CustomerSelectionDropdown
-                  onSelect={(customer) => {
-                    setSelectedCustomer(customer);
-                  }}
-                  selectedCustomer={selectedCustomer}
-                  setSelectedCustomer={setSelectedCustomer}
-                  taggedCustomerId={taggedCustomerId}
-                />
-              )}
-            </div>
-            <div className="group-type-selection-footer">
-              <ZoButton
-                onClick={onUpdateChannelSubtype}
-                label={'Save'}
-                className="save-btn"
-              />
-            </div>
-          </div>
-        )}
 
         <div className="group-members">
           <div className="group-members-header">
