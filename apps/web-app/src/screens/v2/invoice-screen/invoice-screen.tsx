@@ -6,6 +6,7 @@ import {
   CategoryButton,
   FallBackScreen,
   InvoiceHeader,
+  InvoiceList,
 } from '@zonofi/zono-money-whatsapp-stack';
 
 export const InvoiceScreen: React.FC = () => {
@@ -77,19 +78,8 @@ export const InvoiceScreen: React.FC = () => {
         />
       ) : invoiceList?.length > 0 ? (
         <>
-          <div className={`invoice-list`} onTouchMove={onScroll}>
-            {/* <CatalogList
-              catalogueView={catalogueView}
-              products={productsList}
-              onIncrement={onIncrement}
-              onDecrement={onDecrement}
-              onAddToCart={onAddToCart}
-              onDelete={onDelete}
-              onChangeQuantity={onChangeQuantity}
-              showImage={showImage}
-              showPrice={showPrice}
-              listView={listView}
-            /> */}
+          <div className="invoice-list" onTouchMove={onScroll}>
+            <InvoiceList invoiceList={invoiceList} />
             <div ref={lastItemRef} className="lastItemRef" />
           </div>
           {getInvoiceListAPIResponse?.isLoading && pageNo !== 1 && (

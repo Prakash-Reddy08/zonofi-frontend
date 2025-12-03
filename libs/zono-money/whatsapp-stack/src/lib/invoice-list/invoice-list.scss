@@ -1,0 +1,35 @@
+.invoice-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background-color: white;
+  overflow: auto;
+  gap: 8px;
+  padding-right: 0px;
+  padding-bottom: 8px;
+  padding-left: 0px;
+  scrollbar-width: none;
+
+  &-grid {
+    display: grid;
+    background-color: #ffffff;
+    overflow: auto;
+    scrollbar-width: none;
+    padding: 0 4px;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+
+    @media (max-width: 768px) {
+      // Mobile view breakpoint
+      grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+      ); // Fixed 2-column grid for mobile
+    }
+  }
+}
+
+.invoice-list-item {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
