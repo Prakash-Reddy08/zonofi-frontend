@@ -12,7 +12,6 @@ import {
 import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 import { SelectedCustomer } from './interface';
-import { toast } from 'react-toastify';
 
 interface useGroupThreadDetailsProps {
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
@@ -44,18 +43,19 @@ export const useGroupThreadDetails = ({
   const [updateGroupReq, updateGroupRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
+  const [subTypeError, setSubTypeError] = useState<string>('');
 
   const [getCustomerByIdReq, getCustomerByIdRes] = useLazySearchCustomerQuery();
 
   const subTypeLabels: Record<string, string> = {
     null: 'Thread',
     THT: 'Issue Group',
-    THG: 'Internal Group',
-    INT: 'Internal Group',
-    CUST: 'Customer Group',
-    MKTG: 'Marketing Group',
-    BROD: 'Broadcast Group',
-    CAPI: 'CloudAPI Group',
+    THG: 'Internal Platform',
+    INT: 'Internal Communication',
+    CUST: 'Customer Communication',
+    MKTG: 'Marketing Communication',
+    BROD: 'Broadcast Communication',
+    CAPI: 'CloudAPI Communication',
   };
 
   const bottomListItems = [
@@ -116,15 +116,16 @@ export const useGroupThreadDetails = ({
 
   useEffect(() => {
     setChannelSubtype(channel?.channelSubType as GroupSubTypeEnum);
-    setShowSubtypeEdit(
-      channel?.channelSubType === null ||
-        channel?.channelSubType === undefined ||
-        channel?.channelSubType === ''
-    );
+    // setShowSubtypeEdit(
+    //   channel?.channelSubType === null ||
+    //   channel?.channelSubType === undefined ||
+    //   channel?.channelSubType === ''
+    // );
   }, [channel]);
 
   useEffect(() => {
     setSelectedCustomer(null);
+    setShowSubtypeEdit(false);
   }, []);
 
   useEffect(() => {
@@ -152,7 +153,7 @@ export const useGroupThreadDetails = ({
     if (updateGroupRes.isError) {
       const err = updateGroupRes.error as any;
       if (err?.status === 422) {
-        toast.error(err?.data?.message);
+        setSubTypeError(err?.data?.message);
       } else {
         setTagCustomerWarningData?.({
           open: true,
@@ -181,6 +182,7 @@ export const useGroupThreadDetails = ({
         });
       }
     } else if (updateGroupRes.isSuccess) {
+      setSubTypeError('');
       setTagCustomerWarningData?.({
         open: false,
         content: '',
@@ -215,5 +217,6 @@ export const useGroupThreadDetails = ({
     taggedCustomerId: channel?.customerId || '',
     teamMembers: channel?.teamMembers || [],
     subTypeLabels,
+    subTypeError,
   };
 };
