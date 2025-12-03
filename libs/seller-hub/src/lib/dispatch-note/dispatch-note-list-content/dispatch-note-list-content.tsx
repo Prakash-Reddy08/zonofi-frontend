@@ -19,7 +19,8 @@ import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
 import { DispatchNoteCard } from '../dispatch-note-card';
 import './dispatch-note-list-content.scss';
-import { SearchConfig } from '../../constants';
+import { FIELD_OPS_ROUTES, SearchConfig } from '../../constants';
+import { useNavigate } from 'react-router-dom';
 
 interface DispatchNoteListContentProps {
   searchConfig?: SearchConfig;
@@ -33,6 +34,7 @@ export const DispatchNoteListContent: React.FC<
   setShowSearch = () => {},
   setShowFilter = () => {},
 }) => {
+  const navigate = useNavigate();
   const {
     dispatchNoteListData,
     isEndOfList,
@@ -106,7 +108,11 @@ export const DispatchNoteListContent: React.FC<
             onDeletePress={() => {}}
             isDisable={false}
             showDeletion={false}
-            onDispatchNotePress={() => {}}
+            onDispatchNotePress={() => {
+              navigate(
+                `${FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS.replace(':dispatchNoteId', dispatchNote.id)}?dispatchDocNo=${dispatchNote.dispatchDocNumber}&dispatchStatus=${dispatchNote?.status}`
+              );
+            }}
           />
         ))
       )}
