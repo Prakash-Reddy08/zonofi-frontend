@@ -113,6 +113,10 @@ export const useGroupThreadDetails = ({
         },
       });
     }
+
+    if (channelSubtype !== GroupSubTypeEnum.CUST) {
+      setSelectedCustomer(null);
+    }
   };
 
   useEffect(() => {
