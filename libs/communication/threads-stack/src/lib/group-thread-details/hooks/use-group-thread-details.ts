@@ -12,6 +12,7 @@ import {
 import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 import { SelectedCustomer } from './interface';
+import { toast } from 'react-toastify';
 
 interface useGroupThreadDetailsProps {
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
@@ -149,31 +150,36 @@ export const useGroupThreadDetails = ({
 
   useEffect(() => {
     if (updateGroupRes.isError) {
-      setTagCustomerWarningData?.({
-        open: true,
-        content:
-          (updateGroupRes.error as any)?.data?.warnings?.[0] ||
-          'Are you sure you want to tag this customer to this group?',
-        onConfirm: () => {
-          updateGroupReq({
-            params: {
-              sellerWorkspaceId: workspaceId,
-            },
-            body: {
-              workspaceId: workspaceId,
-              id: channel?.id,
-              channelName: channel?.channelName,
-              channelType: channel?.channelType as GroupTypeEnum,
-              channelSubType: channelSubtype || undefined,
-              ...(selectedCustomer &&
-                channelSubtype === 'CUST' && {
-                  customerId: selectedCustomer?.id,
-                }),
-              forceUpdate: true,
-            },
-          });
-        },
-      });
+      const err = updateGroupRes.error as any;
+      if (err?.status === 422) {
+        toast.error(err?.data?.message);
+      } else {
+        setTagCustomerWarningData?.({
+          open: true,
+          content:
+            (updateGroupRes.error as any)?.data?.warnings?.[0] ||
+            'Are you sure you want to tag this customer to this group?',
+          onConfirm: () => {
+            updateGroupReq({
+              params: {
+                sellerWorkspaceId: workspaceId,
+              },
+              body: {
+                workspaceId: workspaceId,
+                id: channel?.id,
+                channelName: channel?.channelName,
+                channelType: channel?.channelType as GroupTypeEnum,
+                channelSubType: channelSubtype || undefined,
+                ...(selectedCustomer &&
+                  channelSubtype === 'CUST' && {
+                    customerId: selectedCustomer?.id,
+                  }),
+                forceUpdate: true,
+              },
+            });
+          },
+        });
+      }
     } else if (updateGroupRes.isSuccess) {
       setTagCustomerWarningData?.({
         open: false,
