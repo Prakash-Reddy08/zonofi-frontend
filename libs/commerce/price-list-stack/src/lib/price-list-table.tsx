@@ -124,7 +124,11 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
             {({ hovered }) => (
               <TouchableOpacity
                 style={{
-                  backgroundColor: hovered ? '#EBF6FD' : 'white',
+                  backgroundColor: hovered
+                    ? isActive
+                      ? '#FCEBE7'
+                      : '#EBF6FD'
+                    : 'white',
                   paddingVertical: 10,
                   paddingHorizontal: 16,
                   display: 'flex',
@@ -141,11 +145,20 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                   priceListApiCall();
                 }}
               >
-                <Icon
+                {/* <Icon
                   type={'font-awesome'}
                   name={'toggle-off'}
                   size={14}
                   color={!isActive ? '#414854' : '#DD360C'}
+                /> */}
+                <img
+                  src={
+                    !isActive
+                      ? SHARED_SVGS.ToggleOnActive
+                      : SHARED_SVGS.ToggleOffDeActive
+                  }
+                  alt="toggle-icon"
+                  style={{ width: 20, height: 20 }}
                 />
                 <Text
                   style={{
@@ -165,7 +178,7 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
             {({ hovered }) => (
               <TouchableOpacity
                 style={{
-                  backgroundColor: hovered ? '#EBF6FD' : 'white',
+                  backgroundColor: hovered ? '#FCEBE7' : 'white',
                   paddingVertical: 10,
                   paddingHorizontal: 16,
                   display: 'flex',
@@ -182,7 +195,12 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                   priceListApiCall();
                 }}
               >
-                <img alt="trash" src={SHARED_SVGS.TrashIcon} />
+                <img
+                  width={20}
+                  height={20}
+                  alt="trash"
+                  src={SHARED_SVGS.DeleteIconNew}
+                />
                 <Text
                   style={{
                     fontSize: 14,
