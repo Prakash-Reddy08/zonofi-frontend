@@ -170,7 +170,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                 />
                 <div className="divider" />
                 {tab === 0 ? (
-                  <CreateOrderWorkbookV2
+                  <CreateOrderWorkbook
                     callCartAPI={callCartAPI}
                     productsInCart={productsInCart}
                     cartAPIResponse={cartAPIResponse}
