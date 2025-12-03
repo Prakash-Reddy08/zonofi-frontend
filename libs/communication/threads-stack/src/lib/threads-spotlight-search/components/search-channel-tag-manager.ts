@@ -22,9 +22,9 @@ const subTypeLabels: Record<string, string> = {
   null: 'Thread',
   THT: 'Issue Thread',
   THG: 'Internal Thread',
-  INT: 'Internal Com',
-  CUST: 'Customer Com',
-  MKTG: 'Marketing Com',
+  INT: 'Internal',
+  CUST: 'Customer',
+  MKTG: 'Marketing',
   BROD: 'Broadcast Thread',
   CAPI: 'CloudAPI Thread',
 };

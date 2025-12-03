@@ -24,7 +24,10 @@ function extractMessageIdFromS3Url(
 ): { channelId: string; messageId: string; filename?: string } | undefined {
   try {
     const { pathname } = new URL(url);
-    const parts = pathname.split('/').filter(Boolean);
+    const parts = pathname
+      .split('/')
+      .filter(Boolean)
+      .map((p) => decodeURIComponent(p));
 
     const channelsIndex = parts.indexOf('channels');
     if (channelsIndex === -1 || parts.length < channelsIndex + 3) {

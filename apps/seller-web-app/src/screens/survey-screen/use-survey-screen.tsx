@@ -98,6 +98,7 @@ export const useSurveyScreen = () => {
                   icon: SHARED_SVGS.EditIconNew,
                   size: 20,
                   className: 'custom-kabab-option',
+                  nativeID: 'generic-table-cell-text',
                 },
                 {
                   onClick: () => {
@@ -110,6 +111,7 @@ export const useSurveyScreen = () => {
                   icon: SHARED_SVGS.ViewEyeNew,
                   size: 20,
                   className: 'custom-kabab-option',
+                  nativeID: 'generic-table-cell-text',
                 },
                 {
                   onClick: () => {
@@ -124,6 +126,7 @@ export const useSurveyScreen = () => {
                   className: item?.isActive
                     ? 'custom-kabab-option deactivate-item'
                     : 'custom-kabab-option activate-item',
+                  nativeID: 'generic-table-cell-text',
                 },
               ]}
               kebabMenuCustomStyles={{
