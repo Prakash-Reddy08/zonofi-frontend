@@ -558,3 +558,22 @@ export enum DispatchNoteStatus {
   Dispatched = 'Dispatched',
   Delivered = 'Delivered',
 }
+
+export enum InvoiceStatusEnum {
+  PAYMENT_PENDING = 'P',
+  CANCELLED = 'C',
+  PAID = 'PD',
+  PARTIALLY_PAID = 'PP',
+  ALL_PAYMENTS = '',
+  OVER_DUE = 'OD',
+  UNPAID = 'UD',
+}
+
+export const InvoiceStatusNames = {
+  [InvoiceStatusEnum.PAYMENT_PENDING]: 'Payment Pending',
+  // [InvoiceStatusEnum.CANCELLED]: 'Cancelled',
+  [InvoiceStatusEnum.PAID]: 'Paid',
+  [InvoiceStatusEnum.PARTIALLY_PAID]: 'Partially Paid',
+  // [InvoiceStatusEnum.OVER_DUE]: 'Over Due',
+  // [InvoiceStatusEnum.UNPAID]: 'Unpaid',
+};

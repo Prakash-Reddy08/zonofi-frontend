@@ -8,6 +8,7 @@ import {
   InvoiceHeader,
   InvoiceList,
 } from '@zonofi/zono-money-whatsapp-stack';
+import { InvoiceStatusChips } from '../invoice-status-chips/invoice-status-chips';
 
 export const InvoiceScreen: React.FC = () => {
   const {
@@ -19,14 +20,15 @@ export const InvoiceScreen: React.FC = () => {
     selectedFilters,
     invoiceList,
     isEmpty,
-    setIsEmpty,
     error,
-    setError,
     isLoading,
     pageNo,
     lastItemRef,
     onScroll,
     getInvoiceListAPIResponse,
+    isPageLoading,
+    statusChips,
+    appliedStatusFilter,
   } = useInvoiceScreen();
 
   return (
@@ -63,6 +65,10 @@ export const InvoiceScreen: React.FC = () => {
           <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
+      <InvoiceStatusChips
+        selectedStatus={appliedStatusFilter}
+        statusChips={statusChips}
+      />
       {isLoading ? (
         <div className="invoice-screen-loading">
           <LoadingSpinner />
@@ -80,9 +86,13 @@ export const InvoiceScreen: React.FC = () => {
         <>
           <div className="invoice-list" onTouchMove={onScroll}>
             <InvoiceList invoiceList={invoiceList} />
-            <div ref={lastItemRef} className="lastItemRef" />
+            <div
+              ref={lastItemRef}
+              className="lastItemRef"
+              style={{ backgroundColor: 'transparent' }}
+            />
           </div>
-          {getInvoiceListAPIResponse?.isLoading && pageNo !== 1 && (
+          {isPageLoading && (
             <div className="invoice-screen-list-loading font-primary">
               <LoadingSpinner size={'small'} />
             </div>
