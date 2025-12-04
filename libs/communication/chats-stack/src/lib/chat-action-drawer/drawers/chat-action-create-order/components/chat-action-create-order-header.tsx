@@ -1,4 +1,11 @@
-import { NewSwitchTabs, Theme, ThemeContext, Tooltip } from '@zonofi/shared';
+import {
+  globalStyles,
+  NewSwitchTabs,
+  SHARED_SVGS,
+  Theme,
+  ThemeContext,
+  Tooltip,
+} from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import {
@@ -7,6 +14,9 @@ import {
   getCurrentChannel,
   getSelectedCustomerDetails,
   useAppSelector,
+  updateChatActionDrawer,
+  dispatch,
+  GroupSubTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
 import { CurrentPage, FileDetails } from '../hooks/interface';
@@ -104,7 +114,10 @@ export const ChatActionCreateOrderHeader: React.FC<
             CurrentPage.SEARCH_AND_ADD_PRODUCT,
             CurrentPage.CUSTOMERS_PAGE,
           ].includes(currentPage)
-        ? selectedCustomer?.name
+        ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+          currentChannel?.customerId
+          ? currentChannel?.customerId
+          : selectedCustomer?.name || ''
         : '';
   }, [currentChannel, currentPage, selectedCustomer]);
   return (
@@ -123,6 +136,23 @@ export const ChatActionCreateOrderHeader: React.FC<
         <>
           <div className="headerleft_section">
             <div className="title">
+              {actionDrawer.subType === 'addCustomerToGroup' && (
+                <img
+                  src={SHARED_SVGS.BackArrowLT}
+                  alt="back"
+                  style={{ cursor: 'pointer', height: 16 }}
+                  onClick={() => {
+                    dispatch(
+                      updateChatActionDrawer({
+                        ...actionDrawer,
+                        customerId: '',
+                        openCustomerSelectionDrawer: true,
+                      })
+                    );
+                    // onCloseDrawer()
+                  }}
+                />
+              )}
               <span className="head" style={theme.fontConfig.semiBold}>
                 {[
                   OrderStatusEnum.DRAFT,

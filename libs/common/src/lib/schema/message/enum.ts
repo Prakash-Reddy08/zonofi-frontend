@@ -31,7 +31,7 @@ export enum MessageType {
   LOCATION = 'location',
 }
 
-export const ImageFileExtentions = [
+export const ImageFileExtensions = [
   'svg',
   'gif',
   'jpeg',

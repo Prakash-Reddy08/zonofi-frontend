@@ -1,6 +1,6 @@
 import {
   ChatActionType,
-  ImageFileExtentions,
+  ImageFileExtensions,
   isWeb,
   MessageActionValue,
   WidgetMessageEnvelope,
@@ -223,7 +223,7 @@ export const useGetMessageActionsMap = (envelope: WidgetMessageEnvelope) => {
           (x) =>
             x.cntType?.includes('image') ||
             x.cntType?.includes('pdf') ||
-            ImageFileExtentions.includes(x.cntType)
+            ImageFileExtensions.includes(x.cntType)
         ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
     },

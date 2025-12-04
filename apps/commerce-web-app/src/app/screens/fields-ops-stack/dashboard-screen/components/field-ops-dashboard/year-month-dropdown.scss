@@ -13,6 +13,14 @@
     width: max-content;
     font-size: 16px;
     background-color: white;
+
+    &:hover {
+      border-color: #000 !important;
+    }
+  }
+
+  .year-month-dropdown-button.open {
+    border-color: #000 !important;
   }
 
   .calendar-icon,

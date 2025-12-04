@@ -2,11 +2,7 @@ import {
   addCatalogDownloadItems,
   CustomerGroupMember,
   dispatch,
-  getAllCustomerGroupProfileSynced,
-  getCatalogDownloadStatus,
   getWorkspaceId,
-  updateAllCustomerGroupProfileSynced,
-  updateCustomerProfileDownloadStatus,
   updateSelectedItemIds,
   useAppSelector,
   useLazyGetGroupMembersQuery,
@@ -15,44 +11,38 @@ import { FIELD_OPS_ROUTES } from '../../constants';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLoadAllApiData } from '../../hooks';
-import { DisplayNotificationObject } from '../../types';
-import { useNotificationToast } from '../../notification';
-import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
+// import { DisplayNotificationObject } from '../../types';
+// import { useNotificationToast } from '../../notification';
 
 export const useCustomerRouteDetails = () => {
   const navigate = useNavigate();
   const { routeId } = useParams();
   const groupId = routeId;
 
-  const { onShowToast, onCloseToast } = useNotificationToast();
-  const { fetchProfileLowPriority } = useCustomerProfileFetcher();
+  // const { onShowToast, onCloseToast } = useNotificationToast();
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const allGroupCustomerProfilesSynced = useAppSelector(
-    getAllCustomerGroupProfileSynced
-  );
-  const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
 
   const [getRouteCustomerListAPI, getRouteCustomerListResponse] =
     useLazyGetGroupMembersQuery();
 
   const [showCheckboxes, setShowCheckboxes] = useState(false);
 
-  const displayNotification = useCallback(
-    (payload: { title: string; body: string }) => {
-      const data = payload as unknown as DisplayNotificationObject;
+  // const displayNotification = useCallback(
+  //   (payload: { title: string; body: string }) => {
+  //     const data = payload as unknown as DisplayNotificationObject;
 
-      onShowToast({
-        body: data.body,
-        title: data.title,
-      });
+  //     onShowToast({
+  //       body: data.body,
+  //       title: data.title,
+  //     });
 
-      setTimeout(() => {
-        onCloseToast();
-      }, 8000);
-    },
-    []
-  );
+  //     setTimeout(() => {
+  //       onCloseToast();
+  //     }, 8000);
+  //   },
+  //   []
+  // );
 
   const fetchFieldOpsCustomerList = useCallback(
     (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
@@ -78,6 +68,7 @@ export const useCustomerRouteDetails = () => {
 
   const {
     data: fieldOpsCustomer,
+    completed,
     resetAll,
     isPageLoading,
   } = useLoadAllApiData<CustomerGroupMember>({
@@ -106,14 +97,14 @@ export const useCustomerRouteDetails = () => {
   };
 
   useEffect(() => {
-    if (memoizedCustomersList.length > 0) {
+    if (fieldOpsCustomer.length > 0 && completed) {
       dispatch(
         addCatalogDownloadItems(
-          memoizedCustomersList.map((customer) => customer.id)
+          fieldOpsCustomer.map((customer) => customer.customerId)
         )
       );
     }
-  }, [memoizedCustomersList]);
+  }, [fieldOpsCustomer]);
 
   return {
     fieldOpsCustomer,

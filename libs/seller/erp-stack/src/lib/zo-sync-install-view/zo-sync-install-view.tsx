@@ -330,9 +330,11 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
                   Upload
                 </div>
               }
-              position="bottom left"
+              arrow={false}
+              position="bottom right"
               on="click"
               closeOnDocumentClick
+              contentStyle={{ marginTop: '4px' }}
             >
               <div className="upload-pdf-button-options">
                 {pdfDropdownOptions?.map((option) => (

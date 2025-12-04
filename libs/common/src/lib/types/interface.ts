@@ -56,4 +56,5 @@ export interface FileParams {
   filename?: string;
   caption?: string;
   generateLinkParams?: GenerateLinkParams;
+  messageId: string;
 }

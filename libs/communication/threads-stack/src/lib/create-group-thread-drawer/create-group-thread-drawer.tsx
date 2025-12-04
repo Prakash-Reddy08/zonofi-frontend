@@ -12,9 +12,10 @@ import { Drawer } from '@mui/material';
 import { useCreateGroupThreadDrawer } from './hooks/use-create-group-thread-drawer';
 import { GroupTypeDropdown } from './components';
 import { isEmpty } from 'lodash';
+import { CreateGroupDrawerState } from '@zonofi/seller-rtk-store';
 
 interface CreateGroupThreadDrawerProps {
-  open: boolean;
+  openCreateGroupDrawer: CreateGroupDrawerState;
   onClose: () => void;
   onOpenAddMemberDrawer: () => void;
   groupCustomers: any[];
@@ -28,7 +29,7 @@ interface CreateGroupThreadDrawerProps {
 export const CreateGroupThreadDrawer: React.FC<
   CreateGroupThreadDrawerProps
 > = ({
-  open,
+  openCreateGroupDrawer,
   onClose,
   onOpenAddMemberDrawer,
   groupCustomers,
@@ -38,18 +39,23 @@ export const CreateGroupThreadDrawer: React.FC<
   setGroupCreationToast,
   resetDrawerState,
 }) => {
-  const { groupDetails, isLoading, onCreateGroupClick, onUpdateValue } =
-    useCreateGroupThreadDrawer({
-      drawerOpen: open,
-      groupCustomers: groupCustomers,
-      groupTeamMembers: groupTeamMembers,
-      onClose: onClose,
-      setGroupCreationToast: setGroupCreationToast,
-      resetDrawerState: resetDrawerState,
-    });
+  const {
+    groupDetails,
+    isLoading,
+    onCreateGroupClick,
+    onUpdateValue,
+    channelType,
+  } = useCreateGroupThreadDrawer({
+    openCreateGroupDrawer: openCreateGroupDrawer,
+    groupCustomers: groupCustomers,
+    groupTeamMembers: groupTeamMembers,
+    onClose: onClose,
+    setGroupCreationToast: setGroupCreationToast,
+    resetDrawerState: resetDrawerState,
+  });
   return (
     <Drawer
-      open={open}
+      open={openCreateGroupDrawer?.open}
       onClose={onClose}
       anchor="right"
       sx={{
@@ -70,7 +76,7 @@ export const CreateGroupThreadDrawer: React.FC<
       <div className="create-group-thread-drawer">
         <div className="create-group-thread-drawer-header">
           <span className="create-group-thread-drawer-header-text primary-font-semibold">
-            Create New Group
+            {openCreateGroupDrawer?.drawer === 'new' ? 'Create' : 'Edit'} Group
           </span>
           <img
             src={SHARED_SVGS.CloseIconNew}
@@ -102,7 +108,10 @@ export const CreateGroupThreadDrawer: React.FC<
                 }}
                 customZoInputContainerTitle={{ fontSize: '12px' }}
               />
-              <GroupTypeDropdown onUpdateValue={onUpdateValue} />
+              <GroupTypeDropdown
+                onUpdateValue={onUpdateValue}
+                channelType={channelType ?? null}
+              />
               <ZoInputTextArea
                 onChange={(e) => {
                   const value = e.currentTarget.value;
@@ -165,7 +174,7 @@ export const CreateGroupThreadDrawer: React.FC<
                         </span>
                         <div className="team-member-container-right-below">
                           <span className="team-member-container-right-below-mobile primary-font-regular">
-                            {`+${member?.mobile}`}
+                            {`+${member?.mobile}`} • {member?.userType}
                           </span>
                         </div>
                       </div>
@@ -198,7 +207,7 @@ export const CreateGroupThreadDrawer: React.FC<
                         </span>
                         <div className="team-member-container-right-below">
                           <span className="team-member-container-right-below-mobile primary-font-regular">
-                            {`+${member?.mobile}`}
+                            {`+${member?.mobile}`} • Customer
                           </span>
                         </div>
                       </div>
@@ -238,7 +247,7 @@ export const CreateGroupThreadDrawer: React.FC<
           <ZoButton onClick={onClose} label={'Cancel'} className="cancel-btn" />
           <ZoButton
             onClick={onCreateGroupClick}
-            label={'Create'}
+            label={`${openCreateGroupDrawer?.drawer === 'new' ? 'Create' : 'Update'}`}
             className="create-btn"
             isLoading={isLoading}
           />

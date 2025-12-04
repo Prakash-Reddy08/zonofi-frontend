@@ -8,9 +8,9 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-  useCreateGroupThreadMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListQuery,
+  useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { DrawerVariant } from './interface';
@@ -25,7 +25,7 @@ interface useAddMemberToGroupDrawerProps {
   groupTeamMembers: any[];
   multiSelect?: boolean;
   resetDrawerState: boolean;
-  resetTrigger?: number | string | boolean; // External reset trigger
+  resetTrigger?: number | string | boolean;
 }
 
 type listVariant = 'teamMembers' | 'customers';
@@ -82,7 +82,8 @@ export const useAddMemberToGroupDrawer = ({
   const [fetchTeamMembersReq, fetchTeamMembersRes] =
     useLazyGetChannelMembersSentInviteQuery();
   const [fetchCustomersReq, fetchCustomersRes] = useLazyGetCustomerListQuery();
-  const [addMembersReq, addMembersRes] = useCreateGroupThreadMutation();
+  const [updateGroupMembersReq, updateGroupMembersRes] =
+    useUpdateGroupMembersMutation();
   const { getChannelDetails } = useGetChannelDetails({});
 
   const tabs = ['Team Members', 'Customers'];
@@ -112,27 +113,27 @@ export const useAddMemberToGroupDrawer = ({
   );
 
   const onAddClick = () => {
-    addMembersReq({
+    updateGroupMembersReq({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
         workspaceId: workspaceId,
-        id: dataForInternalHandler?.channelId || '',
-        channelName: dataForInternalHandler?.channelName || '',
+        channelId: dataForInternalHandler?.channelId || '',
         groupMembers: {
-          teamMembers: selected.teamMembers.map((member) => ({
-            customerId: member.id,
-            displayName: member.displayName,
-            mobile: member.mobile,
-            role: member.role,
-          })),
-          customers: selected.customers.map((member) => ({
-            customerId: member.id,
-            displayName: member.name,
-            mobile: member.mobile,
-            role: 'Customer',
-          })),
+          updateMembers: [
+            ...selected.teamMembers.map((member) => ({
+              teamMemberId: member.id,
+              mobile: member.mobile,
+              role: member.role,
+              displayName: member.displayName,
+            })),
+            ...selected.customers.map((customer) => ({
+              customerId: customer.id,
+              mobile: customer.mobile,
+              displayName: customer.name,
+            })),
+          ],
         },
       },
     });
@@ -315,34 +316,46 @@ export const useAddMemberToGroupDrawer = ({
   }, [fetchCustomersRes]);
 
   useEffect(() => {
-    if (addMembersRes.isSuccess) {
-      fetchChannelDetails();
+    if (updateGroupMembersRes.isSuccess) {
       clearSelection();
       closeDrawer();
+      fetchChannelDetails();
     }
-  }, [addMembersRes]);
+  }, [updateGroupMembersRes]);
 
   useEffect(() => {
     if (drawerOpen) {
-      if (!groupTeamMembers || groupTeamMembers.length === 0) return;
+      if (!groupTeamMembers || groupTeamMembers.length === 0) {
+        setSelected((prev) => ({
+          ...prev,
+          teamMembers: [],
+        }));
+        return;
+      }
 
       setSelected((prev) => ({
         ...prev,
         teamMembers: groupTeamMembers,
       }));
     }
-  }, [drawerOpen, groupTeamMembers]);
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (drawerOpen) {
-      if (!groupCustomers || groupCustomers.length === 0) return;
+      if (!groupCustomers || groupCustomers.length === 0) {
+        setSelected((prev) => ({
+          ...prev,
+          customers: [],
+        }));
+        return;
+      }
 
       setSelected((prev) => ({
         ...prev,
         customers: groupCustomers,
       }));
     }
-  }, [drawerOpen, groupCustomers]);
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (resetDrawerState) {
@@ -379,12 +392,6 @@ export const useAddMemberToGroupDrawer = ({
     }
   }, [drawerVariant, selectedTab]);
 
-  useEffect(() => {
-    console.log('test: selectedt: ', selected);
-    console.log('test: groupCustomers: ', groupCustomers);
-    console.log('test: groupTeamMembers: ', groupTeamMembers);
-  }, [selected, groupCustomers, groupTeamMembers]);
-
   return {
     clearCustomerSelection,
     clearPageSelection,
@@ -395,7 +402,7 @@ export const useAddMemberToGroupDrawer = ({
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.data?.data || []
         : fetchCustomersRes?.data?.customers || [],
-    isAdding: addMembersRes?.isLoading,
+    isAdding: updateGroupMembersRes?.isLoading,
     isLoading:
       currentVariant === 'teamMembers'
         ? fetchTeamMembersRes?.isFetching

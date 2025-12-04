@@ -1,21 +1,25 @@
 import React from 'react';
 import { chatStyles } from '@zonofi/chats-common/styles';
 import { MessageVariant } from '@zonofi/chats-common/components/interface';
-import { ImageView } from './image-view';
+import { ImageView } from './image-view/image-view';
 import {
   theme,
   BannerTypeKeys,
   FileParams,
   TemplateComponentsProps,
+  ContactItem,
 } from '@zonofi/common';
 import { VideoView } from './video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
 import { AudioBubble } from './audio-bubble/audio-bubble';
+import { Avatar } from '../avatar';
+import { ContactView } from './contact-view/contact-view';
 
 export const TemplateComponents = (
-  variant: MessageVariant
+  variant: MessageVariant,
+  userName?: string
 ): TemplateComponentsProps => ({
   header: (_: string, text: string) =>
     text.length > 0 ? (
@@ -36,15 +40,8 @@ export const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-        <ImageView
-          key={index}
-          link={link}
-          filename={filename}
-          templateName={templateName}
-          caption={caption}
-          generateLinkParams={generateLinkParams}
-        />
+      {file?.map((f, index) => (
+        <ImageView key={index} {...f} templateName={templateName} />
       ))}
     </div>
   ),
@@ -59,24 +56,19 @@ export const TemplateComponents = (
             {text}
           </div>
         )}
-        {file?.map(({ link }, index) => (
-          <VideoView key={index} link={link} />
+        {file?.map((f, index) => (
+          <VideoView key={index} {...f} />
         ))}
       </div>
     );
   },
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
-  audio: (templateName: string, text: string, file?: FileParams[]) => {
-    console.log('test: file: ', file);
+  audio: (_x: string, _y: string, file?: FileParams[]) => {
     return (
       <div>
-        {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-          <AudioBubble
-            filename={filename}
-            link={link || ''}
-            generateLinkParams={generateLinkParams}
-          />
+        {file?.map((f, index) => (
+          <AudioBubble key={index} {...f} />
         ))}
       </div>
     );
@@ -91,12 +83,11 @@ export const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ filename, generateLinkParams, link }, index) => (
+      {file?.map((f, index) => (
         <DocumentView
           key={index}
-          link={link}
-          filename={filename || templateName}
-          generateLinkParams={generateLinkParams}
+          {...f}
+          filename={f.filename || templateName}
         />
       ))}
     </div>
@@ -136,8 +127,20 @@ export const TemplateComponents = (
     return <MessageBody text={text} />;
   },
   contact: (_: string, text: string, contactData?: any) => {
-    if (contactData?.displayName || contactData?.vcard) {
-      const { displayName, phoneNumber } = contactData;
+    // Handle both single contact and array of contacts
+    const contacts: ContactItem[] = Array.isArray(contactData)
+      ? contactData
+      : contactData
+        ? [contactData]
+        : [];
+
+    if (contacts.length === 0) {
+      return <MessageBody text={text} />;
+    }
+
+    // Single contact - show full card
+    if (contacts.length === 1) {
+      const { displayName, phoneNumber } = contacts[0];
       return (
         <div
           key="contact-card"
@@ -150,12 +153,6 @@ export const TemplateComponents = (
             cursor: 'pointer',
             marginTop: '8px',
           }}
-          onClick={() => {
-            // Open contact in phone dialer if phone number is available
-            // if (phoneNumber) {
-            //   window.open(`tel:${phoneNumber}`, '_self');
-            // }
-          }}
         >
           <div
             style={{
@@ -164,23 +161,12 @@ export const TemplateComponents = (
               gap: '12px',
             }}
           >
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '50%',
-                backgroundColor: theme.nameColors?.[0] || '#632BB5',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-                fontSize: '20px',
-                fontWeight: 'bold',
-                flexShrink: 0,
-              }}
-            >
-              {displayName?.charAt(0)?.toUpperCase() || '?'}
-            </div>
+            <Avatar
+              id={phoneNumber || displayName || '-'}
+              title={displayName || 'Unknown'}
+              variant="user"
+              size="medium"
+            />
             <div
               style={{
                 flex: 1,
@@ -216,6 +202,8 @@ export const TemplateComponents = (
         </div>
       );
     }
-    return <MessageBody text={text} />;
+
+    // Multiple contacts - show compact view with "View all" button
+    return <ContactView contacts={contacts} userName={userName || ''} />;
   },
 });

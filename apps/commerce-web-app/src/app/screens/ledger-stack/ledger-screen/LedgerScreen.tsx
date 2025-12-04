@@ -7,8 +7,15 @@ import {
   ThemeContext,
   EmptyViewNew,
   SHARED_PNGS,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import React, { useState, useEffect, useContext, useMemo } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useContext,
+  useMemo,
+  useCallback,
+} from 'react';
 import { LedgerList } from '@zonofi/commerce-ledger-stack';
 import { cloneDeep, isEmpty } from 'lodash';
 import {
@@ -576,6 +583,10 @@ export const LedgerScreen: React.FC = () => {
     return newLedgerConfig;
   };
 
+  const navLedger = useCallback(() => {
+    navigate(CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST);
+  }, []);
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -584,6 +595,7 @@ export const LedgerScreen: React.FC = () => {
         cards={cards}
         setSelected={setSelected}
         selected={selected}
+        onClose={navLedger}
       />
 
       <LinearGradientCard

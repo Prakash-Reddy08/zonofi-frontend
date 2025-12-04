@@ -5,6 +5,7 @@ interface NotificationData {
   title: string;
   body: string;
   navigationPath?: string;
+  onPress?: () => void;
 }
 
 interface NotificationToastContextType {
@@ -40,6 +41,9 @@ export const NotificationToastProvider: React.FC<{
   const onToastClick = useCallback(() => {
     if (notificationData.navigationPath) {
       navigate(notificationData.navigationPath);
+    }
+    if (notificationData.onPress) {
+      notificationData.onPress();
     }
     setShowToast(false);
   }, [notificationData, navigate]);

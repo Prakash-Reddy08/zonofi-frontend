@@ -37,7 +37,7 @@ export const useHandleInvoiceDownload = ({
       if (docs && Array.isArray(docs) && docs.length > 0) {
         const selectedDoc =
           docs.length > 1
-            ? docs.find((doc) => doc?.subtype === 'official')
+            ? (docs.find((doc) => doc?.subtype === 'official') ?? docs[0])
             : docs[0];
 
         if (selectedDoc?.url) {
@@ -64,7 +64,7 @@ export const useHandleInvoiceDownload = ({
 
     const selectedDoc =
       docsArray.length > 1
-        ? docsArray.find((doc) => doc?.subtype === 'official')
+        ? (docsArray.find((doc) => doc?.subtype === 'official') ?? docsArray[0])
         : docsArray[0];
 
     if (!selectedDoc?.url) return;

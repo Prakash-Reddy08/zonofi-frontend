@@ -24,7 +24,7 @@ import { StyleSheet } from 'react-native';
 import React from 'react';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { ImageFileExtentions } from '@zonofi/common';
+import { ImageFileExtensions } from '@zonofi/common';
 
 const getDocType = (type: string) => {
   switch (type) {
@@ -89,7 +89,7 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
   const mediaData = React.useMemo(
     () =>
       responseMedia?.data?.filter((x) =>
-        ImageFileExtentions.includes(x.type)
+        ImageFileExtensions.includes(x.type)
       ) || [],
     [responseMedia]
   );
@@ -97,7 +97,7 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
   const docsData = React.useMemo(
     () =>
       responseMedia?.data?.filter(
-        (x) => !ImageFileExtentions.includes(x.type)
+        (x) => !ImageFileExtensions.includes(x.type)
       ) || [],
     [responseMedia]
   );

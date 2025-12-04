@@ -132,6 +132,7 @@ export interface InvoiceListRequest {
 }
 
 export interface InvoiceList {
+  total: number;
   invoices: Invoice[];
   totalInvoices: number;
   startRecord: number;
@@ -157,6 +158,7 @@ export interface InvoiceRequest {
   inviteId?: string;
   invoiceStatus?: string[];
   searchKey?: string;
+  customerIds?: string[];
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }
 
@@ -513,6 +515,42 @@ export interface DispatchList {
   deliveryDate: string;
 }
 
+interface orderDisptach {
+  orderId: string;
+  refOrderNumber: string;
+}
+
+export interface DispatchListDetailsRes {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  type: string;
+  status: string;
+  numOfBoxes: number;
+  totalWeightINKg: number;
+  transporterName: string;
+  vehicleNumber: string;
+  workspaceId: string;
+  inviteId: string;
+  isArchived: boolean;
+  driverName: string;
+  driverPhone: string;
+  destinationCity: string;
+  destinationZipCode: string;
+  destinationAddress: string;
+  termsOfDelivery: string;
+  orderIds: string[];
+  docs: Docs;
+  orders: orderDisptach[];
+  invoiceId: string;
+  deliveryDate: string;
+  statusCode: number;
+  responseStatus: string;
+  invoice?: Invoice;
+}
+
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;
 
 export enum DispatchNoteStatus {
@@ -520,3 +558,22 @@ export enum DispatchNoteStatus {
   Dispatched = 'Dispatched',
   Delivered = 'Delivered',
 }
+
+export enum InvoiceStatusEnum {
+  PAYMENT_PENDING = 'P',
+  CANCELLED = 'C',
+  PAID = 'PD',
+  PARTIALLY_PAID = 'PP',
+  ALL_PAYMENTS = '',
+  OVER_DUE = 'OD',
+  UNPAID = 'UD',
+}
+
+export const InvoiceStatusNames = {
+  [InvoiceStatusEnum.PAYMENT_PENDING]: 'Payment Pending',
+  // [InvoiceStatusEnum.CANCELLED]: 'Cancelled',
+  [InvoiceStatusEnum.PAID]: 'Paid',
+  [InvoiceStatusEnum.PARTIALLY_PAID]: 'Partially Paid',
+  // [InvoiceStatusEnum.OVER_DUE]: 'Over Due',
+  // [InvoiceStatusEnum.UNPAID]: 'Unpaid',
+};

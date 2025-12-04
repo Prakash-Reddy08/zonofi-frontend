@@ -1,0 +1,297 @@
+@mixin flexGap($direction, $gap) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.group-thread-details {
+  @include flexGap(column, 0px);
+  border: 0px 1px solid #d9d9d9;
+  background-color: #ecf0f5;
+  flex-shrink: 0;
+  height: 100%;
+
+  &-header {
+    @include flexGap(row, 8px);
+    align-items: center;
+    padding: 15px 12px 14px 12px;
+    justify-content: space-between;
+    border-bottom: 1px solid #d9d9d9;
+    background-color: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    &-text {
+      font-size: 16px;
+      line-height: 22px;
+      color: #000000;
+    }
+
+    &-right {
+      @include flexGap(row, 12px);
+      align-items: center;
+
+      &-edit {
+        cursor: pointer;
+        padding: 2px;
+        border-radius: 2px;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
+      &-close {
+        cursor: pointer;
+        padding: 2px;
+        border-radius: 2px;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 8px);
+    padding: 8px 12px;
+    overflow-y: auto;
+    flex: 1;
+
+    .group-info {
+      @include flexGap(column, 4px);
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      padding: 12px;
+      background-color: #ffffff;
+
+      &-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+      }
+
+      &-name {
+        @include flexGap(row, 8px);
+        align-items: center;
+
+        &-text {
+          font-size: 14px;
+          line-height: 20px;
+          color: #000000;
+        }
+
+        &-chip {
+          /* probably will be in another file*/
+        }
+      }
+
+      &-description {
+        font-size: 12px;
+        line-height: 16px;
+        color: #8c8c8c;
+      }
+      &-type {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        justify-content: space-between;
+        &-left {
+          display: flex;
+          flex-direction: column;
+
+          &-title {
+            color: #8c8c8c;
+            font-size: 12px;
+            line-height: 16px;
+            letter-spacing: 0px;
+          }
+          &-description {
+            color: #262626;
+            font-size: 14px;
+            line-height: 20px;
+            letter-spacing: 0px;
+          }
+        }
+        &-name {
+          color: #262626;
+          font-size: 14px;
+          line-height: 20px;
+          letter-spacing: 0px;
+          width: 150px;
+        }
+      }
+      &-customer-list {
+        display: flex;
+        flex-direction: column;
+        margin-top: 8px;
+        &-title {
+          color: #8c8c8c;
+          font-size: 12px;
+          line-height: 16px;
+          letter-spacing: 0px;
+        }
+      }
+
+      &-customer {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        align-items: center;
+        &-container {
+          display: flex;
+          flex-direction: column;
+          &-title {
+            color: #000;
+            font-size: 14px;
+            line-height: 20px;
+            letter-spacing: 0px;
+          }
+          &-description {
+            color: #8c8c8c;
+            font-size: 12px;
+            line-height: 16px;
+            letter-spacing: 0px;
+          }
+        }
+      }
+    }
+
+    .group-media {
+      @include flexGap(column, 0px);
+
+      &-item {
+        @include flexGap(row, 12px);
+        align-items: center;
+        padding: 0px 12px;
+        height: 60px;
+        background-color: #ffffff;
+        border: 1px solid #d9d9d9;
+        border-radius: 8px;
+        cursor: pointer;
+        justify-content: space-between;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+
+        &-left {
+          @include flexGap(row, 12px);
+          align-items: center;
+          flex: 1;
+        }
+      }
+    }
+
+    .group-type-selection {
+      @include flexGap(column, 12px);
+      border-radius: 8px;
+      padding: 12px 0px;
+      background-color: #ffffff;
+
+      &-header {
+        @include flexGap(column, 2px);
+        padding: 0px 12px;
+
+        &-heading {
+          font-size: 12px;
+          line-height: 16px;
+          color: #8c8c8c;
+        }
+
+        &-text {
+          font-size: 14px;
+          line-height: 20px;
+          color: #262626;
+        }
+      }
+
+      &-classification {
+        @include flexGap(column, 10px);
+        padding: 12px;
+        background-color: #fff7e6;
+      }
+
+      &-footer {
+        @include flexGap(row, 8px);
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0px 12px;
+        .cancel-btn {
+        }
+
+        .save-btn {
+          width: 100px;
+          height: auto;
+          padding: 6px 12px;
+          font-size: 14px;
+          line-height: 20px;
+        }
+      }
+      &-error {
+        font-size: 12px;
+
+        color: #e83b46;
+      }
+    }
+
+    .group-members {
+      @include flexGap(column, 0px);
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      background-color: #ffffff;
+      flex: 1;
+
+      &-header {
+        @include flexGap(row, 4px);
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px;
+        border-bottom: 1px solid #d9d9d9;
+        border-radius: 8px 8px 0px 0px;
+        background-color: #f5f5f5;
+        position: sticky;
+
+        &-text {
+          font-size: 14px;
+          line-height: 20px;
+          color: #000000;
+        }
+
+        &-btn {
+          @include flexGap(row, 8px);
+          align-items: center;
+          cursor: pointer;
+          padding: 4px 8px;
+          border-radius: 4px;
+
+          &:hover {
+            background-color: #ebf6fd;
+          }
+
+          &-icon {
+            width: 16px;
+            height: 16px;
+          }
+
+          &-text {
+            font-size: 12px;
+            line-height: 16px;
+            color: #32a7e8;
+          }
+        }
+      }
+
+      &-list {
+        @include flexGap(column, 8px);
+        flex: 1;
+      }
+    }
+  }
+}
+.group-info-underline {
+  width: 100%;
+  border-bottom: 1px solid #d9d9d9;
+  margin: 12px 0;
+}

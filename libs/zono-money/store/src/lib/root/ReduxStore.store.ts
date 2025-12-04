@@ -12,7 +12,9 @@ import { paymentSlice } from '../payment/payment-slice';
 import { commonDataSlice } from '../common/common-slice';
 import { tourSlice } from '../tour/tour-slice';
 import { conversationSlice } from '../conversations/conversations-slice';
+import { fieldOpsSlice } from '../field-ops';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { configSlice } from '../config/config.slice';
 
 const persistConfig = {
   key: `root-${process.env[getConfigValue('APP_ID')]}`,
@@ -28,6 +30,8 @@ const persistConfig = {
     commonDataSlice.name,
     tourSlice.name,
     conversationSlice.name,
+    fieldOpsSlice.name,
+    configSlice.name,
   ],
 };
 

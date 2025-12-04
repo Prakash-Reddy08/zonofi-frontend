@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   chatStyles,
-  isRedingtonMedia,
+  MediaAction,
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
 import Icon from 'react-native-easy-icon';
@@ -22,7 +22,7 @@ export const DocumentView: React.FC<FileParams> = ({
   const { downloadFile, loading } = useFileDownloader();
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
-  const onSuccess = (url: string, action: 'open' | 'download') => {
+  const onSuccess = (url: string, action: MediaAction) => {
     if (action === 'open') {
       window.open(url, '_blank');
     }
@@ -50,7 +50,7 @@ export const DocumentView: React.FC<FileParams> = ({
   });
 
   const getDocLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams) await getMedia(generateLinkParams, action);
+    await getMedia(generateLinkParams, action);
   };
 
   const openFile = async () => {

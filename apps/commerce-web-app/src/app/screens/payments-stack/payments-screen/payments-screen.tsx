@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -68,6 +68,7 @@ import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
 import { ZoButton } from '@zonofi/zo-components';
 import Icon from 'react-native-easy-icon';
 import { usePublishMessage } from '@zonofi/chats-common';
+import { eo } from 'date-fns/locale';
 
 export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -170,6 +171,16 @@ export const PaymentsScreen: React.FC = () => {
 
   const columnConfig = UseTableConfigSelector('Payments');
 
+  const tempConfig = useMemo(() => {
+    if (!checkBoxEnable) {
+      return {
+        ...columnConfig,
+        paymentId: { ...columnConfig?.paymentId, isCheckboxField: false },
+      };
+    } else {
+      return columnConfig;
+    }
+  }, [columnConfig, checkBoxEnable]);
   const renderSearchCard = (item: PaymentList, searchKey: string) => {
     return (
       <PaymentsSearchCard
@@ -474,7 +485,11 @@ export const PaymentsScreen: React.FC = () => {
                 >
                   Bulk Action
                 </Text>
-                <img src={SHARED_SVGS.ArrowDownBlue} alt="arrowDownBlue" />
+                <img
+                  src={SHARED_SVGS.ArrowDownBlue}
+                  alt="arrowDownBlue"
+                  className={`arrow-rotate-icon ${popup ? 'rotate-arrow' : ''}`}
+                />
               </View>
             }
             iconStyles={{
@@ -490,20 +505,28 @@ export const PaymentsScreen: React.FC = () => {
               borderRadius: 4,
               backgroundColor: 'inherit',
             }}
-            contentStyles={{ marginLeft: -16 }}
+            contentStyles={{
+              marginTop: -6,
+              marginLeft: 4,
+              paddingTop: 0,
+              transform: 'translateY(0px) !important',
+              boxShadow: '0px 0px 12px 0px #00000040',
+            }}
             event="click"
             arrow={false}
-            position={['bottom left', 'bottom right']}
+            position={['bottom right', 'top right']}
             content={
               <div
                 style={{
                   backgroundColor: theme.dropDown.background,
                   borderWidth: 1,
                   borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
+                  borderRadius: 8,
                   borderStyle: 'solid',
                   paddingTop: 8,
                   paddingBottom: 8,
+                  // boxShadow:
+                  //   "0px 0px 12px 0px #00000040",
                 }}
               >
                 <div
@@ -746,7 +769,7 @@ export const PaymentsScreen: React.FC = () => {
           ) : listData?.length > 0 ? (
             <PaymentsList
               paymentsList={listData}
-              columnConfig={columnConfig}
+              columnConfig={tempConfig}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}

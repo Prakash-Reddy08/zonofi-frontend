@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { GroupDetails } from '../components';
 import {
+  CreateGroupDrawerState,
+  getCurrentChannel,
   getWorkspaceId,
+  GroupSubTypeEnum,
   GroupTypeEnum,
   useAppSelector,
   useCreateGroupThreadMutation,
@@ -9,12 +12,12 @@ import {
 
 const groupDetailsInitialState = {
   groupName: '',
-  grouptype: null,
+  channelType: null,
   description: '',
 };
 
 interface useCreateGroupThreadDrawerProps {
-  drawerOpen: boolean;
+  openCreateGroupDrawer: CreateGroupDrawerState;
   groupCustomers: any[];
   groupTeamMembers: any[];
   onClose: () => void;
@@ -23,7 +26,7 @@ interface useCreateGroupThreadDrawerProps {
 }
 
 export const useCreateGroupThreadDrawer = ({
-  drawerOpen,
+  openCreateGroupDrawer,
   groupCustomers,
   groupTeamMembers,
   onClose,
@@ -42,6 +45,7 @@ export const useCreateGroupThreadDrawer = ({
   ) => {
     setGroupDetails((prev) => ({ ...prev, [key]: value }));
   };
+  const channel = useAppSelector(getCurrentChannel);
 
   const onCreateGroupClick = () => {
     createGroupReq({
@@ -51,31 +55,50 @@ export const useCreateGroupThreadDrawer = ({
       body: {
         workspaceId: workspaceId,
         channelName: groupDetails.groupName,
-        channelSubType: groupDetails.grouptype || GroupTypeEnum.BRODCAST,
+        channelType: groupDetails.channelType || GroupTypeEnum.WAGR,
+        ...(groupDetails.channelSubType && {
+          channelSubType: groupDetails.channelSubType,
+        }),
+        ...(openCreateGroupDrawer?.drawer === 'edit'
+          ? { id: channel?.id }
+          : {}),
+
         description: groupDetails.description,
         groupMembers: {
-          teamMembers: groupTeamMembers?.map((teamMember) => ({
-            role: teamMember?.teamMemberRole?.[0]?.title,
-            displayName: teamMember?.name,
-            customerId: teamMember?.id,
-            mobile: teamMember?.mobile,
-          })),
-          customers: groupCustomers?.map((customer) => ({
-            role: 'Customer',
-            customerId: customer?.id,
-            displayName: customer?.displayName,
-            mobile: customer?.mobile,
-          })),
+          members: [
+            ...groupTeamMembers?.map((teamMember) => ({
+              role: teamMember?.teamMemberRole?.[0]?.title,
+              displayName: teamMember?.name,
+              teamMemberId: teamMember?.id,
+              mobile: teamMember?.mobile,
+            })),
+            ...groupCustomers?.map((customer) => ({
+              role: 'Customer',
+              customerId: customer?.id,
+              displayName: customer?.displayName,
+              mobile: customer?.mobile,
+            })),
+          ],
         },
       },
     });
   };
 
   useEffect(() => {
-    if (!drawerOpen) {
+    if (!openCreateGroupDrawer?.open) {
       setGroupDetails(groupDetailsInitialState);
+    } else if (
+      openCreateGroupDrawer?.drawer === 'edit' &&
+      openCreateGroupDrawer?.open
+    ) {
+      setGroupDetails((prev) => ({
+        groupName: channel?.channelName ?? '',
+        channelType: (channel?.channelType as GroupTypeEnum) ?? null,
+        channelSubType: (channel?.channelSubType as GroupSubTypeEnum) ?? null,
+        description: channel?.description ?? '',
+      }));
     }
-  }, [drawerOpen]);
+  }, [openCreateGroupDrawer]);
 
   useEffect(() => {
     if (createGroupRes.isSuccess) {
@@ -98,5 +121,7 @@ export const useCreateGroupThreadDrawer = ({
     isLoading: createGroupRes?.isLoading,
     onCreateGroupClick,
     onUpdateValue,
+    channelType:
+      openCreateGroupDrawer?.drawer === 'edit' ? channel?.channelType : null,
   };
 };
