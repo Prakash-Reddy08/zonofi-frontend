@@ -106,7 +106,7 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
             alt="search"
             onClick={() => setShowSearch(true)}
           />
-          <img src={SVGS.GridView} alt="list-view" onClick={() => {}} />
+          {/* <img src={SVGS.GridView} alt="list-view" onClick={() => {}} /> */}
         </div>
       </div>
     </div>

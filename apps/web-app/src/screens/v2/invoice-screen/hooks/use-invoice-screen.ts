@@ -1,22 +1,29 @@
 import {
   getCustomerInvite,
   Invoice,
+  InvoiceListRequest,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+const PAGE_SIZE = 10;
+
 export const useInvoiceScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
 
   const lastItemRef = useRef<null | HTMLDivElement>(null);
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const [pageNo, setPageNo] = useState(1);
+  const [searchKey, setSearchKey] = useState('');
+  const [debouncedSearchKey, setDebouncedSearchKey] = useState('');
   const [isEmpty, setIsEmpty] = useState<boolean>(false);
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
   const [selectedFilters, setSelectedFilters] = useState<any[]>([]);
   const [showSearch, setShowSearch] = useState(false);
-  const [searchKey, setSearchKey] = useState('');
+  const [appliedChipFilter, setAppliedChipFilter] = useState<string>('');
   const [error, setError] = useState({
     show: false,
     code: null,
@@ -32,84 +39,158 @@ export const useInvoiceScreen = () => {
 
   const isLoading = useMemo(() => {
     return getInvoiceListAPIResponse?.isLoading && pageNo === 1;
-  }, [getInvoiceListAPIResponse, pageNo]);
+  }, [getInvoiceListAPIResponse?.isLoading, pageNo]);
+  const filterChipsList = useMemo(() => {
+    return [
+      {
+        label: 'All',
+        value: 'all',
+        onClick: () => {
+          setAppliedChipFilter('');
+        },
+      },
+    ];
+  }, []);
+  useEffect(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
 
-  const getInvoicesList = (isPageChange?: boolean) => {
+    debounceTimerRef.current = setTimeout(() => {
+      setDebouncedSearchKey(searchKey);
+    }, 500);
+
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, [searchKey]);
+
+  useEffect(() => {
+    if (pageNo !== 1) {
+      setPageNo(1);
+      setInvoiceList([]);
+      setIsEmpty(false);
+    }
+  }, [debouncedSearchKey]);
+
+  useEffect(() => {
+    if (pageNo !== 1) {
+      setPageNo(1);
+      setInvoiceList([]);
+      setIsEmpty(false);
+    }
+  }, [selectedFilters]);
+
+  useEffect(() => {
     setError({
       show: false,
       code: null,
       message: '',
     });
-    if (
-      isPageChange &&
-      getInvoiceListAPIResponse?.isSuccess &&
-      getInvoiceListAPIResponse?.data?.endRecord >=
-        getInvoiceListAPIResponse?.data?.total
-    ) {
-      return;
-    }
-    getInvoiceListAPI({
+
+    const params: InvoiceListRequest = {
       workspaceId: inviteData?.seller?.workspaceId,
       inviteId: inviteData?.inviteId,
-    });
-  };
+      pageNo: pageNo,
+      pageSize: PAGE_SIZE,
+    };
 
-  const onScroll = useCallback(() => {
-    if (lastItemRef && lastItemRef?.current) {
-      const elementInViewport = (element) => {
-        if (!element) return false;
-        const rect = element.getBoundingClientRect();
-
-        return rect.bottom - 10 <= window.innerHeight;
-      };
-      const reachedBottom = elementInViewport(lastItemRef?.current);
-      if (
-        reachedBottom &&
-        !getInvoiceListAPIResponse?.isLoading &&
-        !isPageLoading
-      ) {
-        console.log('reached');
-        setPageNo(pageNo + 1);
-        setIsPageLoading(true);
-      }
+    if (debouncedSearchKey) {
+      params.searchKey = debouncedSearchKey;
     }
+
+    getInvoiceListAPI(params);
   }, [
-    lastItemRef,
-    getInvoiceListAPIResponse?.isLoading,
-    isPageLoading,
     pageNo,
+    debouncedSearchKey,
+    inviteData?.seller?.workspaceId,
+    inviteData?.inviteId,
+    getInvoiceListAPI,
   ]);
 
   useEffect(() => {
-    getInvoicesList(true);
-  }, [pageNo]);
+    if (getInvoiceListAPIResponse?.isSuccess) {
+      const responseData = getInvoiceListAPIResponse.data;
+      const newInvoices = responseData?.invoices || [];
+      const page = getInvoiceListAPIResponse.originalArgs.pageNo || 1;
 
-  useEffect(() => {
-    if (searchKey?.length !== 0) {
-      setSelectedFilters([]);
-      setPageNo(1);
-    } else {
+      if (newInvoices.length === 0) {
+        if (page === 1) {
+          setIsEmpty(true);
+          setInvoiceList([]);
+        }
+        setIsPageLoading(false);
+        return;
+      }
+
+      setInvoiceList((prevList) => {
+        // Page 1: Replace list
+        if (page === 1) {
+          return newInvoices;
+        }
+
+        // Page 2+: Append only if not already present
+        const existingIds = new Set(prevList.map((inv) => inv.id));
+        const uniqueNewInvoices = newInvoices.filter(
+          (inv) => !existingIds.has(inv.id)
+        );
+
+        return [...prevList, ...uniqueNewInvoices];
+      });
+
       setIsEmpty(false);
-      setInvoiceList([]);
-      getInvoicesList();
+      setIsPageLoading(false);
     }
-  }, [searchKey]);
 
-  useEffect(() => {
-    setPageNo(1);
-    setIsEmpty(false);
-    setInvoiceList([]);
-    getInvoicesList();
-  }, [selectedFilters]);
+    if (getInvoiceListAPIResponse?.isError) {
+      setIsPageLoading(false);
+      const errorData = getInvoiceListAPIResponse.error as any;
+      setError({
+        show: true,
+        code: errorData?.status || null,
+        message: errorData?.data?.message || 'An error occurred',
+      });
+    }
+  }, [
+    getInvoiceListAPIResponse?.isSuccess,
+    getInvoiceListAPIResponse?.isError,
+    getInvoiceListAPIResponse?.data,
+    getInvoiceListAPIResponse?.error,
+  ]);
 
-  useEffect(() => {
+  const onScroll = useCallback(() => {
+    if (!lastItemRef?.current) return;
+
+    const elementInViewport = (element: HTMLDivElement) => {
+      const rect = element.getBoundingClientRect();
+      return rect.bottom - 10 <= window.innerHeight;
+    };
+
+    const reachedBottom = elementInViewport(lastItemRef.current);
+
     if (
-      getInvoiceListAPIResponse?.isSuccess &&
-      getInvoiceListAPIResponse?.data?.invoices?.length !== 0
+      reachedBottom &&
+      !getInvoiceListAPIResponse?.isLoading &&
+      !isPageLoading
     ) {
-      setInvoiceList(getInvoiceListAPIResponse?.data?.invoices);
+      // Check if we've reached the end
+      const hasMoreData =
+        getInvoiceListAPIResponse?.data?.endRecord <
+        getInvoiceListAPIResponse?.data?.totalInvoices;
+
+      if (hasMoreData) {
+        setIsPageLoading(true);
+        setPageNo((prev) => prev + 1);
+      }
     }
-  }, [getInvoiceListAPIResponse]);
+  }, [
+    getInvoiceListAPIResponse?.isLoading,
+    getInvoiceListAPIResponse?.data?.endRecord,
+    getInvoiceListAPIResponse?.data?.totalInvoices,
+    isPageLoading,
+  ]);
 
   return {
     showSearch,
@@ -118,6 +199,7 @@ export const useInvoiceScreen = () => {
     setSearchKey,
     filters: [],
     selectedFilters,
+    setSelectedFilters,
     invoiceList,
     isEmpty,
     setIsEmpty,
@@ -129,5 +211,6 @@ export const useInvoiceScreen = () => {
     onScroll,
     lastItemRef,
     getInvoiceListAPIResponse,
+    isPageLoading,
   };
 };

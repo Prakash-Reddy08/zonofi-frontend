@@ -157,6 +157,8 @@ import CanvasShape from './svgs/canvas-shape.svg';
 import CanvasShapeActive from './svgs/canvas-shape-active.svg';
 import CopyIconGray from './svgs/copy.svg';
 import BankIcon from './svgs/bank-icon.svg';
+import InvoicePartiallyPaid from './svgs/invoice-partially-paid.svg';
+import InvoicePaid from './svgs/invoice-paid.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -300,6 +302,8 @@ export const SVGS = {
   CanvasShapeActive,
   CopyIconGray,
   BankIcon,
+  InvoicePartiallyPaid,
+  InvoicePaid,
 };
 
 export const PNGS = {

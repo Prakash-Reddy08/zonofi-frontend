@@ -19,14 +19,13 @@ export const InvoiceScreen: React.FC = () => {
     selectedFilters,
     invoiceList,
     isEmpty,
-    setIsEmpty,
     error,
-    setError,
     isLoading,
     pageNo,
     lastItemRef,
     onScroll,
     getInvoiceListAPIResponse,
+    isPageLoading,
   } = useInvoiceScreen();
 
   return (
@@ -80,9 +79,13 @@ export const InvoiceScreen: React.FC = () => {
         <>
           <div className="invoice-list" onTouchMove={onScroll}>
             <InvoiceList invoiceList={invoiceList} />
-            <div ref={lastItemRef} className="lastItemRef" />
+            <div
+              ref={lastItemRef}
+              className="lastItemRef"
+              style={{ backgroundColor: 'transparent' }}
+            />
           </div>
-          {getInvoiceListAPIResponse?.isLoading && pageNo !== 1 && (
+          {isPageLoading && (
             <div className="invoice-screen-list-loading font-primary">
               <LoadingSpinner size={'small'} />
             </div>
