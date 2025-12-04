@@ -817,6 +817,9 @@ export const useCreateOrderWorkbook = ({
           if (isUndefined(row?.productVariantId)) {
             return '-';
           }
+          if (!isUndefined(row?.discountedPrice)) {
+            return getFormattedAmount(row?.discountedPrice);
+          }
           return getFormattedAmount(row?.price);
         },
         cellClass: 'price-input-field primary-font-regular',
@@ -1007,6 +1010,7 @@ export const useCreateOrderWorkbook = ({
       const isEmptyRow = !rowData?.productVariantId && !rowData?.poFileLineId;
 
       if (key === 'Tab' && !dropdownState.open && isEmptyRow) {
+        if (cartAPIResponse?.data?.files?.length === 0) return;
         event?.event?.preventDefault();
         event?.event?.stopPropagation();
 
