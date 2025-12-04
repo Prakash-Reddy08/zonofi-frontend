@@ -275,6 +275,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                 onAddCustomer={onAddCustomer}
                 onAddMembersClick={onAddMembersClick}
                 onClose={onClose}
+                onIdentifyPress={onIdentifyPress}
                 openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
                 setSelectedTab={setSelectedTab}
                 setTagCustomerWarningData={setTagCustomerWarningData}
