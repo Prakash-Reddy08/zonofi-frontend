@@ -50,6 +50,7 @@ interface AddMemberToGroupDrawerProps {
   resetTrigger?: number | string | boolean;
   useInternalHandler?: boolean;
   setUpdateGuestModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  addGuestCustomer?: () => void;
 }
 
 export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
@@ -71,6 +72,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   resetTrigger,
   useInternalHandler = false,
   setUpdateGuestModal,
+  addGuestCustomer,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -633,7 +635,12 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 <span className="add-member-to-group-drawer-footer-edit-title primary-font-regular">
                   Can't find a customer for given number{' '}
                 </span>
-                <ZoButton onClick={() => {}} label={'Add a New Customer'} />
+                <ZoButton
+                  onClick={() => {
+                    addGuestCustomer && addGuestCustomer();
+                  }}
+                  label={'Add a New Customer'}
+                />
               </div>
             ) : (
               <>
