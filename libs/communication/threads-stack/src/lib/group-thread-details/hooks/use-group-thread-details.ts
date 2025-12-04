@@ -45,6 +45,7 @@ export const useGroupThreadDetails = ({
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
   const [subTypeError, setSubTypeError] = useState<string>('');
+  const [selectedDetailsTab, setSelectedDetailsTab] = useState<number>(0);
 
   const { getChannelDetails } = useGetChannelDetails({});
 
@@ -58,6 +59,17 @@ export const useGroupThreadDetails = ({
     BROD: 'Broadcast',
     CAPI: 'CloudAPI',
   };
+
+  const tabs = [
+    {
+      tabName: 'Summary',
+      tabIcon: SHARED_SVGS.otherInfoBlue,
+    },
+    {
+      tabName: 'Details',
+      tabIcon: SHARED_SVGS.detailsBlue,
+    },
+  ];
 
   const bottomListItems = [
     {
@@ -241,10 +253,13 @@ export const useGroupThreadDetails = ({
     onUpdateChannelSubtype,
     profilePic: channel?.profilePic,
     selectedCustomer,
+    selectedDetailsTab,
     setChannelSubtype,
     setSelectedCustomer,
+    setSelectedDetailsTab,
     setShowSubtypeEdit,
     showSubtypeEdit,
+    tabs,
     taggedCustomerId: channel?.customerId || '',
     teamMembers: channel?.teamMembers || [],
     topListItems,
