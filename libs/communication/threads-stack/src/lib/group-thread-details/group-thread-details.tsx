@@ -7,9 +7,11 @@ import { Avatar } from '@zonofi/chats-web';
 import {
   ChannelTypeEnum,
   dispatch,
+  updateGuestDetails,
   GroupSubTypeEnum,
   updateNonPlatformCustomerData,
   updateOpenDrawer,
+  updateTeamMemberDrawer,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
@@ -32,6 +34,8 @@ interface GroupThreadDetailsProps {
     phoneNumber: string
   ) => void;
   setSelectedTab: (tab: SelectedTabEnum) => void;
+  setOpenAddMembersDrawer?: (args: { open: boolean; type: string }) => void;
+
   setTagCustomerWarningData?: ({
     open,
     content,
@@ -52,6 +56,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
   setSelectedTab,
   setTagCustomerWarningData,
   setGroupCreationToast,
+  setOpenAddMembersDrawer,
 }) => {
   const {
     bottomListItems,
@@ -83,6 +88,25 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
   });
 
   const MEMBER_MENU_OPTIONS = [
+    {
+      title: 'Find & Update Customer',
+      icon: SHARED_SVGS.SearchIcon,
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        dispatch(
+          updateGuestDetails({
+            id,
+            name: displayName,
+            mobile: phoneNumber,
+          })
+        );
+        setOpenAddMembersDrawer &&
+          setOpenAddMembersDrawer({
+            open: true,
+            type: 'edit',
+          });
+      },
+      showFor: ['nonPlatform'],
+    },
     {
       title: 'Add as customer',
       icon: SHARED_SVGS.AddCustomerIcon,

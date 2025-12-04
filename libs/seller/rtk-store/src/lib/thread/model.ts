@@ -563,6 +563,7 @@ export interface UpdateGroupMembersRequest {
     channelId: string;
     workspaceId: string;
     groupMembers?: {
+      inviteDetailsUpdate?: any;
       updateMembers?: {
         teamMemberId?: string;
         customerId?: string;
