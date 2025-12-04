@@ -18,6 +18,8 @@ import {
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
+  useUpdateGroupMembersMutation,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import { appendCountryCode, getPhoneMaxLength } from '@zonofi/common';
 import { useGetChannelDetails } from '@zonofi/chats-common';
@@ -147,15 +149,18 @@ export const useAddSalesTeamDrawer = (
     getNonPlatformTeamMemberData
   );
 
-  const [
-    addChannelMemberNonPlatformAPI,
-    addChannelMemberNonPlatformAPIResponse,
-  ] = useAddChannelMemberNonPlatformMutation();
+  const [updateGroupMembersAPI, updateGroupMembersAPIResponse] =
+    useUpdateGroupMembersMutation();
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
 
   React.useEffect(() => {
-    if (addChannelMemberNonPlatformAPIResponse?.isSuccess) {
+    if (updateGroupMembersAPIResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: 'Team member added to group successfully!',
+        })
+      );
       dispatch(
         updateNonPlatformTeamMemberData({
           id: '',
@@ -165,17 +170,26 @@ export const useAddSalesTeamDrawer = (
       );
       getChannelDetails(currentChannelId);
     }
-  }, [addChannelMemberNonPlatformAPIResponse]);
+  }, [updateGroupMembersAPIResponse]);
 
   useEffect(() => {
     if (createTeamMemberResponse?.isSuccess) {
       if (currentChannelId) {
-        addChannelMemberNonPlatformAPI({
-          nonPlatformMemberId: nonPlatformTeamMemberData?.id || '',
-          sellerWorkspaceId: workspaceId,
-          payload: {
+        updateGroupMembersAPI({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
             channelId: currentChannelId,
-            teamMemberId: createTeamMemberResponse?.data?.teamMember?.id,
+            workspaceId: workspaceId,
+            groupMembers: {
+              updateMembers: [
+                {
+                  teamMemberId: createTeamMemberResponse?.data?.teamMember?.id,
+                  id: nonPlatformTeamMemberData?.id || '',
+                },
+              ],
+            },
           },
         });
       }
