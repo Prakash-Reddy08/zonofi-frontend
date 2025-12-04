@@ -8,6 +8,7 @@ import {
   InvoiceHeader,
   InvoiceList,
 } from '@zonofi/zono-money-whatsapp-stack';
+import { InvoiceStatusChips } from '../invoice-status-chips/invoice-status-chips';
 
 export const InvoiceScreen: React.FC = () => {
   const {
@@ -26,6 +27,8 @@ export const InvoiceScreen: React.FC = () => {
     onScroll,
     getInvoiceListAPIResponse,
     isPageLoading,
+    statusChips,
+    appliedStatusFilter,
   } = useInvoiceScreen();
 
   return (
@@ -62,6 +65,10 @@ export const InvoiceScreen: React.FC = () => {
           <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
+      <InvoiceStatusChips
+        selectedStatus={appliedStatusFilter}
+        statusChips={statusChips}
+      />
       {isLoading ? (
         <div className="invoice-screen-loading">
           <LoadingSpinner />

@@ -2,9 +2,11 @@ import {
   getCustomerInvite,
   Invoice,
   InvoiceListRequest,
+  InvoiceStatusNames,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
+import { startCase } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const PAGE_SIZE = 10;
@@ -23,7 +25,7 @@ export const useInvoiceScreen = () => {
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
   const [selectedFilters, setSelectedFilters] = useState<any[]>([]);
   const [showSearch, setShowSearch] = useState(false);
-  const [appliedChipFilter, setAppliedChipFilter] = useState<string>('');
+  const [appliedStatusFilter, setAppliedStatusFilter] = useState<string>('');
   const [error, setError] = useState({
     show: false,
     code: null,
@@ -37,18 +39,23 @@ export const useInvoiceScreen = () => {
   const [getInvoiceListAPI, getInvoiceListAPIResponse] =
     useLazyGetInvoiceListQuery();
 
-  const isLoading = useMemo(() => {
-    return getInvoiceListAPIResponse?.isLoading && pageNo === 1;
-  }, [getInvoiceListAPIResponse?.isLoading, pageNo]);
-  const filterChipsList = useMemo(() => {
+  const isLoading = getInvoiceListAPIResponse?.isFetching && pageNo === 1;
+  const statusChips = useMemo(() => {
     return [
       {
         label: 'All',
-        value: 'all',
+        value: '',
         onClick: () => {
-          setAppliedChipFilter('');
+          setAppliedStatusFilter('');
         },
       },
+      ...Object.entries(InvoiceStatusNames).map(([key, value]) => ({
+        label: startCase(value),
+        value: key,
+        onClick: () => {
+          setAppliedStatusFilter(key);
+        },
+      })),
     ];
   }, []);
   useEffect(() => {
@@ -73,15 +80,7 @@ export const useInvoiceScreen = () => {
       setInvoiceList([]);
       setIsEmpty(false);
     }
-  }, [debouncedSearchKey]);
-
-  useEffect(() => {
-    if (pageNo !== 1) {
-      setPageNo(1);
-      setInvoiceList([]);
-      setIsEmpty(false);
-    }
-  }, [selectedFilters]);
+  }, [debouncedSearchKey, appliedStatusFilter]);
 
   useEffect(() => {
     setError({
@@ -95,6 +94,7 @@ export const useInvoiceScreen = () => {
       inviteId: inviteData?.inviteId,
       pageNo: pageNo,
       pageSize: PAGE_SIZE,
+      invoiceStatus: [appliedStatusFilter],
     };
 
     if (debouncedSearchKey) {
@@ -105,6 +105,7 @@ export const useInvoiceScreen = () => {
   }, [
     pageNo,
     debouncedSearchKey,
+    appliedStatusFilter,
     inviteData?.seller?.workspaceId,
     inviteData?.inviteId,
     getInvoiceListAPI,
@@ -212,5 +213,7 @@ export const useInvoiceScreen = () => {
     lastItemRef,
     getInvoiceListAPIResponse,
     isPageLoading,
+    statusChips,
+    appliedStatusFilter,
   };
 };
