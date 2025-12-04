@@ -28,6 +28,7 @@ export interface CustomWebpackOptions {
 export function applyCommonConfig(
   config: Configuration,
   appName: string,
+  isDevelopment: boolean,
   customOptions: CustomWebpackOptions = {}
 ): Configuration {
   console.log(`using webpack - ${appName}`);
@@ -66,7 +67,7 @@ export function applyCommonConfig(
 
   config.plugins.push(
     new webpack.DefinePlugin({
-      __DEV__: process.env.NODE_ENV !== 'production',
+      __DEV__: isDevelopment,
       ...Object.keys(envObject).reduce(
         (acc, key) => {
           acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
