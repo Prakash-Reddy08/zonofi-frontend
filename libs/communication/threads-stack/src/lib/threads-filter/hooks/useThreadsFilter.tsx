@@ -976,7 +976,9 @@ export const useThreadsFilter = () => {
   const onApplyFilter = () => {
     let channelType =
       threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
-        ? ['C']
+        ? localAppliedFilters?.channelType
+          ? localAppliedFilters?.channelType
+          : ['C']
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
           ? ['THT']
           : ['THG'];
