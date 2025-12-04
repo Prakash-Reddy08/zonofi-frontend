@@ -223,7 +223,11 @@ export const useProductScreen = ({ extraComponents }) => {
   let tempColumnConfig = useMemo(() => {
     if (
       userType === 'principal' &&
-      (categoryEdit || enableProducts || disableProducts || deleteProducts)
+      (categoryEdit ||
+        enableProducts ||
+        disableProducts ||
+        deleteProducts ||
+        shareCatalogueOpen)
     ) {
       const modifiedConfig: Record<any, ColumnConfig> = {
         ...productsConfig,
@@ -248,7 +252,13 @@ export const useProductScreen = ({ extraComponents }) => {
     } else {
       return productsConfig;
     }
-  }, [categoryEdit, enableProducts, disableProducts, deleteProducts]);
+  }, [
+    categoryEdit,
+    enableProducts,
+    disableProducts,
+    deleteProducts,
+    shareCatalogueOpen,
+  ]);
 
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {

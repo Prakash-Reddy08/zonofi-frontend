@@ -58,6 +58,7 @@ export const FIELD_OPS_ROUTES = {
   UPLOAD: '/upload',
   DAYBOOK: '/daybook',
   DISPATCH_NOTES: '/daybook/dispatch-notes',
+  DISPATCH_NOTE_DETAILS: '/daybook/dispatch-notes/:dispatchNoteId',
   ORDERS_LIST: '/daybook/orders',
   INVOICES_LIST: '/daybook/invoices',
   PAYMENT: '/daybook/payments',
@@ -74,4 +75,5 @@ export const FIELD_OPS_ROUTES = {
   ISSUE_DETAILS: '/daybook/issues/details',
   OFFLINE_CART: '/cart/:customerId',
   OFFLINE_CART_LIST: '/cart',
+  LEDGER_VIEW: '/customers/:customerId/ledger',
 };

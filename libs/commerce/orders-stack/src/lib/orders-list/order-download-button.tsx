@@ -1,5 +1,11 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ThemeContext, CustomPopUp, colors } from '@zonofi/shared';
+import {
+  CustomSvg,
+  ThemeContext,
+  CustomPopUp,
+  colors,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import React, { useContext, useState, useRef } from 'react';
 import { FlatList } from 'react-native';
 import { View, StyleSheet, Text, TouchableOpacity, Image } from 'react-native';
@@ -117,7 +123,8 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              padding: '8px 16px',
+              gap: 8,
+              padding: '10px 16px',
               borderRadius: 4,
               cursor: 'pointer',
               backgroundColor:
@@ -126,11 +133,10 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             }}
           >
             <img
-              src={SVGS.DownloadPath}
+              src={SHARED_SVGS.Download}
               style={{
-                width: 16,
-                height: 16,
-                marginRight: 12,
+                width: 20,
+                height: 20,
               }}
             />
             <Text
@@ -138,7 +144,9 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
                 color: theme.text.primary,
                 fontSize: 16,
                 ...theme.fontConfig.regular,
+                fontWeight: 400,
               }}
+              id="generic-table-cell-text"
             >
               Order Receipt
             </Text>
@@ -154,7 +162,8 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              padding: '8px 16px',
+              gap: 8,
+              padding: '10px 16px',
               borderRadius: 4,
               cursor: 'pointer',
               backgroundColor:
@@ -163,11 +172,10 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             }}
           >
             <img
-              src={SVGS.DownloadPath}
+              src={SHARED_SVGS.Download}
               style={{
-                width: 16,
-                height: 16,
-                marginRight: 12,
+                width: 20,
+                height: 20,
               }}
             />
             <Text
@@ -175,7 +183,9 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
                 color: theme.text.primary,
                 fontSize: 16,
                 ...theme.fontConfig.regular,
+                fontWeight: 400,
               }}
+              id="generic-table-cell-text"
             >
               Order Details
             </Text>
@@ -191,7 +201,8 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              padding: '8px 16px',
+              gap: 8,
+              padding: '10px 16px',
               borderRadius: 4,
               cursor: 'pointer',
               backgroundColor:
@@ -202,9 +213,8 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             <img
               src={SVGS.DownloadPath}
               style={{
-                width: 16,
-                height: 16,
-                marginRight: 12,
+                width: 20,
+                height: 20,
               }}
             />
             <Text
@@ -212,7 +222,9 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
                 color: theme.text.primary,
                 fontSize: 16,
                 ...theme.fontConfig.regular,
+                fontWeight: 400,
               }}
+              id="generic-table-cell-text"
             >
               Order CSV
             </Text>
@@ -228,7 +240,8 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              padding: '8px 16px',
+              gap: 8,
+              padding: '10px 16px',
               borderRadius: 4,
               cursor: 'pointer',
               backgroundColor:
@@ -239,9 +252,8 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             <img
               src={SVGS.DownloadPath}
               style={{
-                width: 16,
-                height: 16,
-                marginRight: 12,
+                width: 20,
+                height: 20,
               }}
             />
             <Text
@@ -249,7 +261,9 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
                 color: theme.text.primary,
                 fontSize: 16,
                 ...theme.fontConfig.regular,
+                fontWeight: 400,
               }}
+              id="generic-table-cell-text"
             >
               Order XLSX
             </Text>

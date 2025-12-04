@@ -24,6 +24,7 @@ import {
   getCurrentChannelId,
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
+  useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -37,6 +38,7 @@ import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
 import { appendCountryCode } from '@zonofi/common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -137,11 +139,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
 
-  const [
-    addChannelMemberNonPlatformAPI,
-    addChannelMemberNonPlatformAPIResponse,
-  ] = useAddChannelMemberNonPlatformMutation();
+  const [updateGroupMembersAPI, updateGroupMembersAPIResponse] =
+    useUpdateGroupMembersMutation();
   const currentChannelId = useAppSelector(getCurrentChannelId);
+  const { getChannelDetails } = useGetChannelDetails({});
+
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
       setIsOpenDrawer({ open: true, type: 'new' });
@@ -601,14 +603,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [updateCustomerResponse]);
 
   useEffect(() => {
-    if (addChannelMemberNonPlatformAPIResponse?.isSuccess) {
+    if (updateGroupMembersAPIResponse?.isSuccess) {
       dispatch(
         showToast({
           message: 'Customer added to group successfully!',
         })
       );
+      getChannelDetails(currentChannelId);
     }
-  }, [addChannelMemberNonPlatformAPIResponse]);
+  }, [updateGroupMembersAPIResponse]);
 
   useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
@@ -623,12 +626,22 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       );
 
       if (nonPlatformCustomerData?.id) {
-        addChannelMemberNonPlatformAPI({
-          nonPlatformMemberId: nonPlatformCustomerData?.id,
-          sellerWorkspaceId: workspaceId,
-          payload: {
+        updateGroupMembersAPI({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
             channelId: currentChannelId,
-            customerId: createNewCustomerAPIResponse?.data?.data?.inviteId,
+            workspaceId: workspaceId,
+            groupMembers: {
+              updateMembers: [
+                {
+                  customerId:
+                    createNewCustomerAPIResponse?.data?.data?.inviteId,
+                  id: nonPlatformCustomerData?.id,
+                },
+              ],
+            },
           },
         });
       }
