@@ -24,6 +24,7 @@ import {
   PaymentAdvice,
   InvoicePreviewScreen,
   InvoiceScreen,
+  PaymentScreen,
 } from '../../screens';
 import {
   APP_TYPE,
@@ -185,6 +186,9 @@ export const AppNavigator: React.FC = () => {
         </Route>
         <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreenV2 />}>
           <Route path=":orderId" element={<OrderDetailsScreenV2 />} />
+        </Route>
+        <Route path={WEBROUTES.PAYMENTS} element={<PaymentScreen />}>
+          <Route path=":paymentId" element={<PaymentScreen />} />
         </Route>
         <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />}>
           <Route path=":invoiceId" element={<InvoiceScreen />} />
