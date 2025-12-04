@@ -74,6 +74,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     showSubtypeEdit,
     taggedCustomerId,
     teamMembers,
+    topListItems,
     subTypeLabels,
     subTypeError,
     existenChannelSubType,
@@ -339,11 +340,20 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             )}
         </div>
 
-        <div className="group-media">
-          {bottomListItems?.map((item, index) => (
-            <>
-              <div className="group-media-item" onClick={item?.action}>
-                <div className="group-media-item-left">
+        {channelSubtype === GroupSubTypeEnum.CUST && (
+          <div className="group-commerce">
+            {topListItems?.map((item, index) => (
+              <div
+                className="group-commerce-item"
+                onClick={item?.action}
+                key={index}
+                style={{
+                  ...(index !== topListItems.length - 1
+                    ? { borderBottom: '1px solid #d9d9d9' }
+                    : {}),
+                }}
+              >
+                <div className="group-commerce-item-left">
                   <img src={item?.icon} alt="*" />
                   <span className="comms-font-size-regular primary-font-regular">
                     {item?.name}
@@ -351,7 +361,25 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                 </div>
                 <img src={SHARED_SVGS.ToggleClose} alt="right-arrow" />
               </div>
-            </>
+            ))}
+          </div>
+        )}
+
+        <div className="group-media">
+          {bottomListItems?.map((item, index) => (
+            <div
+              className="group-media-item"
+              onClick={item?.action}
+              key={index}
+            >
+              <div className="group-media-item-left">
+                <img src={item?.icon} alt="*" />
+                <span className="comms-font-size-regular primary-font-regular">
+                  {item?.name}
+                </span>
+              </div>
+              <img src={SHARED_SVGS.ToggleClose} alt="right-arrow" />
+            </div>
           ))}
         </div>
 
