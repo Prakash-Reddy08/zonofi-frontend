@@ -5,9 +5,15 @@ import moment from 'moment';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { ToolTip } from '../helper/toolTip';
-import { useLazyGetSyncWorkspaceQuery } from '@zonofi/sync-store';
+import {
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetSyncWorkspaceQuery,
+} from '@zonofi/sync-store';
 import { toast } from 'react-toastify';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
+import { processSyncSettingsAndUpdatePreferences } from '../helper/utils';
 
 const AlterIdWarningTooltip: React.FC<{
   isVisible: boolean;
@@ -120,6 +126,8 @@ const TallyConfiguration: React.FC<Props> = ({
   const [getSyncWorkspace, { isLoading: isSyncing }] =
     useLazyGetSyncWorkspaceQuery();
   const [isSyncComplete, setIsSyncComplete] = useState(false);
+  const userData = useAppSelector(getUserData);
+  const sellerWorkspaceId = userData.workspaceId;
 
   useEffect(() => {
     if (!salesOrderDate && latestAuditLogDate) {
@@ -134,7 +142,7 @@ const TallyConfiguration: React.FC<Props> = ({
         const preferences = await window.electron?.getPreferences();
         const syncComplete = preferences?.settings?.syncComplete || false;
         setIsSyncComplete(syncComplete);
-        handleSyncDate();
+        handlePreferenceFile();
       } catch (error) {
         console.error('Error loading syncComplete from preferences:', error);
       }
@@ -142,7 +150,7 @@ const TallyConfiguration: React.FC<Props> = ({
     loadSyncComplete();
   }, []);
 
-  const handleSyncDate = async () => {
+  const handlePreferenceFile = async () => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
@@ -150,44 +158,44 @@ const TallyConfiguration: React.FC<Props> = ({
 
       const response = await getSyncWorkspace({
         params: {
-          sellerWorkspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId || sellerWorkspaceId,
         },
       }).unwrap();
 
-      if (response?.syncDate) {
-        const syncDate = response.syncDate;
-        const { dateObj, formattedDate } =
-          formatSyncDateForPreferences(syncDate);
+      const responseWithAny = response as any;
+      const syncSettings = responseWithAny?.syncSettings;
 
-        setStartDate(dateObj);
-        onChangeVal('startDate', formattedDate);
+      if (!syncSettings) {
+        console.log('empty sync settings');
+        return;
+      }
 
-        const updatedPreferences = {
-          ...preferences,
-          settings: {
-            ...(preferences?.settings || {}),
-            startDate: formattedDate,
-          },
-        };
+      const { settingsToUpdate, updatedPreferences } =
+        processSyncSettingsAndUpdatePreferences(syncSettings, preferences);
 
-        // @ts-ignore
-        await window.electron
-          .setPreferences(updatedPreferences)
-          .catch((err) => {
-            console.error('Failed to update startDate in preferences:', err);
-          });
-
-        // Refresh Redux store to ensure UI reflects the updated data
-        if (getDataFromPrefAndUpdateStore) {
-          await getDataFromPrefAndUpdateStore();
+      Object.keys(settingsToUpdate).forEach((key) => {
+        if (config.hasOwnProperty(key)) {
+          onChangeVal(key, settingsToUpdate[key]);
         }
+      });
+
+      if (settingsToUpdate.startDate) {
+        const { dateObj } = formatSyncDateForPreferences(
+          settingsToUpdate.startDate
+        );
+        setStartDate(dateObj);
+      }
+
+      // @ts-ignore
+      await window.electron.setPreferences(updatedPreferences).catch((err) => {
+        console.error('Failed to update preferences:', err);
+      });
+
+      if (getDataFromPrefAndUpdateStore) {
+        await getDataFromPrefAndUpdateStore();
       }
     } catch (error) {
-      console.error('Error fetching sync date:', error);
-      toast.error('Failed to fetch sync date', {
-        position: 'top-right',
-        autoClose: 3000,
-      });
+      console.error('Error fetching sync workspace data:', error);
     }
   };
 
@@ -393,7 +401,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={handleSyncDate}
+                  onClick={handlePreferenceFile}
                   disabled={isSyncing}
                   style={{
                     padding: '6px 16px',

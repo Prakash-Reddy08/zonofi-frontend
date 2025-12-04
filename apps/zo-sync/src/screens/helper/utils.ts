@@ -71,3 +71,47 @@ export const callSyncWorkspace = async (
     console.error('Error calling syncWorkspace:', error);
   }
 };
+
+export const processSyncSettingsAndUpdatePreferences = (
+  syncSettings: any,
+  preferences: any
+): { settingsToUpdate: any; alterIdUpdates: any; updatedPreferences: any } => {
+  const alterIdFields = [
+    'PRODUCT_ALTERID',
+    'CUSTOMER_ALTERID',
+    'VOUCHERS_ALTERID',
+    'VOUCHERS_PRODUCTS_ALTERID',
+    'VOUCHERS_CUSTOMERS_ALTERID',
+    'TEMP_PRODUCT_ALTERID',
+    'TEMP_CUSTOMER_ALTERID',
+    'TEMP_VOUCHERS_ALTERID',
+    'TEMP_VOUCHERS_PRODUCTS_ALTERID',
+    'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
+  ];
+
+  const excludedFields = [...alterIdFields, 'userData'];
+
+  const settingsToUpdate: any = {};
+  const alterIdUpdates: any = {};
+
+  Object.keys(syncSettings).forEach((key) => {
+    if (alterIdFields.includes(key)) {
+      alterIdUpdates[key] = syncSettings[key];
+    } else if (!excludedFields.includes(key)) {
+      settingsToUpdate[key] = syncSettings[key];
+    }
+  });
+
+  const updatedPreferences = {
+    ...preferences,
+    userData: preferences?.userData,
+    settings: settingsToUpdate,
+    ...alterIdUpdates,
+  };
+
+  return {
+    settingsToUpdate,
+    alterIdUpdates,
+    updatedPreferences,
+  };
+};
