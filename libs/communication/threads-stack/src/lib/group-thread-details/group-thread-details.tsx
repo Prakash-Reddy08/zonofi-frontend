@@ -9,6 +9,7 @@ import {
   dispatch,
   GroupSubTypeEnum,
   updateNonPlatformCustomerData,
+  updateNonPlatformTeamMemberData,
   updateOpenDrawer,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
@@ -103,7 +104,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       icon: SHARED_SVGS.AddCircleBlackIcon,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
         dispatch(
-          updateNonPlatformCustomerData({
+          updateNonPlatformTeamMemberData({
             id: id,
             displayName: displayName,
             phoneNumber: phoneNumber,

@@ -20,6 +20,7 @@ import {
   useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
 import { appendCountryCode, getPhoneMaxLength } from '@zonofi/common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 const validationResultInitialState: ValidationResult = {
   error: false,
@@ -151,6 +152,7 @@ export const useAddSalesTeamDrawer = (
     addChannelMemberNonPlatformAPIResponse,
   ] = useAddChannelMemberNonPlatformMutation();
   const currentChannelId = useAppSelector(getCurrentChannelId);
+  const { getChannelDetails } = useGetChannelDetails({});
 
   React.useEffect(() => {
     if (addChannelMemberNonPlatformAPIResponse?.isSuccess) {
@@ -161,6 +163,7 @@ export const useAddSalesTeamDrawer = (
           phoneNumber: '',
         })
       );
+      getChannelDetails(currentChannelId);
     }
   }, [addChannelMemberNonPlatformAPIResponse]);
 
