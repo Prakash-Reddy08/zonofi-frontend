@@ -25,7 +25,7 @@ export function applyDevConfig(
   );
 
   // NOW apply base common configuration (which adds custom SVG, fonts, and babel rules)
-  config = applyCommonConfig(config, `dev - ${appName}`, customOptions);
+  config = applyCommonConfig(config, `dev - ${appName}`, true, customOptions);
 
   // Development-specific watch options
   config.watchOptions = {

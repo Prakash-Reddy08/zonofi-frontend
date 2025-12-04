@@ -14,27 +14,42 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
     caption,
     generateLinkParams,
   } = props;
+
   const [imageSrc, setImageSrc] = useState<string | null>(null);
 
   const { handleMedia, isLoading } = useMediaHandler({
     ...props,
     onRender: async (url) => {
-      // Try to load the blob and set image source
-      const blobUrl = await loadImageBlob(messageId, url);
+      try {
+        const isPrivate = url.includes('?');
 
-      if (!blobUrl) {
-        console.warn('Failed to load image blob, forcing S3 retry via handler');
+        if (!isPrivate) {
+          // ✅ Public image: use URL directly, skip blob + cache
+          setImageSrc(url);
+          return;
+        }
+
+        // ✅ Private image: use blob caching
+        const blobUrl = await loadImageBlob(messageId, url);
+        if (!blobUrl) {
+          console.warn(
+            'Failed to load image blob, forcing S3 retry via handler'
+          );
+          await handleMedia('render', true);
+          return;
+        }
+
+        setImageSrc(blobUrl);
+      } catch (err) {
+        console.error('Error in onRender:', err);
         await handleMedia('render', true);
-        return;
       }
-
-      setImageSrc(blobUrl);
     },
   });
 
+  // ✅ Load cached image or trigger render
   useEffect(() => {
     const cached = getCachedImageBlob(messageId);
-
     if (cached) {
       setImageSrc(cached);
       return;
@@ -54,9 +69,9 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
 
   const handleImageError = async () => {
     console.warn(
-      'Image element failed to load — retrying once via media handler'
+      'Image failed to load — retrying via media handler (forced S3)'
     );
-    await handleMedia('render', true); // force S3 retry handled internally
+    await handleMedia('render', true);
   };
 
   return (
@@ -72,7 +87,9 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
           onClick={openImage}
         />
       )}
+
       {caption && <div className="image-caption">{caption}</div>}
+
       {generateLinkParams && (
         <button
           className="download-button"
