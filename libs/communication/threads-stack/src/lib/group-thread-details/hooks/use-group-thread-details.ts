@@ -76,6 +76,30 @@ export const useGroupThreadDetails = ({
     // },
   ];
 
+  const topListItems = [
+    {
+      icon: SHARED_SVGS.Order,
+      name: 'Order',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.ORDERS);
+      },
+    },
+    {
+      icon: SHARED_SVGS.Invoice,
+      name: 'Invoices',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.INVOICES);
+      },
+    },
+    {
+      icon: SHARED_SVGS.Payment,
+      name: 'Payments',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.PAYMENTS);
+      },
+    },
+  ];
+
   const onRemoveCustomerFromGroup = (id: string) => {
     updateGroupMembersReq({
       params: {
@@ -223,6 +247,7 @@ export const useGroupThreadDetails = ({
     showSubtypeEdit,
     taggedCustomerId: channel?.customerId || '',
     teamMembers: channel?.teamMembers || [],
+    topListItems,
     subTypeLabels,
     subTypeError,
     channel,
