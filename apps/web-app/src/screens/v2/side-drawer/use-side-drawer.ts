@@ -36,6 +36,14 @@ export const useSideDrawer = () => {
         },
         icon: SVGS.InvoiceIconOutlineBlack,
       },
+      {
+        label: 'Payments',
+        onClick: () => {
+          navigate(addRequiredParams(WEBROUTES.PAYMENTS));
+          dispatch(updateIsSideDrawerOpen(false));
+        },
+        icon: SVGS.PaymentOutlineBlack,
+      },
     ];
   }, []);
   return {
