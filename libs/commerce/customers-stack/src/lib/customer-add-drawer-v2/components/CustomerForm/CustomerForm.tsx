@@ -413,7 +413,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   inputVariant="phone"
                   placeholder="Mobile Number"
                   value={formData.mobile}
-                  disabled={isEdit}
                   showIcon={customerDetailsValidation['mobile'].error}
                   error={customerDetailsValidation['mobile'].error}
                   helperText={
@@ -448,7 +447,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 inputVariant="phone"
                 placeholder="Mobile Number"
                 value={formData.mobile2}
-                disabled={isEdit}
                 inputFieldProps={{
                   name: 'mobile2',
                   onChange: (e: { target: { value: string } }) => {
