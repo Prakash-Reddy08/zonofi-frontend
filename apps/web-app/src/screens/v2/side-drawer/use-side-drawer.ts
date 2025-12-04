@@ -26,7 +26,7 @@ export const useSideDrawer = () => {
           navigate(addRequiredParams(WEBROUTES.CATALOGUE));
           dispatch(updateIsSideDrawerOpen(false));
         },
-        icon: SVGS.CatalogueIcon,
+        icon: SVGS.CatalogueOutlineBlack,
       },
       {
         label: 'Invoices',
@@ -34,7 +34,7 @@ export const useSideDrawer = () => {
           navigate(addRequiredParams(WEBROUTES.INVOICE_SCREEN));
           dispatch(updateIsSideDrawerOpen(false));
         },
-        icon: SVGS.InvoiceIconOutline,
+        icon: SVGS.InvoiceIconOutlineBlack,
       },
     ];
   }, []);
