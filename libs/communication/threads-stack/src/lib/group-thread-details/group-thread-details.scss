@@ -122,28 +122,36 @@
           width: 150px;
         }
       }
+      &-customer-list {
+        display: flex;
+        flex-direction: column;
+        margin-top: 8px;
+        &-title {
+          color: #8c8c8c;
+          font-size: 12px;
+          line-height: 16px;
+          letter-spacing: 0px;
+        }
+      }
+
       &-customer {
         display: flex;
         flex-direction: row;
         gap: 8px;
-        margin-top: 8px;
         align-items: center;
         &-container {
           display: flex;
           flex-direction: column;
           &-title {
-            color: #8c8c8c;
-            font-size: 12px;
-            line-height: 16px;
+            color: #000;
+            font-size: 14px;
+            line-height: 20px;
             letter-spacing: 0px;
           }
           &-description {
-            color: #262626;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-            font-size: 14px;
-            line-height: 20px;
+            color: #8c8c8c;
+            font-size: 12px;
+            line-height: 16px;
             letter-spacing: 0px;
           }
         }
@@ -178,7 +186,6 @@
 
     .group-type-selection {
       @include flexGap(column, 12px);
-      border: 1px solid #d9d9d9;
       border-radius: 8px;
       padding: 12px 0px;
       background-color: #ffffff;
