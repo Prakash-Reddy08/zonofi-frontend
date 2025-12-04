@@ -23,6 +23,7 @@ import {
   DaybookOrderDetailsScreen,
   DaybookScreen,
   DaybookScreenAddProduct,
+  DaybookScreenDispatchNoteDetails,
   DaybookScreenInvoiceDetails,
   DaybookScreenInvoiceHandleSendRequests,
   DaybookScreenPaymentDetails,
@@ -176,6 +177,11 @@ export const AppNavigator: React.FC = () => {
                 element={<DaybookScreenPaymentDetails />}
               />
             </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS}
+              element={<DaybookScreenDispatchNoteDetails />}
+            />
 
             <Route
               path={`${FIELD_OPS_ROUTES.ADD_PRODUCT}/:orderId`}

@@ -1,8 +1,12 @@
 import { Avatar } from '@zonofi/chats-web';
 import { COMMS_SVGS } from '../../assets';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannel,
+  getSelectedCustomerDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { colors, ThemeContext } from '@zonofi/shared';
-import React from 'react';
+import React, { useMemo } from 'react';
 
 interface DrawerHeaderProps {
   onCloseActionDrawer: () => void;
@@ -15,7 +19,17 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { id, channelName, emojiId } = currentChannel || {};
+  const { id, channelName, emojiId, channelSubType, customerName } =
+    currentChannel || {};
+  const pathName = window.location.pathname;
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
+  const channelTitle = useMemo(() => {
+    if (pathName.includes('/thread/groups')) {
+      return selectedCustomer?.name || '';
+    }
+    return channelName || '';
+  }, [currentChannel, selectedCustomer]);
 
   return (
     <div className="header">
@@ -26,12 +40,12 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         <span className="sub-heading" style={theme.fontConfig.semiBold}>
           <Avatar
             size="mini"
-            title={channelName}
+            title={channelTitle}
             id={id}
             emojiId={emojiId}
             variant={'user'}
           />
-          {` ${channelName}`}
+          {` ${channelTitle}`}
         </span>
       </div>
       <COMMS_SVGS.CloseCross

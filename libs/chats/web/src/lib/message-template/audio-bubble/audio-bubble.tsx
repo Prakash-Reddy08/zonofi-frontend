@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { chatStyles, useHandleMediaDownload } from '@zonofi/chats-common';
+import {
+  chatStyles,
+  MediaAction,
+  useHandleMediaDownload,
+} from '@zonofi/chats-common';
 import { FileParams, theme } from '@zonofi/common';
 import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
@@ -19,20 +23,43 @@ export const AudioBubble: React.FC<FileParams> = ({
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+
+  const hasRetriedRef = useRef(false); // ✅ single retry guard
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
+  const [isError, setIsError] = useState(false);
 
   const { downloadFile, loading } = useFileDownloader();
 
-  const onSuccess = (url: string, action: 'open' | 'download') => {
-    if (action === 'open') {
-      if (audioRef.current) {
-        audioRef.current.src = url;
-        audioRef.current.play();
+  const onSuccess = async (url: string, action: MediaAction) => {
+    if (action === 'open' && audioRef.current) {
+      const audio = audioRef.current;
+
+      hasRetriedRef.current = false; // ✅ reset retry once success happens
+
+      audio.pause();
+      audio.src = url;
+
+      // Wait until browser can play safely
+      await new Promise<void>((resolve) => {
+        const onCanPlay = () => {
+          audio.removeEventListener('canplay', onCanPlay);
+          resolve();
+        };
+
+        audio.addEventListener('canplay', onCanPlay);
+      });
+
+      try {
+        await audio.play();
         setIsPlaying(true);
+      } catch (err) {
+        console.warn('audio.play() failed:', err);
       }
     }
+
     if (action === 'download') {
       downloadFile(url, filename);
     }
@@ -57,23 +84,46 @@ export const AudioBubble: React.FC<FileParams> = ({
   });
 
   const getAudioLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams) await getMedia(generateLinkParams, action);
+    await getMedia(generateLinkParams, action);
+  };
+
+  const handleAudioError = async () => {
+    // Clear any pending retry
+
+    if (isError || hasRetriedRef.current) {
+      console.error('Audio failed even after S3 retry — stopping loop');
+      return;
+    }
+
+    if (!generateLinkParams) return;
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.src = '';
+    }
+    setIsError(true);
+    await getMedia(generateLinkParams, 'open', true);
   };
 
   const togglePlayPause = async () => {
     const audio = audioRef.current;
+
     if (!audio?.src) {
-      // first click, need to fetch media
       await getAudioLink('open');
       return;
     }
 
-    if (isPlaying) {
-      audio.pause();
-    } else {
-      audio.play();
+    try {
+      if (audio.paused) {
+        await audio.play();
+        setIsPlaying(true);
+      } else {
+        audio.pause();
+        setIsPlaying(false);
+      }
+    } catch (err) {
+      console.warn('toggle play failed:', err);
     }
-    setIsPlaying(!isPlaying);
   };
 
   const download = async (
@@ -91,18 +141,22 @@ export const AudioBubble: React.FC<FileParams> = ({
     const rect = progressBar.getBoundingClientRect();
     const clickX = event.clientX - rect.left;
     const width = rect.width;
+
     const newTime = (clickX / width) * duration;
+
     audio.currentTime = newTime;
     setCurrentTime(newTime);
   };
 
-  const formatTime = (time: number): string => {
+  const formatTime = (time: number) => {
     if (isNaN(time)) return '0:00';
-    const m = Math.floor(time / 60);
-    const s = Math.floor(time % 60)
+
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60)
       .toString()
       .padStart(2, '0');
-    return `${m}:${s}`;
+
+    return `${minutes}:${seconds}`;
   };
 
   useEffect(() => {
@@ -126,7 +180,7 @@ export const AudioBubble: React.FC<FileParams> = ({
     <div
       className="chat-flexRowAlCenterJcSpaceBetn audio-view"
       style={{ borderColor: `${theme.text.secondary}80` }}
-      onClick={() => togglePlayPause()}
+      onClick={togglePlayPause}
     >
       <div className="chat-flexRowAlCenter file-container">
         <div className="play-icon">
@@ -137,8 +191,10 @@ export const AudioBubble: React.FC<FileParams> = ({
             color={theme.text.primary}
           />
         </div>
+
         <div className="audio-info">
-          <audio ref={audioRef} preload="metadata" />
+          <audio ref={audioRef} preload="metadata" onError={handleAudioError} />
+
           <div
             className="progress-bar"
             ref={progressBarRef}
@@ -147,8 +203,9 @@ export const AudioBubble: React.FC<FileParams> = ({
             <div
               className="progress"
               style={{ width: `${(currentTime / duration) * 100 || 0}%` }}
-            ></div>
+            />
           </div>
+
           <div
             className="duration-text"
             style={chatStyles.fontRegular10Secondary}

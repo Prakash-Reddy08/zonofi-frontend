@@ -114,12 +114,14 @@ export const useGetChatActions = (
             : false,
       })
     );
-    dispatch(
-      updateSelectedCustomerDetails({
-        id: currentChannel?.customerId || '',
-        name: currentChannel?.customerName || '',
-      })
-    );
+    if (currentChannel?.channelSubType === GroupSubTypeEnum.CUST) {
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: currentChannel?.customerId || '',
+          name: currentChannel?.customerName || '',
+        })
+      );
+    }
   };
 
   const CHAT_ACTION_BUTTONS: Partial<Record<ChatActions, ChatActionOptions>> = {

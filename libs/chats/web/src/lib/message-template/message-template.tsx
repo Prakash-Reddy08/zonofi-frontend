@@ -178,7 +178,7 @@ const MessageTemplateView = forwardRef(
             dispatch(
               updateSelectedCustomerDetails({
                 id: currentChannel?.customerId || '',
-                name: currentChannel?.channelName || '',
+                name: currentChannel?.customerName || '',
               })
             );
           }
