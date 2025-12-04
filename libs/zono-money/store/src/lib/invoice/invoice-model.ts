@@ -535,9 +535,9 @@ export enum InvoiceStatusEnum {
 
 export const InvoiceStatusNames = {
   [InvoiceStatusEnum.PAYMENT_PENDING]: 'Payment Pending',
-  [InvoiceStatusEnum.CANCELLED]: 'Cancelled',
+  // [InvoiceStatusEnum.CANCELLED]: 'Cancelled',
   [InvoiceStatusEnum.PAID]: 'Paid',
   [InvoiceStatusEnum.PARTIALLY_PAID]: 'Partially Paid',
-  [InvoiceStatusEnum.OVER_DUE]: 'Over Due',
-  [InvoiceStatusEnum.UNPAID]: 'Unpaid',
+  // [InvoiceStatusEnum.OVER_DUE]: 'Over Due',
+  // [InvoiceStatusEnum.UNPAID]: 'Unpaid',
 };

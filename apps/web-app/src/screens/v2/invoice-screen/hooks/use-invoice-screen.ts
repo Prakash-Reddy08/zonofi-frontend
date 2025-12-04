@@ -1,8 +1,10 @@
 import {
+  dispatch,
   getCustomerInvite,
   Invoice,
   InvoiceListRequest,
   InvoiceStatusNames,
+  updateIsSideDrawerOpen,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
@@ -15,7 +17,7 @@ export const useInvoiceScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
 
   const lastItemRef = useRef<null | HTMLDivElement>(null);
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimerRef = useRef<any>(null);
 
   const [pageNo, setPageNo] = useState(1);
   const [searchKey, setSearchKey] = useState('');

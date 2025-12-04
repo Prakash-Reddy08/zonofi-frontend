@@ -2,7 +2,11 @@ import React from 'react';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import './invoice-header.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { getCustomerInvite } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getCustomerInvite,
+  updateIsSideDrawerOpen,
+} from '@zonofi/zono-money-store';
 
 interface InvoiceHeaderProps {
   showSearch: boolean;
@@ -21,7 +25,9 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
 }) => {
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const inviteData = useAppSelector(getCustomerInvite);
-
+  const openDrawer = () => {
+    dispatch(updateIsSideDrawerOpen(true));
+  };
   if (showSearch) {
     return (
       <div
@@ -81,7 +87,10 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
     >
       <div className="invoice-header-contents">
         <div className="invoice-header-seller">
-          <div className="invoice-header-seller-logo-container">
+          <div
+            className="invoice-header-seller-logo-container"
+            onClick={openDrawer}
+          >
             {inviteData?.seller?.profileImg ? (
               <img
                 src={inviteData?.seller?.profileImg}

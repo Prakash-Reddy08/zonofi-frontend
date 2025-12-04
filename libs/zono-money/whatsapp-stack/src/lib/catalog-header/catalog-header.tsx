@@ -2,7 +2,12 @@ import React from 'react';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import './catalog-header.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { getCustomerInvite, getIsSimulation } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getCustomerInvite,
+  getIsSimulation,
+  updateIsSideDrawerOpen,
+} from '@zonofi/zono-money-store';
 import { CartIcon } from '../cart-icon/cart-icon';
 
 interface CatalogHeaderProps {
@@ -50,7 +55,9 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   const inviteData = useAppSelector(getCustomerInvite);
   const isSimulation = useAppSelector(getIsSimulation);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
-
+  const openDrawer = () => {
+    dispatch(updateIsSideDrawerOpen(true));
+  };
   if (showSearch) {
     return (
       <div
@@ -119,7 +126,10 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
           </div>
         ) : (
           <div className="catalog-header-seller">
-            <div className="catalog-header-seller-logo-container">
+            <div
+              className="catalog-header-seller-logo-container"
+              onClick={openDrawer}
+            >
               {inviteData?.seller?.profileImg ? (
                 <img
                   src={inviteData?.seller?.profileImg}
