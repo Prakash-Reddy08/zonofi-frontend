@@ -248,7 +248,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                 </span>
               </div>
             </div>
-            {channelSubtype && (
+            {channelSubtype && !showSubtypeEdit && (
               <div className="group-info-type">
                 <div className="group-info-type-left">
                   <span className="group-info-type-left-title primary-font-regular">
@@ -272,19 +272,26 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               </div>
             )}
           </div>
-          {selectedCustomer?.name && channelSubtype === 'CUST' && (
-            <div className="group-info-customer">
-              <ZoAvatar title={selectedCustomer?.name} />
-              <div className="group-info-customer-container">
-                <span className="group-info-customer-container-title primary-font-regular">
-                  Customer Name
+          {selectedCustomer?.name &&
+            channelSubtype === 'CUST' &&
+            !showSubtypeEdit && (
+              <div className="group-info-customer-list">
+                <span className="group-info-customer-list-title primary-font-regular">
+                  Customers
                 </span>
-                <span className="group-info-customer-container-description primary-font-regular">
-                  {selectedCustomer?.name}
-                </span>
+                <div className="group-info-customer">
+                  <ZoAvatar title={selectedCustomer?.name} />
+                  <div className="group-info-customer-container">
+                    <span className="group-info-customer-container-title primary-font-regular">
+                      {selectedCustomer?.name}
+                    </span>
+                    <span className="group-info-customer-container-description primary-font-regular">
+                      {selectedCustomer?.phone}
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
+            )}
           {channelType === 'WAHA' &&
             (showSubtypeEdit || !existenChannelSubType) && (
               <div className="group-type-selection">
