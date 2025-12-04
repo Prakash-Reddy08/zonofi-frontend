@@ -788,7 +788,11 @@ const TallyConfiguration: React.FC<Props> = ({
               >
                 Order Date:
               </label>
-              <div className="my-date-container">
+              <div
+                className={`my-date-container ${
+                  salesOrderDate ? 'disabled-field' : ''
+                }`}
+              >
                 <DatePicker
                   showMonthDropdown
                   showYearDropdown
@@ -796,8 +800,9 @@ const TallyConfiguration: React.FC<Props> = ({
                   minDate={lastYear}
                   dropdownMode="select"
                   selected={salesOrderDate}
+                  disabled={!!salesOrderDate}
                   onChange={(date: Date | null) => {
-                    if (date) {
+                    if (date && !salesOrderDate) {
                       const selectedDate = moment(date);
                       setSalesOrderDate(date);
                       onChangeVal(
@@ -808,6 +813,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     }
                   }}
                   onChangeRaw={(e) => {
+                    if (salesOrderDate) return;
                     const inputValue = (e.target as HTMLInputElement).value;
 
                     const fullDateFormat = moment(
@@ -848,12 +854,23 @@ const TallyConfiguration: React.FC<Props> = ({
                   timeIntervals={1}
                   dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
                   placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-                  open={openSalesOrder}
-                  onInputClick={() => setOpenSalesOrder(!openSalesOrder)}
+                  open={salesOrderDate ? false : openSalesOrder}
+                  onInputClick={() => {
+                    if (!salesOrderDate) {
+                      setOpenSalesOrder(!openSalesOrder);
+                    }
+                  }}
                   onClickOutside={() => setOpenSalesOrder(false)}
                 />
 
-                <div onClick={() => setOpenSalesOrder(!openSalesOrder)}>
+                <div
+                  onClick={() => {
+                    if (!salesOrderDate) {
+                      setOpenSalesOrder(!openSalesOrder);
+                    }
+                  }}
+                  className={salesOrderDate ? 'disabled-field' : ''}
+                >
                   <img
                     src={ZO_SVGS.Calendar}
                     alt="Calendar Icon"
