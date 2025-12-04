@@ -1,6 +1,5 @@
 import { toast } from 'react-toastify';
 import {
-  getTallyVoucherProducts,
   getTallyVoucherProductsWithAlterId,
   getTallyVoucherProductsWithDateRange,
 } from '../helpers/tally-voucher-product-payload';
@@ -77,28 +76,53 @@ export const TallyAPIVoucherProducts = async ({
   ]);
   const finalExcluded = Array.from(unique);
 
-  console.log(
-    'Request Payload voucherProducts(Stock Items): ',
-    getTallyVoucherProducts(
-      newFromDate,
-      VOUCHERS_PRODUCTS_ALTERID,
-      replacedCompanyName,
-      finalExcluded
-    )
-  );
+  if (
+    VOUCHERS_PRODUCTS_ALTERID &&
+    VOUCHERS_PRODUCTS_ALTERID !== undefined &&
+    VOUCHERS_PRODUCTS_ALTERID > '0'
+  ) {
+    console.log(
+      'Request Payload voucherProducts(Stock Items) with AlterId: ',
+      getTallyVoucherProductsWithAlterId(
+        VOUCHERS_PRODUCTS_ALTERID,
+        replacedCompanyName,
+        finalExcluded
+      )
+    );
 
-  //@ts-ignore
-  voucherProductsResponse = await window.electron.getVoucherStockItems({
-    hostname,
-    xmlReqData: getTallyVoucherProducts(
-      newFromDate,
-      VOUCHERS_PRODUCTS_ALTERID,
-      replacedCompanyName,
-      finalExcluded
-    ),
-    workspaceId: pref?.userData?.workspaceId,
-    companyGuid: replacedCompanyName,
-  });
+    //@ts-ignore
+    voucherProductsResponse = await window.electron.getVoucherStockItems({
+      hostname,
+      xmlReqData: getTallyVoucherProductsWithAlterId(
+        VOUCHERS_PRODUCTS_ALTERID,
+        replacedCompanyName,
+        finalExcluded
+      ),
+      workspaceId: pref?.userData?.workspaceId,
+      companyGuid: replacedCompanyName,
+    });
+  } else {
+    console.log(
+      'Request Payload voucherProducts(Stock Items) with DateRange: ',
+      getTallyVoucherProductsWithDateRange(
+        newFromDate,
+        replacedCompanyName,
+        finalExcluded
+      )
+    );
+
+    //@ts-ignore
+    voucherProductsResponse = await window.electron.getVoucherStockItems({
+      hostname,
+      xmlReqData: getTallyVoucherProductsWithDateRange(
+        newFromDate,
+        replacedCompanyName,
+        finalExcluded
+      ),
+      workspaceId: pref?.userData?.workspaceId,
+      companyGuid: replacedCompanyName,
+    });
+  }
   if (voucherProductsResponse) {
     voucherProductsResponse = await replaceXmlSpecialCharacters(
       voucherProductsResponse

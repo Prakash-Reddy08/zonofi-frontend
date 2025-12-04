@@ -43,8 +43,6 @@ export const getTallyVoucherCustomerWithDateRange = (
 };
 
 export const getTallyVoucherCustomersWithAlterId = (
-  fromDate: string,
-  toDate: string,
   alterId: string,
   companyName?: string
 ) => {
@@ -60,8 +58,6 @@ export const getTallyVoucherCustomersWithAlterId = (
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                <SVFROMDATE TYPE="Date">${fromDate}</SVFROMDATE>
-                <SVTODATE TYPE="Date">${toDate}</SVTODATE>
                  ${
                    companyName
                      ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
