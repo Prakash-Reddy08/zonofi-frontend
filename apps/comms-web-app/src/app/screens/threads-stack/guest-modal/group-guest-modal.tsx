@@ -45,7 +45,7 @@ export const GroupGuestModal: React.FC<GroupGuestModalProps> = ({
                 Company Name
               </span>
               <span className="add-guest-modal-body-exist-container-each-text primary-font-regular">
-                {existingCustomerDetails?.companyName}
+                {existingCustomerDetails?.companyName ?? '-'}
               </span>
             </div>
             <div className="add-guest-modal-body-exist-container-each">
@@ -53,7 +53,7 @@ export const GroupGuestModal: React.FC<GroupGuestModalProps> = ({
                 Company Code
               </span>
               <span className="add-guest-modal-body-exist-container-each-text primary-font-regular">
-                {existingCustomerDetails?.code}
+                {existingCustomerDetails?.code ?? '-'}
               </span>
             </div>
             <div className="add-guest-modal-body-exist-container-each">
@@ -61,7 +61,7 @@ export const GroupGuestModal: React.FC<GroupGuestModalProps> = ({
                 Primary Mobile Number
               </span>
               <span className="add-guest-modal-body-exist-container-each-text primary-font-regular">
-                {existingCustomerDetails?.mobileNo}
+                {existingCustomerDetails?.mobileNo ?? '-'}
               </span>
             </div>
             <div className="add-guest-modal-body-exist-container-each">
@@ -69,7 +69,7 @@ export const GroupGuestModal: React.FC<GroupGuestModalProps> = ({
                 Customer Name
               </span>
               <span className="add-guest-modal-body-exist-container-each-text primary-font-regular">
-                {existingCustomerDetails?.name}
+                {existingCustomerDetails?.name ?? '-'}
               </span>
             </div>
           </div>
@@ -85,7 +85,7 @@ export const GroupGuestModal: React.FC<GroupGuestModalProps> = ({
                   Mobile Number
                 </span>
                 <span className="add-guest-modal-body-new-container-details-each-number primary-font-regular">
-                  {existingCustomerDetails?.guestMobile}
+                  {existingCustomerDetails?.guestMobile ?? '-'}
                 </span>
               </div>
               <div className="add-guest-modal-body-new-container-details-each">

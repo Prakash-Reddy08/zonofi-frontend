@@ -384,6 +384,9 @@ export const ThreadsListScreen: React.FC = () => {
         drawerVariant={
           openAddMemberDrawer?.type === 'edit' ? 'customers' : 'both'
         }
+        addGuestCustomer={() => {
+          onAddCustomer();
+        }}
         setUpdateGuestModal={setUpdateGuestModal}
         openAddMemberDrawer={openAddMemberDrawer}
         onClose={onCloseAddMemberDrawer}
