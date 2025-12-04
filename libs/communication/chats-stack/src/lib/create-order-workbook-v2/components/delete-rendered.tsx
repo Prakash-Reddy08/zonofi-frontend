@@ -22,6 +22,7 @@ export const DeleteRenderer: React.FC<
       eGridCell.removeEventListener('focus', handleFocus);
     };
   }, [eGridCell]);
+
   if (data?.isLoading) {
     return <TailSpin height={20} width={20} />;
   }

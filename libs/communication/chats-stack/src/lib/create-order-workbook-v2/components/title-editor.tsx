@@ -50,6 +50,8 @@ export const ProductTitleEditor: React.FC<
     ) {
       e.preventDefault();
       e.stopPropagation();
+      context.closeDropdown();
+      props.stopEditing();
     }
     if (e.key === 'Enter' && context.dropdownState?.open) {
       e.preventDefault();

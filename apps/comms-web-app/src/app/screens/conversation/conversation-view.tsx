@@ -31,6 +31,7 @@ import {
   updateChatActionCustomerId,
   updateChatActionDrawerOpen,
   GroupTypeEnum,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -92,6 +93,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     channelId,
     sellerWorkspaceId,
     customerId,
+    customerName,
     channelName,
     customerDetails,
     channelType,
@@ -337,6 +339,32 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const selectCustomerForActionDrawer = (customerIds: any[]) => {
     dispatch(updateChatActionCustomerId(customerIds[0]?.id || ''));
   };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      console.log('key pressed: ', event);
+      if (event.ctrlKey && event.key === 'l' && customerId) {
+        event.preventDefault();
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.CREATE_ORDER,
+            customerId,
+          })
+        );
+        dispatch(
+          updateSelectedCustomerDetails({
+            id: customerId || '',
+            name: customerName || '',
+          })
+        );
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [customerId, customerName]);
 
   useEffect(() => {
     if (fetchPOFileAPIResponse?.isSuccess) {

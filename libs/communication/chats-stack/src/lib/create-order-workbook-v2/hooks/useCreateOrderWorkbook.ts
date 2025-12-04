@@ -143,7 +143,6 @@ export const useCreateOrderWorkbook = ({
     'sales_order_price_edit',
   ]);
   const [selected, setSelected] = useState<number>(0);
-  const [showDropdown, setShowDropdown] = useState(false);
   const [showKeys, setShowKeys] = useState(true);
   const [searchKey, setSearchKey] = useState('');
   const [activeCell, setActiveCell] = useState<number>(1);
@@ -493,13 +492,17 @@ export const useCreateOrderWorkbook = ({
 
   useEffect(() => {
     setSearchKey('');
-    setShowDropdown(false);
+    setDropdownState((prev) => {
+      return {
+        ...prev,
+        open: false,
+      };
+    });
   }, [activeCell, activeRow]);
 
   useEffect(() => {
     if (searchKey?.length !== 0) {
       fetchProductsFromAPI();
-      setShowDropdown(true);
       setDropdownState((prev) => {
         return {
           ...prev,
@@ -513,7 +516,6 @@ export const useCreateOrderWorkbook = ({
           open: false,
         };
       });
-      setShowDropdown(false);
       setActiveProductItem(-1);
     }
   }, [searchKey]);
@@ -686,7 +688,6 @@ export const useCreateOrderWorkbook = ({
         editOrderResponse?.originalArgs?.actionIntention ===
         ActionIntention.LINE_LEVEL_DISCOUNT
       ) {
-        console.log('---->inDiscountLevel', activeRow);
         setTimeout(() => {
           gridRef.current?.api?.setFocusedCell(activeRow, 'qty');
         }, 50);
@@ -733,13 +734,13 @@ export const useCreateOrderWorkbook = ({
     if (
       listProductsAPIResponse?.isSuccess &&
       listProductsAPIResponse?.data?.products?.length > 0 &&
-      showDropdown
+      dropdownState?.open
     ) {
       if (activeProductItem === -1) {
         setActiveProductItem(0);
       }
     }
-  }, [listProductsAPIResponse, showDropdown]);
+  }, [listProductsAPIResponse, dropdownState]);
 
   useEffect(() => {
     if (replaceUnmappedProductAPIResponse?.isSuccess) {
@@ -763,7 +764,7 @@ export const useCreateOrderWorkbook = ({
         maxWidth: 60,
         cellRenderer: (params: ICellRendererParams<any>) =>
           (params.node.rowIndex || 0) + 1,
-        cellClass: 'create-order-workbook-table-grey-text',
+        cellClass: 'create-order-workbook-table-grey-text primary-font-regular',
         cellStyle: {
           ...defaultCellStyles,
           borderRight: '2px solid #e4e8f0',
@@ -786,8 +787,8 @@ export const useCreateOrderWorkbook = ({
         cellEditor: 'productTitleEditor',
         cellClass: (params) =>
           params.data.isUnmappedProduct
-            ? 'create-order-workbook-table-input unmapped-product'
-            : 'create-order-workbook-table-input',
+            ? 'create-order-workbook-table-input unmapped-product primary-font-regular'
+            : 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
           const isEditing = params.editing;
@@ -818,7 +819,7 @@ export const useCreateOrderWorkbook = ({
           }
           return getFormattedAmount(row?.price);
         },
-        cellClass: 'price-input-field',
+        cellClass: 'price-input-field primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
           const isEditing = params.editing;
@@ -848,7 +849,7 @@ export const useCreateOrderWorkbook = ({
         width: 100,
         editable: true,
         cellEditor: 'qtyEditor',
-        cellClass: 'create-order-workbook-table-input',
+        cellClass: 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         valueFormatter: (params) => {
           return params.value === 0 && !params.data.productVariantId
@@ -883,7 +884,7 @@ export const useCreateOrderWorkbook = ({
           }
           return getFormattedAmount(row?.total);
         },
-        cellClass: 'create-order-workbook-table-grey-text',
+        cellClass: 'create-order-workbook-table-grey-text primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressNavigable: true,
       },
@@ -892,7 +893,7 @@ export const useCreateOrderWorkbook = ({
         field: 'action',
         width: 80,
         cellRenderer: 'deleteRenderer',
-        cellClass: 'create-order-workbook-table-delete',
+        cellClass: 'create-order-workbook-table-delete primary-font-regular',
         cellStyle: { ...defaultCellStyles },
       },
     ];
@@ -961,6 +962,14 @@ export const useCreateOrderWorkbook = ({
         // we can map colId → number if you still want 1..6 mapping
         setActiveCell(0);
       }
+      if (event?.column?.colId !== 'productTitle') {
+        setDropdownState((prev) => {
+          return {
+            ...prev,
+            open: false,
+          };
+        });
+      }
     },
     [setActiveRow, setActiveCell]
   );
@@ -989,13 +998,6 @@ export const useCreateOrderWorkbook = ({
 
       // Escape when dropdown is open
       if (key === 'Escape' && dropdownState.open) {
-        event?.event?.stopPropagation();
-        closeDropdown();
-        return;
-      }
-
-      // Tab when dropdown is open
-      if (key === 'Tab' && dropdownState.open) {
         event?.event?.stopPropagation();
         closeDropdown();
         return;
@@ -1066,8 +1068,6 @@ export const useCreateOrderWorkbook = ({
     cartAPIResponse,
     dropdownRef,
     activeProductItem,
-    showDropdown,
-    setShowDropdown,
     dropdownListItemsRef,
     tdRef,
     onQuantityBlur,
