@@ -150,7 +150,7 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
             }}
             sx={{
               minWidth: 'unset',
-              mr: '6px',
+              // mr: '6px',
               cursor: hasChildren ? 'pointer' : 'default',
             }}
           >
@@ -310,6 +310,12 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="fs-search primary-font-regular"
+            startAdornment={
+              <img
+                src={SHARED_SVGS.SearchNew}
+                style={{ width: 20, height: 20, marginRight: 8 }}
+              />
+            }
           />
         </Box>
         <Divider />
