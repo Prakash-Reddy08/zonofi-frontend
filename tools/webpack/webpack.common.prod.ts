@@ -53,6 +53,7 @@ export function applyProdConfig(
   config = applyCommonConfig(
     config,
     `prod webpack - ${appName}`,
+    false,
     customOptions
   );
 
