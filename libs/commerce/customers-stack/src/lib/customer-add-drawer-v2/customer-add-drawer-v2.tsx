@@ -38,6 +38,7 @@ import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
 import { appendCountryCode } from '@zonofi/common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -141,6 +142,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   const [updateGroupMembersAPI, updateGroupMembersAPIResponse] =
     useUpdateGroupMembersMutation();
   const currentChannelId = useAppSelector(getCurrentChannelId);
+  const { getChannelDetails } = useGetChannelDetails({});
+
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
       setIsOpenDrawer({ open: true, type: 'new' });
@@ -606,6 +609,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           message: 'Customer added to group successfully!',
         })
       );
+      getChannelDetails(currentChannelId);
     }
   }, [updateGroupMembersAPIResponse]);
 
