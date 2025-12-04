@@ -126,8 +126,12 @@ const TallyConfiguration: React.FC<Props> = ({
   const [getSyncWorkspace, { isLoading: isSyncing }] =
     useLazyGetSyncWorkspaceQuery();
   const [isSyncComplete, setIsSyncComplete] = useState(false);
+  const [preferences, setPreferences] = useState<any>(null);
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
+
+  const hasStartDate =
+    !!preferences?.settings?.startDate || !!config?.startDate;
 
   useEffect(() => {
     if (!salesOrderDate && latestAuditLogDate) {
@@ -139,8 +143,9 @@ const TallyConfiguration: React.FC<Props> = ({
     const loadSyncComplete = async () => {
       try {
         // @ts-ignore
-        const preferences = await window.electron?.getPreferences();
-        const syncComplete = preferences?.settings?.syncComplete || false;
+        const pref = await window.electron?.getPreferences();
+        setPreferences(pref);
+        const syncComplete = pref?.settings?.syncComplete || false;
         setIsSyncComplete(syncComplete);
         handlePreferenceFile();
       } catch (error) {
@@ -190,6 +195,9 @@ const TallyConfiguration: React.FC<Props> = ({
       await window.electron.setPreferences(updatedPreferences).catch((err) => {
         console.error('Failed to update preferences:', err);
       });
+
+      // Update preferences state to reflect the changes
+      setPreferences(updatedPreferences);
 
       if (getDataFromPrefAndUpdateStore) {
         await getDataFromPrefAndUpdateStore();
@@ -341,7 +349,7 @@ const TallyConfiguration: React.FC<Props> = ({
               >
                 <div
                   className={`my-date-container ${
-                    isSyncComplete ? 'disabled-field' : ''
+                    isSyncComplete || hasStartDate ? 'disabled-field' : ''
                   }`}
                   style={{ paddingBottom: '3px' }}
                 >
@@ -352,8 +360,9 @@ const TallyConfiguration: React.FC<Props> = ({
                     maxDate={new Date()}
                     minDate={lastYear}
                     dropdownMode="select"
+                    disabled={isSyncComplete || hasStartDate}
                     onChange={(date: Date | null) => {
-                      if (date && !isSyncComplete) {
+                      if (date && !isSyncComplete && !hasStartDate) {
                         setStartDate(date);
                         onChangeVal(
                           'startDate',
@@ -363,7 +372,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       }
                     }}
                     onChangeRaw={(e) => {
-                      if (isSyncComplete) return;
+                      if (isSyncComplete || hasStartDate) return;
                       const inputValue = (e.target as HTMLInputElement).value;
                       const parsedDate = moment(inputValue, 'YYYY-MM-DD', true);
 
@@ -375,9 +384,9 @@ const TallyConfiguration: React.FC<Props> = ({
                     }}
                     dateFormat="yyyy-MM-dd"
                     placeholderText="YYYY-MM-DD"
-                    open={isSyncComplete ? false : openProduct}
+                    open={isSyncComplete || hasStartDate ? false : openProduct}
                     onInputClick={() => {
-                      if (!isSyncComplete) {
+                      if (!isSyncComplete && !hasStartDate) {
                         setOpenProduct(!openProduct);
                       }
                     }}
@@ -386,11 +395,13 @@ const TallyConfiguration: React.FC<Props> = ({
 
                   <div
                     onClick={() => {
-                      if (!isSyncComplete) {
+                      if (!isSyncComplete && !hasStartDate) {
                         setOpenProduct(!openProduct);
                       }
                     }}
-                    className={isSyncComplete ? 'disabled-field' : ''}
+                    className={
+                      isSyncComplete || hasStartDate ? 'disabled-field' : ''
+                    }
                   >
                     <img
                       src={ZO_SVGS.Calendar}
@@ -402,7 +413,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={handlePreferenceFile}
-                  disabled={isSyncing}
+                  disabled={isSyncing || hasStartDate}
                   style={{
                     padding: '6px 16px',
                     backgroundColor: '#ffffff',
@@ -411,10 +422,11 @@ const TallyConfiguration: React.FC<Props> = ({
                     borderWidth: '1px',
                     borderColor: '#32a7e8',
                     borderRadius: '4px',
-                    cursor: isSyncing ? 'not-allowed' : 'pointer',
+                    cursor:
+                      isSyncing || hasStartDate ? 'not-allowed' : 'pointer',
                     fontSize: '14px',
                     fontWeight: '500',
-                    opacity: isSyncing ? 0.6 : 1,
+                    opacity: isSyncing || hasStartDate ? 0.6 : 1,
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -441,7 +453,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isProductMaster || config?.isVoucherProductMaster
@@ -468,7 +480,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
 
             <div className="form-group">
@@ -537,7 +549,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isCustomerMaster || config?.isVoucherCustomerMaster
@@ -564,7 +576,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
 
             <div className="form-group">
@@ -634,7 +646,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isSyncVoucher ? 'disabled-field' : ''
@@ -653,7 +665,7 @@ const TallyConfiguration: React.FC<Props> = ({
                   disabled={!config.isSyncVoucher}
                   className={!config.isSyncVoucher ? 'disabled-field' : ''}
                 />
-              </div>
+              </div> */}
             </div>
           </div>
 
