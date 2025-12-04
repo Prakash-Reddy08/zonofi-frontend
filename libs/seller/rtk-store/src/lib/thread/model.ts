@@ -569,6 +569,7 @@ export interface UpdateGroupMembersRequest {
         mobile?: string;
         role?: string;
         displayName?: string;
+        id?: string;
       }[];
       deleteMembers?: {
         id: string;

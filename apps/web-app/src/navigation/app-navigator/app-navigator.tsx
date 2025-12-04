@@ -32,6 +32,7 @@ import {
   OnGuestUserAuthenticated,
   dispatch,
   getCustomerInvite,
+  getIsSideDrawerOpen,
   getIsTourActive,
   getToken,
   getWorkspaceDefaults,
@@ -44,6 +45,7 @@ import { i18nService, SupportedCurrency } from '@zonofi/i18n';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import axios from 'axios';
 import { getConfigValue } from '@zonofi/common';
+import { SideDrawer } from '../../screens/v2/side-drawer/side-drawer';
 
 export const AppNavigator: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -54,7 +56,7 @@ export const AppNavigator: React.FC = () => {
   const workspaceDefaults = useAppSelector(getWorkspaceDefaults);
   const storeToken = useAppSelector(getToken);
   const inviteData = useAppSelector(getCustomerInvite);
-
+  const isSideDrawerOpen = useAppSelector(getIsSideDrawerOpen);
   const [isLoading, setIsLoading] = useState(true);
 
   const requiresGetInviteDetails =
@@ -220,6 +222,7 @@ export const AppNavigator: React.FC = () => {
       </Routes>
 
       {isTourActive && <TourController />}
+      {isSideDrawerOpen && <SideDrawer />}
     </>
   );
 };

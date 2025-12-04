@@ -206,6 +206,31 @@ export const useCreateOrderWorkbook = ({
     [cartAPIResponse]
   );
 
+  const isAddingToCart = useMemo(() => {
+    return (
+      addToCartAPIResponse?.isLoading ||
+      editOrderResponse?.isLoading ||
+      replaceUnmappedProductAPIResponse?.isLoading
+    );
+  }, [
+    addToCartAPIResponse,
+    editOrderResponse,
+    replaceUnmappedProductAPIResponse,
+  ]);
+
+  const pvidAddingToCart = useMemo(() => {
+    return (
+      addToCartAPIResponse?.originalArgs?.body?.lines?.[0]?.productVariantId ||
+      editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId ||
+      replaceUnmappedProductAPIResponse?.originalArgs?.body?.lines?.[0]
+        ?.productVariantId
+    );
+  }, [
+    addToCartAPIResponse,
+    editOrderResponse,
+    replaceUnmappedProductAPIResponse,
+  ]);
+
   const onChangeValue = (
     name: keyof RowItem,
     value: string,
@@ -296,17 +321,14 @@ export const useCreateOrderWorkbook = ({
                 return rowItem;
               });
             });
-            setActiveCell(2);
-            // setActiveRow(activeRow + 1);
+            closeDropdown();
             setSearchKey('');
             callCartAPI();
-            setTimeout(() => {
-              gridRef.current?.api?.setFocusedCell(activeRow, 'displayPrice');
-              gridRef.current?.api?.startEditingCell({
-                rowIndex: activeRow,
-                colKey: 'displayPrice',
-              });
-            }, 50);
+            gridRef.current?.api?.setFocusedCell(activeRow, 'displayPrice');
+            gridRef.current?.api?.startEditingCell({
+              rowIndex: activeRow,
+              colKey: 'displayPrice',
+            });
           }
         });
     }
@@ -1020,7 +1042,6 @@ export const useCreateOrderWorkbook = ({
     } else {
       onSelectProduct(item);
     }
-    closeDropdown();
   };
 
   return {
@@ -1079,5 +1100,7 @@ export const useCreateOrderWorkbook = ({
     setDropdownState,
     onClickProduct,
     gridRef,
+    isAddingToCart,
+    pvidAddingToCart,
   };
 };

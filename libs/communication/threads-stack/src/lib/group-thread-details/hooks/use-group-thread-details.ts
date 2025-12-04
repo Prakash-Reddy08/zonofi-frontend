@@ -113,6 +113,10 @@ export const useGroupThreadDetails = ({
         },
       });
     }
+
+    if (channelSubtype !== GroupSubTypeEnum.CUST) {
+      setSelectedCustomer(null);
+    }
   };
 
   useEffect(() => {
@@ -185,6 +189,19 @@ export const useGroupThreadDetails = ({
       getChannelDetails(channel?.id ?? '');
     }
   }, [updateGroupRes]);
+
+  useEffect(() => {
+    if (
+      channel?.channelSubType === GroupSubTypeEnum.CUST &&
+      channel?.customerId
+    ) {
+      setSelectedCustomer({
+        id: channel?.customerId || '',
+        name: channel?.customerName || '',
+        phone: channel?.phoneNumber || '',
+      });
+    }
+  }, [channel?.channelSubType]);
 
   return {
     bottomListItems,

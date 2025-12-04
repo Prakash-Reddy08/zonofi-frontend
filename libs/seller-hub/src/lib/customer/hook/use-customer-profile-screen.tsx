@@ -116,7 +116,13 @@ export const useCustomerProfileScreen = () => {
       {
         moduleName: 'Ledger',
         icon: SVGS.ProductsIcon,
-        onClick: () => {},
+        onClick: () => {
+          const routeToNavigate = FIELD_OPS_ROUTES.LEDGER_VIEW.replace(
+            ':customerId',
+            customerId!
+          );
+          navigate(routeToNavigate);
+        },
       },
       {
         moduleName: 'Check-in List',
