@@ -83,6 +83,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     count: thData.length,
     getScrollElement: () => listRef.current,
     estimateSize: estimateSize,
+    measureElement: (element) => element.getBoundingClientRect().height,
     overscan: 5,
   });
 
@@ -234,6 +235,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   // ]);
 
   // console.log('data i want to check', data);
+  console.log('test: thData: ', thData);
 
   return isEmpty(thData) || isUndefined(thData) ? (
     renderEmptyView()
@@ -255,6 +257,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
                 size={virtualItem.size}
                 start={virtualItem.start}
                 dataChannelId={thData[virtualItem.index].id}
+                data-index={virtualItem.index}
               />
             ) : null
           )}
