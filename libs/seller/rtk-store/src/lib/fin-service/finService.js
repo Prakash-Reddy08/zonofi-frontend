@@ -51,7 +51,7 @@ class FinService {
             const error =
               'Fin SDK not found after multiple attempts. Make sure it is loaded.';
             console.error(error);
-            reject(new Error(error));
+            resolve(false);
           }
         };
 
