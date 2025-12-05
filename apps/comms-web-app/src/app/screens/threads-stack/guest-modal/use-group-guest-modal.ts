@@ -54,7 +54,7 @@ export const useGroupGuestModal = ({ setUpdateGuestModal }) => {
       const customerDetails = getCustomerDetailsResponse?.data;
       setExistingCustomerDetails((prev) => ({
         companyName: customerDetails?.companyName,
-        code: customerDetails?.postalCode,
+        code: customerDetails?.distributorCode,
         mobileNo: customerDetails?.invite?.phone,
         name: customerDetails?.name,
         guestMobile: updatedGroupGuest?.mobile,
@@ -75,7 +75,7 @@ export const useGroupGuestModal = ({ setUpdateGuestModal }) => {
           inviteDetailsUpdate: [
             {
               customerId: updatedGroupGuest?.inviteId,
-              id: channel?.id,
+              id: updatedGroupGuest?.id,
               mobile: updatedGroupGuest?.mobile,
               displayName: guestName,
             },
