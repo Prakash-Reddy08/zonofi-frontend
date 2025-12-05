@@ -43,17 +43,24 @@ interface GroupThreadDetailsProps {
   ) => void;
   setSelectedTab: (tab: SelectedTabEnum) => void;
   setOpenAddMembersDrawer?: (args: { open: boolean; type: string }) => void;
-
-  setTagCustomerWarningData?: ({
+  setTagCustomerWarningData: ({
     open,
     content,
+    isLoading,
     onConfirm,
   }: {
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  tagCustomerWarningData: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  };
 }
 
 export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
@@ -66,6 +73,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
   setTagCustomerWarningData,
   setGroupCreationToast,
   setOpenAddMembersDrawer,
+  tagCustomerWarningData,
 }) => {
   const {
     bottomListItems,
@@ -98,6 +106,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     setSelectedTab,
     setTagCustomerWarningData,
     setGroupCreationToast,
+    tagCustomerWarningData,
   });
 
   const MEMBER_MENU_OPTIONS = [
@@ -162,7 +171,13 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       titleColor: '#DD360C',
       icon: SHARED_SVGS.CircleMinusRedIcon,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
-        onRemoveCustomerFromGroup(id || '');
+        setTagCustomerWarningData?.({
+          open: true,
+          content: `Are you sure you want to remove ${displayName} from this group?`,
+          onConfirm: () => {
+            onRemoveCustomerFromGroup(id || '');
+          },
+        });
       },
       showFor: ['customer', 'teamMember', 'companyTeamMember', 'nonPlatform'],
     },

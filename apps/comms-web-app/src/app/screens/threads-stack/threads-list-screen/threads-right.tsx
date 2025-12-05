@@ -42,16 +42,24 @@ interface ThreadsRightProps {
     phoneNumber?: string
   ) => void;
   onAddMembersClick?: () => void;
-  setTagCustomerWarningData?: ({
+  setTagCustomerWarningData: ({
     open,
     content,
+    isLoading,
     onConfirm,
   }: {
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  tagCustomerWarningData: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  };
 }
 
 export const ThreadsRight: React.FC<ThreadsRightProps> = ({
@@ -67,6 +75,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   setTagCustomerWarningData,
   setGroupCreationToast,
   setOpenAddMembersDrawer,
+  tagCustomerWarningData,
 }) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
@@ -188,6 +197,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           setTagCustomerWarningData={setTagCustomerWarningData}
           setGroupCreationToast={setGroupCreationToast}
           setOpenAddMembersDrawer={setOpenAddMembersDrawer}
+          tagCustomerWarningData={tagCustomerWarningData}
         />
       )}
 

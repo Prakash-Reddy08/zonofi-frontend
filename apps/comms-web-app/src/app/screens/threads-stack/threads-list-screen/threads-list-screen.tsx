@@ -91,6 +91,7 @@ export const ThreadsListScreen: React.FC = () => {
   const [tagCustomerWarningData, setTagCustomerWarningData] = useState<{
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }>({
     open: false,
@@ -320,6 +321,7 @@ export const ThreadsListScreen: React.FC = () => {
         onAddMembersClick={onAddMembersToExistingGroup}
         setTagCustomerWarningData={setTagCustomerWarningData}
         setGroupCreationToast={setGroupCreationToast}
+        tagCustomerWarningData={tagCustomerWarningData}
       />
       {actionToastData.visibility && (
         <MultiToast
@@ -466,6 +468,7 @@ export const ThreadsListScreen: React.FC = () => {
           onPress: () => tagCustomerWarningData.onConfirm(),
         }}
         content={tagCustomerWarningData.content}
+        primaryButtonLoading={tagCustomerWarningData.isLoading}
       />
     </div>
   );
