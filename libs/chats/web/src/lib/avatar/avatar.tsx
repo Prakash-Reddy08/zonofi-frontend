@@ -87,11 +87,12 @@ export const Avatar: React.FC<AvatarProps> = ({
       )}
       <div
         className={`pn-avatar ${baseClass} ${variant}-avatar ${className} primary-font-regular`}
-        style={
-          ['user', 'locked', 'group'].includes(variant)
+        style={{
+          ...(['user', 'locked', 'group'].includes(variant)
             ? { backgroundColor: bgColor }
-            : undefined
-        }
+            : {}),
+          ...(variant === 'group' ? { border: `0.1px solid ${color}` } : {}),
+        }}
       >
         {variant === 'whatsapp' ? (
           <img

@@ -211,6 +211,10 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     }
   };
 
+  useEffect(() => {
+    rowVirtualizer.measure();
+  }, [thData]);
+
   /** Render threads */
   if (isEmpty(thData) || isUndefined(thData)) {
     return renderEmptyView();
