@@ -3,9 +3,17 @@ import Box from '@mui/material/Box';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import Skeleton from '@mui/material/Skeleton';
 import {
+  dispatch,
+  ErrorVariants,
   getClockInInfo,
+  getUserData,
+  getWorkspaceId,
+  showToast,
   TripLocation,
+  updateClockInInfo,
   useAppSelector,
+  useTripClockinMutation,
+  useTripClockoutMutation,
 } from '@zonofi/zono-money-store';
 import { GoogleMap, MarkerF, useJsApiLoader } from '@react-google-maps/api';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
@@ -28,6 +36,10 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
 }) => {
   const clockInInfo = useAppSelector(getClockInInfo);
   const [currentLocation, setCurrentLocation] = useState<TripLocation>();
+  const [tripClockIn, tripClockInResponse] = useTripClockinMutation();
+  const [tripClockOut, tripClockOutResponse] = useTripClockoutMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
 
   // Load Google Maps script
   const { isLoaded } = useJsApiLoader({
@@ -95,7 +107,71 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
     [currentLocation]
   );
 
-  const onClockInOutPress = () => {};
+  const onClockInOutPress = () => {
+    const params = { sellerWorkspaceId: workspaceId };
+    if (clockInInfo?.tripId) {
+      // Clock-Out
+      tripClockOut({
+        params,
+        body: {
+          tripId: clockInInfo.tripId,
+          clockOutLocation: currentLocation as TripLocation,
+        },
+      });
+      return;
+    }
+    // Clock-In
+    tripClockIn({
+      params,
+      body: {
+        teamMemberId: userData?.inviteId ?? '',
+        clockInLocation: currentLocation as TripLocation,
+      },
+    });
+  };
+
+  const handleSuccess = (
+    message: string,
+    updateData?: {
+      tripId: string;
+      clockIn: string;
+      clockInLocation: TripLocation;
+    }
+  ) => {
+    if (updateData) {
+      dispatch(updateClockInInfo(updateData));
+    } else {
+      dispatch(updateClockInInfo(undefined));
+    }
+
+    setTimeout(() => {
+      onClose?.();
+      dispatch(
+        showToast({
+          message,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    }, 100);
+  };
+
+  useEffect(() => {
+    if (tripClockInResponse.isSuccess && tripClockInResponse.data) {
+      const data = tripClockInResponse.data;
+      handleSuccess('Clocked-In Successfully', {
+        tripId: data.id,
+        clockIn: data.clockInTime,
+        clockInLocation: data.clockInLocation,
+      });
+      return;
+    }
+    if (tripClockOutResponse.isSuccess && tripClockOutResponse.data) {
+      handleSuccess('Clocked-Out Successfully');
+      return;
+    }
+  }, [tripClockInResponse, tripClockOutResponse]);
 
   return (
     <SwipeableDrawer
@@ -177,7 +253,14 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
           text={`Yes, ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}
           onPress={onClockInOutPress}
           buttonStyle={'clockin-modal__confirm-btn'}
+          loading={
+            clockInInfo?.tripId
+              ? tripClockOutResponse?.isLoading
+              : tripClockInResponse?.isLoading
+          }
           disabled={!isLoaded || !currentLocation}
+          spinnerColor={'white'}
+          spinnerStyle="clockin-modal__btn-spinner"
         />
 
         <TouchableOpacity

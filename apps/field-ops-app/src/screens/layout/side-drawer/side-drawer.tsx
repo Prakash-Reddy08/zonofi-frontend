@@ -77,27 +77,20 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
 
   useEffect(() => {
     if (!clockInInfo) return;
-
-    const { tripId, clockIn, clockOut } = clockInInfo;
+    const { tripId, clockIn } = clockInInfo;
     const isClockedIn = !!tripId;
 
     setItems((prev) =>
       prev.map((item) => {
         if (item.actionType !== 'CLOCK_TOGGLE') return item;
 
-        const timeLabel = isClockedIn
-          ? moment.tz(clockIn, 'Asia/Kolkata').format('hh:mm A')
-          : clockOut
-            ? moment.tz(clockOut, 'Asia/Kolkata').format('hh:mm A')
-            : '';
-
         return {
           ...item,
           label: isClockedIn ? 'Clock Out' : 'Clock In',
           icon: isClockedIn ? ClockOutIcon : ClockInIcon,
           sublabel: isClockedIn
-            ? `Clock in at ${timeLabel}`
-            : `Last Clock out at ${timeLabel}`,
+            ? `Clock in at ${moment.tz(clockIn, 'Asia/Kolkata').format('hh:mm A')}`
+            : '',
         };
       })
     );

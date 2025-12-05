@@ -87,3 +87,12 @@
     flex-direction: column;
   }
 }
+
+.clockin-modal__btn-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 100%;
+  background-color: transparent;
+}
