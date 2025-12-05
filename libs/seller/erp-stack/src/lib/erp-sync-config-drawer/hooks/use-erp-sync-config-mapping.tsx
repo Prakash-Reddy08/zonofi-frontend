@@ -1,6 +1,7 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
+  FieldMappingsData,
   ListData,
   MasterEnum,
   codeToMaster,
@@ -16,6 +17,8 @@ import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
+import { ZoInputText } from '@zonofi/zo-components';
+import { MappingInputRow } from '../../helpers/field-mapping';
 
 const ERPDataSyncColumnMappingConfig: Record<any, ColumnConfig> = {
   sNo: {
@@ -49,6 +52,9 @@ export const useErpSyncConfigMapping = ({
   const [selectedMaster, setSelectedMaster] = useState('Customer Master');
   const [error, setError] = useState(false);
   const [listData, setListData] = useState<ListData[]>([]);
+  const [fieldMappingsData, setFieldMappingsData] = useState<FieldMappingsData>(
+    {}
+  );
   const [options, setOptions] = useState<
     {
       label: string;
@@ -111,10 +117,13 @@ export const useErpSyncConfigMapping = ({
         i === self.findIndex((o) => o.value === opt.value)
     );
   }, [options, listData]);
-  const getData = () => {
-    return listData?.map((item, index) => {
+  const tableData = useMemo(() => {
+    const result: any = [];
+    listData?.forEach((item, index) => {
       const firstText = item?.masterColumnLabel + (item?.required ? '*' : '');
-      return {
+
+      // Main Mapping Row
+      result.push({
         sNo: index + 1,
         masterColumns: (
           <div className="erp-mapping-master-column">
@@ -125,7 +134,7 @@ export const useErpSyncConfigMapping = ({
             />
           </div>
         ),
-        arrow: <img src={Z_SVGS.RightArrow} />,
+        arrow: <img src={Z_SVGS.RightArrow} alt="" />,
         fileColumns: (
           <div className="erp-mapping-input-container">
             <ColumnMappingDropDown
@@ -142,10 +151,46 @@ export const useErpSyncConfigMapping = ({
             />
           </div>
         ),
-      };
-    });
-  };
+      });
 
+      if (item?.columnDbName && fieldMappingsData[item?.columnDbName]) {
+        fieldMappingsData[item?.columnDbName]?.forEach((field, fieldIndex) => {
+          result.push({
+            sNo: '',
+            masterColumns: (
+              <div className="erp-mapping-master-column">
+                <TextPair
+                  firstText={field?.label}
+                  style={{ display: 'flex', flexDirection: 'column' }}
+                />
+              </div>
+            ),
+            arrow: '',
+            fileColumns: (
+              <div className="erp-mapping-input-container">
+                <MappingInputRow
+                  value={field?.value}
+                  onChange={(newValue) => {
+                    const columnDbName = item?.columnDbName;
+                    if (!columnDbName) return;
+
+                    setFieldMappingsData((prevState) => ({
+                      ...prevState,
+                      [columnDbName]:
+                        prevState[columnDbName]?.map((f, i) =>
+                          i === fieldIndex ? { ...f, value: newValue } : f
+                        ) ?? [],
+                    }));
+                  }}
+                />
+              </div>
+            ),
+          });
+        });
+      }
+    });
+    return result;
+  }, [listData, fieldMappingsData, filteredOptions]);
   const mappedValue = useMemo(() => {
     if (listData?.length !== 0) {
       return listData?.filter((i) => !isEmpty(i?.selectedFileColumn?.value))
@@ -212,7 +257,14 @@ export const useErpSyncConfigMapping = ({
           customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
         }
       });
-
+    const fieldMapping: Record<string, Record<string, string>> = {};
+    Object.entries(fieldMappingsData).forEach(([key, value]) => {
+      fieldMapping[key] = Object.fromEntries(
+        value
+          .filter((i) => !isEmpty(i?.value))
+          ?.map((i) => [i?.masterKey, i?.value])
+      );
+    });
     updateColumnMappingAPI({
       params: {
         master: selectedMaster.endsWith('Beat Plan')
@@ -230,6 +282,7 @@ export const useErpSyncConfigMapping = ({
         ...(selectedMaster === 'Order Inbound'
           ? { orderNotes: customAttributes }
           : { customAttributes: customAttributes }),
+        fieldMapping,
       },
     });
   };
@@ -308,6 +361,7 @@ export const useErpSyncConfigMapping = ({
         masterColumnNames,
         mandatoryColumns,
         orderNotes,
+        fieldMapping,
       } = data || {};
 
       if (!Object.values(masterColumnNames).length) {
@@ -355,6 +409,7 @@ export const useErpSyncConfigMapping = ({
               },
               type: '',
               required: requiredColumnsSet.has(columnDBName),
+              columnDbName: columnDBName,
               error: false,
             };
           }
@@ -368,6 +423,7 @@ export const useErpSyncConfigMapping = ({
             },
             type: '',
             required: requiredColumnsSet.has(columnDBName),
+            columnDbName: columnDBName,
             error: false,
           };
         });
@@ -465,6 +521,22 @@ export const useErpSyncConfigMapping = ({
       newListData = [...newListData, ...orderNotesFields];
 
       setListData([...newListData]);
+      const convertedFieldMappingData: FieldMappingsData = {};
+      if (fieldMapping) {
+        Object.entries(fieldMapping).forEach(([key, value]) => {
+          convertedFieldMappingData[key] = Object.entries(value).map(
+            ([subKey, subValue]) => ({
+              label: subKey,
+              masterKey: subValue,
+              value:
+                'fieldMapping' in columnMapping
+                  ? (columnMapping?.fieldMapping?.[key]?.[subValue] ?? '')
+                  : '',
+            })
+          );
+        });
+      }
+      setFieldMappingsData(convertedFieldMappingData);
     }
   }, [getErpColumnMappingResponse]);
 
@@ -486,7 +558,7 @@ export const useErpSyncConfigMapping = ({
     getColumnMapping,
     SHARED_SVGS,
     columns,
-    getData,
+    tableData,
     mappedValue,
     totalValue,
     percentage,
