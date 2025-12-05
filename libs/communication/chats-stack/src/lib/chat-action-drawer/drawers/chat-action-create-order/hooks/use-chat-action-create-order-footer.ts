@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CurrentPage } from './interface';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { triggerToastMessage } from '../utils/utils';
+import { useOuterClick } from '@zonofi/shared';
 
 interface ChatActionCreateOrderFooterProps {
   cartAPIResponse: ReturnType<typeof useLazyGetCartQuery>[1];
@@ -30,7 +31,11 @@ export const useChatActionCreateOrderFooter = ({
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
   const { entityId: orderId, orderStatus } = actionDrawer;
-  const popupRef = useRef<PopupActions>(null);
+  const popupRef = useOuterClick(() => {
+    if (isPopupOpen) {
+      setIsPopupOpen(false);
+    }
+  });
 
   const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
@@ -117,7 +122,6 @@ export const useChatActionCreateOrderFooter = ({
   );
   const onPopupClose = () => {
     setIsPopupOpen(false);
-    popupRef?.current?.close();
   };
 
   useEffect(() => {
