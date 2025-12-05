@@ -278,6 +278,7 @@ export type Languages = 'en' | 'hi';
 export type TemplateCategory = 'UTILITY' | 'MARKETING';
 
 export enum ComponentTypeEnum {
+  CAROUSEL = 'CAROUSEL',
   BODY = 'BODY',
   HEADER = 'HEADER',
   FOOTER = 'FOOTER',
@@ -389,7 +390,17 @@ export type ComponentType =
   | BodyComponent
   | HeaderComponent
   | FooterComponent
+  | CarouselComponent
   | ButtonsComponent;
+
+interface CarouselCardType {
+  components: ComponentType[];
+}
+
+interface CarouselComponent {
+  type: ComponentTypeEnum.CAROUSEL;
+  cards: CarouselCardType[];
+}
 
 export interface TemplateFilterPayload {
   status: TemplateStatus[];

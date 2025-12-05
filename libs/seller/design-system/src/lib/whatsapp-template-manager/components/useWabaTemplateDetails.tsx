@@ -23,6 +23,7 @@ interface UseWabaTemplateDetails {
   templateCustom: any;
   templateCustomResponse: any;
   uploadedFile: FileUploadOutput | any | undefined;
+  cardUploadedFile: FileUploadOutput | any | undefined;
   navigateBack: () => void;
   templateId: string;
   selectedPrincipal: PrincipalWorkspaceDetails;
@@ -37,6 +38,7 @@ export const useWabaTemplateDetails = ({
   templateCustom,
   templateCustomResponse,
   uploadedFile,
+  cardUploadedFile,
   navigateBack,
   templateId,
   wabaId,
@@ -60,7 +62,10 @@ export const useWabaTemplateDetails = ({
   const templateLanguage = useAppSelector(getTemplateLanguage);
 
   // Clean up the updatedJson to include only required fields
-  const cleanUpdatedJson = async (json: any) => {
+  const cleanUpdatedJson = async (
+    json: any,
+    uploadedFile: FileUploadOutput | any | undefined
+  ) => {
     if (!json) {
       return json;
     }
@@ -238,7 +243,7 @@ export const useWabaTemplateDetails = ({
     let templateContent;
 
     // Clean up the updatedJson before processing
-    const cleanedJson = await cleanUpdatedJson(updatedJson);
+    const cleanedJson = await cleanUpdatedJson(updatedJson, uploadedFile);
 
     if (typeof updatedJson?.templateContent === 'object') {
       // Case 1: updatedJson.templateContent is an object
@@ -307,6 +312,49 @@ export const useWabaTemplateDetails = ({
       });
   };
 
+  const onPublishCard = async (createNew: boolean = false) => {
+    let templateContent;
+    const cleanedJson = await cleanUpdatedJson(updatedJson, cardUploadedFile);
+    templateContent = JSON.stringify({
+      ...cleanedJson,
+      id: !createNew ? templateDetails?.id : '',
+    });
+    templateCustom({
+      payload: {
+        wabaId: wabaId,
+        templateContent,
+      },
+      sellerWorkspaceId: workspaceId,
+    })
+      .unwrap()
+      .then((data: any) => {
+        console.log('Immediate Data : ', data);
+
+        dispatch(
+          updateToast({
+            toast: true,
+            toastType: ToastType.SUCCESS,
+            msg: data.message,
+            title: 'Success !',
+          })
+        );
+      })
+      .catch((e) => {
+        console.log('Error In templateCustom : ', e);
+        dispatch(
+          updateToast({
+            toast: true,
+            toastType: ToastType.ERROR,
+            msg: e.data.message.message || 'Internal Server Error',
+            title: `Update Failed with status : ${e.status}`,
+          })
+        );
+      })
+      .finally(() => {
+        navigateBack();
+      });
+  };
+
   const tabs = [
     {
       tabName: 'FORM',
@@ -337,6 +385,7 @@ export const useWabaTemplateDetails = ({
     updatedJson,
     setUpdatedJson,
     onPublish,
+    onPublishCard,
     selectedTemplateTab,
     setSelectedTemplateTab,
     tabs,

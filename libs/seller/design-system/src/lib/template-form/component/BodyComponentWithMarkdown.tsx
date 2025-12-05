@@ -373,7 +373,6 @@ export const BodyComponentWithMarkdown: React.FC<{
         hideToolbar={true}
         style={{
           width: '100%',
-          height: '100%',
           border: 'none',
         }}
         textareaProps={{
@@ -413,11 +412,6 @@ export const BodyComponentWithMarkdown: React.FC<{
         flexDirection: 'column',
         gap: '24px',
         alignItems: 'flex-start',
-        background: 'white',
-        padding: '16px',
-        boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
-        borderRadius: '8px',
-        boxSizing: 'border-box',
         width: '100%',
       }}
     >
@@ -486,11 +480,10 @@ export const BodyComponentWithMarkdown: React.FC<{
                 position: 'relative',
                 width: '100%',
                 borderRadius: '8px',
-                maxHeight: '400px',
                 maxWidth: '748px',
                 overflow: 'auto',
                 scrollbarWidth: 'none',
-                height: 'auto',
+                height: '100px',
                 justifyContent: 'center',
                 alignItems: 'flex-start',
                 border: isFocused ? '1px solid #32A7E8' : '1px solid #8C8C8C',

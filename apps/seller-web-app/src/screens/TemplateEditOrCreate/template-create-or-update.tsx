@@ -13,6 +13,8 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
     updatedDate,
     uploadedFile,
     setUploadedFile,
+    cardUploadedFile,
+    setCardUploadedFile,
     wabaTemplateDetails,
     selectedPrincipal,
     screen,
@@ -34,6 +36,8 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
       wabaUser={wabaTemplateDetails?.displayName}
       uploadedFile={uploadedFile}
       setUploadedFile={setUploadedFile}
+      cardUploadedFile={cardUploadedFile}
+      setCardUploadedFile={setCardUploadedFile}
       selectedPrincipal={selectedPrincipal}
       templateId={id}
       navigateBack={navigateBack}
