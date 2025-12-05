@@ -4,6 +4,7 @@ import { getConfigValue, getNameInitials } from '@zonofi/common';
 import {
   AvatarProps,
   ChatSVGS,
+  getAvatarTextColor,
   getBackgroundColor,
   getEmojiFromUnicode,
 } from '@zonofi/chats-common';
@@ -20,12 +21,13 @@ export const Avatar: React.FC<AvatarProps> = ({
   isChannel = false,
 }) => {
   const [isImageError, setIsImageError] = useState(false);
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
 
   const bgColor = getBackgroundColor(id);
+  const color = getAvatarTextColor(id);
   const display = getEmojiFromUnicode(emojiId) || getNameInitials(title || id);
   const workspaceId = getWorkspaceId(store.getState());
 
-  // Build the media URL: use imgUrl or fallback S3 path
   const mediaSrc = useMemo(() => {
     if (imgUrl) return imgUrl;
     if (workspaceId && isChannel) {
@@ -35,56 +37,76 @@ export const Avatar: React.FC<AvatarProps> = ({
     return undefined;
   }, [imgUrl, workspaceId, id, isChannel]);
 
-  const renderFallback = () => (
-    <span className={`avatar-text comms-avatar-font-size-${size}`}>
-      {display}
-    </span>
-  );
+  const sizeClass =
+    variant === 'group' ? `pn-avatar-square__${size}` : `pn-avatar__${size}`;
+
+  const baseClass =
+    variant === 'group' ? sizeClass : `pn-avatar--circle ${sizeClass}`;
+
+  const renderFallback = () =>
+    variant === 'group' ? (
+      <ChatSVGS.GroupUser
+        className={`pn-avatar-group-icon__${size}`}
+        color={color}
+      />
+    ) : (
+      <span className={`avatar-text comms-avatar-font-size-${size}`}>
+        {display}
+      </span>
+    );
 
   const renderImage = () =>
     mediaSrc && !isImageError ? (
-      <img
-        src={mediaSrc}
-        alt="User avatar"
-        className={`avatar-image pn-avatar__${size}`}
-        onError={() => setIsImageError(true)}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-      />
+      <>
+        {!isImageLoaded && renderFallback()}
+        <img
+          src={mediaSrc}
+          alt="User avatar"
+          className={`avatar-image ${baseClass}`}
+          style={{ display: isImageLoaded ? 'block' : 'none' }}
+          onLoad={() => setIsImageLoaded(true)}
+          onError={() => {
+            setIsImageError(true);
+            setIsImageLoaded(false);
+          }}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+        />
+      </>
     ) : (
       renderFallback()
     );
 
   return (
-    <div
-      className={`pn-avatar pn-avatar__${size} ${variant}-avatar ${className} primary-font-regular`}
-      style={
-        ['user', 'locked'].includes(variant)
-          ? { backgroundColor: bgColor }
-          : undefined
-      }
-    >
-      {variant === 'whatsapp' ? (
+    <div className="pn-avatar-wrapper">
+      {variant === 'group' && (
         <img
-          src={ChatSVGS.WhatsappIcon}
-          alt="whatsapp-user"
-          className={`pn-avatar__${size}`}
+          src={ChatSVGS.GroupCards}
+          className={`pn-avatar-group-card__${size}`}
         />
-      ) : variant === 'bot' ? (
-        <img
-          src={ChatSVGS.ZoeyIcon}
-          alt="bot-user"
-          className={`pn-bot-avatar__${size}`}
-        />
-      ) : variant === 'locked' ? (
-        <img
-          src={ChatSVGS.Lock}
-          alt="locked-user"
-          className={`pn-bot-avatar__${size}`}
-        />
-      ) : (
-        renderImage()
       )}
+      <div
+        className={`pn-avatar ${baseClass} ${variant}-avatar ${className} primary-font-regular`}
+        style={
+          ['user', 'locked', 'group'].includes(variant)
+            ? { backgroundColor: bgColor }
+            : undefined
+        }
+      >
+        {variant === 'whatsapp' ? (
+          <img
+            src={ChatSVGS.WhatsappIcon}
+            alt="whatsapp-user"
+            className={baseClass}
+          />
+        ) : variant === 'bot' ? (
+          <img src={ChatSVGS.ZoeyIcon} alt="bot-user" className={baseClass} />
+        ) : variant === 'locked' ? (
+          <img src={ChatSVGS.Lock} alt="locked-user" className={baseClass} />
+        ) : (
+          renderImage()
+        )}
+      </div>
     </div>
   );
 };

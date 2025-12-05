@@ -86,6 +86,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     onPriceBlur,
     onQuantityBlur,
     gridRef,
+    isAddingToCart,
+    pvidAddingToCart,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -237,19 +239,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             searchKey={searchKey}
             total={listProductsAPIResponse?.data?.total || 0}
             productsList={listProductsAPIResponse?.data?.products || []}
-            addingToCart={
-              addToCartAPIResponse?.isLoading ||
-              editOrderResponse?.isLoading ||
-              replaceUnmappedProductAPIResponse?.isLoading
-            }
-            pvidAddingToCart={
-              addToCartAPIResponse?.originalArgs?.body?.lines?.[0]
-                ?.productVariantId ||
-              editOrderResponse?.originalArgs?.body?.lines?.[0]
-                ?.productVariantId ||
-              replaceUnmappedProductAPIResponse?.originalArgs?.body?.lines?.[0]
-                ?.productVariantId
-            }
+            addingToCart={isAddingToCart}
+            pvidAddingToCart={pvidAddingToCart}
             dataRows={dataRows}
             activeProductItem={activeProductItem}
             setActiveProductItem={setActiveProductItem}

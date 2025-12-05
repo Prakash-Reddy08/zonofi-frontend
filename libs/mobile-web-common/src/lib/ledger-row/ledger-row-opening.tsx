@@ -1,0 +1,29 @@
+import { getFormattedAmount } from '@zonofi/common';
+interface LedgerRowOpeningProps {
+  date: string;
+  debit: number | undefined;
+  credit: number | undefined;
+}
+
+export const LedgerRowOpening: React.FC<LedgerRowOpeningProps> = ({
+  date,
+  debit,
+  credit,
+}) => {
+  return (
+    <div className="ledger-grid ledger-view-opening font-semibold">
+      <div className="ledger-view-opening-ledger">
+        <span className="ledger-view-opening-ledger-date">{date}</span>
+        <span className="ledger-view-opening-ledger-info font-regular">
+          Opening Balance
+        </span>
+      </div>
+      <span className="ledger-view-opening-text debit">
+        {debit ? getFormattedAmount(debit, true) : '-'}
+      </span>
+      <span className="ledger-view-opening-text credit">
+        {credit ? getFormattedAmount(credit, true) : '-'}
+      </span>
+    </div>
+  );
+};
