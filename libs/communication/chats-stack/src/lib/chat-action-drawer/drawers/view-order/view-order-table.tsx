@@ -106,7 +106,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
           ...updatedLine,
           newPrice:
             updatedPrice > 0
-              ? toMajorCurrency(updatedPrice)
+              ? toMinorCurrency(updatedPrice)
               : updatedLine?.discountedPrice,
           isEdited: true,
         },
@@ -270,7 +270,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               <InputField
                 prefix={getCurrencySign()}
                 theme={theme}
-                initialVal={toMinorCurrency(item?.newPrice)}
+                initialVal={toMajorCurrency(item?.newPrice)}
                 onChange={(index, val) => {
                   setEditLineId(
                     item?.productVariantId || item?.poFileLineId || ''

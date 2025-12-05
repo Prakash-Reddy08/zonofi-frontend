@@ -21,6 +21,19 @@
     position: sticky;
     top: 0;
     z-index: 10;
+    transition: all 0.3s ease;
+
+    &-tabs {
+      @include flexGap(row, 16px);
+      align-items: center;
+
+      .header-tab {
+        @include flexGap(row, 8px);
+        align-items: center;
+        padding: 0px 8px 12px 6px;
+        cursor: pointer;
+      }
+    }
 
     &-text {
       font-size: 16px;
@@ -80,10 +93,6 @@
           font-size: 14px;
           line-height: 20px;
           color: #000000;
-        }
-
-        &-chip {
-          /* probably will be in another file*/
         }
       }
 
@@ -160,6 +169,10 @@
 
     .group-media {
       @include flexGap(column, 0px);
+      background-color: #ffffff;
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      overflow: clip;
 
       &-item {
         @include flexGap(row, 12px);
@@ -167,8 +180,34 @@
         padding: 0px 12px;
         height: 60px;
         background-color: #ffffff;
-        border: 1px solid #d9d9d9;
-        border-radius: 8px;
+        cursor: pointer;
+        justify-content: space-between;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+
+        &-left {
+          @include flexGap(row, 12px);
+          align-items: center;
+          flex: 1;
+        }
+      }
+    }
+
+    .group-commerce {
+      @include flexGap(column, 0px);
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      background-color: #ffffff;
+      overflow: clip;
+
+      &-item {
+        @include flexGap(row, 12px);
+        align-items: center;
+        padding: 0px 12px;
+        height: 60px;
+        background-color: #ffffff;
         cursor: pointer;
         justify-content: space-between;
 
@@ -218,8 +257,6 @@
         align-items: center;
         justify-content: flex-end;
         padding: 0px 12px;
-        .cancel-btn {
-        }
 
         .save-btn {
           width: 100px;

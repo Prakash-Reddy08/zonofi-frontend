@@ -76,8 +76,10 @@ export const useGetChatActions = (
   const {
     type,
     customerId = '',
+    customerName = '',
     isLockedCustomer,
     channelName,
+    channelSubType,
   } = currentChannel || {};
   const isGroup = type === ChannelTypeEnum.GROUPTHREAD;
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
@@ -99,26 +101,21 @@ export const useGetChatActions = (
         open: true,
         type,
         customerId: isGroup
-          ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
-            currentChannel?.customerId
-            ? currentChannel?.customerId
+          ? channelSubType === GroupSubTypeEnum.CUST && customerId
+            ? customerId
             : ''
           : customerId,
         openCustomerSelectionDrawer:
-          isGroup &&
-          !(
-            currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
-            currentChannel?.customerId
-          )
+          isGroup && !(channelSubType === GroupSubTypeEnum.CUST && customerId)
             ? true
             : false,
       })
     );
-    if (currentChannel?.channelSubType === GroupSubTypeEnum.CUST) {
+    if (channelSubType === GroupSubTypeEnum.CUST) {
       dispatch(
         updateSelectedCustomerDetails({
-          id: currentChannel?.customerId || '',
-          name: currentChannel?.customerName || '',
+          id: customerId || '',
+          name: customerName || '',
         })
       );
     }
@@ -299,7 +296,11 @@ export const useGetChatActions = (
     return [templateItem];
   } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
-  } else if (isGroup && !treatAsCustomer) {
+  } else if (
+    isGroup &&
+    !treatAsCustomer &&
+    channelSubType !== GroupSubTypeEnum.CUST
+  ) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
         [
