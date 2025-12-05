@@ -30,6 +30,8 @@ import { WorkspaceSwitcher } from './workspace-switcher';
 import { DrawerView } from './drawer-view';
 import moment from 'moment';
 import { tripModalGroupRef } from '../../../global-modal-ref';
+import ClockOutIcon from '../../../assets/svgs/clock-out.svg';
+import ClockInIcon from '../../../assets/svgs/clock-In.svg';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -74,26 +76,32 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   }, [currentPath, open]);
 
   useEffect(() => {
-    if (clockInInfo?.clockIn) {
-      setItems((prev) =>
-        prev.map((item) => {
-          if (item.actionType === 'CLOCK_TOGGLE') {
-            const isClockedIn =
-              Boolean(clockInInfo?.clockIn) && !Boolean(clockInInfo?.clockOut);
+    if (!clockInInfo) return;
 
-            return {
-              ...item,
-              label: isClockedIn ? 'Clock Out' : 'Clock In',
-              sublabel: isClockedIn
-                ? `Clock in at ${moment.tz(clockInInfo.clockIn, 'Asia/Kolkata').format('hh:mm A')}`
-                : undefined,
-            };
-          }
-          return item;
-        })
-      );
-    }
-  }, [clockInInfo?.clockIn]);
+    const { tripId, clockIn, clockOut } = clockInInfo;
+    const isClockedIn = !!tripId;
+
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.actionType !== 'CLOCK_TOGGLE') return item;
+
+        const timeLabel = isClockedIn
+          ? moment.tz(clockIn, 'Asia/Kolkata').format('hh:mm A')
+          : clockOut
+            ? moment.tz(clockOut, 'Asia/Kolkata').format('hh:mm A')
+            : '';
+
+        return {
+          ...item,
+          label: isClockedIn ? 'Clock Out' : 'Clock In',
+          icon: isClockedIn ? ClockOutIcon : ClockInIcon,
+          sublabel: isClockedIn
+            ? `Clock in at ${timeLabel}`
+            : `Last Clock out at ${timeLabel}`,
+        };
+      })
+    );
+  }, [clockInInfo]);
 
   const onWorkspaceSelect = async (workspace: Workspace) => {
     setLoadingWorkspaceId(workspace.id);

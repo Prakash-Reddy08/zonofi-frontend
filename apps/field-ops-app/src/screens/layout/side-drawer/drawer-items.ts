@@ -1,7 +1,7 @@
 import CustomersIcon from '../../../assets/svgs/customers.svg';
 import DaybookIcon from '../../../assets/svgs/daybook-icon.svg';
 import UploadSummaryIcon from '../../../assets/svgs/upload-icon.svg';
-import ClockOutIcon from '../../../assets/svgs/clock-out.svg';
+import ClockInIcon from '../../../assets/svgs/clock-In.svg';
 import { FIELD_OPS_ROUTES } from '@zonofi/seller-hub';
 
 export interface DrawerItems {
@@ -60,7 +60,7 @@ export const FIELD_OPS_DRAWER_ITEMS: DrawerItems[] = [
   },
   {
     label: 'Clock In',
-    icon: ClockOutIcon,
+    icon: ClockInIcon,
     actionType: 'CLOCK_TOGGLE',
     sublabel: '',
   },
