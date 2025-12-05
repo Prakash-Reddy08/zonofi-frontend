@@ -61,6 +61,13 @@
 
         &-right {
           @include flexGap(column, 0px);
+          &-extra {
+            display: flex;
+            color: #8c8c8c;
+            font-size: 12px;
+            line-height: 16px;
+            gap: 4px;
+          }
 
           &-name {
             font-size: 14px;
