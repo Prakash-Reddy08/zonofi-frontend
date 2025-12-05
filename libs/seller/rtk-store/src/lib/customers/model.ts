@@ -399,7 +399,7 @@ export interface CustomerData {
   businessPAN?: string;
   distributorCode: string;
   postalCode?: string;
-  physicalAddress?: string;
+  physicalAddress?: any;
   companyName: string;
   stateId?: string;
   countryId?: string;

@@ -1,6 +1,7 @@
 import {
   dispatch,
   getCurrentChannel,
+  getNonPlatformCustomerData,
   getPaginationKey,
   getSearchActive,
   getSearchKey,
@@ -85,6 +86,7 @@ export const useAddMemberToGroupDrawer = ({
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
   const { getChannelDetails } = useGetChannelDetails({});
+  const nonPlatformCustomerData = useAppSelector(getNonPlatformCustomerData);
 
   const tabs = ['Team Members', 'Customers'];
 
@@ -427,5 +429,6 @@ export const useAddMemberToGroupDrawer = ({
     toggleSelect,
     totalCustomersSelected,
     totalTeamMembersSelected,
+    nonPlatformCustomerData,
   };
 };

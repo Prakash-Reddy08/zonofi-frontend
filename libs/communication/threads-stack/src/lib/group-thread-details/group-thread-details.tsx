@@ -103,7 +103,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
   const MEMBER_MENU_OPTIONS = [
     {
       title: 'Find & Update Customer',
-      icon: SHARED_SVGS.SearchIcon,
+      icon: SHARED_SVGS.SearchIconNew,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
         dispatch(
           updateGuestDetails({

@@ -880,6 +880,7 @@ export interface LedgerMasterColumnsForMapping {
   bankReference?: string;
   bankName?: string;
   paymentMode?: string;
+  fieldMapping: Record<string, Record<string, string>>;
 }
 
 export interface GetErpColumnMappingRequest {
@@ -910,10 +911,12 @@ export interface GetErpColumnMappingResponse {
   mappedFields: MappedFields;
   notMappedFields: NotMappedFields;
   mandatoryColumns: MandatoryColumns;
+  mandatoryFields: MandatoryFields;
   fileColumnNames: string[];
   fileData: any[];
   headerRowNumber?: number;
   orderNotes: Record<any, string>;
+  fieldMappings: Record<string, Record<string, string>>;
 }
 
 export interface MappedFields {
@@ -926,6 +929,9 @@ export interface NotMappedFields {
 
 export interface MandatoryColumns {
   mandatoryColumns: string[];
+}
+export interface MandatoryFields {
+  mandatoryFields: Record<string, string[]>;
 }
 
 export interface UpdateColumnMappingRequest {
@@ -940,6 +946,7 @@ export interface UpdateColumnMappingRequest {
     customAttributes?: Record<any, string>;
     orderNotes?: Record<any, string>;
     headerRowNumber?: number;
+    fieldMapping?: Record<string, Record<string, string>>;
   };
   params: {
     erpSyncBatchId?: string;
@@ -990,6 +997,16 @@ export interface ListData {
   type: string;
   required: boolean;
   error: boolean;
+  columnDbName?: string;
+}
+export interface FieldMappingsData {
+  [id: string]: {
+    label: string;
+    value: string;
+    masterKey: string;
+    error: boolean;
+    required: boolean;
+  }[];
 }
 export interface UpdateErpSyncSettingsResponse {
   id: string;
