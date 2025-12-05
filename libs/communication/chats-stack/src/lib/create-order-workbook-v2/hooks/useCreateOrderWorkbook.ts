@@ -292,34 +292,37 @@ export const useCreateOrderWorkbook = ({
               selectedProduct?.productVariants?.[0]?.productVariantId
           );
           if (itemAddedToCart) {
-            setDataRows((prevState) => {
-              return prevState?.map((rowItem, jindex) => {
-                if (activeRow === jindex) {
-                  return {
-                    ...rowItem,
-                    productTitle: itemAddedToCart?.skuName,
-                    price: Number(itemAddedToCart?.unitPrice),
-                    discount: undefined,
-                    qty: itemAddedToCart?.quantity,
-                    total: Number(itemAddedToCart?.discountedLinePrice),
-                    productVariantId: itemAddedToCart?.productVariantId,
-                    discountedPrice: Number(
-                      itemAddedToCart?.discountedUnitPrice
-                    ),
-                    discountType: undefined,
-                    poFileLineId: itemAddedToCart?.poFileLineId,
-                    orderLineId: itemAddedToCart?.id,
-                    poFileId: res?.orders?.[0]?.pofileId,
-                    oldQty: itemAddedToCart?.quantity,
-                    newPrice: Number(itemAddedToCart?.discountedUnitPrice),
-                    isUnmappedProduct: itemAddedToCart?.productVariantId
-                      ? false
-                      : true,
-                  };
-                }
-                return rowItem;
-              });
+            let updatedRows: RowItem[] = dataRows?.map((rowItem, jindex) => {
+              if (activeRow === jindex) {
+                return {
+                  ...rowItem,
+                  productTitle: itemAddedToCart?.skuName,
+                  price: Number(itemAddedToCart?.unitPrice),
+                  discount: undefined,
+                  qty: itemAddedToCart?.quantity,
+                  total: Number(itemAddedToCart?.discountedLinePrice),
+                  productVariantId: itemAddedToCart?.productVariantId,
+                  discountedPrice: Number(itemAddedToCart?.discountedUnitPrice),
+                  discountType: undefined,
+                  poFileLineId: itemAddedToCart?.poFileLineId,
+                  orderLineId: itemAddedToCart?.id,
+                  poFileId: res?.orders?.[0]?.pofileId,
+                  oldQty: itemAddedToCart?.quantity,
+                  newPrice: Number(itemAddedToCart?.discountedUnitPrice),
+                  isUnmappedProduct: itemAddedToCart?.productVariantId
+                    ? false
+                    : true,
+                  baseUOM:
+                    selectedProduct?.productVariants?.[0]?.baseUom || undefined,
+                  additionalUOM:
+                    selectedProduct?.productVariants?.[0]?.additionalUOM,
+                  packSize: selectedProduct?.productVariants?.[0]?.packSize,
+                };
+              }
+              return rowItem;
             });
+
+            setDataRows(updatedRows);
             closeDropdown();
             setSearchKey('');
             callCartAPI();
@@ -527,27 +530,26 @@ export const useCreateOrderWorkbook = ({
   }, [searchKey, dropdownState?.open]);
 
   useEffect(() => {
-    setDataRows(() => {
-      return Array.from(Array(30).keys()).map((i, index) => {
-        return {
-          rowId: `empty-${index}`,
-          productTitle: '',
-          price: undefined,
-          discount: 0,
-          qty: 0,
-          total: undefined,
-          action: '',
-          productVariantId: undefined,
-          orderId: undefined,
-          isLoading: false,
-          discountedPrice: undefined,
-          discountType: undefined,
-          oldQty: 0,
-          isUnmappedProduct: false,
-          newPrice: 0,
-        };
-      });
+    let emptyLines: RowItem[] = Array.from(Array(30).keys()).map((i, index) => {
+      return {
+        rowId: `empty-${index}`,
+        productTitle: '',
+        price: undefined,
+        discount: 0,
+        qty: 0,
+        total: undefined,
+        action: '',
+        productVariantId: undefined,
+        orderId: undefined,
+        isLoading: false,
+        discountedPrice: undefined,
+        discountType: undefined,
+        oldQty: 0,
+        isUnmappedProduct: false,
+        newPrice: 0,
+      };
     });
+    setDataRows(emptyLines);
   }, []);
 
   useEffect(() => {
@@ -599,7 +601,7 @@ export const useCreateOrderWorkbook = ({
   }, [activeRow, triggerFooterKeyboardEvent]);
 
   useEffect(() => {
-    const lines = productsInCart?.map((line, index) => {
+    const lines: RowItem[] = productsInCart?.map((line, index) => {
       return {
         rowId: `line-${line.productVariantId ?? line.id ?? index}`,
         productTitle: line?.product?.description || '<Invalid Name>',
@@ -623,31 +625,34 @@ export const useCreateOrderWorkbook = ({
         oldQty: line?.quantity,
         newPrice: Number(line?.discountedUnitPrice),
         isUnmappedProduct: line?.productVariantId ? false : true,
+        additionalUOM: 'BOX',
+        baseUOM: 'PCS',
+        packSize: 50,
       };
     });
+    let emptyLines: RowItem[] = Array.from(Array(30 - lines.length).keys()).map(
+      (i, index) => {
+        return {
+          rowId: `empty-${lines.length + index}`,
+          productTitle: '',
+          price: undefined,
+          discount: undefined,
+          qty: 0,
+          total: undefined,
+          action: '',
+          productVariantId: undefined,
+          orderId: 0,
+          isLoading: false,
+          discountedPrice: undefined,
+          discountType: undefined,
+          oldQty: 0,
+          newPrice: 0,
+          isUnmappedProduct: false,
+        };
+      }
+    );
     setDataRows(() => {
-      return [
-        ...lines,
-        ...Array.from(Array(30).keys()).map((i, index) => {
-          return {
-            rowId: `empty-${lines.length + index}`,
-            productTitle: '',
-            price: undefined,
-            discount: undefined,
-            qty: 0,
-            total: undefined,
-            action: '',
-            productVariantId: undefined,
-            orderId: 0,
-            isLoading: false,
-            discountedPrice: undefined,
-            discountType: undefined,
-            oldQty: 0,
-            newPrice: 0,
-            isUnmappedProduct: false,
-          };
-        }),
-      ];
+      return [...lines, ...emptyLines];
     });
   }, [productsInCart]);
 
@@ -852,12 +857,15 @@ export const useCreateOrderWorkbook = ({
         width: 100,
         editable: true,
         cellEditor: 'qtyEditor',
+        cellRenderer: 'qtyDisplay',
         cellClass: 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         valueFormatter: (params) => {
-          return params.value === 0 && !params.data.productVariantId
-            ? ''
-            : params.value;
+          if (params.value === 0 && !params.data.productVariantId) return '';
+          const qty = params.value;
+          const uom = params.data.uom;
+          if (!qty && !uom) return '';
+          return uom ? `${qty} ${uom}` : qty;
         },
         suppressKeyboardEvent: (params) => {
           const isEditing = params.editing;

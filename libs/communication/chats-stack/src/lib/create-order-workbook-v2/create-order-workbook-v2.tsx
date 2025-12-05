@@ -19,6 +19,7 @@ import { DeleteRenderer } from './components/delete-rendered';
 import { CreateOrderWorkbookProps } from './model';
 import { WorkbookHeader } from './components/workbook-header';
 import { GridReadyEvent, themeQuartz } from 'ag-grid-community';
+import { QtyDisplay } from './components/qty-display';
 
 export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   callCartAPI,
@@ -186,6 +187,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
               priceEditor: PriceEditor,
               discountRenderer: DiscountRenderer,
               deleteRenderer: DeleteRenderer,
+              qtyDisplay: QtyDisplay,
             }}
             singleClickEdit
             stopEditingWhenCellsLoseFocus={false}

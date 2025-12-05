@@ -13,7 +13,7 @@ export interface RowItem {
   qty: number;
   total: undefined | number;
   productVariantId: any;
-  orderId: number;
+  orderId?: number;
   isLoading: boolean;
   discountedPrice?: number;
   discount?: number;
@@ -25,6 +25,9 @@ export interface RowItem {
   oldQty: number;
   newPrice: number;
   isUnmappedProduct: boolean;
+  baseUOM?: string;
+  additionalUOM?: string;
+  packSize?: number;
 }
 
 export interface CreateOrderWorkbookProps {
