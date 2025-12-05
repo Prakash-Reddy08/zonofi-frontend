@@ -73,6 +73,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
   );
+  const [openTabContent, setOpenTabContent] = useState<boolean>(false);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -200,18 +201,30 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     <div className="threads-details-root">
       {channelType !== ChannelTypeEnum.CUSTOMERTHREAD ||
       channelSubType === 'CUST' ? (
-        <GroupThreadDetails
-          onAddCustomer={onAddCustomer}
-          setOpenAddMembersDrawer={setOpenAddMembersDrawer}
-          onAddMembersClick={onAddMembersClick}
-          onClose={onClose}
-          onIdentifyPress={onIdentifyPress}
-          openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
-          setSelectedTab={setSelectedTab}
-          setTagCustomerWarningData={setTagCustomerWarningData}
-          setGroupCreationToast={setGroupCreationToast}
-          tagCustomerWarningData={tagCustomerWarningData}
-        />
+        <>
+          {openTabContent ? (
+            <TabContent
+              selectedTab={selectedTab}
+              setSelectedTab={setSelectedTab}
+              onBack={() => setOpenTabContent(false)}
+            />
+          ) : (
+            <GroupThreadDetails
+              onAddCustomer={onAddCustomer}
+              setOpenAddMembersDrawer={setOpenAddMembersDrawer}
+              onAddMembersClick={onAddMembersClick}
+              onClose={onClose}
+              onIdentifyPress={onIdentifyPress}
+              openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+              selectedTab={selectedTab}
+              setOpenTabContent={setOpenTabContent}
+              setSelectedTab={setSelectedTab}
+              setTagCustomerWarningData={setTagCustomerWarningData}
+              setGroupCreationToast={setGroupCreationToast}
+              tagCustomerWarningData={tagCustomerWarningData}
+            />
+          )}
+        </>
       ) : tab === 0 ? (
         <>
           <ThreadHeader

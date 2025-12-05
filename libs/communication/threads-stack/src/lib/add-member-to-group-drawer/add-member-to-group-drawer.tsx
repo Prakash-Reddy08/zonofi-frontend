@@ -387,6 +387,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
 
       const customerItem = item as CustomerData;
       const isActiveCustomer = customerItem.isActive === 1;
+      const physicalAddress = JSON.parse(customerItem.physicalAddress || '{}');
+      const customerPhoneData = splitPhoneNumber(customerItem?.mobile || '');
 
       return {
         customerName: {
@@ -429,7 +431,9 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 <div className="team-member-container-right-extra primary-font-regular">
                   <span>{customerItem?.name}</span>
                   <span>•</span>
-                  <span>{customerItem.mobile}</span>
+                  <span>
+                    {customerPhoneData.dialCode} {customerPhoneData.phone}
+                  </span>
                 </div>
               </div>
             </div>
@@ -510,7 +514,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         // />
 
         customerCode: customerItem.distributorCode || '-',
-        address: customerItem.physicalAddress?.address1 ?? '-',
+        address: physicalAddress?.address1 ?? '-',
         action: (
           <div
             className="team-member-action"
