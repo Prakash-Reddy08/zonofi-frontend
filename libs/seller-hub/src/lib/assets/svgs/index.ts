@@ -121,8 +121,12 @@ import BillIcon from './bill.svg';
 import EmptyCart from './empty-cart.svg';
 import ProductsIcon from './products-icon.svg';
 import OrderIcon from './order-icon.svg';
+import ZotokLoc from './zotok-loc.svg';
+import CalendarSchedule from './calendar-schedule.svg';
 
 export const SVGS = {
+  CalendarSchedule,
+  ZotokLoc,
   PhoneIcon,
   LockIcon,
   ArrowDown,

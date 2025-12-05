@@ -7,9 +7,67 @@
 .clockIn-modal__container {
   background: #fff;
   border-radius: 16px;
-  padding: 24px 12px;
+  padding: 24px;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+
+  &-header {
+    font-size: 20px;
+    align-self: center;
+  }
+}
+
+.clockIn-modal__map-container {
+  height: 300px;
+  width: 100%;
+  margin-top: 24px;
+  margin-bottom: 24px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.current-location__header {
+  font-size: 12px;
+  color: #758195;
+  margin-bottom: 5px;
+  margin-left: 30px;
+}
+
+.current-location-container {
+  display: flex;
+  margin-bottom: 20px;
+  gap: 10px;
+
+  &__image {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.current-location {
+  display: flex;
+  flex-direction: column;
+
+  &__address {
+    font-size: 14px;
+    color: #000000;
+  }
+}
+
+.bottom-container {
+  margin-top: 25px;
+}
+
+.cancel-button {
+  margin-top: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+  border-radius: 12px;
+
+  &__text {
+    font-size: 16px;
+    color: #0067ff;
+  }
 }
