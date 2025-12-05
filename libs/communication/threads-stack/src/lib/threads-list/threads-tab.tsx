@@ -13,6 +13,7 @@ import {
   ThreadTagListItem,
   getChannelUnreadMesssageCount,
   GroupSubTypeEnum,
+  GroupTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
@@ -152,6 +153,8 @@ const TabContents: React.FC<{
     threadTags = [],
     channelSubType,
     customerName,
+    customerId,
+    id: threadId,
   } = tab || {};
   const unreadMessages = useAppSelector(getChannelUnreadMesssageCount(tab?.id));
   const dateTime = useMemo(
@@ -189,6 +192,11 @@ const TabContents: React.FC<{
       )}
       {channelSubType === GroupSubTypeEnum.CUST && customerName && (
         <div className="thread-customer-name text-ellipsis primary-font-regular">
+          <Avatar
+            title={channelName || customerName || '#'}
+            id={customerId ?? threadId}
+            size={'x_mini'}
+          />
           {customerName}
         </div>
       )}
@@ -261,6 +269,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     description,
     transactionType = IssueTransactionType.UNKNOWN,
     type,
+    channelType,
     channelSubType,
   } = tab;
   const currentThread = useAppSelector(getCurrentChannelId);
@@ -313,6 +322,12 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
                 />
               </div>
             )}
+            {channelType === GroupTypeEnum.WAHA &&
+              channelSubType === GroupSubTypeEnum.CUST && (
+                <div className="avatar-icon-badge">
+                  <img src={ChatSVGS.WhatsappIcon} alt="status" />
+                </div>
+              )}
           </div>
         ) : (
           <img
