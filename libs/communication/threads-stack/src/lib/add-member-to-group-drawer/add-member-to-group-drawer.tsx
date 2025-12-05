@@ -114,6 +114,10 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     resetTrigger,
   });
 
+  const phoneData = splitPhoneNumber(
+    nonPlatformCustomerData?.phoneNumber || ''
+  );
+
   const selectActionButtonText = useMemo(() => {
     console.log(openAddMemberDrawer, 'return the openAddMember');
     if (openAddMemberDrawer?.type === 'edit') {
@@ -655,7 +659,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             {openAddMemberDrawer?.type === 'edit' ? (
               <div className="add-member-to-group-drawer-footer-edit">
                 <span className="add-member-to-group-drawer-footer-edit-title primary-font-regular">
-                  Can't find a customer for given number for +
+                  Can't find a customer for given number for
                   {phoneData?.dialCode} {phoneData?.phone}? Add as new.
                 </span>
                 <ZoButton
