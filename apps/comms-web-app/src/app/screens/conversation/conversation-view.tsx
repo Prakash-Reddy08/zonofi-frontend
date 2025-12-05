@@ -113,6 +113,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
       invoiceId: (data as InvoiceMessage)?.invoiceId ?? '',
     }
   );
+
+  const [openDrawer, setOpenDrawer] = useState<{ open: boolean; type: string }>(
+    {
+      open: false,
+      type: 'new',
+    }
+  );
   const unReadMessagesCount = useAppSelector(
     getChannelUnreadMesssageCount(channel)
   );
@@ -247,6 +254,20 @@ export const ConversationView: React.FC<ConversationProps> = ({
       }
     }
   };
+
+  useEffect(() => {
+    if (
+      actionDrawer.openCustomerSelectionDrawer &&
+      (actionDrawer.type === ChatActionType.SEND_LEDGER ||
+        actionDrawer.type === ChatActionType.CREATE_ORDER ||
+        actionDrawer.type === ChatActionType.SEND_INVOICES)
+    ) {
+      setOpenDrawer({
+        open: true,
+        type: 'new',
+      });
+    }
+  }, [actionDrawer]);
 
   const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
     const botMsgData: PaymentActionMessage = {
@@ -504,14 +525,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
         onClose={() => {
+          setOpenDrawer({
+            open: false,
+            type: 'new',
+          });
           dispatch(closeChatActionDrawer());
         }}
-        open={
-          actionDrawer.openCustomerSelectionDrawer &&
-          (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-            actionDrawer.type === ChatActionType.CREATE_ORDER ||
-            actionDrawer.type === ChatActionType.SEND_INVOICES)
-        }
+        openAddMemberDrawer={openDrawer}
         resetOnClose={true}
       />
     </>

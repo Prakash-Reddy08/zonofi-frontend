@@ -23,6 +23,7 @@ import {
   useAppSelector,
   updateChatActionDrawer,
   getChatActionDrawer,
+  updateGuestDetails,
 } from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
 import { ChatActionType } from '@zonofi/common';
@@ -41,10 +42,15 @@ interface AddMemberToGroupDrawerProps {
   onAddMembers?: (members: any[]) => void;
   onClose: () => void;
   onConfirm?: (data: { teamMembers?: any[]; customers?: any[] }) => void;
-  open: boolean;
+  openAddMemberDrawer: {
+    open: boolean;
+    type: string;
+  };
   resetOnClose?: boolean;
   resetTrigger?: number | string | boolean;
   useInternalHandler?: boolean;
+  setUpdateGuestModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  addGuestCustomer?: () => void;
 }
 
 export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
@@ -61,10 +67,12 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   onAddMembers,
   onClose,
   onConfirm,
-  open,
+  openAddMemberDrawer,
   resetOnClose = false,
   resetTrigger,
   useInternalHandler = false,
+  setUpdateGuestModal,
+  addGuestCustomer,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -93,19 +101,24 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     toggleSelect,
     totalCustomersSelected,
     totalTeamMembersSelected,
+    nonPlatformCustomerData,
   } = useAddMemberToGroupDrawer({
     closeDrawer: onClose,
     dataForInternalHandler: dataForInternalHandler,
-    drawerOpen: open,
+    drawerOpen: openAddMemberDrawer?.open,
     drawerVariant: drawerVariant,
     groupCustomers,
     groupTeamMembers,
     multiSelect,
-    resetDrawerState: resetOnClose && !open,
+    resetDrawerState: resetOnClose && !openAddMemberDrawer?.open,
     resetTrigger,
   });
 
   const selectActionButtonText = useMemo(() => {
+    console.log(openAddMemberDrawer, 'return the openAddMember');
+    if (openAddMemberDrawer?.type === 'edit') {
+      return 'Update Contanct';
+    }
     switch (type) {
       case ChatActionType.CREATE_ORDER:
         return 'Select & Create Order';
@@ -116,7 +129,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       default:
         return 'Select & Add Customer';
     }
-  }, [type]);
+  }, [type, openAddMemberDrawer]);
 
   const suggestedCustomers = useMemo(() => {
     if (
@@ -222,7 +235,9 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   );
 
   const customerColumns = useReactTableCell(
-    drawerVariant === 'both' ? customerConfig : existCustomerConfig,
+    drawerVariant === 'both' && openAddMemberDrawer?.type !== 'edit'
+      ? customerConfig
+      : existCustomerConfig,
     () => {},
     '',
     () => {},
@@ -386,7 +401,12 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 <div
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  <span>{customerItem.name}</span>
+                  <span>
+                    {customerItem?.companyName
+                      ? customerItem?.companyName
+                      : customerItem?.name}
+                  </span>
+
                   {isSuggested && (
                     <span
                       style={{
@@ -401,6 +421,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                       Suggested
                     </span>
                   )}
+                </div>
+                <div className="team-member-container-right-extra primary-font-regular">
+                  <span>{customerItem?.name}</span>
+                  <span>•</span>
+                  <span>{customerItem.mobile}</span>
                 </div>
               </div>
             </div>
@@ -455,6 +480,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                   </span>
                 )}
               </div>
+              <div className="team-member-container-right-extra primary-font-regular">
+                <span>{customerItem?.name}</span>
+                <span>•</span>
+                <span>{customerItem.mobile}</span>
+              </div>
             </div>
           </div>
         ),
@@ -476,12 +506,23 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         // />
 
         customerCode: customerItem.distributorCode || '-',
-        mobileNumber: customerItem.mobile || '-',
+        address: customerItem.physicalAddress?.address1 ?? '-',
         action: (
           <div
             className="team-member-action"
             onClick={(e: React.MouseEvent) => {
               e.stopPropagation();
+              if (openAddMemberDrawer?.type === 'edit') {
+                console.log(customerItem, 'return the customerItem');
+                dispatch(
+                  updateGuestDetails({
+                    inviteId: customerItem.id,
+                  })
+                );
+                setUpdateGuestModal && setUpdateGuestModal(true);
+
+                return;
+              }
               const currentList = selected[currentVariant];
               const existingIndex = currentList.findIndex(
                 (x) => x.id === item.id
@@ -522,7 +563,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   return (
     <DrawerWrapperNew
       width="58%"
-      open={open}
+      open={openAddMemberDrawer?.open}
       onClose={onClose}
       variant="default"
     >
@@ -531,10 +572,13 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
           <span className="add-member-to-group-drawer-header-text primary-font-semibold">
             {headerText
               ? headerText
-              : selectedTab === 0
-                ? 'Add Team Members to the Group'
-                : 'Add Customers to the Group'}
+              : openAddMemberDrawer?.type === 'edit'
+                ? 'Find & Update Customer'
+                : selectedTab === 0
+                  ? 'Add Team Members to the Group'
+                  : 'Add Customers to the Group'}
           </span>
+          {}
           <img
             src={SHARED_SVGS.CloseIconNew}
             alt=""
@@ -602,32 +646,49 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         </div>
         {!hideFooter && (
           <div className="add-member-to-group-drawer-footer">
-            <div className="add-member-to-group-drawer-footer-left">
-              <span className="member-count-text primary-font-regular">
-                {totalCustomersSelected + totalTeamMembersSelected} Selected
-              </span>
-              {totalCustomersSelected + totalTeamMembersSelected > 0 && (
-                <span
-                  className="clear-selection-text-btn primary-font-regular"
-                  onClick={clearSelection}
-                >
-                  Clear Selection
+            {openAddMemberDrawer?.type === 'edit' ? (
+              <div className="add-member-to-group-drawer-footer-edit">
+                <span className="add-member-to-group-drawer-footer-edit-title primary-font-regular">
+                  Can't find a customer for given number for{' '}
+                  {nonPlatformCustomerData?.phoneNumber} Add as new.
                 </span>
-              )}
-            </div>
-            <div className="add-member-to-group-drawer-footer-right">
-              <ZoButton
-                onClick={onClose}
-                label="Cancel"
-                className="cancel-btn"
-              />
-              <ZoButton
-                onClick={() => onAddMemberClick(selected)}
-                label={drawerVariant === 'both' ? 'Add' : buttonText}
-                className="add-btn"
-                isLoading={useInternalHandler && isAdding}
-              />
-            </div>
+                <ZoButton
+                  onClick={() => {
+                    addGuestCustomer && addGuestCustomer();
+                  }}
+                  label={'Add a New Customer'}
+                />
+              </div>
+            ) : (
+              <>
+                <div className="add-member-to-group-drawer-footer-left">
+                  <span className="member-count-text primary-font-regular">
+                    {totalCustomersSelected + totalTeamMembersSelected} Selected
+                  </span>
+                  {totalCustomersSelected + totalTeamMembersSelected > 0 && (
+                    <span
+                      className="clear-selection-text-btn primary-font-regular"
+                      onClick={clearSelection}
+                    >
+                      Clear Selection
+                    </span>
+                  )}
+                </div>
+                <div className="add-member-to-group-drawer-footer-right">
+                  <ZoButton
+                    onClick={onClose}
+                    label="Cancel"
+                    className="cancel-btn"
+                  />
+                  <ZoButton
+                    onClick={() => onAddMemberClick(selected)}
+                    label={drawerVariant === 'both' ? 'Add' : buttonText}
+                    className="add-btn"
+                    isLoading={useInternalHandler && isAdding}
+                  />
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>

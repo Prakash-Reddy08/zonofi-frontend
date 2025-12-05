@@ -13,7 +13,7 @@ import { getCustomerTagList } from '../functions';
 export type FiltersPayload = Omit<ThreadsFilterRequest, 'channelType'>;
 
 interface RequestThreadsList {
-  channelType: string;
+  channelType: string | string[];
   filters?: FiltersPayload;
   nextPageToken: string | undefined;
 }
@@ -75,11 +75,13 @@ export const useGetThreadsListFromApi = () => {
         visitedAt,
         tags = [],
         optedOut,
+        channelSubType,
       } = item;
       const result: Partial<ChannelDetails> = {
         id: id,
         channelName: name,
         type: ChannelTypeEnum.CUSTOMERTHREAD,
+        channelSubType: channelSubType,
         lastVisitedTimeToken: visitedAt,
         latestMessage,
         latestMessageTimeToken,

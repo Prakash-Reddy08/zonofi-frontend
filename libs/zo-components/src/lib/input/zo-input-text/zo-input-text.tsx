@@ -184,7 +184,6 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   children,
   textDirection,
   error = false,
-  textFeildStyleProps,
   inputFieldProps,
   key,
   ref: externalRef,

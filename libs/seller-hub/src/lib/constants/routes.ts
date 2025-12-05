@@ -75,4 +75,5 @@ export const FIELD_OPS_ROUTES = {
   ISSUE_DETAILS: '/daybook/issues/details',
   OFFLINE_CART: '/cart/:customerId',
   OFFLINE_CART_LIST: '/cart',
+  LEDGER_VIEW: '/customers/:customerId/ledger',
 };
