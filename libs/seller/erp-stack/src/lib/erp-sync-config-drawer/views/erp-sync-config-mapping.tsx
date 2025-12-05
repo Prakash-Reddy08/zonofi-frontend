@@ -30,7 +30,7 @@ export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
     getColumnMapping,
     SHARED_SVGS,
     columns,
-    getData,
+    tableData,
     mappedValue,
     totalValue,
     percentage,
@@ -109,7 +109,7 @@ export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
           <div className="erp-config-mapping-table">
             <AllInclusiveTable
               columns={columns}
-              data={getData() || []}
+              data={tableData || []}
               overrideCellWidth={true}
             />
           </div>
