@@ -35,6 +35,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     errorModal,
     setErrorModal,
     onCloseAddCustomerDrawer,
+    selectedCountryMobile1,
+    selectedCountryMobile2,
   } = useCustomerAddDrawerV2({
     isOpenDrawer,
     setIsOpenDrawer,
@@ -77,18 +79,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           <CustomerForm
             formData={formData}
             setFormData={setFormData}
-            onSubmit={(data) => {
-              handleCreateCustomer(data);
-            }}
-            isLoading={isLoading}
+            onSubmit={handleCreateCustomer}
             onCancel={onCancel}
-            isLoadingCustomer={getCustomerDetailsIsLoading}
-            isEdit={isOpenDrawer?.type === 'edit'}
+            isLoading={isLoading}
+            isEdit={isOpenDrawer.type === 'edit'}
             isSwitchOn={isSwitchOn}
             setIsSwitchOn={setIsSwitchOn}
             customFields={customFields}
             updateCustomFieldValue={updateCustomFieldValue}
-            openCustomFieldsDrawer={openCustomFieldsDrawer ?? (() => {})}
+            openCustomFieldsDrawer={openCustomFieldsDrawer}
+            selectedCountryMobile1={selectedCountryMobile1}
+            selectedCountryMobile2={selectedCountryMobile2}
           />
           <WarningModal
             open={errorModal.show}

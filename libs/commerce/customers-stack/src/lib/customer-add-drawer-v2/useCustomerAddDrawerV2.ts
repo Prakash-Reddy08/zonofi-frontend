@@ -33,8 +33,9 @@ import {
 } from './types';
 import _ from 'lodash';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
-import { appendCountryCode } from '@zonofi/common';
+import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { COUNTRIES_DATA, CountryObject, i18nService } from '@zonofi/i18n';
 
 export interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -78,10 +79,17 @@ export const useCustomerAddDrawerV2 = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
+  // Country selection state - separate for each mobile number
+  const [selectedCountryMobile1, setSelectedCountryMobile1] =
+    useState<CountryObject>();
+  const [selectedCountryMobile2, setSelectedCountryMobile2] =
+    useState<CountryObject>();
+
   const [errorModal, setErrorModal] = useState({
     show: false,
     message: '',
   });
+
   // Add form state at drawer level
   const [formData, setFormData] = useState<CompleteCustomerFormData>({
     // Basic details
@@ -137,6 +145,61 @@ export const useCustomerAddDrawerV2 = ({
     useUpdateGroupMembersMutation();
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
+
+  // Initialize countries on drawer open/edit - separate for each mobile
+  useEffect(() => {
+    if (isOpenDrawer.open && isOpenDrawer.type === 'edit') {
+      // Handle mobile1
+      if (formData?.mobile) {
+        const phone1 = splitPhoneNumber(formData.mobile);
+        if (phone1.dialCode) {
+          const formattedDialCode1 = phone1.dialCode.startsWith('+')
+            ? phone1.dialCode
+            : `+${phone1.dialCode}`;
+
+          const country1 =
+            COUNTRIES_DATA.find((x) => x.dial_code === formattedDialCode1) ||
+            COUNTRIES_DATA.find((x) => x.code === 'IN');
+
+          setSelectedCountryMobile1(country1);
+          // Set i18nService to mobile1's country as primary
+          i18nService.setCurrentDialCode(phone1.dialCode);
+        }
+      }
+
+      // Handle mobile2
+      if (formData?.mobile2) {
+        const phone2 = splitPhoneNumber(formData.mobile2);
+        if (phone2.dialCode) {
+          const formattedDialCode2 = phone2.dialCode.startsWith('+')
+            ? phone2.dialCode
+            : `+${phone2.dialCode}`;
+
+          const country2 =
+            COUNTRIES_DATA.find((x) => x.dial_code === formattedDialCode2) ||
+            COUNTRIES_DATA.find((x) => x.code === 'IN');
+
+          setSelectedCountryMobile2(country2);
+        }
+      } else {
+        // If no mobile2, default to mobile1's country or India
+        setSelectedCountryMobile2(
+          selectedCountryMobile1 || COUNTRIES_DATA.find((x) => x.code === 'IN')
+        );
+      }
+    } else if (isOpenDrawer.open) {
+      // Default both to India if opening new drawer
+      const defaultCountry = COUNTRIES_DATA.find((x) => x.code === 'IN');
+      setSelectedCountryMobile1(defaultCountry);
+      setSelectedCountryMobile2(defaultCountry);
+      i18nService.setCurrentDialCode(defaultCountry?.dial_code || '+91');
+    }
+  }, [
+    isOpenDrawer.open,
+    isOpenDrawer.type,
+    formData?.mobile,
+    formData?.mobile2,
+  ]);
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
@@ -217,7 +280,7 @@ export const useCustomerAddDrawerV2 = ({
 
     cfaList.forEach((cfa) => {
       if (!cfa?.id) return;
-      const key = cfa?.id; // Convert UUID to a numeric key
+      const key = cfa?.id;
       const divisions = cfa?.divisions?.map((division) => ({
         name: division?.name,
         code: division?.code,
@@ -244,6 +307,52 @@ export const useCustomerAddDrawerV2 = ({
         message: 'Mobile number is required.',
       });
       return false;
+    }
+
+    // Validate mobile number length based on country
+    if (formData.mobile && selectedCountryMobile1) {
+      const phoneData = splitPhoneNumber(formData.mobile);
+      const mobileNumber =
+        phoneData.dialCode === selectedCountryMobile1.dial_code
+          ? phoneData.phone
+          : formData.mobile;
+
+      // Temporarily set i18nService to mobile1's country for validation
+      const currentDialCode = i18nService.getCurrentDialCode();
+      i18nService.setCurrentDialCode(selectedCountryMobile1.dial_code);
+      const expectedLength = getPhoneMaxLength();
+      i18nService.setCurrentDialCode(currentDialCode);
+
+      if (mobileNumber.length !== expectedLength) {
+        setErrorModal({
+          show: true,
+          message: `Mobile number must be ${expectedLength} digits`,
+        });
+        return false;
+      }
+    }
+
+    // Validate mobile2 if provided
+    if (formData.mobile2 && selectedCountryMobile2) {
+      const phoneData = splitPhoneNumber(formData.mobile2);
+      const mobileNumber2 =
+        phoneData.dialCode === selectedCountryMobile2.dial_code
+          ? phoneData.phone
+          : formData.mobile2;
+
+      // Temporarily set i18nService to mobile2's country for validation
+      const currentDialCode = i18nService.getCurrentDialCode();
+      i18nService.setCurrentDialCode(selectedCountryMobile2.dial_code);
+      const expectedLength = getPhoneMaxLength();
+      i18nService.setCurrentDialCode(currentDialCode);
+
+      if (mobileNumber2.length !== expectedLength) {
+        setErrorModal({
+          show: true,
+          message: `Secondary mobile number must be ${expectedLength} digits`,
+        });
+        return false;
+      }
     }
 
     if (!formData.code.trim()) {
@@ -351,7 +460,7 @@ export const useCustomerAddDrawerV2 = ({
 
   const updateCustomFieldValue = (
     id: string,
-    value: string | AttributeOptionValue[]
+    value: string | AttributeOptionValue[] | string[]
   ) => {
     setCustomFields((prevFields) =>
       prevFields.map((field) => (field.id === id ? { ...field, value } : field))
@@ -435,25 +544,46 @@ export const useCustomerAddDrawerV2 = ({
         {} as Record<string, string | string[] | number>
       );
 
+      // Process phone numbers based on their respective countries
+      let processedPhone = data?.mobile;
+      let processedPhone2 = data?.mobile2;
+
+      if (selectedCountryMobile1 && isOpenDrawer.type === 'new') {
+        const phoneData = splitPhoneNumber(data?.mobile);
+        const mobileNumber =
+          phoneData.dialCode === selectedCountryMobile1.dial_code
+            ? phoneData.phone
+            : data?.mobile;
+        processedPhone = `${selectedCountryMobile1.dial_code.slice(1)}${mobileNumber}`;
+      } else if (isOpenDrawer.type === 'edit') {
+        // For edit, keep the phone as is
+        processedPhone = data.mobile;
+      }
+
+      if (data?.mobile2) {
+        if (selectedCountryMobile2 && isOpenDrawer.type === 'new') {
+          const phoneData2 = splitPhoneNumber(data?.mobile2);
+          const mobileNumber2 =
+            phoneData2.dialCode === selectedCountryMobile2.dial_code
+              ? phoneData2.phone
+              : data?.mobile2;
+          processedPhone2 = `${selectedCountryMobile2.dial_code.slice(1)}${mobileNumber2}`;
+        } else if (isOpenDrawer.type === 'edit') {
+          // For edit, keep the phone as is
+          processedPhone2 = data.mobile2;
+        }
+      }
+
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
-        phone:
-          isOpenDrawer.type === 'new'
-            ? appendCountryCode(data?.mobile)
-            : data.mobile,
-        ...(data?.mobile2 && {
-          phone2:
-            isOpenDrawer.type === 'new'
-              ? appendCountryCode(data?.mobile2)
-              : data.mobile2,
+        phone: processedPhone,
+        ...(processedPhone2 && {
+          phone2: processedPhone2,
         }),
         customerDetails: {
           name: data?.name,
           companyName: data?.firmName,
-          telephone:
-            isOpenDrawer.type === 'new'
-              ? appendCountryCode(data?.mobile)
-              : data.mobile,
+          telephone: processedPhone,
           email: data?.email,
           CSTNumber: data?.cst,
           gstin: data?.gst,
@@ -765,7 +895,6 @@ export const useCustomerAddDrawerV2 = ({
         allCfa: transformData(details?.cfa) || [],
         cfas: details?.cfa || [],
         language: details?.languageCode === 'en' ? 'English' : 'Hindi',
-        // Ensure missing required fields are provided
         segments: details?.segments || [],
         routes: details?.routes || [],
         teamMember: details?.teamMember || null,
@@ -892,5 +1021,7 @@ export const useCustomerAddDrawerV2 = ({
     customerDetailsResponse,
     getCustomerDetailsIsLoading,
     openCustomFieldsDrawer,
+    selectedCountryMobile1,
+    selectedCountryMobile2,
   };
 };
