@@ -32,6 +32,8 @@ export const formatChannelMetaData = (
     customer_companyName,
     tags,
     issueStatus,
+    cSubType,
+    cType,
     ...restMetaData
   } = channelMetaData || {};
 
@@ -76,6 +78,8 @@ export const formatChannelMetaData = (
     id,
     issueStatus,
     threadTags,
+    channelSubType: cSubType,
+    channelType: cType,
     customerCode: customer_code,
   };
 

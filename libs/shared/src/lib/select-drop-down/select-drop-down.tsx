@@ -18,7 +18,7 @@ import { Divider, TextInput as RNPTextInput } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+} from '../helpers/responsive-native';
 import { CheckListItem } from '../check-list-item/check-list-item';
 import { colors } from '../colors/colors';
 import { DropDownOptions } from '../types';

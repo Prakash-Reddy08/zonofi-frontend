@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { APP_TYPE } from './app.model';
-import { RootState } from '../root/ReduxStore.store';
+import { RootState } from '../root/root-types';
 
 export const APP_FEATURE_KEY = 'app';
 

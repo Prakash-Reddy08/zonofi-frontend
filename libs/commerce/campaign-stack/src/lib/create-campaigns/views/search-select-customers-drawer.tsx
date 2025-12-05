@@ -2,6 +2,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   EmptyView,
+  SelectItemTag,
 } from '@zonofi/seller-design-system';
 import React from 'react';
 import {
@@ -26,6 +27,7 @@ interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
   columns: any;
+  selectedAllCustomers?: boolean;
   customersListResponse: any;
   setPageNo: React.Dispatch<React.SetStateAction<number>>;
   pageNo: number;
@@ -44,6 +46,8 @@ interface SearchSelectCustomeersDrawerProps {
   onSearchSelectEnter: () => void;
   handleSearchSelectCancelSearch: () => void;
   isSearchAddCustomersLoading: boolean;
+  onClearSelection?: (onClearSelection: boolean) => void;
+  updateIntoSelectedPage?: (id: string) => void;
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
@@ -53,6 +57,7 @@ export const SearchSelectCustomersDrawer: React.FC<
   onClose,
   columns,
   customersListResponse,
+  updateIntoSelectedPage,
   setPageNo,
   pageNo,
   pageSize,
@@ -66,7 +71,11 @@ export const SearchSelectCustomersDrawer: React.FC<
   onSearchSelectEnter,
   handleSearchSelectCancelSearch,
   isSearchAddCustomersLoading,
+  selectedAllCustomers,
+  onClearSelection,
 }) => {
+  const newCustomerIds = customersIds;
+
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
       firmName: {
@@ -88,13 +97,15 @@ export const SearchSelectCustomersDrawer: React.FC<
         image: (
           <img
             src={
-              assignedCustomerIds?.includes(item.id)
-                ? SVGS.CheckBoxGrey
-                : item?.isActive === 0
-                ? SVGS.Neutral
-                : customersIds?.includes(item.id)
+              selectedAllCustomers
                 ? SVGS.Checked
-                : SVGS.DefaultCheck
+                : assignedCustomerIds?.includes(item.id)
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : item?.isActive === 0
+                    ? SHARED_SVGS.NeutralGrey
+                    : customersIds?.includes(item.id)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}
@@ -107,16 +118,20 @@ export const SearchSelectCustomersDrawer: React.FC<
                   : 'pointer',
             }}
             onClick={() => {
-              if (
-                !assignedCustomerIds?.includes(item.id) &&
-                item?.isActive === 1
-              ) {
-                customersIds?.some((id) => item.id === id)
-                  ? onChange(
-                      'draftCustomerIds',
-                      customersIds?.filter((x) => x !== item?.id)
-                    )
-                  : onChange('draftCustomerIds', [...customersIds, item?.id]);
+              if (selectedAllCustomers) {
+                updateIntoSelectedPage && updateIntoSelectedPage(item.id);
+              } else {
+                if (
+                  !assignedCustomerIds?.includes(item.id) &&
+                  item?.isActive === 1
+                ) {
+                  customersIds?.some((id) => item.id === id)
+                    ? onChange(
+                        'draftCustomerIds',
+                        customersIds?.filter((x) => x !== item?.id)
+                      )
+                    : onChange('draftCustomerIds', [...customersIds, item?.id]);
+                }
               }
             }}
           />
@@ -141,7 +156,8 @@ export const SearchSelectCustomersDrawer: React.FC<
       className="create-campaign-drawer-header-coin-close-btn"
       style={{ ...globalStyles.mR14 }}
     >
-      <SHARED_SVGS.CloseCross
+      <img
+        src={SHARED_SVGS?.CloseCrossIcon}
         onClick={() => onClose()}
         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
       />
@@ -201,6 +217,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             filter={{
               listInputItemOptions: [
+                ListInputItemOptions.cfa,
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
@@ -218,7 +235,27 @@ export const SearchSelectCustomersDrawer: React.FC<
             }}
           />
         </div>
+
         <AppliedSmartFilterView />
+        {((newCustomerIds?.length ?? 0) > 0 || selectedAllCustomers) && (
+          <SelectItemTag
+            totalCount={customersListResponse?.data?.totalCount}
+            count={newCustomerIds?.length ?? 0}
+            text={
+              selectedAllCustomers
+                ? 'customers are selected.'
+                : 'customer on this page are selected.'
+            }
+            isSelectedAll={selectedAllCustomers}
+            onClearAction={() => {
+              if (selectedAllCustomers) {
+                onClearSelection && onClearSelection(true);
+              } else {
+                onClearSelection && onClearSelection(false);
+              }
+            }}
+          />
+        )}
 
         <div
           style={{
@@ -256,8 +293,10 @@ export const SearchSelectCustomersDrawer: React.FC<
           setSelectedIds={(ids) => {
             onChange('draftCustomerIds', ids);
           }}
+          selectedAllCustomers={selectedAllCustomers}
           searchAddCustomers={searchAddCustomers}
           isMappingLoading={isMappingLoading}
+          onClearSelection={onClearSelection}
           assignedCustomerIds={assignedCustomerIds ?? []}
         />
       </div>

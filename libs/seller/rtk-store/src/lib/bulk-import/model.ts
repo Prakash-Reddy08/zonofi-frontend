@@ -312,6 +312,8 @@ export interface BulkImportDataRecord {
     upload_status: string;
     mdmerror: any;
   }[];
+  dispatchDate?: string;
+  dispatchDocNumber?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -959,6 +961,7 @@ export const codeToMaster = {
   BeatPlan: 'BEATPLAN_MASTER',
   Division: 'DIVISION_MASTER',
   TrialBalance: 'TRIALBALANCE_MASTER',
+  Dispatch: 'DISPATCH_INBOUND',
 };
 
 export const mastersToCode = {
@@ -973,6 +976,7 @@ export const mastersToCode = {
   TRIALBALANCE_MASTER: 'TrialBalance',
   CART_INBOUND: 'Cart',
   ORDER_INBOUND: 'Order',
+  DISPATCH_INBOUND: 'Dispatch',
 };
 
 export interface ListData {
@@ -1199,17 +1203,19 @@ export enum MasterEnum {
   'CART_INBOUND' = 'CART_INBOUND',
   'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
   'TRIALBALANCE_MASTER' = 'TRIALBALANCE_MASTER',
+  'DISPATCH_INBOUND' = 'DISPATCH_INBOUND',
 }
 
-export interface UploadInvoicePdfTemplateRequest {
+export interface UploadPdfTemplateRequest {
   sellerWorkspaceId: string;
   body: FormData;
   params: {
     companyCode: string;
+    type: string;
   };
 }
 
-export interface GetInvoicePdfTemplateResponse {
+export interface GetPdfTemplateResponse {
   workspaceId: string;
   mappings: {
     value: string;
@@ -1229,8 +1235,9 @@ export interface GetInvoicePdfTemplateResponse {
     'Invoice Number': Array<string>;
   };
 }
-export interface GetInvoicePdfTemplateRequest {
+export interface GetPdfTemplateRequest {
   sellerWorkspaceId: string;
+  type: string;
 }
 export interface GetPdfCoordinatesRequest {
   sellerWorkspaceId: string;
@@ -1240,6 +1247,9 @@ export interface GetPdfCoordinatesRequest {
     isCustomRegex?: boolean;
   };
   category?: string;
+  params: {
+    type: string;
+  };
 }
 export interface GetPdfCoordinatesResponse {
   matches: {
@@ -1251,7 +1261,7 @@ export interface GetPdfCoordinatesResponse {
   }[];
 }
 
-export interface UpdateInvoicePdfTemplateMappingRequest {
+export interface UpdatePdfTemplateMappingRequest {
   workspaceId: string;
   body: {
     fields: {
@@ -1262,6 +1272,9 @@ export interface UpdateInvoicePdfTemplateMappingRequest {
       percentages: Percentages;
       regex: string;
     }[];
+  };
+  params: {
+    type: string;
   };
 }
 
@@ -1295,6 +1308,7 @@ export interface GetColumnMappingStatusResponse {
   unstructuredColumnMappingStats: {
     master: MasterEnum;
     isMapped: boolean;
+    lastUpdatedAt?: string | null;
   }[];
 }
 

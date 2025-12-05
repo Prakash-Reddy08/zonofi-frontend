@@ -11,7 +11,11 @@ export interface ListZoFilePrefixRequest {
 }
 
 export interface ListZoFilePrefixResponse {
-  data: { files: ListZoFileResponse[]; nextToken?: string };
+  data: {
+    files: ListZoFileResponse[];
+    nextToken?: string;
+    defaultFiles: ListZoFileResponse[];
+  };
 }
 
 export interface ListZoFileResponse {
@@ -21,6 +25,8 @@ export interface ListZoFileResponse {
   documentType: string;
   subType?: string;
   tags?: ZoFileTag[];
+  url?: string;
+  isDefault?: boolean;
 }
 
 export interface ZoFileTag {

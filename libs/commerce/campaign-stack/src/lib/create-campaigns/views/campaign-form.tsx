@@ -85,10 +85,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   setTeamMembers,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const env = getConfigValue('APP_ENV') === 'QA' ? 'qa' : 'prod';
   const workspaceId = useAppSelector(getWorkspaceId);
   const [copied, setCopied] = useState(false);
-  const link = `https://api-${env}.zono.digital/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
+  const apiEndpoint = getConfigValue('API_ENDPOINT');
+  const link = `${apiEndpoint}/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
 
   const handleCopy = async () => {
     try {
@@ -212,8 +212,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       campaignData?.productView === 'LIST'
         ? 'Upload file here or Browse'
         : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
-        ? 'Click here to upload file'
-        : 'Click here to upload video';
+          ? 'Click here to upload file'
+          : 'Click here to upload video';
     const icon =
       campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       campaignData?.productView === 'LIST' ? (
@@ -614,6 +614,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         </div> */}
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT &&
+          campaignData?.adSource !== AdSource.INDIAMART &&
+          campaignData?.adSource !== AdSource.CTWA &&
+          campaignData?.audienceType !== 'events' &&
           _.isNull(campaignData?.eventTriggers) && (
             <div className="campaign-preview-card">
               <div className="campaign-form-card-content">
@@ -739,6 +742,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           )}
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT &&
+          campaignData?.adSource !== AdSource.INDIAMART &&
+          campaignData?.adSource !== AdSource.CTWA &&
           _.isNull(campaignData?.eventTriggers) && (
             <div className="campaign-preview-card">
               <div className="campaign-form-card-content">

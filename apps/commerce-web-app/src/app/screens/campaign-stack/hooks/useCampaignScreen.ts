@@ -293,7 +293,7 @@ export const useCampaingScreen = () => {
               varient: 'delete',
             });
           },
-          icon: SHARED_SVGS.DeleteNewIcon,
+          icon: SHARED_SVGS.DeleteIconNew,
         },
       ],
       optionsForNotPublished: [
@@ -349,7 +349,7 @@ export const useCampaingScreen = () => {
               varient: 'delete',
             });
           },
-          icon: SHARED_SVGS.DeleteNewIcon,
+          icon: SHARED_SVGS.DeleteIconNew,
         },
       ],
     };
@@ -358,8 +358,8 @@ export const useCampaingScreen = () => {
   const getColor = (status: string) => {
     if (status === 'Not Published') {
       return {
-        bgColor: '#FCEBE7',
-        fontColor: '#631805',
+        bgColor: '#dfe0e0',
+        fontColor: '#000',
       };
     }
 
@@ -372,6 +372,7 @@ export const useCampaingScreen = () => {
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
     const imagePreview = appliedSiftFilters?.imagePreview;
+    const selectedBot = appliedSiftFilters?.botTypeList;
     const audienceType = appliedSiftFilters?.audienceType;
     const adSource = appliedSiftFilters?.adSource;
     getCampaignList({
@@ -384,6 +385,7 @@ export const useCampaingScreen = () => {
           : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
         ...(audienceType ? { audienceType } : {}),
         ...(adSource ? { adSource: adSource?.[0] } : {}),
+        ...(selectedBot ? { bot: selectedBot } : {}),
         ...(botName && !_.isEmpty(botName) ? { botSearchKey: botName } : {}),
       },
       params: {

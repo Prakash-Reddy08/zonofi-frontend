@@ -1,0 +1,259 @@
+import {
+  embedFiles,
+  getWorkspaceId,
+  ListZoFileResponse,
+  TEmplateFildUpload,
+  useAppSelector,
+  useCreateZoFileObjectsMutation,
+  useListZoFilePrefixesMutation,
+  useUpdateZoFileObjectsMutation,
+} from '@zonofi/seller-rtk-store';
+import { useOuterClick } from '@zonofi/shared';
+import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
+const items = [
+  {
+    id: 'dispach_note',
+    name: 'Dispatch note',
+  },
+  {
+    id: 'Ledger',
+    name: 'Ledger',
+  },
+  {
+    id: 'credit_note',
+    name: 'Credit note',
+  },
+  {
+    id: 'debit_note',
+    name: 'Debit note',
+  },
+  {
+    id: 'invoice',
+    name: 'Invoice',
+  },
+];
+const dropdownOptions = [
+  {
+    value: TEmplateFildUpload.INVOICE,
+    label: 'Invoice',
+  },
+  {
+    value: TEmplateFildUpload.DISPACH_NOTE,
+    label: 'Disptch Note',
+  },
+  {
+    value: TEmplateFildUpload.PAYMENT_RECEIPT,
+    label: 'Payment Recceipt',
+  },
+  {
+    value: TEmplateFildUpload.CREDIT_NOTE,
+    label: 'Credit Note',
+  },
+  {
+    value: TEmplateFildUpload.DEBIT_NOTE,
+    label: 'Debit Note',
+  },
+  {
+    value: TEmplateFildUpload.LEDGER,
+    label: 'Ledger',
+  },
+];
+
+export const usePdfTemplate = () => {
+  const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
+  const [activeSelection, setActiveSelection] = useState<{
+    value: TEmplateFildUpload;
+    label: string;
+  }>(dropdownOptions[0]);
+  const [activeTemplate, setActiveTemplate] = useState<ListZoFileResponse>();
+  const [renameModal, setRenameModal] = useState<boolean>(false);
+
+  const [fetchTemplateFolder, fetchTEmplateFolderRes] =
+    useListZoFilePrefixesMutation();
+  const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
+    useUpdateZoFileObjectsMutation();
+  const [content, setContent] = useState<string>();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [createZoFileObjects] = useCreateZoFileObjectsMutation();
+  const extractS3Info = (presignedUrl: string) => {
+    const url = new URL(presignedUrl);
+
+    const hostParts = url.hostname.split('.');
+    const bucket = hostParts[0];
+
+    const key = url.pathname.startsWith('/')
+      ? url.pathname.slice(1)
+      : url.pathname;
+
+    return { bucket, key };
+  };
+  const uploadRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.year-month-dropdown-button'))
+      return;
+    setIsDropdownOpen(false);
+  });
+  const [renameInput, setRenameInput] = useState<string>('');
+  const fetchZoFileList = () => {
+    fetchTemplateFolder({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        documentType: 'templates',
+      },
+    });
+  };
+  const handleUploadFile = async () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+
+    input.onchange = async () => {
+      if (!input.files || input.files.length === 0) return;
+
+      if (input.files.length > 1000) {
+        alert(
+          `Cannot upload more than 1000 files. You have selected ${input.files.length} files`
+        );
+        return;
+      }
+
+      const filesArray = Array.from(input.files);
+      const suffix = activeSelection?.value || '';
+
+      const uploadReq = filesArray.map((file) => {
+        return {
+          name: suffix,
+          suffix: suffix,
+          documentType: 'templates',
+          type: 'file',
+        };
+      });
+
+      try {
+        // Get presigned URLs for all files
+        const response = await createZoFileObjects({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            uploadReq: uploadReq,
+          },
+        }).unwrap();
+
+        const urlDataList = response?.data || [];
+        const extractedObjects: embedFiles[] = [];
+
+        // Upload each file using its corresponding presigned URL
+        await Promise.all(
+          urlDataList.map(async (urlObj, index) => {
+            const file = filesArray[index];
+            const object = extractS3Info(urlObj?.presignedUrl);
+            extractedObjects.push(object);
+
+            const uploadResponse = await fetch(urlObj.presignedUrl, {
+              method: 'PUT',
+              body: file,
+              headers: {
+                'Content-Type': file.type,
+              },
+            });
+
+            if (!uploadResponse.ok) {
+              console.error(`Upload failed for ${file.name}`, uploadResponse);
+              throw new Error(`Upload failed for ${file.name}`);
+            }
+          })
+        );
+
+        fetchZoFileList();
+        console.log('All files uploaded successfully.');
+      } catch (err) {
+        toast.error('Upload failed');
+      }
+    };
+
+    input.click();
+  };
+
+  const handleRenameFileName = () => {
+    const payload = {
+      action: 'rename',
+      suffix: activeTemplate?.id,
+      type: 'file',
+      documentType: 'templates',
+      newSuffix: renameInput,
+    };
+
+    updateZoFileObjectsReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        request: [payload],
+      },
+    });
+  };
+
+  const handleZoFileDelete = async (suffix: string) => {
+    const payload = {
+      action: 'delete',
+      suffix: suffix,
+      type: 'file',
+      documentType: 'templates',
+    };
+
+    updateZoFileObjectsReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        request: [payload],
+      },
+    });
+  };
+
+  useEffect(() => {
+    fetchZoFileList();
+  }, []);
+
+  useEffect(() => {
+    if (updateZoFileObjectsRes?.isSuccess) {
+      fetchZoFileList();
+      toast.success('ZoFile updated successfully');
+    }
+  }, [updateZoFileObjectsRes]);
+
+  const downloadHtml = () => {
+    const blob = new Blob([content], { type: `${activeTemplate?.name}/html` });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'index.html';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return {
+    items,
+    isDropdownOpen,
+    setIsDropdownOpen,
+    dropdownOptions,
+    setActiveSelection,
+    handleUploadFile,
+    setActiveTemplate,
+    activeTemplate,
+    content,
+    setContent,
+    downloadHtml,
+    handleZoFileDelete,
+    setRenameModal,
+    renameModal,
+    renameInput,
+    setRenameInput,
+    handleRenameFileName,
+    fetchTEmplateFolderRes,
+    uploadRef,
+  };
+};

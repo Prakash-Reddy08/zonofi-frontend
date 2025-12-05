@@ -20,11 +20,11 @@ import Icon from 'react-native-easy-icon';
 import {
   ValidationRule,
   amountValidate,
+  getCurrencySign,
   isIos,
   valueRequired,
 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { i18nService } from '@zonofi/i18n';
 
 interface ProductEditFormProps {
   onCategoryInputPress: () => void;
@@ -84,7 +84,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         type: 'text',
         keyVal: 'price',
         label: ' Selling Price* ',
-        prefix: i18nService.getCurrencySymbol(),
+        prefix: getCurrencySign(),
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
         validateInput: amountValidate,

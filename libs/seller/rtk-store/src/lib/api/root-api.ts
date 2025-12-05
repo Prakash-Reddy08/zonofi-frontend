@@ -16,9 +16,9 @@ import {
   getLoggedInOnBehalfWorkspaceId,
 } from '../auth/slice';
 import { getWorkspaceId } from '../workspace/slice';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { RootState } from '../root/root-types';
-import { UserTokens } from '../auth';
+import { UserTokens } from '../auth/model';
 
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),

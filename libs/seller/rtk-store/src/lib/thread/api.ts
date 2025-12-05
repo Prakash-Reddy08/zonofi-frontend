@@ -18,6 +18,10 @@ import {
   UpdateThreadLastVisitRequest,
   ThreadLastVisitResponseData,
   ThreadListChannel,
+  CreateGroupResponse,
+  CreateGroupRequest,
+  UpdateGroupMembersRequest,
+  UpdateGroupMembersResponse,
 } from './model';
 import {
   updateCurrentChannel,
@@ -80,6 +84,7 @@ export const threadApi = Api.injectEndpoints({
       {
         searchKey: string;
         sellerWorkspaceId: string;
+        channelType?: string;
       }
     >({
       query(arg) {
@@ -303,6 +308,32 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    createGroupThread: builder.mutation<
+      CreateGroupResponse,
+      CreateGroupRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/channels`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
+    updateGroupMembers: builder.mutation<
+      UpdateGroupMembersResponse,
+      UpdateGroupMembersRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/communication-v2/api/channels/members`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -317,4 +348,6 @@ export const {
   useGetThreadsListMutation,
   useAddMessageReactionMutation,
   useUpdateThreadLastVisitTimeMutation,
+  useCreateGroupThreadMutation,
+  useUpdateGroupMembersMutation,
 } = threadApi;

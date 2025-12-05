@@ -18,18 +18,16 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   envelope,
   replyData,
   scrollToItem = () => {},
-  key,
-  msgId = '',
   showGroupMessages = false,
 }) => {
-  const { variant, userName, userNameColor, template } =
+  const { variant, userName, userNameColor, template, msgId } =
     useGetMessageData(envelope);
 
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
-    null,
-    TemplateComponents
-  );
+    templateUI: TemplateComponents,
+  });
 
   let replyName = replyData?.name;
   if (!isNaN(Number(replyName))) {
@@ -43,14 +41,6 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
       className="reply-view"
       style={{ borderLeftColor: '#632BB5' }}
       onClick={() => {
-        console.log(
-          'msgId : ',
-          msgId,
-          ' GroupMessageEnvelope: ',
-          envelope,
-          'replyData : ',
-          replyData
-        );
         return scrollToItem(
           showGroupMessages ? replyData?.id : envelope?.message?._id
         );

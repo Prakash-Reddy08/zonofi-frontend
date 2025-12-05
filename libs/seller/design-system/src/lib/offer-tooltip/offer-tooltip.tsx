@@ -121,14 +121,14 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         schemeData?.promotionType === 'buy_x_get_y_free'
           ? 'Free Product'
           : schemeData?.promotionType
-          ? 'Discount'
-          : '-',
+            ? 'Discount'
+            : '-',
       color:
         schemeData?.promotionType === 'buy_x_get_y_free'
           ? '#28a745'
           : schemeData?.promotionType
-          ? '#f08943'
-          : '',
+            ? '#f08943'
+            : '',
       icon: (
         <div
           style={{
@@ -161,8 +161,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     text: offerApplied
       ? theme.status.success
       : offerMissed
-      ? theme.status.danger
-      : theme.text.primary,
+        ? theme.status.danger
+        : theme.text.primary,
     borderColor:
       offerApplied || offerMissed
         ? colors.transparent.color
@@ -171,20 +171,20 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       !highlight && (offerApplied || offerMissed)
         ? colors.transparent.color
         : offerApplied
-        ? theme.status.background.success
-        : offerMissed
-        ? theme.status.background.danger
-        : theme.primary,
+          ? theme.status.background.success
+          : offerMissed
+            ? theme.status.background.danger
+            : theme.primary,
     borderRadius: 4,
   };
 
   const icon = offerApplied
     ? Z_SVGS.DoubleTickComp
     : offerMissed
-    ? Z_SVGS.DangerComp
-    : variant === 'Free Product'
-    ? Z_SVGS.FreeProduct
-    : Z_SVGS.DiscountOffer;
+      ? Z_SVGS.DangerComp
+      : // : variant === 'Free Product'
+        //   ? Z_SVGS.FreeProduct
+        Z_SVGS.DiscountOffer;
 
   useEffect(() => {
     if (highlight && promotionId !== 0) {
@@ -325,12 +325,20 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
               ) : undefined
             }
             iconRight={
-              offerApplied || offerMissed ? undefined : (
+              offerApplied || offerMissed ? undefined : // /> //   colors={{ fill: variant === 'Free Product' ? '#249F6C' : '' }} //   height={12} //   width={12} //   svg={icon} // <CustomSvg
+              variant === 'Free Product' ? (
+                <Player
+                  src={SHARED_LOTTIES.FreeBadgeLottie}
+                  loop
+                  autoplay
+                  style={{ width: 18, height: 18 }}
+                />
+              ) : (
                 <CustomSvg
                   svg={icon}
                   width={12}
                   height={12}
-                  colors={{ fill: variant === 'Free Product' ? '#249F6C' : '' }}
+                  colors={{ fill: '' }}
                 />
               )
             }
@@ -342,7 +350,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         </View>
       }
       event="hover"
-      arrow={true}
+      arrow={false}
       arrowStyles={{
         backgroundColor: '#fff',
       }}
@@ -353,10 +361,13 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
             : '#B57900'
           : theme.primary
       }
-      contentStyles={{ borderRadius: 12 }}
+      contentStyles={{
+        borderRadius: 12,
+      }}
       containerStyles={{ borderRadius: 12 }}
       onOpen={() => setHighlight(true)}
       onClose={() => setHighlight(false)}
+      position={['bottom left']}
       content={
         <div className="offer-tooltip-container">
           {schemeResponse.isFetching ? (

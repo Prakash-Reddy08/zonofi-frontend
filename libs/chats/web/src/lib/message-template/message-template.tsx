@@ -23,13 +23,15 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
-  ChannelTypeEnum,
   dispatch,
   getChatActionDrawer,
+  getCurrentChannel,
+  GroupSubTypeEnum,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ApplyTagPopover } from './apply-tag-popover';
+import { ApplyTagPopover } from './apply-tag/apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
@@ -39,6 +41,8 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import { TemplateComponents } from './template-components';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { InternalNoteLabel } from './internal-note-label';
 
 const MessageTemplateView = forwardRef(
@@ -54,6 +58,8 @@ const MessageTemplateView = forwardRef(
     const {
       chat: { message: msgTheme },
     } = theme;
+
+    const currentChannel = useAppSelector(getCurrentChannel);
 
     const {
       variant,
@@ -85,47 +91,22 @@ const MessageTemplateView = forwardRef(
       customerId,
       isInternalNote,
       chnType,
+      locationData,
+      contactData,
     } = useGetMessageData(envelope);
 
     console.log('msgType + text', msgType, text, envelope);
 
-    // Extract location data for location messages
-    const message = envelope?.message as any;
-    const locationData = message?.location
-      ? {
-          thumbnail: message.location.thumbnail,
-          latitude: message.location.latitude,
-          longitude: message.location.longitude,
-        }
-      : undefined;
-
-    // Extract contact data for contact messages
-    const contactData = message?.contact
-      ? {
-          displayName: message.contact.displayName,
-          vcard: message.contact.vcard,
-          phoneNumber: parsePhoneFromVCard(message.contact.vcard),
-        }
-      : undefined;
-
-    console.log('Contact message check:', {
-      msgType,
-      msgTypeString: String(msgType),
-      isContact:
-        String(msgType) === 'contacts' || String(msgType) === 'contact',
-      contactData,
-      hasContact: !!message?.contact,
-    });
-
-    const renderedComponents = useRenderTemplateUi(
+    const renderedComponents = useRenderTemplateUi({
+      messageId: msgId,
       template,
       bannerData,
-      TemplateComponents(variant),
+      templateUI: TemplateComponents(variant, userName),
       msgType,
       generateFileUrlPayload,
       locationData,
-      contactData
-    );
+      contactData,
+    });
 
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
@@ -162,6 +143,8 @@ const MessageTemplateView = forwardRef(
     const isPaymentTag = isPaymentSubTag(subTagValue || '');
     const isSupportTag = isSupportSubTag(subTagValue || '');
     const displayText = startCase(camelCase(tagValue || ''));
+    const pathName = useLocation().pathname;
+    const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
     const tagActions = useGetTagActions({
       channelId: channelId || '',
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
@@ -169,17 +152,46 @@ const MessageTemplateView = forwardRef(
         createOrder: () => {
           dispatch(
             updateChatActionDrawer({
-              open: true,
+              open: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? true
+                  : false
+                : true,
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
               type: ChatActionType.CREATE_ORDER,
-              customerId,
+              customerId: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : ''
+                : customerId,
               orderText: text,
             })
           );
+          if (currentChannel?.channelSubType === GroupSubTypeEnum.CUST) {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: currentChannel?.customerId || '',
+                name: currentChannel?.customerName || '',
+              })
+            );
+          }
+          console.log('Create Order clicked from tag actions');
         },
       },
     });
 
     const whatsappPhoneNo = envelope?.message?.waConfig?.whatsappPhoneNo;
+
+    if (isGroupThread && isInternalNote) {
+      return null;
+    }
 
     return (
       <div
@@ -256,39 +268,37 @@ const MessageTemplateView = forwardRef(
                   }}
                 />
               )}
-            {messageTag?.tag && (
-              <div className="message-tags primary-font-semibold">
-                {tagValue && (
-                  <ApplyTagPopover
-                    envelope={envelope}
-                    selectedTag={selectedTag}
-                    setSelectedTag={setSelectedTag}
-                    trigger={
-                      <div
-                        style={{
-                          backgroundColor: getMessageTagColor(tagValue),
-                          color: 'white',
-                          padding: '2px 4px',
-                          gap: 2,
-                          borderRadius: 4,
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                        className="comms-font-size-mini thread-tag"
-                      >
-                        <img
-                          src={SHARED_SVGS.TagWhiteIcon}
-                          style={{ width: 10, height: 10 }}
-                          alt=""
-                        />
-                        <span>{displayText}</span>
-                      </div>
-                    }
-                  />
-                )}
-                {subTagValue && <MessageTag tagKey={subTagValue} />}
-              </div>
-            )}
+            <div className="message-tags primary-font-semibold">
+              <ApplyTagPopover
+                envelope={envelope}
+                selectedTag={selectedTag}
+                setSelectedTag={setSelectedTag}
+                trigger={
+                  <div
+                    style={{
+                      backgroundColor: getMessageTagColor(tagValue ?? ''),
+                      color: 'white',
+                      padding: '2px 4px',
+                      gap: 2,
+                      borderRadius: 4,
+                      marginLeft: 4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                    }}
+                    className="comms-font-size-mini thread-tag"
+                  >
+                    <img
+                      src={SHARED_SVGS.TagWhiteIcon}
+                      style={{ width: 10, height: 10 }}
+                      alt=""
+                    />
+                    <span>{displayText === '' ? 'Add Tag' : displayText}</span>
+                  </div>
+                }
+              />
+              {subTagValue && <MessageTag tagKey={subTagValue} />}
+            </div>
           </div>
         )}
         {isForwarded && (

@@ -2,7 +2,6 @@ import React from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { Image, Text, View } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { TextStyle } from 'react-native';
 
 /* eslint-disable-next-line */

@@ -239,8 +239,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
               isViewAll
                 ? customerData.data?.length
                 : customerData.data?.length > 5
-                ? 5
-                : customerData.data?.length
+                  ? 5
+                  : customerData.data?.length
             )
             .map((data, index) => (
               <View key={index}>

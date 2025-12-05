@@ -5,7 +5,6 @@ import {
   StoredFolder,
   Folder,
   ChannelDetails,
-  WhatsappTemplateData,
   ChannelTypeEnum,
   ChannelThread,
 } from './model';
@@ -20,6 +19,7 @@ import { IssueStatus } from '../thread/model';
 import { getUnreadMesssageCount } from '../message';
 import { MultiToastType } from '../utils/helpers/enum';
 import { UnreadMessageCount } from '../utils/helpers/interfaces';
+import { WhatsappTemplateData } from '@zonofi/common';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -175,8 +175,8 @@ export const commsSlice = createSlice({
           channel.channelSubType === 'WA'
             ? state.waChannels
             : channel.type === 'app'
-            ? state.appChannels
-            : state.channels;
+              ? state.appChannels
+              : state.channels;
 
         if (targetState[channel.id]) {
           targetState[channel.id] = {
@@ -272,10 +272,10 @@ export const commsSlice = createSlice({
           type === ChannelTypeEnum.CUSTOMERTHREAD
             ? state.customerThreads
             : type === ChannelTypeEnum.ISSUETHREAD
-            ? state.issueThreads
-            : type === ChannelTypeEnum.GROUPTHREAD
-            ? state.groupThreads
-            : state.channels;
+              ? state.issueThreads
+              : type === ChannelTypeEnum.GROUPTHREAD
+                ? state.groupThreads
+                : state.channels;
 
         if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
           targetState[cId] = updatedData as ChannelDetails;
@@ -660,5 +660,5 @@ export const getChannelById = (channelId: string) =>
         ...state.customerThreads,
         ...state.issueThreads,
         ...state.groupThreads,
-      }?.[channelId])
+      })?.[channelId]
   );

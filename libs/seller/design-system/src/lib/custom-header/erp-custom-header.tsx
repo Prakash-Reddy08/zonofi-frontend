@@ -11,10 +11,10 @@ import {
   globalStyles,
   SHARED_SVGS,
   Tooltip,
+  heightPercentageToDP as hp,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
@@ -518,7 +518,6 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
-            iconSize={iconSize}
           />
         </View>
       ) : null,

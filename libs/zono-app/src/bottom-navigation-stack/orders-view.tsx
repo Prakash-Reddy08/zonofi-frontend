@@ -13,6 +13,7 @@ import {
   getMobileSearchByScreen,
   getNotifyOrderStatus,
   getSelectedPrincipalAccount,
+  getUserId,
   getWorkspaceId,
   ListFilterKeys,
   MobileSiftScreen,
@@ -23,6 +24,7 @@ import {
   updateMobileFiltersByScreen,
   updateNotifyOrderStatus,
   useAppSelector,
+  useGetLoggedInUserType,
   useListOrdersMutation,
   useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
@@ -42,6 +44,7 @@ import { LatestOrderCard } from './latest-order-card';
 import { getSelectedFilterIds } from '../smart-filter';
 import { Strings } from '../locales';
 import { ActivityIndicator } from 'react-native-paper';
+import { InviteUserType } from '../types';
 
 interface OrdersViewProps {
   paddingTop?: number;
@@ -109,6 +112,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   );
   const notifyOrderStatus = useAppSelector(getNotifyOrderStatus);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userId = useAppSelector(getUserId);
+  const loggedInUserType = useGetLoggedInUserType();
+
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const sortField = appliedFilters?.sortFilter;
   const dateRange =
@@ -164,9 +170,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         },
         body: {
           workspaceId: sellerWorkspaceId,
-          customerId: customerId,
-          pageNo: pageNo,
-          pageSize: pageSize,
+          customerId,
+          pageNo,
+          pageSize,
           skip: pageNo,
           sortBy: sortField?.field || '',
           sortDirection: sortField?.direction || SortDirection.ASCENDING,
@@ -203,6 +209,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             sourceFilter,
           },
           ...(searchKeyword ? { searchKeyword } : {}),
+          ...(loggedInUserType === InviteUserType.SALES_LOWER
+            ? { userId }
+            : {}),
         },
       });
       setDatesChanged?.(false);

@@ -18,6 +18,7 @@ export interface KebabMenuProps {
     isDivider?: boolean;
     disabled?: boolean;
     className?: string;
+    nativeID?: string;
   }[];
 
   CamId?: string;
@@ -48,6 +49,7 @@ export interface KebabMenuCampaignProps {
     isDivider?: boolean;
     disabled?: boolean;
     className?: string;
+    nativeID?: string;
   }[];
   optionsForNotPublished?: {
     text?: string;
@@ -60,6 +62,7 @@ export interface KebabMenuCampaignProps {
         >;
     onClick?: ([campaignId]: string, name: string) => void;
     disabled?: boolean;
+    nativeID?: string;
   }[];
   CamId?: string;
   payload?: any;
@@ -85,6 +88,7 @@ export interface KebabMenuCamapaignDetailsProps {
     onClick?: ([campaignId]: string, name: string) => void;
     disabled?: boolean;
     styles?: React.CSSProperties;
+    nativeID?: string;
   };
 }
 
@@ -198,11 +202,11 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                       }
                     }
                   : option?.disabled
-                  ? () => {}
-                  : () => {
-                      option?.onClick!();
-                      handleClose();
-                    }
+                    ? () => {}
+                    : () => {
+                        option?.onClick!();
+                        handleClose();
+                      }
               }
             >
               <GetString
@@ -213,6 +217,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                 fontColor={option.fontColor}
                 Icon={option.icon}
                 size={option.size || 20}
+                nativeID={option.nativeID}
               />
             </MenuItem>
           );

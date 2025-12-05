@@ -1,79 +1,122 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import styles from './share-bar.module.scss';
-import ShareRoundedIcon from '@mui/icons-material/ShareRounded';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import {
+  getImageBlobFromLambda,
+  ImageItem,
+} from '../folder-list/hooks/use-folder-list';
+import { useLocation } from 'react-router-dom';
+
+const SHARE_TITLE = 'Shared from ZoTok Catalogue';
 
 interface ShareBarProps {
-  selectedImages: string[];
+  selectedImages: ImageItem[];
 }
 
 export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
-  const [openSheet, setOpenSheet] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const location = useLocation();
+  const domainName =
+    typeof window !== 'undefined'
+      ? window.location.hostname
+      : (location?.pathname ?? '');
 
-  const tryNativeShare = async () => {
-    if (navigator.share) {
+  const isQa = domainName.includes('-qa') || !domainName.includes('mobile');
+
+  const shareImageToWhatsapp = useCallback(
+    async (images: ImageItem[]) => {
       try {
-        await navigator.share({
-          title: 'Shared from ZoTok Catalogue',
-          text: 'Check out these products!',
-          files: [],
-          url: selectedImages[0],
+        // Extract S3 URLs from image objects
+        const s3Urls = images.map((img) => img.src);
+
+        // Fetch all image blobs in parallel
+        const blobPromises = s3Urls.map((url) =>
+          getImageBlobFromLambda(url, isQa)
+        );
+        const blobs = await Promise.all(blobPromises);
+
+        // Create array of objects with file, name, and linkUrl
+        const filesWithLinks = blobs.map((blob, index) => {
+          const extension = blob.type?.split('/')[1] || 'jpg';
+          const filename = `${images[index].id}.${extension}`;
+          const file = new File([blob], filename, {
+            type: blob.type || 'image/jpeg',
+          });
+          return {
+            file: file,
+            name: images[index].name || '',
+            linkUrl: images[index].linkUrl || '',
+          };
         });
-      } catch (e) {
-        console.error('Share failed', e);
+
+        const files = filesWithLinks.map((item) => item.file);
+
+        // Create detailed text with name and linkUrl for each item
+        const shareText =
+          filesWithLinks?.length === 1
+            ? `${filesWithLinks?.[0]?.name}: ${filesWithLinks?.[0]?.linkUrl}`
+            : filesWithLinks
+                .filter((item) => item.linkUrl) // Remove items without links
+                .map((item) => `${item.name}: ${item.linkUrl}`)
+                .join('\n');
+
+        await navigator.share({
+          files: files,
+          text: `Check out these products:\n${shareText}`,
+          title: `Check out these products:\n${shareText}`,
+        });
+
+        return true;
+      } catch (err) {
+        console.error('Share failed:', err);
+        return false;
       }
+    },
+    [isQa]
+  );
+
+  const shareOptions = useCallback(async () => {
+    if (isLoading || selectedImages.length === 0) {
+      return;
     }
-  };
+    setIsLoading(true);
+    try {
+      await shareImageToWhatsapp(selectedImages);
+    } catch (error) {
+      console.error('WhatsApp share failed', error);
+      // openWhatsAppFallback();
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isLoading, selectedImages, shareImageToWhatsapp]);
 
-  const shareWhatsApp = () => {
-    const text = encodeURIComponent(selectedImages.join(' '));
-    const waUrl = `https://wa.me/?text=${text}`;
-    window.open(waUrl, '_blank');
-  };
-
-  const shareFacebook = () => {
-    const url = encodeURIComponent(selectedImages[0]);
-    const quote = encodeURIComponent('Check out these products!');
-    const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`;
-    window.open(fbUrl, '_blank', 'noopener');
-  };
+  const handleShareClick = useCallback(async () => {
+    if (isLoading || selectedImages.length === 0) {
+      return;
+    }
+    shareOptions();
+  }, [isLoading, selectedImages.length, shareOptions]);
 
   return (
     <div className="catalog-tool">
       <div className={styles.shareBar}>
         <button
           className={styles.shareCta}
-          onClick={() =>
-            typeof (navigator as any).share === 'function'
-              ? tryNativeShare()
-              : setOpenSheet(true)
-          }
+          onClick={handleShareClick}
+          disabled={isLoading}
           aria-label={`Share ${selectedImages.length} ${
             selectedImages.length === 1 ? 'Image' : 'Images'
           }`}
         >
-          <img src={SVGS.ShareIcon} className={styles.shareIcon} />
-          <span>{`Share ${selectedImages.length} ${
-            selectedImages.length === 1 ? 'Image' : 'Images'
-          }`}</span>
+          <img src={SVGS.ShareIcon} className={styles.shareIcon} alt="Share" />
+          <span>
+            {isLoading
+              ? 'Preparing...'
+              : `Share ${selectedImages.length} ${
+                  selectedImages.length === 1 ? 'Image' : 'Images'
+                }`}
+          </span>
         </button>
-        {openSheet && (
-          <div className={styles.sheet} role="dialog" aria-modal="true">
-            <div className={styles.sheetContent}>
-              <div className={styles.sheetHeader}>Share via</div>
-              <div className={styles.sheetButtons}>
-                <button onClick={shareWhatsApp}>WhatsApp</button>
-                <button onClick={shareFacebook}>Facebook</button>
-                <button
-                  onClick={() => setOpenSheet(false)}
-                  className={styles.cancelBtn}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

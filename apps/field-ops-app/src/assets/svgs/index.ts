@@ -10,7 +10,9 @@ import OutstandingAmount from './outstanding-amount.svg';
 import ProductsIcon from './products-icon.svg';
 import TopRated from './top-rated.svg';
 import VisitedGreenIcon from './visited-green-icon.svg';
-
+import SearchWhite from './search-white.svg';
+import RadioCheckboxBlackChecked from './radio-checkbox-black-checked.svg';
+import RadioCheckboxBlackDefault from './radio-checkbox-black-default.svg';
 export const SVGS = {
   ArrowRight,
   BackIcon,
@@ -24,4 +26,7 @@ export const SVGS = {
   ProductsIcon,
   TopRated,
   VisitedGreenIcon,
+  SearchWhite,
+  RadioCheckboxBlackChecked,
+  RadioCheckboxBlackDefault,
 };

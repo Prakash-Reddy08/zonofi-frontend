@@ -124,6 +124,7 @@ export interface OrderDataLine {
   moqError?: boolean;
   productImage?: string;
   isLoading?: boolean;
+  isDeleting?: boolean;
   facets?: {
     facetName: string;
     facetValue: string;
@@ -136,6 +137,7 @@ export interface FallBackScreenProps {
   description: string;
   buttonName?: string;
   onButtonClick?: () => void;
+  contentStyle?: React.CSSProperties;
 }
 
 export type DiscountType = 'percent' | 'direct';

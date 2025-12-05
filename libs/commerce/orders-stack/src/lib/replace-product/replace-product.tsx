@@ -9,6 +9,7 @@ import {
   Modal as CustomModal,
   SHARED_SVGS,
   HoverToolTip,
+  widthPercentageToDP as wp,
 } from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
 import { FlatList, Image, Text, TouchableOpacity, View } from 'react-native';
@@ -16,7 +17,6 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { StyleSheet } from 'react-native';
 import { TextInput } from 'react-native';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import {
   EditLineData,
   OrderStatusEnum,

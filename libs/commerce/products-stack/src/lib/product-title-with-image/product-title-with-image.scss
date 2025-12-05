@@ -34,6 +34,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
+  margin-bottom: 4px;
 }
 
 .product-title-with-image-sku {
@@ -51,7 +52,7 @@
   color: #000;
   margin-bottom: 0;
   font-size: 14px;
-  line-height: 22px;
+  line-height: 18px;
 }
 
 .product-title-with-image-categories {
@@ -65,7 +66,11 @@
   color: #595959;
 }
 
-.fixActionColumn.product-data-table .generic-table.table tr:hover .product-title-with-image .proImage {
+.fixActionColumn.product-data-table
+  .generic-table.table
+  tr:hover
+  .product-title-with-image
+  .proImage {
   border: 1px solid #d9d9d9;
 }
 

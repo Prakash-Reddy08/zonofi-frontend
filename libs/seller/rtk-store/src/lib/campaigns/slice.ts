@@ -2,14 +2,21 @@ import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isArray, defaultTo } from 'lodash';
 import { RootState } from '../root/root-types';
 import { ProductVariants } from '../products';
-import { WhatsappTemplateData } from '../channel';
-import { CampaignDataProps, RepeatTypeEnum } from './model';
+import { WhatsappTemplateData } from '@zonofi/common';
+import {
+  CampaignDataProps,
+  CampaignDetails,
+  RepeatTypeEnum,
+  CampaignAudienceType,
+  CampaignScheduleDetails,
+} from './model';
 
 export interface campaignState {
   selectedIds: number[];
   campaignProducts: ProductVariants[];
   headerSteps: { id: number; label: string }[];
   bodyPartKeysData: { key: string; label: string; value: string }[];
+  ctwaInfo: { [key: string]: string };
   campaignType: string;
   mediafile: {
     path: string;
@@ -20,6 +27,9 @@ export interface campaignState {
   templateCampaignType: string;
   screenRoute: string;
   campaignData: CampaignDataProps;
+  campaignDetailsData: CampaignDetails | undefined;
+  campaignAudienceType: CampaignAudienceType;
+  campaignScheduleDetails: CampaignScheduleDetails | undefined;
 }
 
 export const campaignInitialState: CampaignDataProps = {
@@ -97,6 +107,7 @@ export const initialcampaignState: campaignState = {
   campaignProducts: [],
   headerSteps: [],
   bodyPartKeysData: [],
+  ctwaInfo: {},
   campaignType: '',
   mediafile: null,
   templateData: null,
@@ -104,6 +115,9 @@ export const initialcampaignState: campaignState = {
   templateCampaignType: '',
   screenRoute: '',
   campaignData: campaignInitialState,
+  campaignDetailsData: undefined,
+  campaignAudienceType: CampaignAudienceType.CUSTOMER,
+  campaignScheduleDetails: undefined,
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -151,6 +165,7 @@ export const campaignSlice = createSlice({
       state,
       action: PayloadAction<{
         bodyPartKeysData?: { key: string; label: string; value: string }[];
+        ctwaInfo?: { [key: string]: string };
         mediafile?: {
           path: string;
           type: string;
@@ -159,10 +174,16 @@ export const campaignSlice = createSlice({
         campaignName?: string;
       }>
     ) {
-      const { bodyPartKeysData, mediafile, campaignType, campaignName } =
-        action.payload;
+      const {
+        bodyPartKeysData,
+        ctwaInfo,
+        mediafile,
+        campaignType,
+        campaignName,
+      } = action.payload;
 
       state.bodyPartKeysData = defaultTo(bodyPartKeysData, []);
+      state.ctwaInfo = defaultTo(ctwaInfo, {});
       state.mediafile = defaultTo(mediafile, null);
       state.campaignType = defaultTo(campaignType, '');
       state.campaignName = defaultTo(campaignName, '');
@@ -192,6 +213,24 @@ export const campaignSlice = createSlice({
       };
       state.campaignData = data;
     },
+    updateCampaignDetailsData(
+      state,
+      action: PayloadAction<CampaignDetails | undefined>
+    ) {
+      state.campaignDetailsData = action.payload;
+    },
+    updateCampaignAudienceType(
+      state,
+      action: PayloadAction<CampaignAudienceType>
+    ) {
+      state.campaignAudienceType = action.payload;
+    },
+    updateCampaignScheduleDetails(
+      state,
+      action: PayloadAction<CampaignScheduleDetails | undefined>
+    ) {
+      state.campaignScheduleDetails = action.payload;
+    },
   },
 });
 
@@ -208,6 +247,9 @@ export const {
   updateScreenRoute,
   updateCampaignData,
   onChangeCampaignData,
+  updateCampaignDetailsData,
+  updateCampaignAudienceType,
+  updateCampaignScheduleDetails,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -231,6 +273,11 @@ export const getHeaderSteps = createSelector(
 export const getBodyPartKeysData = createSelector(
   getcampaignState,
   (state) => state.bodyPartKeysData
+);
+
+export const getCtwaInfo = createSelector(
+  getcampaignState,
+  (state) => state.ctwaInfo
 );
 
 export const getMediafile = createSelector(
@@ -266,4 +313,19 @@ export const getScreenRoute = createSelector(
 export const getCampaignData = createSelector(
   getcampaignState,
   (state) => state.campaignData
+);
+
+export const getCampaignDetailsData = createSelector(
+  getcampaignState,
+  (state) => state.campaignDetailsData
+);
+
+export const getCampaignAudienceType = createSelector(
+  getcampaignState,
+  (state) => state.campaignAudienceType
+);
+
+export const getCampaignScheduleDetails = createSelector(
+  getcampaignState,
+  (state) => state.campaignScheduleDetails
 );

@@ -318,7 +318,8 @@ export const MessageList: React.FC<MessageListProps> = ({
           style={{
             overflow:
               chatActionDrawer?.open &&
-              chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT
+              (chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT ||
+                chatActionDrawer?.type === ChatActionType?.ADD_TAGS)
                 ? 'unset'
                 : 'scroll',
           }}

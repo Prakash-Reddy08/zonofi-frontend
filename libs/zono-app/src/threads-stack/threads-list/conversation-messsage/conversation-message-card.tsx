@@ -1,7 +1,11 @@
 import React from 'react';
 import { View } from 'react-native';
 import { MsgStats } from '@zonofi/seller-rtk-store';
-import { MessagePayload, useRenderTemplateUi } from '@zonofi/common';
+import {
+  GenerateLinkParams,
+  MessagePayload,
+  useRenderTemplateUi,
+} from '@zonofi/common';
 import { useGetConversationMessageData } from './hooks';
 import { TemplateComponentsCard } from './template-component-card';
 import { colors, globalStyles } from '../../../styles';
@@ -14,7 +18,6 @@ export interface ConversationMessageCardProps {
   pubnubMessage: MessagePayload;
   timetoken: string;
   stats?: MsgStats;
-  channelId?: string;
   isInternalNote?: boolean;
   isWidgetChat?: boolean;
   message?: {
@@ -28,23 +31,31 @@ export const ConversationMessageCard: React.FC<
   pubnubMessage,
   timetoken,
   stats,
-  channelId,
   isInternalNote,
   isWidgetChat,
   message,
 }) => {
-  const { userId, userName, msgTime, isWhatsapp, template } =
-    useGetConversationMessageData({
-      pubnubMessage,
-      timetoken,
-      channelId,
-    });
-
-  const renderedComponents = useRenderTemplateUi(
+  const {
+    userId,
+    userName,
+    msgTime,
+    msgType,
+    isWhatsapp,
+    locationData,
     template,
-    null,
-    TemplateComponentsCard
-  );
+    msgId,
+  } = useGetConversationMessageData({
+    pubnubMessage,
+    timetoken,
+  });
+
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
+    template,
+    templateUI: TemplateComponentsCard,
+    msgType,
+    locationData,
+  });
 
   const Badge = ({
     label,

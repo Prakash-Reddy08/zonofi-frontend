@@ -12,7 +12,6 @@ import { AddToCart, Divider, Text } from '../common';
 import moment from 'moment';
 import { PromotionTag } from '../cart-stack';
 import _ from 'lodash';
-import { i18nService } from '@zonofi/i18n';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface SchemesInfoCardProps {

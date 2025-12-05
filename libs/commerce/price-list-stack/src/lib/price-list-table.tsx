@@ -27,7 +27,7 @@ import IconWithText from './icon-with-text';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { tooltipClasses } from '@mui/material/Tooltip';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import { TooltipProps } from '@mui/material';
 import { AvatarSizeVariants, GetString, ZoAvatar } from '@zonofi/zo-components';
 import './list.scss';
@@ -124,12 +124,16 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
             {({ hovered }) => (
               <TouchableOpacity
                 style={{
-                  backgroundColor: hovered ? '#4481B41F' : 'white',
+                  backgroundColor: hovered
+                    ? isActive
+                      ? '#FCEBE7'
+                      : '#EBF6FD'
+                    : 'white',
                   paddingVertical: 10,
                   paddingHorizontal: 16,
                   display: 'flex',
                   flexDirection: 'row',
-                  gap: 10,
+                  gap: 8,
                   alignItems: 'center',
                 }}
                 onPress={() => {
@@ -141,18 +145,29 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                   priceListApiCall();
                 }}
               >
-                <Icon
+                {/* <Icon
                   type={'font-awesome'}
                   name={'toggle-off'}
                   size={14}
                   color={!isActive ? '#414854' : '#DD360C'}
+                /> */}
+                <img
+                  src={
+                    !isActive
+                      ? SHARED_SVGS.ToggleOnActive
+                      : SHARED_SVGS.ToggleOffDeActive
+                  }
+                  alt="toggle-icon"
+                  style={{ width: 20, height: 20 }}
                 />
                 <Text
                   style={{
-                    fontSize: 14,
+                    fontSize: 16,
                     color: !isActive ? '#414854' : '#DD360C',
                     ...theme.fontConfig.regular,
+                    fontWeight: 400,
                   }}
+                  nativeID="generic-table-cell-text"
                 >
                   {!isActive ? 'Activate' : 'Deactivate'}
                 </Text>
@@ -165,12 +180,12 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
             {({ hovered }) => (
               <TouchableOpacity
                 style={{
-                  backgroundColor: hovered ? '#4481B41F' : 'white',
+                  backgroundColor: hovered ? '#FCEBE7' : 'white',
                   paddingVertical: 10,
                   paddingHorizontal: 16,
                   display: 'flex',
                   flexDirection: 'row',
-                  gap: 10,
+                  gap: 8,
                   alignItems: 'center',
                 }}
                 onPress={() => {
@@ -182,13 +197,20 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                   priceListApiCall();
                 }}
               >
-                <img alt="trash" src={SHARED_SVGS.TrashIcon} />
+                <img
+                  width={20}
+                  height={20}
+                  alt="trash"
+                  src={SHARED_SVGS.DeleteIconNew}
+                />
                 <Text
                   style={{
-                    fontSize: 14,
+                    fontSize: 16,
                     color: '#DD360C',
                     ...theme.fontConfig.regular,
+                    fontWeight: 400,
                   }}
+                  nativeID="generic-table-cell-text"
                 >
                   Delete
                 </Text>
@@ -465,14 +487,17 @@ export const PriceListTable = (props: PriceListStackProps) => {
       offset: number,
       count: number
     ) => {
+      const items = data?.slice(offset, count);
       return data?.slice(offset, count)?.map((x, idx) => {
+        const isLast = idx === items.length - 1;
         return (
           <div
             style={{
               gap: 8,
               ...globalStyles.displayFlex,
               ...globalStyles.alignItemsCenter,
-              borderBottom: '1px solid #F0F0F0',
+              // borderBottom: '1px solid #F0F0F0',
+              borderBottom: isLast ? 'none' : '1px solid #F0F0F0',
               padding: '10px 16px',
             }}
           >
@@ -609,6 +634,7 @@ export const PriceListTable = (props: PriceListStackProps) => {
                         style={{
                           padding: '10px 16px',
                           borderBottom: '1px solid  #F0F0F0',
+                          width: '100%',
                         }}
                       />
                       {getListItems(

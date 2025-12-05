@@ -386,6 +386,9 @@ export const ConversationScreen: React.FC<
       case 'modify_tags':
         ref?.current?.onModifyTags();
         break;
+      case 'view_contact':
+        ref?.current?.onViewContact();
+        break;
       default:
         break;
     }

@@ -59,7 +59,6 @@ export const CatalogScreen: React.FC = () => {
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
     catalogueView,
-    isParentView,
   } = useCatalogScreen();
 
   return (
@@ -115,6 +114,9 @@ export const CatalogScreen: React.FC = () => {
                   sendWAEventToParent({ noProductsFound: true }),
               }
             : {})}
+          contentStyle={{
+            justifyContent: 'flex-start',
+          }}
         />
       ) : productsList?.length > 0 ? (
         <>

@@ -4,6 +4,7 @@ import {
   ThemeContext,
   colors,
   highlight,
+  widthPercentageToDP as wp,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
@@ -30,7 +31,6 @@ import {
   useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { Modal } from 'react-bootstrap';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import _ from 'lodash';
 import './find-and-map-product.css';
 

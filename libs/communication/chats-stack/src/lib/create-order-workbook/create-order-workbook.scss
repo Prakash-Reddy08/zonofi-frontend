@@ -16,7 +16,7 @@
     flex-direction: row;
     gap: 8px;
     align-items: center;
-    
+
     &-tab {
       display: flex;
       flex-direction: column;
@@ -155,6 +155,7 @@
 
   &-delete {
     cursor: pointer;
+    border: 2px solid #fff !important;
   }
   &-delete-active {
     border: 2px solid #000 !important;

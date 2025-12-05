@@ -7,8 +7,15 @@ import {
   ThemeContext,
   EmptyViewNew,
   SHARED_PNGS,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import React, { useState, useEffect, useContext, useMemo } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useContext,
+  useMemo,
+  useCallback,
+} from 'react';
 import { LedgerList } from '@zonofi/commerce-ledger-stack';
 import { cloneDeep, isEmpty } from 'lodash';
 import {
@@ -69,6 +76,7 @@ export const LedgerScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const customerLedgerCreditLimit = useAppSelector(getLedgerCreditLimit);
   const customerLedgerLastUpdateDate = useAppSelector(getLedgerLastUpdatedDate);
   const [fetchLedgerTransaction, ledgerTransactionResponse] =
@@ -341,14 +349,14 @@ export const LedgerScreen: React.FC = () => {
   };
 
   const firstCardConfig = useMemo(() => {
-    let heading = summaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
+    let heading = summaryData?.closingBalance > 0 ? 'To Receive' : 'To Pay';
     let color =
       heading === 'To Receive'
         ? colors.middleGreen.color
         : theme.orderStatusTags.cancelled.text;
     return {
       heading,
-      value: Math.abs(summaryData?.outStandingBalance ?? 0),
+      value: Math.abs(summaryData?.closingBalance ?? 0),
       color,
       isButton: true,
       buttonAction: () => {
@@ -575,13 +583,19 @@ export const LedgerScreen: React.FC = () => {
     return newLedgerConfig;
   };
 
+  const navLedger = useCallback(() => {
+    navigate(CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST);
+  }, []);
+
   return (
-    <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Ledger'}
+        description={selectedCustomerDetails?.name || ''}
         cards={cards}
         setSelected={setSelected}
         selected={selected}
+        onClose={navLedger}
       />
 
       <LinearGradientCard

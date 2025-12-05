@@ -22,6 +22,7 @@ import {
   ChannelDetailsDrawerV2,
 } from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
+import { OpenMemberDrawerProps } from '@zonofi/sales-team-stack';
 
 interface ThreadsRightProps {
   viewportWidth: number;
@@ -30,6 +31,26 @@ interface ThreadsRightProps {
   listRef: React.MutableRefObject<HTMLDivElement | null>;
   listRefGroupMessages: React.MutableRefObject<HTMLDivElement | null>;
   onIdentifyPress: () => void;
+  openSalesTeamMemberDrawer?: (
+    displayName: string,
+    phoneNumber: string
+  ) => void;
+  onAddCustomer?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
+  onAddMembersClick?: () => void;
+  setTagCustomerWarningData?: ({
+    open,
+    content,
+    onConfirm,
+  }: {
+    open: boolean;
+    content: string;
+    onConfirm: () => void;
+  }) => void;
+  setGroupCreationToast: (val: { display: boolean; message: string }) => void;
 }
 
 export const ThreadsRight: React.FC<ThreadsRightProps> = ({
@@ -39,6 +60,11 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   listRef,
   listRefGroupMessages,
   onIdentifyPress,
+  openSalesTeamMemberDrawer,
+  onAddCustomer,
+  onAddMembersClick,
+  setTagCustomerWarningData,
+  setGroupCreationToast,
 }) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
@@ -152,6 +178,11 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           isBackShow={viewportWidth <= 766}
           onIdentifyPress={onIdentifyPress}
           channelType={channelType as ChannelTypeEnum}
+          openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+          onAddCustomer={onAddCustomer}
+          onAddMembersClick={onAddMembersClick}
+          setTagCustomerWarningData={setTagCustomerWarningData}
+          setGroupCreationToast={setGroupCreationToast}
         />
       )}
 

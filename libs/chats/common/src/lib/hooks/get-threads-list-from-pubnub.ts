@@ -2,7 +2,7 @@ import { ChannelDetails, getUserId, store } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { useCallback } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
-import Pubnub, { AppContext } from 'pubnub';
+import { AppContext } from 'pubnub';
 import { formatChannelMetaData } from '../functions';
 
 const BATCH_SIZE = 100;

@@ -30,9 +30,6 @@ import { getTextFromRange } from '../../../helper';
 export const usePaymentList = () => {
   const navigate = useNavigate();
 
-  const [filterPage, setFilterPage] = useState<string>();
-  const [showFilter, setShowFilter] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [isSearching, setIsSearching] = useState(false);
@@ -189,14 +186,6 @@ export const usePaymentList = () => {
   }, [getPaymentListApiResponse]);
 
   return {
-    // UI State
-    showFilter,
-    showSearch,
-    filterPage,
-    setFilterPage,
-    setShowFilter,
-    setShowSearch,
-
     // Filter & Search
     appliedDateRange,
     chips,

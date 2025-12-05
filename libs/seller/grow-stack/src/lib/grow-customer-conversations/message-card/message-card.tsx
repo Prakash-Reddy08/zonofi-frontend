@@ -24,13 +24,13 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
   chatId,
   ...props
 }) => {
-  const { userId, userName, msgTime, isWhatsapp, isSeller, template } =
+  const { userId, userName, msgTime, isWhatsapp, isSeller, template, msgId } =
     useGetConversationMessage(props);
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
-    null,
-    TemplateComponents
-  );
+    templateUI: TemplateComponents,
+  });
 
   return (
     <div
@@ -38,8 +38,8 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
         isInternalNote
           ? 'internal-note'
           : internalNoteMessages
-          ? 'internal-notes-tab'
-          : ''
+            ? 'internal-notes-tab'
+            : ''
       } primary-font-regular`}
     >
       <div className="msg-avatar">

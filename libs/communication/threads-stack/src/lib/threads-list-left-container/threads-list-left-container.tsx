@@ -14,7 +14,13 @@ import './styles.scss';
 import { ThreadArchivedContainer } from '../thread-archived-container/thread-archived-container';
 import { ThreadsNavigatorView } from '../threads-navigator-view';
 
-export const ThreadsListLeftContainer: React.FC = () => {
+interface ThreadsListLeftContainerProps {
+  onOpenCreateGroupDrawer: () => void;
+}
+
+export const ThreadsListLeftContainer: React.FC<
+  ThreadsListLeftContainerProps
+> = ({ onOpenCreateGroupDrawer }) => {
   const [isArchivedShow, setIsArchivedShow] = useState(false);
 
   useEffect(() => {
@@ -41,13 +47,19 @@ export const ThreadsListLeftContainer: React.FC = () => {
         />
       ) : (
         <>
-          <ThreadsSidePanelHeader />
+          <ThreadsSidePanelHeader
+            onOpenCreateGroupDrawer={onOpenCreateGroupDrawer}
+          />
           <ThreadsNavigatorView />
           <ThreadSideArchivedHeader
             onClickView={() => {
               setIsArchivedShow(true);
             }}
           />
+
+          {/* <ConnectedAccountsDisplay 
+            onBack={() => {}}
+          /> */}
         </>
       )}
     </div>

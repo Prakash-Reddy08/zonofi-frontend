@@ -22,11 +22,11 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import { getTaskTag } from './getTaskStatus';
-import { useJsonToCsv } from 'react-json-csv';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { startCase } from 'lodash';
 import { getData as getParsedData } from '../utils/utils';
 
-export const useErpLedgerView = (onContinue, uploadBatchId) => {
+export const useErpLedgerView = (onContinue, uploadBatchId, isLastPage) => {
   const [params] = useSearchParams();
   const erpBatchStatus = params?.get('status');
   const { theme } = useContext(ThemeContext);
@@ -63,7 +63,7 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
 
   const [getUploadedFileData, fileDataResponse] =
     useLazyGetuploadedFileDataQuery();
-  const { saveAsCsv } = useJsonToCsv();
+  // CSV export using export-to-csv
   const headers: any = {};
   const [tabs, setTabs] = useState(['All']);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -283,8 +283,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
             isMapped
               ? mappedTo?.transactionReferenceCode
               : item?.mapping_status === 'NEW'
-              ? 'Create as New Ledger'
-              : 'Add as new or select existing ledger'
+                ? 'Create as New Ledger'
+                : 'Add as new or select existing ledger'
           }
           selectedValueStyle={
             (erpBatchStatus === 'COMPLETED' && {
@@ -345,6 +345,59 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     }
     return ERPDataSyncLedgerConfig;
   }, [erpBatchStatus]);
+  const isBatchEditable = useMemo(() => {
+    if (
+      getLedgerPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getLedgerPreviewAPIResponse]);
+  const firstButtonText = useMemo(() => {
+    if (
+      erpBatchStatus === 'COMPLETED' ||
+      getLedgerPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
+    ) {
+      if (isLastPage) {
+        if (erpBatchStatus === 'COMPLETED') return undefined;
+        return 'Done';
+      } else {
+        return 'Next';
+      }
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else {
+      return 'Skip';
+    }
+  }, [
+    getLedgerPreviewAPIResponse,
+    erpBatchStatus,
+    isLastPage,
+    updateRecordAPIResponse,
+  ]);
+
+  const secondButtonText = useMemo(() => {
+    if (
+      erpBatchStatus === 'COMPLETED' ||
+      getLedgerPreviewAPIResponse?.data?.records?.length === 0 ||
+      !isBatchEditable
+    ) {
+      return undefined;
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else if (isLastPage) {
+      if (erpBatchStatus === 'COMPLETED') return undefined;
+      return 'Done';
+    } else {
+      return 'Confirm & Continue';
+    }
+  }, [
+    getLedgerPreviewAPIResponse,
+    erpBatchStatus,
+    updateRecordAPIResponse,
+    isLastPage,
+  ]);
 
   const columns = useReactTableCell(
     tempConfig,
@@ -433,15 +486,6 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
       };
     });
   };
-
-  const isBatchEditable = useMemo(() => {
-    if (
-      getLedgerPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
-    ) {
-      return true;
-    }
-    return false;
-  }, [getLedgerPreviewAPIResponse]);
 
   const mappedValue = useMemo(() => {
     return getLedgerPreviewAPIResponse?.data?.records?.filter((i) => {
@@ -539,8 +583,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
         let data = fileDataResponse?.data?.records?.[0]?.ledgerDetails
           ? fileDataResponse?.data?.records?.[0]?.ledgerDetails
           : fileDataResponse?.data?.records
-          ? fileDataResponse?.data?.records
-          : [];
+            ? fileDataResponse?.data?.records
+            : [];
         if (fileDataResponse?.data?.records[0]?.customerDetails) {
           data = fileDataResponse?.data?.records?.map((i) => {
             const newObj = {
@@ -593,13 +637,19 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
           return val;
         });
 
-        const csvReport = {
-          data: csvArray ?? [],
-          fields: headers,
+        const csvConfig = mkConfig({
+          fieldSeparator: ',',
           filename: fileDataResponse?.data?.fileName?.replace(/\.csv$/, ''),
-        };
+          decimalSeparator: '.',
+          useKeysAsHeaders: false,
+          columnHeaders: Object.keys(headers).map((key) => ({
+            key: key,
+            displayLabel: headers[key],
+          })),
+        });
 
-        saveAsCsv({ ...csvReport });
+        const csv = generateCsv(csvConfig)(csvArray ?? []);
+        download(csvConfig)(csv);
       }
     }
   }, [fileDataResponse]);
@@ -627,5 +677,7 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
     tabs,
     selectedTab,
     setSelectedTab,
+    firstButtonText,
+    secondButtonText,
   };
 };

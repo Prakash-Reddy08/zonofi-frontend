@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   CustomerStackNavProps,
@@ -26,14 +26,24 @@ import {
   valueRequired,
   mobileWithCodeValidate,
   onlyDigits,
+  getPhoneMaxLength,
 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { CountryObject } from '@zonofi/i18n';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
 > = ({ navigation, route }) => {
   const { subHeaderText } = useGetHeaderText();
   const inputRef = useRef<AnimatedTextInputRef>(null);
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
+    name: 'India',
+    flag: '🇮🇳',
+    code: 'IN',
+    dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
+  });
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -102,6 +112,7 @@ export const AddCustomerScreen: React.FC<
 
   const validateCustomerForm = (): boolean => {
     const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
+    const maxMobileDigits = getPhoneMaxLength();
 
     return (
       !contactName ||
@@ -109,7 +120,7 @@ export const AddCustomerScreen: React.FC<
       !companyName ||
       companyName.length < 3 ||
       !mobile ||
-      mobile.length < 10 ||
+      mobile.length < maxMobileDigits ||
       !customerCode
     );
   };
@@ -207,6 +218,8 @@ export const AddCustomerScreen: React.FC<
                 validateInput={
                   item.key === 'mobile' ? item.validateInput : undefined
                 }
+                selectedCountry={selectedCountry}
+                setSelectedCountry={setSelectedCountry}
               />
             ))}
             <TouchableEvent

@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
+    "tsBuildInfoFile": "../../node_modules/.cache/tsbuildinfo/seller-web-app",
     "types": [
       "node",
       "@nx/react/typings/cssmodule.d.ts",

@@ -4,7 +4,7 @@ import {
   ChatActions,
   useGetChatActions,
 } from './chat-action-menu';
-import { useTranslation } from 'react-i18next';
+import { i18nService } from '@zonofi/i18n';
 
 interface TagsActionsProps {
   title?: string;
@@ -59,11 +59,10 @@ export const useGetTagActions = ({
   tagType: 'order' | 'payment' | '';
   actionEvents?: Partial<Record<ChatActions, () => void>>;
 }): { quick: ChatActionItems[]; more: ChatActionItems[] } => {
-  const { t } = useTranslation('chats');
-
   const chatActions = useGetChatActions({
     channelId,
     actionEvents: actionEvents || {},
+    treatAsCustomer: true,
   });
   const chatActionsMap = Object.fromEntries(
     chatActions.map((action) => [action.id, action])
@@ -83,7 +82,7 @@ export const useGetTagActions = ({
       };
 
       if (item.getTitle) {
-        merged.title = t(merged.title);
+        merged.title = i18nService.t(`chats:${merged.title}`);
       }
 
       return merged;

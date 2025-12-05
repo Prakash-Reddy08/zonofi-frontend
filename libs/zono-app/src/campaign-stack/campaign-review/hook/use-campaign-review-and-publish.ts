@@ -1,13 +1,10 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import moment from 'moment';
-import { upperCase } from 'lodash';
 import {
   useAppSelector,
   getCurrentChannel,
   CampaignScheduleTimingEnum,
   ActiveDateFieldEnum,
   RecurrenceTypeEnum,
-  useCreateCampaignMutation,
   getWorkspaceId,
   dispatch,
   showToast,
@@ -17,32 +14,20 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../../locales';
 import { ZONOAPPROUTES } from '../../../constants';
+import { useNavigation } from '@react-navigation/native';
+import { usePublishCampaignHandler } from './use-publish-campaign-handler';
 
-export const monthlyWeeklyScheduleFinders = {
-  FIRST: '1',
-  SECOND: '2',
-  THIRD: '3',
-  FOURTH: '4',
-  LAST: '5',
-  Sunday: '0',
-  Monday: '1',
-  Tuesday: '2',
-  Wednesday: '3',
-  Thursday: '4',
-  Friday: '5',
-  Saturday: '6',
-};
+interface CampaignReviewAndPublishProps {
+  campaignId: string;
+}
 
 export const useCampaignReviewAndPublish = ({
-  campaignId,
-  navigation,
-}: any) => {
+  campaignId = '',
+}: CampaignReviewAndPublishProps) => {
+  const navigation = useNavigation();
   const channel = useAppSelector(getCurrentChannel);
   const { sellerWorkspaceId } = channel || {};
   const workspaceId = useAppSelector(getWorkspaceId);
-
-  // API
-  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
   // States
   const [campaignScheduleType, setCampaignScheduleType] =
@@ -160,84 +145,22 @@ export const useCampaignReviewAndPublish = ({
   }, [campaignScheduleType, isScheduleValid, isRecurrenceValid]);
 
   // Publish
-  const onPublishCampaignPress = () => {
-    const formData = new FormData();
-    formData.append('id', campaignId);
-    formData.append('audienceType', 'static');
-
-    if (!campaignScheduleType) {
-      //@ts-ignore
-      formData.append('sendNow', true);
-      //@ts-ignore
-      formData.append('isRecurring', false);
-    }
-
-    if (campaignScheduleType === CampaignScheduleTimingEnum.SCHEDULE) {
-      //@ts-ignore
-      formData.append('sendNow', false);
-      //@ts-ignore
-      formData.append('isRecurring', true);
-      formData.append(
-        'startDate',
-        `${moment(startDate).format('YYYY-MM-DD')} ${moment(scheduleTime).format('HH:mm:ss')}`
-      );
-    }
-
-    if (campaignScheduleType === CampaignScheduleTimingEnum.RECURRENCE) {
-      //@ts-ignore
-      formData.append('sendNow', true);
-      //@ts-ignore
-      formData.append('isRecurring', true);
-      formData.append(
-        'startDate',
-        `${moment(startDate).format('YYYY-MM-DD')} ${moment(scheduleTime).format('HH:mm:ss')}`
-      );
-
-      formData.append(
-        'endDate',
-        `${moment(endDate).format('YYYY-MM-DD')} 00:00:00`
-      );
-      formData.append('repeatFrequency', repeatCount);
-      formData.append('repeatType', upperCase(recurrenceType));
-
-      if (recurrenceType === RecurrenceTypeEnum.WEEK) {
-        const weekDays = recurrenceDaysByWeek
-          .map(
-            (day) =>
-              monthlyWeeklyScheduleFinders[
-                day as keyof typeof monthlyWeeklyScheduleFinders
-              ]
-          )
-          .join('');
-        formData.append('weekDays', weekDays);
-      }
-
-      if (recurrenceType === RecurrenceTypeEnum.MONTH) {
-        if (monthlyRecurrenceDayType === 'on_day') {
-          formData.append('triggerOnDay', monthlyRecurrenceInput);
-        } else {
-          formData.append(
-            'triggerOnDay',
-            monthlyWeeklyScheduleFinders[
-              monthlyRecurrenceState?.weekNumber as keyof typeof monthlyWeeklyScheduleFinders
-            ]
-          );
-          formData.append(
-            'weekDays',
-            monthlyWeeklyScheduleFinders[
-              monthlyRecurrenceState?.dayOfWeek as keyof typeof monthlyWeeklyScheduleFinders
-            ]
-          );
-        }
-      }
-    }
-
-    createCampaign({
+  const { onPublishCampaignPress, createCampaignResponse } =
+    usePublishCampaignHandler({
+      campaignId,
       workspaceId,
-      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-      body: formData,
+      sellerWorkspaceId,
+      campaignScheduleType,
+      startDate,
+      endDate,
+      scheduleTime,
+      repeatCount,
+      recurrenceType,
+      recurrenceDaysByWeek,
+      monthlyRecurrenceDayType,
+      monthlyRecurrenceState,
+      monthlyRecurrenceInput,
     });
-  };
 
   // Response handling
   useEffect(() => {
@@ -264,7 +187,7 @@ export const useCampaignReviewAndPublish = ({
         showToast({
           canDisplay: true,
           message:
-            createCampaignResponse?.error?.data?.message ??
+            createCampaignResponse?.error?.data?.message ||
             Strings.CAMPAIGN_FAILED,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
@@ -308,7 +231,7 @@ export const useCampaignReviewAndPublish = ({
     isPublishEnabled,
 
     // api
-    createCampaignResponse,
     onPublishCampaignPress,
+    isLoading: createCampaignResponse?.isLoading,
   };
 };

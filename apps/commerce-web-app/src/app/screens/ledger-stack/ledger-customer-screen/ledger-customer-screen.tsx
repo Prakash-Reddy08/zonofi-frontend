@@ -103,7 +103,7 @@ export const LedgerCustomerScreen: React.FC = () => {
   const getData = () => {
     return ledgerCustomersData?.data?.map((item, index) => {
       return {
-        sNo: item?.sNo,
+        // sNo: item?.sNo,
         customerName: (
           <ZoCustomerDetails
             customer={{
@@ -118,7 +118,12 @@ export const LedgerCustomerScreen: React.FC = () => {
         ),
         customerCode: item?.customerCode,
         creditLimit: getFormattedAmount(item?.creditLimit, true),
-        outstandingAmt: getFormattedAmount(item?.outstandingAmount, true),
+        outstandingAmt:
+          item?.outstandingAmount === 0
+            ? '₹0'
+            : `${
+                item?.outstandingAmount > 0 ? 'CR ' : 'DR '
+              } ${getFormattedAmount(Math.abs(item?.outstandingAmount), true)}`,
         lastUpdatedDate: !isNaN(new Date(item?.lastUpdatedDate)?.getTime())
           ? moment(item?.lastUpdatedDate).format('DD/MM/YYYY')
           : '-',
@@ -213,7 +218,8 @@ export const LedgerCustomerScreen: React.FC = () => {
               dispatch(updateSearchActive(false));
               fetchLedgerList();
             },
-            placeholderText: 'Search by SKU and Product Title',
+            placeholderText:
+              'Search by Customer Name, Customer Code, Mobile Number',
           }}
           pagination={{
             startRecord: ledgerCustomersData?.startRecord || 0,

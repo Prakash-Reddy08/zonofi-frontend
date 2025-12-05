@@ -1,11 +1,20 @@
 import React, { useContext } from 'react';
 import './chat-action-message-info-drawer.scss';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import { ChatSVGS, isOwnMessage } from '@zonofi/chats-common';
 import { MessageInsight } from './components/message-insight';
 import { useChatActionMessageInfoDrawer } from './hooks/useChatActionMessageInfoDrawer';
 import { MessageInsightDetails } from './components/message-insight-details';
 import { MessageTemplate } from '@zonofi/chats-web';
-import { getChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getChannelById,
+  getChatActionDrawer,
+  useAppSelector,
+  dispatch,
+  updateActionToastData,
+  actionToastContent,
+  MultiToastType,
+} from '@zonofi/seller-rtk-store';
 import { MessageEnvelope } from '@zonofi/common';
 import { COMMS_SVGS } from '../../../assets';
 
@@ -14,6 +23,28 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { selectedMsgState, setSelectedMsgState, onCloseActionDrawer, onBack } =
     useChatActionMessageInfoDrawer();
+  const { channel, message, uuid, publisher } = actionDrawer?.msgEnvolope || {};
+  const { sId } = message || {};
+  const currentChannel = useAppSelector(getChannelById(channel ?? ''));
+
+  const isOwn = isOwnMessage(sId || uuid || publisher || '', currentChannel);
+
+  const handleCopy = async (text: string) => {
+    await navigator.clipboard.writeText(text);
+    const actionToastContentData = actionToastContent({
+      actionPerformed: 'copied',
+      entity: 'text',
+    });
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: actionToastContentData.title,
+        description: actionToastContentData.description,
+        type: MultiToastType.SUCCESS,
+      })
+    );
+  };
+
   console.log('actionDrawer', actionDrawer);
 
   return (
@@ -29,8 +60,29 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
             className="comms-font-size-regular"
             style={theme.fontConfig.semiBold}
           >
-            Message Info
+            Message Info{' '}
           </div>
+          {actionDrawer?.msgEnvolope?.message?.user?.mobile && (
+            <div
+              className="comms-font-size-regular message-info-mobile"
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.gray.primary,
+              }}
+            >
+              <span>
+                Phone: {actionDrawer?.msgEnvolope?.message?.user?.mobile}
+              </span>
+              <COMMS_SVGS.CopyIcon
+                className="copy-icon"
+                onClick={() => {
+                  handleCopy(
+                    actionDrawer?.msgEnvolope?.message?.user?.mobile || ''
+                  );
+                }}
+              />
+            </div>
+          )}
           {actionDrawer?.msgEnvolope?.message?._id && (
             <div
               style={{
@@ -44,10 +96,9 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
               </div>
               <COMMS_SVGS.CopyIcon
                 className="copy-icon"
-                onClick={
-                  () => {}
-                  // handleCopy(actionDrawer?.msgEnvolope?.message?._id || '')
-                }
+                onClick={() => {
+                  handleCopy(actionDrawer?.msgEnvolope?.message?._id || '');
+                }}
               />
             </div>
           )}
@@ -79,15 +130,17 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
         {selectedMsgState?.id !== '' ? (
           <MessageInsightDetails onBack={onBack} />
         ) : (
-          <MessageInsight
-            selectedMsgId={actionDrawer?.msgEnvolope?.message?._id || ''}
-            onSelectMsgState={(val) =>
-              setSelectedMsgState({
-                id: val?.id,
-                title: val?.title,
-              })
-            }
-          />
+          isOwn && (
+            <MessageInsight
+              selectedMsgId={actionDrawer?.msgEnvolope?.message?._id || ''}
+              onSelectMsgState={(val) =>
+                setSelectedMsgState({
+                  id: val?.id,
+                  title: val?.title,
+                })
+              }
+            />
+          )
         )}
       </div>
     </div>

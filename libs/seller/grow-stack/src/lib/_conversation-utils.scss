@@ -60,7 +60,7 @@ $tag-colors: (
         }
 
         &.same-background {
-          background-color: map-get($statuses-background, $status);
+          background-color: map.get($statuses-background, $status);
         }
       }
     }
@@ -89,8 +89,8 @@ $tag-colors: (
         align-items: center;
 
         &.same-background {
-          color: map-get($tag-color, $key);
-          fill: map-get($tag-color, $key);
+          color: map.get($tag-color, $key);
+          fill: map.get($tag-color, $key);
         }
       }
     }

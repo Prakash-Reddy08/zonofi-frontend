@@ -23,6 +23,8 @@ import {
   ThemeContext,
   TogglePopUp,
   colors,
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
 } from '@zonofi/shared';
 import _, { isFinite } from 'lodash';
 import {
@@ -38,10 +40,6 @@ import {
   EditLineData,
 } from '@zonofi/seller-rtk-store';
 import { useGetCurrentChannelData } from '@zonofi/chats-common';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { Z_SVGS } from '../assets';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 

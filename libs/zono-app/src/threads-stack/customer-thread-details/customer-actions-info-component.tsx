@@ -13,8 +13,7 @@ import {
 import { useChannelDetails } from '../useChannelDetails';
 import moment from 'moment';
 import { Strings } from '../../locales';
-import { i18nService } from '@zonofi/i18n';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCurrencySign, getFormattedAmount } from '@zonofi/common';
 
 export const CustomerActionsInfoScroll: React.FC = () => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
@@ -152,7 +151,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
     },
     {
       icon: <SVGS.IconCash />,
-      text: `Payment received ${i18nService.getCurrencySymbol()}${paymentDone}`,
+      text: `Payment received ${getCurrencySign()}${paymentDone}`,
     },
   ];
 

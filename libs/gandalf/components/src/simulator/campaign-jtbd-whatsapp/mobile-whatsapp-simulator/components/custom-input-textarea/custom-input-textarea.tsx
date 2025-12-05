@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, forwardRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import './custom-input-textarea.scss';
 
 interface InputTextAreaProps {

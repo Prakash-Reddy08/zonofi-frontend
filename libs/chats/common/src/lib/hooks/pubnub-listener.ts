@@ -1,10 +1,10 @@
 import {
-  ImageFileExtentions,
+  ImageFileExtensions,
   Media,
   MessageEnvelope,
   MessageType,
   PnGcmMessageType,
-} from '@zonofi/common';
+} from '@zonofi/common/schema/message';
 import {
   AddInfoChannelInfo,
   ChannelDetails,
@@ -25,14 +25,14 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   updateShowTypingIndicator,
-  updateMessagesByChannelId,
 } from '@zonofi/seller-rtk-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
 import { Subscription } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { formatChannelMetaData, isOwnMessage } from '../functions';
-import { ChannelMetaData } from '../types';
+import { isOwnMessage } from '../functions/is-own-messgge';
+import { formatChannelMetaData } from '../functions/format-channel-meta-data';
+import { ChannelMetaData } from '../types/interface';
 import { useGetPresignedUrl } from './get-presigned-url';
 
 export const usePubnubListener = () => {
@@ -69,7 +69,7 @@ export const usePubnubListener = () => {
         const filePromises = media.map(async (file) => {
           const { path, cUrl, cntType, name, provider } = file;
           const isImage =
-            ImageFileExtentions.includes(cntType) || cntType.includes('image');
+            ImageFileExtensions.includes(cntType) || cntType.includes('image');
           if (provider === 'redington' || path || cUrl || !isImage) return file;
           const presignedUrl = await getPresignedUrl({
             name: name ?? '',
@@ -265,10 +265,10 @@ export const usePubnubListener = () => {
   // Handle objects events
   const handleObjectsEvent = useCallback(
     (event: Subscription.AppContextObject) => {
-      console.log(
-        'pubnub-listener Debug: handleObjectsEvent function: ',
-        event
-      );
+      // console.log(
+      //   'pubnub-listener Debug: handleObjectsEvent function: ',
+      //   event
+      // );
       try {
         const { channel, message } = event;
         const { data, type } = message;
@@ -314,7 +314,7 @@ export const usePubnubListener = () => {
     if (!pubnub || !userId) return () => {};
 
     try {
-      pubnub.setUUID(userId);
+      pubnub.setUserId(userId);
       pubnub.addListener(listener);
 
       if (channelGroups.length > 0) {

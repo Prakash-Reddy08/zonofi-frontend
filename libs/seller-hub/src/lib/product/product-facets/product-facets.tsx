@@ -1,5 +1,4 @@
 import { ProductVariant } from '@zonofi/zono-money-store';
-import { Text } from '../../common';
 import { ExpandableMenu, ExpandableMenuItem } from '../../components';
 import './product-facets.scss';
 
@@ -17,24 +16,24 @@ export const ProductFacets: React.FC<ProductFacetsProps> = ({
   const additionalFacets = product.facets.slice(1);
 
   const mainContent = (
-    <Text className="facet font-semibold">
+    <span className="facet font-semibold">
       {firstFacet?.name}:{' '}
-      <Text className="facet value font-semibold">
+      <span className="facet value font-semibold">
         {firstFacet?.values?.[0]?.facetValue}
-      </Text>
-    </Text>
+      </span>
+    </span>
   );
 
   const additionalItems: ExpandableMenuItem[] = additionalFacets.map(
     (facet) => ({
       id: facet?.code || `facet-${Math.random()}`,
       content: (
-        <Text className="additional-facets-item-name font-semibold">
+        <span className="additional-facets-item-name font-semibold">
           {facet?.name}:{' '}
-          <Text className="additional-facets-item-name-value font-medium">
+          <span className="additional-facets-item-name-value font-medium">
             {facet.values?.[0]?.facetValue}
-          </Text>
-        </Text>
+          </span>
+        </span>
       ),
     })
   );

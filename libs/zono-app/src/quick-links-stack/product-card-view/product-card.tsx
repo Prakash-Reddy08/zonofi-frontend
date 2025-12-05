@@ -62,6 +62,7 @@ interface ProductCardProps {
   hidePriceView?: boolean;
   hideActiveView?: boolean;
   showRemap?: boolean;
+  removeIconFill?: string;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = (props) => {
@@ -95,6 +96,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
     hidePriceView = false,
     hideActiveView = false,
     showRemap = false,
+    removeIconFill = colors['lightTheme'].red70Opacity,
   } = props;
 
   const {
@@ -151,7 +153,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         </View>
       )}
 
-      {showImageViaConfig && (
+      {showImageViaConfig && item?.assets && (
         <ProductImage imageUrl={item?.assets[0]?.redirectUrl} />
       )}
 
@@ -294,7 +296,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
             {showRemove &&
               (item?.id === removeProductId ? (
                 <ActivityIndicator
-                  size={'small'}
+                  size={20}
                   color={colors['lightTheme'].red70Opacity}
                   style={[globalStyles.mH10]}
                 />
@@ -302,12 +304,13 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
                 <TouchableEvent
                   style={[globalStyles.mH10]}
                   hitSlop={globalStyles.hitSlopStyle}
+                  disabled={item?.id === removeProductId}
                   onPress={() => {
                     setRemoveProductsId(Number(item?.productVariantId));
                     onRemovePress?.(Number(item?.productVariantId));
                   }}
                 >
-                  <SVGS.Delete width={20} height={20} />
+                  <SVGS.DeleteM fill={removeIconFill} />
                 </TouchableEvent>
               ))}
           </View>

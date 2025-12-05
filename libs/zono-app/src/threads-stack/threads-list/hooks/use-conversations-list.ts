@@ -1,24 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
 import moment from 'moment';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import {
   ConversationData,
+  dispatch,
   getCurrentConversation,
   getMobileAppliedFilterByScreen,
   getWorkspaceId,
   ListFilterKeys,
   MobileSiftScreen,
+  updateConversationChannelId,
+  updateCurrentConversation,
   useAppSelector,
+  useLazyGetChannelDetailsQuery,
   useLazyGetConversationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
 import { isUndefined } from 'lodash';
-import { DEFAULT_DATE_RANGE_MAP } from '../../../constants';
+import { DEFAULT_DATE_RANGE_MAP, ZONOAPPROUTES } from '../../../constants';
 
 export const useConversationsList = () => {
+  const navigation = useNavigation();
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentConversation = useAppSelector(getCurrentConversation);
 
+  const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
   const [fetchConversationsApi, conversationsApiResponse] =
     useLazyGetConversationsQuery();
   const appliedFilters = useAppSelector(
@@ -153,6 +160,32 @@ export const useConversationsList = () => {
     }
   };
 
+  const onCoversationItemPress = (item: ConversationData) => {
+    dispatch(updateCurrentConversation(item));
+
+    const payload = {
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      customerId: item?.customerId,
+      channelType: 'C',
+    };
+    channelDetailsApi(payload)
+      .unwrap()
+      .then((data) => {
+        if (data) dispatch(updateConversationChannelId(data?.id));
+      });
+
+    setTimeout(() => {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
+        params: {
+          conversationId: item?.conversationId,
+        },
+      });
+    }, 100);
+  };
+
   return {
     conversationsData,
     nextToken,
@@ -161,5 +194,6 @@ export const useConversationsList = () => {
     handleEndReached,
     isPageLoading: conversationsApiResponse?.isFetching,
     loading: config?.loading,
+    onCoversationItemPress,
   };
 };

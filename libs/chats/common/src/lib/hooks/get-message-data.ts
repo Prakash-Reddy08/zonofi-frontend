@@ -44,6 +44,7 @@ import {
   getMessageActionsData,
   getValidUnifiedId,
   isOwnMessage,
+  parsePhoneFromVCard,
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
@@ -170,7 +171,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const type =
     (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
 
-  const { customerId } = useGetCurrentChannelData();
+  const { customerId, isGroupThread } = useGetCurrentChannelData();
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
@@ -256,8 +257,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const variant = isInternalNote
     ? 'sender'
     : isIssue
-    ? 'receiver'
-    : getMessageVariant(sId || uuid || publisher, channel);
+      ? 'receiver'
+      : getMessageVariant(sId || uuid || publisher, channel);
 
   let label = '';
 
@@ -282,7 +283,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     );
     dispatch(
       updateChatActionDrawer({
-        open: true,
+        open: isGroupThread ? false : true,
+        openCustomerSelectionDrawer: isGroupThread ? true : false,
         type: type as ChatActionType,
         customerId,
       })
@@ -311,8 +313,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     const varName = val?.toLowerCase()?.includes('ledger')
       ? 'Legder balance'
       : val?.toLowerCase()?.includes('invoice')
-      ? 'Invoice records'
-      : 'Outstanding records';
+        ? 'Invoice records'
+        : 'Outstanding records';
 
     console.log('varName : ', varName);
 
@@ -435,6 +437,39 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     return payload;
   };
 
+  const locationData = message?.location
+    ? {
+        thumbnail: message.location.thumbnail,
+        latitude: message.location.latitude,
+        longitude: message.location.longitude,
+      }
+    : undefined;
+
+  // Handle both single contact and array of contacts
+  // Support two structures:
+  // 1. message.contact.contacts (array) - WhatsApp format
+  // 2. message.contact (single object or array) - legacy format
+  const contactData = message?.contact
+    ? (() => {
+        const contactObj = message.contact as any;
+        // Check if contacts array exists (WhatsApp format: message.contact.contacts)
+        if (contactObj.contacts && Array.isArray(contactObj.contacts)) {
+          return contactObj.contacts.map((item: any) => ({
+            displayName: item.displayName,
+            vcard: item.vcard,
+            phoneNumber: parsePhoneFromVCard(item.vcard || ''),
+          }));
+        }
+        // Fallback to legacy format: message.contact (single or array)
+        const contacts = Array.isArray(contactObj) ? contactObj : [contactObj];
+        return contacts.map((item: any) => ({
+          displayName: item.displayName,
+          vcard: item.vcard,
+          phoneNumber: parsePhoneFromVCard(item.vcard || ''),
+        }));
+      })()
+    : undefined;
+
   return {
     deleted,
     variant,
@@ -488,5 +523,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     getPaymentErpNudgeButtonWarningText,
     getWarningVarName,
     isInternalNote,
+    locationData,
+    contactData,
   };
 };

@@ -26,7 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
 import { isUndefined } from 'lodash';
-import i18next from 'i18next';
+import { i18nService } from '@zonofi/i18n';
 
 interface ChatActionMenuProps {
   onClose: () => void;
@@ -53,7 +53,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
   const isCustomerCheckedIn =
     !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
-  const sendText = i18next.t('chats:SEND');
+  const sendText = i18nService.t('chats:SEND');
 
   const onUploadDoc = async (res: DocumentPickerResponse[]) => {
     const file = res?.[0];
@@ -195,7 +195,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       {sendActions?.length > 0 && (
         <>
           <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
-            {sendText.toUpperCase()}
+            {sendText}
           </Text>
           <OptionsList options={sendActions} onClose={onClose} />
         </>

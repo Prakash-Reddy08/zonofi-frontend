@@ -2,25 +2,39 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+
   &-upload-section {
     display: flex;
     flex-direction: column;
     gap: 12px;
+
     &-heading {
       font-size: 16px;
       color: #262626;
     }
   }
+
   &-external-system-section {
     display: flex;
     flex-direction: column;
     gap: 12px;
+
     &-heading {
       font-size: 16px;
       color: #262626;
     }
   }
+
+  .view-mapping-btn {
+    border: 1px solid transparent !important;
+
+    &:hover {
+      border-color: #32a7e8 !important;
+    }
+  }
+
 }
+
 .zo-sync-install-view-card {
   display: flex;
   align-items: center;
@@ -30,64 +44,76 @@
   padding: 20px;
   gap: 20px;
   overflow: hidden;
+
   &-content {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     gap: 2px;
+
     &-heading {
       font-size: 14px;
       color: #262626;
     }
+
     &-description {
       font-size: 12px;
       color: #595959;
     }
   }
+
   &-button-with-dropdown {
     position: relative;
 
     &-options {
       position: absolute;
       top: 100%;
-      left: 0;
+      left: inherit;
       right: 0;
       background: white;
       border: 1px solid #ddd;
       border-top: none;
       border-radius: 0 0 4px 4px;
-      z-index: 10;
+      z-index: 9999;
       max-height: 200px;
       overflow-y: auto;
       width: max-content;
+      box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.2509803922);
+      margin-top: 4px;
 
       .dropdown-option {
         padding: 10px 16px;
         cursor: pointer;
         text-align: left;
+
         &:hover {
-          background-color: #f5f7fa;
+          background-color: #ebf6fd;
         }
       }
     }
   }
+
   &.vertical {
     flex-direction: column;
     gap: 12px;
     align-items: flex-start;
+    overflow: visible;
   }
+
   &-top {
     display: flex;
     align-items: center;
     gap: 20px;
     align-self: stretch;
   }
+
   &-divider {
     width: 100%;
     height: 1px;
     background-color: #f0f0f0;
   }
+
   &-bottom {
     color: #8c8c8c;
     font-size: 12px;
@@ -96,6 +122,7 @@
     gap: 4px;
   }
 }
+
 .invalid-file-message {
   display: flex;
   align-items: center;
@@ -103,6 +130,7 @@
   color: #dd360c;
   font-size: 12px;
 }
+
 .mapping-status-tags {
   display: flex;
   align-items: center;
@@ -110,6 +138,7 @@
   flex: 1;
   overflow-y: auto;
 }
+
 .mapping-status-tag {
   padding: 2px 6px;
   border-radius: 4px;
@@ -119,4 +148,41 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.upload-pdf-button {
+  background-color: #32a7e8;
+  color: #fff;
+  width: 120px;
+  border-radius: 4px;
+  padding: 12px 16px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+  box-sizing: border-box;
+
+  &-options {
+    display: flex;
+    flex-direction: column;
+    padding-block: 8px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    background-color: #fff;
+    border-radius: 6px;
+
+    &-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      cursor: pointer;
+
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
+  }
 }

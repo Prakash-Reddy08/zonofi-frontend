@@ -18,10 +18,13 @@ import {
 import {
   addListInputItems,
   getAppliedFilters,
+  getMobileAppliedFilterByScreen,
   updateMobileFiltersByScreen,
   updateSiftByScreen,
 } from '../filter/slice';
 import {
+  InputItem,
+  ListFilterInput,
   ListFilterKeys,
   ListInputItemOptions,
   Mappings,
@@ -38,8 +41,6 @@ import {
   CampaignRequest,
   CampaignResponse,
   UpdateCampaignRequest,
-  SendChannelCampaignResponse,
-  SendChannelCampaignRequest,
   CampaignDetailsResponse,
   CampaignDetailsRequest,
   CampaignCustomersResponse,
@@ -75,8 +76,9 @@ import {
   DeleteCampaignTeamMemberRequest,
   DeleteBotFromCampaignResponse,
   DeleteBotFromCampaignRequest,
+  RemoveAllProductFromCampaignRequest,
 } from './model';
-import { isWeb } from '@zonofi/common';
+import { isWeb, isNative } from '@zonofi/common';
 import { getIsTourActive } from '../tour';
 import { RootState } from '../root/root-types';
 
@@ -200,18 +202,6 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-    sendChannelCampaign: builder.mutation<
-      SendChannelCampaignResponse,
-      SendChannelCampaignRequest
-    >({
-      query(props) {
-        return {
-          url: `hub/communication-v2/api/communicate/send`,
-          method: 'POST',
-          body: props,
-        };
-      },
-    }),
     getCampaignDetails: builder.query<
       CampaignDetailsResponse,
       CampaignDetailsRequest
@@ -249,6 +239,86 @@ export const campaginsApi = Api.injectEndpoints({
           body: body,
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+            filter: {},
+            loading: true,
+          })
+        );
+
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+
+            if (isNative()) {
+              const appliedList = getMobileAppliedFilterByScreen(
+                MobileSiftScreen.CAMPAIGN_PRODUCTS
+              )(getState() as any)?.listFilter;
+
+              const categoryCodes =
+                data?.data?.categoryCodes?.map((item) => ({
+                  id: item?.categoryCode,
+                  value: item?.categoryName,
+                  selected: false,
+                })) ?? [];
+
+              const divisionCodes =
+                data?.data?.divisionSummary?.map((item) => ({
+                  id: item?.divisionCode,
+                  value: item?.name,
+                  selected: false,
+                })) ?? [];
+
+              const listFilter: Partial<ListFilterInput> = {
+                [ListFilterKeys.Category]: {
+                  multiSelect: false,
+                  value: categoryCodes,
+                },
+                [ListFilterKeys.Division]: {
+                  multiSelect: true,
+                  value: divisionCodes,
+                },
+              };
+
+              Object.entries(appliedList || {}).forEach(([key, value]) => {
+                const filterKey = key as ListFilterKeys;
+                if (listFilter[filterKey]) {
+                  const data = listFilter[filterKey].value;
+                  value.forEach(({ id }) => {
+                    const index = data.findIndex((x) => x.id === id);
+                    if (index !== -1) {
+                      data[index].selected = true;
+                      const defaultIndex = data.findIndex((x) => x.isDefault);
+                      if (defaultIndex !== -1 && defaultIndex !== index) {
+                        data[defaultIndex].selected = false;
+                      }
+                    }
+                  });
+                  listFilter[filterKey].value = data;
+                }
+              });
+
+              dispatch(
+                updateMobileFiltersByScreen({
+                  screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+                  filter: { listFilter },
+                  loading: false,
+                })
+              );
+            }
+          })
+          .finally(() => {
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+                filter: {},
+                loading: false,
+              })
+            );
+          });
+      },
     }),
     getCampaignDetailsV2: builder.query<
       CampaignDetailsV2Response,
@@ -275,7 +345,19 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-
+    removeAllProductFromCampaign: builder.mutation<
+      RemoveProductFromCampaigntResponse,
+      RemoveAllProductFromCampaignRequest
+    >({
+      query({ body, ...params }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/products/${params?.sellerWorkspaceId}/${params?.campaignId}`,
+          method: 'DELETE',
+          params: params,
+          body: body,
+        };
+      },
+    }),
     removeCustomerFromCampaign: builder.mutation<
       RemoveCustomerFromCampaigntResponse,
       RemoveCustomerProductFromCampaignRequest
@@ -356,8 +438,8 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview === 'LIST'
                     ? 'One Frame'
                     : imagePreview === 'CUSTOM'
-                    ? 'Custom'
-                    : 'Carousel',
+                      ? 'Custom'
+                      : 'Carousel',
                 eitherOr: true,
                 selected: false,
               })
@@ -368,7 +450,12 @@ export const campaginsApi = Api.injectEndpoints({
               eitherOr: true,
               selected: false,
             }));
-
+            const botTypeArray = data?.bots?.map((type) => ({
+              id: type?.id,
+              name: type?.name,
+              eitherOr: true,
+              selected: false,
+            }));
             const adSourceArray = data?.adSource?.map((type) => ({
               id: type,
               name: type,
@@ -398,6 +485,13 @@ export const campaginsApi = Api.injectEndpoints({
               true
             )?.filter((x: any) => x?.value);
 
+            const botTypeList = mapDataToInputItems(
+              botTypeArray,
+              'id',
+              'name',
+              'false'
+            ).filter((x: any) => x.value);
+
             const adSourceList = mapDataToInputItems(
               adSourceArray,
               'id',
@@ -405,6 +499,12 @@ export const campaginsApi = Api.injectEndpoints({
               'false',
               true
             )?.filter((x: any) => x?.value);
+            // dispatch(
+            //   addListInputItems({
+            //     inputItems: botTypeArray,
+            //     key: ListInputItemOptions.botTypeList,
+            //   })
+            // );
 
             dispatch(
               updateSiftByScreen({
@@ -414,6 +514,7 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview: imagePreviewList,
                   audienceType: audienceTypeList,
                   adSource: adSourceList,
+                  botTypeList: botTypeList,
                 },
               })
             );
@@ -425,6 +526,7 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview: imagePreviewList,
                   audienceType: audienceTypeList,
                   adSource: adSourceList,
+                  botTypeList: botTypeList,
                 },
               })
             );
@@ -441,7 +543,7 @@ export const campaginsApi = Api.injectEndpoints({
                 dataKey: 'status',
                 idKey: '',
                 valueKey: '',
-                filterKey: ListFilterKeys.CampaignStatus,
+                filterKey: ListFilterKeys.CampaignByStatus,
               },
               {
                 dataKey: 'audienceType',
@@ -527,7 +629,6 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-    //
     getCampaignAudience: builder.query<
       CampaignAudienceResponse,
       CampaignAudienceRequest
@@ -572,81 +673,127 @@ export const campaginsApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         queryFulfilled.then((response) => {
-          const state = getState() as RootState;
-          const appliedFilters = getAppliedFilters(state);
           const { data } = response;
-          const campaignStatusArray =
-            data?.data?.filters?.campaignStatus.map((status) => ({
-              id: status.key,
-              name: status.formattedKey,
+          if (isWeb()) {
+            const state = getState() as RootState;
+            const appliedFilters = getAppliedFilters(state);
+
+            const campaignStatusArray =
+              data?.data?.filters?.campaignStatus.map((status) => ({
+                id: status.key,
+                name: status.formattedKey,
+                selected: false,
+              })) ?? [];
+
+            const dynamicSegmentsArray =
+              data?.data?.filters?.dynamicSegments.map((dynamic) => ({
+                id: dynamic.id,
+                name: dynamic.name,
+                selected: false,
+              }));
+
+            const routesArray = data?.data?.filters?.routes?.map((route) => ({
+              id: route?.id,
+              name: route?.name,
               selected: false,
-            })) ?? [];
+            }));
 
-          const dynamicSegmentsArray = data?.data?.filters?.dynamicSegments.map(
-            (dynamic) => ({
-              id: dynamic.id,
-              name: dynamic.name,
-              selected: false,
-            })
-          );
+            const segmentsArray = data?.data?.filters?.segments?.map(
+              (segment) => ({
+                id: segment?.id,
+                name: segment?.name,
+                selected: false,
+              })
+            );
 
-          const routesArray = data?.data?.filters?.routes?.map((route) => ({
-            id: route?.id,
-            name: route?.name,
-            selected: false,
-          }));
+            const campaignStatus = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
+              campaignStatusArray,
+              'id',
+              'name',
+              ListInputItemOptions.campaignStatus
+            )?.filter((x: any) => x.value);
 
-          const segmentsArray = data?.data?.filters?.segments?.map(
-            (segment) => ({
-              id: segment?.id,
-              name: segment?.name,
-              selected: false,
-            })
-          );
+            const dynamicSegments = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
+              dynamicSegmentsArray,
+              'id',
+              'name',
+              ListInputItemOptions.dynamicSegments
+            )?.filter((x: any) => x.value);
 
-          const campaignStatus = mapDataToInputItemsFromAppliedFilter(
-            appliedFilters,
-            campaignStatusArray,
-            'id',
-            'name',
-            ListInputItemOptions.campaignStatus
-          )?.filter((x: any) => x.value);
+            const routes = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
+              routesArray,
+              'id',
+              'name',
+              ListInputItemOptions.routes
+            )?.filter((x: any) => x.value);
 
-          const dynamicSegments = mapDataToInputItemsFromAppliedFilter(
-            appliedFilters,
-            dynamicSegmentsArray,
-            'id',
-            'name',
-            ListInputItemOptions.dynamicSegments
-          )?.filter((x: any) => x.value);
+            const segments = mapDataToInputItemsFromAppliedFilter(
+              appliedFilters,
+              segmentsArray,
+              'id',
+              'name',
+              ListInputItemOptions.segments
+            )?.filter((x: any) => x.value);
 
-          const routes = mapDataToInputItemsFromAppliedFilter(
-            appliedFilters,
-            routesArray,
-            'id',
-            'name',
-            ListInputItemOptions.routes
-          )?.filter((x: any) => x.value);
+            dispatch(
+              updateSiftByScreen({
+                screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+                filters: {
+                  campaignStatus,
+                  dynamicSegments,
+                  routes,
+                  segments,
+                },
+              })
+            );
+          } else {
+            const appliedList = getMobileAppliedFilterByScreen(
+              MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS
+            )(getState() as any)?.listFilter;
 
-          const segments = mapDataToInputItemsFromAppliedFilter(
-            appliedFilters,
-            segmentsArray,
-            'id',
-            'name',
-            ListInputItemOptions.segments
-          )?.filter((x: any) => x.value);
+            const campaignStatus: InputItem[] =
+              data?.data?.filters?.campaignStatus.map((status) => ({
+                id: status.key,
+                value: status.formattedKey,
+                selected: false,
+              })) ?? [];
 
-          dispatch(
-            updateSiftByScreen({
-              screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
-              filters: {
-                campaignStatus,
-                dynamicSegments,
-                routes,
-                segments,
+            const listFilter: Partial<ListFilterInput> = {
+              [ListFilterKeys.CampaignStatus]: {
+                multiSelect: false,
+                value: campaignStatus,
               },
-            })
-          );
+            };
+
+            Object.entries(appliedList || {}).forEach(([key, value]) => {
+              const filterKey = key as ListFilterKeys;
+              if (listFilter[filterKey]) {
+                const data = listFilter[filterKey].value;
+                value.forEach(({ id }) => {
+                  const index = data.findIndex((x) => x.id === id);
+                  if (index !== -1) {
+                    data[index].selected = true;
+                    const defaultIndex = data.findIndex((x) => x.isDefault);
+                    if (defaultIndex !== -1 && defaultIndex !== index) {
+                      data[defaultIndex].selected = false;
+                    }
+                  }
+                });
+                listFilter[filterKey].value = data;
+              }
+            });
+
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS_STATS,
+                filter: { listFilter },
+                loading: false,
+              })
+            );
+          }
         });
       },
     }),
@@ -684,7 +831,7 @@ export const campaginsApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/api-qa.zono.digital/hub/commerce-v2/campaigns/unassign-bots/${args.sellerWorkspaceId}`,
+          url: `/hub/commerce-v2/campaigns/unassign-bots/${args.sellerWorkspaceId}`,
           method: 'POST',
           params: { sellerWorkspaceId: args.sellerWorkspaceId },
           body: args.body,
@@ -700,7 +847,6 @@ export const {
   useGetAllCampaignsMutation,
   useLazyGetCampaignByIdQuery,
   useUpdateCampaignMutation,
-  useSendChannelCampaignMutation,
   useLazyGetCampaignDetailsQuery,
   useLazyGetCampaignCustomersQuery,
   useLazyGetCampaignDetailsV2Query,
@@ -720,4 +866,5 @@ export const {
   useDeleteCampaignAudienceMutation,
   useDeleteCampaignTeamMemberMutation,
   useDeleteBotFromCampaignMutation,
+  useRemoveAllProductFromCampaignMutation,
 } = campaginsApi;

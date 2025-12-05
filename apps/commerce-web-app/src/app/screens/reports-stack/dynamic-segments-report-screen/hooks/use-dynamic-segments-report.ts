@@ -159,14 +159,16 @@ export const useDynamicSegmentsReport = () => {
   useEffect(() => {
     const updatedTime = new Date(updatedAt);
     const nextUpdate = new Date(updatedTime.getTime() + 12 * 60 * 60 * 1000); // +12 hrs
-
+    let timer: any;
     const updateCountdown = () => {
       const now = new Date();
       const diff = nextUpdate.getTime() - now.getTime();
 
       if (diff <= 0) {
         setCountdown({ hours: 0, minutes: 0, expired: true });
-        clearInterval(timer);
+        if (timer) {
+          clearInterval(timer);
+        }
         return;
       }
 
@@ -179,9 +181,11 @@ export const useDynamicSegmentsReport = () => {
 
     updateCountdown();
 
-    const timer = setInterval(updateCountdown, 60 * 1000);
+    timer = setInterval(updateCountdown, 60 * 1000);
 
-    return () => clearInterval(timer);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
   }, [updatedAt]);
 
   return {

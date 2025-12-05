@@ -34,7 +34,7 @@
 
     &-inactive {
       color: #631805;
-      background-color: #FCEBE7;
+      background-color: #fcebe7;
     }
   }
 
@@ -43,6 +43,10 @@
     color: #34a7e8;
     cursor: pointer;
   }
+}
+
+.custom-kabab-option.delete-item:hover {
+  background-color: #FCEBE7 !important;
 }
 
 .fixActionColumn.botsList-data-table .generic-table.table tr td {

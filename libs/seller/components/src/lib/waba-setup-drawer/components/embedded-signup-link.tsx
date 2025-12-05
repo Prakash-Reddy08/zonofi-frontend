@@ -1,7 +1,7 @@
 import React from 'react';
 import './embedded-signup-link.scss';
-import { FaExternalLinkAlt } from 'react-icons/fa';
 import { SHARED_SVGS } from '@zonofi/shared';
+
 const EmbeddedLinkCard: React.FC<{
   link: string;
   onClick: () => void;

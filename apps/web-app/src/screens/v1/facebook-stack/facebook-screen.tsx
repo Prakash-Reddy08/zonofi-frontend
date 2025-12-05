@@ -38,7 +38,9 @@ export const FacebookScreen: React.FC = () => {
         />
         <meta
           property="og:url"
-          content="https://app-qa.zono.digital/admin/thread"
+          content={`${
+            process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai'
+          }/admin/thread`}
         />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={title || 'Default Title'} />

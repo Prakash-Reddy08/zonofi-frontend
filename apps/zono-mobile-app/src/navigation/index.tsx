@@ -148,6 +148,7 @@ export const RootNavigator = () => {
         currency: workspacesDetails.defaultCurrencyCode as SupportedCurrency,
         language: workspacesDetails.isoLanguageCode as SupportedLanguage,
         timezone: workspacesDetails.timeZone,
+        countryCode: workspacesDetails.isoCountryCode,
       });
     }
   }, [workspacesDetails]);
@@ -169,7 +170,7 @@ export const RootNavigator = () => {
 
   React.useEffect(() => {
     if (userId) {
-      pubnub.setUUID(userId);
+      pubnub.setUserId(userId);
       if (isNewrelicStarted) NewRelic.setUserId(userId);
       if (isBugsnagStarted) Bugsnag.setUser(userId);
     }

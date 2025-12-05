@@ -15,7 +15,7 @@ import {
   useUpdatePrincipalUserMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface FormState {
   gstin: string;
@@ -185,7 +185,6 @@ export const useAddPrincipalUser = ({
     useLazyGetPrincipalUserQuery();
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
   const [selectedCountry, setSelectedCountry] = useState<CountryObject>();
-  const dialCode = i18nService.getCurrentDialCode();
 
   const handleInputChange = (name: keyof FormState, value: string) => {
     setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -258,11 +257,12 @@ export const useAddPrincipalUser = ({
     if (!formData.mobileNumber) {
       newErrors.mobileNumber = 'Mobile number is required';
     } else if (formData.mobileNumber.length) {
-      const phone =
-        isOpen.text === 'Edit'
-          ? splitPhoneNumber(formData.mobileNumber).phone
+      const phoneData = splitPhoneNumber(formData.mobileNumber);
+      const mobileNumber =
+        phoneData.dialCode === selectedCountry.dial_code
+          ? phoneData.phone
           : formData.mobileNumber;
-      if (phone.length !== getPhoneMaxLength())
+      if (mobileNumber.length !== getPhoneMaxLength())
         newErrors.mobileNumber = `Mobile number must be ${getPhoneMaxLength()} digits`;
     }
 
@@ -283,11 +283,27 @@ export const useAddPrincipalUser = ({
   };
 
   useEffect(() => {
-    const current = COUNTRIES_DATA.find(
-      (x) => x.dial_code === dialCode || x.code === 'IN'
-    );
-    setSelectedCountry(current);
-  }, [dialCode]);
+    if (isOpen.isOpen && isOpen.text === 'Edit' && formData?.mobileNumber) {
+      const phone = splitPhoneNumber(formData.mobileNumber);
+      if (phone.dialCode) {
+        i18nService.setCurrentDialCode(phone.dialCode);
+
+        const formattedDialCode = phone.dialCode.startsWith('+')
+          ? phone.dialCode
+          : `+${phone.dialCode}`;
+
+        const country =
+          COUNTRIES_DATA.find((x) => x.dial_code === formattedDialCode) ||
+          COUNTRIES_DATA.find((x) => x.code === 'IN');
+
+        setSelectedCountry(country);
+      }
+    } else {
+      // Default to India if nothing is open or editable
+      const defaultCountry = COUNTRIES_DATA.find((x) => x.code === 'IN');
+      setSelectedCountry(defaultCountry);
+    }
+  }, [isOpen.isOpen, isOpen.text, formData?.mobileNumber]);
 
   const submitForm = async () => {
     setIsSubmitting(true);
@@ -317,7 +333,7 @@ export const useAddPrincipalUser = ({
         accountStatus:
           accountStatusOption?.find((i) => i.title === formData?.accountStatus)
             ?.id || formData?.accountStatus,
-        mobile: mobileNumber,
+        mobile: `${selectedCountry.dial_code.slice(1)}${mobileNumber}`,
         address: {
           address1: formData.addressLine1,
           city: formData.city,

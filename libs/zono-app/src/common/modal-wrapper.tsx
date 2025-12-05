@@ -198,9 +198,15 @@ export const ModalWrapper = forwardRef(
 
           {/* Content (Scrollable list will be passed here) */}
           <View style={[globalStyles.flex1]}>{content}</View>
-
           {requireBottomButton && (
-            <View style={[globalStyles.pB16]}>
+            <View
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.posLeft0,
+                globalStyles.posRight0,
+                globalStyles.posBottom5,
+              ]}
+            >
               <NextActionButton
                 rightActionText={bottomRightTitle}
                 leftText={bottomLeftTitle}

@@ -11,17 +11,14 @@ import {
   store,
   useAppSelector,
   useGetAccountsMutation,
-  useLazyDeleteBankAccountQuery,
-  useLazyDeleteUpiIdQuery,
   Invoice,
   getSearchKey,
   getChannelById,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import { sum } from 'lodash';
-
-import { SHARED_SVGS, ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
+import React, { useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 

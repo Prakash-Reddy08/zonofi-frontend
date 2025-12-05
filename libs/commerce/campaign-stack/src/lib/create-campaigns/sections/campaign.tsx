@@ -208,21 +208,13 @@ export const Campaign: React.FC<CampaignProps> = ({
             )}
 
           {campaignData?.audienceType === 'dynamic' &&
-            campaignData?.selectedTab === 1 && (
+            (campaignData?.selectedTab === 1 ||
+              campaignData?.selectedTab === 2 ||
+              campaignData?.selectedTab === 3) && (
               <GroupsScreen
                 customerSegmentIds={campaignData?.customerSegmentIds}
                 routeIds={campaignData?.routeIds}
-                onChange={onChange}
-                fromCreate={true}
-                selectedTab={campaignData?.selectedTab}
-              />
-            )}
-
-          {campaignData?.audienceType === 'dynamic' &&
-            campaignData?.selectedTab === 2 && (
-              <GroupsScreen
-                customerSegmentIds={campaignData?.customerSegmentIds}
-                routeIds={campaignData?.routeIds}
+                lifecycleIds={campaignData?.lifecycleIds}
                 onChange={onChange}
                 fromCreate={true}
                 selectedTab={campaignData?.selectedTab}

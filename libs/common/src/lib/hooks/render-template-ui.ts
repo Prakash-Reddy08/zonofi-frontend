@@ -4,6 +4,8 @@ import {
   MsgTemplate,
   Template,
   Parameters,
+  ContactItem,
+  LocationItem,
 } from '../schema/message/inferface';
 import {
   BannerTypeKeys,
@@ -43,158 +45,134 @@ const mapComponentsToParams = (template: Template): MappedTemplate => {
 
 const extractParameters = (
   parameters: Parameters[],
+  messageId: string,
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
   ) => GenerateLinkParams
 ) => {
   const textParameters: string[] = [];
-  const imageParameters: FileParams[] = [];
-  const videoParameters: FileParams[] = [];
-  const documentParameters: FileParams[] = [];
-  const audioParameters: FileParams[] = [];
+  const fileGroups: Record<
+    'image' | 'document' | 'video' | 'audio',
+    FileParams[]
+  > = {
+    image: [],
+    document: [],
+    video: [],
+    audio: [],
+  };
 
-  parameters.forEach(({ text, image, document, video, audio }) => {
-    if (text && text.trim().length > 0) {
-      textParameters.push(text);
-    }
-    if (image) {
-      imageParameters.push({
-        ...image,
-        generateLinkParams: generateFileUrlPayload?.('image'),
-      });
-    }
-    if (document) {
-      documentParameters.push({
-        ...document,
-        generateLinkParams: generateFileUrlPayload?.('document'),
-      });
-    }
-    if (video) {
-      videoParameters.push({
-        ...video,
-        generateLinkParams: generateFileUrlPayload?.('document'),
-      });
-    }
-    if (audio) {
-      audioParameters.push({
-        ...audio,
-        generateLinkParams: generateFileUrlPayload?.('document'),
-      });
-    }
+  parameters.forEach((param) => {
+    const { text } = param;
+
+    if (text?.trim()) textParameters.push(text);
+
+    (['image', 'document', 'video', 'audio'] as const).forEach((key) => {
+      const file = param[key];
+      if (file) {
+        fileGroups[key].push({
+          ...file,
+          messageId,
+          generateLinkParams: generateFileUrlPayload?.(
+            key === 'image' ? 'image' : 'document'
+          ),
+        });
+      }
+    });
   });
 
   return {
     textParameters,
-    imageParameters,
-    videoParameters,
-    documentParameters,
-    audioParameters,
+    imageParameters: fileGroups.image,
+    videoParameters: fileGroups.video,
+    documentParameters: fileGroups.document,
+    audioParameters: fileGroups.audio,
   };
 };
 
-export const useRenderTemplateUi = (
-  template: MsgTemplate,
-  bannerData: {
-    type: BannerTypeKeys;
-    timetoken: string;
-  } | null,
-  templateUI: TemplateComponentsProps,
-  msgType?: MessageType,
+interface RenderTemplateUiProps {
+  messageId: string;
+  template: MsgTemplate;
+  bannerData?: { type: BannerTypeKeys; timetoken: string } | null;
+  templateUI: TemplateComponentsProps;
+  msgType?: MessageType;
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
-  ) => GenerateLinkParams,
-  locationData?: {
-    thumbnail?: string;
-    latitude?: number;
-    longitude?: number;
-  },
-  contactData?: {
-    displayName?: string;
-    vcard?: string;
-    phoneNumber?: string;
-  }
-): ReactNode[] => {
-  const renderComponent = useMemo(() => {
-    // Handle location messages with empty template
-    if (msgType === MessageType.LOCATION && locationData?.thumbnail) {
-      const locationElement = templateUI['location'](
+  ) => GenerateLinkParams;
+  locationData?: LocationItem;
+  contactData?: ContactItem | ContactItem[];
+}
+
+export const useRenderTemplateUi = ({
+  messageId,
+  template,
+  bannerData = null,
+  templateUI,
+  msgType,
+  generateFileUrlPayload,
+  locationData,
+  contactData,
+}: RenderTemplateUiProps): ReactNode[] => {
+  return useMemo(() => {
+    // 📍 Location messages
+    if (msgType === MessageType.LOCATION && locationData) {
+      const el = templateUI.location(
         '',
-        '',
-        locationData as any // Location data passed as extra parameter
+        `${locationData.latitude}, ${locationData.longitude}`,
+        locationData as any
       );
-      return locationElement ? [locationElement] : [];
+      return el ? [el] : [];
     }
 
-    // Handle contact messages with empty template
-    // Handle both 'contact' (singular) and 'contacts' (plural) message types
+    // 👥 Contact messages
     if (
-      (msgType === MessageType.CONTACTS || String(msgType) === 'contact') &&
+      (msgType === MessageType.CONTACT || msgType === MessageType.CONTACTS) &&
       contactData
     ) {
-      const contactElement = templateUI['contact'](
-        '',
-        '',
-        contactData as any // Contact data passed as extra parameter
-      );
-      return contactElement ? [contactElement] : [];
+      const el = templateUI.contact('', '', contactData as any);
+      return el ? [el] : [];
     }
 
-    const templateValues = Object.entries(template)?.[0];
-    const temp = templateValues?.[0] || '';
-    const templateName = temp.split('_').map(startCase).join(' ');
-    const currentTemplate = templateValues?.[1];
-    const data = mapComponentsToParams(currentTemplate);
+    // 🧩 Template-based messages
+    const [templateKey, currentTemplate] = Object.entries(template)?.[0] ?? [];
+    const templateName = (templateKey ?? '')
+      .split('_')
+      .map(startCase)
+      .join(' ');
+    const components = mapComponentsToParams(currentTemplate);
     const ui: ReactNode[] = [];
 
-    data.forEach(({ type, text = '', parameters }) => {
+    for (const { type, text = '', parameters } of components) {
       const {
         documentParameters,
         imageParameters,
         textParameters,
         videoParameters,
         audioParameters,
-      } = extractParameters(parameters, generateFileUrlPayload);
+      } = extractParameters(parameters, messageId, generateFileUrlPayload);
 
       let templateType: TemplateComponentsType = 'body';
 
-      // ✅ Special condition for invoice/dispatch
       const isDocMessage =
         msgType &&
         [MessageType.INVOICE, MessageType.DISPATCH].includes(msgType);
-
       switch (type) {
         case 'HEADER':
           if (
             isDocMessage &&
-            (imageParameters.length > 0 || documentParameters.length > 0)
+            (imageParameters.length || documentParameters.length)
           ) {
             templateType = 'document';
-          } else if (imageParameters.length > 0) {
-            templateType = 'image';
-          } else if (videoParameters.length > 0) {
-            templateType = 'video';
-          } else if (audioParameters.length > 0) {
-            templateType = 'audio';
-          } else if (documentParameters.length > 0) {
-            templateType = 'document';
-          } else {
-            templateType = 'header';
-          }
+          } else if (imageParameters.length) templateType = 'image';
+          else if (videoParameters.length) templateType = 'video';
+          else if (audioParameters.length) templateType = 'audio';
+          else if (documentParameters.length) templateType = 'document';
+          else templateType = 'header';
           break;
-
-        case 'BODY':
-          templateType = 'body';
-          break;
-
         case 'FOOTER':
           templateType = 'footer';
           break;
-
         case 'BUTTONS':
           templateType = 'button';
-          break;
-
-        default:
           break;
       }
 
@@ -206,17 +184,22 @@ export const useRenderTemplateUi = (
         ...audioParameters,
       ]);
 
-      if (!isNull(bannerData) && templateType === 'body') {
-        const { type, timetoken } = bannerData;
-        const bannerElement = templateUI['banner'](type, timetoken);
-        ui.push(bannerElement);
+      if (bannerData && templateType === 'body') {
+        ui.push(templateUI.banner(bannerData.type, bannerData.timetoken));
       }
 
       ui.push(element);
-    });
+    }
 
     return ui;
-  }, [bannerData, template, templateUI, msgType, locationData, contactData]); // ✅ include msgType, locationData, and contactData in deps
-
-  return renderComponent;
+  }, [
+    messageId,
+    bannerData,
+    template,
+    templateUI,
+    msgType,
+    locationData,
+    contactData,
+    generateFileUrlPayload,
+  ]);
 };

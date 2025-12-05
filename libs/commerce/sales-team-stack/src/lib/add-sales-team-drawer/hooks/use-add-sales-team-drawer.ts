@@ -7,15 +7,22 @@ import {
 } from '../interface';
 import {
   dispatch,
+  getCurrentChannelId,
+  getNonPlatformTeamMemberData,
   getWorkspaceId,
   MultiToastType,
   Roles,
   updateActionToastData,
+  updateNonPlatformTeamMemberData,
+  useAddChannelMemberNonPlatformMutation,
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
+  useUpdateGroupMembersMutation,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import { appendCountryCode, getPhoneMaxLength } from '@zonofi/common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 const validationResultInitialState: ValidationResult = {
   error: false,
@@ -138,16 +145,54 @@ export const useAddSalesTeamDrawer = (
     }
   };
 
-  useEffect(() => {
-    if (createTeamMemberResponse?.isSuccess) {
+  const nonPlatformTeamMemberData = useAppSelector(
+    getNonPlatformTeamMemberData
+  );
+
+  const [updateGroupMembersAPI, updateGroupMembersAPIResponse] =
+    useUpdateGroupMembersMutation();
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+  const { getChannelDetails } = useGetChannelDetails({});
+
+  React.useEffect(() => {
+    if (updateGroupMembersAPIResponse?.isSuccess) {
       dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: 'Member Created',
-          description: 'The sale team Member has been successfully created',
-          type: MultiToastType.SUCCESS,
+        showToast({
+          message: 'Team member added to group successfully!',
         })
       );
+      dispatch(
+        updateNonPlatformTeamMemberData({
+          id: '',
+          displayName: '',
+          phoneNumber: '',
+        })
+      );
+      getChannelDetails(currentChannelId);
+    }
+  }, [updateGroupMembersAPIResponse]);
+
+  useEffect(() => {
+    if (createTeamMemberResponse?.isSuccess) {
+      if (currentChannelId) {
+        updateGroupMembersAPI({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            channelId: currentChannelId,
+            workspaceId: workspaceId,
+            groupMembers: {
+              updateMembers: [
+                {
+                  teamMemberId: createTeamMemberResponse?.data?.teamMember?.id,
+                  id: nonPlatformTeamMemberData?.id || '',
+                },
+              ],
+            },
+          },
+        });
+      }
     } else if (createTeamMemberResponse?.isError) {
       dispatch(
         updateActionToastData({

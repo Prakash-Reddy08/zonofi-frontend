@@ -18,8 +18,13 @@ import {
   getTourDataFromFirbase,
   useOrgsUpdateCustomersMutation,
   getIsTourActive,
+  getNonPlatformCustomerData,
+  useAddChannelMemberNonPlatformMutation,
+  updateNonPlatformCustomerData,
+  getCurrentChannelId,
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
+  useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 import { Drawer } from '@mui/material';
@@ -33,6 +38,7 @@ import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
 import { appendCountryCode } from '@zonofi/common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -133,6 +139,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
 
+  const [updateGroupMembersAPI, updateGroupMembersAPIResponse] =
+    useUpdateGroupMembersMutation();
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+  const { getChannelDetails } = useGetChannelDetails({});
+
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
       setIsOpenDrawer({ open: true, type: 'new' });
@@ -185,6 +196,18 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         language: '',
       });
       setCustomFields([]);
+    }
+  }, [isOpenDrawer]);
+
+  const nonPlatformCustomerData = useAppSelector(getNonPlatformCustomerData);
+
+  React.useEffect(() => {
+    if (isOpenDrawer?.open) {
+      setFormData({
+        ...formData,
+        name: nonPlatformCustomerData?.displayName || '',
+        mobile: nonPlatformCustomerData?.phoneNumber || '',
+      });
     }
   }, [isOpenDrawer]);
 
@@ -580,6 +603,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [updateCustomerResponse]);
 
   useEffect(() => {
+    if (updateGroupMembersAPIResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: 'Customer added to group successfully!',
+        })
+      );
+      getChannelDetails(currentChannelId);
+    }
+  }, [updateGroupMembersAPIResponse]);
+
+  useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
       onCloseAddCustomerDrawer(true);
       dispatch(
@@ -588,6 +622,35 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
+        })
+      );
+
+      if (nonPlatformCustomerData?.id) {
+        updateGroupMembersAPI({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            channelId: currentChannelId,
+            workspaceId: workspaceId,
+            groupMembers: {
+              updateMembers: [
+                {
+                  customerId:
+                    createNewCustomerAPIResponse?.data?.data?.inviteId,
+                  id: nonPlatformCustomerData?.id,
+                },
+              ],
+            },
+          },
+        });
+      }
+
+      dispatch(
+        updateNonPlatformCustomerData({
+          id: '',
+          displayName: '',
+          phoneNumber: '',
         })
       );
       setFormEdited?.(false);

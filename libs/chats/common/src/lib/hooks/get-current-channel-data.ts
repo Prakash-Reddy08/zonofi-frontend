@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
 import { isEmpty, isNull } from 'lodash';
-import i18next from 'i18next';
+import { i18nService } from '@zonofi/i18n';
 
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
@@ -39,6 +39,8 @@ export const useGetCurrentChannelData = () => {
     customerInfo,
     customerName,
     customerCode,
+    channelType,
+    channelSubType,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -69,9 +71,10 @@ export const useGetCurrentChannelData = () => {
   const isChannel = !type?.includes('TH');
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
   const isApp = type === ChannelTypeEnum.APP;
-  const isMyIssue = type === ChannelTypeEnum.ISSUETHREAD && uuid === ownerId;
-  const isClosedThread =
-    type === ChannelTypeEnum.ISSUETHREAD && issueStatus === IssueStatus.CLOSED;
+  const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
+  const isMyIssue = isIssue && uuid === ownerId;
+  const isClosedThread = isIssue && issueStatus === IssueStatus.CLOSED;
+  const isGroupThread = !isCustomerThread && !isIssue;
 
   const hideInput = useMemo(
     () =>
@@ -104,10 +107,10 @@ export const useGetCurrentChannelData = () => {
     locked: isLockedCustomer,
     isCustomerThread,
     emptyChannelMessage: isChannel
-      ? i18next.t('chats:EMPTY_CHANNEL_MESSAGE')
+      ? i18nService.t('chats:EMPTY_CHANNEL_MESSAGE')
       : isCustomerThread
-        ? i18next.t('chats:EMPTY_CUSTOMER_THREAD_MESSAGE')
-        : i18next
+        ? i18nService.t('chats:EMPTY_CUSTOMER_THREAD_MESSAGE')
+        : i18nService
             .t('chats:EMPTY_THREAD_MESSAGE')
             .replace('X', channelMembersCount.toString()),
     issueStatus,
@@ -117,5 +120,8 @@ export const useGetCurrentChannelData = () => {
     customerDetails: customerInfo,
     customerName,
     customerCode,
+    channelType,
+    channelSubType,
+    isGroupThread,
   };
 };

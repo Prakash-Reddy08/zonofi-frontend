@@ -15,8 +15,12 @@ import {
 } from '../../common';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
-import { amountValidate, ValidationRule, valueRequired } from '@zonofi/common';
-import { i18nService } from '@zonofi/i18n';
+import {
+  amountValidate,
+  getCurrencySign,
+  ValidationRule,
+  valueRequired,
+} from '@zonofi/common';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -76,7 +80,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         type: 'text',
         key: 'invoiceAmount',
         label: getMandatoryString(Strings.INVOICE_AMOUNT),
-        prefix: i18nService.getCurrencySymbol(),
+        prefix: getCurrencySign(),
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
         validateInput: amountValidate,

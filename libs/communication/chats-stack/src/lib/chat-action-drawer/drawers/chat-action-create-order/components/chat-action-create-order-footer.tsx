@@ -220,7 +220,13 @@ export const ChatActionCreateOrderFooter: React.FC<
                     }
                     if (e.key === 'Tab') {
                       e.currentTarget.blur();
-                      setFooterFocusedAction(FooterFocusedAction.CHECKOUT);
+                      if (orderStatus !== 'SubmittedByCustomer') {
+                        setFooterFocusedAction(
+                          isDraftOrder
+                            ? FooterFocusedAction.DRAFT
+                            : FooterFocusedAction.CHECKOUT
+                        );
+                      }
                     }
                     if (e.shiftKey && e.key === 'Tab') {
                       e.preventDefault();
@@ -416,6 +422,18 @@ export const ChatActionCreateOrderFooter: React.FC<
               width: 'max-content',
             }}
             endIcon={<img src={SHARED_SVGS.PublishSendIconBlue} alt="" />}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === 'Enter') {
+                handleNotifyToBuyer();
+                setFooterFocusedAction(null);
+                setTriggerFooterKeyboardEvents(false);
+              }
+              if (e.shiftKey && e.key === 'Tab') {
+                e.preventDefault();
+                setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              }
+            }}
           />
         )}
         <ZoButton
@@ -440,13 +458,11 @@ export const ChatActionCreateOrderFooter: React.FC<
               setFooterFocusedAction(null);
               setTriggerFooterKeyboardEvents(false);
             }
-            if (
-              e.shiftKey &&
-              e.key === 'Tab' &&
-              orderStatus !== 'SubmittedByCustomer'
-            ) {
-              e.preventDefault();
-              setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+            if (e.shiftKey && e.key === 'Tab') {
+              if (!isDraftOrder && orderStatus !== 'SubmittedByCustomer') {
+                e.preventDefault();
+                setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              }
             }
             if (!e.shiftKey && e.key === 'Tab') {
               e.preventDefault();

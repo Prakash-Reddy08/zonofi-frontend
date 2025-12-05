@@ -8,6 +8,7 @@ import {
   ZoInputTextArea,
   ZoSelect,
   ZoSwitch,
+  ZoToast,
   ZoTooltip,
 } from '@zonofi/zo-components';
 import { useBotSettings } from './hooks/use-bot-settings';
@@ -43,8 +44,8 @@ export const BotSettings: React.FC = () => {
     updateLanuchMessageEnabled,
     updatePrimaryColor,
     updatePrimaryColorPalette,
-    updateWelcomeMessage,
     widgetScript,
+    zoToastObj,
   } = useBotSettings();
 
   return (
@@ -337,17 +338,9 @@ export const BotSettings: React.FC = () => {
           <div className="bot-settings-section-body">
             <ZoInputTextArea
               onChange={(e) => {
-                if (chatWidgetSettings?.launchMessage?.enabled) {
-                  updateLaunchMessageContent(e.target.value);
-                } else {
-                  updateWelcomeMessage(e.target.value);
-                }
+                updateLaunchMessageContent(e.target.value);
               }}
-              value={
-                chatWidgetSettings?.launchMessage?.enabled
-                  ? chatWidgetSettings?.launchMessage?.content
-                  : chatWidgetSettings?.welcomeMessage
-              }
+              value={chatWidgetSettings?.launchMessage?.content}
               placeholder="Type Message here..."
               inputTextAreaStyle={{
                 fontSize: '14px',
@@ -558,6 +551,11 @@ export const BotSettings: React.FC = () => {
           />
         )}
       </div>
+      <ZoToast
+        displayToast={zoToastObj.displayToast}
+        toastMessage={zoToastObj.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

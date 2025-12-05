@@ -22,11 +22,24 @@ import { CustomerProfileScreen } from '../screens/customer-profile-screen/custom
 import {
   DaybookOrderDetailsScreen,
   DaybookScreen,
+  DaybookScreenAddProduct,
+  DaybookScreenDispatchNoteDetails,
   DaybookScreenInvoiceDetails,
+  DaybookScreenInvoiceHandleSendRequests,
+  DaybookScreenPaymentDetails,
+  DaybookScreenPaymentEdit,
+  DaybookScreenSendPaymentRequest,
 } from '../screens/daybook-screens';
 import { UnauthorizedScreen } from '../screens/unauthorized-screens';
 import { LoginSignupScreen } from '../screens/login-screen';
-import { DaybookScreenPaymentDetails } from '../screens/daybook-screens/daybook-screen-payment-details';
+import { FindReplaceCustomer } from '../screens/find-replace-customer/find-replace-customer';
+import { FieldOpsRouteDetailsScreen } from '../screens/field-ops-customer-list/field-ops-route-details';
+import { ConversationListScreen } from '../screens/conversation-screens';
+import { ConversationMessagesScreen } from '../screens/conversation-screens/conversation-messages-screen';
+import { OfflineCartScreen } from '../screens/cart-screens';
+import { FieldOpsProductsScreen } from '../screens/products-screen/products-screen';
+import { FieldOpsCart } from '../screens/field-ops-cart/field-ops-cart';
+import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -46,6 +59,7 @@ export const AppNavigator: React.FC = () => {
 
   const location = useLocation();
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { isLoading } = useAppInitialization();
 
   const loginRedirect = (
@@ -75,7 +89,7 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.LOGIN}
               element={
                 <Navigate
-                  to={FIELD_OPS_ROUTES.UPLOAD}
+                  to={FIELD_OPS_ROUTES.CUSTOMER_LIST}
                   replace
                   state={{
                     replace: true,
@@ -89,7 +103,7 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.HOME}
               element={
                 <Navigate
-                  to={FIELD_OPS_ROUTES.UPLOAD}
+                  to={FIELD_OPS_ROUTES.CUSTOMER_LIST}
                   replace
                   state={{
                     replace: true,
@@ -104,12 +118,24 @@ export const AppNavigator: React.FC = () => {
               element={<FieldOpsUploadSummaryScreen />}
             />
             <Route
+              path={FIELD_OPS_ROUTES.PRODUCTS_LIST}
+              element={<FieldOpsProductsScreen />}
+            />
+            <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_LIST}
               element={<FieldOpsCustomerListScreen />}
             />
+            <Route
+              path={FIELD_OPS_ROUTES.ROUTE_DETAILS}
+              element={<FieldOpsRouteDetailsScreen />}
+            />
+            <Route
+              path={FIELD_OPS_ROUTES.FIND_REPLACE_CUSTOMER}
+              element={<FindReplaceCustomer />}
+            />
 
             <Route
-              path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE}
+              path={`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE}`}
               element={<CustomerProfileScreen />}
             />
 
@@ -152,6 +178,67 @@ export const AppNavigator: React.FC = () => {
                 element={<DaybookScreenPaymentDetails />}
               />
             </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS}
+              element={<DaybookScreenDispatchNoteDetails />}
+            />
+
+            <Route
+              path={`${FIELD_OPS_ROUTES.ADD_PRODUCT}/:orderId`}
+              element={<DaybookScreenAddProduct />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.VIEW_SELECTED_INVOICES}
+              element={<DaybookScreenInvoiceHandleSendRequests />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST}
+              element={<DaybookScreenSendPaymentRequest />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.EDIT_PAYMENT}
+              element={<DaybookScreenPaymentEdit />}
+            >
+              <Route path=":paymentId" element={<DaybookScreenPaymentEdit />} />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.ISSUES}
+              element={<ConversationListScreen />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.ISSUE_DETAILS}
+              element={<ConversationMessagesScreen />}
+            >
+              <Route
+                path={':conversationId'}
+                element={<ConversationMessagesScreen />}
+              />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_CART}
+              element={<OfflineCartScreen />}
+            >
+              <Route path=":customerId" element={<OfflineCartScreen />} />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_CART_LIST}
+              element={<FieldOpsCart />}
+            >
+              <Route path=":customerId" element={<OfflineCartScreen />} />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.LEDGER_VIEW}
+              element={<FieldOpsLedgerScreen />}
+            />
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

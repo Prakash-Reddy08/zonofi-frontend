@@ -13,19 +13,18 @@ import {
   WarningModal,
   colors,
   fontConfig,
+  widthPercentageToDP as wp,
 } from '@zonofi/shared';
 import dayjs from 'dayjs';
 import React, { useContext, useRef, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { Popper } from '@mui/material';
 import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
   ColumnKey,
-  TeamMember,
   getRolesList,
   getWorkspaceId,
   useAppSelector,

@@ -304,12 +304,8 @@ export enum ThreadsScreenTabs {
   Routes = 'Routes',
   Conversations = 'Conversations',
   Customers = 'Customers',
-  Groups = 'Groups',
-}
-
-export enum LanguageCode {
-  ENGLISH = 'en',
-  HINDI = 'hi',
+  // Groups = 'Groups',
+  Issues = 'Issues',
 }
 
 export enum CartSearchModalType {
@@ -395,4 +391,11 @@ export enum MediaReferenceType {
   DOC = 'doc',
   WHATSAPP = 'whatsapp',
   IMAGE = 'image',
+}
+
+export enum CampaignTabEnums {
+  ANALYTICS = 'analytics',
+  STATS = 'stats',
+  AUDIENCE = 'audience',
+  PRODUCTS = 'products',
 }

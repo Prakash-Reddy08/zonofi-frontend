@@ -1,6 +1,9 @@
 import { getConfigValue } from '@zonofi/common';
 import {
+  dispatch,
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAppSelector,
   useUpdateChatWidgetSettingsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -15,7 +18,6 @@ interface ChatWidgetSettings {
     launcherLogo?: string;
     headerBackground: string;
   };
-  welcomeMessage: string;
   launcher: {
     position: string;
     sideSpacing: number;
@@ -32,7 +34,6 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
     primaryColor: '#589981',
     headerBackground: '#F5F1EB',
   },
-  welcomeMessage: 'Hi, How can I help you today?',
   launcher: {
     position: 'right',
     sideSpacing: 20,
@@ -59,6 +60,13 @@ export const useBotSettings = () => {
     useState<boolean>(false);
   const [headerBackgroundPickerOpen, setHeaderBackgroundPickerOpen] =
     useState<boolean>(false);
+  const [zoToastObj, setZoToastObj] = useState<{
+    displayToast: boolean;
+    toastMessage: string;
+  }>({
+    displayToast: false,
+    toastMessage: '',
+  });
   const headerBackgroundRef = useRef<HTMLDivElement | null>(null);
   const homeScreenLogoRef = useRef<HTMLInputElement | null>(null);
   const launcherLogoRef = useRef<HTMLInputElement | null>(null);
@@ -66,13 +74,12 @@ export const useBotSettings = () => {
   const [updateChatWidgetSettingsReq, updateChatWidgetSettingsRes] =
     useUpdateChatWidgetSettingsMutation();
   const chatWidgetDomain = getConfigValue('CHAT_WIDGET_URL');
+  const qa_tail = getConfigValue('APP_ENV') === 'QA' ? '&env=qa' : '';
   const chatWidgetUrl = useMemo(() => {
-    return `${chatWidgetDomain}/assets/launcher.js?workspaceId=${workspaceId}${
-      getConfigValue('APP_ENV') === 'QA' && '&env=qa'
-    }`;
-  }, [chatWidgetDomain, workspaceId]);
+    return `${chatWidgetDomain}/assets/launcher.js?workspaceId=${workspaceId}`;
+  }, [chatWidgetDomain, workspaceId, qa_tail]);
   const widgetScript = useMemo(() => {
-    return `<script src='${chatWidgetUrl}'></script>`;
+    return `<script id="zotok-chat-widget-launcher" src='${chatWidgetUrl}'></script>`;
   }, [chatWidgetUrl]);
 
   const colors = [
@@ -199,7 +206,10 @@ export const useBotSettings = () => {
       params: {
         sellerWorkspaceId: workspaceId,
       },
-      body: chatWidgetSettings,
+      body: {
+        ...chatWidgetSettings,
+        welcomeMessage: '',
+      },
     });
   };
 
@@ -303,13 +313,6 @@ export const useBotSettings = () => {
     }));
   };
 
-  const updateWelcomeMessage = (welcomeMessage: string) => {
-    setChatWidgetSettings((prev) => ({
-      ...prev,
-      welcomeMessage: welcomeMessage,
-    }));
-  };
-
   useEffect(() => {
     if (!workspaceId) return;
 
@@ -317,8 +320,32 @@ export const useBotSettings = () => {
   }, [workspaceId, settingsUrl]);
 
   useEffect(() => {
+    let timer;
+    if (zoToastObj.displayToast) {
+      timer = setTimeout(() => {
+        setZoToastObj({ toastMessage: '', displayToast: false });
+      }, 3000);
+    }
+    return () => clearTimeout(timer);
+  }, [zoToastObj.displayToast]);
+
+  useEffect(() => {
     if (updateChatWidgetSettingsRes?.isSuccess && settingsJson) {
       setSettingsJson(chatWidgetSettings);
+      setZoToastObj({
+        displayToast: true,
+        toastMessage: 'Chat widget settings updated successfully.',
+      });
+    } else if (updateChatWidgetSettingsRes?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          type: MultiToastType.ERROR,
+          title: 'Error',
+          description:
+            'Failed to update chat widget settings. Please try again.',
+        })
+      );
     }
   }, [updateChatWidgetSettingsRes]);
 
@@ -356,7 +383,7 @@ export const useBotSettings = () => {
     updateLanuchMessageEnabled,
     updatePrimaryColor,
     updatePrimaryColorPalette,
-    updateWelcomeMessage,
     widgetScript,
+    zoToastObj,
   };
 };

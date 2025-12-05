@@ -22,3 +22,4 @@ export * from './lib/embedded-signup-screen/embedded-signup-screen';
 export * from './lib/ErpInfoModals';
 export * from './lib/custom-radio';
 export * from './lib/payment-nudge/PaymentNudge';
+export * from './lib/pdf-template';

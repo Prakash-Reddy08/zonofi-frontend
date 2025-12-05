@@ -27,7 +27,7 @@ import {
   getCustomerChannelId,
 } from '@zonofi/simulator-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
-import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
+import { Subscription } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import {
@@ -101,14 +101,8 @@ export const usePubnubListener = () => {
 
   // Handle PubNub messages
   const handleMessage = useCallback(
-    async (
-      envelope: Required<
-        Pick<
-          WidgetMessageEnvelope,
-          'channel' | 'message' | 'timetoken' | 'publisher'
-        >
-      >
-    ) => {
+    async (m: Subscription.Message) => {
+      const envelope = m as unknown as WidgetMessageEnvelope;
       // console.log('pubnub-listener Debug: handleMessage function: ', envelope);
       try {
         const { message, channel, timetoken } = envelope;
@@ -191,7 +185,7 @@ export const usePubnubListener = () => {
 
   // Handle message actions
   const handleAction = useCallback(
-    (action: MessageActionEvent) => {
+    (action: Subscription.MessageAction) => {
       console.log('pubnub-listener Debug: handleAction function: ', action);
       try {
         const { channel, event, data } = action;
@@ -245,7 +239,7 @@ export const usePubnubListener = () => {
 
   // Handle objects events
   const handleObjectsEvent = useCallback(
-    (event: BaseObjectsEvent) => {
+    (event: Subscription.AppContextObject) => {
       console.log(
         'pubnub-listener Debug: handleObjectsEvent function: ',
         event
@@ -280,16 +274,9 @@ export const usePubnubListener = () => {
   // Memoize listener object
   const listener = useMemo(
     () => ({
-      message: (
-        m: Required<
-          Pick<
-            WidgetMessageEnvelope,
-            'channel' | 'message' | 'timetoken' | 'publisher'
-          >
-        >
-      ) => handleMessage(m),
-      messageAction: (m: MessageActionEvent) => handleAction(m),
-      // objects: (e: BaseObjectsEvent) => handleObjectsEvent(e),
+      message: (m: Subscription.Message) => handleMessage(m),
+      messageAction: (m: Subscription.MessageAction) => handleAction(m),
+      // objects: (e: Subscription.AppContextObject) => handleObjectsEvent(e),
       // presence: (e: PresenceEvent) => handlePresenceEvent(e),
       // signal: (e: SignalEvent) => handleSignalEvent(e),
       // status: (e: StatusEvent) => handleStatusEvent(e),
@@ -302,7 +289,7 @@ export const usePubnubListener = () => {
     if (!pubnub || !userId) return () => {};
 
     try {
-      pubnub.setUUID(userId);
+      pubnub.setUserId(userId);
       pubnub.addListener(listener);
 
       // if (channelGroups.length > 0) {

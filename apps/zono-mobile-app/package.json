@@ -100,7 +100,8 @@
     "howler": "*",
     "libphonenumber-js": "*",
     "@rozenite/metro": "*",
-    "@rozenite/network-activity-plugin": "*"
+    "@rozenite/network-activity-plugin": "*",
+    "react-native-sound": "*"
   },
   "devDependencies": {}
 }

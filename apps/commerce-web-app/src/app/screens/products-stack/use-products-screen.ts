@@ -223,7 +223,11 @@ export const useProductScreen = ({ extraComponents }) => {
   let tempColumnConfig = useMemo(() => {
     if (
       userType === 'principal' &&
-      (categoryEdit || enableProducts || disableProducts || deleteProducts)
+      (categoryEdit ||
+        enableProducts ||
+        disableProducts ||
+        deleteProducts ||
+        shareCatalogueOpen)
     ) {
       const modifiedConfig: Record<any, ColumnConfig> = {
         ...productsConfig,
@@ -248,7 +252,13 @@ export const useProductScreen = ({ extraComponents }) => {
     } else {
       return productsConfig;
     }
-  }, [categoryEdit, enableProducts, disableProducts, deleteProducts]);
+  }, [
+    categoryEdit,
+    enableProducts,
+    disableProducts,
+    deleteProducts,
+    shareCatalogueOpen,
+  ]);
 
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
@@ -539,6 +549,7 @@ export const useProductScreen = ({ extraComponents }) => {
       params: {
         customerId: selectedPrincipal?.inviteId,
         pageSize: pageSize,
+        pageNo: 1,
       },
       body: {
         searchKey: searchKey,
@@ -566,7 +577,7 @@ export const useProductScreen = ({ extraComponents }) => {
   };
 
   const handleKeyEnter = () => {
-    setShowSearchCard(false);
+    updatePreferences({ pageNo: 1 });
     // dispatch(updateSearchActive(false));
     getProductSearch('keyEnter');
   };
@@ -756,8 +767,8 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab === 1
       ? ['search']
       : cfaView
-      ? ['search', 'filter', 'other', 'break', 'pagination']
-      : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
+        ? ['search', 'filter', 'other', 'break', 'pagination']
+        : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
   const onViewUploadStatus = () => {
     navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
   };
@@ -903,7 +914,7 @@ export const useProductScreen = ({ extraComponents }) => {
     ) {
       return;
     }
-    if (selectedTab === 0 && _.isEmpty(searchKey)) {
+    if (selectedTab === 0) {
       getProducts();
     }
   }, [
@@ -916,9 +927,16 @@ export const useProductScreen = ({ extraComponents }) => {
     sortBy,
     sortDirection,
     selectedTab,
-    searchKey,
   ]);
-
+  useEffect(() => {
+    if (_.isEmpty(searchKey)) {
+      if (pageNo === 1) {
+        getProducts();
+      } else {
+        updatePreferences({ pageNo: 1 });
+      }
+    }
+  }, [searchKey]);
   useEffect(() => {
     if (tab) {
       setSelectedTab(tab);
@@ -931,11 +949,11 @@ export const useProductScreen = ({ extraComponents }) => {
     setSelectedRows([]);
   }, [pageNo]);
 
-  useEffect(() => {
-    if (selectedTab === 0 && !_.isEmpty(searchKey) && !showSearchCard) {
-      getProducts();
-    }
-  }, [searchKey, pageNo, showSearchCard, pageSize]);
+  // useEffect(() => {
+  //   if (selectedTab === 0 && !_.isEmpty(searchKey) && !showSearchCard) {
+  //     getProducts();
+  //   }
+  // }, [searchKey, pageNo, showSearchCard, pageSize]);
   //   useEffect(() => {
   //     if (!searchActive) {
   //       updatePreferences({ pageNo: 1 });
@@ -966,41 +984,39 @@ export const useProductScreen = ({ extraComponents }) => {
     (window as any).setIsProductDetailsDrawerOpen = setIsOpenDeatilsDrawer;
   }, []);
 
-  useEffect(() => {
-    if (selectedTab === 0 && searchKey) {
-      setShowSearchCard(true);
-      salesView
-        ? searchKey
-          ? getProductSearch('searchTerm')
-          : productSearch({
-              workspaceId: selectedPrincipal?.sellerId || workspaceId,
-              params: { pageSize: pageSize },
-              body: {
-                searchKey: searchKey,
-                includeFacets: true,
-                includeDivisions: true,
-                includeCategoryCodesList: true,
-                includeCollections: true,
-                includeCfas: true,
-              },
-            })
-        : productSearch({
-            workspaceId: selectedPrincipal?.sellerId || workspaceId,
-            params: {
-              customerId: selectedPrincipal?.inviteId,
-              pageSize: pageSize,
-            },
-            body: {
-              searchKey: searchKey,
-              includeFacets: true,
-              includeDivisions: true,
-              includeCollections: true,
-              includeCategoryCodesList: true,
-              includeCfas: true,
-            },
-          });
-    }
-  }, [searchKey]);
+  // useEffect(() => {
+  //   if (selectedTab === 0 && searchKey && pageNo > 1) {
+  //     setShowSearchCard(true);
+  //     salesView
+  //       ?  productSearch({
+  //             workspaceId: selectedPrincipal?.sellerId || workspaceId,
+  //             params: { pageSize: pageSize },
+  //             body: {
+  //               searchKey: searchKey,
+  //               includeFacets: true,
+  //               includeDivisions: true,
+  //               includeCategoryCodesList: true,
+  //               includeCollections: true,
+  //               includeCfas: true,
+  //             },
+  //           })
+  //       : productSearch({
+  //           workspaceId: selectedPrincipal?.sellerId || workspaceId,
+  //           params: {
+  //             customerId: selectedPrincipal?.inviteId,
+  //             pageSize: pageSize,
+  //           },
+  //           body: {
+  //             searchKey: searchKey,
+  //             includeFacets: true,
+  //             includeDivisions: true,
+  //             includeCollections: true,
+  //             includeCategoryCodesList: true,
+  //             includeCfas: true,
+  //           },
+  //         });
+  //   }
+  // }, [searchKey]);
 
   //   useEffect(() => {
   //     setPageNo(1);
@@ -1078,7 +1094,7 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [disableEnableProductResponse]);
   useEffect(() => {
     setSelectedIds([]);
-  }, [enableProducts, disableProducts, shareCatalogueOpen, deleteProducts]);
+  }, [enableProducts, disableProducts, shareCatalogueOpen]);
 
   useEffect(() => {
     if (generateCatalogPDFRes?.isSuccess) {

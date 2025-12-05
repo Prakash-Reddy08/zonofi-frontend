@@ -26,6 +26,7 @@ import {
   getCurrentTooltipId,
   getCurrentTooltipIndex,
   updateCurrentTooltipIndex,
+  GroupSubTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -36,7 +37,7 @@ import {
   CurrentPage,
   FooterFocusedAction,
 } from './interface';
-import { getDocumentAsync } from '@zonofi/shared';
+import { ALL_ROUTES, getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
@@ -105,10 +106,14 @@ export const useChatActionCreateOrder = () => {
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
+    console.log('pathName', pathName);
     if (pathName.includes('customers/manual'))
       return CurrentPage.SEARCH_AND_ADD_PRODUCT;
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
+    }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
     }
     return CurrentPage.THREADS;
   }, []);
@@ -116,14 +121,30 @@ export const useChatActionCreateOrder = () => {
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
-    [currentChannel, currentPage, selectedCustomer]
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
+  );
+
+  const communicationChannelId = useMemo(
+    () =>
+      [CurrentPage.GROUP_THREADS, CurrentPage.GROUP_THREADS].includes(
+        currentPage
+      )
+        ? currentChannel?.id
+        : undefined,
+    [currentChannel, currentPage]
+  );
+
+  console.log(
+    customerId,
+    'customerId ========================================>'
   );
   const {
     callOrderOrCartAPI,
@@ -152,14 +173,15 @@ export const useChatActionCreateOrder = () => {
 
   const isOpen = useMemo(
     () =>
-      currentPage === CurrentPage.THREADS
+      currentPage === CurrentPage.THREADS ||
+      currentPage === CurrentPage.GROUP_THREADS
         ? actionDrawer?.open
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? cartModalState || false
-        : false,
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? cartModalState || false
+          : false,
     [actionDrawer, cartModalState, currentPage]
   );
 
@@ -229,7 +251,10 @@ export const useChatActionCreateOrder = () => {
 
   const onCloseDrawer = () => {
     setIsReferenceDrawerOpen(false);
-    if (currentPage === CurrentPage.THREADS) {
+    if (
+      currentPage === CurrentPage.THREADS ||
+      currentPage === CurrentPage.GROUP_THREADS
+    ) {
       dispatch(closeChatActionDrawer());
       dispatch(
         updateSelectedMessage({
@@ -308,6 +333,7 @@ export const useChatActionCreateOrder = () => {
           if (poFileIds && poFileIds?.length !== 0) {
             checkoutOrderAPI({
               customerId: customerId || '',
+              communicationChannelId: communicationChannelId || undefined,
               sellerWorkspaceId: selectedPrincipal?.sellerId,
               poFileIds: poFileIds,
             }).then((checkoutRes) => {
@@ -361,6 +387,7 @@ export const useChatActionCreateOrder = () => {
       addToCartAPI({
         body: {
           customerId: customerId || '',
+          communicationChannelId: communicationChannelId || undefined,
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           lines: [
@@ -573,7 +600,7 @@ export const useChatActionCreateOrder = () => {
     onApplyDiscount(
       selectedLine,
       workspaceId,
-      currentChannel?.customerId || '',
+      customerId || '',
       discount,
       discountType,
       false
@@ -592,7 +619,7 @@ export const useChatActionCreateOrder = () => {
     onApplyDiscount(
       selectedLine,
       workspaceId,
-      currentChannel?.customerId || '',
+      customerId || '',
       discount,
       discountType,
       true

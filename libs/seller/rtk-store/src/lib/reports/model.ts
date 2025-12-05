@@ -1530,6 +1530,7 @@ export interface DynamicSegmentsCustomers {
   averageInvoiceValue: string;
   routes: null;
   segments: string;
+  salesTeamMemberNames?: string[];
 }
 
 export interface GetDynamicSegmentsDetailsResponse {

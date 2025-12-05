@@ -6,6 +6,7 @@ import {
   getUserData,
   getWorkspaceId,
   useGetIsUserPermitted,
+  AdSource,
 } from '@zonofi/seller-rtk-store';
 import { Chips, ChipsListItem, globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
@@ -67,12 +68,12 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
               !_.isNull(campaginDetails?.data?.eventTriggers)
                 ? 'Event'
                 : !_.isNull(campaginDetails?.data?.adSource)
-                ? campaginDetails?.data?.adSource
-                : campaginDetails?.data?.audienceType === 'static'
-                ? 'Standard'
-                : campaginDetails?.data?.audienceType === 'dynamic'
-                ? 'Segments'
-                : ''
+                  ? campaginDetails?.data?.adSource
+                  : campaginDetails?.data?.audienceType === 'static'
+                    ? 'Standard'
+                    : campaginDetails?.data?.audienceType === 'dynamic'
+                      ? 'Segments'
+                      : ''
             }
           />
         )}
@@ -119,7 +120,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           {isRefreshing ? (
             <Skeleton width={150} />
           ) : (
-            <Chips tags={teamMemberChips} limit={2} />
+            <Chips tags={teamMemberChips} limit={2} fontSize="14px" />
           )}
         </div>
       </>
@@ -253,39 +254,44 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         )}
       </div>
 
-      <div className="campaign-detail-info-desc">
-        <GetString
-          text="Schedule From - To"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-        {isRefreshing ? (
-          <Skeleton width={50} />
-        ) : campaginDetails?.data?.startDate ? (
-          <GetString
-            text={`${moment(
-              moment
-                .utc(campaginDetails?.data?.schedule?.startDate)
-                .tz('Asia/Kolkata')
-                .toDate(),
-              'DD-MM-YYYY HH:mm:ss'
-            ).format('DD MMM, hh:mm A')} - ${
-              campaginDetails?.data?.schedule?.endDate
-                ? moment(
-                    moment
-                      .utc(campaginDetails?.data?.schedule?.endDate)
-                      .tz('Asia/Kolkata')
-                      .toDate(),
-                    'DD-MM-YYYY HH:mm:ss'
-                  ).format('DD MMM, hh:mm A')
-                : 'NA'
-            }`}
-          />
-        ) : (
-          <GetString text="-" />
+      {!campaginDetails?.data?.isCTWAEnabled &&
+        ![AdSource.CTWA, AdSource.INDIAMART].includes(
+          campaginDetails?.data?.adSource!
+        ) && (
+          <div className="campaign-detail-info-desc">
+            <GetString
+              text="Schedule From - To"
+              fontStyle="semibold"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+            {isRefreshing ? (
+              <Skeleton width={50} />
+            ) : campaginDetails?.data?.startDate ? (
+              <GetString
+                text={`${moment(
+                  moment
+                    .utc(campaginDetails?.data?.schedule?.startDate)
+                    .tz('Asia/Kolkata')
+                    .toDate(),
+                  'DD-MM-YYYY HH:mm:ss'
+                ).format('DD MMM, hh:mm A')} - ${
+                  campaginDetails?.data?.schedule?.endDate
+                    ? moment(
+                        moment
+                          .utc(campaginDetails?.data?.schedule?.endDate)
+                          .tz('Asia/Kolkata')
+                          .toDate(),
+                        'DD-MM-YYYY HH:mm:ss'
+                      ).format('DD MMM, hh:mm A')
+                    : 'NA'
+                }`}
+              />
+            ) : (
+              <GetString text="-" />
+            )}
+          </div>
         )}
-      </div>
     </div>
   );
 };

@@ -1,23 +1,7 @@
 /// <reference types='vitest' />
-import { type Plugin } from 'vite';
 import path from 'path';
-import { createViteConfig } from '../../tools/vite.common';
-
-function stripVQueryForDeps(): Plugin {
-  return {
-    name: 'strip-v-query-for-deps',
-    configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        // only touch the Vite prebundle path
-        if (req.url?.startsWith('/node_modules/.vite/deps/')) {
-          const i = req.url.indexOf('?v=');
-          if (i !== -1) req.url = req.url.slice(0, i); // drop ?v=...
-        }
-        next();
-      });
-    },
-  };
-}
+import { createViteConfig } from '../../tools/vite/vite.common';
+import { stripVQueryForDeps } from '../../tools/vite/vite.helpers';
 
 const config = createViteConfig({
   root: __dirname,
@@ -39,6 +23,7 @@ const config = createViteConfig({
   },
 
   svgrPlugin: {
+    include: '**/*.svg?component',
     svgrOptions: {
       plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
       svgoConfig: {
@@ -57,20 +42,7 @@ const config = createViteConfig({
       namedExport: 'ReactComponent',
       ref: false,
       titleProp: true,
-      template: (variables, { tpl }) => {
-        return tpl`
-${variables.imports};
-${variables.interfaces};
-const ${variables.componentName} = (${variables.props}) => (
-  ${variables.jsx}
-);
-${variables.componentName}.displayName = "${variables.componentName}";
-export { ${variables.componentName} as ReactComponent };
-export default ${variables.componentName};
-`;
-      },
     },
-    include: '**/*.svg',
   },
   plugins: [stripVQueryForDeps()],
   resolve: {
@@ -157,6 +129,10 @@ export default ${variables.componentName};
           __dirname,
           '../../mocks/react-native-vector-icons'
         ),
+      },
+      {
+        find: '@react-native-clipboard/clipboard',
+        replacement: path.resolve(__dirname, '../../mocks/clipboard.js'),
       },
     ],
   },

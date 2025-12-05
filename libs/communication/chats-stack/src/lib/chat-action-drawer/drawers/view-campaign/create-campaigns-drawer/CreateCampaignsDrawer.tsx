@@ -20,10 +20,10 @@ import {
   updateSearchKey,
   updateSearchActive,
   CampaignDetails,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { DrawerWrapper } from '../../../drawer-wrapper';
+import { WhatsappTemplateData } from '@zonofi/common';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
