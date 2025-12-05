@@ -39,7 +39,7 @@ export const TallyAPIVoucherProducts = async ({
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
-  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
+  const newFromDate = moment(fromDate).subtract(1, 'years').format('YYYYMMDD');
   const excludedStockGroups = pref?.settings?.excludedProductCategories
     ? replaceSpecialCharacters(
         pref?.settings?.excludedProductCategories

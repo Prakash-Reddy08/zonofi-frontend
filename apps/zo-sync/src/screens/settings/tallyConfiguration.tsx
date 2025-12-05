@@ -191,6 +191,13 @@ const TallyConfiguration: React.FC<Props> = ({
         setStartDate(dateObj);
       }
 
+      if (settingsToUpdate.salesOrderDate) {
+        const { dateObj } = formatSyncDateForPreferences(
+          settingsToUpdate.salesOrderDate
+        );
+        setSalesOrderDate(dateObj);
+      }
+
       // @ts-ignore
       await window.electron.setPreferences(updatedPreferences).catch((err) => {
         console.error('Failed to update preferences:', err);
@@ -327,24 +334,13 @@ const TallyConfiguration: React.FC<Props> = ({
                 >
                   Sync Start Date
                 </label>
-                <p
-                  style={{
-                    fontSize: '12px',
-                    color: '#666',
-                    marginTop: '10px',
-                    marginBottom: '0',
-                  }}
-                >
-                  Contact the help desk to change the sync date, changing it
-                  will erase all imported data.
-                </p>
               </div>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '5px',
-                  marginRight: '291px',
+                  marginRight: '402px',
                 }}
               >
                 <div
@@ -413,7 +409,6 @@ const TallyConfiguration: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={handlePreferenceFile}
-                  disabled={isSyncing || hasStartDate}
                   style={{
                     padding: '6px 16px',
                     backgroundColor: '#ffffff',
@@ -434,12 +429,31 @@ const TallyConfiguration: React.FC<Props> = ({
                 </button>
               </div>
             </div>
+            <p className="sync-date-info-text">
+              <img
+                src={ZO_SYNC_PNGS.info}
+                alt="Calendar Icon"
+                className="calendar-icon"
+              />
+              Contact the help desk to change the sync date, changing it will
+              erase all imported data.
+            </p>
             <div
               className="line"
               style={{ marginTop: '20px', marginBottom: '20px' }}
             ></div>
+            <h3 className="import-items-heading">Import Items</h3>
+            <p style={{ fontSize: '12px' }}>
+              Based on your selection, the system will import voucher
+              products(from one year prior to the sync start date.), all
+              customer records, and vouchers(from the sync start date onward.).
+            </p>
+            <div
+              className="line"
+              style={{ marginTop: '15px', marginBottom: '12px' }}
+            ></div>
             <div className="form-group">
-              <div className="checkbox-container">
+              {/* <div className="checkbox-container">
                 <label className="checkBoxSettings">
                   <input
                     className="checkBoxInput"
@@ -451,7 +465,7 @@ const TallyConfiguration: React.FC<Props> = ({
                   />
                   Products
                 </label>
-              </div>
+              </div> */}
 
               {/* <div className="masterAlter">
                 <label
@@ -484,12 +498,16 @@ const TallyConfiguration: React.FC<Props> = ({
             </div>
 
             <div className="form-group">
-              <div className="checkbox-container">
+              <div
+                className="checkbox-container"
+                style={{ display: 'flex', gap: '50px' }}
+              >
                 <div className="checkBox">
                   <label
-                    className={`checkBoxSettings ${
-                      !config?.isProductMaster ? 'disabled-field' : ''
-                    }`}
+                    // className={`checkBoxSettings ${
+                    //   !config?.isProductMaster ? 'disabled-field' : ''
+                    // }`}
+                    className="checkBoxSettings"
                   >
                     <input
                       className="checkBoxInput"
@@ -498,11 +516,23 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChange={(e) =>
                         onChangeVal('isVoucherProductMaster', e.target.checked)
                       }
-                      disabled={!config?.isProductMaster}
+                      // disabled={!config?.isProductMaster}
                     />
                     <span>Voucher Products</span>{' '}
                   </label>
                 </div>
+                <label className="checkBoxSettings">
+                  <input
+                    className="checkBoxInput"
+                    type="checkbox"
+                    checked={config.isCustomerMaster}
+                    onChange={(e) => {
+                      const isChecked = e.target.checked;
+                      onChangeVal('isCustomerMaster', isChecked);
+                    }}
+                  />
+                  Customers
+                </label>
               </div>
 
               {/* <div className="masterAlter">
@@ -528,12 +558,12 @@ const TallyConfiguration: React.FC<Props> = ({
                 />
               </div> */}
             </div>
-            <div
+            {/* <div
               className="line"
               style={{ marginTop: '20px', marginBottom: '20px' }}
-            ></div>
+            ></div> */}
 
-            <div className="form-group">
+            {/* <div className="form-group">
               <div className="checkbox-container">
                 <label className="checkBoxSettings">
                   <input
@@ -549,7 +579,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
               </div>
 
-              {/* <div className="masterAlter">
+              <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isCustomerMaster || config?.isVoucherCustomerMaster
@@ -576,11 +606,11 @@ const TallyConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 />
-              </div> */}
-            </div>
+              </div>
+            </div> */}
 
             <div className="form-group">
-              <div className="checkbox-container">
+              {/* <div className="checkbox-container">
                 <div className="checkBox">
                   <label
                     className={`checkBoxSettings ${
@@ -599,7 +629,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     <span>Voucher Customers</span>{' '}
                   </label>
                 </div>
-              </div>
+              </div> */}
 
               {/* <div className="masterAlter">
                 <label
@@ -624,145 +654,162 @@ const TallyConfiguration: React.FC<Props> = ({
                 />
               </div> */}
             </div>
-            <div
+            {/* <div
               className="line"
               style={{ marginTop: '30px', marginBottom: '25px' }}
-            ></div>
-            <div className="form-group" style={{ marginBottom: '3px' }}>
-              <div
-                className="checkbox-container"
-                style={{ alignItems: 'center', marginLeft: 0 }}
-              >
-                <label className="checkBoxSettings">
-                  <input
-                    className="checkBoxInput"
-                    type="checkbox"
-                    checked={config.isSyncVoucher}
-                    onChange={(e) =>
-                      onChangeVal('isSyncVoucher', e.target.checked)
-                    }
-                  />
-                  Vouchers Data
-                </label>
-              </div>
-
-              {/* <div className="masterAlter">
-                <label
-                  className={`alterIds ${
-                    !config.isSyncVoucher ? 'disabled-field' : ''
-                  }`}
-                  htmlFor="voucherAlterId"
-                >
-                  Alter ID:
-                </label>
-                <input
-                  type="text"
-                  id="voucherAlterId"
-                  name="voucherAlterId"
-                  placeholder="Enter"
-                  value={config?.voucherAlterId}
-                  onChange={handleAlterIdChange}
-                  disabled={!config.isSyncVoucher}
-                  className={!config.isSyncVoucher ? 'disabled-field' : ''}
-                />
-              </div> */}
-            </div>
-          </div>
-
-          <div className="invoiceBlock">
-            <div
-              className="checkbox-container"
-              style={{ alignItems: 'center', marginLeft: 0 }}
-            >
-              <label
-                className={`checkBoxSettings ${
-                  !config?.isSyncVoucher ? 'disabled-field' : ''
-                }`}
-              >
-                <input
-                  className="checkBoxInput"
-                  type="checkbox"
-                  checked={config.isInvoicedDocuments}
-                  onChange={(e) =>
-                    onChangeVal('isInvoicedDocuments', e.target.checked)
-                  }
-                  disabled={!config.isSyncVoucher}
-                />
-                Sales voucher document
-              </label>
-            </div>
-
-            <div
-              className={`form-group folderPath tally ${
-                !config?.isInvoicedDocuments ? 'disabled-field' : ''
-              }`}
-              style={{ marginTop: '0', marginBottom: '0' }}
-            >
-              <label htmlFor="invoicedFolderPath">Folder Path:</label>
-              <div className="inputButtonBlock">
-                <input
-                  type="text"
-                  id="invoicedFolderPath"
-                  placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
-                  value={config?.invoicedFolderPath}
-                  onChange={(e) =>
-                    onChangeVal('invoicedFolderPath', e.target.value)
-                  }
-                  disabled={!config?.isInvoicedDocuments}
-                  className={
-                    !config?.isInvoicedDocuments ? 'disabled-field' : ''
-                  }
-                />
-                <button
-                  onClick={handleInvoicedFolderChange}
-                  className="select-folder-btn blue"
-                  type="button"
-                  disabled={!config?.isInvoicedDocuments}
-                >
-                  <span>
-                    {config?.invoicedFolderPath
-                      ? 'Change Folder'
-                      : 'Select Folder'}
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div className="form-group batchSize" style={{ marginTop: '15px' }}>
-            <label htmlFor="batchSize">Batch Size:</label>
-            {/* <span className="semiCol">:</span> */}
-            <div>
-              <div className="input-container">
-                <input
-                  type="number"
-                  id="batchSize"
-                  placeholder="Enter batch size"
-                  value={config?.batchSize || ''}
-                  onChange={(e) => {
-                    const inputValue = parseInt(e.target.value) || 0;
-                    const numericValue = Math.min(inputValue, 2000);
-                    setBatchSizeError(
-                      inputValue > 2000 ? 'Batch size cannot exceed 2500.' : ''
-                    );
-                    onChangeVal('batchSize', numericValue);
-                  }}
-                />
-              </div>
-
-              {batchSizeError && (
+            ></div> */}
+            <div className={config.isSyncVoucher ? 'batch-size-container' : ''}>
+              <div className="form-group" style={{ marginBottom: '3px' }}>
                 <div
-                  className="batchError"
-                  style={{
-                    color: 'red',
-                    marginLeft: '15px',
-                    fontSize: '12px',
-                  }}
+                  className="checkbox-container"
+                  style={{ alignItems: 'center', marginLeft: 0 }}
                 >
-                  {batchSizeError}
+                  <label className="checkBoxSettings">
+                    <input
+                      className="checkBoxInput"
+                      type="checkbox"
+                      checked={config.isSyncVoucher}
+                      onChange={(e) =>
+                        onChangeVal('isSyncVoucher', e.target.checked)
+                      }
+                    />
+                    Vouchers
+                  </label>
+                </div>
+
+                {/* <div className="masterAlter">
+                  <label
+                    className={`alterIds ${
+                      !config.isSyncVoucher ? 'disabled-field' : ''
+                    }`}
+                    htmlFor="voucherAlterId"
+                  >
+                    Alter ID:
+                  </label>
+                  <input
+                    type="text"
+                    id="voucherAlterId"
+                    name="voucherAlterId"
+                    placeholder="Enter"
+                    value={config?.voucherAlterId}
+                    onChange={handleAlterIdChange}
+                    disabled={!config.isSyncVoucher}
+                    className={!config.isSyncVoucher ? 'disabled-field' : ''}
+                  />
+                </div> */}
+              </div>
+              {config.isSyncVoucher && (
+                <div className="form-group batchSize">
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div>
+                      <label htmlFor="batchSize">Batch Size:</label>
+                      <p
+                        style={{
+                          fontSize: '12px',
+                          margin: '0',
+                          marginTop: '4px',
+                        }}
+                      >
+                        Batch size controls how many records are imported in
+                        each sync. The maximum allowed is 2,000.
+                      </p>
+                      <div
+                        className="input-container"
+                        style={{ marginTop: '8px' }}
+                      >
+                        <input
+                          type="number"
+                          id="batchSize"
+                          placeholder="Enter batch size"
+                          value={config?.batchSize || ''}
+                          onChange={(e) => {
+                            const inputValue = parseInt(e.target.value) || 0;
+                            const numericValue = Math.min(inputValue, 2000);
+                            setBatchSizeError(
+                              inputValue > 2000
+                                ? 'Batch size cannot exceed 2500.'
+                                : ''
+                            );
+                            onChangeVal('batchSize', numericValue);
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {batchSizeError && (
+                      <div
+                        className="batchError"
+                        style={{
+                          color: 'red',
+                          marginTop: '4px',
+                          fontSize: '12px',
+                        }}
+                      >
+                        {batchSizeError}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
           </div>
+          {config.isSyncVoucher && (
+            <div
+              className={
+                config.isInvoicedDocuments ? 'batch-size-container' : ''
+              }
+            >
+              <div className="invoiceBlock">
+                <div
+                  className="checkbox-container"
+                  style={{ alignItems: 'center', marginLeft: 0 }}
+                >
+                  <label className="checkBoxSettings">
+                    <input
+                      className="checkBoxInput"
+                      type="checkbox"
+                      checked={config.isInvoicedDocuments}
+                      onChange={(e) =>
+                        onChangeVal('isInvoicedDocuments', e.target.checked)
+                      }
+                    />
+                    Sales voucher document
+                  </label>
+                </div>
+
+                {config.isInvoicedDocuments && (
+                  <div
+                    className="form-group folderPath tally"
+                    style={{ marginTop: '0', marginBottom: '0' }}
+                  >
+                    <label htmlFor="invoicedFolderPath">Folder Path:</label>
+                    <div className="inputButtonBlock">
+                      <input
+                        type="text"
+                        id="invoicedFolderPath"
+                        placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
+                        value={config?.invoicedFolderPath}
+                        onChange={(e) =>
+                          onChangeVal('invoicedFolderPath', e.target.value)
+                        }
+                      />
+                      <button
+                        onClick={handleInvoicedFolderChange}
+                        className="select-folder-btn blue"
+                        type="button"
+                      >
+                        <span>
+                          {config?.invoicedFolderPath
+                            ? 'Change Folder'
+                            : 'Select Folder'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -878,6 +925,27 @@ const TallyConfiguration: React.FC<Props> = ({
                   />
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={handlePreferenceFile}
+                style={{
+                  padding: '6px 16px',
+                  backgroundColor: '#ffffff',
+                  color: '#32a7e8',
+                  borderStyle: 'solid',
+                  borderWidth: '1px',
+                  borderColor: '#32a7e8',
+                  borderRadius: '4px',
+                  cursor:
+                    isSyncing || salesOrderDate ? 'not-allowed' : 'pointer',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  opacity: isSyncing || salesOrderDate ? 0.6 : 1,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {isSyncing ? 'Fetching...' : 'Fetch Date'}
+              </button>
             </div>
           </div>
         </div>

@@ -97,20 +97,12 @@ export const TallyCustomerAPI = async ({
 
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomerWithDateRange(
-        fiscalStartDate,
-        newFromDate,
-        replacedCompanyNames
-      )
+      getTallyCustomerWithDateRange(replacedCompanyNames)
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomerWithDateRange(
-        fiscalStartDate,
-        newFromDate,
-        replacedCompanyNames
-      ),
+      xmlReqData: getTallyCustomerWithDateRange(replacedCompanyNames),
       workspaceId: pref?.userData?.workspaceId,
     });
     console.log('customersResponse', customersResponse);
@@ -131,18 +123,6 @@ export const TallyCustomerAPI = async ({
       customerGroupsResponse
     );
   }
-
-  // // Extract ledger names and make trial balance call
-  // const trialBalanceResponse = customersResponse
-  //   ? await fetchTrialBalanceFromCustomerResponse(
-  //       customersResponse,
-  //       hostname,
-  //       pref?.userData?.workspaceId,
-  //       replacedCompanyName,
-  //       'customers'
-  //     )
-  //   : null;
-
   return {
     customerGroupsResponse,
     customersResponse,

@@ -55,7 +55,7 @@
       gap: 80px;
 
       label {
-        font-size: 14px;
+        font-size: 12px;
         color: #000;
         line-height: 22px;
         padding: 0;
@@ -93,8 +93,8 @@
         border: 1px solid #32a7e8;
       }
       .select-folder-btn.blue {
-        background-color: #32a7e8;
-        color: white;
+        background-color: transparent;
+        color: #32a7e8;
       }
 
       .select-folder-btn.selected {
@@ -182,7 +182,7 @@
 
     .form-group.arrow {
       position: relative;
-      gap: 34px;
+      gap: 47px;
       select {
         width: 100%;
         appearance: none;
@@ -497,9 +497,9 @@ input[type='number'] {
       margin: 0 14px 0 0;
     }
   }
-  .checkBox {
-    margin-left: 10px;
-  }
+  // .checkBox {
+  //   margin-left: 10px;
+  // }
 }
 
 .custom-checkbox input[type='checkbox'] {
@@ -599,6 +599,18 @@ input[type='number'] {
   height: 20px;
   margin-left: 10px;
   pointer-events: none;
+}
+
+.sync-date-info-text {
+  font-size: 12px;
+  color: #666;
+  margin-top: 10px;
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #e6f0ff;
+  padding: 2px;
 }
 
 .info-icon {
@@ -756,12 +768,17 @@ input[type='number'] {
     box-sizing: border-box;
     .invoiceBlock {
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
       .form-group.folderPath.tally {
-        margin-left: 60px;
-        gap: 5px;
+        margin-left: 0;
+        margin-top: 12px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
         label {
           min-width: 74px;
+          margin-top: 10px;
         }
       }
       .inputButtonBlock {
@@ -770,18 +787,31 @@ input[type='number'] {
         border-radius: 4px;
         padding: 2px;
         width: 400px;
+        margin-left: -6px;
       }
     }
   }
 }
 .tallySettingTopSectioon .tallyDetails .form-group.Export {
-  gap: 190px;
+  gap: 80px;
   .salesOrder {
     display: flex;
     align-items: center;
     gap: 14px;
   }
 }
+.batch-size-container {
+  background-color: #f5f5f5;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 15px;
+  
+  .invoiceBlock {
+    margin: -12px;
+    padding: 12px;
+  }
+}
+
 .settings form .form-group.batchSize {
   gap: 12px;
   label {
@@ -863,4 +893,10 @@ input[type='number'] {
   align-items: center;
   gap: 10px;
   margin-left: 8px;
+}
+
+.import-items-heading {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
