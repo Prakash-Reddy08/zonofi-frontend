@@ -8,9 +8,6 @@ import {
   ChannelDetails,
   ChannelTypeEnum,
   getAppliedThreadsFilter,
-  getGreaterThanChannelsFetchedForNotFoundChannel,
-  getLessThanChannelsFetchedForNotFoundChannel,
-  getNotFoundChannelId,
   ThreadTypeEnum,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -41,11 +38,14 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   isArchived = false,
 }) => {
   const [thData, setThData] = useState<ChannelDetails[]>([]);
-  const [isCloseToBottom, setIsCloseToBottom] = useState(false);
+  const [nextPageToken, setNextPageToken] = useState<string | undefined>();
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const listRef = useRef<HTMLDivElement>(null);
   const appliedFilter = useAppSelector(getAppliedThreadsFilter);
 
+  /** Filters for fetching threads */
   const threadFilters = useMemo(
     () => ({
       teamMemberIds: appliedFilter?.teamMember,
@@ -71,9 +71,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       : threadsSelectorMap[
           ThreadTabTypeMap[type] as keyof typeof threadsSelectorMap
         ];
-
   const threadsData = useAppSelector(threadSelector);
 
+  /** Estimate row height for virtualizer */
   const estimateSize = useCallback(
     () => (type === ChannelTypeEnum.ISSUETHREAD ? 78 : 72),
     [type]
@@ -82,89 +82,95 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   const rowVirtualizer = useVirtualizer({
     count: thData.length,
     getScrollElement: () => listRef.current,
-    estimateSize: estimateSize,
+    estimateSize,
     measureElement: (element) => element.getBoundingClientRect().height,
     overscan: 5,
   });
 
-  const renderEmptyView = () => {
-    switch (type) {
-      case ChannelTypeEnum.CUSTOMERTHREAD:
-        return (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoCustomerThreads}
-            text="No customer threads yet. Customer conversations related to orders, invoices, and payments will appear here"
-            textContainerStyles={{
-              width: '214px',
-            }}
-          />
+  /** Fetch threads (one page at a time) */
+  const getThreads = useCallback(
+    async (reset = false) => {
+      if (loading || (!hasMore && !reset)) return;
+      setLoading(true);
+
+      try {
+        const response = await fetchThreads({
+          type: ThreadTabTypeMap[type],
+          filters: threadFilters,
+          isClosedIssues: isArchived,
+          refresh: reset,
+          nextPageToken: reset ? undefined : nextPageToken,
+        });
+
+        setThData((prev) =>
+          reset
+            ? response.data
+            : [
+                ...prev,
+                ...response.data.filter(
+                  (x) => !prev.some((p) => p.id === x.id)
+                ),
+              ]
         );
-      case ChannelTypeEnum.ISSUETHREAD:
-        return (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoIssueThreads}
-            text="No issues raised yet. Any customer complaints or transaction-related queries will appear here once logged"
-            textContainerStyles={{
-              width: '214px',
-            }}
-          />
-        );
-      case ChannelTypeEnum.GROUPTHREAD:
-        return (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoGroupThreads}
-            text="No group threads yet. Group threads will appear here when messages are sent to or received from multiple customers together"
-            textContainerStyles={{
-              width: '214px',
-            }}
-          />
-        );
-      default:
-        return null;
-    }
-  };
+        setNextPageToken(response.nextPageToken);
+        setHasMore(response.hasMore);
+      } catch (error) {
+        console.error('getThreads error:', error);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [
+      fetchThreads,
+      type,
+      threadFilters,
+      isArchived,
+      loading,
+      hasMore,
+      nextPageToken,
+    ]
+  );
 
+  /** Scroll listener for infinite loading */
   useEffect(() => {
-    const lastItem = rowVirtualizer.getVirtualItems().at(-1);
-    const isCloseToBottom = lastItem
-      ? lastItem.index >= thData.length - 5
-      : true;
-    setIsCloseToBottom(isCloseToBottom);
-  }, [rowVirtualizer.getVirtualItems(), thData.length]);
+    const el = listRef.current;
+    if (!el) return;
 
-  const getThreads = () => {
-    fetchThreads({
-      type: ThreadTabTypeMap[type] as ChannelCustomType,
-      filters: threadFilters,
-      isClosedIssues: isArchived,
-    })
-      .then((data) => {
-        setThData(data);
-        setIsCloseToBottom(false);
-      })
-      .catch((error) => console.log('fetchThreads error:', error));
-  };
+    const handleScroll = () => {
+      if (!hasMore || loading) return;
 
+      const scrollBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+      if (scrollBottom < 150) {
+        getThreads();
+      }
+    };
+
+    el.addEventListener('scroll', handleScroll);
+    return () => el.removeEventListener('scroll', handleScroll);
+  }, [getThreads, hasMore, loading]);
+
+  /** Reset data when type, filters, or archive flag changes */
   useEffect(() => {
-    if (isCloseToBottom) {
-      getThreads();
-    }
-  }, [isCloseToBottom]);
-
-  useEffect(() => {
-    getThreads();
+    setThData([]);
+    setNextPageToken(undefined);
+    setHasMore(true);
+    getThreads(true);
+    if (listRef.current) listRef.current.scrollTop = 0;
   }, [threadFilters, isArchived, type]);
 
+  /** Reset scroll position when switching tab */
   const scrollToTop = useCallback(() => {
-    if (!listRef.current) return;
-    listRef.current.scrollTop = 0;
-    rowVirtualizer.scrollToIndex(0, { align: 'start' });
+    if (listRef.current) {
+      listRef.current.scrollTop = 0;
+      rowVirtualizer.scrollToIndex(0, { align: 'start' });
+    }
   }, [rowVirtualizer]);
 
   useEffect(() => {
     scrollToTop();
-  }, [scrollToTop, type]);
+  }, [type]);
 
+  /** Fallback when no filters applied */
   useEffect(() => {
     const { status, ...restFilters } = threadFilters;
     const isApplied =
@@ -176,99 +182,79 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     }
   }, [threadFilters, threadsData]);
 
-  // useEffect(() => {
-  //   const foundCurrentChannel = customerThreads?.find(
-  //     (thread) => thread.id === currentChannel?.id
-  //   );
-  //   if (foundCurrentChannel) {
-  //     setStopLoadingChannelsOnDefaultScrollToBottom(true);
-  //   }
-  // }, [customerThreads, currentChannel]);
+  /** Empty state renderer */
+  const renderEmptyView = () => {
+    switch (type) {
+      case ChannelTypeEnum.CUSTOMERTHREAD:
+        return (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoCustomerThreads}
+            text="No customer threads yet. Customer conversations related to orders, invoices, and payments will appear here"
+            textContainerStyles={{ width: '214px' }}
+          />
+        );
+      case ChannelTypeEnum.ISSUETHREAD:
+        return (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoIssueThreads}
+            text="No issues raised yet. Any customer complaints or transaction-related queries will appear here once logged"
+            textContainerStyles={{ width: '214px' }}
+          />
+        );
+      case ChannelTypeEnum.GROUPTHREAD:
+        return (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoGroupThreads}
+            text="No group threads yet. Group threads will appear here when messages are sent to or received from multiple customers together"
+            textContainerStyles={{ width: '214px' }}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
-  // const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(
-  //   getGreaterThanChannelsFetchedForNotFoundChannel
-  // );
-  // const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(
-  //   getLessThanChannelsFetchedForNotFoundChannel
-  // );
-  // const notFoundChannelId = useAppSelector(getNotFoundChannelId);
+  /** Render threads */
+  if (isEmpty(thData) || isUndefined(thData)) {
+    return renderEmptyView();
+  }
 
-  // const findChannelByScrolling = useCallback(
-  //   async (channelId: string, attempts = 0) => {
-  //     if (attempts > 20) return; // Safety limit to prevent infinite loops
-
-  //     const element = document.querySelector(
-  //       `[data-channel-id="${channelId}"]`
-  //     );
-  //     if (element) {
-  //       element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  //       dispatch(updateNotFoundChannelId(''));
-  //       return;
-  //     }
-
-  //     // If element not found, scroll down more and try again
-  //     const virtualItems = rowVirtualizer.getVirtualItems();
-  //     const lastItem = virtualItems[virtualItems.length - 1];
-
-  //     if (lastItem && hasNextPage) {
-  //       rowVirtualizer.scrollToIndex(lastItem.index + 10);
-  //       await new Promise((resolve) => setTimeout(resolve, 500)); // Wait for new items to load
-  //       findChannelByScrolling(channelId, attempts + 1);
-  //     }
-  //   },
-  //   [rowVirtualizer, hasNextPage]
-  // );
-
-  // React.useEffect(() => {
-  //   if (
-  //     greaterThanChannelsFetchedForNotFoundChannel &&
-  //     lessThanChannelsFetchedForNotFoundChannel &&
-  //     notFoundChannelId
-  //   ) {
-  //     findChannelByScrolling(notFoundChannelId);
-  //   }
-  // }, [
-  //   greaterThanChannelsFetchedForNotFoundChannel,
-  //   lessThanChannelsFetchedForNotFoundChannel,
-  //   notFoundChannelId,
-  //   findChannelByScrolling,
-  // ]);
-
-  // console.log('data i want to check', data);
-  console.log('test: thData: ', thData);
-
-  return isEmpty(thData) || isUndefined(thData) ? (
-    renderEmptyView()
-  ) : (
+  return (
     <div ref={listRef} className="threads-side-panel-list">
       <div
         className="threads-list-container"
         style={{
           height: `${rowVirtualizer.getTotalSize() + 44}px`,
+          position: 'relative',
         }}
       >
-        {rowVirtualizer
-          .getVirtualItems()
-          .map((virtualItem) =>
-            thData[virtualItem.index] ? (
-              <ThreadsTab
-                key={thData[virtualItem.index].id}
-                tab={thData[virtualItem.index]}
-                size={virtualItem.size}
-                start={virtualItem.start}
-                dataChannelId={thData[virtualItem.index].id}
-                data-index={virtualItem.index}
-              />
-            ) : null
-          )}
-        <div
-          style={{
-            position: 'absolute',
-            top: `${rowVirtualizer.getTotalSize()}px`,
-            height: '44px',
-            width: '100%',
-          }}
-        />
+        {rowVirtualizer.getVirtualItems().map((virtualItem) => {
+          const thread = thData[virtualItem.index];
+          if (!thread) return null;
+
+          return (
+            <ThreadsTab
+              key={thread.id}
+              tab={thread}
+              size={virtualItem.size}
+              start={virtualItem.start}
+              dataChannelId={thread.id}
+              data-index={virtualItem.index}
+            />
+          );
+        })}
+
+        {/* Loader indicator */}
+        {loading && (
+          <div
+            className="threads-side-panel-list-loading-indicator comms-font-size-small"
+            style={{
+              top: `${rowVirtualizer.getTotalSize()}px`,
+            }}
+          >
+            Loading more threads...
+          </div>
+        )}
       </div>
     </div>
   );
