@@ -203,8 +203,31 @@ const TallyConfiguration: React.FC<Props> = ({
         console.error('Failed to update preferences:', err);
       });
 
-      // Update preferences state to reflect the changes
-      setPreferences(updatedPreferences);
+      // Update startDate in preferences with syncDate from response
+      if (responseWithAny?.syncDate) {
+        const { dateObj, formattedDate } = formatSyncDateForPreferences(
+          responseWithAny.syncDate
+        );
+        setStartDate(dateObj);
+        onChangeVal('startDate', formattedDate);
+
+        const finalPreferences = {
+          ...updatedPreferences,
+          settings: {
+            ...updatedPreferences.settings,
+            startDate: formattedDate,
+          },
+        };
+
+        // @ts-ignore
+        await window.electron.setPreferences(finalPreferences).catch((err) => {
+          console.error('Failed to update startDate in preferences:', err);
+        });
+        setPreferences(finalPreferences);
+      } else {
+        // Update preferences state to reflect the changes
+        setPreferences(updatedPreferences);
+      }
 
       if (getDataFromPrefAndUpdateStore) {
         await getDataFromPrefAndUpdateStore();
@@ -417,8 +440,6 @@ const TallyConfiguration: React.FC<Props> = ({
                     borderWidth: '1px',
                     borderColor: '#32a7e8',
                     borderRadius: '4px',
-                    cursor:
-                      isSyncing || hasStartDate ? 'not-allowed' : 'pointer',
                     fontSize: '14px',
                     fontWeight: '500',
                     opacity: isSyncing || hasStartDate ? 0.6 : 1,
@@ -936,8 +957,6 @@ const TallyConfiguration: React.FC<Props> = ({
                   borderWidth: '1px',
                   borderColor: '#32a7e8',
                   borderRadius: '4px',
-                  cursor:
-                    isSyncing || salesOrderDate ? 'not-allowed' : 'pointer',
                   fontSize: '14px',
                   fontWeight: '500',
                   opacity: isSyncing || salesOrderDate ? 0.6 : 1,
