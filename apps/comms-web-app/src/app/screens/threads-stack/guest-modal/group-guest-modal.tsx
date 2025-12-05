@@ -30,6 +30,7 @@ export const GroupGuestModal: React.FC<GroupGuestModalProps> = ({
             onClick={() => {
               setUpdateGuestModal(false);
             }}
+            style={{ cursor: 'pointer' }}
             className="add-guest-modal-container-closeIcon"
           />
         </div>

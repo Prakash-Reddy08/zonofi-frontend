@@ -101,6 +101,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     toggleSelect,
     totalCustomersSelected,
     totalTeamMembersSelected,
+    nonPlatformCustomerData,
   } = useAddMemberToGroupDrawer({
     closeDrawer: onClose,
     dataForInternalHandler: dataForInternalHandler,
@@ -128,7 +129,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       default:
         return 'Select & Add Customer';
     }
-  }, [type]);
+  }, [type, openAddMemberDrawer]);
 
   const suggestedCustomers = useMemo(() => {
     if (
@@ -400,7 +401,12 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 <div
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  <span>{customerItem.name}</span>
+                  <span>
+                    {customerItem?.companyName
+                      ? customerItem?.companyName
+                      : customerItem?.name}
+                  </span>
+
                   {isSuggested && (
                     <span
                       style={{
@@ -415,6 +421,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                       Suggested
                     </span>
                   )}
+                </div>
+                <div className="team-member-container-right-extra primary-font-regular">
+                  <span>{customerItem?.name}</span>
+                  <span>•</span>
+                  <span>{customerItem.mobile}</span>
                 </div>
               </div>
             </div>
@@ -469,6 +480,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                   </span>
                 )}
               </div>
+              <div className="team-member-container-right-extra primary-font-regular">
+                <span>{customerItem?.name}</span>
+                <span>•</span>
+                <span>{customerItem.mobile}</span>
+              </div>
             </div>
           </div>
         ),
@@ -490,7 +506,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         // />
 
         customerCode: customerItem.distributorCode || '-',
-        mobileNumber: customerItem.mobile || '-',
+        address: customerItem.physicalAddress?.address1 ?? '-',
         action: (
           <div
             className="team-member-action"
@@ -633,7 +649,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             {openAddMemberDrawer?.type === 'edit' ? (
               <div className="add-member-to-group-drawer-footer-edit">
                 <span className="add-member-to-group-drawer-footer-edit-title primary-font-regular">
-                  Can't find a customer for given number for {}
+                  Can't find a customer for given number for{' '}
+                  {nonPlatformCustomerData?.phoneNumber} Add as new.
                 </span>
                 <ZoButton
                   onClick={() => {

@@ -7,6 +7,7 @@ import {
   useLazySearchCustomerQuery,
   useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
+import { toast } from 'react-toastify';
 
 export const useGroupGuestModal = ({ setUpdateGuestModal }) => {
   const [getCustomerDetails, getCustomerDetailsResponse] =
@@ -43,6 +44,7 @@ export const useGroupGuestModal = ({ setUpdateGuestModal }) => {
 
   useEffect(() => {
     if (updateGroupMemberResponse?.isSuccess) {
+      toast.success('Successfully updated');
       setUpdateGuestModal(false);
     }
   }, [updateGroupMemberResponse]);
