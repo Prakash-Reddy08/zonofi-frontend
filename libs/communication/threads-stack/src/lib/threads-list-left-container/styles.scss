@@ -304,6 +304,10 @@
     }
 
     .thread-customer-name {
+      display: flex;
+      flex-direction: row;
+      gap: 4px;
+      align-items: center;
       font-size: 12px;
       line-height: 16px;
       color: #595959;
