@@ -19,7 +19,7 @@ import {
   usePublishToBotMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import { isUndefined, set } from 'lodash';
+import { isUndefined } from 'lodash';
 import { RowItem } from '../model';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
@@ -36,8 +36,8 @@ import {
   FullWidthCellKeyDownEvent,
   ICellRendererParams,
 } from 'ag-grid-community';
-import { display, padding } from '@mui/system';
 import { AgGridReact } from 'ag-grid-react';
+import { QtyEditor } from '../components/qty-editor';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -854,19 +854,12 @@ export const useCreateOrderWorkbook = ({
       {
         headerName: 'Qty',
         field: 'qty',
-        width: 100,
         editable: true,
-        cellEditor: 'qtyEditor',
+        cellEditor: QtyEditor,
+
         cellRenderer: 'qtyDisplay',
         cellClass: 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
-        valueFormatter: (params) => {
-          if (params.value === 0 && !params.data.productVariantId) return '';
-          const qty = params.value;
-          const uom = params.data.uom;
-          if (!qty && !uom) return '';
-          return uom ? `${qty} ${uom}` : qty;
-        },
         suppressKeyboardEvent: (params) => {
           const isEditing = params.editing;
           const key = params.event.key;

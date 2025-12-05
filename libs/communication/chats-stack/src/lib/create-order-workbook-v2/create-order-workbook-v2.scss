@@ -183,28 +183,9 @@
 .qty-display {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 2px;
 
-  span:nth-child(2),
-  span:nth-child(4) {
+  span:nth-child(2) {
     color: #8c8c8c;
-  }
-
-  &-right {
-    display: flex;
-    flex-direction: column;
-
-    &-qty {
-      background-color: #ff9a9a;
-      border-radius: 4px;
-      text-align: center;
-      font-size: 10px;
-    }
-
-    &-uom {
-      font-size: 10px;
-      line-height: 12px;
-    }
   }
 }
