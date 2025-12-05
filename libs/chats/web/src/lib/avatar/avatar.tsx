@@ -82,7 +82,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       {variant === 'group' && (
         <img
           src={ChatSVGS.GroupCards}
-          className={`pn-avatar-group-icon__${size}`}
+          className={`pn-avatar-group-card__${size}`}
         />
       )}
       <div
