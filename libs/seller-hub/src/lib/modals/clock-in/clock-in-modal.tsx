@@ -1,90 +1,32 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Box from '@mui/material/Box';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import Skeleton from '@mui/material/Skeleton';
-import {
-  dispatch,
-  ErrorVariants,
-  getClockInInfo,
-  getUserData,
-  getWorkspaceId,
-  showToast,
-  TripLocation,
-  updateClockInInfo,
-  useAppSelector,
-  useTripClockinMutation,
-  useTripClockoutMutation,
-} from '@zonofi/zono-money-store';
-import { GoogleMap, MarkerF, useJsApiLoader } from '@react-google-maps/api';
-import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { GoogleMap, MarkerF } from '@react-google-maps/api';
 import { SVGS } from '../../assets';
 import moment from 'moment';
 import { CommonButton } from '../../components';
 import { TouchableOpacity } from '../../common';
-import { useNetworkContext } from '../../network';
 import './clock-in-modal.scss';
+import { useClockInLogic } from '../../hooks';
 
 interface ClockInModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-const GOOGLE_MAP_API_KEY = getConfigValue('GOOGLE_MAP_API_KEY');
-
 export const ClockInModal: React.FC<ClockInModalProps> = ({
   open,
   onClose,
 }) => {
-  const { networkStatus: isOnline } = useNetworkContext();
-  const clockInInfo = useAppSelector(getClockInInfo);
-  const [currentLocation, setCurrentLocation] = useState<TripLocation>();
-  const [tripClockIn, tripClockInResponse] = useTripClockinMutation();
-  const [tripClockOut, tripClockOutResponse] = useTripClockoutMutation();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const userData = useAppSelector(getUserData);
-
-  // Load Google Maps script
-  const { isLoaded } = useJsApiLoader({
-    id: 'google-map-script',
-    googleMapsApiKey: GOOGLE_MAP_API_KEY,
-  });
-
-  useEffect(() => {
-    if (open) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          getGeoLocation(pos.coords.latitude, pos.coords.longitude);
-        },
-        (err) => console.log('Location error: ', err),
-        { enableHighAccuracy: true }
-      );
-    }
-  }, [open]);
-
-  const getGeoLocation = (lat: number, lng: number) => {
-    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&location_type=ROOFTOP&result_type=route|premise|street_address&key=${GOOGLE_MAP_API_KEY}`;
-
-    fetch(url)
-      .then((res) => res.json())
-      .then((res) => {
-        if (
-          res?.status === 'OK' &&
-          Array.isArray(res.results) &&
-          res.results.length > 1
-        ) {
-          const item = res.results[1];
-          const locationLat = item.geometry.location.lat;
-          const locationLng = item.geometry.location.lng;
-
-          setCurrentLocation({
-            lat: String(locationLat),
-            lng: String(locationLng),
-            address: item.formatted_address || '',
-          });
-        }
-      })
-      .catch((error) => console.log('Geocode error: ', error));
-  };
+  const {
+    isOnline,
+    clockInInfo,
+    currentLocation,
+    isMapLoaded,
+    onClockInOutPress,
+    buttonLoading,
+  } = useClockInLogic({ open, onClose });
 
   const infoItems = useMemo(
     () => [
@@ -109,72 +51,6 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
     [currentLocation]
   );
 
-  const onClockInOutPress = () => {
-    const params = { sellerWorkspaceId: workspaceId };
-    if (clockInInfo?.tripId) {
-      // Clock-Out
-      tripClockOut({
-        params,
-        body: {
-          tripId: clockInInfo.tripId,
-          clockOutLocation: currentLocation as TripLocation,
-        },
-      });
-      return;
-    }
-    // Clock-In
-    tripClockIn({
-      params,
-      body: {
-        teamMemberId: userData?.inviteId ?? '',
-        clockInLocation: currentLocation as TripLocation,
-      },
-    });
-  };
-
-  const handleSuccess = (
-    message: string,
-    updateData?: {
-      tripId: string;
-      clockIn: string;
-      clockInLocation: TripLocation;
-    }
-  ) => {
-    if (updateData) {
-      dispatch(updateClockInInfo(updateData));
-    } else {
-      dispatch(updateClockInInfo(undefined));
-    }
-
-    setTimeout(() => {
-      onClose?.();
-      dispatch(
-        showToast({
-          message,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    }, 100);
-  };
-
-  useEffect(() => {
-    if (tripClockInResponse.isSuccess && tripClockInResponse.data) {
-      const data = tripClockInResponse.data;
-      handleSuccess('Clocked-In Successfully', {
-        tripId: data.id,
-        clockIn: data.clockInTime,
-        clockInLocation: data.clockInLocation,
-      });
-      return;
-    }
-    if (tripClockOutResponse.isSuccess && tripClockOutResponse.data) {
-      handleSuccess('Clocked-Out Successfully');
-      return;
-    }
-  }, [tripClockInResponse, tripClockOutResponse]);
-
   return (
     <SwipeableDrawer
       anchor="bottom"
@@ -191,7 +67,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
               {`Confirm ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}
             </div>
 
-            {!isLoaded || !currentLocation ? (
+            {!isMapLoaded || !currentLocation ? (
               <ClockInSkeleton />
             ) : (
               <>
@@ -260,12 +136,8 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
               text={`Yes, ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}
               onPress={onClockInOutPress}
               buttonStyle={'clockin-modal__confirm-btn'}
-              loading={
-                clockInInfo?.tripId
-                  ? tripClockOutResponse?.isLoading
-                  : tripClockInResponse?.isLoading
-              }
-              disabled={!isLoaded || !currentLocation}
+              loading={buttonLoading}
+              disabled={!isMapLoaded || !currentLocation}
               spinnerColor={'white'}
               spinnerStyle="clockin-modal__btn-spinner"
             />
