@@ -14,6 +14,7 @@ import { tourSlice } from '../tour/tour-slice';
 import { conversationSlice } from '../conversations/conversations-slice';
 import { fieldOpsSlice } from '../field-ops/field-ops-slice';
 import { appSlice } from '../app/app.slice';
+import { tripSlice } from '../trip/trip-slice';
 import { configSlice } from '../config/config.slice';
 
 const appReducer = combineReducers({
@@ -32,6 +33,7 @@ const appReducer = combineReducers({
   [tourSlice.name]: tourSlice.reducer,
   [conversationSlice.name]: conversationSlice.reducer,
   [fieldOpsSlice.name]: fieldOpsSlice.reducer,
+  [tripSlice.name]: tripSlice.reducer,
   [configSlice.name]: configSlice.reducer,
 });
 

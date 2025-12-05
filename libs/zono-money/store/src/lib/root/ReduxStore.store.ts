@@ -14,6 +14,7 @@ import { tourSlice } from '../tour/tour-slice';
 import { conversationSlice } from '../conversations/conversations-slice';
 import { fieldOpsSlice } from '../field-ops';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { tripSlice } from '../trip/trip-slice';
 import { configSlice } from '../config/config.slice';
 
 const persistConfig = {
@@ -31,6 +32,7 @@ const persistConfig = {
     tourSlice.name,
     conversationSlice.name,
     fieldOpsSlice.name,
+    tripSlice.name,
     configSlice.name,
   ],
 };

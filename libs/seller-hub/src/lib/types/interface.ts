@@ -85,3 +85,7 @@ export interface PaginationMeta {
   endRecord: number;
   totalCount: number;
 }
+
+export interface TripModalGroupRef {
+  openClockInModal: () => void;
+}
