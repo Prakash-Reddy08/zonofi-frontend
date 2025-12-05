@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
-import './clock-in-modal.scss';
+import Skeleton from '@mui/material/Skeleton';
 import {
   getClockInInfo,
   TripLocation,
@@ -13,11 +13,13 @@ import { SVGS } from '../../assets';
 import moment from 'moment';
 import { CommonButton } from '../../components';
 import { TouchableOpacity } from '../../common';
+import './clock-in-modal.scss';
 
 interface ClockInModalProps {
   open: boolean;
   onClose: () => void;
 }
+
 const GOOGLE_MAP_API_KEY = getConfigValue('GOOGLE_MAP_API_KEY');
 
 export const ClockInModal: React.FC<ClockInModalProps> = ({
@@ -25,9 +27,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
   onClose,
 }) => {
   const clockInInfo = useAppSelector(getClockInInfo);
-  const [currentLocation, setCurrentLocation] = useState<
-    TripLocation | undefined
-  >(undefined);
+  const [currentLocation, setCurrentLocation] = useState<TripLocation>();
 
   // Load Google Maps script
   const { isLoaded } = useJsApiLoader({
@@ -39,7 +39,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
     if (open) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          getGeoLocation(pos.coords?.latitude, pos.coords?.longitude);
+          getGeoLocation(pos.coords.latitude, pos.coords.longitude);
         },
         (err) => console.log('Location error: ', err),
         { enableHighAccuracy: true }
@@ -49,6 +49,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
 
   const getGeoLocation = (lat: number, lng: number) => {
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&location_type=ROOFTOP&result_type=route|premise|street_address&key=${GOOGLE_MAP_API_KEY}`;
+
     fetch(url)
       .then((res) => res.json())
       .then((res) => {
@@ -68,18 +69,16 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
           });
         }
       })
-      .catch((error) => {
-        console.log('Geocode error: ', error);
-      });
+      .catch((error) => console.log('Geocode error: ', error));
   };
 
   const infoItems = useMemo(
     () => [
       {
         key: 'location',
-        header: 'Location',
+        title: 'Location',
         icon: SVGS.ZotokLoc,
-        lineClass: 'font-regular',
+        isBold: false,
         lines: [
           currentLocation?.address || '',
           `Lat&Lon: ${currentLocation?.lat}, ${currentLocation?.lng}`,
@@ -87,9 +86,9 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
       },
       {
         key: 'datetime',
-        header: 'Date & Time',
+        title: 'Date & Time',
         icon: SVGS.CalendarSchedule,
-        lineClass: 'font-semibold',
+        isBold: true,
         lines: [moment().format('dddd, DD MMM YYYY - hh : mm : ss A')],
       },
     ],
@@ -104,78 +103,114 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
       open={open}
       onClose={onClose}
       onOpen={() => {}}
-      disableSwipeToOpen={true}
-      PaperProps={{ className: 'clockIn-modal__drawer' }}
+      disableSwipeToOpen
+      PaperProps={{ className: 'clockin-modal__drawer' }}
     >
-      <Box className="clockIn-modal__container">
-        <div className="clockIn-modal__container-header font-semibold">{`Confirm ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}</div>
-        {/* MAP */}
-        <div className="clockIn-modal__map-container">
-          {isLoaded && currentLocation && (
-            <GoogleMap
-              mapContainerStyle={{ width: '100%', height: '100%' }}
-              zoom={16}
-              center={{
-                lat: Number(currentLocation.lat),
-                lng: Number(currentLocation.lng),
-              }}
-              options={{
-                streetViewControl: false,
-                mapTypeControl: false,
-                fullscreenControl: false,
-                zoomControl: false,
-              }}
-            >
-              <MarkerF
-                position={{
+      <Box className="clockin-modal__container">
+        <div className="clockin-modal__header font-semibold">
+          {`Confirm ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}
+        </div>
+
+        {!isLoaded || !currentLocation ? (
+          <ClockInSkeleton />
+        ) : (
+          <>
+            {/* MAP SECTION */}
+            <div className="clockin-modal__map">
+              <GoogleMap
+                mapContainerStyle={{ width: '100%', height: '100%' }}
+                zoom={16}
+                center={{
                   lat: Number(currentLocation.lat),
                   lng: Number(currentLocation.lng),
                 }}
-                icon={{
-                  url: SVGS.ZotokLoc,
-                  scaledSize: new window.google.maps.Size(40, 40),
+                options={{
+                  streetViewControl: false,
+                  mapTypeControl: false,
+                  fullscreenControl: false,
+                  zoomControl: false,
                 }}
-              />
-            </GoogleMap>
-          )}
-        </div>
-
-        {infoItems.map((item) => (
-          <div key={item.key}>
-            <div className="current-location__header font-semibold">
-              {item.header}
+              >
+                <MarkerF
+                  position={{
+                    lat: Number(currentLocation.lat),
+                    lng: Number(currentLocation.lng),
+                  }}
+                  icon={{
+                    url: SVGS.ZotokLoc,
+                    scaledSize: new window.google.maps.Size(40, 40),
+                  }}
+                />
+              </GoogleMap>
             </div>
 
-            <div className="current-location-container">
-              <img
-                src={item.icon}
-                className="current-location-container__image"
-              />
+            {/* INFO SECTIONS */}
+            {infoItems.map((item) => (
+              <div key={item.key} className="clockin-modal__info">
+                <div className="clockin-modal__info-title font-semibold">
+                  {item.title}
+                </div>
 
-              <div className="current-location">
-                {item.lines.map((line, index) => (
-                  <span
-                    key={index}
-                    className={`current-location__address ${item.lineClass}`}
-                  >
-                    {line}
-                  </span>
-                ))}
+                <div className="clockin-modal__info-row">
+                  <img src={item.icon} className="clockin-modal__info-icon" />
+
+                  <div className="clockin-modal__info-lines">
+                    {item.lines.map((line, index) => (
+                      <span
+                        key={index}
+                        className={`clockin-modal__info-text ${
+                          item.isBold ? 'font-semibold' : 'font-regular'
+                        }`}
+                      >
+                        {line}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        ))}
+            ))}
+          </>
+        )}
 
+        {/* ACTIONS */}
         <CommonButton
           text={`Yes, ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}
           onPress={onClockInOutPress}
-          buttonStyle={'bottom-container'}
+          buttonStyle={'clockin-modal__confirm-btn'}
+          disabled={!isLoaded || !currentLocation}
         />
 
-        <TouchableOpacity onPress={onClose} className={'cancel-button'}>
-          <div className="cancel-button__text font-semibold">{'Cancel'}</div>
+        <TouchableOpacity
+          onPress={onClose}
+          className="clockin-modal__cancel-btn"
+        >
+          <div className="clockin-modal__cancel-text font-semibold">Cancel</div>
         </TouchableOpacity>
       </Box>
     </SwipeableDrawer>
+  );
+};
+
+const ClockInSkeleton = () => {
+  return (
+    <div className="clockin-skeleton">
+      <Skeleton
+        variant="rectangular"
+        width="100%"
+        height={300}
+        sx={{ borderRadius: 3 }}
+      />
+
+      {/* INFO SKELETON - Location */}
+      <div className="clockin-skeleton__info">
+        <Skeleton width="30%" height={18} />
+        <Skeleton width="80%" height={18} />
+      </div>
+
+      <div className="clockin-skeleton__info">
+        <Skeleton width="30%" height={18} />
+        <Skeleton width="60%" height={18} />
+      </div>
+    </div>
   );
 };

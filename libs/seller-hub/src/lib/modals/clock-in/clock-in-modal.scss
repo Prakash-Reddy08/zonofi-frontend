@@ -1,73 +1,89 @@
-.clockIn-modal__drawer {
+.clockin-modal__drawer {
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
   margin: 0 auto;
 }
 
-.clockIn-modal__container {
+.clockin-modal__container {
   background: #fff;
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
-
-  &-header {
-    font-size: 20px;
-    align-self: center;
-  }
 }
 
-.clockIn-modal__map-container {
+.clockin-modal__header {
+  font-size: 20px;
+  align-self: center;
+}
+
+.clockin-modal__map {
   height: 300px;
   width: 100%;
-  margin-top: 24px;
-  margin-bottom: 24px;
+  margin: 24px 0;
   border-radius: 12px;
   overflow: hidden;
 }
 
-.current-location__header {
+/* INFO SECTION */
+.clockin-modal__info {
+  margin-bottom: 20px;
+}
+
+.clockin-modal__info-title {
   font-size: 12px;
   color: #758195;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   margin-left: 30px;
 }
 
-.current-location-container {
+.clockin-modal__info-row {
   display: flex;
-  margin-bottom: 20px;
   gap: 10px;
-
-  &__image {
-    width: 20px;
-    height: 20px;
-  }
 }
 
-.current-location {
+.clockin-modal__info-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.clockin-modal__info-lines {
   display: flex;
   flex-direction: column;
-
-  &__address {
-    font-size: 14px;
-    color: #000000;
-  }
 }
 
-.bottom-container {
+.clockin-modal__info-text {
+  font-size: 14px;
+  color: #000;
+}
+
+/* ACTIONS */
+.clockin-modal__confirm-btn {
   margin-top: 25px;
 }
 
-.cancel-button {
+.clockin-modal__cancel-btn {
   margin-top: 10px;
-  align-items: center;
-  justify-content: center;
   padding: 16px 0;
   border-radius: 12px;
+  display: flex;
+  justify-content: center;
+}
 
-  &__text {
-    font-size: 16px;
-    color: #0067ff;
+.clockin-modal__cancel-text {
+  font-size: 16px;
+  color: #0067ff;
+}
+
+.clockin-skeleton {
+  display: flex;
+  flex-direction: column;
+  margin: 24px 0;
+  gap: 20px;
+
+  &__info {
+    display: flex;
+    flex-direction: column;
   }
 }
