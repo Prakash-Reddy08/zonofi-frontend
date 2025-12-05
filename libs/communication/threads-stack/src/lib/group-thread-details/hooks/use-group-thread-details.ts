@@ -223,6 +223,7 @@ export const useGroupThreadDetails = ({
       });
       setShowSubtypeEdit(false);
       getChannelDetails(channel?.id ?? '');
+      setSelectedDetailsTab(1);
     }
   }, [updateGroupRes]);
 

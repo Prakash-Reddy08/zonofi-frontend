@@ -57,6 +57,7 @@ export const useGroupGuestModal = ({ setUpdateGuestModal }) => {
         name: customerDetails?.name,
         guestMobile: updatedGroupGuest?.mobile,
       }));
+      setGuestName(customerDetails?.name);
     }
   }, [getCustomerDetailsResponse]);
 

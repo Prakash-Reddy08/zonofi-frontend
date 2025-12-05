@@ -497,6 +497,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
         onClose={() => {
+          setOpenDrawer({
+            open: false,
+            type: 'new',
+          });
           dispatch(closeChatActionDrawer());
         }}
         openAddMemberDrawer={openDrawer}

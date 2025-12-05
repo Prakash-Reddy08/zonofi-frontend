@@ -633,7 +633,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             {openAddMemberDrawer?.type === 'edit' ? (
               <div className="add-member-to-group-drawer-footer-edit">
                 <span className="add-member-to-group-drawer-footer-edit-title primary-font-regular">
-                  Can't find a customer for given number{' '}
+                  Can't find a customer for given number for {}
                 </span>
                 <ZoButton
                   onClick={() => {
