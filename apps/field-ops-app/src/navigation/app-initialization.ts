@@ -29,6 +29,7 @@ import {
   getUserData,
   useLazyTripClockInHistoryQuery,
   updateClockInInfo,
+  updateFieldAutomationConfig,
 } from '@zonofi/zono-money-store';
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 // import { useFirebasePushNotifications } from './firebase-push-notifications';
@@ -101,6 +102,18 @@ export const useAppInitialization = () => {
         );
       } catch (error) {
         console.error('Failed to fetch catalog config:', error);
+      }
+
+      try {
+        const fieldAutomationConfig = await getConfigAPI({
+          workspaceId: currentWorkspace.id,
+          module: ConfigModule.FIELD_AUTOMATION,
+          rollback: false,
+        }).unwrap();
+
+        dispatch(updateFieldAutomationConfig(fieldAutomationConfig?.config));
+      } catch (error) {
+        console.error('Failed to fetch field automation config:', error);
       }
 
       // Fetch user permissions

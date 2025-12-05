@@ -4,6 +4,13 @@ export enum VisitLocationStatus {
   UNAVAILABLE = 'unavailable',
 }
 
+export interface FieldAutomationConfig {
+  enableGeoTagging: boolean;
+  geoFencingRadius: number;
+  // enableTripStockEntry: boolean;
+  disableRetailingWithoutCheckIn: boolean;
+}
+
 export interface TotalWorkingHours {
   hours: number;
   minutes: number;
