@@ -45,6 +45,7 @@ export const useGroupThreadDetails = ({
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
   const [subTypeError, setSubTypeError] = useState<string>('');
+  const [selectedDetailsTab, setSelectedDetailsTab] = useState<number>(0);
 
   const { getChannelDetails } = useGetChannelDetails({});
 
@@ -58,6 +59,17 @@ export const useGroupThreadDetails = ({
     BROD: 'Broadcast',
     CAPI: 'CloudAPI',
   };
+
+  const tabs = [
+    {
+      tabName: 'Summary',
+      tabIcon: SHARED_SVGS.otherInfoBlue,
+    },
+    {
+      tabName: 'Details',
+      tabIcon: SHARED_SVGS.detailsBlue,
+    },
+  ];
 
   const bottomListItems = [
     {
@@ -74,6 +86,30 @@ export const useGroupThreadDetails = ({
     //     setSelectedTab(SelectedTabEnum.STARED_MESSAGES);
     //   },
     // },
+  ];
+
+  const topListItems = [
+    {
+      icon: SHARED_SVGS.Order,
+      name: 'Order',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.ORDERS);
+      },
+    },
+    {
+      icon: SHARED_SVGS.Invoice,
+      name: 'Invoices',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.INVOICES);
+      },
+    },
+    {
+      icon: SHARED_SVGS.Payment,
+      name: 'Payments',
+      action: () => {
+        setSelectedTab(SelectedTabEnum.PAYMENTS);
+      },
+    },
   ];
 
   const onRemoveCustomerFromGroup = (id: string) => {
@@ -187,6 +223,7 @@ export const useGroupThreadDetails = ({
       });
       setShowSubtypeEdit(false);
       getChannelDetails(channel?.id ?? '');
+      setSelectedDetailsTab(1);
     }
   }, [updateGroupRes]);
 
@@ -217,12 +254,16 @@ export const useGroupThreadDetails = ({
     onUpdateChannelSubtype,
     profilePic: channel?.profilePic,
     selectedCustomer,
+    selectedDetailsTab,
     setChannelSubtype,
     setSelectedCustomer,
+    setSelectedDetailsTab,
     setShowSubtypeEdit,
     showSubtypeEdit,
+    tabs,
     taggedCustomerId: channel?.customerId || '',
     teamMembers: channel?.teamMembers || [],
+    topListItems,
     subTypeLabels,
     subTypeError,
     channel,

@@ -30,7 +30,7 @@ export const SideDrawer = () => {
       PaperProps={{
         sx: {
           width: '80vw',
-          bgcolor: '#164B68',
+          bgcolor: '#fff',
           color: '#fff',
           display: 'flex',
           flexDirection: 'column',
@@ -62,7 +62,7 @@ export const SideDrawer = () => {
             {inviteData?.seller?.name}
           </div>
         </div>
-        <img src={SVGS.CloseIcon} onClick={onClose} />
+        <img src={SVGS.CloseIconBlack} onClick={onClose} />
       </div>
       <div className="zm-side-bar-divider"></div>
       <div className="zm-side-bar-content">
@@ -83,8 +83,8 @@ export const SideDrawer = () => {
       <div className="zm-side-bar-footer">
         <div className="zm-side-bar-footer-contact-us">Contact Us</div>
         <div className="zm-side-bar-footer-contact-details">
-          <img src={SVGS.PhoneIcon} /> +91 - 7893301518 <span>|</span>{' '}
-          <img src={SVGS.EnvelopIcon} /> support@zotok.ai
+          <img src={SVGS.PhoneOutlineBlack} /> +91 - 7893301518 <span>|</span>{' '}
+          <img src={SVGS.EnvelopOutlineBlack} /> support@zotok.ai
         </div>
         <div className="zm-side-bar-footer-website">Powered by ZoTok</div>
       </div>

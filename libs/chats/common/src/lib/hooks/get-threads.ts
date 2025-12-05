@@ -25,6 +25,7 @@ import {
 } from './get-unread-count';
 import { sortThreads } from '../functions';
 import { AppContext } from 'pubnub';
+import { isWeb } from '@zonofi/common';
 
 interface ThreadsListPayload {
   type: ChannelCustomType;
@@ -39,11 +40,12 @@ export interface ThreadsPayload extends ThreadsListPayload {
 type NextPageToken = Record<ChannelCustomType, string | undefined>;
 type ChannelDataEntry = Record<string, Partial<ChannelDetails>>;
 
-const ThreadTabTypeMap: Partial<Record<ChannelCustomType, string>> = {
-  [ChannelCustomType.CustomerThread]: 'C',
-  [ChannelCustomType.IssueThread]: ChannelTypeEnum.ISSUETHREAD,
-  [ChannelCustomType.GroupThread]: ChannelTypeEnum.GROUPTHREAD,
-};
+const ThreadTabTypeMap: Partial<Record<ChannelCustomType, string | string[]>> =
+  {
+    [ChannelCustomType.CustomerThread]: isWeb() ? ['C', 'WAHA', 'WAGR'] : ['C'],
+    [ChannelCustomType.IssueThread]: [ChannelTypeEnum.ISSUETHREAD],
+    [ChannelCustomType.GroupThread]: [ChannelTypeEnum.GROUPTHREAD],
+  };
 
 const selectorMap = {
   [ChannelCustomType.CustomerThread]: getCustomerThreads,
@@ -119,7 +121,7 @@ export const useGetThreads = () => {
       const isCustomerThread = type === ChannelCustomType.CustomerThread;
       const response = isCustomerThread
         ? await fetchThreadsData({
-            channelType: ThreadTabTypeMap[type] || 'C',
+            channelType: ThreadTabTypeMap[type] || ['C', 'WAHA', 'WAGR'],
             nextPageToken: nextPageTokenRef.current[type],
           })
         : await fetchChannelDataFromPubnub({

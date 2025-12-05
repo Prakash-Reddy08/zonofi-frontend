@@ -266,10 +266,10 @@ export const commsSlice = createSlice({
         const updatedData = { ...(oldData || {}), ...newData };
         if (updatedData.channelType === 'C')
           updatedData.type = ChannelTypeEnum.CUSTOMERTHREAD;
-        const { type, customerId = '' } = updatedData;
+        const { type, customerId = '', channelSubType } = updatedData;
 
         const targetState =
-          type === ChannelTypeEnum.CUSTOMERTHREAD
+          type === ChannelTypeEnum.CUSTOMERTHREAD || channelSubType === 'CUST'
             ? state.customerThreads
             : type === ChannelTypeEnum.ISSUETHREAD
               ? state.issueThreads

@@ -35,6 +35,7 @@ interface ThreadsRightProps {
     displayName: string,
     phoneNumber: string
   ) => void;
+  setOpenAddMembersDrawer?: (args: { open: boolean; type: string }) => void;
   onAddCustomer?: (
     id?: string,
     displayName?: string,
@@ -65,6 +66,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   onAddMembersClick,
   setTagCustomerWarningData,
   setGroupCreationToast,
+  setOpenAddMembersDrawer,
 }) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
@@ -183,6 +185,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           onAddMembersClick={onAddMembersClick}
           setTagCustomerWarningData={setTagCustomerWarningData}
           setGroupCreationToast={setGroupCreationToast}
+          setOpenAddMembersDrawer={setOpenAddMembersDrawer}
         />
       )}
 
