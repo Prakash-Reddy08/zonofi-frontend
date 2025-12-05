@@ -19,7 +19,6 @@ import {
   APP_TYPE,
   updateAppType,
   getClockInInfo,
-  updateShowClockInOutModal,
 } from '@zonofi/zono-money-store';
 
 import { useInstaller } from '@zonofi/seller-hub';
@@ -30,6 +29,7 @@ import { FIELD_OPS_DRAWER_ITEMS } from './drawer-items';
 import { WorkspaceSwitcher } from './workspace-switcher';
 import { DrawerView } from './drawer-view';
 import moment from 'moment';
+import { tripModalGroupRef } from '../../../global-modal-ref';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -164,7 +164,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           workspacesList={filteredWorkspaces}
           onDrawerItemPress={(route, label, actionType) => {
             if (actionType === 'CLOCK_TOGGLE') {
-              dispatch(updateShowClockInOutModal(true));
+              tripModalGroupRef?.current?.openClockInModal();
               onClose?.();
               return;
             }
