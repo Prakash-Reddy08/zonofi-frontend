@@ -88,7 +88,7 @@ export const useMediaHandler = ({
         }
       }
     },
-    [downloadFile, filename, onPlay, onRender, handleMedia, maxRetries, onError]
+    [downloadFile, filename, onPlay, onRender, maxRetries, onError]
   );
 
   const { getMedia, isLoading } = useHandleMediaDownload({
