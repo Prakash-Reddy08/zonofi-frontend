@@ -62,7 +62,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         <img
           src={mediaSrc}
           alt="User avatar"
-          className={`avatar-image ${baseClass}`}
+          className={`${variant !== 'group' ? 'avatar-image' : ''} ${baseClass}`}
           style={{ display: isImageLoaded ? 'block' : 'none' }}
           onLoad={() => setIsImageLoaded(true)}
           onError={() => {
