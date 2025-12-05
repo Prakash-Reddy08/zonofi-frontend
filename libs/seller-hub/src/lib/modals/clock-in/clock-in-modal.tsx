@@ -1,14 +1,14 @@
 import { useMemo } from 'react';
 import Box from '@mui/material/Box';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
-import Skeleton from '@mui/material/Skeleton';
 import { GoogleMap, MarkerF } from '@react-google-maps/api';
 import { SVGS } from '../../assets';
 import moment from 'moment';
 import { CommonButton } from '../../components';
 import { TouchableOpacity } from '../../common';
-import './clock-in-modal.scss';
 import { useClockInLogic } from '../../hooks';
+import { ClockInSkeleton } from './clock-in-skeleton';
+import './clock-in-modal.scss';
 
 interface ClockInModalProps {
   open: boolean;
@@ -75,7 +75,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
                 <div className="clockin-modal__map">
                   <GoogleMap
                     mapContainerStyle={{ width: '100%', height: '100%' }}
-                    zoom={16}
+                    zoom={15}
                     center={{
                       lat: Number(currentLocation.lat),
                       lng: Number(currentLocation.lng),
@@ -168,29 +168,5 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
         )}
       </Box>
     </SwipeableDrawer>
-  );
-};
-
-const ClockInSkeleton = () => {
-  return (
-    <div className="clockin-skeleton">
-      <Skeleton
-        variant="rectangular"
-        width="100%"
-        height={300}
-        sx={{ borderRadius: 3 }}
-      />
-
-      {/* INFO SKELETON - Location */}
-      <div className="clockin-skeleton__info">
-        <Skeleton width="30%" height={18} />
-        <Skeleton width="80%" height={18} />
-      </div>
-
-      <div className="clockin-skeleton__info">
-        <Skeleton width="30%" height={18} />
-        <Skeleton width="60%" height={18} />
-      </div>
-    </div>
   );
 };

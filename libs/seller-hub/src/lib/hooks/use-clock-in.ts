@@ -15,6 +15,7 @@ import {
 import { useNetworkContext } from '../network';
 import { useJsApiLoader } from '@react-google-maps/api';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { isUndefined } from 'lodash';
 
 interface ClockInModalProps {
   open: boolean;
@@ -117,7 +118,7 @@ export const useClockInLogic = (props: ClockInModalProps) => {
         },
       });
       return;
-    } else {
+    } else if (isUndefined(clockInInfo)) {
       // Clock-In
       tripClockIn({
         params,
@@ -138,13 +139,33 @@ export const useClockInLogic = (props: ClockInModalProps) => {
         clockInLocation: data.clockInLocation,
       });
       return;
+    } else if (tripClockInResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Soory, Not able to Clock-in',
+          type: ErrorVariants.WARNING,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
+  }, [tripClockInResponse]);
 
+  useEffect(() => {
     if (tripClockOutResponse.isSuccess && tripClockOutResponse.data) {
       handleSuccess('Clocked-Out Successfully');
       return;
+    } else if (tripClockOutResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Soory, Not able to Clock-out',
+          type: ErrorVariants.WARNING,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
-  }, [tripClockInResponse, tripClockOutResponse]);
+  }, [tripClockOutResponse]);
 
   const buttonLoading = clockInInfo?.tripId
     ? tripClockOutResponse?.isLoading
