@@ -284,10 +284,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
         threadId === currentThread ? 'selected' : ''
       }`}
       style={{
-        height:
-          channelSubType !== GroupSubTypeEnum.CUST && size
-            ? `${size}px`
-            : undefined,
+        height: size ? `${size}px` : undefined,
         transform: start ? `translateY(${start}px)` : undefined,
       }}
       data-channel-id={threadId}

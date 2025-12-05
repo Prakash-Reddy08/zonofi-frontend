@@ -390,6 +390,7 @@ export interface ThreadListChannel {
   visitedAt?: string;
   tags?: ThreadListTags[];
   optedOut?: boolean;
+  channelSubType?: string;
 }
 
 export type ThreadTagTypes =

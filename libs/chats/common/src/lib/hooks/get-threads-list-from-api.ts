@@ -75,11 +75,13 @@ export const useGetThreadsListFromApi = () => {
         visitedAt,
         tags = [],
         optedOut,
+        channelSubType,
       } = item;
       const result: Partial<ChannelDetails> = {
         id: id,
         channelName: name,
         type: ChannelTypeEnum.CUSTOMERTHREAD,
+        channelSubType: channelSubType,
         lastVisitedTimeToken: visitedAt,
         latestMessage,
         latestMessageTimeToken,
