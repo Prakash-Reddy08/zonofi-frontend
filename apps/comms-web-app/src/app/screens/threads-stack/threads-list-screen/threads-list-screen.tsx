@@ -431,7 +431,11 @@ export const ThreadsListScreen: React.FC = () => {
             borderRadius: 2,
           }}
         >
-          <GroupGuestModal setUpdateGuestModal={setUpdateGuestModal} />
+          <GroupGuestModal
+            setUpdateGuestModal={setUpdateGuestModal}
+            setGroupCreationToast={setGroupCreationToast}
+            setOpenAddMembersDrawer={setOpenAddMembersDrawer}
+          />
         </Box>
       </Modal>
       <ZoToast
