@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { ImageViewProps } from '@zonofi/chats-common';
+import React, { useEffect, useRef, useState } from 'react';
+import { chatStyles, ImageViewProps } from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
 import { ActivityIndicator } from 'react-native';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { loadImageBlob, getCachedImageBlob } from './imageBlobCache';
 import { useMediaHandler } from '../../helpers/handle-media';
+
+const MAX_RETRIES = 3;
 
 export const ImageView: React.FC<ImageViewProps> = (props) => {
   const {
@@ -16,33 +18,44 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
   } = props;
 
   const [imageSrc, setImageSrc] = useState<string | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
+  const retryRef = useRef(0);
 
   const { handleMedia, isLoading } = useMediaHandler({
     ...props,
+    maxRetries: 0,
     onRender: async (url) => {
       try {
         const isPrivate = url.includes('?');
 
         if (!isPrivate) {
-          // ✅ Public image: use URL directly, skip blob + cache
           setImageSrc(url);
           return;
         }
 
-        // ✅ Private image: use blob caching
         const blobUrl = await loadImageBlob(messageId, url);
         if (!blobUrl) {
-          console.warn(
-            'Failed to load image blob, forcing S3 retry via handler'
-          );
-          await handleMedia('render', true);
+          if (retryRef.current < MAX_RETRIES) {
+            retryRef.current += 1;
+            await handleMedia('render', true);
+          } else {
+            console.error('Image failed to load after max retries.');
+            setHasFailed(true);
+          }
           return;
         }
 
+        retryRef.current = 0;
+        setHasFailed(false);
         setImageSrc(blobUrl);
       } catch (err) {
-        console.error('Error in onRender:', err);
-        await handleMedia('render', true);
+        if (retryRef.current < MAX_RETRIES) {
+          retryRef.current += 1;
+          await handleMedia('render', true);
+        } else {
+          console.error('Image failed to load after max retries:', err);
+          setHasFailed(true);
+        }
       }
     },
   });
@@ -52,6 +65,7 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
     const cached = getCachedImageBlob(messageId);
     if (cached) {
       setImageSrc(cached);
+      setHasFailed(false);
       return;
     }
 
@@ -71,17 +85,28 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
     console.warn(
       'Image failed to load — retrying via media handler (forced S3)'
     );
-    await handleMedia('render', true);
+    if (retryRef.current < MAX_RETRIES) {
+      retryRef.current += 1;
+      await handleMedia('render', true);
+    } else {
+      setHasFailed(true);
+    }
   };
+
+  const isCurrentlyLoading = (!imageSrc && !hasFailed) || isLoading;
 
   return (
     <div className="image-wrapper">
-      {!imageSrc || isLoading ? (
+      {isCurrentlyLoading ? (
         <ActivityIndicator size={20} color={theme.text.secondary} />
+      ) : hasFailed ? (
+        <div style={{ ...chatStyles.fontRegular12Failure, marginRight: 35 }}>
+          Failed to load image
+        </div>
       ) : (
         <img
           className="template-image"
-          src={imageSrc}
+          src={imageSrc!}
           alt={filename || templateName}
           onError={handleImageError}
           onClick={openImage}
