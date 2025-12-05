@@ -4,20 +4,29 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { getGuestDetails, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useGroupGuestModal } from './use-group-guest-modal';
+import { splitPhoneNumber } from '@zonofi/common';
 
 interface GroupGuestModalProps {
   setUpdateGuestModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  setGroupCreationToast?: (args: { display: boolean; message: string }) => void;
+  setOpenAddMembersDrawer: (args: { type: string; open: boolean }) => void;
 }
 
 export const GroupGuestModal: React.FC<GroupGuestModalProps> = ({
   setUpdateGuestModal,
+  setGroupCreationToast,
+  setOpenAddMembersDrawer,
 }) => {
   const {
     existingCustomerDetails,
     guestName,
     setGuestName,
     updateGuestAction,
-  } = useGroupGuestModal({ setUpdateGuestModal });
+  } = useGroupGuestModal({
+    setUpdateGuestModal,
+    setGroupCreationToast,
+    setOpenAddMembersDrawer,
+  });
   return (
     <div className="add-guest-modal">
       <div className="add-guest-modal-header">
@@ -61,8 +70,12 @@ export const GroupGuestModal: React.FC<GroupGuestModalProps> = ({
               <span className="add-guest-modal-body-exist-container-each-title primary-font-regular">
                 Primary Mobile Number
               </span>
-              <span className="add-guest-modal-body-exist-container-each-text primary-font-regular">
-                {existingCustomerDetails?.mobileNo ?? '-'}
+              <span
+                className="add-guest-modal-body-exist-container-each-text primary-font-semibold"
+                style={{ fontWeight: '600' }}
+              >
+                {splitPhoneNumber(existingCustomerDetails?.mobileNo)?.dialCode}{' '}
+                {splitPhoneNumber(existingCustomerDetails?.mobileNo)?.phone}
               </span>
             </div>
             <div className="add-guest-modal-body-exist-container-each">
@@ -86,7 +99,14 @@ export const GroupGuestModal: React.FC<GroupGuestModalProps> = ({
                   Mobile Number
                 </span>
                 <span className="add-guest-modal-body-new-container-details-each-number primary-font-regular">
-                  {existingCustomerDetails?.guestMobile ?? '-'}
+                  {
+                    splitPhoneNumber(existingCustomerDetails?.guestMobile)
+                      ?.dialCode
+                  }{' '}
+                  {
+                    splitPhoneNumber(existingCustomerDetails?.guestMobile)
+                      ?.phone
+                  }
                 </span>
               </div>
               <div className="add-guest-modal-body-new-container-details-each">
