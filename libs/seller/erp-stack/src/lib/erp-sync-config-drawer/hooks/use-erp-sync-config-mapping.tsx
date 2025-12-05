@@ -165,7 +165,7 @@ export const useErpSyncConfigMapping = ({
                 />
               </div>
             ),
-            arrow: '',
+            arrow: <img src={Z_SVGS.RightArrow} alt="" />,
             fileColumns: (
               <div className="erp-mapping-input-container">
                 <MappingInputRow
