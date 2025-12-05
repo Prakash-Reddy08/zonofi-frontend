@@ -31,7 +31,12 @@ import {
   Tooltip,
   globalStyles,
 } from '@zonofi/shared';
-import { emailValidate, getPhoneMaxLength } from '@zonofi/common';
+import {
+  emailValidate,
+  getPhoneMaxLength,
+  splitPhoneNumber,
+} from '@zonofi/common';
+import { i18nService } from '@zonofi/i18n';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -39,16 +44,17 @@ interface CustomerFormProps {
   onSubmit: (formData: CompleteCustomerFormData) => void;
   onCancel: () => void;
   isLoading: boolean;
-  isLoadingCustomer: boolean;
   isEdit: boolean;
   isSwitchOn: boolean;
   setIsSwitchOn: (value: boolean) => void;
   customFields: CustomerAttribute[];
   updateCustomFieldValue: (
     id: string,
-    value: string | AttributeOptionValue[]
+    value: string | AttributeOptionValue[] | string[]
   ) => void;
-  openCustomFieldsDrawer: () => void;
+  openCustomFieldsDrawer?: () => void;
+  selectedCountryMobile1?: any;
+  selectedCountryMobile2?: any;
 }
 
 interface DivisionPropsDetails {
@@ -70,6 +76,7 @@ interface CustomerDetailsValidation {
   name: ValidationResult;
   firmName: ValidationResult;
   mobile: ValidationResult;
+  mobile2: ValidationResult;
   email: ValidationResult;
   code: ValidationResult;
 }
@@ -78,6 +85,7 @@ const customerDetailsValidationInitialState: CustomerDetailsValidation = {
   name: validationResultInitialState,
   firmName: validationResultInitialState,
   mobile: validationResultInitialState,
+  mobile2: validationResultInitialState,
   email: validationResultInitialState,
   code: validationResultInitialState,
 };
@@ -88,13 +96,14 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   onSubmit,
   onCancel,
   isLoading,
-  isLoadingCustomer,
   isEdit,
   isSwitchOn,
   setIsSwitchOn,
   customFields,
-  updateCustomFieldValue,
-  openCustomFieldsDrawer,
+  updateCustomFieldValue = () => {},
+  openCustomFieldsDrawer = () => {},
+  selectedCountryMobile1,
+  selectedCountryMobile2,
 }) => {
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<{
@@ -104,9 +113,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     useState<CustomerDetailsValidation>(customerDetailsValidationInitialState);
   const [isFocused, setIsFocused] = useState(false);
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
-  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
-    useLazyGetHeadDivisionsQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const [listHeadDivisionAPI] = useLazyGetHeadDivisionsQuery();
 
   const workspaces = useAppSelector(getWorkspaces);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -129,6 +136,41 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     }
   }, [selectedPrincipal?.sellerId]);
 
+  // Helper function to validate phone number with specific country
+  const validatePhoneWithCountry = (
+    phoneValue: string,
+    selectedCountry: any
+  ): ValidationResult => {
+    if (!phoneValue) {
+      return { error: false, message: '' };
+    }
+
+    if (!selectedCountry) {
+      return { error: true, message: 'Country not selected' };
+    }
+
+    const phoneData = splitPhoneNumber(phoneValue);
+    const mobileNumber =
+      phoneData.dialCode === selectedCountry.dial_code
+        ? phoneData.phone
+        : phoneValue;
+
+    // Temporarily set i18nService to this country for validation
+    const currentDialCode = i18nService.getCurrentDialCode();
+    i18nService.setCurrentDialCode(selectedCountry.dial_code);
+    const expectedLength = getPhoneMaxLength();
+    i18nService.setCurrentDialCode(currentDialCode);
+
+    const isValid = mobileNumber.length === expectedLength;
+
+    return {
+      error: !isValid,
+      message: isValid
+        ? ''
+        : `Invalid Phone Number (must be ${expectedLength} digits)`,
+    };
+  };
+
   const validationRules: Record<
     string,
     (value: any, state: typeof customerDetailsValidation) => ValidationResult
@@ -142,14 +184,21 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       message: 'Company Name Required',
     }),
     mobile: (val) => {
-      const validate = val?.length === getPhoneMaxLength();
-
-      return {
-        error: !validate,
-        message: 'Invalid Phone Number',
-      };
+      if (!val) {
+        return { error: true, message: 'Mobile Number Required' };
+      }
+      return validatePhoneWithCountry(val, selectedCountryMobile1);
+    },
+    mobile2: (val) => {
+      if (!val) {
+        return { error: false, message: '' };
+      }
+      return validatePhoneWithCountry(val, selectedCountryMobile2);
     },
     email: (val) => {
+      if (!val) {
+        return { error: false, message: '' };
+      }
       const validate = emailValidate(val);
       return {
         error: !validate.success,
@@ -172,7 +221,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       if (validationRules[key]) {
         const value = formData[key as keyof CompleteCustomerFormData];
         if (isEdit && (key === 'mobile2' || key === 'mobile')) {
-          hasErrors = false;
+          // For edit mode, still validate but with proper country context
+          const validationResult = validationRules[key](
+            value,
+            customerDetailsValidation
+          );
+          newValidationState[key as keyof CustomerDetailsValidation] =
+            validationResult;
+          if (validationResult.error && key === 'mobile') {
+            // Mobile is required, so error counts
+            hasErrors = true;
+          }
+          // mobile2 errors don't block submission if it's optional
         } else {
           const validationResult = validationRules[key](
             value,
@@ -186,6 +246,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
         }
       }
     });
+
     if (hasErrors) {
       setIsOtherDetailsOpen(false);
     }
@@ -251,9 +312,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   marginRight: '16px',
                 }}
                 onClick={() => {
-                  // handleInputChange('firmName', 'Zotok');
-                  // handleInputChange('code', 'Zo100');
-                  // handleInputChange('mobile', '9881217192');
                   if (isTourActive && currentTourStepIndex !== 9) {
                     setFormData({
                       ...formData,
@@ -409,11 +467,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             <div className="form-row" style={{ marginBottom: 16 }}>
               <div className="create-customer-mobile-number">
                 <ZoInputText
+                  name="mobileNumber"
                   title="Mobile Number 1"
                   inputVariant="phone"
+                  inputType="number"
                   placeholder="Mobile Number"
                   value={formData.mobile}
-                  disabled={isEdit}
                   showIcon={customerDetailsValidation['mobile'].error}
                   error={customerDetailsValidation['mobile'].error}
                   helperText={
@@ -426,20 +485,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                       color: 'red',
                     },
                   }}
-                  inputFieldProps={{
-                    name: 'mobile',
-                    onChange: (e: { target: { value: string } }) => {
-                      const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                      if (value.length <= 15) {
-                        // Allow only up to 10 digits
-                        handleInputChange('mobile', value);
-                      }
-                    },
+                  onBlur={(value) => {
+                    handleInputChange('mobile', value);
                   }}
                   required={true}
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  name="mobile"
                 />
               </div>
 
@@ -448,21 +497,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 inputVariant="phone"
                 placeholder="Mobile Number"
                 value={formData.mobile2}
-                disabled={isEdit}
-                inputFieldProps={{
-                  name: 'mobile2',
-                  onChange: (e: { target: { value: string } }) => {
-                    console.log('e.target.value', e.target.value.length);
-                    const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                    if (value.length <= 15) {
-                      // Allow only up to 10 digits
-                      handleInputChange('mobile2', value);
-                    }
-                  },
-                }}
                 required={false}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                onBlur={(value) => {
+                  if (value) {
+                    handleInputChange('mobile2', value);
+                  }
+                }}
                 name="mobile2"
               />
             </div>
@@ -607,7 +648,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               size="medium"
               shape="squared"
               startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
-              // endIcon={<ArrowForwardIcon />}
               onClick={() => {
                 if (isTourActive) {
                   if (currentTourStepIndex === 4) {
@@ -646,7 +686,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               shape="squared"
               startIcon={isLoading ? null : <Check size={20} />}
               isLoading={isLoading}
-              // disabled={isLoading || isLoadingProduct}
               onClick={() => {
                 submitForm();
               }}

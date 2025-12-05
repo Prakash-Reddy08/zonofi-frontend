@@ -303,18 +303,17 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                       backgroundColor: hovered ? '#EBF6FD' : 'white',
                       flexDirection: 'row',
                       alignItems: 'center',
+                      gap: 8,
                     },
                     styles.paddingRow,
                   ]}
                   onPress={() => onClickEdit && onClickEdit(inviteId)}
                 >
-                  <SHARED_SVGS.EditNewIconBlack
+                  <SHARED_SVGS.EditIconNew
                     color="black"
                     style={{
-                      height: 18,
-                      width: 18,
-                      marginLeft: 2,
-                      marginRight: 10,
+                      height: 20,
+                      width: 20,
                     }}
                   />
                   <Text
@@ -323,8 +322,10 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                         fontSize: 16,
                         color: theme.text.primary,
                         ...theme.fontConfig.regular,
+                        fontWeight: 400,
                       },
                     ]}
+                    id="generic-table-cell-text"
                   >
                     Edit
                   </Text>
@@ -346,6 +347,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     backgroundColor: hovered ? '#EBF6FD' : 'white',
                     flexDirection: 'row',
                     alignItems: 'center',
+                    gap: 8,
                   },
                   styles.paddingRow,
                 ]}
@@ -368,7 +370,6 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                   style={{
                     height: 20,
                     width: 20,
-                    marginRight: 12,
                   }}
                 />
                 <Text
@@ -377,8 +378,10 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                       fontSize: 16,
                       color: theme.text.primary,
                       ...theme.fontConfig.regular,
+                      fontWeight: 400,
                     },
                   ]}
+                  id="generic-table-cell-text"
                 >
                   {item?.isActive === 1 ? `Lock` : `Unlock`}
                 </Text>
@@ -429,7 +432,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                       fontSize: 16,
                       color: theme.text.primary,
                       ...theme.fontConfig.regular,
+                      fontWeight: 400,
                     }}
+                    id="generic-table-cell-text"
                   >
                     Edit Assigned Groups
                   </Text>
@@ -499,7 +504,7 @@ export default CustomerListActions;
 const styles = StyleSheet.create({
   paddingRow: {
     paddingLeft: 16,
-    paddingVertical: 8,
+    paddingVertical: 10,
     paddingRight: 16,
   },
   popupContainer: {

@@ -104,12 +104,18 @@ export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
                 style={{
                   display: 'flex',
                   gap: '8px',
+                  alignItems: 'center',
                 }}
               >
                 {item.icon && (
                   <img src={item.icon} alt="icon" width={20} height={20} />
                 )}
-                <span className="primary-font-regular">{item.text}</span>
+                <span
+                  className="primary-font-regular"
+                  id="generic-table-cell-text"
+                >
+                  {item.text}
+                </span>
               </div>
             </MenuItem>
           ))}

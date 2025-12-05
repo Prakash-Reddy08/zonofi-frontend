@@ -6,7 +6,9 @@ import {
   CategoryButton,
   FallBackScreen,
   InvoiceHeader,
+  InvoiceList,
 } from '@zonofi/zono-money-whatsapp-stack';
+import { InvoiceStatusChips } from '../invoice-status-chips/invoice-status-chips';
 
 export const InvoiceScreen: React.FC = () => {
   const {
@@ -18,14 +20,15 @@ export const InvoiceScreen: React.FC = () => {
     selectedFilters,
     invoiceList,
     isEmpty,
-    setIsEmpty,
     error,
-    setError,
     isLoading,
     pageNo,
     lastItemRef,
     onScroll,
     getInvoiceListAPIResponse,
+    isPageLoading,
+    statusChips,
+    appliedStatusFilter,
   } = useInvoiceScreen();
 
   return (
@@ -62,6 +65,10 @@ export const InvoiceScreen: React.FC = () => {
           <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
+      <InvoiceStatusChips
+        selectedStatus={appliedStatusFilter}
+        statusChips={statusChips}
+      />
       {isLoading ? (
         <div className="invoice-screen-loading">
           <LoadingSpinner />
@@ -77,22 +84,15 @@ export const InvoiceScreen: React.FC = () => {
         />
       ) : invoiceList?.length > 0 ? (
         <>
-          <div className={`invoice-list`} onTouchMove={onScroll}>
-            {/* <CatalogList
-              catalogueView={catalogueView}
-              products={productsList}
-              onIncrement={onIncrement}
-              onDecrement={onDecrement}
-              onAddToCart={onAddToCart}
-              onDelete={onDelete}
-              onChangeQuantity={onChangeQuantity}
-              showImage={showImage}
-              showPrice={showPrice}
-              listView={listView}
-            /> */}
-            <div ref={lastItemRef} className="lastItemRef" />
+          <div className="invoice-list" onTouchMove={onScroll}>
+            <InvoiceList invoiceList={invoiceList} />
+            <div
+              ref={lastItemRef}
+              className="lastItemRef"
+              style={{ backgroundColor: 'transparent' }}
+            />
           </div>
-          {getInvoiceListAPIResponse?.isLoading && pageNo !== 1 && (
+          {isPageLoading && (
             <div className="invoice-screen-list-loading font-primary">
               <LoadingSpinner size={'small'} />
             </div>

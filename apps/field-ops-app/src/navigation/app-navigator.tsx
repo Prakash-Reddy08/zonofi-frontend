@@ -23,6 +23,7 @@ import {
   DaybookOrderDetailsScreen,
   DaybookScreen,
   DaybookScreenAddProduct,
+  DaybookScreenDispatchNoteDetails,
   DaybookScreenInvoiceDetails,
   DaybookScreenInvoiceHandleSendRequests,
   DaybookScreenPaymentDetails,
@@ -38,6 +39,7 @@ import { ConversationMessagesScreen } from '../screens/conversation-screens/conv
 import { OfflineCartScreen } from '../screens/cart-screens';
 import { FieldOpsProductsScreen } from '../screens/products-screen/products-screen';
 import { FieldOpsCart } from '../screens/field-ops-cart/field-ops-cart';
+import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -178,6 +180,11 @@ export const AppNavigator: React.FC = () => {
             </Route>
 
             <Route
+              path={FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS}
+              element={<DaybookScreenDispatchNoteDetails />}
+            />
+
+            <Route
               path={`${FIELD_OPS_ROUTES.ADD_PRODUCT}/:orderId`}
               element={<DaybookScreenAddProduct />}
             />
@@ -227,6 +234,11 @@ export const AppNavigator: React.FC = () => {
             >
               <Route path=":customerId" element={<OfflineCartScreen />} />
             </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.LEDGER_VIEW}
+              element={<FieldOpsLedgerScreen />}
+            />
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

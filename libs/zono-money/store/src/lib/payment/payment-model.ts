@@ -10,6 +10,7 @@ export interface PaymentsRequest {
   inviteIds?: string;
   searchKey?: string;
   docType?: string;
+  status?: string;
 }
 
 export interface PaymentsResponse {
@@ -421,4 +422,16 @@ export type GenerateRazorpayLinkResponse = {
   upi_link: boolean;
   user_id: string;
   whatsapp_link: boolean;
+};
+
+export enum PaymentStatusEnum {
+  PAID = 'P',
+  SENT = 'SNT',
+  CONFIRM = 'CNF',
+}
+
+export const PaymentStatusNames = {
+  [PaymentStatusEnum.PAID]: 'Paid',
+  [PaymentStatusEnum.SENT]: 'Sent',
+  [PaymentStatusEnum.CONFIRM]: 'Confirmed',
 };

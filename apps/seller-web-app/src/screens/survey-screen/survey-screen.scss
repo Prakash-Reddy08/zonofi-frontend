@@ -68,6 +68,11 @@
   }
 }
 
+.custom-kabab-option.deactivate-item:hover {
+  background-color: #FCEBE7 !important;
+}
+
+
 .fixActionColumn.survey-data-table .generic-table.table tr td {
   background-color: transparent !important;
   border-bottom: 1px solid #f0f0f0 !important;
@@ -92,10 +97,7 @@
   background-color: #fff !important;
 }
 
-.fixActionColumn.survey-data-table
-  .generic-table.table
-  tr:hover
-  td:first-child {
+.fixActionColumn.survey-data-table .generic-table.table tr:hover td:first-child {
   background-color: #ebf6fd !important;
 }
 

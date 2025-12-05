@@ -187,6 +187,7 @@ const initialState: FiltersState = {
       Dispatch: [],
       Whatsapp: [],
     },
+    channelType: [],
     routes: [],
     customerSegment: [],
     teamMember: [],

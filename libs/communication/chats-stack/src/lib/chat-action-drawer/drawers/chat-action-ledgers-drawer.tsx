@@ -33,6 +33,7 @@ import {
   ChannelTypeEnum,
   getChannelById,
   useLazyDownloadLedgerQuery,
+  useLazyGetLedgerTrailBalanceSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -102,6 +103,8 @@ export const ChatActionsLedgersDrawer: React.FC<
   });
 
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const [trialBalanceSummaryAPI, trialBalanceSummaryAPIResponse] =
+    useLazyGetLedgerTrailBalanceSummaryQuery();
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
 
   const [fetchCustomerLedgers, fetchCustomerLedgersResponse] =
@@ -209,6 +212,13 @@ export const ChatActionsLedgersDrawer: React.FC<
       filter: JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] }),
     };
     fetchSummary(summaryPayload);
+
+    trialBalanceSummaryAPI({
+      sellerWorkspaceId: workspaceId,
+      inviteId: actionDrawer?.customerId || currentChannel?.customerId || '',
+      startDate: moment(fromDate).format('YYYY-MM-DD'),
+      endDate: moment(toDate).format('YYYY-MM-DD'),
+    });
   }, [fromDate, toDate]);
 
   const listItemProps = {
@@ -437,10 +447,19 @@ export const ChatActionsLedgersDrawer: React.FC<
         debitAmount: customer?.totalDebit,
         closingBalance: customer?.closingBalance,
         creditLimit: customer?.creditLimit,
-        outStandingBalance: customer?.outStandingBalance,
       });
     }
-  }, [summaryResponse]);
+    if (
+      trialBalanceSummaryAPIResponse?.isSuccess &&
+      trialBalanceSummaryAPIResponse?.data
+    ) {
+      setSummaryData((prev) => ({
+        ...prev,
+        outStandingBalance:
+          trialBalanceSummaryAPIResponse?.data?.closingBalance,
+      }));
+    }
+  }, [summaryResponse, trialBalanceSummaryAPIResponse]);
 
   const firstCardConfig = React.useMemo(() => {
     let heading =

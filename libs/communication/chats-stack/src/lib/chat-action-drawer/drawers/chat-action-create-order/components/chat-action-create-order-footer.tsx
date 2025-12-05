@@ -220,7 +220,13 @@ export const ChatActionCreateOrderFooter: React.FC<
                     }
                     if (e.key === 'Tab') {
                       e.currentTarget.blur();
-                      setFooterFocusedAction(FooterFocusedAction.CHECKOUT);
+                      if (orderStatus !== 'SubmittedByCustomer') {
+                        setFooterFocusedAction(
+                          isDraftOrder
+                            ? FooterFocusedAction.DRAFT
+                            : FooterFocusedAction.CHECKOUT
+                        );
+                      }
                     }
                     if (e.shiftKey && e.key === 'Tab') {
                       e.preventDefault();

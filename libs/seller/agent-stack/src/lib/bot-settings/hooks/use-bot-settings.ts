@@ -79,7 +79,7 @@ export const useBotSettings = () => {
     return `${chatWidgetDomain}/assets/launcher.js?workspaceId=${workspaceId}`;
   }, [chatWidgetDomain, workspaceId, qa_tail]);
   const widgetScript = useMemo(() => {
-    return `<script src='${chatWidgetUrl}'></script>`;
+    return `<script id="zotok-chat-widget-launcher" src='${chatWidgetUrl}'></script>`;
   }, [chatWidgetUrl]);
 
   const colors = [

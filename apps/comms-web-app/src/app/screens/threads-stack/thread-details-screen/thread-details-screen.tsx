@@ -43,6 +43,7 @@ interface threadDetailsScreenProps {
     content: string;
     onConfirm: () => void;
   }) => void;
+  setOpenAddMembersDrawer?: (args: { open: boolean; type: string }) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
 }
 
@@ -55,6 +56,7 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   onAddCustomer,
   onAddMembersClick,
   setTagCustomerWarningData,
+  setOpenAddMembersDrawer,
   setGroupCreationToast,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
@@ -273,8 +275,10 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             ) : (
               <GroupThreadDetails
                 onAddCustomer={onAddCustomer}
+                setOpenAddMembersDrawer={setOpenAddMembersDrawer}
                 onAddMembersClick={onAddMembersClick}
                 onClose={onClose}
+                onIdentifyPress={onIdentifyPress}
                 openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
                 setSelectedTab={setSelectedTab}
                 setTagCustomerWarningData={setTagCustomerWarningData}
