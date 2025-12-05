@@ -27,6 +27,7 @@ export const AudioBubble: React.FC<FileParams> = (props) => {
 
   const { handleMedia, isLoading } = useMediaHandler({
     ...props,
+    maxRetries: 0,
     onPlay: async (url: string) => {
       const audio = audioRef.current;
       if (!audio) return;
