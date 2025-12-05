@@ -26,7 +26,7 @@ import {
   updateGuestDetails,
 } from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
-import { ChatActionType } from '@zonofi/common';
+import { ChatActionType, splitPhoneNumber } from '@zonofi/common';
 
 interface AddMemberToGroupDrawerProps {
   addCustomersToRedux?: boolean;
@@ -117,7 +117,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   const selectActionButtonText = useMemo(() => {
     console.log(openAddMemberDrawer, 'return the openAddMember');
     if (openAddMemberDrawer?.type === 'edit') {
-      return 'Update Contanct';
+      return 'Update Contact';
     }
     switch (type) {
       case ChatActionType.CREATE_ORDER:
@@ -564,7 +564,10 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     <DrawerWrapperNew
       width="58%"
       open={openAddMemberDrawer?.open}
-      onClose={onClose}
+      onClose={() => {
+        onClose();
+        setPageNo(1);
+      }}
       variant="default"
     >
       <div className="add-member-to-group-drawer">
@@ -583,7 +586,10 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             src={SHARED_SVGS.CloseIconNew}
             alt=""
             className="add-member-to-group-drawer-header-icon"
-            onClick={onClose}
+            onClick={() => {
+              onClose();
+              setPageNo(1);
+            }}
           />
         </div>
         <div className="add-member-to-group-drawer-body">
@@ -649,8 +655,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             {openAddMemberDrawer?.type === 'edit' ? (
               <div className="add-member-to-group-drawer-footer-edit">
                 <span className="add-member-to-group-drawer-footer-edit-title primary-font-regular">
-                  Can't find a customer for given number for{' '}
-                  {nonPlatformCustomerData?.phoneNumber} Add as new.
+                  Can't find a customer for given number for +
+                  {phoneData?.dialCode} {phoneData?.phone}? Add as new.
                 </span>
                 <ZoButton
                   onClick={() => {
