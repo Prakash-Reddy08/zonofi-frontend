@@ -41,19 +41,28 @@ interface GroupThreadDetailsProps {
     displayName: string,
     phoneNumber: string
   ) => void;
+  selectedTab: SelectedTabEnum;
+  setOpenTabContent: (open: boolean) => void;
   setSelectedTab: (tab: SelectedTabEnum) => void;
   setOpenAddMembersDrawer?: (args: { open: boolean; type: string }) => void;
-
-  setTagCustomerWarningData?: ({
+  setTagCustomerWarningData: ({
     open,
     content,
+    isLoading,
     onConfirm,
   }: {
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  tagCustomerWarningData: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  };
 }
 
 export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
@@ -62,10 +71,13 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
   onClose,
   onIdentifyPress,
   openSalesTeamMemberDrawer,
+  setOpenTabContent,
+  selectedTab,
   setSelectedTab,
   setTagCustomerWarningData,
   setGroupCreationToast,
   setOpenAddMembersDrawer,
+  tagCustomerWarningData,
 }) => {
   const {
     bottomListItems,
@@ -95,13 +107,19 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     subTypeError,
     existenChannelSubType,
   } = useGroupThreadDetails({
+    selectedTab,
+    setOpenTabContent,
     setSelectedTab,
     setTagCustomerWarningData,
     setGroupCreationToast,
+    tagCustomerWarningData,
   });
+
+  console.log('test :re-renders check');
 
   const MEMBER_MENU_OPTIONS = [
     {
+      id: 'find-and-update-customer',
       title: 'Find & Update Customer',
       icon: SHARED_SVGS.SearchIconNew,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
@@ -128,6 +146,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       showFor: ['nonPlatform'],
     },
     {
+      id: 'add-as-customer',
       title: 'Add as customer',
       icon: SHARED_SVGS.AddCustomerIcon,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
@@ -143,6 +162,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       showFor: ['nonPlatform'],
     },
     {
+      id: 'add-as-team-member',
       title: 'Add as team member',
       icon: SHARED_SVGS.AddCircleBlackIcon,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
@@ -158,11 +178,18 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       showFor: ['nonPlatform'],
     },
     {
+      id: 'remove-from-group',
       title: 'Remove from group',
       titleColor: '#DD360C',
       icon: SHARED_SVGS.CircleMinusRedIcon,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
-        onRemoveCustomerFromGroup(id || '');
+        setTagCustomerWarningData?.({
+          open: true,
+          content: `Are you sure you want to remove ${displayName} from this group?`,
+          onConfirm: () => {
+            onRemoveCustomerFromGroup(id || '');
+          },
+        });
       },
       showFor: ['customer', 'teamMember', 'companyTeamMember', 'nonPlatform'],
     },
@@ -504,8 +531,13 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
 
                   const userType = section.getUserType(item);
 
-                  const visibleOptions = MEMBER_MENU_OPTIONS.filter((opt) =>
-                    opt.showFor.includes(section.type)
+                  const visibleOptions = MEMBER_MENU_OPTIONS.filter(
+                    (opt) =>
+                      opt.showFor.includes(section.type) &&
+                      !(
+                        channelSubtype === 'CUST' &&
+                        opt.id === 'remove-from-group'
+                      )
                   );
 
                   return (
