@@ -151,6 +151,7 @@ const TabContents: React.FC<{
     latestMessageTimeToken = '0',
     threadTags = [],
     channelSubType,
+    customerName,
   } = tab || {};
   const unreadMessages = useAppSelector(getChannelUnreadMesssageCount(tab?.id));
   const dateTime = useMemo(
@@ -184,6 +185,11 @@ const TabContents: React.FC<{
       {subtypeTag && (
         <div className="tags-list">
           <ThreadTag {...subtypeTag} />
+        </div>
+      )}
+      {channelSubType === GroupSubTypeEnum.CUST && customerName && (
+        <div className="thread-customer-name text-ellipsis primary-font-regular">
+          {customerName}
         </div>
       )}
       <div className="contents-row">
@@ -278,7 +284,10 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
         threadId === currentThread ? 'selected' : ''
       }`}
       style={{
-        height: size ? `${size}px` : undefined,
+        height:
+          channelSubType !== GroupSubTypeEnum.CUST && size
+            ? `${size}px`
+            : undefined,
         transform: start ? `translateY(${start}px)` : undefined,
       }}
       data-channel-id={threadId}
