@@ -73,17 +73,14 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         ];
   const threadsData = useAppSelector(threadSelector);
 
-  /** Estimate row height for virtualizer */
-  const estimateSize = useCallback(
-    () => (type === ChannelTypeEnum.ISSUETHREAD ? 78 : 72),
-    [type]
-  );
-
   const rowVirtualizer = useVirtualizer({
     count: thData.length,
     getScrollElement: () => listRef.current,
-    estimateSize,
-    measureElement: (element) => element.getBoundingClientRect().height,
+    estimateSize: useCallback(() => 76, []),
+    measureElement: useCallback(
+      (el: any) => el.getBoundingClientRect().height,
+      []
+    ),
     overscan: 5,
   });
 
@@ -236,10 +233,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
             <ThreadsTab
               key={thread.id}
               tab={thread}
-              size={virtualItem.size}
-              start={virtualItem.start}
-              dataChannelId={thread.id}
-              data-index={virtualItem.index}
+              virtualItem={virtualItem}
+              measureElement={rowVirtualizer.measureElement}
             />
           );
         })}
