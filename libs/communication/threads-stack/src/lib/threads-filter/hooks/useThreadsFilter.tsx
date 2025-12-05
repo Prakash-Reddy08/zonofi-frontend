@@ -618,7 +618,7 @@ export const useThreadsFilter = () => {
         channelType: ['C', 'WAHA', 'WAGR'],
       }));
     }
-  }, []);
+  }, [listThreadFiltersResponse]);
 
   const getTransactionTypeFilters = useMemo(() => {
     let result: any[] = [];
@@ -1015,10 +1015,10 @@ export const useThreadsFilter = () => {
     if (open) {
       let channelType =
         threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
-          ? 'C'
+          ? ['C', 'WAHA', 'WAGR']
           : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-            ? 'THT'
-            : 'THG';
+            ? ['THT']
+            : ['THG'];
       listThreadFilters({
         workspaceId,
         body: {

@@ -249,7 +249,7 @@ export interface ThreadFiltersRequest {
   workspaceId: string;
   body: {
     filter: {
-      channelType: string;
+      channelType: string | string[];
       status?: Record<string, string[]>;
     };
   };
