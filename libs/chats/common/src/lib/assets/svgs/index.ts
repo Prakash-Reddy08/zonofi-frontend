@@ -81,6 +81,8 @@ import PlayIcon from './play_icon.svg';
 import PauseIcon from './pause_icon.svg';
 import DownloadIcon from './download_icon.svg';
 import BlueCheck from './blue-check.svg';
+import GroupCards from './group-cards.svg';
+import GroupUser from './group-user.svg?component';
 
 export const ChatSVGS = {
   BlueCheck,
@@ -163,4 +165,6 @@ export const ChatSVGS = {
   Tag: TagBlackOutline,
   Send,
   FileUpload,
+  GroupCards,
+  GroupUser,
 };
