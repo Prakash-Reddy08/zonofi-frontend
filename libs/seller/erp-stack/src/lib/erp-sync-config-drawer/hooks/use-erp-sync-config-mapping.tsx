@@ -178,10 +178,13 @@ export const useErpSyncConfigMapping = ({
                       ...prevState,
                       [columnDbName]:
                         prevState[columnDbName]?.map((f, i) =>
-                          i === fieldIndex ? { ...f, value: newValue } : f
+                          i === fieldIndex
+                            ? { ...f, error: false, value: newValue }
+                            : f
                         ) ?? [],
                     }));
                   }}
+                  error={field?.error}
                 />
               </div>
             ),
@@ -232,9 +235,26 @@ export const useErpSyncConfigMapping = ({
         error: false,
       };
     });
-
+    const updatedFieldMappingsData = Object.fromEntries(
+      Object.entries(fieldMappingsData).map(([key, value]) => {
+        return [
+          key,
+          value?.map((i) => {
+            if (i?.required && isEmpty(i?.value)) {
+              requiredFieldsMapped = false;
+              return { ...i, error: true };
+            }
+            return {
+              ...i,
+              error: false,
+            };
+          }),
+        ];
+      })
+    );
     if (!requiredFieldsMapped) {
       setListData(temp);
+      setFieldMappingsData(updatedFieldMappingsData);
       return;
     }
 
@@ -361,7 +381,8 @@ export const useErpSyncConfigMapping = ({
         masterColumnNames,
         mandatoryColumns,
         orderNotes,
-        fieldMapping,
+        fieldMappings,
+        mandatoryFields,
       } = data || {};
 
       if (!Object.values(masterColumnNames).length) {
@@ -522,8 +543,9 @@ export const useErpSyncConfigMapping = ({
 
       setListData([...newListData]);
       const convertedFieldMappingData: FieldMappingsData = {};
-      if (fieldMapping) {
-        Object.entries(fieldMapping).forEach(([key, value]) => {
+      if (fieldMappings) {
+        Object.entries(fieldMappings).forEach(([key, value]) => {
+          const requiredFields = mandatoryFields?.mandatoryFields[key];
           convertedFieldMappingData[key] = Object.entries(value).map(
             ([subKey, subValue]) => ({
               label: subKey,
@@ -532,6 +554,8 @@ export const useErpSyncConfigMapping = ({
                 'fieldMapping' in columnMapping
                   ? (columnMapping?.fieldMapping?.[key]?.[subValue] ?? '')
                   : '',
+              error: false,
+              required: requiredFields?.includes(subValue),
             })
           );
         });

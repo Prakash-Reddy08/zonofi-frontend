@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 export const MappingInputRow = ({
   value,
   onChange,
+  error,
 }: {
   value: string;
   onChange: (val: string) => void;
+  error: boolean;
 }) => {
   const [localValue, setLocalValue] = useState(value || '');
 
@@ -31,6 +33,9 @@ export const MappingInputRow = ({
         placeholder: 'Enter',
         onChange: (e) => setLocalValue(e.target.value), // Fast local update
       }}
+      error={error}
+      helperText={error ? 'This is a required field' : ''}
+      helperTextProps={{ style: { color: 'red' } }}
     />
   );
 };

@@ -911,11 +911,12 @@ export interface GetErpColumnMappingResponse {
   mappedFields: MappedFields;
   notMappedFields: NotMappedFields;
   mandatoryColumns: MandatoryColumns;
+  mandatoryFields: MandatoryFields;
   fileColumnNames: string[];
   fileData: any[];
   headerRowNumber?: number;
   orderNotes: Record<any, string>;
-  fieldMapping: Record<string, Record<string, string>>;
+  fieldMappings: Record<string, Record<string, string>>;
 }
 
 export interface MappedFields {
@@ -928,6 +929,9 @@ export interface NotMappedFields {
 
 export interface MandatoryColumns {
   mandatoryColumns: string[];
+}
+export interface MandatoryFields {
+  mandatoryFields: Record<string, string[]>;
 }
 
 export interface UpdateColumnMappingRequest {
@@ -1000,6 +1004,8 @@ export interface FieldMappingsData {
     label: string;
     value: string;
     masterKey: string;
+    error: boolean;
+    required: boolean;
   }[];
 }
 export interface UpdateErpSyncSettingsResponse {
