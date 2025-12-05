@@ -112,6 +112,13 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             mobile: phoneNumber,
           })
         );
+        dispatch(
+          updateNonPlatformCustomerData({
+            id: id,
+            displayName: displayName,
+            phoneNumber: phoneNumber,
+          })
+        );
         setOpenAddMembersDrawer &&
           setOpenAddMembersDrawer({
             open: true,
@@ -222,10 +229,11 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       <div
         className="group-thread-details-header"
         style={{
-          paddingBottom: channelSubtype === GroupSubTypeEnum.CUST ? 0 : 14,
+          paddingBottom:
+            existenChannelSubType === GroupSubTypeEnum.CUST ? 0 : 14,
         }}
       >
-        {channelSubtype === GroupSubTypeEnum.CUST ? (
+        {existenChannelSubType === GroupSubTypeEnum.CUST ? (
           <div className="group-thread-details-header-tabs">
             {tabs.map((tab, index) => (
               <div
@@ -284,11 +292,12 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         </div>
       </div>
 
-      {selectedDetailsTab === 0 && channelSubtype === GroupSubTypeEnum.CUST && (
-        <ThreadSummary onIdentifyPress={onIdentifyPress} />
-      )}
+      {selectedDetailsTab === 0 &&
+        existenChannelSubType === GroupSubTypeEnum.CUST && (
+          <ThreadSummary onIdentifyPress={onIdentifyPress} />
+        )}
       {(selectedDetailsTab === 1 ||
-        channelSubtype !== GroupSubTypeEnum.CUST) && (
+        existenChannelSubType !== GroupSubTypeEnum.CUST) && (
         <div className="group-thread-details-body">
           <div className="group-info">
             {profilePic ? (
