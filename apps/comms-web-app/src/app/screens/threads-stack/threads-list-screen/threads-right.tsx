@@ -72,6 +72,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   const [tabSelection, setTabSelection] = React.useState('');
   const currentChannel = useAppSelector(getCurrentChannel);
   const channelType = currentChannel?.type;
+  const channelSubType = currentChannel?.channelSubType;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const showOrderDrawer = useMemo(() => {
     return (
@@ -180,6 +181,7 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           isBackShow={viewportWidth <= 766}
           onIdentifyPress={onIdentifyPress}
           channelType={channelType as ChannelTypeEnum}
+          channelSubType={channelSubType}
           openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
           onAddCustomer={onAddCustomer}
           onAddMembersClick={onAddMembersClick}

@@ -476,19 +476,21 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               <span className="group-members-header-text primary-font-regular">
                 Members ({totalCount})
               </span>
-              <div
-                className="group-members-header-btn"
-                onClick={() => onAddMembersClick?.()}
-              >
-                <img
-                  src={SHARED_SVGS.AddCircle}
-                  alt="add-icon"
-                  className="group-members-header-btn-icon"
-                />
-                <span className="group-members-header-btn-text primary-font-regular">
-                  Add
-                </span>
-              </div>
+              {channelSubtype !== 'CUST' && (
+                <div
+                  className="group-members-header-btn"
+                  onClick={() => onAddMembersClick?.()}
+                >
+                  <img
+                    src={SHARED_SVGS.AddCircle}
+                    alt="add-icon"
+                    className="group-members-header-btn-icon"
+                  />
+                  <span className="group-members-header-btn-text primary-font-regular">
+                    Add
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="group-members-list">
