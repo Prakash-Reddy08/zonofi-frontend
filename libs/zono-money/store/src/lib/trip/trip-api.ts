@@ -52,7 +52,7 @@ export const tripApi = zonoApi.injectEndpoints({
           body: arg.body,
         };
       },
-      invalidatesTags: ['trip-clockout'],
+      invalidatesTags: ['trip'],
     }),
     tripClockInHistory: builder.query<
       TripClockInHistoryResponse,

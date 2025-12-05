@@ -86,5 +86,5 @@ export const zonoApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_API,
   baseQuery: baseQueryWithReAuth,
   endpoints: () => ({}),
-  tagTypes: ['User', 'CustomerInvite', 'FiledOps', 'trip-clockout'],
+  tagTypes: ['User', 'CustomerInvite', 'FiledOps', 'trip'],
 });
