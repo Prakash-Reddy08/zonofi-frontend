@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use 'sass:math';
 
 /* ************************
 ** Variables
@@ -81,6 +82,24 @@ $font-size-ratios-1441: (
   }
 }
 
+@mixin generate-square-avatar-sizes($sizes) {
+  @each $variant, $size in $sizes {
+    .pn-avatar-square__#{$variant} {
+      height: #{$size};
+      width: #{$size};
+      border-radius: math.floor(math.div($size, 5));
+    }
+  }
+}
+
+@mixin generate-group-avatar-icon-sizes($sizes) {
+  @each $variant, $size in $sizes {
+    .pn-avatar-group-icon__#{$variant} {
+      height: $size * 0.75;
+    }
+  }
+}
+
 /* ************************
 ** Media Queries
 ** ********************* */
@@ -89,12 +108,16 @@ $font-size-ratios-1441: (
   @include generate-avatar-font-sizes($avatar-sizes, $font-size-ratios);
   @include generate-bot-avatar-sizes($avatar-sizes, $font-size-ratios);
   @include generate-avatar-sizes($avatar-sizes);
+  @include generate-square-avatar-sizes($avatar-sizes);
+  @include generate-group-avatar-icon-sizes($avatar-sizes);
 }
 
 @media screen and (min-width: 1367px) and (max-width: 1440px) {
   @include generate-avatar-font-sizes($avatar-sizes-1367, $font-size-ratios);
   @include generate-bot-avatar-sizes($avatar-sizes-1367, $font-size-ratios);
   @include generate-avatar-sizes($avatar-sizes-1367);
+  @include generate-square-avatar-sizes($avatar-sizes-1367);
+  @include generate-group-avatar-icon-sizes($avatar-sizes-1367);
 }
 
 @media screen and (min-width: 1441px) {
@@ -107,6 +130,8 @@ $font-size-ratios-1441: (
     $font-size-ratios-1441
   );
   @include generate-avatar-sizes($avatar-sizes-1441);
+  @include generate-square-avatar-sizes($avatar-sizes-1441);
+  @include generate-group-avatar-icon-sizes($avatar-sizes-1441);
 }
 
 /* ************************
@@ -116,12 +141,19 @@ $font-size-ratios-1441: (
 .pn-avatar {
   align-items: center;
   justify-content: center;
-  border-radius: var(--avatar__borderRadius);
   display: var(--avatar__display);
   flex: none;
-  justify-content: center;
   margin: var(--avatar__margin);
   margin-left: 0;
+
+  &-wrapper {
+    display: flex;
+    flex-direction: row;
+  }
+
+  &--circle {
+    border-radius: var(--avatar__borderRadius);
+  }
 
   &.bot-avatar {
     background-color: #f4f0ff;
@@ -143,7 +175,7 @@ $font-size-ratios-1441: (
   }
 
   .avatar-image {
-    border-radius: 90px;
+    border-radius: var(--avatar__borderRadius);
   }
 }
 
