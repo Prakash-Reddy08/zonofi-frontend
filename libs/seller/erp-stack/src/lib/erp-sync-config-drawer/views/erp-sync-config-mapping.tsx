@@ -67,7 +67,9 @@ export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
             sx={{
               borderRadius: 1.5, // 6px = 1.5 * 4
               minWidth: 300,
+              fontSize: 14,
             }}
+            className="primary-font-regular"
           >
             {mastersDropdownOptions.map(({ key, label, value }) => (
               <MenuItem key={key} value={value || label}>
@@ -78,7 +80,7 @@ export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
         </div>
       </div>
       {getErpColumnMappingResponse?.isLoading ? (
-        <TableSkeleton columnCount={5} />
+        <TableSkeleton columnCount={3} />
       ) : error ? (
         <div className="erp-config-error">
           <span className="primary-font-regular">Something went wrong!</span>

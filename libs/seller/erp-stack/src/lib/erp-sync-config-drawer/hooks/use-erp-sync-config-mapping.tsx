@@ -543,7 +543,7 @@ export const useErpSyncConfigMapping = ({
 
       setListData([...newListData]);
       const convertedFieldMappingData: FieldMappingsData = {};
-      if (fieldMappings) {
+      if (fieldMappings && columnMapping) {
         Object.entries(fieldMappings).forEach(([key, value]) => {
           const requiredFields = mandatoryFields?.mandatoryFields[key];
           convertedFieldMappingData[key] = Object.entries(value).map(
