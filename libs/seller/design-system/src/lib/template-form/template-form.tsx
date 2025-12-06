@@ -491,7 +491,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     field: string,
     value: any
   ) => {
-    console.log('check477', componentType, cardIndex, field, value);
     const cardComponents = components?.find(
       (component) => component?.type === 'CAROUSEL'
     ) as CarouselComponent;
@@ -629,7 +628,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         }
         return component;
       });
-      console.log('check477', updatedComponents);
       dispatch(updateTemplateComponents(updatedComponents as ComponentType[]));
     } else {
       const updatedComponents = components?.map((component) => {
@@ -1606,7 +1604,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               type: component?.type,
               cards: Array.from({ length: Number(numberOfCards) }).map(
                 (_, i) => {
-                  cardComponents?.map((component) => {
+                  return cardComponents?.map((component) => {
                     if (component?.type === ComponentTypeEnum.BODY) {
                       const text = String(component?.text || ''); // Safe conversion
                       if (!text.trim()) return null;
@@ -1699,7 +1697,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         })
         .filter(Boolean),
     };
-
+    console.log('check477', cardComponents, updatedJsonData);
     setUpdatedJson(updatedJsonData);
   }, [templateName, templateLanguage, templateCategory, components]);
 
