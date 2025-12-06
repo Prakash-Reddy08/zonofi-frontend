@@ -3,12 +3,14 @@ interface LedgerRowOpeningProps {
   date: string;
   debit: number | undefined;
   credit: number | undefined;
+  isTrialBalanceLoading?: boolean;
 }
 
 export const LedgerRowOpening: React.FC<LedgerRowOpeningProps> = ({
   date,
   debit,
   credit,
+  isTrialBalanceLoading = false,
 }) => {
   return (
     <div className="ledger-grid ledger-view-opening font-semibold">

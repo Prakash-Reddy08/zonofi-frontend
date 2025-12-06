@@ -4,25 +4,85 @@ import {
   LedgerRowHeader,
   LedgerRowOpening,
 } from '../ledger-row';
+import {
+  GetLedgerTrailBalanceSummaryResponse,
+  PartyAccountBook,
+} from '@zonofi/zono-money-store';
+import {
+  EndListView,
+  ListSkeleton,
+  SpinnerLoader,
+  useScroll,
+} from '@zonofi/seller-hub';
 import './ledger-view.scss';
+import moment from 'moment';
 
-export interface LedgerViewProps {}
+export interface LedgerViewProps {
+  ledgerListData?: PartyAccountBook[];
+  trialBalanceSummary?: GetLedgerTrailBalanceSummaryResponse;
+  onScroll?: () => void;
+  isEndOfList?: boolean;
+  isLedgerListLoading?: boolean;
+  isTrialBalanceSummaryLoading?: boolean;
+  lastItemRef?: React.RefObject<HTMLDivElement>;
+  creditLimit?: number;
+}
 
-export const LedgerView: React.FC<LedgerViewProps> = () => {
+export const LedgerView: React.FC<LedgerViewProps> = ({
+  ledgerListData = [] as PartyAccountBook[],
+  trialBalanceSummary = {} as GetLedgerTrailBalanceSummaryResponse,
+  onScroll = () => {},
+  isEndOfList = false,
+  isLedgerListLoading = false,
+  isTrialBalanceSummaryLoading = false,
+  lastItemRef = null,
+  creditLimit = 0,
+}) => {
+  const { handleTouchEnd, handleTouchMove, handleTouchStart, scrollRef } =
+    useScroll();
   return (
     <div className="ledger-view-container">
       <LedgerRowHeader rows={['Ledger', 'Debit', 'Credit']} />
-      <LedgerRowOpening credit={undefined} debit={2062261.7} date={'21 Oct'} />
-      <div className="ledger-view-content-wrapper">
-        <LedgerRowContent
-          date={'21 Oct'}
-          credit={undefined}
-          debit={2062261.7}
-          paymentId="CN/25-26/KAL/251002"
-          status="Credit Note"
-        />
+      <LedgerRowOpening
+        credit={creditLimit}
+        debit={trialBalanceSummary?.openingBalance}
+        date={'21 Oct'}
+        isTrialBalanceLoading={isTrialBalanceSummaryLoading}
+      />
+      <div
+        className="ledger-view-content-wrapper"
+        onScroll={onScroll}
+        ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        {isLedgerListLoading ? (
+          <ListSkeleton />
+        ) : (
+          <div className="ledger-view-content font-semibold">
+            {ledgerListData?.map((ledger) => (
+              <LedgerRowContent
+                date={moment(ledger?.transactionDate)?.format('Do MMM')}
+                credit={ledger.creditAmount}
+                debit={ledger.debitAmount}
+                paymentId={ledger.paymentId ?? ledger?.docNumber ?? ''}
+                status={ledger.transactionType}
+              />
+            ))}
+          </div>
+        )}
+        <div ref={lastItemRef} className="ledger-view-content-last-item" />
+        {!isEndOfList && <SpinnerLoader />}
       </div>
-      <LedgerRowClosing closingBalance={2263512.63} />
+      <LedgerRowClosing
+        closingBalance={
+          typeof trialBalanceSummary?.closingBalance === 'string'
+            ? trialBalanceSummary?.closingBalance.slice(2)
+            : trialBalanceSummary?.closingBalance
+        }
+        isTrialBalanceLoading={isTrialBalanceSummaryLoading}
+      />
     </div>
   );
 };
