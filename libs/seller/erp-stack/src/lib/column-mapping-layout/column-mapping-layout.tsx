@@ -2,10 +2,10 @@ import React, { useContext } from 'react';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ERPGridView } from './grid-view';
-import { ListData } from '@zonofi/seller-rtk-store';
+import { FieldMappingsData, ListData } from '@zonofi/seller-rtk-store';
 import { LinearProgress } from '@mui/material';
 import './column-mapping-layout.scss';
-import { ColumnMappingDropDown, TextPair } from '../helpers';
+import { ColumnMappingDropDown, MappingInputRow, TextPair } from '../helpers';
 import { ZoInputText, ZoTooltip } from '@zonofi/zo-components';
 
 interface ColumnMappingProps {
@@ -24,6 +24,8 @@ interface ColumnMappingProps {
   percentage: number;
   rowNumber: number;
   onRowNumberChange: (rowNumber: number) => void;
+  fieldMappingsData?: FieldMappingsData;
+  onChangeFieldMapping?: (val: string, item: ListData, index: number) => void;
 }
 
 export const ColumnMappingLayout: React.FC<ColumnMappingProps> = ({
@@ -42,13 +44,16 @@ export const ColumnMappingLayout: React.FC<ColumnMappingProps> = ({
   percentage = 0,
   rowNumber,
   onRowNumberChange,
+  fieldMappingsData,
+  onChangeFieldMapping,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const getData = () => {
-    return listData?.map((item, index) => {
+    const result: any = [];
+    listData?.forEach((item, index) => {
       const firstText = item?.masterColumnLabel + (item?.required ? '*' : '');
-      return {
+      result.push({
         sNo: index + 1,
         masterColumns: (
           <div className="mapping-master-column">
@@ -71,8 +76,41 @@ export const ColumnMappingLayout: React.FC<ColumnMappingProps> = ({
             error={item?.error}
           />
         ),
-      };
+      });
+      if (
+        item?.columnDbName &&
+        fieldMappingsData &&
+        fieldMappingsData[item?.columnDbName]
+      ) {
+        fieldMappingsData[item?.columnDbName]?.forEach((field, fieldIndex) => {
+          result.push({
+            sNo: '',
+            masterColumns: (
+              <div className="erp-mapping-master-column">
+                <TextPair
+                  firstText={field?.label}
+                  style={{ display: 'flex', flexDirection: 'column' }}
+                />
+              </div>
+            ),
+            arrow: <img src={Z_SVGS.RightArrow} alt="" />,
+            fileColumns: (
+              <div className="erp-mapping-input-container">
+                <MappingInputRow
+                  value={field?.value}
+                  onChange={(newValue) => {
+                    onChangeFieldMapping &&
+                      onChangeFieldMapping(newValue, item, fieldIndex);
+                  }}
+                  error={field?.error}
+                />
+              </div>
+            ),
+          });
+        });
+      }
     });
+    return result;
   };
 
   return (
@@ -84,7 +122,9 @@ export const ColumnMappingLayout: React.FC<ColumnMappingProps> = ({
             left={['heading']}
             right={['other']}
             heading={{
-              text: `${activeMaster} Column Mapping`,
+              text: activeMaster
+                ? `${activeMaster} Column Mapping`
+                : 'Column Mapping',
             }}
             subHeading={{
               text: 'Map Zotok master data columns with uploaded file columns',
