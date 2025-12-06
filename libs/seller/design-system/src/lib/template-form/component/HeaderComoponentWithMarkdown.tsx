@@ -185,7 +185,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
           })
         );
         console.log('*files[0] : ', files[0]);
-        if (files[0] && (files[0]?.file?.size as number) / (1024 * 1024) <= 5) {
+        if (
+          files[0] &&
+          (files[0]?.file?.size as number) / (1024 * 1024) <= 15
+        ) {
           console.log(
             'Uploaded File Size : ',
             (files[0]?.file?.size as number) / (1024 * 1024)
@@ -261,7 +264,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
         ? foundComponentHeader?.text
         : '')
     ) {
-      handleTextChange(ComponentTypeEnum.HEADER, headerValue);
+      // handleTextChange(ComponentTypeEnum.HEADER, headerValue);
     }
   }, [headerValue]);
 
@@ -282,12 +285,12 @@ export const HeaderComponentWithMarkdown: React.FC<{
       'foundComponentHeader example value : ',
       foundComponentHeader?.example?.header_handle?.[0]
     );
-    setHeaderValue(
-      (foundComponentHeader &&
-        'text' in foundComponentHeader &&
-        foundComponentHeader?.text) ||
-        ''
-    );
+    // setHeaderValue(
+    //   (foundComponentHeader &&
+    //     'text' in foundComponentHeader &&
+    //     foundComponentHeader?.text) ||
+    //     ''
+    // );
   }, [selectedHeaderFormat, foundComponentHeader]);
 
   return (
@@ -297,11 +300,6 @@ export const HeaderComponentWithMarkdown: React.FC<{
         flexDirection: 'column',
         gap: '24px',
         alignItems: 'flex-start',
-        background: 'white',
-        padding: '16px',
-        boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
-        borderRadius: '8px',
-        boxSizing: 'border-box',
         width: '100%',
       }}
     >
@@ -364,7 +362,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
                   inputFieldProps={{
                     onChange: (e) => {
                       setHeaderValue(e.target.value);
-                      handleTextChange(ComponentTypeEnum.HEADER, headerValue);
+                      handleTextChange(
+                        ComponentTypeEnum.HEADER,
+                        e.target.value
+                      );
                     },
                   }}
                   customZoInputContainerStyle={{

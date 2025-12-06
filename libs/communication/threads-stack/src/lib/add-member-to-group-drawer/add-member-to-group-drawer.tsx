@@ -26,7 +26,7 @@ import {
   updateGuestDetails,
 } from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
-import { ChatActionType } from '@zonofi/common';
+import { ChatActionType, splitPhoneNumber } from '@zonofi/common';
 
 interface AddMemberToGroupDrawerProps {
   addCustomersToRedux?: boolean;
@@ -114,10 +114,14 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     resetTrigger,
   });
 
+  const phoneData = splitPhoneNumber(
+    nonPlatformCustomerData?.phoneNumber || ''
+  );
+
   const selectActionButtonText = useMemo(() => {
     console.log(openAddMemberDrawer, 'return the openAddMember');
     if (openAddMemberDrawer?.type === 'edit') {
-      return 'Update Contanct';
+      return 'Update Contact';
     }
     switch (type) {
       case ChatActionType.CREATE_ORDER:
@@ -383,6 +387,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
 
       const customerItem = item as CustomerData;
       const isActiveCustomer = customerItem.isActive === 1;
+      const physicalAddress = JSON.parse(customerItem.physicalAddress || '{}');
+      const customerPhoneData = splitPhoneNumber(customerItem?.mobile || '');
 
       return {
         customerName: {
@@ -425,7 +431,9 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 <div className="team-member-container-right-extra primary-font-regular">
                   <span>{customerItem?.name}</span>
                   <span>•</span>
-                  <span>{customerItem.mobile}</span>
+                  <span>
+                    {customerPhoneData.dialCode} {customerPhoneData.phone}
+                  </span>
                 </div>
               </div>
             </div>
@@ -506,7 +514,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         // />
 
         customerCode: customerItem.distributorCode || '-',
-        address: customerItem.physicalAddress?.address1 ?? '-',
+        address: physicalAddress?.address1 ?? '-',
         action: (
           <div
             className="team-member-action"
@@ -564,7 +572,10 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     <DrawerWrapperNew
       width="58%"
       open={openAddMemberDrawer?.open}
-      onClose={onClose}
+      onClose={() => {
+        onClose();
+        setPageNo(1);
+      }}
       variant="default"
     >
       <div className="add-member-to-group-drawer">
@@ -583,7 +594,10 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             src={SHARED_SVGS.CloseIconNew}
             alt=""
             className="add-member-to-group-drawer-header-icon"
-            onClick={onClose}
+            onClick={() => {
+              onClose();
+              setPageNo(1);
+            }}
           />
         </div>
         <div className="add-member-to-group-drawer-body">
@@ -649,8 +663,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             {openAddMemberDrawer?.type === 'edit' ? (
               <div className="add-member-to-group-drawer-footer-edit">
                 <span className="add-member-to-group-drawer-footer-edit-title primary-font-regular">
-                  Can't find a customer for given number for{' '}
-                  {nonPlatformCustomerData?.phoneNumber} Add as new.
+                  Can't find a customer for given number for
+                  {phoneData?.dialCode} {phoneData?.phone}? Add as new.
                 </span>
                 <ZoButton
                   onClick={() => {

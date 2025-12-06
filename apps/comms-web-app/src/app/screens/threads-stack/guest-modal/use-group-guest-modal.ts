@@ -9,7 +9,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
 
-export const useGroupGuestModal = ({ setUpdateGuestModal }) => {
+export const useGroupGuestModal = ({
+  setUpdateGuestModal,
+  setGroupCreationToast,
+  setOpenAddMembersDrawer,
+}) => {
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
   const [updateGroupMembersReq, updateGroupMemberResponse] =
@@ -30,6 +34,7 @@ export const useGroupGuestModal = ({ setUpdateGuestModal }) => {
     name: '',
     guestMobile: '',
   });
+
   const [guestName, setGuestName] = useState<string>('');
   useEffect(() => {
     getCustomerDetails({
@@ -44,7 +49,14 @@ export const useGroupGuestModal = ({ setUpdateGuestModal }) => {
 
   useEffect(() => {
     if (updateGroupMemberResponse?.isSuccess) {
-      toast.success('Successfully updated');
+      setGroupCreationToast?.({
+        display: true,
+        message: 'Customer updated and added to group',
+      });
+      setOpenAddMembersDrawer({
+        open: false,
+        type: 'new',
+      });
       setUpdateGuestModal(false);
     }
   }, [updateGroupMemberResponse]);

@@ -72,12 +72,14 @@ export const GroupMember: React.FC<GroupMemberProps> = ({
         </div>
       </div>
 
-      <img
-        src={SHARED_SVGS.DotmenuIcon}
-        alt="options-icon"
-        className="group-member-options"
-        onClick={handleMenuOpen}
-      />
+      {menuOptions?.length > 0 && (
+        <img
+          src={SHARED_SVGS.DotmenuIcon}
+          alt="options-icon"
+          className="group-member-options"
+          onClick={handleMenuOpen}
+        />
+      )}
 
       <Menu
         anchorEl={anchorEl}

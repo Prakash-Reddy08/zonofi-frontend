@@ -145,6 +145,9 @@ export const useTemplateCreateOrUpdate = () => {
   const [uploadedFile, setUploadedFile] = useState<
     FileUploadOutput | any | undefined
   >();
+  const [cardUploadedFile, setCardUploadedFile] = useState<
+    FileUploadOutput | any | undefined
+  >();
   const [wabaTemplateDetails, setWabaTemplateDetails] =
     useState<TemplateListResponse>(defaultWabaTemplateResponse);
   const [headerMedia, setHeaderMedia] = useState<{
@@ -297,6 +300,8 @@ export const useTemplateCreateOrUpdate = () => {
     templateCustomResponse,
     uploadedFile,
     setUploadedFile,
+    cardUploadedFile,
+    setCardUploadedFile,
     wabaTemplateDetails,
     selectedPrincipal,
     screen,

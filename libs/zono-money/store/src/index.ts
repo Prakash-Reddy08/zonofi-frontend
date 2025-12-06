@@ -25,3 +25,4 @@ export * from './lib/field-ops';
 export * from './lib/app';
 export * from './lib/helpers';
 export * from './lib/ledger';
+export * from './lib/trip';

@@ -94,17 +94,13 @@ export const usePaymentList = () => {
         appliedFilters.listFilter?.[ListFilterKey.PaymentMode];
 
       getPaymentListApi({
-        endDate: `${moment(appliedDateRange?.endDate).format(
-          'YYYY-MM-DD'
-        )} 23:59:59`,
-        startDate: `${moment(appliedDateRange?.startDate).format(
-          'YYYY-MM-DD'
-        )} 00:00:00`,
+        endDate: `${moment(appliedDateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
+        startDate: `${moment(appliedDateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
         sellerWorkspaceId,
         includeSettlement: true,
-        ...(!isEmpty(appliedStatus) ? { status: appliedStatus } : {}),
-        ...(!isEmpty(doctype) ? { doctype } : {}),
-        ...(!isEmpty(paymentMode) ? { paymentMode } : {}),
+        ...(appliedStatus?.length ? { status: appliedStatus.join(',') } : {}),
+        ...(doctype?.length ? { docType: doctype.join(',') } : {}),
+        ...(paymentMode?.length ? { paymentMode: paymentMode.join(',') } : {}),
         ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
         ...params,
       });

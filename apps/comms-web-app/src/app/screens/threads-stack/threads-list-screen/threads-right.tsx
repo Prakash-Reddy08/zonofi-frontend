@@ -42,16 +42,24 @@ interface ThreadsRightProps {
     phoneNumber?: string
   ) => void;
   onAddMembersClick?: () => void;
-  setTagCustomerWarningData?: ({
+  setTagCustomerWarningData: ({
     open,
     content,
+    isLoading,
     onConfirm,
   }: {
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  tagCustomerWarningData: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  };
 }
 
 export const ThreadsRight: React.FC<ThreadsRightProps> = ({
@@ -67,11 +75,13 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
   setTagCustomerWarningData,
   setGroupCreationToast,
   setOpenAddMembersDrawer,
+  tagCustomerWarningData,
 }) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
   const currentChannel = useAppSelector(getCurrentChannel);
   const channelType = currentChannel?.type;
+  const channelSubType = currentChannel?.channelSubType;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const showOrderDrawer = useMemo(() => {
     return (
@@ -180,12 +190,14 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           isBackShow={viewportWidth <= 766}
           onIdentifyPress={onIdentifyPress}
           channelType={channelType as ChannelTypeEnum}
+          channelSubType={channelSubType}
           openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
           onAddCustomer={onAddCustomer}
           onAddMembersClick={onAddMembersClick}
           setTagCustomerWarningData={setTagCustomerWarningData}
           setGroupCreationToast={setGroupCreationToast}
           setOpenAddMembersDrawer={setOpenAddMembersDrawer}
+          tagCustomerWarningData={tagCustomerWarningData}
         />
       )}
 
