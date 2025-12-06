@@ -15,6 +15,10 @@ export const resetTemplateStates = () => {
   dispatch(
     updateTemplateComponents([
       { type: ComponentTypeEnum.BODY, text: '' },
+      {
+        type: ComponentTypeEnum.CAROUSEL,
+        cards: [{ components: [{ type: ComponentTypeEnum.BODY, text: '' }] }],
+      },
     ] as ComponentType[])
   );
 };

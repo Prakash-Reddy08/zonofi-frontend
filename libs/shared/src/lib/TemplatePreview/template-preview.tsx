@@ -1,7 +1,7 @@
 import { Card, Paper } from '@mui/material';
 import './template-preview.scss';
 import { Box } from '@mui/system';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import './components/components.scss';
 import {
   BodyPreview,
@@ -15,6 +15,7 @@ import {
   ButtonTypeEnum,
   FooterComponent,
   HeaderComponent,
+  CarouselComponent,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -29,6 +30,8 @@ import { CustomSvg } from '../custom-svg/custom-svg';
 import { MediaPreview } from './components/media-preview';
 import { FileUploadOutput } from '@zonofi/common';
 import { getFileType } from '../helpers';
+import { globalStyles } from '@zonofi/shared';
+import { GetString } from '@zonofi/zo-components';
 
 interface TemplatePreviewProps {
   wabaUser?: string;
@@ -39,6 +42,8 @@ interface TemplatePreviewProps {
   } | null;
   uploadedFile: FileUploadOutput | any | undefined;
   isFileLoading: boolean;
+  numberOfCards: string;
+  activeTab: number;
 }
 
 export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
@@ -46,6 +51,8 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
   headerMedia,
   uploadedFile,
   isFileLoading,
+  numberOfCards,
+  activeTab,
 }) => {
   // Redux states
   const templateName = useAppSelector(getTemplateName);
@@ -67,6 +74,33 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
   ) as FooterComponent;
 
   const buttonsComponent = components.find(
+    (component) => component.type === 'BUTTONS'
+  ) as ButtonsComponent;
+
+  const carouselComponent = components.find(
+    (component) => component.type === 'CAROUSEL'
+  ) as CarouselComponent;
+
+  const carouselCardComponents = useMemo(() => {
+    const carouselComponent = components?.find(
+      (component) => component?.type === 'CAROUSEL'
+    );
+    return carouselComponent?.cards?.[0]?.components ?? [];
+  }, [components]);
+
+  const cardHeaderComponent = carouselCardComponents.find(
+    (component) => component.type === 'HEADER'
+  ) as HeaderComponent;
+
+  const cardBodyComponent = carouselCardComponents.find(
+    (component) => component.type === 'BODY'
+  ) as BodyComponent;
+
+  const cardFooterComponent = carouselCardComponents.find(
+    (component) => component.type === 'FOOTER'
+  ) as FooterComponent;
+
+  const cardButtonsComponent = carouselCardComponents.find(
     (component) => component.type === 'BUTTONS'
   ) as ButtonsComponent;
 
@@ -97,6 +131,34 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
     );
   };
 
+  const shouldHaveMinPaddingForCarousel = () => {
+    const hasNonEmptyNonTextHeader =
+      cardHeaderComponent?.format &&
+      cardHeaderComponent.format !== 'TEXT' &&
+      cardHeaderComponent?.example?.header_handle?.length &&
+      cardHeaderComponent?.example?.header_handle?.length > 0 &&
+      headerMedia &&
+      headerMedia?.url;
+    const hasNoBody = !cardBodyComponent?.text?.length;
+    const hasNoFooter = !cardFooterComponent?.text?.length;
+    const hasNoButtons =
+      !cardButtonsComponent ||
+      !cardButtonsComponent?.buttons ||
+      !cardButtonsComponent?.buttons?.length;
+
+    const noContent = !(
+      cardHeaderComponent ||
+      cardBodyComponent ||
+      cardFooterComponent ||
+      cardButtonsComponent
+    );
+
+    return (
+      (hasNonEmptyNonTextHeader && hasNoBody && hasNoFooter && hasNoButtons) ||
+      noContent
+    );
+  };
+
   useEffect(() => {
     console.log('Updated BodyComponent : ', bodyComponent);
   }, [bodyComponent]);
@@ -109,6 +171,8 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
   useEffect(() => {
     console.log('Uploaded File : ', { uploadedFile });
   }, [uploadedFile]);
+
+  console.log('cardHeaderComponent', cardHeaderComponent, headerComponent);
 
   return (
     // <>
@@ -142,13 +206,10 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
           style={{ paddingTop: shouldHaveMinPadding() ? '4px' : '12px' }}
         >
           {/* Header Component */}
-          {headerComponent &&
-            // Only render header container if there's valid content
-            ((headerComponent.format === 'TEXT' &&
-              headerComponent.text &&
-              headerComponent.text?.length > 0) ||
-              (headerComponent.format !== 'TEXT' &&
-                headerComponent?.example?.header_handle?.[0])) && (
+          {activeTab === 0 &&
+            headerComponent &&
+            (headerComponent?.example?.header_handle?.[0] ||
+              headerComponent?.text) && (
               <div
                 className="template-preview-container-body-template-header"
                 style={
@@ -195,16 +256,27 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
           )}
 
           {/* Footer Component - Add content check if needed */}
-          {footerComponent?.text?.length > 0 && (
+          {activeTab === 0 && footerComponent?.text?.length > 0 && (
             <div className="template-preview-container-body-template-footer">
-              {parseBodyText(footerComponent.text)}
+              {parseBodyText(footerComponent?.text)}
             </div>
+          )}
+          {activeTab === 0 && (
+            <div
+              style={{
+                height: '1px',
+                width: '100%',
+                backgroundColor: '#F0F0F0',
+                ...globalStyles.mT12,
+                ...globalStyles.mB12,
+              }}
+            />
           )}
 
           {/* Buttons Component - Add content check */}
-          {buttonsComponent?.buttons?.length > 0 && (
+          {activeTab === 0 && buttonsComponent?.buttons?.length > 0 && (
             <>
-              {buttonsComponent.buttons.map((button, index) => (
+              {buttonsComponent?.buttons?.map((button, index) => (
                 <div
                   key={`button-${index}`} // Key should be on the parent container
                   className="template-preview-container-body-template-buttons-wrapper"
@@ -234,6 +306,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
           )}
 
           {/* Fallback Message */}
+
           {!(
             (headerComponent &&
               ((headerComponent.format === 'TEXT' &&
@@ -244,19 +317,155 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
             bodyComponent?.text?.length > 0 ||
             footerComponent?.text?.length > 0 ||
             buttonsComponent?.buttons?.length > 0
-          ) && (
+          ) &&
+            activeTab === 0 && (
+              <span className="primary-font-regular template-preview-container-body-template-default-text">
+                No message yet
+              </span>
+            )}
+
+          {activeTab === 1 && !(bodyComponent?.text?.length > 0) && (
             <span className="primary-font-regular template-preview-container-body-template-default-text">
               No message yet
             </span>
           )}
         </div>
       </div>
+      {activeTab === 1 && (
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+            gap: '12px',
+            overflow: 'scroll',
+            ...globalStyles.mL12,
+          }}
+        >
+          {Array.from({ length: Number(numberOfCards) }).map((_, i) => (
+            <div
+              key={`carousel-card-${i}`}
+              className="template-preview-container-body-template-carousel-card"
+            >
+              {cardHeaderComponent &&
+              cardHeaderComponent?.format !== 'None' &&
+              (cardHeaderComponent?.text ||
+                cardHeaderComponent?.example?.header_handle?.[0]) ? (
+                <div
+                  className="template-preview-container-body-template-carousel-card-header"
+                  style={
+                    cardHeaderComponent?.format !== 'TEXT'
+                      ? { paddingInline: '4px' }
+                      : { paddingInline: '12px' }
+                  }
+                >
+                  {cardHeaderComponent?.format === 'TEXT' ? (
+                    cardHeaderComponent?.text &&
+                    parseBodyText(cardHeaderComponent?.text)
+                  ) : (
+                    <MediaPreview
+                      headerMedia={headerMedia}
+                      url={
+                        cardHeaderComponent?.example?.header_handle?.[0] ||
+                        'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                      }
+                      type={
+                        getFileType(
+                          cardHeaderComponent?.example?.header_handle?.[0] ||
+                            'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                        ) as File['type']
+                      }
+                    />
+                  )}
+                </div>
+              ) : (
+                <div className="template-preview-container-body-template-carousel-card-empty-header">
+                  <GetString
+                    text={'Header Message here'}
+                    fontSize="14px"
+                    fontStyle="regular"
+                    fontColor="#000"
+                  />
+                </div>
+              )}
+              {cardBodyComponent?.text?.length > 0 ? (
+                <div className="template-preview-container-body-template-carousel-card-body">
+                  {parseBodyText(cardBodyComponent.text, {
+                    examples: cardBodyComponent?.example?.body_text,
+                  })}
+                </div>
+              ) : (
+                <GetString
+                  text={'Body message'}
+                  fontSize="14px"
+                  fontStyle="regular"
+                  fontColor="#000"
+                />
+              )}
+
+              {cardFooterComponent?.text?.length > 0 ? (
+                <div className="template-preview-container-body-template-carousel-card-footer">
+                  {parseBodyText(cardFooterComponent?.text)}
+                </div>
+              ) : (
+                <GetString
+                  text={'Footer message'}
+                  fontSize="14px"
+                  fontStyle="regular"
+                  fontColor="#000"
+                />
+              )}
+
+              {cardButtonsComponent?.buttons?.length > 0 ? (
+                <>
+                  {cardButtonsComponent?.buttons?.map((button, index) => (
+                    <div
+                      key={`button-${index}`} // Key should be on the parent container
+                      className="template-preview-container-body-template-carousel-card-buttons-wrapper"
+                    >
+                      <div className="template-preview-container-body-template-carousel-card-buttons-button-divider"></div>
+                      <div className="primary-font-semibold template-preview-container-body-template-carousel-card-buttons-button-style">
+                        {button?.type === ButtonTypeEnum.URL ? (
+                          <CustomSvg
+                            svg={SHARED_SVGS.External_Link}
+                            width={20}
+                            height={20}
+                            colors={{ fill: '#1E855A' }}
+                          />
+                        ) : (
+                          <CustomSvg
+                            svg={SHARED_SVGS.ReplyComp}
+                            width={20}
+                            height={20}
+                            colors={{ fill: '#1E855A' }}
+                          />
+                        )}
+                        <span>{button?.text}</span>
+                      </div>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <div className="template-preview-container-body-template-carousel-card-empty-footer">
+                  <GetString
+                    text={'Button'}
+                    fontSize="14px"
+                    fontStyle="semibold"
+                    fontColor="#249F6C"
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="template-preview-container-footer">
         <SHARED_SVGS.TemplatePreviewBottom />
       </div>
     </div>
   );
 };
+
 // <Paper
 //   variant="outlined"
 //   sx={{

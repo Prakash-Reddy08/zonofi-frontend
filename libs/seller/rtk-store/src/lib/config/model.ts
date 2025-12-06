@@ -278,6 +278,7 @@ export type Languages = 'en' | 'hi';
 export type TemplateCategory = 'UTILITY' | 'MARKETING';
 
 export enum ComponentTypeEnum {
+  CAROUSEL = 'CAROUSEL',
   BODY = 'BODY',
   HEADER = 'HEADER',
   FOOTER = 'FOOTER',
@@ -369,7 +370,7 @@ export interface BodyComponent {
 
 export interface HeaderComponent {
   type: ComponentTypeEnum.HEADER;
-  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT';
+  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT' | 'None';
   text?: string; // Only if format is TEXT
   example?: { header_handle: string[] };
 }
@@ -389,7 +390,17 @@ export type ComponentType =
   | BodyComponent
   | HeaderComponent
   | FooterComponent
+  | CarouselComponent
   | ButtonsComponent;
+
+interface CarouselCardType {
+  components: ComponentType[];
+}
+
+export interface CarouselComponent {
+  type: ComponentTypeEnum.CAROUSEL;
+  cards: CarouselCardType[];
+}
 
 export interface TemplateFilterPayload {
   status: TemplateStatus[];

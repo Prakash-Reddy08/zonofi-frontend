@@ -8,7 +8,9 @@ import {
   ToggleSwitch,
   SHARED_PNGS,
   WarningModal,
+  globalStyles,
 } from '@zonofi/shared';
+
 import './whatsapp-template-list-details.scss';
 // import EditableJson from './editableJson';
 import JsonEditorComponent from './editableJson';
@@ -52,6 +54,8 @@ interface WabaTemplateDetailsProps {
   wabaUser: string;
   uploadedFile: FileUploadOutput | any | undefined;
   setUploadedFile: (file: FileUploadOutput | any | undefined) => void;
+  cardUploadedFile: FileUploadOutput | any | undefined;
+  setCardUploadedFile: (file: FileUploadOutput | any | undefined) => void;
   navigateBack: () => void;
   selectedPrincipal: PrincipalWorkspaceDetails;
   templateId: string;
@@ -81,6 +85,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   wabaUser,
   uploadedFile,
   setUploadedFile,
+  cardUploadedFile,
+  setCardUploadedFile,
   navigateBack,
   selectedPrincipal,
   templateId,
@@ -98,6 +104,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     updatedJson,
     setUpdatedJson,
     onPublish,
+    onPublishCard,
     handleCancelTemplateScreen,
     handleCloseWarningModal,
     openWarningModal,
@@ -107,6 +114,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     templateDetails,
     templateCustom,
     uploadedFile,
+    cardUploadedFile,
     templateCustomResponse,
     navigateBack,
     templateId,
@@ -115,14 +123,16 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     headerMedia,
     screen,
   });
-
+  const [activeTab, setActiveTab] = useState<number>(0);
   const lastUpdated = useAppSelector(getLastUpdated);
   const [lastEdited, setLastEdited] = useState<string>('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
+  const [isCardFileLoading, setIsCardFileLoading] = useState<boolean>(false);
   const [isDevMode, setIsDevMode] = useState<boolean>(false);
+  const [numberOfCards, setNumberOfCards] = useState<string>('2');
 
   // Function to save JSON Editor changes to Redux
   const handleSaveJson = () => {
@@ -217,39 +227,144 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                     : 'Message Template'}
               </span>
             </div>
-            <ToggleSwitch isDevMode={isDevMode} setIsDevMode={setIsDevMode} />
-          </div>
-          <div className="template-management-container-body-wrapper">
-            {!isDevMode ? (
-              <span className="primary-font-regular template-management-container-header">
-                Choose the primary objective for your campaign
-              </span>
-            ) : (
-              <div
+            <div
+              style={{
+                ...globalStyles.flexRow,
+                ...globalStyles.alignItemsCenter,
+                gap: 8,
+              }}
+            >
+              <Button
+                variant="contained"
+                className="primary-font-semibold template-right-container-details-preview-cancel-btn"
+                onClick={handleOpenWarningModal}
                 style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  boxShadow: 'none',
                   width: '100%',
+                  padding: '12px 16px',
+                  border: '1px solid #32a7e8',
+                  boxSizing: 'border-box',
+                  borderRadius: '4px',
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  color: '#32a7e8',
+                  textTransform: 'none',
+                  backgroundColor: 'transparent',
                 }}
               >
-                <span className="primary-font-regular template-management-container-header">
-                  Template Json
-                  <span
-                    className="primary-font-semibold"
-                    style={{ color: 'red' }}
-                  >
-                    *
-                  </span>
-                </span>
-                {screen === 'edit' && (
-                  <span className="primary-font-regular template-management-container-header">
-                    {lastEdited ? `${lastEdited} days ago` : `Just Now`}
-                  </span>
-                )}
-              </div>
-            )}
+                Cancel
+              </Button>
+              {screen !== 'view' && (
+                <Button
+                  variant="contained"
+                  className="primary-font-semibold template-right-container-details-preview-publish-btn"
+                  style={{
+                    ...globalStyles.mR8,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    boxShadow: 'none',
+                    width: '310px',
+                    padding: '12px 16px',
+                    boxSizing: 'border-box',
+                    borderRadius: '4px',
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    color: 'white',
+                    textTransform: 'none',
+                    backgroundColor: '#32a7e8',
+                    cursor: 'pointer',
+                    pointerEvents: 'auto',
+                  }}
+                  onClick={() => {
+                    if (activeTab === 1) {
+                      onPublishCard(screen === 'add' ? true : false);
+                    } else {
+                      onPublish(screen === 'add' ? true : false);
+                    }
+                  }}
+                  disabled={
+                    templateCustomResponse?.isLoading ||
+                    !templateName ||
+                    !templateCategory ||
+                    !templateLanguage ||
+                    !(
+                      templateComponenents?.find(
+                        (component) =>
+                          component?.type === ComponentTypeEnum.BODY
+                      ) as BodyComponent
+                    )?.text
+                  }
+                >
+                  {templateCustomResponse?.isLoading ? (
+                    <Spinner color="white" size="small" key={'spinner'} />
+                  ) : (
+                    'Submit for Approval'
+                  )}
+                </Button>
+              )}
+            </div>
+          </div>
+          <div className="template-management-container-body-wrapper">
             <div className="template-management-container-body">
               <div className="template-management-container-body-editor">
+                {!isDevMode ? (
+                  <div
+                    style={{
+                      ...globalStyles.flexRow,
+                      ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                    }}
+                  >
+                    <span className="primary-font-regular template-management-container-header">
+                      Choose the primary objective for your campaign
+                    </span>
+
+                    <ToggleSwitch
+                      isDevMode={isDevMode}
+                      setIsDevMode={setIsDevMode}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      width: '100%',
+                    }}
+                  >
+                    <span className="primary-font-regular template-management-container-header">
+                      Template Json
+                      <span
+                        className="primary-font-semibold"
+                        style={{ color: 'red' }}
+                      >
+                        *
+                      </span>
+                    </span>
+                    <div
+                      style={{
+                        ...globalStyles.flexRow,
+                        ...globalStyles.alignItemsCenter,
+                        gap: 8,
+                      }}
+                    >
+                      {screen === 'edit' && (
+                        <span className="primary-font-regular template-management-container-header">
+                          {lastEdited ? `${lastEdited} days ago` : `Just Now`}
+                        </span>
+                      )}
+                      <ToggleSwitch
+                        isDevMode={isDevMode}
+                        setIsDevMode={setIsDevMode}
+                      />
+                    </div>
+                  </div>
+                )}
                 {!isDevMode ? (
                   // <div className="templateForm_sec">
                   <TemplateForm
@@ -263,6 +378,14 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                     isFileLoading={isFileLoading}
                     setIsFileLoading={setIsFileLoading}
                     templateDetails={templateDetails}
+                    cardUploadedFile={cardUploadedFile}
+                    setCardUploadedFile={setCardUploadedFile}
+                    isCardFileLoading={isCardFileLoading}
+                    setIsCardFileLoading={setIsCardFileLoading}
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
+                    numberOfCards={numberOfCards}
+                    setNumberOfCards={setNumberOfCards}
                   />
                 ) : (
                   // </div>
@@ -304,6 +427,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   headerMedia={headerMedia}
                   uploadedFile={uploadedFile}
                   isFileLoading={isFileLoading}
+                  activeTab={activeTab}
+                  numberOfCards={numberOfCards}
                 />
                 <div className="template-management-container-body-preview-bottom">
                   <span className="primary-font-regular template-management-container-body-preview-disclaimer">
@@ -312,71 +437,6 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                     verification. After approval, you can start using this
                     template.
                   </span>
-                  {screen !== 'view' && (
-                    <Button
-                      variant="contained"
-                      className="primary-font-semibold template-right-container-details-preview-publish-btn"
-                      style={{
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                        boxShadow: 'none',
-                        width: '100%',
-                        padding: '12px 16px',
-                        boxSizing: 'border-box',
-                        borderRadius: '4px',
-                        fontSize: '14px',
-                        lineHeight: '20px',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        color: 'white',
-                        textTransform: 'none',
-                        backgroundColor: '#32a7e8',
-                      }}
-                      onClick={() => onPublish(screen === 'add' ? true : false)}
-                      disabled={
-                        templateCustomResponse?.isLoading ||
-                        !templateName ||
-                        !templateCategory ||
-                        !templateLanguage ||
-                        !(
-                          templateComponenents?.find(
-                            (component) =>
-                              component?.type === ComponentTypeEnum.BODY
-                          ) as BodyComponent
-                        )?.text
-                      }
-                    >
-                      {templateCustomResponse?.isLoading ? (
-                        <Spinner color="white" size="small" key={'spinner'} />
-                      ) : (
-                        'Submit for Approval'
-                      )}
-                    </Button>
-                  )}
-                  <Button
-                    variant="contained"
-                    className="primary-font-semibold template-right-container-details-preview-cancel-btn"
-                    onClick={handleOpenWarningModal}
-                    style={{
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      boxShadow: 'none',
-                      width: '100%',
-                      padding: '12px 16px',
-                      border: '1px solid #32a7e8',
-                      boxSizing: 'border-box',
-                      borderRadius: '4px',
-                      fontSize: '14px',
-                      lineHeight: '20px',
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      color: '#32a7e8',
-                      textTransform: 'none',
-                      backgroundColor: 'transparent',
-                    }}
-                  >
-                    Cancel
-                  </Button>
                 </div>
               </div>
             </div>
