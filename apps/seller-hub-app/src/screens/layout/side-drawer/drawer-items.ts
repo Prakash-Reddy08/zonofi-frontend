@@ -99,6 +99,14 @@ export const DRAWER_ITEMS: DrawerItems[] = [
       { label: 'Send Invoices', route: SELLER_WEBAPP_ROUTES.INVOICES_LIST },
     ],
   },
+  {
+    label: 'Ledger',
+    icon: PaymentIcon,
+    isExpanded: false,
+    children: [
+      { label: 'Send Ledger', route: SELLER_WEBAPP_ROUTES.SEND_LEDGER },
+    ],
+  },
 ];
 
 export const FIELD_OPS_DRAWER_ITEMS: DrawerItems[] = [
