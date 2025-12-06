@@ -87,7 +87,7 @@ interface BodyComponent {
 
 interface HeaderComponent {
   type: ComponentTypeEnum.HEADER;
-  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT';
+  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT' | 'None';
   text?: string;
   example?: { header_handle: string[] };
 }
@@ -2091,7 +2091,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     templateLanguage={templateLanguage}
                     foundComponentHeader={foundCardComponentHeader}
                     handleTextChange={(componentType, value) => {
-                      console.log('check477', componentType, value);
                       handleCardTextChange(componentType, 0, value);
                     }}
                     handleHeaderExampleChange={(value) => {
