@@ -67,6 +67,8 @@ interface TemplateFormProps {
   setIsCardFileLoading: (arg: boolean) => void;
   activeTab: number;
   setActiveTab: (arg: number) => void;
+  numberOfCards: string;
+  setNumberOfCards: (arg: string) => void;
 }
 
 enum ComponentTypeEnum {
@@ -151,6 +153,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   setIsCardFileLoading,
   activeTab,
   setActiveTab,
+  numberOfCards,
+  setNumberOfCards,
 }) => {
   const [toastMsg, setToastMsg] = useState<ToastMsgTemplateForm>({
     toast: false,
@@ -167,7 +171,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const [draggableCardItems, setDraggableCardItems] = useState<ButtonType[]>(
     []
   );
-  const [numberOfCards, setNumberOfCards] = useState<string>('2');
 
   const templateName = useAppSelector(getTemplateName);
   const templateLanguage = useAppSelector(getTemplateLanguage);
@@ -237,14 +240,24 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         : { example: { header_handle: [value] } }),
     } as HeaderComponent;
 
-    const exisingComponent = components?.find(
-      (component) => component?.type === 'CAROUSEL'
-    ) as CarouselComponent;
-
     const updatedComponents = components?.map((component) => {
       if (component?.type === ComponentTypeEnum.CAROUSEL) {
-        const updatedCards = exisingComponent.cards?.map((card, index) => {
+        const updatedCards = component.cards?.map((card, index) => {
           if (index === cardIndex) {
+            if (
+              card?.components?.some(
+                (c) => c?.type === ComponentTypeEnum.HEADER
+              )
+            ) {
+              return {
+                components: card?.components?.map((c) => {
+                  if (c?.type === ComponentTypeEnum.HEADER) {
+                    return newComponent;
+                  }
+                  return c;
+                }),
+              };
+            }
             return { components: [...card.components, newComponent] };
           }
           return card;
@@ -276,14 +289,24 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       type: ComponentTypeEnum.FOOTER,
       text: value,
     } as FooterComponent;
-    const exisingComponent = components?.find(
-      (component) => component?.type === 'CAROUSEL'
-    ) as CarouselComponent;
-
     const updatedComponents = components?.map((component) => {
       if (component?.type === ComponentTypeEnum.CAROUSEL) {
-        const updatedCards = exisingComponent.cards?.map((card, index) => {
+        const updatedCards = component?.cards?.map((card, index) => {
           if (index === cardIndex) {
+            if (
+              card?.components?.some(
+                (c) => c?.type === ComponentTypeEnum.FOOTER
+              )
+            ) {
+              return {
+                components: card?.components?.map((component) => {
+                  if (component?.type === ComponentTypeEnum.FOOTER) {
+                    return newComponent;
+                  }
+                  return component;
+                }),
+              };
+            }
             return { components: [...card.components, newComponent] };
           }
           return card;
@@ -377,7 +400,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       (component) => component?.type === ComponentTypeEnum.BUTTONS
     );
 
-    console.log('check47', buttonsComponentExists);
     let updatedComponents;
     if (buttonsComponentExists) {
       updatedComponents = exisingComponent.cards?.map((card, index) => {
@@ -394,7 +416,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         }
         return card;
       });
-      console.log('check47', updatedComponents);
     } else {
       const newButtonsComponent = {
         type: ComponentTypeEnum.BUTTONS,
@@ -470,12 +491,16 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     field: string,
     value: any
   ) => {
-    const exisingComponent = components?.find(
+    console.log('check477', componentType, cardIndex, field, value);
+    const cardComponents = components?.find(
       (component) => component?.type === 'CAROUSEL'
     ) as CarouselComponent;
+    const exisingComponent = cardComponents?.cards?.[
+      cardIndex
+    ]?.components?.find((component) => component?.type === componentType);
 
     if (exisingComponent) {
-      const updatedCardComponents = exisingComponent.cards[
+      const updatedCardComponents = cardComponents?.cards[
         cardIndex
       ].components?.map((component, index) => {
         if (component?.type === componentType) {
@@ -502,7 +527,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       });
       const updatedComponents = components?.map((component) => {
         if (component?.type === ComponentTypeEnum.CAROUSEL) {
-          const updatedCards = exisingComponent.cards?.map((card, index) => {
+          const updatedCards = cardComponents?.cards?.map((card, index) => {
             if (index === cardIndex) {
               return { components: updatedCardComponents };
             }
@@ -520,7 +545,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       if (field === 'text' && typeof value === 'string') {
         componentType === ComponentTypeEnum.HEADER
           ? handleAddCardHeaderComponent('TEXT', value, cardIndex)
-          : handleAddCardFooterComponent(value, cardIndex);
+          : componentType === ComponentTypeEnum.FOOTER
+            ? handleAddCardFooterComponent(value, cardIndex)
+            : handleCardBodyExampleChange(0, value, cardIndex);
       } else {
         handleAddCardHeaderComponent(
           value as HeaderComponent['format'],
@@ -743,14 +770,27 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     ) as CarouselComponent;
     const updatedCards = exisingComponent.cards?.map((card, index) => {
       if (index === cardIndex) {
+        if (
+          card?.components?.some(
+            (component) => component?.type === ComponentTypeEnum.BODY
+          )
+        ) {
+          return {
+            ...card,
+            components: card.components?.map((component) => {
+              if (component?.type === ComponentTypeEnum.BODY) {
+                return { ...component, example: { body_text: [value] } };
+              }
+              return component;
+            }),
+          };
+        }
         return {
           ...card,
-          components: card.components?.map((component) => {
-            if (component?.type === ComponentTypeEnum.BODY) {
-              return { ...component, example: { body_text: [value] } };
-            }
-            return component;
-          }),
+          components: [
+            ...card.components,
+            { type: ComponentTypeEnum.BODY, example: { body_text: [value] } },
+          ],
         };
       }
       return card;
@@ -2051,6 +2091,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     templateLanguage={templateLanguage}
                     foundComponentHeader={foundCardComponentHeader}
                     handleTextChange={(componentType, value) => {
+                      console.log('check477', componentType, value);
                       handleCardTextChange(componentType, 0, value);
                     }}
                     handleHeaderExampleChange={(value) => {

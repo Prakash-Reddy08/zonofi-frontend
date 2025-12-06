@@ -132,6 +132,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
   const [isCardFileLoading, setIsCardFileLoading] = useState<boolean>(false);
   const [isDevMode, setIsDevMode] = useState<boolean>(false);
+  const [numberOfCards, setNumberOfCards] = useState<string>('2');
 
   // Function to save JSON Editor changes to Redux
   const handleSaveJson = () => {
@@ -383,6 +384,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                     setIsCardFileLoading={setIsCardFileLoading}
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
+                    numberOfCards={numberOfCards}
+                    setNumberOfCards={setNumberOfCards}
                   />
                 ) : (
                   // </div>
@@ -424,6 +427,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   headerMedia={headerMedia}
                   uploadedFile={uploadedFile}
                   isFileLoading={isFileLoading}
+                  activeTab={activeTab}
+                  numberOfCards={numberOfCards}
                 />
                 <div className="template-management-container-body-preview-bottom">
                   <span className="primary-font-regular template-management-container-body-preview-disclaimer">

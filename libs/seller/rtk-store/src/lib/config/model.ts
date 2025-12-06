@@ -370,7 +370,7 @@ export interface BodyComponent {
 
 export interface HeaderComponent {
   type: ComponentTypeEnum.HEADER;
-  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT';
+  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT' | 'None';
   text?: string; // Only if format is TEXT
   example?: { header_handle: string[] };
 }
@@ -397,7 +397,7 @@ interface CarouselCardType {
   components: ComponentType[];
 }
 
-interface CarouselComponent {
+export interface CarouselComponent {
   type: ComponentTypeEnum.CAROUSEL;
   cards: CarouselCardType[];
 }
