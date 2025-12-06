@@ -1522,7 +1522,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           }
 
           // Header Component
-          if (component?.type === ComponentTypeEnum.HEADER) {
+          if (component?.type === ComponentTypeEnum.HEADER && activeTab === 0) {
             if (component.format === 'TEXT') {
               const text = String(component?.text || ''); // Safe conversion
               if (!text.trim()) return null;
@@ -1548,7 +1548,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           }
 
           // Footer Component
-          if (component?.type === ComponentTypeEnum.FOOTER) {
+          if (component?.type === ComponentTypeEnum.FOOTER && activeTab === 0) {
             const text = String(component?.text || ''); // Safe conversion
             if (!text.trim()) return null;
 
@@ -1559,7 +1559,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           }
 
           // Buttons Component
-          if (component?.type === ComponentTypeEnum.BUTTONS) {
+          if (
+            component?.type === ComponentTypeEnum.BUTTONS &&
+            activeTab === 0
+          ) {
             const validButtons = component?.buttons
               ?.map((button) => {
                 if (button?.text && !button.text?.trim()) {
@@ -1595,6 +1598,103 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             };
           }
 
+          if (
+            component?.type === ComponentTypeEnum.CAROUSEL &&
+            activeTab === 1
+          ) {
+            return {
+              type: component?.type,
+              cards: Array.from({ length: Number(numberOfCards) }).map(
+                (_, i) => {
+                  cardComponents?.map((component) => {
+                    if (component?.type === ComponentTypeEnum.BODY) {
+                      const text = String(component?.text || ''); // Safe conversion
+                      if (!text.trim()) return null;
+                      return {
+                        type: component.type,
+                        text: text,
+                        example: {
+                          body_text: component?.example?.body_text || [['']],
+                        },
+                      };
+                    }
+                    if (component?.type === ComponentTypeEnum.HEADER) {
+                      if (component.format === 'TEXT') {
+                        const text = String(component?.text || ''); // Safe conversion
+                        if (!text.trim()) return null;
+
+                        return {
+                          type: component.type,
+                          format: component.format,
+                          text: text,
+                          example: component.example,
+                        };
+                      }
+
+                      // Media format
+                      return {
+                        type: component.type,
+                        format: component.format,
+                        example: {
+                          header_handle: component?.example
+                            ?.header_handle?.[0] || [
+                            'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg',
+                          ],
+                        },
+                      };
+                    }
+                    // Footer Component
+                    if (component?.type === ComponentTypeEnum.FOOTER) {
+                      const text = String(component?.text || ''); // Safe conversion
+                      if (!text.trim()) return null;
+
+                      return {
+                        type: component.type,
+                        text: text,
+                      };
+                    }
+                    // Buttons Component
+                    if (component?.type === ComponentTypeEnum.BUTTONS) {
+                      const validButtons = component?.buttons
+                        ?.map((button) => {
+                          if (button?.text && !button.text?.trim()) {
+                            return null;
+                          }
+                          return {
+                            type: button?.type,
+                            text: button?.text,
+                            ...(button?.type === ButtonTypeEnum.URL && {
+                              url: !Object.values(ButtonURLSubTypeDisplayText)
+                                ?.filter(
+                                  (btnTextPredefined) =>
+                                    btnTextPredefined !== 'Custom URL'
+                                )
+                                ?.includes(button?.text)
+                                ? button?.url
+                                : `${getBaseUrl()}/{{1}}`,
+                            }),
+                            ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
+                              example: [button?.example?.[0] || ''],
+                            }),
+                          };
+                        })
+                        ?.filter(Boolean);
+
+                      if (!validButtons?.length) {
+                        return null;
+                      }
+
+                      return {
+                        type: component?.type,
+                        buttons: validButtons,
+                      };
+                    }
+                    return component;
+                  });
+                }
+              ),
+            };
+          }
           return null;
         })
         .filter(Boolean),
