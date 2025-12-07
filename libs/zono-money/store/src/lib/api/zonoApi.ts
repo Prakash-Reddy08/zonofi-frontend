@@ -27,6 +27,7 @@ const baseQuery = fetchBaseQuery({
     const accessToken = getToken(getState() as RootState);
     if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
+      headers.set('Cache-Control', 'no-cache'); // 🚫 Prevent caching
     }
     return headers;
   },
