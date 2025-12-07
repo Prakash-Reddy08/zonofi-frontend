@@ -19,6 +19,7 @@ export const Companies: React.FC = () => {
     config,
     matchedCompanyName,
     onRefresh,
+    closeCompany,
   } = useCompanies();
 
   const {
@@ -437,6 +438,19 @@ export const Companies: React.FC = () => {
                           : 'Disconnected'}
                       </span>
                     </div>
+                    {company.status === 'Disconnected' && (
+                      <button
+                        className="close-company-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          closeCompany(company.guid, company.name);
+                        }}
+                        title="Close company"
+                        aria-label="Close company"
+                      >
+                        ×
+                      </button>
+                    )}
                   </li>
                 );
               })
