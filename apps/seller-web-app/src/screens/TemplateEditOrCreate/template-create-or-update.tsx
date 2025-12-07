@@ -22,6 +22,7 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
     getTemplateWithIdResponse,
     headerMedia,
     setHeaderMedia,
+    isCarouselCampaign,
   } = useTemplateCreateOrUpdate();
 
   console.log('Received wabaTemplateDetails : ', wabaTemplateDetails);
@@ -46,6 +47,7 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
       getTemplateWithIdResponse={getTemplateWithIdResponse}
       headerMedia={headerMedia}
       setHeaderMedia={setHeaderMedia}
+      isCarouselCampaign={isCarouselCampaign}
     />
   );
 };

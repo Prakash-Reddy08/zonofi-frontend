@@ -208,134 +208,136 @@ export const useWabaTemplateDetails = ({
               cleanedComponent.type = type;
               const cards = await Promise.all(
                 component?.cards?.map(async (cardComponents: any) => {
-                  return await Promise.all(
-                    cardComponents?.map(async (component: any) => {
-                      const { type, text, buttons, format, example } =
-                        component;
+                  return {
+                    components: await Promise.all(
+                      cardComponents?.map(async (component: any) => {
+                        const { type, text, buttons, format, example } =
+                          component;
+                        let cleanedComponent: any = { type };
 
-                      let cleanedComponent: any = { type };
-
-                      if (type === ComponentTypeEnum.BODY) {
-                        cleanedComponent.type = type;
-                        if (text) {
-                          cleanedComponent.text = text;
-                        }
-                        if (
-                          example &&
-                          example?.body_text &&
-                          example?.body_text?.[0]?.[0]?.length > 0
-                        ) {
-                          cleanedComponent.example = example;
-                        }
-                      }
-
-                      if (type === ComponentTypeEnum.HEADER) {
-                        if (
-                          format &&
-                          format === ('TEXT' as HeaderComponent['format'])
-                        ) {
+                        if (type === ComponentTypeEnum.BODY) {
                           cleanedComponent.type = type;
-                          cleanedComponent.format = format;
-                          cleanedComponent.text = text;
-                        }
-                        if (
-                          format &&
-                          ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'].includes(
-                            format
-                          )
-                        ) {
-                          cleanedComponent.type = type;
-                          cleanedComponent.format = format;
-
-                          if (headerMedia?.url.startsWith('https')) {
-                            cleanedComponent.example = {};
-                            cleanedComponent.example.header_handle = [
-                              headerMedia?.url,
-                            ];
-                            console.log('Error setting header_handle...');
-                          } else {
-                            let errorOccured = false;
-                            let presignedUrl: string = '';
-
-                            const response = await getPresignedUrl({
-                              sellerWorkspaceId: workspaceId,
-                              body: {
-                                documentType: 'template',
-                                entityId: `${templateName}_${templateLanguage}`,
-                                mimeType: uploadedFile?.file?.type,
-                              },
-                            })
-                              .unwrap()
-                              .catch((e) => {
-                                console.log(
-                                  'Error getting presigned URL : ',
-                                  e
-                                );
-                                errorOccured = true;
-                              });
-
-                            if (response && response?.presignedUrl) {
-                              console.log(
-                                'Got Presigned URL : ',
-                                response.presignedUrl
-                              );
-                              presignedUrl = response.presignedUrl.presignedUrl;
-
-                              try {
-                                console.log('Uploading ');
-                                await UploadToS3(presignedUrl, {
-                                  uri: uploadedFile?.uri.toString() as string,
-                                  type: uploadedFile?.file?.type,
-                                });
-                                console.log('Uploaded To S3');
-                              } catch (e) {
-                                console.error(e);
-                              }
-                            }
-
-                            const urlObject = new URL(presignedUrl);
-
-                            console.log('URL Object : ', urlObject);
-                            console.log(
-                              'URL Complete before publish :',
-                              `${urlObject.origin + urlObject?.pathname}`
-                            );
-
-                            cleanedComponent.example = {
-                              header_handle: [
-                                headerMedia?.url.startsWith('https')
-                                  ? headerMedia?.url
-                                  : `${urlObject.origin + urlObject?.pathname}`,
-                              ],
-                            };
+                          if (text) {
+                            cleanedComponent.text = text;
+                          }
+                          if (
+                            example &&
+                            example?.body_text &&
+                            example?.body_text?.[0]?.[0]?.length > 0
+                          ) {
+                            cleanedComponent.example = example;
                           }
                         }
-                      }
 
-                      if (type === ComponentTypeEnum.FOOTER) {
-                        cleanedComponent.type = type;
-                        cleanedComponent.text = text;
-                      }
+                        if (type === ComponentTypeEnum.HEADER) {
+                          if (
+                            format &&
+                            format === ('TEXT' as HeaderComponent['format'])
+                          ) {
+                            cleanedComponent.type = type;
+                            cleanedComponent.format = format;
+                            cleanedComponent.text = text;
+                          }
+                          if (
+                            format &&
+                            ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'].includes(
+                              format
+                            )
+                          ) {
+                            cleanedComponent.type = type;
+                            cleanedComponent.format = format;
 
-                      if (type === ComponentTypeEnum.BUTTONS) {
-                        cleanedComponent.type = type;
-                        const cleanedButtons = buttons?.map((button) => {
-                          return {
-                            type: button?.type,
-                            url: button?.url,
-                            text: button?.text,
-                            ...(button?.example &&
-                              button?.example?.length > 0 &&
-                              button?.example?.[0]?.length > 0 && {
-                                example: button?.example,
-                              }),
-                          };
-                        });
-                        cleanedComponent.buttons = cleanedButtons;
-                      }
-                      return cleanedComponent;
-                    })
-                  );
+                            if (headerMedia?.url.startsWith('https')) {
+                              cleanedComponent.example = {};
+                              cleanedComponent.example.header_handle = [
+                                headerMedia?.url,
+                              ];
+                              console.log('Error setting header_handle...');
+                            } else {
+                              let errorOccured = false;
+                              let presignedUrl: string = '';
+
+                              const response = await getPresignedUrl({
+                                sellerWorkspaceId: workspaceId,
+                                body: {
+                                  documentType: 'template',
+                                  entityId: `${templateName}_${templateLanguage}`,
+                                  mimeType: uploadedFile?.file?.type,
+                                },
+                              })
+                                .unwrap()
+                                .catch((e) => {
+                                  console.log(
+                                    'Error getting presigned URL : ',
+                                    e
+                                  );
+                                  errorOccured = true;
+                                });
+
+                              if (response && response?.presignedUrl) {
+                                console.log(
+                                  'Got Presigned URL : ',
+                                  response.presignedUrl
+                                );
+                                presignedUrl =
+                                  response.presignedUrl.presignedUrl;
+
+                                try {
+                                  console.log('Uploading ');
+                                  await UploadToS3(presignedUrl, {
+                                    uri: uploadedFile?.uri.toString() as string,
+                                    type: uploadedFile?.file?.type,
+                                  });
+                                  console.log('Uploaded To S3');
+                                } catch (e) {
+                                  console.error(e);
+                                }
+                              }
+
+                              const urlObject = new URL(presignedUrl);
+
+                              console.log('URL Object : ', urlObject);
+                              console.log(
+                                'URL Complete before publish :',
+                                `${urlObject.origin + urlObject?.pathname}`
+                              );
+
+                              cleanedComponent.example = {
+                                header_handle: [
+                                  headerMedia?.url.startsWith('https')
+                                    ? headerMedia?.url
+                                    : `${urlObject.origin + urlObject?.pathname}`,
+                                ],
+                              };
+                            }
+                          }
+                        }
+
+                        if (type === ComponentTypeEnum.FOOTER) {
+                          cleanedComponent.type = type;
+                          cleanedComponent.text = text;
+                        }
+
+                        if (type === ComponentTypeEnum.BUTTONS) {
+                          cleanedComponent.type = type;
+                          const cleanedButtons = buttons?.map((button) => {
+                            return {
+                              type: button?.type,
+                              url: button?.url,
+                              text: button?.text,
+                              ...(button?.example &&
+                                button?.example?.length > 0 &&
+                                button?.example?.[0]?.length > 0 && {
+                                  example: button?.example,
+                                }),
+                            };
+                          });
+                          cleanedComponent.buttons = cleanedButtons;
+                        }
+                        return cleanedComponent;
+                      })
+                    ),
+                  };
                 })
               );
               cleanedComponent.cards = cards;

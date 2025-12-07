@@ -1697,7 +1697,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         })
         .filter(Boolean),
     };
-    console.log('check477', cardComponents, updatedJsonData);
     setUpdatedJson(updatedJsonData);
   }, [templateName, templateLanguage, templateCategory, components]);
 
@@ -2120,6 +2119,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   addBodyExample={addBodyExample}
                   removeBodyExample={removeBodyExample}
                   screen={screen}
+                  activeTab={activeTab}
                 />
                 <div
                   style={{ width: '100%', height: 1, background: '#D9D9D9' }}
@@ -2237,6 +2237,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       removeCardBodyExample(exampleIndex, 0);
                     }}
                     screen={screen}
+                    activeTab={activeTab}
                   />
                 </div>
                 <div

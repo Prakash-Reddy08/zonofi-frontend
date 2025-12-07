@@ -470,7 +470,6 @@ export interface WABACatalogueDetails {
   status: string;
   catalogueId?: string;
 }
-
 export interface RefreshTemplateResponse {
   message: string;
   catalogDetails: WABACatalogueDetails;
