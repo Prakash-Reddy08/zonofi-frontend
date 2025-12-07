@@ -1155,6 +1155,9 @@ export interface POLineData {
   assetUrl?: string;
   assetUrls?: { redirectUrl: string; filename: string }[];
   sequence?: number;
+  additionalUOM?: string;
+  baseUOM?: string;
+  packSize?: number;
 }
 
 export interface PoProduct {

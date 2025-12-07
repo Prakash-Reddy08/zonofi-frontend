@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { LegacyRef } from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
 import './zo-button.scss';
 
@@ -32,7 +32,10 @@ export interface ZoButtonProps {
   endIcon?: React.ReactNode;
 
   type?: 'button' | 'submit' | 'reset';
+
   onKeyDown?: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
+
+  ref?: LegacyRef<HTMLButtonElement>;
 }
 
 export const ZoButton: React.FC<ZoButtonProps> = ({
@@ -49,6 +52,7 @@ export const ZoButton: React.FC<ZoButtonProps> = ({
   endIcon,
   type = 'button',
   onKeyDown,
+  ref,
 }) => {
   const getButtonClass = () => {
     let baseClass = `zo-button zo-button--${variant}`;
@@ -78,6 +82,7 @@ export const ZoButton: React.FC<ZoButtonProps> = ({
       disabled={disabled}
       aria-disabled={disabled}
       onKeyDown={onKeyDown}
+      ref={ref || null}
     >
       {isLoading ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
