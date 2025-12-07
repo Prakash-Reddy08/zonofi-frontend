@@ -28,6 +28,14 @@ const variableOptions = [
   { name: 'Custom', value: 'custom' },
 ];
 
+const productVariableOptions = [
+  { name: 'Product Name', value: 'product_name' },
+  { name: 'SKU Name', value: 'sku' },
+  { name: 'sellerPrice', value: 'ptr' },
+  { name: 'Pack Size', value: 'pack_size' },
+  { name: 'Tax Category Code', value: 'tax_category_code' },
+];
+
 export const BodyComponentWithMarkdown: React.FC<{
   componentIndex?: number;
   isComponentDisabled: boolean;
@@ -37,6 +45,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   addBodyExample: (value: string) => void;
   removeBodyExample: (exampleIndex: number) => void;
   screen?: 'edit' | 'view' | 'add';
+  activeTab?: number;
 }> = ({
   isComponentDisabled,
   handleTextChange,
@@ -44,6 +53,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   addBodyExample,
   removeBodyExample,
   screen,
+  activeTab,
 }) => {
   const templateLanguage = useAppSelector(getTemplateLanguage);
   const components = useAppSelector(getTemplateComponents);
@@ -657,9 +667,16 @@ export const BodyComponentWithMarkdown: React.FC<{
             }}
             className="primary-font-regular"
           >
-            {(variableOptions || [])?.length} Variables
+            {
+              (activeTab === 0 ? variableOptions : productVariableOptions || [])
+                ?.length
+            }{' '}
+            Variables
           </ListItem>
-          {variableOptions?.map((option) => (
+          {(activeTab === 0
+            ? variableOptions
+            : productVariableOptions || []
+          )?.map((option) => (
             <ListItem
               component="button"
               key={option?.value}

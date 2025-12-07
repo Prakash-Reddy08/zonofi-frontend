@@ -92,6 +92,91 @@ export const useTemplateCreateOrUpdate = () => {
         type: 'FOOTER',
         text: 'This portion is the header. Use it as required',
       },
+      {
+        type: 'CAROUSEL',
+        cards: [
+          {
+            components: [
+              {
+                type: 'HEADER',
+                format: 'IMAGE',
+                example: {
+                  header_handle: [
+                    'https://sample-videos.com/img/Sample-png-image-500kb.png',
+                  ],
+                },
+              },
+              {
+                type: 'BODY',
+                text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
+                example: {
+                  body_text: [['Romit']],
+                },
+              },
+              {
+                type: 'BUTTONS',
+                buttons: [
+                  {
+                    type: 'PHONE_NUMBER',
+                    text: 'Call Us',
+                    phone_number: '917089379345',
+                  },
+                  {
+                    type: 'URL',
+                    text: 'Visit',
+                    url: 'https://redington.com/{{1}}',
+                    example: ['https://redington.com/events'],
+                  },
+                ],
+              },
+              {
+                type: 'FOOTER',
+                text: 'This portion is the header. Use it as required',
+              },
+            ],
+          },
+          {
+            components: [
+              {
+                type: 'HEADER',
+                format: 'IMAGE',
+                example: {
+                  header_handle: [
+                    'https://sample-videos.com/img/Sample-png-image-500kb.png',
+                  ],
+                },
+              },
+              {
+                type: 'BODY',
+                text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
+                example: {
+                  body_text: [['Romit']],
+                },
+              },
+              {
+                type: 'BUTTONS',
+                buttons: [
+                  {
+                    type: 'PHONE_NUMBER',
+                    text: 'Call Us',
+                    phone_number: '917089379345',
+                  },
+                  {
+                    type: 'URL',
+                    text: 'Visit',
+                    url: 'https://redington.com/{{1}}',
+                    example: ['https://redington.com/events'],
+                  },
+                ],
+              },
+              {
+                type: 'FOOTER',
+                text: 'This portion is the header. Use it as required',
+              },
+            ],
+          },
+        ],
+      },
     ],
   });
 
@@ -155,6 +240,7 @@ export const useTemplateCreateOrUpdate = () => {
     type: File['type'];
     file: File | null;
   } | null>(null);
+  const [isCarouselCampaign, setIsCarouselCampaign] = useState<boolean>(false);
 
   console.log('InitialJson : ', initialJson);
 
@@ -249,6 +335,12 @@ export const useTemplateCreateOrUpdate = () => {
               getTemplateWithIdResponse?.data?.templateBody?.category
           )
         );
+
+        const isCarouselCampaign =
+          getTemplateWithIdResponse?.data?.templateData?.components?.some(
+            (component: any) => component?.type === ComponentTypeEnum.CAROUSEL
+          );
+        setIsCarouselCampaign(isCarouselCampaign);
         dispatch(
           updateTemplateComponents(
             getTemplateWithIdResponse?.data?.templateData?.components
@@ -307,5 +399,6 @@ export const useTemplateCreateOrUpdate = () => {
     screen,
     headerMedia,
     setHeaderMedia,
+    isCarouselCampaign,
   };
 };

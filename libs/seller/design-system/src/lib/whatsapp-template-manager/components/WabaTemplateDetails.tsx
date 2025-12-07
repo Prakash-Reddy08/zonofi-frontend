@@ -74,6 +74,7 @@ interface WabaTemplateDetailsProps {
       file: File | null;
     } | null
   ) => void;
+  isCarouselCampaign: boolean;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -95,6 +96,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   getTemplateWithIdResponse,
   headerMedia,
   setHeaderMedia,
+  isCarouselCampaign,
 }) => {
   console.log('Received props from new waba template details screen Json : ', {
     templateDetails,
@@ -156,7 +158,13 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     }
   }, [lastUpdated, updatedDate]);
 
-  useEffect(() => {}, []);
+  useEffect(() => {
+    if (isCarouselCampaign) {
+      setActiveTab(1);
+    } else {
+      setActiveTab(0);
+    }
+  }, [isCarouselCampaign]);
 
   // useEffect(() => {
   //   if (
