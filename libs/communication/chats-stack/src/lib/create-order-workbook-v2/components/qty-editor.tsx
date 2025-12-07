@@ -1,5 +1,5 @@
 import { ICellEditorParams } from 'ag-grid-community';
-import React, { SyntheticEvent } from 'react';
+import React from 'react';
 import { Autocomplete, InputBase } from '@mui/material';
 
 export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
@@ -51,17 +51,19 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
   return (
     <Autocomplete
       freeSolo
+      openOnFocus
       disabled={!isEditable}
       options={options}
-      value={selectedUOM ? `${rawNumber} ${selectedUOM}` : rawNumber}
+      value={rawNumber}
       onInputChange={(_, newValue) => {
         const digits = newValue.replace(/[^0-9]/g, '');
         setRawNumber(digits);
         setSelectedUOM(null);
       }}
-      onChange={(_, chosen) => {
-        if (!chosen) return;
-        if (chosen.endsWith(additionalUOM)) {
+      onHighlightChange={(event, option) => {
+        console.log('Active Option:', option);
+        if (!option) return;
+        if (option.endsWith(additionalUOM)) {
           setSelectedUOM(additionalUOM);
         } else {
           setSelectedUOM(baseUOM);
@@ -88,7 +90,6 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
           props.stopEditing();
         }
       }}
-      openOnFocus
     />
   );
 };

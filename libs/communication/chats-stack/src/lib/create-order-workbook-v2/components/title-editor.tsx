@@ -54,24 +54,19 @@ export const ProductTitleEditor: React.FC<
       props.stopEditing();
     }
     if (e.key === 'Enter' && context.dropdownState?.open) {
+      console.log('enter pressed');
       e.preventDefault();
       e.stopPropagation();
       // Let parent handle select-on-enter
       const idx = context.activeProductItem;
       const product = context.listProductsAPIResponse?.data?.products?.[idx];
       if (product) {
-        props.stopEditing();
         context.onSelectProduct(product);
         context.closeDropdown();
+        props.stopEditing();
       }
       return;
     }
-  };
-
-  const onBlur = () => {
-    // don't close dropdown here necessarily, but you can if desired
-    // props.stopEditing(); // if you want to commit on blur
-    // props.context?.closeDropdown()
   };
 
   return (
@@ -80,7 +75,6 @@ export const ProductTitleEditor: React.FC<
       value={input}
       onChange={onChange}
       onKeyDown={onKeyDown}
-      onBlur={onBlur}
       className={`create-order-workbook-table-input ${
         props.data?.isUnmappedProduct ? 'unmapped-product' : ''
       }`}

@@ -67,7 +67,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     setOpenDiscountForRowIndex,
     isUserAllowedToEditPrice,
     tableRef,
-    dropDownMaxHeight,
     publishToBotAPIResponse,
     selected,
     setSelected,
@@ -127,8 +126,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     activeProductItem,
     dropdownRef,
     dropdownListItemsRef,
-    // dropdownPosition,
-    dropDownMaxHeight,
     isUserAllowedToEditPrice,
     discountRef,
     customerId,
@@ -140,6 +137,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     onPriceBlur,
     onQuantityBlur,
   };
+
+  console.log('activeProductItem: ', activeProductItem);
 
   const handleGridReady = useCallback((params: GridReadyEvent) => {
     setTimeout(() => {

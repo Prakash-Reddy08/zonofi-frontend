@@ -149,7 +149,6 @@ export const useCreateOrderWorkbook = ({
   const [activeRow, setActiveRow] = useState<number>(0);
   const [dataRows, setDataRows] = useState<RowItem[]>([]);
   const [activeProductItem, setActiveProductItem] = useState(-1);
-  const [dropDownMaxHeight, setDropdownMaxHeight] = useState(260);
   const [openDiscountForRowIndex, setOpenDiscountForRowIndex] = useState<
     number | null
   >(null);
@@ -625,9 +624,9 @@ export const useCreateOrderWorkbook = ({
         oldQty: line?.quantity,
         newPrice: Number(line?.discountedUnitPrice),
         isUnmappedProduct: line?.productVariantId ? false : true,
-        additionalUOM: 'BOX',
-        baseUOM: 'PCS',
-        packSize: 50,
+        additionalUOM: line?.additionalUOM || undefined,
+        baseUOM: line?.baseUOM || 'PCS',
+        packSize: line?.packSize || 1,
       };
     });
     let emptyLines: RowItem[] = Array.from(Array(30 - lines.length).keys()).map(
@@ -1087,7 +1086,6 @@ export const useCreateOrderWorkbook = ({
     onPriceChange,
     isUserAllowedToEditPrice,
     tableRef,
-    dropDownMaxHeight,
     publishToBotAPIResponse,
     selected,
     setSelected,
