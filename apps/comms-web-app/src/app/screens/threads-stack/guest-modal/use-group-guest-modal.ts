@@ -4,6 +4,7 @@ import {
   getGuestDetails,
   getWorkspaceId,
   useAppSelector,
+  useLazyGetTeamMemberDetailQuery,
   useLazySearchCustomerQuery,
   useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
@@ -18,6 +19,8 @@ export const useGroupGuestModal = ({
     useLazySearchCustomerQuery();
   const [updateGroupMembersReq, updateGroupMemberResponse] =
     useUpdateGroupMembersMutation();
+  const [getTeamMemberDetail, teamMemberDetailsResponse] =
+    useLazyGetTeamMemberDetailQuery();
   const updatedGroupGuest = useAppSelector(getGuestDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
@@ -37,13 +40,21 @@ export const useGroupGuestModal = ({
 
   const [guestName, setGuestName] = useState<string>('');
   useEffect(() => {
-    getCustomerDetails({
-      workspaceId: workspaceId,
-      inviteId: updatedGroupGuest?.inviteId?.toString(),
-      includeInactive: true,
-      includeCFA: true,
-      includeAttributes: true,
-    });
+    if (updatedGroupGuest?.type === 'teamMembers') {
+      getTeamMemberDetail({
+        teamMemberId: updatedGroupGuest?.inviteId?.toString(),
+        sellerWorkspaceId: workspaceId,
+      });
+    } else {
+      getCustomerDetails({
+        workspaceId: workspaceId,
+        inviteId: updatedGroupGuest?.inviteId?.toString(),
+        includeInactive: true,
+        includeCFA: true,
+        includeAttributes: true,
+      });
+    }
+
     setGuestName(updatedGroupGuest?.name);
   }, []);
 
@@ -75,7 +86,23 @@ export const useGroupGuestModal = ({
     }
   }, [getCustomerDetailsResponse]);
 
+  useEffect(() => {
+    if (teamMemberDetailsResponse?.isSuccess) {
+      const teamMemeberDetailsRes = teamMemberDetailsResponse?.data;
+      setExistingCustomerDetails((prev) => ({
+        companyName: teamMemeberDetailsRes?.name,
+        code: teamMemeberDetailsRes?.employeeCode,
+        mobileNo: teamMemeberDetailsRes?.mobile,
+        name: teamMemeberDetailsRes?.name,
+        guestMobile: updatedGroupGuest?.mobile,
+      }));
+      setGuestName(teamMemeberDetailsRes?.name);
+    }
+  }, [teamMemberDetailsResponse]);
+
   const updateGuestAction = () => {
+    const key =
+      updatedGroupGuest?.type === 'teamMember' ? 'teamMemberId' : 'customerId';
     updateGroupMembersReq({
       params: {
         sellerWorkspaceId: workspaceId,
@@ -86,7 +113,7 @@ export const useGroupGuestModal = ({
         groupMembers: {
           inviteDetailsUpdate: [
             {
-              customerId: updatedGroupGuest?.inviteId,
+              [key]: updatedGroupGuest?.inviteId,
               id: updatedGroupGuest?.id,
               mobile: updatedGroupGuest?.mobile,
               displayName: guestName,

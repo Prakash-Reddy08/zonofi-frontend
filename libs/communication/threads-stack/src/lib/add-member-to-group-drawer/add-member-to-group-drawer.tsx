@@ -24,9 +24,11 @@ import {
   updateChatActionDrawer,
   getChatActionDrawer,
   updateGuestDetails,
+  getGuestDetails,
 } from '@zonofi/seller-rtk-store';
 import { DrawerVariant } from './hooks/interface';
 import { ChatActionType, splitPhoneNumber } from '@zonofi/common';
+import { existTeamMemberConfig } from './hooks/configs/exist-teamMember.config';
 
 interface AddMemberToGroupDrawerProps {
   addCustomersToRedux?: boolean;
@@ -46,6 +48,10 @@ interface AddMemberToGroupDrawerProps {
     open: boolean;
     type: string;
   };
+  openSalesTeamMemberDrawer?: (
+    displayName: string,
+    phoneNumber: string
+  ) => void;
   resetOnClose?: boolean;
   resetTrigger?: number | string | boolean;
   useInternalHandler?: boolean;
@@ -73,9 +79,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   useInternalHandler = false,
   setUpdateGuestModal,
   addGuestCustomer,
+  openSalesTeamMemberDrawer,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const updatedGroupGuest = useAppSelector(getGuestDetails);
   const { type } = actionDrawer;
 
   const {
@@ -229,7 +237,9 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   };
 
   const teamMemberColumns = useReactTableCell(
-    teamMembersConfig,
+    openAddMemberDrawer?.type !== 'edit'
+      ? existTeamMemberConfig
+      : teamMembersConfig,
     () => {},
     '',
     () => {},
@@ -239,9 +249,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   );
 
   const customerColumns = useReactTableCell(
-    drawerVariant === 'both' && openAddMemberDrawer?.type !== 'edit'
-      ? customerConfig
-      : existCustomerConfig,
+    openAddMemberDrawer?.type !== 'edit' ? customerConfig : existCustomerConfig,
     () => {},
     '',
     () => {},
@@ -345,7 +353,9 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         return {
           teamMember: {
             title: (
-              <div className="team-member-container">
+              <div
+                className={`team-member-container ${openAddMemberDrawer?.type === 'edit' ? 'edit-mode' : ''}`}
+              >
                 <ZoAvatar
                   title={
                     typeof teamItem.name === 'string'
@@ -361,20 +371,23 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 </div>
               </div>
             ),
-            image: (
-              <img
-                src={
-                  isSelected
-                    ? SHARED_SVGS.CheckBoxZonoBlue
-                    : SHARED_SVGS.UncheckedBox
-                }
-                alt=""
-                width={16}
-                height={16}
-                onClick={() => toggleSelect(item)}
-                className="team-member-checkbox"
-              />
-            ),
+            image:
+              openAddMemberDrawer?.type === 'edit' ? (
+                <></>
+              ) : (
+                <img
+                  src={
+                    isSelected
+                      ? SHARED_SVGS.CheckBoxZonoBlue
+                      : SHARED_SVGS.UncheckedBox
+                  }
+                  alt=""
+                  width={16}
+                  height={16}
+                  onClick={() => toggleSelect(item)}
+                  className="team-member-checkbox"
+                />
+              ),
           },
           role: (
             <span className="team-member-role">
@@ -382,6 +395,33 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             </span>
           ),
           type: teamItem.userType ?? '-',
+          action: (
+            <div
+              className="team-member-action"
+              onClick={(e: React.MouseEvent) => {
+                e.stopPropagation();
+                if (openAddMemberDrawer?.type === 'edit') {
+                  dispatch(
+                    updateGuestDetails({
+                      inviteId: teamItem.id,
+                      type: currentVariant,
+                    })
+                  );
+                  setUpdateGuestModal && setUpdateGuestModal(true);
+
+                  return;
+                }
+              }}
+            >
+              <GetString
+                text={selectActionButtonText}
+                fontStyle="semibold"
+                fontSize="14px"
+                fontColor="#32a7e8"
+                style={{ cursor: 'pointer', pointerEvents: 'none' }}
+              />
+            </div>
+          ),
         };
       }
 
@@ -393,7 +433,9 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       return {
         customerName: {
           title: (
-            <div className="team-member-container primary-font-regular">
+            <div
+              className={`team-member-container ${openAddMemberDrawer?.type === 'edit' ? 'edit-mode' : ''} primary-font-regular`}
+            >
               <ZoAvatar
                 title={
                   typeof customerItem.name === 'string'
@@ -525,6 +567,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 dispatch(
                   updateGuestDetails({
                     inviteId: customerItem.id,
+                    type: currentVariant,
                   })
                 );
                 setUpdateGuestModal && setUpdateGuestModal(true);
@@ -584,7 +627,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             {headerText
               ? headerText
               : openAddMemberDrawer?.type === 'edit'
-                ? 'Find & Update Customer'
+                ? 'Find & Update Guest'
                 : selectedTab === 0
                   ? 'Add Team Members to the Group'
                   : 'Add Customers to the Group'}
@@ -668,9 +711,17 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                 </span>
                 <ZoButton
                   onClick={() => {
-                    addGuestCustomer && addGuestCustomer();
+                    console.log('currentVariant', currentVariant);
+                    if (currentVariant === 'teamMembers') {
+                      openSalesTeamMemberDrawer?.(
+                        updatedGroupGuest?.name ?? '',
+                        updatedGroupGuest?.mobile ?? ''
+                      );
+                    } else {
+                      addGuestCustomer && addGuestCustomer();
+                    }
                   }}
-                  label={'Add a New Customer'}
+                  label={`Add a New ${currentVariant === 'teamMembers' ? 'TeamMember' : 'Customer'}`}
                 />
               </div>
             ) : (

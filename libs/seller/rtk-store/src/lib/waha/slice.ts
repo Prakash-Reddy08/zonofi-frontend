@@ -15,6 +15,7 @@ interface guestDetailsProps {
   mobile: string;
   name: string;
   inviteId: string;
+  type: string;
 }
 interface TeamememberDrawerProps {
   open: boolean;
@@ -43,6 +44,7 @@ export const initialWahaState: WahaState = {
     mobile: '',
     name: '',
     inviteId: '',
+    type: '',
   },
 };
 

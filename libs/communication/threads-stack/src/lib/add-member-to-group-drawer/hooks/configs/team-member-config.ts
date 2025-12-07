@@ -4,7 +4,7 @@ export const teamMembersConfig: Record<any, ColumnConfig> = {
   teamMember: {
     name: 'Team Member',
     isComponent: true,
-    isCheckboxField: true,
+    isCheckboxField: false,
     field: 'checkboxText',
   },
   role: {

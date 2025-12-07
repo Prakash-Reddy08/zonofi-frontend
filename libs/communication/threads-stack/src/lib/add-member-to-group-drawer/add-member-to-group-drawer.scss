@@ -58,6 +58,9 @@
         @include flexGap(row, 8px);
         align-items: center;
         padding: 10px 16px;
+        &.edit-mode {
+          padding: 10px 0px;
+        }
 
         &-right {
           @include flexGap(column, 0px);

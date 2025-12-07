@@ -383,9 +383,7 @@ export const ThreadsListScreen: React.FC = () => {
         resetDrawerState={resetDrawerState}
       />
       <AddMemberToGroupDrawer
-        drawerVariant={
-          openAddMemberDrawer?.type === 'edit' ? 'customers' : 'both'
-        }
+        drawerVariant={'both'}
         addGuestCustomer={() => {
           onAddCustomer();
         }}
@@ -414,6 +412,7 @@ export const ThreadsListScreen: React.FC = () => {
           resetOnClose: true,
           useInternalHandler: true,
         })}
+        openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
       />
       <Modal
         open={updateGuestModal}
