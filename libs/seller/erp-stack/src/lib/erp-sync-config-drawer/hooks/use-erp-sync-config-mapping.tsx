@@ -160,7 +160,7 @@ export const useErpSyncConfigMapping = ({
             masterColumns: (
               <div className="erp-mapping-master-column">
                 <TextPair
-                  firstText={field?.label}
+                  firstText={field?.label + (field?.required ? '*' : '')}
                   style={{ display: 'flex', flexDirection: 'column' }}
                 />
               </div>
