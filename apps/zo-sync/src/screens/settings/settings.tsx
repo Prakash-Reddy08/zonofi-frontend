@@ -38,6 +38,8 @@ export const Settings: React.FC = () => {
     handleCheckConfiguration,
     handleGoToWebApp,
     setStartDate,
+    salesOrderDate,
+    setSalesOrderDate,
     getDataFromPrefAndUpdateStore,
   } = useSettings();
 
@@ -67,8 +69,8 @@ export const Settings: React.FC = () => {
                   onChangeVal={onChangeVal}
                   vouchersAlterId={vouchersAlterId}
                   isChanged={isChanged}
-                  salesOrderDate={startDate}
-                  setSalesOrderDate={setStartDate}
+                  salesOrderDate={salesOrderDate}
+                  setSalesOrderDate={setSalesOrderDate}
                   latestAuditLogDate={config.latestAuditLogDate}
                   productHideAlterId={productHideAlterId}
                   voucherProductHideAlterId={voucherProductHideAlterId}
@@ -85,8 +87,8 @@ export const Settings: React.FC = () => {
                   handleSalesSelectFolder={handleSalesSelectFolder}
                   isSyncing={isSyncing}
                   isChanged={isChanged}
-                  salesOrderDate={startDate}
-                  setSalesOrderDate={setStartDate}
+                  salesOrderDate={salesOrderDate}
+                  setSalesOrderDate={setSalesOrderDate}
                   latestAuditLogDate={config.latestAuditLogDate}
                   handleGoToWebApp={handleGoToWebApp}
                   handleCheckConfiguration={handleCheckConfiguration}

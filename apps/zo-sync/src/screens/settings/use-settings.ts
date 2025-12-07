@@ -757,21 +757,25 @@ export const useSettings = () => {
 
   useEffect(() => {
     if (config?.salesOrderDate) {
-      setSalesOrderDate(moment(config.salesOrderDate).toDate());
+      const dateObj =
+        typeof config.salesOrderDate === 'number'
+          ? new Date(config.salesOrderDate)
+          : moment(config.salesOrderDate).toDate();
+      setSalesOrderDate(dateObj);
+    } else if (config?.latestAuditLogDate && !config?.salesOrderDate) {
+      const dateObj =
+        typeof config.latestAuditLogDate === 'number'
+          ? new Date(config.latestAuditLogDate)
+          : moment(config.latestAuditLogDate).toDate();
+      setSalesOrderDate(dateObj);
     }
-  }, [config?.salesOrderDate]);
+  }, [config?.salesOrderDate, config?.latestAuditLogDate]);
 
   useEffect(() => {
     if (config?.startDate) {
       setStartDate(moment(config.startDate, 'YYYYMMDD').toDate());
     }
   }, [config?.startDate]);
-
-  useEffect(() => {
-    if (config?.latestAuditLogDate) {
-      setSalesOrderDate(moment(config?.latestAuditLogDate).toDate());
-    }
-  }, [config?.latestAuditLogDate]);
 
   return {
     getSettingsConfig,
@@ -821,6 +825,7 @@ export const useSettings = () => {
     setIsInvoiceMapped,
     setIsPriceListMapped,
     setStartDate,
+    salesOrderDate,
     setSalesOrderDate,
   };
 };

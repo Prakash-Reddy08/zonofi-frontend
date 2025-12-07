@@ -155,7 +155,9 @@ const TallyConfiguration: React.FC<Props> = ({
     loadSyncComplete();
   }, []);
 
-  const handlePreferenceFile = async () => {
+  const handlePreferenceFile = async (
+    dateType?: 'startDate' | 'salesOrderDate'
+  ) => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
@@ -177,6 +179,67 @@ const TallyConfiguration: React.FC<Props> = ({
 
       const { settingsToUpdate, updatedPreferences } =
         processSyncSettingsAndUpdatePreferences(syncSettings, preferences);
+
+      if (dateType) {
+        if (dateType === 'startDate' && responseWithAny?.syncDate) {
+          const { dateObj, formattedDate } = formatSyncDateForPreferences(
+            responseWithAny.syncDate
+          );
+          setStartDate(dateObj);
+          onChangeVal('startDate', formattedDate);
+
+          const finalPreferences = {
+            ...preferences,
+            settings: {
+              ...preferences?.settings,
+              startDate: formattedDate,
+            },
+          };
+
+          // @ts-ignore
+          await window.electron
+            .setPreferences(finalPreferences)
+            .catch((err) => {
+              console.error('Failed to update startDate in preferences:', err);
+            });
+          setPreferences(finalPreferences);
+        } else if (
+          dateType === 'salesOrderDate' &&
+          syncSettings?.salesOrderDate
+        ) {
+          const rawSalesOrderDate = syncSettings.salesOrderDate;
+          const dateObj =
+            typeof rawSalesOrderDate === 'number'
+              ? new Date(rawSalesOrderDate)
+              : moment(rawSalesOrderDate).toDate();
+          setSalesOrderDate(dateObj);
+          onChangeVal('salesOrderDate', rawSalesOrderDate);
+
+          const finalPreferences = {
+            ...preferences,
+            settings: {
+              ...preferences?.settings,
+              salesOrderDate: rawSalesOrderDate,
+            },
+          };
+
+          // @ts-ignore
+          await window.electron
+            .setPreferences(finalPreferences)
+            .catch((err) => {
+              console.error(
+                'Failed to update salesOrderDate in preferences:',
+                err
+              );
+            });
+          setPreferences(finalPreferences);
+        }
+
+        if (getDataFromPrefAndUpdateStore) {
+          await getDataFromPrefAndUpdateStore();
+        }
+        return;
+      }
 
       Object.keys(settingsToUpdate).forEach((key) => {
         if (config.hasOwnProperty(key)) {
@@ -204,6 +267,7 @@ const TallyConfiguration: React.FC<Props> = ({
       });
 
       // Update startDate in preferences with syncDate from response
+      let finalPreferences = updatedPreferences;
       if (responseWithAny?.syncDate) {
         const { dateObj, formattedDate } = formatSyncDateForPreferences(
           responseWithAny.syncDate
@@ -211,23 +275,41 @@ const TallyConfiguration: React.FC<Props> = ({
         setStartDate(dateObj);
         onChangeVal('startDate', formattedDate);
 
-        const finalPreferences = {
+        finalPreferences = {
           ...updatedPreferences,
           settings: {
             ...updatedPreferences.settings,
             startDate: formattedDate,
           },
         };
-
-        // @ts-ignore
-        await window.electron.setPreferences(finalPreferences).catch((err) => {
-          console.error('Failed to update startDate in preferences:', err);
-        });
-        setPreferences(finalPreferences);
-      } else {
-        // Update preferences state to reflect the changes
-        setPreferences(updatedPreferences);
       }
+
+      // Update salesOrderDate in preferences with salesOrderDate from syncSettings
+      // Use salesOrderDate as-is from API response (no formatting)
+      if (syncSettings?.salesOrderDate) {
+        const rawSalesOrderDate = syncSettings.salesOrderDate;
+        // Convert to Date object for UI state if it's a timestamp
+        const dateObj =
+          typeof rawSalesOrderDate === 'number'
+            ? new Date(rawSalesOrderDate)
+            : moment(rawSalesOrderDate).toDate();
+        setSalesOrderDate(dateObj);
+        onChangeVal('salesOrderDate', rawSalesOrderDate);
+
+        finalPreferences = {
+          ...finalPreferences,
+          settings: {
+            ...finalPreferences.settings,
+            salesOrderDate: rawSalesOrderDate,
+          },
+        };
+      }
+
+      // @ts-ignore
+      await window.electron.setPreferences(finalPreferences).catch((err) => {
+        console.error('Failed to update preferences:', err);
+      });
+      setPreferences(finalPreferences);
 
       if (getDataFromPrefAndUpdateStore) {
         await getDataFromPrefAndUpdateStore();
@@ -235,6 +317,10 @@ const TallyConfiguration: React.FC<Props> = ({
     } catch (error) {
       console.error('Error fetching sync workspace data:', error);
     }
+  };
+
+  const handleFetchDate = async (dateType: 'startDate' | 'salesOrderDate') => {
+    await handlePreferenceFile(dateType);
   };
 
   return (
@@ -431,7 +517,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={handlePreferenceFile}
+                  onClick={() => handleFetchDate('startDate')}
                   style={{
                     padding: '6px 16px',
                     backgroundColor: '#ffffff',
@@ -948,7 +1034,7 @@ const TallyConfiguration: React.FC<Props> = ({
               </div>
               <button
                 type="button"
-                onClick={handlePreferenceFile}
+                onClick={() => handleFetchDate('salesOrderDate')}
                 style={{
                   padding: '6px 16px',
                   backgroundColor: '#ffffff',
