@@ -458,23 +458,21 @@ export const Companies: React.FC = () => {
                           : 'Disconnected'}
                       </span>
                     </div>
-                    {company.status === 'Disconnected' && (
-                      <button
-                        className="close-company-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setCompanyToClose({
-                            guid: company.guid,
-                            name: company.name,
-                          });
-                          setShowCloseConfirmation(true);
-                        }}
-                        title="Close company"
-                        aria-label="Close company"
-                      >
-                        ×
-                      </button>
-                    )}
+                    <button
+                      className="close-company-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCompanyToClose({
+                          guid: company.guid,
+                          name: company.name,
+                        });
+                        setShowCloseConfirmation(true);
+                      }}
+                      title="Close company"
+                      aria-label="Close company"
+                    >
+                      ×
+                    </button>
                   </li>
                 );
               })
