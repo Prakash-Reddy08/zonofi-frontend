@@ -16,22 +16,35 @@ import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface useGroupThreadDetailsProps {
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  selectedTab: SelectedTabEnum;
+  setOpenTabContent: (open: boolean) => void;
   setSelectedTab: (tab: SelectedTabEnum) => void;
-  setTagCustomerWarningData?: ({
+  setTagCustomerWarningData: ({
     open,
     content,
+    isLoading,
     onConfirm,
   }: {
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }) => void;
+  tagCustomerWarningData: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  };
 }
 
 export const useGroupThreadDetails = ({
   setGroupCreationToast,
+  selectedTab,
+  setOpenTabContent,
   setSelectedTab,
   setTagCustomerWarningData,
+  tagCustomerWarningData,
 }: useGroupThreadDetailsProps) => {
   const channel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -76,6 +89,7 @@ export const useGroupThreadDetails = ({
       icon: SHARED_SVGS.Media,
       name: 'Media, Links & Docs',
       action: () => {
+        setOpenTabContent(true);
         setSelectedTab(SelectedTabEnum.MEDIA_LINKS_DOCS);
       },
     },
@@ -93,6 +107,7 @@ export const useGroupThreadDetails = ({
       icon: SHARED_SVGS.Order,
       name: 'Order',
       action: () => {
+        setOpenTabContent(true);
         setSelectedTab(SelectedTabEnum.ORDERS);
       },
     },
@@ -100,6 +115,7 @@ export const useGroupThreadDetails = ({
       icon: SHARED_SVGS.Invoice,
       name: 'Invoices',
       action: () => {
+        setOpenTabContent(true);
         setSelectedTab(SelectedTabEnum.INVOICES);
       },
     },
@@ -107,6 +123,7 @@ export const useGroupThreadDetails = ({
       icon: SHARED_SVGS.Payment,
       name: 'Payments',
       action: () => {
+        setOpenTabContent(true);
         setSelectedTab(SelectedTabEnum.PAYMENTS);
       },
     },
@@ -179,6 +196,42 @@ export const useGroupThreadDetails = ({
   }, []);
 
   useEffect(() => {
+    if (selectedTab === SelectedTabEnum.DETAILS) {
+      setSelectedDetailsTab(1);
+    }
+  }, [selectedTab]);
+
+  useEffect(() => {
+    if (updateGroupMembersRes.isSuccess) {
+      setTagCustomerWarningData?.({
+        open: false,
+        content: '',
+        isLoading: false,
+        onConfirm: () => {},
+      });
+      setGroupCreationToast?.({
+        display: true,
+        message: 'Member removed successfully',
+      });
+      getChannelDetails(channel?.id ?? '');
+    } else if (updateGroupMembersRes.isLoading) {
+      setTagCustomerWarningData?.({
+        open: tagCustomerWarningData.open,
+        content: tagCustomerWarningData.content,
+        isLoading: true,
+        onConfirm: tagCustomerWarningData.onConfirm,
+      });
+    } else if (updateGroupMembersRes.isError) {
+      setTagCustomerWarningData?.({
+        open: tagCustomerWarningData?.open,
+        content: tagCustomerWarningData?.content,
+        isLoading: false,
+        onConfirm: tagCustomerWarningData?.onConfirm,
+      });
+    }
+  }, [updateGroupMembersRes]);
+
+  useEffect(() => {
     if (updateGroupRes.isError) {
       const err = updateGroupRes.error as any;
       if (err?.status === 422) {
@@ -189,6 +242,7 @@ export const useGroupThreadDetails = ({
           content:
             (updateGroupRes.error as any)?.data?.warnings?.[0] ||
             'Are you sure you want to tag this customer to this group?',
+          isLoading: false,
           onConfirm: () => {
             updateGroupReq({
               params: {
@@ -215,6 +269,7 @@ export const useGroupThreadDetails = ({
       setTagCustomerWarningData?.({
         open: false,
         content: '',
+        isLoading: false,
         onConfirm: () => {},
       });
       setGroupCreationToast?.({
@@ -224,6 +279,13 @@ export const useGroupThreadDetails = ({
       setShowSubtypeEdit(false);
       getChannelDetails(channel?.id ?? '');
       setSelectedDetailsTab(1);
+    } else if (updateGroupRes.isLoading) {
+      setTagCustomerWarningData?.({
+        open: tagCustomerWarningData.open,
+        content: tagCustomerWarningData.content,
+        isLoading: true,
+        onConfirm: tagCustomerWarningData.onConfirm,
+      });
     }
   }, [updateGroupRes]);
 

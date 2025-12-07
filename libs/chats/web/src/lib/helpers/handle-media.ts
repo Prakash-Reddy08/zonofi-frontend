@@ -40,20 +40,55 @@ export const useMediaHandler = ({
 
   const onSuccess = useCallback(
     async (url: string, action: MediaAction) => {
-      switch (action) {
-        case 'open':
-          if (onPlay) await onPlay(url);
-          else window.open(url, '_blank');
-          break;
-        case 'download':
-          downloadFile(url, filename);
-          break;
-        case 'render':
-          if (onRender) await onRender(url);
-          break;
+      try {
+        switch (action) {
+          case 'open':
+            if (onPlay) {
+              await onPlay(url);
+            } else {
+              window.open(url, '_blank');
+            }
+            break;
+
+          case 'download':
+            downloadFile(url, filename);
+            break;
+
+          case 'render':
+            if (onRender) {
+              await onRender(url);
+            }
+            break;
+
+          default:
+            console.warn(`Unhandled media action: ${action}`);
+        }
+
+        // ✅ Success: reset retry counter
+        retryCount.current = 0;
+        setIsError(false);
+      } catch (err) {
+        console.error(`Error in onSuccess (${action}):`, err);
+
+        // ✅ Retry logic centralized here
+        if (retryCount.current < maxRetries) {
+          retryCount.current += 1;
+          const delay = 300 * retryCount.current; // exponential backoff
+          console.warn(
+            `Retrying ${action} (attempt ${retryCount.current}/${maxRetries}) in ${delay}ms...`
+          );
+
+          await new Promise((r) => setTimeout(r, delay));
+          await handleMedia(action, true); // force S3 re-fetch
+        } else {
+          console.error(
+            `Max retries (${maxRetries}) reached for ${action}. Aborting.`
+          );
+          onError();
+        }
       }
     },
-    [downloadFile, filename, onPlay, onRender]
+    [downloadFile, filename, onPlay, onRender, maxRetries, onError]
   );
 
   const { getMedia, isLoading } = useHandleMediaDownload({

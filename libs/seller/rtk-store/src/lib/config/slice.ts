@@ -44,6 +44,20 @@ const initialState: ConfigState = {
       text: '',
       example: { body_text: [] },
     },
+    {
+      type: ComponentTypeEnum.CAROUSEL,
+      cards: [
+        {
+          components: [
+            {
+              type: ComponentTypeEnum.BODY,
+              text: '',
+              example: { body_text: [] },
+            },
+          ],
+        },
+      ],
+    },
   ],
   fieldAutomationConfig: {
     enableGeoTagging: false,

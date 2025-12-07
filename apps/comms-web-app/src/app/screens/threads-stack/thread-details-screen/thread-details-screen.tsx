@@ -24,6 +24,7 @@ interface threadDetailsScreenProps {
   isBackShow: boolean;
   onIdentifyPress: () => void;
   channelType?: ChannelTypeEnum;
+  channelSubType?: string;
   openSalesTeamMemberDrawer?: (
     displayName: string,
     phoneNumber: string
@@ -37,14 +38,22 @@ interface threadDetailsScreenProps {
   setTagCustomerWarningData?: ({
     open,
     content,
+    isLoading,
     onConfirm,
   }: {
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }) => void;
   setOpenAddMembersDrawer?: (args: { open: boolean; type: string }) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  tagCustomerWarningData: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  };
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
@@ -52,16 +61,19 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   isBackShow,
   onIdentifyPress,
   channelType,
+  channelSubType,
   openSalesTeamMemberDrawer,
   onAddCustomer,
   onAddMembersClick,
   setTagCustomerWarningData,
   setOpenAddMembersDrawer,
   setGroupCreationToast,
+  tagCustomerWarningData,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
   );
+  const [openTabContent, setOpenTabContent] = useState<boolean>(false);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -187,7 +199,33 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
 
   return (
     <div className="threads-details-root">
-      {tab === 0 ? (
+      {channelType !== ChannelTypeEnum.CUSTOMERTHREAD ||
+      channelSubType === 'CUST' ? (
+        <>
+          {openTabContent ? (
+            <TabContent
+              selectedTab={selectedTab}
+              setSelectedTab={setSelectedTab}
+              onBack={() => setOpenTabContent(false)}
+            />
+          ) : (
+            <GroupThreadDetails
+              onAddCustomer={onAddCustomer}
+              setOpenAddMembersDrawer={setOpenAddMembersDrawer}
+              onAddMembersClick={onAddMembersClick}
+              onClose={onClose}
+              onIdentifyPress={onIdentifyPress}
+              openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+              selectedTab={selectedTab}
+              setOpenTabContent={setOpenTabContent}
+              setSelectedTab={setSelectedTab}
+              setTagCustomerWarningData={setTagCustomerWarningData}
+              setGroupCreationToast={setGroupCreationToast}
+              tagCustomerWarningData={tagCustomerWarningData}
+            />
+          )}
+        </>
+      ) : tab === 0 ? (
         <>
           <ThreadHeader
             onClose={onClose}
@@ -222,69 +260,54 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
           />
-          {selectedTab === SelectedTabEnum.DETAILS &&
-            (channelType === ChannelTypeEnum.CUSTOMERTHREAD ? (
-              <>
-                <ThreadHeader
-                  onClose={onClose}
-                  headerText={'Thread Details'}
-                  showTabs
-                  tabsData={{
-                    tabs,
-                    setSelectedTab: setTab,
-                    selectedTab: tab,
-                  }}
-                  goBack={goBack}
-                  isBackShow={isBackShow}
-                />
-                <div className="scrollable-container">
-                  <ThreadListItem
-                    userType={
-                      !_.isUndefined(selectedCustomer)
-                        ? 'customer'
-                        : 'teamMember'
-                    }
-                    teamMember={selectedTeamMember}
-                    setSelectedTeamMember={setSelectedTeamMember}
-                    setSelectedCustomer={setSelctedCustomer}
-                    customer={selectedCustomer}
-                    setSelectedTab={setSelectedTab}
-                    setToastMsg={setToastMsg}
-                    isActive={!channel?.isLockedCustomer}
-                    channelType={channelType}
-                    openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
-                    onAddCustomer={onAddCustomer}
-                    onAddMembersClick={onAddMembersClick}
-                  />
-                  <Toast
-                    open={toastMsg.toast}
-                    setToast={() =>
-                      setToastMsg({
-                        ...toastMsg,
-                        title: '',
-                        msg: '',
-                        toast: false,
-                      })
-                    }
-                    title={toastMsg.title}
-                    description={toastMsg.msg}
-                    toastType={toastMsg.toastType}
-                  />
-                </div>
-              </>
-            ) : (
-              <GroupThreadDetails
-                onAddCustomer={onAddCustomer}
-                setOpenAddMembersDrawer={setOpenAddMembersDrawer}
-                onAddMembersClick={onAddMembersClick}
+          {selectedTab === SelectedTabEnum.DETAILS && (
+            <>
+              <ThreadHeader
                 onClose={onClose}
-                onIdentifyPress={onIdentifyPress}
-                openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
-                setSelectedTab={setSelectedTab}
-                setTagCustomerWarningData={setTagCustomerWarningData}
-                setGroupCreationToast={setGroupCreationToast}
+                headerText={'Thread Details'}
+                showTabs
+                tabsData={{
+                  tabs,
+                  setSelectedTab: setTab,
+                  selectedTab: tab,
+                }}
+                goBack={goBack}
+                isBackShow={isBackShow}
               />
-            ))}
+              <div className="scrollable-container">
+                <ThreadListItem
+                  userType={
+                    !_.isUndefined(selectedCustomer) ? 'customer' : 'teamMember'
+                  }
+                  teamMember={selectedTeamMember}
+                  setSelectedTeamMember={setSelectedTeamMember}
+                  setSelectedCustomer={setSelctedCustomer}
+                  customer={selectedCustomer}
+                  setSelectedTab={setSelectedTab}
+                  setToastMsg={setToastMsg}
+                  isActive={!channel?.isLockedCustomer}
+                  channelType={channelType}
+                  openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+                  onAddCustomer={onAddCustomer}
+                  onAddMembersClick={onAddMembersClick}
+                />
+                <Toast
+                  open={toastMsg.toast}
+                  setToast={() =>
+                    setToastMsg({
+                      ...toastMsg,
+                      title: '',
+                      msg: '',
+                      toast: false,
+                    })
+                  }
+                  title={toastMsg.title}
+                  description={toastMsg.msg}
+                  toastType={toastMsg.toastType}
+                />
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

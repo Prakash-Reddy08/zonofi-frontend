@@ -15,25 +15,25 @@ export const LedgerRowContent: React.FC<LedgerRowProps> = ({
   debit,
   credit,
 }) => (
-  <div className="ledger-view-content font-semibold">
-    <div className="ledger-grid ledger-view-content-row">
-      <div className="ledger-view-content-row-ledger">
-        <span className="ledger-view-content-row-ledger-date">{date}</span>
-        <div className="ledger-view-content-row-ledger-info font-regular">
+  <div className="ledger-grid ledger-view-content-row">
+    <div className="ledger-view-content-row-ledger">
+      <span className="ledger-view-content-row-ledger-date">{date}</span>
+      <div className="ledger-view-content-row-ledger-info font-regular">
+        {paymentId && (
           <span className="ledger-view-content-row-ledger-info-text">
             {paymentId} •
           </span>
-          <span className="ledger-view-content-row-ledger-info-text">
-            {status}
-          </span>
-        </div>
+        )}
+        <span className="ledger-view-content-row-ledger-info-text">
+          {status}
+        </span>
       </div>
-      <span className="ledger-view-content-row-text debit">
-        {debit ? getFormattedAmount(debit, true) : '-'}
-      </span>
-      <span className="ledger-view-content-row-text credit">
-        {credit ? getFormattedAmount(credit, true) : '-'}
-      </span>
     </div>
+    <span className="ledger-view-content-row-text debit">
+      {debit ? getFormattedAmount(debit, true) : '-'}
+    </span>
+    <span className="ledger-view-content-row-text credit">
+      {credit ? getFormattedAmount(credit, true) : '-'}
+    </span>
   </div>
 );

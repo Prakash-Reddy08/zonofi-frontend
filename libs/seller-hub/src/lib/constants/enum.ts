@@ -118,7 +118,7 @@ export enum PaymentFieldKeys {
 
 export type DiscountType = 'percent' | 'direct';
 export type OrderDiscountLevel = 'item' | 'order';
-export type SelectionModeType = 'single' | 'multiple';
+export type SelectionModeType = 'single' | 'multiple' | 'null';
 
 export enum MessageType {
   TEXT = 'text',

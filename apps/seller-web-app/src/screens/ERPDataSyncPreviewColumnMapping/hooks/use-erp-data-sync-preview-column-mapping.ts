@@ -2,6 +2,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ColumnConfig,
+  FieldMappingsData,
   ListData,
   codeToMaster,
   getWorkspace,
@@ -40,6 +41,9 @@ export const useERPDataSyncPreviewColumnMapping = () => {
   const [steps, setSteps] = useState<string[]>([]);
   const [activeStep, setActiveStep] = useState<string>();
   const [listData, setListData] = useState<ListData[]>([]);
+  const [fieldMappingsData, setFieldMappingsData] = useState<FieldMappingsData>(
+    {}
+  );
   const [options, setOptions] = useState<
     {
       label: string;
@@ -137,6 +141,17 @@ export const useERPDataSyncPreviewColumnMapping = () => {
     return Math.round((mappedValue / totalValue) * 100);
   }, [mappedValue, totalValue]);
 
+  const filteredOptions = useMemo(() => {
+    const selectedValues = listData
+      ?.map((d) => d?.selectedFileColumn?.value)
+      ?.filter((v) => !!v && v?.trim() !== '');
+    return options.filter(
+      (opt, i, self) =>
+        !selectedValues.includes(opt.value) &&
+        i === self.findIndex((o) => o.value === opt.value)
+    );
+  }, [options, listData]);
+
   const onSubmit = () => {
     // Check all required fields mapped
     let requiredFieldsMapped = true;
@@ -178,6 +193,15 @@ export const useERPDataSyncPreviewColumnMapping = () => {
         }
       });
 
+    const fieldMapping: Record<string, Record<string, string>> = {};
+    Object.entries(fieldMappingsData).forEach(([key, value]) => {
+      fieldMapping[key] = Object.fromEntries(
+        value
+          .filter((i) => !isEmpty(i?.value))
+          ?.map((i) => [i?.masterKey, i?.value])
+      );
+    });
+
     updateColumnMappingAPI({
       params: {
         erpSyncBatchId: erpSyncBatchId,
@@ -188,6 +212,7 @@ export const useERPDataSyncPreviewColumnMapping = () => {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
         headerRowNumber: rowNumber,
+        fieldMapping: fieldMapping,
         ...(activeStep === 'Order'
           ? { orderNotes: customAttributes }
           : { customAttributes: customAttributes }),
@@ -207,6 +232,20 @@ export const useERPDataSyncPreviewColumnMapping = () => {
       });
     }
   };
+
+  const onChangeFieldMapping = (newValue, item, fieldIndex) => {
+    const columnDbName = item?.columnDbName;
+    if (!columnDbName) return;
+
+    setFieldMappingsData((prevState) => ({
+      ...prevState,
+      [columnDbName]:
+        prevState[columnDbName]?.map((f, i) =>
+          i === fieldIndex ? { ...f, error: false, value: newValue } : f
+        ) ?? [],
+    }));
+  };
+
   useEffect(() => {
     if (activeStep && activeStep !== 'ERROR') {
       isInitialRender.current = true;
@@ -255,6 +294,8 @@ export const useERPDataSyncPreviewColumnMapping = () => {
         masterColumnNames,
         mandatoryColumns,
         orderNotes,
+        fieldMappings,
+        mandatoryFields,
       } = getErpColumnMappingResponse?.data || {};
 
       const requiredColumnsSet = new Set(
@@ -279,6 +320,7 @@ export const useERPDataSyncPreviewColumnMapping = () => {
               },
               type: '',
               required: requiredColumnsSet.has(columnDBName),
+              columnDbName: columnDBName,
               error: false,
             };
           }
@@ -292,6 +334,7 @@ export const useERPDataSyncPreviewColumnMapping = () => {
             },
             type: '',
             required: requiredColumnsSet.has(columnDBName),
+            columnDbName: columnDBName,
             error: false,
           };
         });
@@ -389,6 +432,25 @@ export const useERPDataSyncPreviewColumnMapping = () => {
       newListData = [...newListData, ...orderNotesFields];
 
       setListData([...newListData]);
+      const convertedFieldMappingData: FieldMappingsData = {};
+      if (fieldMappings && columnMapping) {
+        Object.entries(fieldMappings).forEach(([key, value]) => {
+          const requiredFields = mandatoryFields?.mandatoryFields[key];
+          convertedFieldMappingData[key] = Object.entries(value).map(
+            ([subKey, subValue]) => ({
+              label: subKey,
+              masterKey: subValue,
+              value:
+                'fieldMapping' in columnMapping
+                  ? (columnMapping?.fieldMapping?.[key]?.[subValue] ?? '')
+                  : '',
+              error: false,
+              required: requiredFields?.includes(subValue),
+            })
+          );
+        });
+      }
+      setFieldMappingsData(convertedFieldMappingData);
     }
     if (getErpColumnMappingResponse?.isError) {
       setActiveStep('ERROR');
@@ -439,5 +501,9 @@ export const useERPDataSyncPreviewColumnMapping = () => {
     rowNumber,
     setRowNumber,
     onRowNumberChange,
+    fieldMappingsData,
+    setFieldMappingsData,
+    filteredOptions,
+    onChangeFieldMapping,
   };
 };

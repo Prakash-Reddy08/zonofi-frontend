@@ -32,6 +32,9 @@ export const MappingInputRow = ({
         value: localValue,
         placeholder: 'Enter',
         onChange: (e) => setLocalValue(e.target.value), // Fast local update
+        style: {
+          fontSize: 13,
+        },
       }}
       error={error}
       helperText={error ? 'This is a required field' : ''}

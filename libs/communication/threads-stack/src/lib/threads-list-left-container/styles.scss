@@ -304,6 +304,10 @@
     }
 
     .thread-customer-name {
+      display: flex;
+      flex-direction: row;
+      gap: 4px;
+      align-items: center;
       font-size: 12px;
       line-height: 16px;
       color: #595959;
@@ -410,6 +414,7 @@
       padding-left: 12px;
       transform-origin: 0 0;
       transition: transform 0.2s ease-out;
+      min-height: 68px;
     }
   }
 }
@@ -420,6 +425,13 @@
   flex: 1;
   align-items: center;
   justify-content: center;
+}
+
+.threads-side-panel-list-loading-indicator {
+  text-align: center;
+  position: absolute;
+  height: 44px;
+  width: 100%;
 }
 
 .new-group-btn {

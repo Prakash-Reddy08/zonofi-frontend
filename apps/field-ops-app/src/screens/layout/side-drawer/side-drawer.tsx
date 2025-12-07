@@ -18,6 +18,7 @@ import {
   logOut,
   APP_TYPE,
   updateAppType,
+  getClockInInfo,
 } from '@zonofi/zono-money-store';
 
 import { useInstaller } from '@zonofi/seller-hub';
@@ -27,6 +28,10 @@ import { isEmpty } from 'lodash';
 import { FIELD_OPS_DRAWER_ITEMS } from './drawer-items';
 import { WorkspaceSwitcher } from './workspace-switcher';
 import { DrawerView } from './drawer-view';
+import moment from 'moment';
+import { tripModalGroupRef } from '../../../global-modal-ref';
+import ClockOutIcon from '../../../assets/svgs/clock-out.svg';
+import ClockInIcon from '../../../assets/svgs/clock-In.svg';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -39,6 +44,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const workspacesList = useAppSelector(getWorkspaces);
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
+  const clockInInfo = useAppSelector(getClockInInfo);
 
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const [regenerateToken] = useRegenerateTokenMutation();
@@ -68,6 +74,26 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       })
     );
   }, [currentPath, open]);
+
+  useEffect(() => {
+    const isClockedIn = !!clockInInfo?.tripId;
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.actionType !== 'CLOCK_TOGGLE') return item;
+
+        return {
+          ...item,
+          label: isClockedIn ? 'Clock Out' : 'Clock In',
+          icon: isClockedIn ? ClockOutIcon : ClockInIcon,
+          sublabel: isClockedIn
+            ? `Clock in at ${moment
+                .tz(clockInInfo?.clockIn, 'Asia/Kolkata')
+                .format('hh:mm A')}`
+            : '',
+        };
+      })
+    );
+  }, [clockInInfo]);
 
   const onWorkspaceSelect = async (workspace: Workspace) => {
     setLoadingWorkspaceId(workspace.id);
@@ -136,7 +162,12 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           pathWithParams={currentPathWithParams}
           workspace={currentWorkspace as Workspace}
           workspacesList={filteredWorkspaces}
-          onDrawerItemPress={(route, label) => {
+          onDrawerItemPress={(route, label, actionType) => {
+            if (actionType === 'CLOCK_TOGGLE') {
+              tripModalGroupRef?.current?.openClockInModal();
+              onClose?.();
+              return;
+            }
             if (route) {
               navigate(route);
               onClose?.();

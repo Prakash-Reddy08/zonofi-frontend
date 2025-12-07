@@ -76,7 +76,29 @@ export const ChatActionCreateOrderFooter: React.FC<
     isDraftOrder,
     handleNotifyToBuyer,
   } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
+  const discountButtonRef = React.useRef<any>(null);
+  React.useEffect(() => {
+    if (!isPopupOpen) return () => {};
 
+    const handleOutsideClick = (event: MouseEvent) => {
+      const target = event.target as Node;
+
+      if (
+        popupRef.current &&
+        discountButtonRef.current &&
+        !popupRef.current.contains(target) &&
+        !discountButtonRef.current.contains(target)
+      ) {
+        setIsPopupOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, [isPopupOpen, setIsPopupOpen, popupRef]);
   return (
     <div className="footer-container primary-font-regular" ref={footerRef}>
       {!addPoNumber &&
@@ -196,6 +218,7 @@ export const ChatActionCreateOrderFooter: React.FC<
               <div className="discount-wrapper">
                 <button
                   ref={(button) => {
+                    discountButtonRef.current = button;
                     if (
                       button &&
                       footerFocusedAction === FooterFocusedAction.DISCOUNT &&
@@ -250,11 +273,16 @@ export const ChatActionCreateOrderFooter: React.FC<
                   <COMMS_SVGS.AddIcon /> Discount
                 </button>
                 {isPopupOpen && (
-                  <div className="chat-action-create-order-discount-popup primary-font-regular">
+                  <div
+                    className="chat-action-create-order-discount-popup primary-font-regular"
+                    ref={popupRef}
+                  >
                     <div className="chat-action-create-order-discount-popup-header">
                       <span className="chat-action-create-order-discount-popup-title">
                         Order Level Discount: Please enter and apply the
-                        discount percentage below
+                        discount{' '}
+                        {discountType === 'percent' ? 'percentage' : 'amount'}{' '}
+                        below
                       </span>
                       <div onClick={() => setIsPopupOpen(false)}>
                         <img src={SHARED_SVGS.CrossIcon} alt="Close" />

@@ -13,18 +13,19 @@ import {
   ThreadTagListItem,
   getChannelUnreadMesssageCount,
   GroupSubTypeEnum,
+  GroupTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
 import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
 import Popup from 'reactjs-popup';
+import { VirtualItem } from '@tanstack/react-virtual';
 
 interface IThreadsTab {
   tab: ChannelDetails;
+  virtualItem?: VirtualItem;
+  measureElement?: (el: HTMLElement | null) => void;
   fromActivites?: boolean;
-  size?: number;
-  start?: number;
-  dataChannelId?: string;
 }
 
 const ThreadTag: React.FC<ThreadTagListItem> = ({
@@ -152,6 +153,8 @@ const TabContents: React.FC<{
     threadTags = [],
     channelSubType,
     customerName,
+    customerId,
+    id: threadId,
   } = tab || {};
   const unreadMessages = useAppSelector(getChannelUnreadMesssageCount(tab?.id));
   const dateTime = useMemo(
@@ -189,6 +192,11 @@ const TabContents: React.FC<{
       )}
       {channelSubType === GroupSubTypeEnum.CUST && customerName && (
         <div className="thread-customer-name text-ellipsis primary-font-regular">
+          <Avatar
+            title={channelName || customerName || '#'}
+            id={customerId ?? threadId}
+            size={'x_mini'}
+          />
           {customerName}
         </div>
       )}
@@ -251,9 +259,8 @@ const TabContents: React.FC<{
 const ThreadsTabView: React.FC<IThreadsTab> = ({
   tab,
   fromActivites = false,
-  size,
-  start,
-  dataChannelId,
+  virtualItem,
+  measureElement,
 }) => {
   const {
     id: threadId,
@@ -261,6 +268,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     description,
     transactionType = IssueTransactionType.UNKNOWN,
     type,
+    channelType,
     channelSubType,
   } = tab;
   const currentThread = useAppSelector(getCurrentChannelId);
@@ -279,15 +287,22 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
 
   return (
     <div
+      ref={measureElement}
+      data-index={virtualItem?.index}
+      data-channel-id={threadId}
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: '100%',
+        transform: virtualItem?.start
+          ? `translateY(${virtualItem.start}px)`
+          : undefined,
+      }}
       onClick={onPress}
       className={`threads-list-item threads-tab-list-item ${
         threadId === currentThread ? 'selected' : ''
       }`}
-      style={{
-        height: size ? `${size}px` : undefined,
-        transform: start ? `translateY(${start}px)` : undefined,
-      }}
-      data-channel-id={threadId}
     >
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (
@@ -297,6 +312,9 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
               id={threadId}
               size={'small'}
               isChannel={true}
+              variant={
+                channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
+              }
             />
             {type !== ChannelTypeEnum.CUSTOMERTHREAD && (
               <div className="avatar-icon-badge">
@@ -310,6 +328,12 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
                 />
               </div>
             )}
+            {channelType === GroupTypeEnum.WAHA &&
+              channelSubType === GroupSubTypeEnum.CUST && (
+                <div className="avatar-icon-badge">
+                  <img src={ChatSVGS.WhatsappIcon} alt="status" />
+                </div>
+              )}
           </div>
         ) : (
           <img

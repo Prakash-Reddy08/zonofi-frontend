@@ -17,7 +17,7 @@ export interface ChatHeaderProps {
 // AVATAR
 export type AvatarSizes = 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
 
-export type AvatarVariant = 'user' | 'bot' | 'whatsapp' | 'locked';
+export type AvatarVariant = 'user' | 'bot' | 'whatsapp' | 'locked' | 'group';
 
 export interface AvatarProps {
   id: string;
