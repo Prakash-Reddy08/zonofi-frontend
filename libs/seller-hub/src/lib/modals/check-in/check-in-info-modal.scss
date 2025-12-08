@@ -35,19 +35,18 @@
 }
 
 .checkin-modal__info-heading {
-  font-size: 12px;
+  font-size: 13px;
   color: #758195;
 }
 
 .checkin-modal__info-desc {
   display: flex;
   flex-direction: column;
-  gap: 4px;
   padding-left: 26px;
 }
 
 .checkin-modal__info-text {
-  font-size: 14px;
+  font-size: 15px;
   color: #000;
 }
 
@@ -56,11 +55,9 @@
   height: 52px;
   background-color: #000 !important;
   border-radius: 12px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 0 !important;
 }
 
