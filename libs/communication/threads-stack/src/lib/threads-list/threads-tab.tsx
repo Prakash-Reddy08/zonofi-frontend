@@ -354,12 +354,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
                     />
                   </div>
                 )}
-              {channelType === GroupTypeEnum.WAHA &&
-                channelSubType === GroupSubTypeEnum.CUST && (
-                  <div className="avatar-icon-badge">
-                    <img src={ChatSVGS.WhatsappIcon} alt="status" />
-                  </div>
-                )}
             </div>
           ) : (
             <img
