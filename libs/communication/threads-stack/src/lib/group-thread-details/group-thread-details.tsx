@@ -526,7 +526,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             <div className="group-members-filters">
               {[
                 { id: 'all', label: 'All' },
-                { id: 'sales', label: 'Field Team' },
+                { id: 'sales', label: 'Sales' },
                 { id: 'customer', label: 'Customers' },
                 { id: 'guest', label: 'Guest' },
                 { id: 'cfa', label: 'CFA' },
