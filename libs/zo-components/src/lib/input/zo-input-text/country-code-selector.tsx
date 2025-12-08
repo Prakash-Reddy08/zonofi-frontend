@@ -160,7 +160,7 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
               {filteredCountries.map((country) => (
                 <div
                   key={country.code}
-                  className="zo-input-country-code-selector-item"
+                  className="zo-input-country-code-selector-item primary-font-regular"
                   onClick={() => handleSelect(country)}
                 >
                   {`${country.flag} ${country.name} (${country.dial_code})`}
