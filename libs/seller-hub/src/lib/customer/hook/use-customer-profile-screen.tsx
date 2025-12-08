@@ -117,7 +117,7 @@ export const useCustomerProfileScreen = () => {
         moduleName: 'Ledger',
         icon: SVGS.ProductsIcon,
         onClick: () => {
-          const routeToNavigate = FIELD_OPS_ROUTES.LEDGER_VIEW.replace(
+          const routeToNavigate = FIELD_OPS_ROUTES.LEDGER_LIST.replace(
             ':customerId',
             customerId!
           );
