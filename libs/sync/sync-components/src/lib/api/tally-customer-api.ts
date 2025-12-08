@@ -100,7 +100,7 @@ export const TallyCustomerAPI = async ({
       'Request Payload Customers(Ledger): ',
       getTallyCustomerWithDateRange(
         fiscalStartDate,
-        formattedToDate,
+        newFromDate,
         replacedCompanyNames
       )
     );
@@ -111,7 +111,7 @@ export const TallyCustomerAPI = async ({
       newFromDate,
       xmlReqData: getTallyCustomerWithDateRange(
         fiscalStartDate,
-        formattedToDate,
+        newFromDate,
         replacedCompanyNames
       ),
       workspaceId: pref?.userData?.workspaceId,
