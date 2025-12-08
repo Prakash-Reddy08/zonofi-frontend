@@ -228,6 +228,7 @@
   padding: 6px 8px;
   cursor: pointer;
   box-sizing: border-box;
+  will-change: height;
 
   &:hover {
     background-color: #f0f0f0; /* Optional: hover background */
@@ -314,7 +315,6 @@
       overflow: hidden; /* Hides overflowed content */
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2; /* Limits text to 2 lines */
       text-overflow: ellipsis; /* Displays "..." for overflowed text */
       width: 70%; /* Set the width of the container as needed */
       text-align: left;
@@ -361,7 +361,7 @@
       display: flex;
       gap: 4px;
       flex-direction: row;
-      margin-top: 2px;
+      flex-wrap: wrap;
     }
   }
 }

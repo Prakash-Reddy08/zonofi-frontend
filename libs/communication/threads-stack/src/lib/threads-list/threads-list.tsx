@@ -41,8 +41,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   const [nextPageToken, setNextPageToken] = useState<string | undefined>();
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
-
   const listRef = useRef<HTMLDivElement>(null);
+
   const appliedFilter = useAppSelector(getAppliedThreadsFilter);
 
   /** Filters for fetching threads */
@@ -73,23 +73,20 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         ];
   const threadsData = useAppSelector(threadSelector);
 
+  /** Virtualizer setup */
   const rowVirtualizer = useVirtualizer({
     count: thData.length,
     getScrollElement: () => listRef.current,
-    estimateSize: useCallback(() => 76, []),
-    measureElement: useCallback(
-      (el: any) => el.getBoundingClientRect().height,
-      []
-    ),
+    estimateSize: () => 76,
+    measureElement: (el) => el?.getBoundingClientRect().height ?? 0,
     overscan: 5,
   });
 
-  /** Fetch threads (one page at a time) */
+  /** Fetch threads (paged) */
   const getThreads = useCallback(
     async (reset = false) => {
       if (loading || (!hasMore && !reset)) return;
       setLoading(true);
-
       try {
         const response = await fetchThreads({
           type: ThreadTabTypeMap[type],
@@ -128,25 +125,20 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     ]
   );
 
-  /** Scroll listener for infinite loading */
+  /** Infinite scroll listener */
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
-
     const handleScroll = () => {
       if (!hasMore || loading) return;
-
       const scrollBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-      if (scrollBottom < 150) {
-        getThreads();
-      }
+      if (scrollBottom < 150) getThreads();
     };
-
     el.addEventListener('scroll', handleScroll);
     return () => el.removeEventListener('scroll', handleScroll);
   }, [getThreads, hasMore, loading]);
 
-  /** Reset data when type, filters, or archive flag changes */
+  /** Reset when filters/type/archive change */
   useEffect(() => {
     setThData([]);
     setNextPageToken(undefined);
@@ -155,17 +147,21 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     if (listRef.current) listRef.current.scrollTop = 0;
   }, [threadFilters, isArchived, type]);
 
-  /** Reset scroll position when switching tab */
-  const scrollToTop = useCallback(() => {
-    if (listRef.current) {
-      listRef.current.scrollTop = 0;
-      rowVirtualizer.scrollToIndex(0, { align: 'start' });
-    }
-  }, [rowVirtualizer]);
-
+  // 🔥 Detect reorders (item moves to top)
+  const prevIdsRef = useRef<string[]>([]);
   useEffect(() => {
-    scrollToTop();
-  }, [type]);
+    const prevIds = prevIdsRef.current;
+    const currentIds = thData.map((x) => x.id);
+    const moved = prevIds.some(
+      (id, i) => currentIds[i] !== id && currentIds.includes(id)
+    );
+
+    if (moved) {
+      const timeout = setTimeout(() => rowVirtualizer.measure(), 50);
+      return () => clearTimeout(timeout);
+    }
+    prevIdsRef.current = currentIds;
+  }, [thData, rowVirtualizer]);
 
   /** Fallback when no filters applied */
   useEffect(() => {
@@ -181,44 +177,34 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
 
   /** Empty state renderer */
   const renderEmptyView = () => {
-    switch (type) {
-      case ChannelTypeEnum.CUSTOMERTHREAD:
-        return (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoCustomerThreads}
-            text="No customer threads yet. Customer conversations related to orders, invoices, and payments will appear here"
-            textContainerStyles={{ width: '214px' }}
-          />
-        );
-      case ChannelTypeEnum.ISSUETHREAD:
-        return (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoIssueThreads}
-            text="No issues raised yet. Any customer complaints or transaction-related queries will appear here once logged"
-            textContainerStyles={{ width: '214px' }}
-          />
-        );
-      case ChannelTypeEnum.GROUPTHREAD:
-        return (
-          <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoGroupThreads}
-            text="No group threads yet. Group threads will appear here when messages are sent to or received from multiple customers together"
-            textContainerStyles={{ width: '214px' }}
-          />
-        );
-      default:
-        return null;
-    }
+    const emptyViewMap = {
+      [ChannelTypeEnum.CUSTOMERTHREAD]: {
+        img: SHARED_PNGS.NoCustomerThreads,
+        text: 'No customer threads yet. Customer conversations related to orders, invoices, and payments will appear here',
+      },
+      [ChannelTypeEnum.ISSUETHREAD]: {
+        img: SHARED_PNGS.NoIssueThreads,
+        text: 'No issues raised yet. Any customer complaints or transaction-related queries will appear here once logged',
+      },
+      [ChannelTypeEnum.GROUPTHREAD]: {
+        img: SHARED_PNGS.NoGroupThreads,
+        text: 'No group threads yet. Group threads will appear here when messages are sent to or received from multiple customers together',
+      },
+    };
+
+    const view = emptyViewMap[type];
+    return (
+      <EmptyViewNew
+        imageUrl={view.img}
+        text={view.text}
+        textContainerStyles={{ width: '214px' }}
+      />
+    );
   };
 
-  useEffect(() => {
-    rowVirtualizer.measure();
-  }, [thData]);
-
   /** Render threads */
-  if (isEmpty(thData) || isUndefined(thData)) {
-    return renderEmptyView();
-  }
+
+  if (isEmpty(thData) || isUndefined(thData)) return renderEmptyView();
 
   return (
     <div ref={listRef} className="threads-side-panel-list">
@@ -232,7 +218,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         {rowVirtualizer.getVirtualItems().map((virtualItem) => {
           const thread = thData[virtualItem.index];
           if (!thread) return null;
-
           return (
             <ThreadsTab
               key={thread.id}
@@ -242,14 +227,10 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
             />
           );
         })}
-
-        {/* Loader indicator */}
         {loading && (
           <div
             className="threads-side-panel-list-loading-indicator comms-font-size-small"
-            style={{
-              top: `${rowVirtualizer.getTotalSize()}px`,
-            }}
+            style={{ top: `${rowVirtualizer.getTotalSize()}px` }}
           >
             Loading more threads...
           </div>
