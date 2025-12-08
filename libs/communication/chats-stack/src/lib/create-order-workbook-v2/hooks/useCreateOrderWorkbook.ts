@@ -997,7 +997,12 @@ export const useCreateOrderWorkbook = ({
       // Tab from empty row to footer
       const isEmptyRow = !rowData?.productVariantId && !rowData?.poFileLineId;
 
-      if (key === 'Tab' && !dropdownState.open && isEmptyRow) {
+      if (
+        key === 'Tab' &&
+        !(event.event as KeyboardEvent).shiftKey &&
+        !dropdownState.open &&
+        isEmptyRow
+      ) {
         if (cartAPIResponse?.data?.files?.length === 0) return;
         event?.event?.preventDefault();
         event?.event?.stopPropagation();
