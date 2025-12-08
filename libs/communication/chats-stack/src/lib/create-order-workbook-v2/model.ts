@@ -177,4 +177,5 @@ export interface CreateOrderContext {
 
   addingToCart: boolean;
   pvidAddingToCart: number | undefined;
+  dataRows: RowItem[];
 }

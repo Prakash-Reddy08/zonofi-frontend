@@ -113,6 +113,7 @@ export const ProductTitleEditorAutoComplete: React.FC<
       }}
       renderOption={(props, item: Product) => {
         const productVariant = item.productVariants?.[0];
+        const key = productVariant?.productVariantId ?? item?.id;
         const isAlreadyAdded = dataRows?.some(
           (r: RowItem) =>
             r?.productVariantId === productVariant?.productVariantId
@@ -123,6 +124,7 @@ export const ProductTitleEditorAutoComplete: React.FC<
         return (
           <li
             {...props}
+            key={key}
             style={{ padding: 0 }}
             onClick={() => !isAlreadyAdded && onClickProduct(item)}
           >
