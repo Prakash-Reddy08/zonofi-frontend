@@ -59,6 +59,7 @@ export const ThreadsListScreen: React.FC = () => {
       email: '',
       code: '',
       role: '',
+      type: '',
     });
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannel);
@@ -370,6 +371,7 @@ export const ThreadsListScreen: React.FC = () => {
             role: '',
           }));
         }}
+        action="comms"
       />
       <CreateGroupThreadDrawer
         openCreateGroupDrawer={openCreateGroupDrawer}

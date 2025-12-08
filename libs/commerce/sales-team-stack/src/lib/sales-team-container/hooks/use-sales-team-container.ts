@@ -58,6 +58,7 @@ export const useSalesTeamContainer = () => {
       email: '',
       code: '',
       role: '',
+      type: '',
     });
   const [popup, setPopup] = useState(false);
   const [warningModal, setWarningModal] = useState({
