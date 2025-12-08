@@ -132,13 +132,15 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.SEND_INVOICES:
       return (
         <ChatActionInvoicesDrawer
-          onBackClick={() =>
-            updateChatActionDrawer({
-              ...actionDrawer,
-              openCustomerSelectionDrawer: true,
-              open: false,
-            })
-          }
+          onBackClick={() => {
+            dispatch(
+              updateChatActionDrawer({
+                type: ChatActionType.SEND_INVOICES,
+                openCustomerSelectionDrawer: true,
+                open: false,
+              })
+            );
+          }}
           publishMessage={onPublishMessage}
         />
       );
