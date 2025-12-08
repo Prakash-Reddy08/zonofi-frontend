@@ -13,6 +13,7 @@
 }
 
 $avatar-sizes: (
+  2x_mini: 12px,
   x_mini: 16px,
   mini: 20px,
   small: 36px,
@@ -21,6 +22,7 @@ $avatar-sizes: (
 );
 
 $avatar-sizes-square: (
+  2x_mini: 8px,
   x_mini: 12px,
   mini: 16px,
   small: 30px,
@@ -29,6 +31,7 @@ $avatar-sizes-square: (
 );
 
 $avatar-sizes-1367: (
+  2x_mini: 14px,
   x_mini: 18px,
   mini: 22px,
   small: 38px,
@@ -37,6 +40,7 @@ $avatar-sizes-1367: (
 );
 
 $avatar-sizes-square-1367: (
+  2x_mini: 10px,
   x_mini: 14px,
   mini: 18px,
   small: 32px,
@@ -45,6 +49,7 @@ $avatar-sizes-square-1367: (
 );
 
 $avatar-sizes-1441: (
+  2x_mini: 16px,
   x_mini: 20px,
   mini: 25px,
   small: 44px,
@@ -53,6 +58,7 @@ $avatar-sizes-1441: (
 );
 
 $avatar-sizes-square-1441: (
+  2x_mini: 12px,
   x_mini: 16px,
   mini: 20px,
   small: 38px,
@@ -61,6 +67,7 @@ $avatar-sizes-square-1441: (
 );
 
 $font-size-ratios: (
+  2x_mini: 0.5,
   x_mini: 0.5,
   mini: 0.6,
   small: 0.44,
@@ -69,6 +76,7 @@ $font-size-ratios: (
 );
 
 $font-size-ratios-1441: (
+  2x_mini: 0.4,
   x_mini: 0.4,
   mini: 0.48,
   small: 0.36,
@@ -141,7 +149,7 @@ $font-size-ratios-1441: (
   @include generate-bot-avatar-sizes($avatar-sizes, $font-size-ratios);
   @include generate-avatar-sizes($avatar-sizes);
   @include generate-square-avatar-sizes($avatar-sizes-square);
-  @include generate-group-avatar-icon-sizes($avatar-sizes);
+  @include generate-group-avatar-icon-sizes($avatar-sizes-square);
   @include generate-group-avatar-card-sizes($avatar-sizes);
 }
 
@@ -150,7 +158,7 @@ $font-size-ratios-1441: (
   @include generate-bot-avatar-sizes($avatar-sizes-1367, $font-size-ratios);
   @include generate-avatar-sizes($avatar-sizes-1367);
   @include generate-square-avatar-sizes($avatar-sizes-square-1367);
-  @include generate-group-avatar-icon-sizes($avatar-sizes-1367);
+  @include generate-group-avatar-icon-sizes($avatar-sizes-square-1367);
   @include generate-group-avatar-card-sizes($avatar-sizes-square-1367);
 }
 
@@ -165,7 +173,7 @@ $font-size-ratios-1441: (
   );
   @include generate-avatar-sizes($avatar-sizes-1441);
   @include generate-square-avatar-sizes($avatar-sizes-square-1441);
-  @include generate-group-avatar-icon-sizes($avatar-sizes-1441);
+  @include generate-group-avatar-icon-sizes($avatar-sizes-square-1441);
   @include generate-group-avatar-card-sizes($avatar-sizes-square-1441);
 }
 

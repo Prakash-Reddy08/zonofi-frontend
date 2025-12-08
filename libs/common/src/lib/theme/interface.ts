@@ -61,6 +61,7 @@ interface Theme {
   fontConfig: FontConfig;
   avatarColors: string[];
   nameColors: string[];
+  borderColors: string[];
   text: TextTheme;
   chat: ChatTheme;
 }

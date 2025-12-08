@@ -20,6 +20,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   imgUrl,
   className = '',
   isChannel = false,
+  isSquare = false,
 }) => {
   const [isImageError, setIsImageError] = useState(false);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
@@ -94,9 +95,7 @@ export const Avatar: React.FC<AvatarProps> = ({
           ...(['user', 'locked', 'group'].includes(variant)
             ? { backgroundColor: bgColor }
             : {}),
-          ...(variant === 'group'
-            ? { border: `0.05px solid ${borderColor}` }
-            : {}),
+          ...(isSquare ? { borderRadius: '4px' } : {}),
         }}
       >
         {variant === 'whatsapp' ? (

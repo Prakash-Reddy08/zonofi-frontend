@@ -33,11 +33,20 @@ const ThreadTag: React.FC<ThreadTagListItem> = ({
   backgroundColor,
   color,
   icon,
+  isMarginTop = false,
+  isMarginBottom = false,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   return (
     <div
-      style={{ backgroundColor, color }}
+      style={{
+        backgroundColor,
+        color,
+        lineHeight: '16px',
+        fontSize: '12px',
+        marginTop: isMarginTop ? '2px' : '0',
+        marginBottom: isMarginBottom ? '2px' : '0',
+      }}
       className="thread-tag primary-font-regular"
     >
       {icon && <img src={icon} alt="tag-icon" />}
@@ -55,12 +64,12 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   return (
     <Popup
       trigger={
-        <div
+        <span
           className="more-threads-tags-count comms-font-size-mini"
           style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
         >
           {`+ ${tags.length}`}
-        </div>
+        </span>
       }
       on={['hover']}
       closeOnEscape
@@ -83,7 +92,7 @@ const ThreadTagsList: React.FC<{ tags: ThreadTagListItem[] }> = ({ tags }) => {
   return (
     <div className="tags-list">
       {(tags || []).slice(0, 2).map((item, index) => (
-        <ThreadTag {...item} key={index} />
+        <ThreadTag {...item} key={index} isMarginTop={true} />
       ))}
       {moreTags?.length > 0 && <MoreThreadsTags tags={moreTags} />}
     </div>
@@ -187,7 +196,7 @@ const TabContents: React.FC<{
     <div className="contents-column">
       {subtypeTag && (
         <div className="tags-list">
-          <ThreadTag {...subtypeTag} />
+          <ThreadTag {...subtypeTag} isMarginBottom={true} />
         </div>
       )}
       {channelSubType === GroupSubTypeEnum.CUST && customerName && (
@@ -195,7 +204,8 @@ const TabContents: React.FC<{
           <Avatar
             title={channelName || customerName || '#'}
             id={customerId ?? threadId}
-            size={'x_mini'}
+            size={'2x_mini'}
+            isSquare={true}
           />
           {customerName}
         </div>
@@ -233,7 +243,6 @@ const TabContents: React.FC<{
         <div
           style={{
             ...theme.fontConfig.regular,
-            color: theme.text.tertiary,
             fontSize: 14,
             lineHeight: '20px',
           }}

@@ -323,7 +323,6 @@
     .thread-customer-name {
       display: flex;
       flex-direction: row;
-      gap: 4px;
       align-items: center;
       font-size: 12px;
       line-height: 16px;
@@ -337,6 +336,7 @@
     }
 
     .thread-description {
+      color: var(--text-black-black7, #595959);
       line-height: 20px;
       letter-spacing: -0.12px;
     }
@@ -368,10 +368,10 @@
 
 .thread-tag {
   padding-inline: 6px;
-  font-weight: 600;
-  font-size: 11px;
+  padding-bottom: 2px;
+  font-size: 10px;
   letter-spacing: -0.08px;
-  line-height: 16px;
+  line-height: 12px;
   border-radius: 3px;
   display: flex;
   gap: 2px;
