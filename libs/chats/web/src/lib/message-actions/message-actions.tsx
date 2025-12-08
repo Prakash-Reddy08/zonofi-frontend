@@ -230,9 +230,19 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
                   }),
             }}
           >
-            {actionsSection2?.map((action, index) => (
-              <ActionItem key={index} {...action} />
-            ))}
+            {actionsSection2?.map((action, index) => {
+              const { onPress, ...restAction } = action;
+              return (
+                <ActionItem
+                  onPress={() => {
+                    onPress?.();
+                    setLoadMoreActionsClicked(false);
+                  }}
+                  key={index}
+                  {...restAction}
+                />
+              );
+            })}
           </div>
         )}
       </>

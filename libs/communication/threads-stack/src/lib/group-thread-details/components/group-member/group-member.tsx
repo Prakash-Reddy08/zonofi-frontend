@@ -6,7 +6,7 @@ import { splitPhoneNumber } from '@zonofi/common';
 import { Menu, MenuItem } from '@mui/material';
 import { MemberChip } from '../member-chip';
 
-type UserType = 'customer' | 'member' | 'sales' | 'cfa';
+type UserType = 'customer' | 'member' | 'sales' | 'cfa' | 'guest';
 
 interface MenuOption {
   title: string;
