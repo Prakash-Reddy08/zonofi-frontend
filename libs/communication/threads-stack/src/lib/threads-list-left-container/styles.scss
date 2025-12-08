@@ -228,6 +228,7 @@
   padding: 6px 8px;
   cursor: pointer;
   box-sizing: border-box;
+  will-change: height;
 
   &:hover {
     background-color: #f0f0f0; /* Optional: hover background */

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
@@ -28,6 +28,7 @@ interface IThreadsTab {
   fromActivites?: boolean;
 }
 
+/* ------------------ Tag Components ------------------ */
 const ThreadTag: React.FC<ThreadTagListItem> = ({
   text,
   backgroundColor,
@@ -50,8 +51,8 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   tags = [],
 }) => {
   const { theme } = React.useContext(ThemeContext);
-
   if (tags.length === 0) return null;
+
   return (
     <Popup
       trigger={
@@ -78,8 +79,7 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
 };
 
 const ThreadTagsList: React.FC<{ tags: ThreadTagListItem[] }> = ({ tags }) => {
-  const moreTags = useMemo(() => (tags || [])?.slice(2), [tags]);
-
+  const moreTags = useMemo(() => (tags || []).slice(2), [tags]);
   return (
     <div className="tags-list">
       {(tags || []).slice(0, 2).map((item, index) => (
@@ -108,11 +108,11 @@ const UnreadMessageCount: React.FC<{ unreadCount: number }> = ({
   );
 };
 
+/* ------------------ Utility ------------------ */
 const getSubtypeTag = (
   channelSubType?: string | null
 ): ThreadTagListItem | null => {
   if (!channelSubType) return null;
-
   const subtypeMap: Record<
     string,
     { text: string; color: string; backgroundColor: string }
@@ -133,10 +133,10 @@ const getSubtypeTag = (
       backgroundColor: '#E3D0FF',
     },
   };
-
   return subtypeMap[channelSubType] || null;
 };
 
+/* ------------------ Thread Row ------------------ */
 const TabContents: React.FC<{
   tab: ChannelDetails;
   activeTheadTab: ChannelTypeEnum;
@@ -156,22 +156,22 @@ const TabContents: React.FC<{
     customerId,
     id: threadId,
   } = tab || {};
+
   const unreadMessages = useAppSelector(getChannelUnreadMesssageCount(tab?.id));
   const dateTime = useMemo(
     () => displayDateTime(latestMessageTimeToken, 'short'),
     [latestMessageTimeToken]
   );
-  let message;
-  let userName;
+
+  let message, userName;
   try {
     const parsedMessage = JSON.parse(latestMessage);
     if (parsedMessage?.text) {
       message = parsedMessage.text;
       userName = parsedMessage.username;
     }
-  } catch (e) {
-    // latestMessage is not valid JSON, use it as-is
-    message = null;
+  } catch {
+    message = latestMessage;
     userName = null;
   }
 
@@ -195,7 +195,7 @@ const TabContents: React.FC<{
           <Avatar
             title={channelName || customerName || '#'}
             id={customerId ?? threadId}
-            size={'x_mini'}
+            size="x_mini"
           />
           {customerName}
         </div>
@@ -239,7 +239,7 @@ const TabContents: React.FC<{
           }}
           className="thread-description text-ellipsis"
         >
-          {userName ? `${userName}: ${message}` : latestMessage}
+          {userName ? `${userName}: ${message}` : message}
         </div>
         <div
           style={{
@@ -256,6 +256,7 @@ const TabContents: React.FC<{
   );
 };
 
+/* ------------------ Main Item ------------------ */
 const ThreadsTabView: React.FC<IThreadsTab> = ({
   tab,
   fromActivites = false,
@@ -271,13 +272,40 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     channelType,
     channelSubType,
   } = tab;
+
   const currentThread = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
-
   const threadTab = useAppSelector(getThreadTabNavigationValue);
   const activeTheadTab = fromActivites
     ? ChannelTypeEnum.ISSUETHREAD
     : threadTab;
+
+  const ref = useRef<HTMLDivElement>(null);
+
+  // 💡 Automatic measurement & resize observation
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !measureElement) return;
+
+    // initial measure
+    measureElement(el);
+
+    // watch for dynamic height changes (hover, selection, tag updates)
+    const resizeObserver = new ResizeObserver(() => {
+      // small debounce to prevent layout thrash
+      clearTimeout((resizeObserver as any)._debounce);
+      (resizeObserver as any)._debounce = setTimeout(
+        () => measureElement(el),
+        50
+      );
+    });
+
+    resizeObserver.observe(el);
+    return () => {
+      clearTimeout((resizeObserver as any)._debounce);
+      resizeObserver.disconnect();
+    };
+  }, [measureElement, tab]);
 
   const onPress = () => {
     dispatch(closeChatActionDrawer());
@@ -287,7 +315,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
 
   return (
     <div
-      ref={measureElement}
+      ref={ref}
       data-index={virtualItem?.index}
       data-channel-id={threadId}
       style={{
@@ -295,7 +323,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
         top: 0,
         left: 0,
         width: '100%',
-        transform: virtualItem?.start
+        transform: virtualItem
           ? `translateY(${virtualItem.start}px)`
           : undefined,
       }}
@@ -310,8 +338,8 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
             <Avatar
               title={channelName || description || threadId || '#'}
               id={threadId}
-              size={'small'}
-              isChannel={true}
+              size="small"
+              isChannel
               variant={
                 channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
               }
