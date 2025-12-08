@@ -46,7 +46,10 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       <LedgerRowOpening
         credit={creditLimit}
         debit={trialBalanceSummary?.openingBalance}
-        date={'21 Oct'}
+        date={
+          moment(ledgerListData[0]?.transactionDate)?.format('Do MMM') ??
+          moment(Date.now()).format('Do MMM')
+        }
         isTrialBalanceLoading={isTrialBalanceSummaryLoading}
       />
       <div

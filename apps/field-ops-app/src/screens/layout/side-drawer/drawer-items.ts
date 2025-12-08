@@ -2,6 +2,7 @@ import CustomersIcon from '../../../assets/svgs/customers.svg';
 import DaybookIcon from '../../../assets/svgs/daybook-icon.svg';
 import UploadSummaryIcon from '../../../assets/svgs/upload-icon.svg';
 import ClockInIcon from '../../../assets/svgs/clock-In.svg';
+import PaymentIcon from '../../../assets/svgs/payment.svg';
 import { FIELD_OPS_ROUTES } from '@zonofi/seller-hub';
 
 export interface DrawerItems {

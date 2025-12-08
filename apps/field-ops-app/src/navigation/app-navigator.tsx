@@ -236,7 +236,7 @@ export const AppNavigator: React.FC = () => {
             </Route>
 
             <Route
-              path={FIELD_OPS_ROUTES.LEDGER_VIEW}
+              path={FIELD_OPS_ROUTES.LEDGER_LIST}
               element={<FieldOpsLedgerScreen />}
             />
 
