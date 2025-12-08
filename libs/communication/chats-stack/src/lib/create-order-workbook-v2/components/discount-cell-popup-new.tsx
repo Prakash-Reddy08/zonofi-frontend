@@ -310,8 +310,16 @@ export default function DiscountCellPopupNew({
             '& .MuiOutlinedInput-notchedOutline': {
               border: 'none',
             },
-            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-              border: 'none',
+
+            '&.Mui-focused': {
+              backgroundColor: '#E6F0FF',
+            },
+
+            '& .MuiSelect-select:focus': {
+              backgroundColor: 'transparent',
+            },
+            '& .MuiOutlinedInput-input.Mui-focused': {
+              backgroundColor: 'transparent',
             },
             '&:hover .MuiOutlinedInput-notchedOutline': {
               border: 'none',
