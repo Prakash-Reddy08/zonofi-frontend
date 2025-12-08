@@ -9,9 +9,10 @@ import {
   useLazyGetLedgerTrailBalanceSummaryQuery,
   getWorkspaceId,
   PartyAccountBook,
+  DateRangeState,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 export const useLedgerList = () => {
@@ -24,8 +25,20 @@ export const useLedgerList = () => {
   const [getTrialBalanceApi, getTrialBalanceRes] =
     useLazyGetLedgerTrailBalanceSummaryQuery();
 
-  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [selectedDateRange, setSelectedDateRange] =
+    useState<DateRangeState | null>(null);
+
+  const handleSelect = (ranges: any) => {
+    const newRange: DateRangeState = {
+      key: 'selection',
+      startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
+      endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
+    };
+    setSelectedDateRange(newRange);
+  };
   const fetchCustomerLedgerList = useCallback(
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
       getLedgerListApi({
@@ -53,6 +66,7 @@ export const useLedgerList = () => {
     isPageLoading,
     onScroll,
     isEndOfList,
+    resetAll,
   } = usePaginatedList<PartyAccountBook>({
     fetchDataApiCall: fetchCustomerLedgerList,
     apiResponseData: getLedgerListResponse?.data?.partyAccountBook,
@@ -70,18 +84,37 @@ export const useLedgerList = () => {
     },
   });
 
+  const applyNewDateRange = () => {
+    if (selectedDateRange) {
+      updateRange(selectedDateRange);
+      setShowCalendar(false);
+      resetAll();
+    }
+  };
+
   useEffect(() => {
-    getTrialBalanceApi({
-      sellerWorkspaceId: workspaceId,
-      inviteId: customerId!,
-      startDate: `${moment(appliedDateRange?.startDate, 'YYYY/MM/DD').format(
-        'YYYY-MM-DD'
-      )}`,
-      endDate: `${moment(appliedDateRange?.endDate, 'YYYY/MM/DD').format(
-        'YYYY-MM-DD'
-      )}`,
-    });
-  }, [appliedDateRange]);
+    if (
+      appliedDateRange?.startDate &&
+      appliedDateRange?.endDate &&
+      customerId
+    ) {
+      getTrialBalanceApi({
+        sellerWorkspaceId: workspaceId,
+        inviteId: customerId,
+        startDate: `${moment(appliedDateRange?.startDate, 'YYYY/MM/DD').format(
+          'YYYY-MM-DD'
+        )}`,
+        endDate: `${moment(appliedDateRange?.endDate, 'YYYY/MM/DD').format(
+          'YYYY-MM-DD'
+        )}`,
+      });
+    }
+  }, [
+    customerId,
+    workspaceId,
+    appliedDateRange?.startDate.toString(),
+    appliedDateRange?.endDate.toString(),
+  ]);
 
   return {
     trialBalanceSummary: getTrialBalanceRes.data,
@@ -93,5 +126,11 @@ export const useLedgerList = () => {
     isLedgerListLoading: isPageLoading,
     pageNo,
     creditLimit: getLedgerListResponse?.data?.creditLimit || 0,
+    dateRangeSelection: selectedDateRange ?? appliedDateRange,
+    showCalendar,
+    setShowCalendar,
+    setSelectedDateRange,
+    handleSelect,
+    applyNewDateRange,
   };
 };
