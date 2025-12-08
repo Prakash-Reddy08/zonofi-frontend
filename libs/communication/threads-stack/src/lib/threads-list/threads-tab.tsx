@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
@@ -113,10 +113,7 @@ const getSubtypeTag = (
   channelSubType?: string | null
 ): ThreadTagListItem | null => {
   if (!channelSubType) return null;
-  const subtypeMap: Record<
-    string,
-    { text: string; color: string; backgroundColor: string }
-  > = {
+  const subtypeMap: Record<string, ThreadTagListItem> = {
     [GroupSubTypeEnum.CUST]: {
       text: 'Customer',
       color: '#00398c',
@@ -137,10 +134,7 @@ const getSubtypeTag = (
 };
 
 /* ------------------ Thread Row ------------------ */
-const TabContents: React.FC<{
-  tab: ChannelDetails;
-  activeTheadTab: ChannelTypeEnum;
-}> = ({ tab }) => {
+const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
   const { theme } = React.useContext(ThemeContext);
   const {
     channelName,
@@ -257,123 +251,104 @@ const TabContents: React.FC<{
 };
 
 /* ------------------ Main Item ------------------ */
-const ThreadsTabView: React.FC<IThreadsTab> = ({
-  tab,
-  fromActivites = false,
-  virtualItem,
-  measureElement,
-}) => {
-  const {
-    id: threadId,
-    channelName,
-    description,
-    transactionType = IssueTransactionType.UNKNOWN,
-    type,
-    channelType,
-    channelSubType,
-  } = tab;
+export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
+  ({ tab, virtualItem, measureElement, fromActivites = false }) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const {
+      id: threadId,
+      channelName,
+      description,
+      transactionType = IssueTransactionType.UNKNOWN,
+      type,
+      channelType,
+      channelSubType,
+    } = tab;
+    const currentThread = useAppSelector(getCurrentChannelId);
+    const { getChannelDetails } = useGetChannelDetails({});
+    const threadTab = useAppSelector(getThreadTabNavigationValue);
+    const activeTab = fromActivites ? ChannelTypeEnum.ISSUETHREAD : threadTab;
 
-  const currentThread = useAppSelector(getCurrentChannelId);
-  const { getChannelDetails } = useGetChannelDetails({});
-  const threadTab = useAppSelector(getThreadTabNavigationValue);
-  const activeTheadTab = fromActivites
-    ? ChannelTypeEnum.ISSUETHREAD
-    : threadTab;
+    useEffect(() => {
+      const el = ref.current;
+      if (!el || !measureElement) return;
+      measureElement(el);
 
-  const ref = useRef<HTMLDivElement>(null);
+      const resizeObserver = new ResizeObserver(() => measureElement(el));
+      resizeObserver.observe(el);
 
-  // 💡 Automatic measurement & resize observation
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !measureElement) return;
+      return () => resizeObserver.disconnect();
+    }, [measureElement, threadId, virtualItem?.index]);
 
-    // initial measure
-    measureElement(el);
-
-    // watch for dynamic height changes (hover, selection, tag updates)
-    const resizeObserver = new ResizeObserver(() => {
-      // small debounce to prevent layout thrash
-      clearTimeout((resizeObserver as any)._debounce);
-      (resizeObserver as any)._debounce = setTimeout(
-        () => measureElement(el),
-        50
-      );
-    });
-
-    resizeObserver.observe(el);
-    return () => {
-      clearTimeout((resizeObserver as any)._debounce);
-      resizeObserver.disconnect();
+    const onPress = () => {
+      dispatch(closeChatActionDrawer());
+      getChannelDetails(threadId);
+      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
-  }, [measureElement, tab]);
 
-  const onPress = () => {
-    dispatch(closeChatActionDrawer());
-    getChannelDetails(threadId);
-    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
-  };
-
-  return (
-    <div
-      ref={ref}
-      data-index={virtualItem?.index}
-      data-channel-id={threadId}
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        transform: virtualItem
-          ? `translateY(${virtualItem.start}px)`
-          : undefined,
-      }}
-      onClick={onPress}
-      className={`threads-list-item threads-tab-list-item ${
-        threadId === currentThread ? 'selected' : ''
-      }`}
-    >
-      <div className="item-container">
-        {type !== ChannelTypeEnum.ISSUETHREAD ? (
-          <div className="avatar-with-icon">
-            <Avatar
-              title={channelName || description || threadId || '#'}
-              id={threadId}
-              size="small"
-              isChannel
-              variant={
-                channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
-              }
-            />
-            {type !== ChannelTypeEnum.CUSTOMERTHREAD && (
-              <div className="avatar-icon-badge">
-                <img
-                  src={
-                    channelSubType === 'THG' || channelSubType === 'BROD'
-                      ? SHARED_SVGS.ZotokCircle
-                      : ChatSVGS.WhatsappIcon
-                  }
-                  alt="status"
-                />
-              </div>
-            )}
-            {channelType === GroupTypeEnum.WAHA &&
-              channelSubType === GroupSubTypeEnum.CUST && (
+    return (
+      <div
+        ref={ref}
+        data-id={threadId}
+        data-index={virtualItem?.index}
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          transform: virtualItem?.start
+            ? `translateY(${virtualItem.start}px)`
+            : undefined,
+        }}
+        onClick={onPress}
+        className={`threads-list-item threads-tab-list-item ${
+          threadId === currentThread ? 'selected' : ''
+        }`}
+      >
+        <div className="item-container">
+          {type !== ChannelTypeEnum.ISSUETHREAD ? (
+            <div className="avatar-with-icon">
+              <Avatar
+                title={channelName || description || threadId || '#'}
+                id={threadId}
+                size="small"
+                isChannel
+                variant={
+                  channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
+                }
+              />
+              {type !== ChannelTypeEnum.CUSTOMERTHREAD && (
                 <div className="avatar-icon-badge">
-                  <img src={ChatSVGS.WhatsappIcon} alt="status" />
+                  <img
+                    src={
+                      channelSubType === 'THG' || channelSubType === 'BROD'
+                        ? SHARED_SVGS.ZotokCircle
+                        : ChatSVGS.WhatsappIcon
+                    }
+                    alt="status"
+                  />
                 </div>
               )}
-          </div>
-        ) : (
-          <img
-            src={IssueAvatarMap?.[transactionType]}
-            alt={`${transactionType} avatar`}
-            className="threads-tab-issue-thread-avatar"
-          />
-        )}
-        <TabContents tab={tab} activeTheadTab={activeTheadTab} />
+              {channelType === GroupTypeEnum.WAHA &&
+                channelSubType === GroupSubTypeEnum.CUST && (
+                  <div className="avatar-icon-badge">
+                    <img src={ChatSVGS.WhatsappIcon} alt="status" />
+                  </div>
+                )}
+            </div>
+          ) : (
+            <img
+              src={
+                IssueAvatarMap?.[
+                  transactionType || IssueTransactionType.UNKNOWN
+                ]
+              }
+              alt={`${transactionType} avatar`}
+              className="threads-tab-issue-thread-avatar"
+            />
+          )}
+          <TabContents tab={tab} />
+        </div>
       </div>
-    </div>
-  );
-};
-
-export const ThreadsTab = React.memo(ThreadsTabView);
+    );
+  }
+);

@@ -41,8 +41,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   const [nextPageToken, setNextPageToken] = useState<string | undefined>();
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
-
   const listRef = useRef<HTMLDivElement>(null);
+
   const appliedFilter = useAppSelector(getAppliedThreadsFilter);
 
   /** Filters for fetching threads */
@@ -77,11 +77,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   const rowVirtualizer = useVirtualizer({
     count: thData.length,
     getScrollElement: () => listRef.current,
-    estimateSize: useCallback(() => 76, []),
-    measureElement: useCallback(
-      (el: HTMLElement) => el?.getBoundingClientRect().height ?? 0,
-      []
-    ),
+    estimateSize: () => 76,
+    measureElement: (el) => el?.getBoundingClientRect().height ?? 0,
     overscan: 5,
   });
 
@@ -90,7 +87,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     async (reset = false) => {
       if (loading || (!hasMore && !reset)) return;
       setLoading(true);
-
       try {
         const response = await fetchThreads({
           type: ThreadTabTypeMap[type],
@@ -133,13 +129,11 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
-
     const handleScroll = () => {
       if (!hasMore || loading) return;
       const scrollBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
       if (scrollBottom < 150) getThreads();
     };
-
     el.addEventListener('scroll', handleScroll);
     return () => el.removeEventListener('scroll', handleScroll);
   }, [getThreads, hasMore, loading]);
@@ -153,47 +147,20 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     if (listRef.current) listRef.current.scrollTop = 0;
   }, [threadFilters, isArchived, type]);
 
-  /** Scroll to top when switching tab */
-  const scrollToTop = useCallback(() => {
-    if (listRef.current) {
-      listRef.current.scrollTop = 0;
-      rowVirtualizer.scrollToIndex(0, { align: 'start' });
-    }
-  }, [rowVirtualizer]);
-
-  useEffect(() => {
-    scrollToTop();
-  }, [type]);
-
-  /** Handle reorder / prepend */
+  // 🔥 Detect reorders (item moves to top)
   const prevIdsRef = useRef<string[]>([]);
-  const prevTotalSizeRef = useRef(0);
-
   useEffect(() => {
-    const listEl = listRef.current;
-    if (!listEl) return;
-
-    const currentIds = thData.map((x) => x.id);
     const prevIds = prevIdsRef.current;
-    const newTotal = rowVirtualizer.getTotalSize();
-    const prevTotal = prevTotalSizeRef.current;
-    const delta = newTotal - prevTotal;
+    const currentIds = thData.map((x) => x.id);
+    const moved = prevIds.some(
+      (id, i) => currentIds[i] !== id && currentIds.includes(id)
+    );
 
-    // Detect reorder (existing elements moved)
-    const isReordered =
-      prevIds.length === currentIds.length &&
-      prevIds.some((id, i) => id !== currentIds[i]);
-
-    if (isReordered) {
-      // Re-measure all to avoid overlap
-      rowVirtualizer.measure();
-    } else if (delta > 0 && listEl.scrollTop > 0) {
-      // Preserve scroll position on prepend
-      listEl.scrollTop += delta;
+    if (moved) {
+      const timeout = setTimeout(() => rowVirtualizer.measure(), 50);
+      return () => clearTimeout(timeout);
     }
-
     prevIdsRef.current = currentIds;
-    prevTotalSizeRef.current = newTotal;
   }, [thData, rowVirtualizer]);
 
   /** Fallback when no filters applied */
@@ -251,7 +218,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         {rowVirtualizer.getVirtualItems().map((virtualItem) => {
           const thread = thData[virtualItem.index];
           if (!thread) return null;
-
           return (
             <ThreadsTab
               key={thread.id}
@@ -261,7 +227,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
             />
           );
         })}
-
         {loading && (
           <div
             className="threads-side-panel-list-loading-indicator comms-font-size-small"
