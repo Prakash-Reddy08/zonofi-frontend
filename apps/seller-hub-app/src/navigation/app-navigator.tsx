@@ -16,6 +16,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
+import { LedgerPreviewScreen } from '../screens/ledger-screen/ledger-preview-screen';
 
 const AcceptPaymentsScreen = lazy(() =>
   import(
@@ -192,6 +193,14 @@ const ViewSelectedProductsScreen = lazy(() =>
   }))
 );
 
+const SelectCustomerListActionScreen = lazy(() =>
+  import(
+    '../screens/customer-screens/customers-list/select-customer-action-screen'
+  ).then((m) => ({
+    default: m.SelectCustomerListActionScreen,
+  }))
+);
+
 const LedgerListViewScreen = lazy(() =>
   import('../screens/ledger-screen/seller-hub-ledger-screen')?.then((m) => ({
     default: m.SellerHubLedgerViewScreen,
@@ -266,7 +275,12 @@ export const AppNavigator: React.FC = () => {
 
             <Route
               path={SELLER_WEBAPP_ROUTES.SEND_LEDGER}
-              element={<ActiveCustomersScreen sendLedger={true} />}
+              element={
+                <SelectCustomerListActionScreen
+                  sendLedger={true}
+                  title="Send Ledger"
+                />
+              }
             />
 
             <Route
@@ -397,6 +411,10 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={SELLER_WEBAPP_ROUTES.LEDGER_LIST}
               element={<LedgerListViewScreen />}
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.PREVIEW_LEDGER_PDF}
+              element={<LedgerPreviewScreen />}
             />
 
             {/* Catch-all for authenticated users with workspace */}
