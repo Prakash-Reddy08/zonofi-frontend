@@ -38,10 +38,12 @@ import { GetString } from '@zonofi/zo-components';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
+  onBackClick?: () => void;
 }
 
 export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   publishMessage,
+  onBackClick,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -507,6 +509,10 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         <DrawerHeader
           onCloseActionDrawer={onCloseActionDrawer}
           action={actionDrawer?.type || ''}
+          onBackClick={() => {
+            onBackClick && onBackClick();
+            onCloseActionDrawer();
+          }}
         />
         <div className="divider" />
         <div className="contents">
