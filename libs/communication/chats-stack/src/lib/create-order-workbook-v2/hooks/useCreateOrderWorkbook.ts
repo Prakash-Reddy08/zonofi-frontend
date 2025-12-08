@@ -813,19 +813,7 @@ export const useCreateOrderWorkbook = ({
         editable: isUserAllowedToEditPrice,
         width: 120,
         cellEditor: 'priceEditor',
-        cellRenderer: (params: ICellRendererParams<any>) => {
-          const row = params.data;
-          if (isUndefined(row?.price) && isUndefined(row?.discountedPrice)) {
-            return '';
-          }
-          if (isUndefined(row?.productVariantId)) {
-            return '-';
-          }
-          if (!isUndefined(row?.discountedPrice)) {
-            return getFormattedAmount(row?.discountedPrice);
-          }
-          return getFormattedAmount(row?.price);
-        },
+        cellRenderer: 'priceRenderer',
         cellClass: 'price-input-field primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
