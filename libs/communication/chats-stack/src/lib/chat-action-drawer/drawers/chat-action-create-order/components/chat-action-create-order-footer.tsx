@@ -75,7 +75,11 @@ export const ChatActionCreateOrderFooter: React.FC<
     orderStatus,
     isDraftOrder,
     handleNotifyToBuyer,
-  } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
+  } = useChatActionCreateOrderFooter({
+    cartAPIResponse,
+    callCartAPI,
+    setFooterFocusedAction,
+  });
   const discountButtonRef = React.useRef<any>(null);
   React.useEffect(() => {
     if (!isPopupOpen) return () => {};
