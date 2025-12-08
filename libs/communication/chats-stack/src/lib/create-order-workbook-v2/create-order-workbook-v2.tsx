@@ -21,6 +21,7 @@ import { WorkbookHeader } from './components/workbook-header';
 import { GridReadyEvent, themeQuartz } from 'ag-grid-community';
 import { QtyDisplay } from './components/qty-display';
 import { PriceRenderer } from './components/price-renderer';
+import { ProductTitleEditorAutoComplete } from './components/title-editor-autocomplete';
 
 export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   callCartAPI,
@@ -45,6 +46,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   shippingAddress,
   otherDetails,
   updateDetails,
+  triggerToastMessage,
 }) => {
   const discountRef = useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -108,6 +110,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     setFooterFocusedAction,
     onChangePrice,
     replaceUnmappedProductAPIResponse,
+    triggerToastMessage,
   });
 
   const context = {
@@ -182,7 +185,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             context={context}
             suppressHeaderFocus={true}
             components={{
-              productTitleEditor: ProductTitleEditor,
+              productTitleEditor: ProductTitleEditorAutoComplete,
               qtyEditor: QtyEditor,
               priceEditor: PriceEditor,
               discountRenderer: DiscountRenderer,
