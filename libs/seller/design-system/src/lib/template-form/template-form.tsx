@@ -2106,6 +2106,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   setIsFileLoading={setIsFileLoading}
                   setHeaderMedia={setHeaderMedia}
                   setToastMsg={setToastMsg}
+                  activeTab={activeTab}
                 />
 
                 <div
@@ -2215,6 +2216,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     setIsFileLoading={setIsCardFileLoading}
                     setHeaderMedia={setHeaderMedia}
                     setToastMsg={setToastMsg}
+                    activeTab={activeTab}
                   />
                 </div>
                 <div
