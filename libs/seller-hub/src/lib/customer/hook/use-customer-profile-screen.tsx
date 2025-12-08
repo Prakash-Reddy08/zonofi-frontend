@@ -3,6 +3,7 @@ import {
   DisplayNotificationObject,
   FIELD_OPS_ROUTES,
   SVGS,
+  useNetworkContext,
   useNotificationToast,
 } from '@zonofi/seller-hub';
 import {
@@ -23,6 +24,7 @@ export const useCustomerProfileScreen = () => {
     getCatalogDownloadStatusForCustomer
   );
   const clockInInfo = useAppSelector(getClockInInfo);
+  const { networkStatus: isOnline } = useNetworkContext();
 
   const catalogDownloaded = catalogDownloadData(customerId ?? '');
   // NEW: priority-based API fetcher
@@ -162,5 +164,6 @@ export const useCustomerProfileScreen = () => {
     lastUpdateAt: customerProfileData?.last_updatedAt,
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
     clockInInfo,
+    isOnline,
   };
 };

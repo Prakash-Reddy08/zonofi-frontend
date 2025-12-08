@@ -35,12 +35,13 @@ export const CustomerProfileScreen: React.FC = () => {
     latestPayment,
     salesRepName,
     clockInInfo,
+    isOnline,
     // onBack,
   } = useCustomerProfileScreen();
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   const onCheckInPress = () => {
-    if (clockInInfo?.tripId) {
+    if (clockInInfo?.tripId && isOnline) {
       navigate(
         FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(
           ':customerId',

@@ -63,118 +63,122 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
       PaperProps={{ className: 'clockin-modal__drawer' }}
     >
       <Box className="clockin-modal__container">
-        {isFromCheckIn ? (
-          <>
-            <div className="clock-in__pending">
-              <img src={SVGS.NoClockInIcon} width={135} height={135} />
+        {isOnline ? (
+          isFromCheckIn ? (
+            <>
+              <div className="clock-in__pending">
+                <img src={SVGS.NoClockInIcon} width={135} height={135} />
 
-              <div className="clock-in__required-message">
-                <span className="clock-in__required-message__heading font-semibold">
-                  {'Clock In Required'}
-                </span>
-                <br />
-                <span className="clock-in__required-message__sub-heading font-regular">
-                  {'You need to clock in before performing any other actions.'}
-                </span>
+                <div className="clock-in__required-message">
+                  <span className="clock-in__required-message__heading font-semibold">
+                    {'Clock In Required'}
+                  </span>
+                  <br />
+                  <span className="clock-in__required-message__sub-heading font-regular">
+                    {
+                      'You need to clock in before performing any other actions.'
+                    }
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <CommonButton
-              text={'Clock In'}
-              onPress={() => dispatch(updateIsFromCheckIn(false))}
-              buttonStyle={'clockin-modal__confirm-btn'}
-            />
-          </>
-        ) : isOnline ? (
-          <>
-            <div className="clockin-modal__header font-semibold">
-              {clockInInfo?.tripId ? 'Confirm Clock Out' : 'Clock In'}
-            </div>
+              <CommonButton
+                text={'Clock In'}
+                onPress={() => dispatch(updateIsFromCheckIn(false))}
+                buttonStyle={'clockin-modal__confirm-btn'}
+              />
+            </>
+          ) : (
+            <>
+              <div className="clockin-modal__header font-semibold">
+                {clockInInfo?.tripId ? 'Confirm Clock Out' : 'Clock In'}
+              </div>
 
-            {!isMapLoaded || !currentLocation ? (
-              <ClockInSkeleton />
-            ) : (
-              <>
-                {/* MAP SECTION */}
-                <div className="clockin-modal__map">
-                  <GoogleMap
-                    mapContainerStyle={{ width: '100%', height: '100%' }}
-                    zoom={15}
-                    center={{
-                      lat: Number(currentLocation.lat),
-                      lng: Number(currentLocation.lng),
-                    }}
-                    options={{
-                      streetViewControl: false,
-                      mapTypeControl: false,
-                      fullscreenControl: false,
-                      zoomControl: false,
-                    }}
-                  >
-                    <MarkerF
-                      position={{
+              {!isMapLoaded || !currentLocation ? (
+                <ClockInSkeleton />
+              ) : (
+                <>
+                  {/* MAP SECTION */}
+                  <div className="clockin-modal__map">
+                    <GoogleMap
+                      mapContainerStyle={{ width: '100%', height: '100%' }}
+                      zoom={15}
+                      center={{
                         lat: Number(currentLocation.lat),
                         lng: Number(currentLocation.lng),
                       }}
-                      icon={{
-                        url: SVGS.ZotokLoc,
-                        scaledSize: new window.google.maps.Size(40, 40),
+                      options={{
+                        streetViewControl: false,
+                        mapTypeControl: false,
+                        fullscreenControl: false,
+                        zoomControl: false,
                       }}
-                    />
-                  </GoogleMap>
-                </div>
-
-                {/* INFO SECTIONS */}
-                {infoItems.map((item) => (
-                  <div key={item.key} className="clockin-modal__info">
-                    <div className="clockin-modal__info-title font-semibold">
-                      {item.title}
-                    </div>
-
-                    <div className="clockin-modal__info-row">
-                      <img
-                        src={item.icon}
-                        className="clockin-modal__info-icon"
+                    >
+                      <MarkerF
+                        position={{
+                          lat: Number(currentLocation.lat),
+                          lng: Number(currentLocation.lng),
+                        }}
+                        icon={{
+                          url: SVGS.ZotokLoc,
+                          scaledSize: new window.google.maps.Size(40, 40),
+                        }}
                       />
+                    </GoogleMap>
+                  </div>
 
-                      <div className="clockin-modal__info-lines">
-                        {item.lines.map((line, index) => (
-                          <span
-                            key={index}
-                            className={`clockin-modal__info-text ${
-                              item.isBold ? 'font-semibold' : 'font-regular'
-                            }`}
-                          >
-                            {line}
-                          </span>
-                        ))}
+                  {/* INFO SECTIONS */}
+                  {infoItems.map((item) => (
+                    <div key={item.key} className="clockin-modal__info">
+                      <div className="clockin-modal__info-title font-semibold">
+                        {item.title}
+                      </div>
+
+                      <div className="clockin-modal__info-row">
+                        <img
+                          src={item.icon}
+                          className="clockin-modal__info-icon"
+                        />
+
+                        <div className="clockin-modal__info-lines">
+                          {item.lines.map((line, index) => (
+                            <span
+                              key={index}
+                              className={`clockin-modal__info-text ${
+                                item.isBold ? 'font-semibold' : 'font-regular'
+                              }`}
+                            >
+                              {line}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </>
-            )}
+                  ))}
+                </>
+              )}
 
-            {/* ACTIONS */}
-            <CommonButton
-              text={`Yes, ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}
-              onPress={onClockInOutPress}
-              buttonStyle={'clockin-modal__confirm-btn'}
-              loading={buttonLoading}
-              disabled={!isMapLoaded || !currentLocation}
-              spinnerColor={'white'}
-              spinnerStyle="clockin-modal__btn-spinner"
-            />
+              {/* ACTIONS */}
+              <CommonButton
+                text={`Yes, ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}
+                onPress={onClockInOutPress}
+                buttonStyle={'clockin-modal__confirm-btn'}
+                loading={buttonLoading}
+                disabled={!isMapLoaded || !currentLocation}
+                spinnerColor={'white'}
+                spinnerStyle="clockin-modal__btn-spinner"
+              />
 
-            <TouchableOpacity
-              onPress={onClose}
-              className="clockin-modal__cancel-btn"
-            >
-              <div className="clockin-modal__cancel-text font-semibold">
-                {'Cancel'}
-              </div>
-            </TouchableOpacity>
-          </>
+              <TouchableOpacity
+                onPress={onClose}
+                className="clockin-modal__cancel-btn"
+              >
+                <div className="clockin-modal__cancel-text font-semibold">
+                  {'Cancel'}
+                </div>
+              </TouchableOpacity>
+            </>
+          )
         ) : (
           <div className="clockIn-no-internet">
             <img src={SVGS.NoInternet} className="clockIn-no-internet__image" />
@@ -183,7 +187,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
                 {'No Internet'}
               </span>
               <span className="clockIn-no-internet__content-sub-title font-regular">
-                {`In order to ${clockInInfo?.tripId ? 'Clock out' : 'Clock in'} you need to be connected`}
+                {`In order to ${isFromCheckIn ? 'Check-in' : clockInInfo?.tripId ? 'Clock out' : 'Clock in'} you need to be connected`}
                 <br />
                 {`to an active internet connection.`}
               </span>
