@@ -215,17 +215,17 @@ const CustomConfiguration: React.FC<Props> = ({
                 </div>
               </div>
               <div className="form-group arrow" style={{ width: '394px' }}>
-                <label htmlFor="syncFrequency">Sync Frequency:</label>
+                <label htmlFor="syncFrequencyCustom">Sync Frequency:</label>
                 <select
-                  id="syncFrequency"
+                  id="syncFrequencyCustom"
+                  className={
+                    config?.syncType !== 'Automatic Sync'
+                      ? 'disabled-select syncFrequencyCustom'
+                      : 'syncFrequencyCustom'
+                  }
                   value={config?.frequency}
                   onChange={(e) => onChangeVal('frequency', e.target.value)}
                   disabled={config?.syncType !== 'Automatic Sync'}
-                  className={
-                    config?.syncType !== 'Automatic Sync'
-                      ? 'disabled-select'
-                      : ''
-                  }
                 >
                   {process.env.NX_APP_ENV === 'PROD' ? (
                     <>

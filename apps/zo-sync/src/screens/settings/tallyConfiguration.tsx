@@ -393,9 +393,10 @@ const TallyConfiguration: React.FC<Props> = ({
           </div>
 
           <div className="form-group arrow" style={{ width: '382px' }}>
-            <label htmlFor="syncFrequency">Sync Frequency:</label>
+            <label htmlFor="syncFrequencyTally">Sync Frequency:</label>
             <select
-              id="syncFrequency"
+              id="syncFrequencyTally"
+              className="syncFrequencyTally"
               value={config?.frequency}
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
