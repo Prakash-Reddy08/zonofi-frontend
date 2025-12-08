@@ -28,9 +28,6 @@ export const AgentSettings: React.FC<AgentSettingsProps> = ({
     getAgentSettings({});
   }, []);
 
-  console.log(settingsResponse, 'return the setting Response');
-  console.log();
-
   useEffect(() => {
     if (settingsResponse?.isSuccess && settingsResponse?.data) {
       setBotSettingAction((prev) => ({
