@@ -269,7 +269,7 @@
       &.waha {
         position: absolute;
         bottom: -8px;
-        right: -4px;
+        right: -2px;
         width: 30px;
         height: 30px;
         border-radius: 50%;
@@ -278,8 +278,8 @@
         justify-content: center;
 
         .waha-icon {
-          width: 30px;
-          height: 30px;
+          width: 24px;
+          height: 24px;
         }
       }
 
@@ -361,17 +361,17 @@
       display: flex;
       gap: 4px;
       flex-direction: row;
+      margin-top: 2px;
     }
   }
 }
 
 .thread-tag {
-  padding-inline: 4px;
-  padding-right: 6px;
+  padding-inline: 6px;
   font-weight: 600;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: -0.08px;
-  line-height: 12px;
+  line-height: 16px;
   border-radius: 3px;
   display: flex;
   gap: 2px;

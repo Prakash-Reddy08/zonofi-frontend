@@ -37,8 +37,8 @@ const ThreadTag: React.FC<ThreadTagListItem> = ({
   const { theme } = React.useContext(ThemeContext);
   return (
     <div
-      style={{ backgroundColor, color, ...theme.fontConfig.semiBold }}
-      className="comms-font-size-mini thread-tag"
+      style={{ backgroundColor, color }}
+      className="thread-tag primary-font-regular"
     >
       {icon && <img src={icon} alt="tag-icon" />}
       {text}
@@ -324,7 +324,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
                 channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
               }
             />
-            {type !== ChannelTypeEnum.CUSTOMERTHREAD && (
+            {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
               <div className="avatar-icon-badge">
                 <img
                   src={
