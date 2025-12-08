@@ -51,19 +51,32 @@
   color: #000;
 }
 
-.checkin-modal__cancel-btn {
-  margin-top: 10px;
-  padding: 16px 0;
+.checkin-modal__confirm-btn {
+  width: 100%;
+  height: 52px;
+  background-color: #000 !important;
   border-radius: 12px;
+
   display: flex;
+  align-items: center;
   justify-content: center;
+
+  padding: 0 !important;
 }
 
 .checkin-modal__btn-spinner {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: 0 !important;
   width: 100%;
-  background-color: transparent;
+  background-color: transparent !important;
+}
+
+.checkin-modal__cancel-btn {
+  margin-top: 10px;
+  padding: 16px 0;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
 }

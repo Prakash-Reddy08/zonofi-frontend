@@ -63,8 +63,8 @@ export const CheckInInfoModal: React.FC = () => {
       <CommonButton
         text={'Yes, Check-in'}
         onPress={() => {}}
-        buttonStyle={'checkin-modal__confirm-btn'}
-        spinnerColor={'white'}
+        buttonStyle="checkin-modal__confirm-btn"
+        spinnerColor="white"
         spinnerStyle="checkin-modal__btn-spinner"
       />
     </div>
