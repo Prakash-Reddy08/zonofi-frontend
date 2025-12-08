@@ -8,6 +8,10 @@ export interface TripState {
   clockInInfo: ClockInInfo | undefined;
   fieldAutomationConfig: FieldAutomationConfig;
   isFromCheckIn: boolean;
+  customerAddress: {
+    address1: string;
+    address2: string;
+  };
 }
 
 export const initialTripState: TripState = {
@@ -18,6 +22,10 @@ export const initialTripState: TripState = {
     disableRetailingWithoutCheckIn: false,
   },
   isFromCheckIn: false,
+  customerAddress: {
+    address1: '',
+    address2: '',
+  },
 };
 
 export const tripSlice = createSlice({
@@ -48,6 +56,12 @@ export const tripSlice = createSlice({
     updateIsFromCheckIn(state, action: PayloadAction<boolean>) {
       state.isFromCheckIn = action.payload;
     },
+    updateCustomerAddress(
+      state,
+      action: PayloadAction<{ address1: string; address2: string }>
+    ) {
+      state.customerAddress = action.payload;
+    },
   },
 });
 
@@ -57,6 +71,7 @@ export const {
   updateClockInInfo,
   updateFieldAutomationConfig,
   updateIsFromCheckIn,
+  updateCustomerAddress,
 } = tripSlice.actions;
 
 export const getTripState = (rootState: RootState): TripState =>
@@ -75,4 +90,9 @@ export const getFieldAutomationConfig = createSelector(
 export const getIsFromCheckIn = createSelector(
   getTripState,
   (state) => state.isFromCheckIn
+);
+
+export const getCustomerAddress = createSelector(
+  getTripState,
+  (state) => state.customerAddress
 );

@@ -15,7 +15,11 @@ import {
 } from '@zonofi/seller-hub';
 import moment from 'moment';
 import { useNavigate, useParams } from 'react-router-dom';
-import { dispatch, updateIsFromCheckIn } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  updateCustomerAddress,
+  updateIsFromCheckIn,
+} from '@zonofi/zono-money-store';
 import { tripModalGroupRef } from '../../global-modal-ref';
 
 export const CustomerProfileScreen: React.FC = () => {
@@ -42,6 +46,7 @@ export const CustomerProfileScreen: React.FC = () => {
 
   const onCheckInPress = () => {
     if (clockInInfo?.tripId && isOnline) {
+      dispatch(updateCustomerAddress(address));
       navigate(
         FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(
           ':customerId',
