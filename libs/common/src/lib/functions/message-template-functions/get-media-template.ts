@@ -2,6 +2,7 @@ import { TemplateParams } from '../../schema/message/template-schema';
 import {
   AudioFileExtensions,
   ImageFileExtensions,
+  VideoFileExtensions,
 } from '../../schema/message/enum';
 import {
   Media,
@@ -9,74 +10,80 @@ import {
   TemplateComponents,
 } from '../../schema/message/inferface';
 
+type MediaType = 'image' | 'audio' | 'video' | 'document';
+
+const resolveMediaType = (cntType?: string): MediaType => {
+  if (!cntType) return 'document';
+
+  const value = cntType.toLowerCase();
+
+  if (value.includes('image') || ImageFileExtensions.includes(value))
+    return 'image';
+
+  if (value.includes('audio') || AudioFileExtensions.includes(value))
+    return 'audio';
+
+  if (value.includes('video') || VideoFileExtensions.includes(value))
+    return 'video';
+
+  return 'document';
+};
+
+const headerFormatMap: Record<
+  MediaType,
+  'IMAGE' | 'AUDIO' | 'VIDEO' | 'DOCUMENT'
+> = {
+  image: 'IMAGE',
+  audio: 'AUDIO',
+  video: 'VIDEO',
+  document: 'DOCUMENT',
+};
+
 export const getMediaTemplateFromObject = (
   media: Media[],
   text: string,
   fileUrl?: string
 ): MsgTemplate => {
-  if (media.length === 0 && fileUrl) {
+  if (!media?.length && fileUrl) {
     return {
       media: {
         components: [
           { type: 'HEADER', format: 'DOCUMENT' },
-          { type: 'BODY', text: text },
+          { type: 'BODY', text },
         ],
         params: [
           {
             type: 'header',
-            parameters: [
-              {
-                type: 'document',
-                document: { link: fileUrl },
-              },
-            ],
+            parameters: [{ type: 'document', document: { link: fileUrl } }],
           },
         ],
       },
     };
   }
-  const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
-    type: 'header',
-    parameters: [
-      cntType?.includes('image') || ImageFileExtensions.includes(cntType)
-        ? {
-            type: 'image',
-            image: { link: path || cUrl || fileUrl, filename: name },
-          }
-        : cntType?.includes('audio') || AudioFileExtensions.includes(cntType)
-          ? {
-              type: 'audio',
-              audio: { link: path || cUrl || fileUrl, filename: name },
-            }
-          : {
-              type: 'document',
-              document: { link: path || cUrl || fileUrl, filename: name },
-            },
-    ],
-  })) as TemplateParams;
-  const mediaComponents = media.map(({ cntType }) =>
-    cntType?.includes('image') || ImageFileExtensions.includes(cntType)
-      ? {
-          type: 'HEADER',
-          format: 'IMAGE',
-        }
-      : cntType?.includes('audio') || AudioFileExtensions.includes(cntType)
-        ? { type: 'HEADER', format: 'AUDIO' }
-        : { type: 'HEADER', format: 'DOCUMENT' }
-  ) as TemplateComponents;
 
-  const captionValue = (media: Media[]) => {
-    const caption = media.find(({ caption }) => caption)?.caption;
-    return caption;
-  };
+  const mediaParams: TemplateParams = media.map(
+    ({ cUrl, path, cntType, name }) => {
+      const type = resolveMediaType(cntType);
+      const link = path || cUrl || fileUrl;
+      return {
+        type: 'header',
+        parameters: [{ type, [type]: { link, filename: name } }],
+      };
+    }
+  );
+
+  const mediaComponents: TemplateComponents = media.map(({ cntType }) => {
+    const type = resolveMediaType(cntType);
+    return { type: 'HEADER', format: headerFormatMap[type] };
+  });
+
+  const caption =
+    media.find(({ caption }) => Boolean(caption))?.caption || text;
 
   return {
     media: {
       params: mediaParams,
-      components: [
-        ...mediaComponents,
-        { type: 'BODY', text: captionValue(media) || text },
-      ],
+      components: [...mediaComponents, { type: 'BODY', text: caption }],
     },
   };
 };
