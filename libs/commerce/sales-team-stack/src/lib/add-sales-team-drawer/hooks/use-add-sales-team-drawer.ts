@@ -164,8 +164,6 @@ export const useAddSalesTeamDrawer = (
     getNonPlatformTeamMemberData
   );
 
-  console.log(validationRules, 'return the validationResult');
-
   const [updateGroupMembersAPI, updateGroupMembersAPIResponse] =
     useUpdateGroupMembersMutation();
   const currentChannelId = useAppSelector(getCurrentChannelId);
