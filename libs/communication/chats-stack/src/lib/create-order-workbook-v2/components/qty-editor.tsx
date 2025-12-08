@@ -59,6 +59,23 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
       disabled={!isEditable}
       options={options}
       value={rawNumber}
+      onChange={(_, chosen) => {
+        if (!chosen) return;
+
+        const [numStr, uom] = chosen.split(' ');
+        const qtyNumber = Number(numStr);
+
+        setRawNumber(numStr);
+        setSelectedUOM(uom);
+
+        let finalQty = qtyNumber;
+        if (uom === additionalUOM && packSize) {
+          finalQty = qtyNumber * packSize;
+        }
+
+        props.context.onQuantityBlur(finalQty, props.rowIndex);
+        props.stopEditing();
+      }}
       onInputChange={(_, newValue) => {
         const digits = newValue.replace(/[^0-9]/g, '');
         setRawNumber(digits);
