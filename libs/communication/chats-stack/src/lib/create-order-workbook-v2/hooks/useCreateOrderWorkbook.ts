@@ -38,6 +38,7 @@ import {
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { QtyEditor } from '../components/qty-editor';
+import { TypeOptions } from 'react-toastify';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -99,6 +100,13 @@ interface useCreateOrderWorkbookProps {
     actionIntention?: ActionIntention
   ) => void;
   replaceUnmappedProductAPIResponse: any;
+  triggerToastMessage: ({
+    message,
+    type,
+  }: {
+    message: string;
+    type: TypeOptions;
+  }) => void;
 }
 export enum CurrentPage {
   THREADS = 'THREADS',
@@ -125,6 +133,7 @@ export const useCreateOrderWorkbook = ({
   setFooterFocusedAction,
   onChangePrice,
   replaceUnmappedProductAPIResponse,
+  triggerToastMessage,
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const tdRef = useRef<HTMLTableCellElement>(null);
@@ -329,6 +338,13 @@ export const useCreateOrderWorkbook = ({
             gridRef.current?.api?.startEditingCell({
               rowIndex: activeRow,
               colKey: 'displayPrice',
+            });
+          }
+          if (res?.errors && res?.errors?.length !== 0) {
+            let msg = res?.errors?.[0]?.msg;
+            triggerToastMessage({
+              message: msg,
+              type: 'error',
             });
           }
         });

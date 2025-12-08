@@ -94,6 +94,23 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
           props.stopEditing();
         }
       }}
+      slotProps={{
+        popper: {
+          modifiers: [
+            {
+              name: 'offset',
+              options: {
+                offset: [0, 6], // ⬅ push popup 6px below input
+              },
+            },
+          ],
+        },
+        paper: {
+          sx: {
+            width: '100%',
+          },
+        },
+      }}
     />
   );
 };
