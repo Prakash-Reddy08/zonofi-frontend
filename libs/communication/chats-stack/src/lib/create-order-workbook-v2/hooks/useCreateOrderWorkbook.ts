@@ -1017,6 +1017,11 @@ export const useCreateOrderWorkbook = ({
           setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
         }
       }
+      if (key === 'Tab' && cartAPIResponse?.data?.files?.length === 0) {
+        event?.event?.preventDefault();
+        event?.event?.stopPropagation();
+        return;
+      }
     },
     [
       closeDropdown,
