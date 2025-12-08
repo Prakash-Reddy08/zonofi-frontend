@@ -409,10 +409,6 @@ export const ThreadsListScreen: React.FC = () => {
           },
           groupCustomers: groupCustomers,
           groupTeamMembers: groupTeamMembers,
-          headerText:
-            openAddMemberDrawer?.type === 'edit'
-              ? 'Find & Update Customer'
-              : 'Add Members to the Group',
           resetOnClose: true,
           useInternalHandler: true,
         })}

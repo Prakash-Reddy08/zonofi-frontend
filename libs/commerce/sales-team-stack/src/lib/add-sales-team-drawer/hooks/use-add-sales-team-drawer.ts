@@ -93,10 +93,14 @@ export const useAddSalesTeamDrawer = (
       error: val.length === 0,
       message: 'Member Code Required',
     }),
-    type: (val) => ({
-      error: val.length === 0,
-      message: 'Type Required',
-    }),
+    ...(action === 'comms'
+      ? {
+          type: (val) => ({
+            error: val.length === 0,
+            message: 'Type Required',
+          }),
+        }
+      : {}),
   };
 
   const handleCreateTeamMember = () => {
@@ -159,6 +163,8 @@ export const useAddSalesTeamDrawer = (
   const nonPlatformTeamMemberData = useAppSelector(
     getNonPlatformTeamMemberData
   );
+
+  console.log(validationRules, 'return the validationResult');
 
   const [updateGroupMembersAPI, updateGroupMembersAPIResponse] =
     useUpdateGroupMembersMutation();
