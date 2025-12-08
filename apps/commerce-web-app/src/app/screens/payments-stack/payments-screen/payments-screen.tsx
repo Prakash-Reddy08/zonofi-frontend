@@ -290,6 +290,8 @@ export const PaymentsScreen: React.FC = () => {
         ]
     );
 
+    const selectedCustomers = appliedSiftFilters?.customers;
+
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`
@@ -303,6 +305,7 @@ export const PaymentsScreen: React.FC = () => {
       ...(status ? { status } : []),
       ...(paymentMode ? { paymentMode } : []),
       ...(doctype ? { doctype } : []),
+      ...(selectedCustomers ? { inviteIds: selectedCustomers } : []),
       includeSettlement: true,
     };
     if (action === 'fetch') {
@@ -695,6 +698,7 @@ export const PaymentsScreen: React.FC = () => {
                 ListInputItemOptions.paymentStatus,
                 ListInputItemOptions.paymentMode,
                 ListInputItemOptions.paymentType,
+                ListInputItemOptions.customers,
               ],
             }}
             SiftScreenType={SiftScreenEnum.PAYMENTS_SCREEN}
