@@ -123,6 +123,8 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     if (openAddMemberDrawer?.type === 'edit') {
       return 'Update Contact';
     }
+
+    console.log(actionDrawer, 'return the actionDrawer');
     switch (type) {
       case ChatActionType.CREATE_ORDER:
         return 'Select & Create Order';
@@ -445,7 +447,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                   ? isSelected
                     ? SHARED_SVGS.CheckBoxZonoBlue
                     : SHARED_SVGS.UncheckedBox
-                  : SHARED_SVGS.CheckBoxDisable
+                  : SHARED_SVGS.ChechBoxGreySVG
               }
               alt=""
               width={16}

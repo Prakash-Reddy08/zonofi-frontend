@@ -18,8 +18,10 @@ export const TabContent: React.FC<TabContentProps> = ({
   onBack,
 }) => {
   const goBack = () => {
-    if (onBack) onBack();
-    else setSelectedTab(SelectedTabEnum.DETAILS);
+    if (onBack) {
+      setSelectedTab(SelectedTabEnum.DETAILS);
+      onBack();
+    } else setSelectedTab(SelectedTabEnum.DETAILS);
   };
 
   switch (selectedTab) {

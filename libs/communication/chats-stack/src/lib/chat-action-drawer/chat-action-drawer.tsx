@@ -130,7 +130,20 @@ export const ChatActionDrawer: React.FC = () => {
 
   switch (type) {
     case ChatActionType.SEND_INVOICES:
-      return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
+      return (
+        <ChatActionInvoicesDrawer
+          onBackClick={() => {
+            dispatch(
+              updateChatActionDrawer({
+                type: ChatActionType.SEND_INVOICES,
+                openCustomerSelectionDrawer: true,
+                open: false,
+              })
+            );
+          }}
+          publishMessage={onPublishMessage}
+        />
+      );
     case ChatActionType.CREATE_INVOICE:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.CREATE_INVOICE_ACTION:

@@ -38,6 +38,7 @@ import {
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { QtyEditor } from '../components/qty-editor';
+import { TypeOptions } from 'react-toastify';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -99,6 +100,13 @@ interface useCreateOrderWorkbookProps {
     actionIntention?: ActionIntention
   ) => void;
   replaceUnmappedProductAPIResponse: any;
+  triggerToastMessage: ({
+    message,
+    type,
+  }: {
+    message: string;
+    type: TypeOptions;
+  }) => void;
 }
 export enum CurrentPage {
   THREADS = 'THREADS',
@@ -125,6 +133,7 @@ export const useCreateOrderWorkbook = ({
   setFooterFocusedAction,
   onChangePrice,
   replaceUnmappedProductAPIResponse,
+  triggerToastMessage,
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const tdRef = useRef<HTMLTableCellElement>(null);
@@ -331,6 +340,13 @@ export const useCreateOrderWorkbook = ({
               colKey: 'displayPrice',
             });
           }
+          if (res?.errors && res?.errors?.length !== 0) {
+            let msg = res?.errors?.[0]?.msg;
+            triggerToastMessage({
+              message: msg,
+              type: 'error',
+            });
+          }
         });
     }
   };
@@ -491,6 +507,23 @@ export const useCreateOrderWorkbook = ({
     },
     [setSearchKey]
   );
+  const handleGridWrapperFocus = () => {
+    const api = gridRef.current?.api;
+    if (!api) return;
+    const focusedCell = api.getFocusedCell();
+    if (!focusedCell) {
+      const nextRow = productsInCart.length;
+      const nextCol = 'productTitle';
+
+      setActiveRow(nextRow);
+      setActiveCell(1);
+
+      setTimeout(() => {
+        api.setFocusedCell(nextRow, nextCol);
+        api.startEditingCell({ rowIndex: nextRow, colKey: nextCol });
+      }, 20);
+    }
+  };
 
   useEffect(() => {
     setSearchKey('');
@@ -624,9 +657,9 @@ export const useCreateOrderWorkbook = ({
         oldQty: line?.quantity,
         newPrice: Number(line?.discountedUnitPrice),
         isUnmappedProduct: line?.productVariantId ? false : true,
-        additionalUOM: line?.additionalUOM || undefined,
-        baseUOM: line?.baseUOM || 'PCS',
-        packSize: line?.packSize || 1,
+        additionalUOM: line?.product?.additionalUOM || undefined,
+        baseUOM: line?.product?.baseUOM || 'PCS',
+        packSize: line?.product?.packSize || 1,
       };
     });
     let emptyLines: RowItem[] = Array.from(Array(30 - lines.length).keys()).map(
@@ -813,19 +846,7 @@ export const useCreateOrderWorkbook = ({
         editable: isUserAllowedToEditPrice,
         width: 120,
         cellEditor: 'priceEditor',
-        cellRenderer: (params: ICellRendererParams<any>) => {
-          const row = params.data;
-          if (isUndefined(row?.price) && isUndefined(row?.discountedPrice)) {
-            return '';
-          }
-          if (isUndefined(row?.productVariantId)) {
-            return '-';
-          }
-          if (!isUndefined(row?.discountedPrice)) {
-            return getFormattedAmount(row?.discountedPrice);
-          }
-          return getFormattedAmount(row?.price);
-        },
+        cellRenderer: 'priceRenderer',
         cellClass: 'price-input-field primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
@@ -1009,7 +1030,12 @@ export const useCreateOrderWorkbook = ({
       // Tab from empty row to footer
       const isEmptyRow = !rowData?.productVariantId && !rowData?.poFileLineId;
 
-      if (key === 'Tab' && !dropdownState.open && isEmptyRow) {
+      if (
+        key === 'Tab' &&
+        !(event.event as KeyboardEvent).shiftKey &&
+        !dropdownState.open &&
+        isEmptyRow
+      ) {
         if (cartAPIResponse?.data?.files?.length === 0) return;
         event?.event?.preventDefault();
         event?.event?.stopPropagation();
@@ -1028,6 +1054,11 @@ export const useCreateOrderWorkbook = ({
         } else {
           setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
         }
+      }
+      if (key === 'Tab' && cartAPIResponse?.data?.files?.length === 0) {
+        event?.event?.preventDefault();
+        event?.event?.stopPropagation();
+        return;
       }
     },
     [
@@ -1105,5 +1136,6 @@ export const useCreateOrderWorkbook = ({
     gridRef,
     isAddingToCart,
     pvidAddingToCart,
+    handleGridWrapperFocus,
   };
 };

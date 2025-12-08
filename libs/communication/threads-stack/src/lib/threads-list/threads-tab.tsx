@@ -34,12 +34,21 @@ const ThreadTag: React.FC<ThreadTagListItem> = ({
   backgroundColor,
   color,
   icon,
+  isMarginTop = false,
+  isMarginBottom = false,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   return (
     <div
-      style={{ backgroundColor, color, ...theme.fontConfig.semiBold }}
-      className="comms-font-size-mini thread-tag"
+      style={{
+        backgroundColor,
+        color,
+        lineHeight: '16px',
+        fontSize: '12px',
+        marginTop: isMarginTop ? '2px' : '0',
+        marginBottom: isMarginBottom ? '2px' : '0',
+      }}
+      className="thread-tag primary-font-regular"
     >
       {icon && <img src={icon} alt="tag-icon" />}
       {text}
@@ -56,12 +65,12 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   return (
     <Popup
       trigger={
-        <div
+        <span
           className="more-threads-tags-count comms-font-size-mini"
           style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
         >
           {`+ ${tags.length}`}
-        </div>
+        </span>
       }
       on={['hover']}
       closeOnEscape
@@ -83,7 +92,7 @@ const ThreadTagsList: React.FC<{ tags: ThreadTagListItem[] }> = ({ tags }) => {
   return (
     <div className="tags-list">
       {(tags || []).slice(0, 2).map((item, index) => (
-        <ThreadTag {...item} key={index} />
+        <ThreadTag {...item} key={index} isMarginTop={true} />
       ))}
       {moreTags?.length > 0 && <MoreThreadsTags tags={moreTags} />}
     </div>
@@ -171,7 +180,7 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
 
   const subtypeTag = useMemo(
     () =>
-      type === ChannelTypeEnum.GROUPTHREAD
+      type === ChannelTypeEnum.GROUPTHREAD && channelSubType !== 'CUST'
         ? getSubtypeTag(channelSubType)
         : null,
     [type, channelSubType]
@@ -181,7 +190,7 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
     <div className="contents-column">
       {subtypeTag && (
         <div className="tags-list">
-          <ThreadTag {...subtypeTag} />
+          <ThreadTag {...subtypeTag} isMarginBottom={true} />
         </div>
       )}
       {channelSubType === GroupSubTypeEnum.CUST && customerName && (
@@ -189,7 +198,8 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
           <Avatar
             title={channelName || customerName || '#'}
             id={customerId ?? threadId}
-            size="x_mini"
+            size={'2x_mini'}
+            isSquare={true}
           />
           {customerName}
         </div>
@@ -227,7 +237,6 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
         <div
           style={{
             ...theme.fontConfig.regular,
-            color: theme.text.tertiary,
             fontSize: 14,
             lineHeight: '20px',
           }}
@@ -306,17 +315,24 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
       >
         <div className="item-container">
           {type !== ChannelTypeEnum.ISSUETHREAD ? (
-            <div className="avatar-with-icon">
+            <div
+              className="avatar-with-icon"
+              style={{
+                ...(channelSubType === GroupSubTypeEnum.CUST
+                  ? { marginRight: '10px' }
+                  : {}),
+              }}
+            >
               <Avatar
                 title={channelName || description || threadId || '#'}
                 id={threadId}
-                size="small"
-                isChannel
+                size={'small'}
+                isChannel={true}
                 variant={
                   channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
                 }
               />
-              {type !== ChannelTypeEnum.CUSTOMERTHREAD && (
+              {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
                 <div className="avatar-icon-badge">
                   <img
                     src={
@@ -328,6 +344,16 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
                   />
                 </div>
               )}
+              {channelType === GroupTypeEnum.WAHA &&
+                channelSubType === GroupSubTypeEnum.CUST && (
+                  <div className={`avatar-icon-badge waha`}>
+                    <img
+                      src={ChatSVGS.WhatsappWhiteBorder}
+                      alt="status"
+                      className="waha-icon"
+                    />
+                  </div>
+                )}
               {channelType === GroupTypeEnum.WAHA &&
                 channelSubType === GroupSubTypeEnum.CUST && (
                   <div className="avatar-icon-badge">

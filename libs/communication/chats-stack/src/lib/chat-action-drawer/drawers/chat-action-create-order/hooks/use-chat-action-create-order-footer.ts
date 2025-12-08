@@ -12,7 +12,7 @@ import {
   useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CurrentPage } from './interface';
+import { CurrentPage, FooterFocusedAction } from './interface';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { triggerToastMessage } from '../utils/utils';
 import { useOuterClick } from '@zonofi/shared';
@@ -20,10 +20,12 @@ import { useOuterClick } from '@zonofi/shared';
 interface ChatActionCreateOrderFooterProps {
   cartAPIResponse: ReturnType<typeof useLazyGetCartQuery>[1];
   callCartAPI: (val: any) => void;
+  setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
 }
 export const useChatActionCreateOrderFooter = ({
   cartAPIResponse,
   callCartAPI,
+  setFooterFocusedAction,
 }: ChatActionCreateOrderFooterProps) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -136,6 +138,11 @@ export const useChatActionCreateOrderFooter = ({
         sellerWorkspaceId: currentChannel?.workspaceId,
       });
       setAddPoNumber(false);
+      if (updatePOFileAPIResponse?.originalArgs?.body?.poNumber === '') {
+        setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+      } else {
+        setFooterFocusedAction(FooterFocusedAction.MODIFY_PO_NUMBER);
+      }
     }
   }, [updatePOFileAPIResponse]);
 

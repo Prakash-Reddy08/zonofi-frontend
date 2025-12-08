@@ -4,6 +4,7 @@ import { getConfigValue, getNameInitials } from '@zonofi/common';
 import {
   AvatarProps,
   ChatSVGS,
+  getAvatarBorderColor,
   getAvatarTextColor,
   getBackgroundColor,
   getEmojiFromUnicode,
@@ -19,12 +20,14 @@ export const Avatar: React.FC<AvatarProps> = ({
   imgUrl,
   className = '',
   isChannel = false,
+  isSquare = false,
 }) => {
   const [isImageError, setIsImageError] = useState(false);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
 
   const bgColor = getBackgroundColor(id);
   const color = getAvatarTextColor(id);
+  const borderColor = getAvatarBorderColor(id);
   const display = getEmojiFromUnicode(emojiId) || getNameInitials(title || id);
   const workspaceId = getWorkspaceId(store.getState());
 
@@ -83,6 +86,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         <img
           src={ChatSVGS.GroupCards}
           className={`pn-avatar-group-card__${size}`}
+          style={{ marginRight: '-1px' }}
         />
       )}
       <div
@@ -91,7 +95,7 @@ export const Avatar: React.FC<AvatarProps> = ({
           ...(['user', 'locked', 'group'].includes(variant)
             ? { backgroundColor: bgColor }
             : {}),
-          ...(variant === 'group' ? { border: `0.1px solid ${color}` } : {}),
+          ...(isSquare ? { borderRadius: '4px' } : {}),
         }}
       >
         {variant === 'whatsapp' ? (

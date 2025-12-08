@@ -239,6 +239,8 @@ export interface ThreadTagListItem {
   color: string;
   backgroundColor: string;
   icon?: string;
+  isMarginTop?: boolean;
+  isMarginBottom?: boolean;
 }
 
 export interface CustomerTeam {

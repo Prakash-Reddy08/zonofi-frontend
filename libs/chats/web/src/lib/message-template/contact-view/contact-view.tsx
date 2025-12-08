@@ -13,8 +13,18 @@ export const ContactView: React.FC<ContactViewProps> = ({
   contacts,
   userName = '',
 }) => {
-  const visibleContacts = contacts.slice(0, 3);
-  const remainingCount = contacts.length - 3;
+  const firstContact = contacts[0];
+  const visibleContacts = contacts.slice(0, 2); // Show first 2 names
+  const remainingCount = contacts.length - 2;
+
+  // Format contact names: "Name1, Name2 & 1 other"
+  const formatContactNames = () => {
+    const names = visibleContacts.map((c) => c.displayName || 'Unknown');
+    if (remainingCount > 0) {
+      return `${names.join(', ')} & ${remainingCount} other${remainingCount > 1 ? 's' : ''}`;
+    }
+    return names.join(', ');
+  };
 
   return (
     <div
@@ -34,14 +44,49 @@ export const ContactView: React.FC<ContactViewProps> = ({
         overflow: 'hidden', // Prevent content from overflowing
       }}
     >
-      {/* Contact info section with avatars and names */}
+      {/* First row: Contact name and phone number */}
+      <div
+        style={{
+          display: 'flex',
+          gap: '4px',
+          alignItems: 'flex-start',
+          width: '100%',
+          fontSize: '12px',
+          lineHeight: '16px',
+        }}
+      >
+        <div
+          style={{
+            flex: '1 1 0%',
+            minWidth: 0,
+            ...chatStyles.fontSemiBold12,
+            color: '#2abb7f', // Green color from Figma
+            whiteSpace: 'pre-wrap',
+          }}
+        >
+          {firstContact?.displayName || 'Unknown'}
+        </div>
+        {firstContact?.phoneNumber && (
+          <div
+            style={{
+              ...chatStyles.fontRegular12,
+              color: '#8c8c8c', // Grey color from Figma
+              flexShrink: 0,
+            }}
+          >
+            {firstContact.phoneNumber}
+          </div>
+        )}
+      </div>
+
+      {/* Second row: Avatars and full contact list */}
       <div
         style={{
           display: 'flex',
           gap: '8px',
           alignItems: 'center',
           width: '100%',
-          minWidth: 0, // Allow flex item to shrink below content size
+          minWidth: 0,
         }}
       >
         {/* Avatars container with overlapping */}
@@ -53,16 +98,16 @@ export const ContactView: React.FC<ContactViewProps> = ({
             paddingRight: '24px',
             position: 'relative',
             isolation: 'isolate',
-            flexShrink: 0, // Prevent avatars from shrinking
+            flexShrink: 0,
           }}
         >
-          {visibleContacts.map((contact, index) => (
+          {contacts.slice(0, 3).map((contact, index) => (
             <div
               key={index}
               style={{
-                marginRight: index < visibleContacts.length - 1 ? '-24px' : 0,
+                marginRight: '-24px',
                 position: 'relative',
-                zIndex: visibleContacts.length - index,
+                zIndex: 3 - index,
               }}
             >
               <Avatar
@@ -73,51 +118,20 @@ export const ContactView: React.FC<ContactViewProps> = ({
               />
             </div>
           ))}
-          {remainingCount > 0 && (
-            <div
-              style={{
-                marginRight: '-24px',
-                position: 'relative',
-                zIndex: 0,
-              }}
-            >
-              <div
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '50%',
-                  backgroundColor: theme.nameColors?.[0] || '#632BB5',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fff',
-                  fontSize: '12px',
-                  fontWeight: 'bold',
-                }}
-              >
-                +{remainingCount}
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Contact names */}
+        {/* Contact names - no ellipsis, wraps naturally */}
         <div
           style={{
             flex: '1 1 0%',
             minWidth: 0,
-            maxWidth: '100%',
             ...chatStyles.fontRegular14Primary,
             color: '#000000',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
+            whiteSpace: 'pre-wrap',
             wordBreak: 'break-word',
           }}
         >
-          {visibleContacts.map((c) => c.displayName || 'Unknown').join(', ')}
-          {remainingCount > 0 &&
-            ` & ${remainingCount} other${remainingCount > 1 ? 's' : ''}`}
+          {formatContactNames()}
         </div>
       </div>
 

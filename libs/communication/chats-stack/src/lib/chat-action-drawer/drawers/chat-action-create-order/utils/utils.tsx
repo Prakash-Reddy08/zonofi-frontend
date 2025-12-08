@@ -29,6 +29,8 @@ export const triggerToastMessage = ({
         height: 'fit-content',
         minHeight: 'unset',
         maxHeight: '100%',
+        fontWeight: 'bold',
+        color: '#000000',
       },
       icon(props) {
         return props.type === 'success' ? (

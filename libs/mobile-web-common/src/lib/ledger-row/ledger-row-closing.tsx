@@ -9,7 +9,7 @@ export const LedgerRowClosing = ({
 }) => (
   <div className="ledger-grid-closing ledger-view-closing font-regular">
     <span className="ledger-view-closing-text font-semibold">
-      Closing balance to pay
+      Closing Balance (To Pay)
     </span>
     <span className="ledger-view-closing-amount font-semibold">
       {closingBalance ? getFormattedAmount(Number(closingBalance), true) : '-'}

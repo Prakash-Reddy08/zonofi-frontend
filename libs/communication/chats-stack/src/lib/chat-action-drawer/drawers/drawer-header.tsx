@@ -11,11 +11,13 @@ import React, { useMemo } from 'react';
 interface DrawerHeaderProps {
   onCloseActionDrawer: () => void;
   action: string;
+  onBackClick?: () => void;
 }
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   onCloseActionDrawer,
   action,
+  onBackClick,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -33,6 +35,16 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
 
   return (
     <div className="header">
+      {onBackClick && (
+        <COMMS_SVGS.RightArrow
+          style={{
+            cursor: 'pointer',
+            transform: 'rotate(180deg)',
+            marginRight: '12px',
+          }}
+          onClick={onBackClick}
+        />
+      )}
       <div className="title">
         <span className="heading" style={theme.fontConfig.regular}>
           {action + ` to`}
@@ -41,7 +53,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           <Avatar
             size="mini"
             title={channelTitle}
-            id={id}
+            id={id || ''}
             emojiId={emojiId}
             variant={'user'}
           />
