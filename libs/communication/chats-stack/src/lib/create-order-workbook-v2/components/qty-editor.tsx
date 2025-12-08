@@ -32,7 +32,7 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
 
   const onBlur = () => {
     const qtyNumber = Number(rawNumber || 0);
-    if (isNaN(qtyNumber) || qtyNumber === oldQty) {
+    if (isNaN(qtyNumber)) {
       props.stopEditing();
       return;
     }
@@ -42,6 +42,10 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
     // ✔ Convert pack to base UOM
     if (selectedUOM === additionalUOM && packSize) {
       finalQty = qtyNumber * packSize;
+    }
+    if (finalQty === oldQty) {
+      props.stopEditing();
+      return;
     }
 
     props.context.onQuantityBlur(finalQty, props.rowIndex);

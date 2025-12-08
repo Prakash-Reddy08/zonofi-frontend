@@ -624,9 +624,9 @@ export const useCreateOrderWorkbook = ({
         oldQty: line?.quantity,
         newPrice: Number(line?.discountedUnitPrice),
         isUnmappedProduct: line?.productVariantId ? false : true,
-        additionalUOM: line?.additionalUOM || undefined,
-        baseUOM: line?.baseUOM || 'PCS',
-        packSize: line?.packSize || 1,
+        additionalUOM: line?.product?.additionalUOM || undefined,
+        baseUOM: line?.product?.baseUOM || 'PCS',
+        packSize: line?.product?.packSize || 1,
       };
     });
     let emptyLines: RowItem[] = Array.from(Array(30 - lines.length).keys()).map(
