@@ -139,7 +139,7 @@ export const useThreadsSpotlightSearch = (
       }
       dispatch(updateCurrentChannel(channelId));
 
-      if (type && type !== 'C' && currentChannel.channelSubType !== 'CUST') {
+      if (type && type !== 'C' && type !== 'CUST') {
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.GROUPTHREAD));
       } else {
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMER));
@@ -147,7 +147,7 @@ export const useThreadsSpotlightSearch = (
       closeSearch();
       getChannelDetails(channelId);
     },
-    [customerThreads]
+    [customerThreads, closeSearch, getChannelDetails]
   );
 
   const handleCreateOrderClick = useCallback(
@@ -168,7 +168,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads]
+    [customerThreads, closeSearch]
   );
 
   const handleSendPaymentRequest = useCallback(
@@ -189,7 +189,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads]
+    [customerThreads, closeSearch]
   );
 
   const handleSendInvoice = useCallback(
@@ -210,7 +210,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads]
+    [customerThreads, closeSearch]
   );
 
   useEffect(() => {
