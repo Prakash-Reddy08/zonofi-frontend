@@ -179,3 +179,13 @@
     cursor: pointer;
   }
 }
+
+.qty-display {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  span:nth-child(2) {
+    color: #8c8c8c;
+  }
+}

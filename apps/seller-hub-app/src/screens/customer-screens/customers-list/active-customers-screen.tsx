@@ -29,7 +29,10 @@ import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 
 const DEFAULT_PAGE_SIZE = 20;
-export const ActiveCustomersScreen: React.FC = () => {
+export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
+  sendLedger = false,
+}) => {
+  console.log('sendLedger : ', sendLedger);
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
 
   const {
@@ -60,6 +63,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     refetchCustomers: () =>
       fetchActiveCustomers({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
+    sendLedger,
   });
 
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
@@ -72,7 +76,9 @@ export const ActiveCustomersScreen: React.FC = () => {
           title:
             excludedCustomerIds?.length > 0
               ? `${excludedCustomerIds.length} Selected`
-              : 'Active Customers',
+              : sendLedger
+                ? 'Send Ledger'
+                : 'Active Customers',
           ...(selectedActiveCustomers?.length > 0 && {
             leftIcon: {
               icon: <BackArrow color="#ffffff" />,
@@ -99,7 +105,7 @@ export const ActiveCustomersScreen: React.FC = () => {
           <CustomerSkeleton />
         ) : (
           <View
-            className={`active-customers-content 
+            className={`active-customers-content
             ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
           >
             {isEmpty(activeCustomer) ? (
@@ -117,7 +123,7 @@ export const ActiveCustomersScreen: React.FC = () => {
                     onCustomerSelect={onCustomerItemPress}
                     isFirst={index === 0}
                     isLast={index === activeCustomer.length - 1}
-                    selectionMode="multiple"
+                    selectionMode={sendLedger ? 'null' : 'multiple'}
                     titleKey="customerName"
                     fallbackKeys={['companyName']}
                   />

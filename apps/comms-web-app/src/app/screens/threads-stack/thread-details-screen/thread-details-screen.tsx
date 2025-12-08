@@ -38,14 +38,22 @@ interface threadDetailsScreenProps {
   setTagCustomerWarningData?: ({
     open,
     content,
+    isLoading,
     onConfirm,
   }: {
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }) => void;
   setOpenAddMembersDrawer?: (args: { open: boolean; type: string }) => void;
   setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  tagCustomerWarningData: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  };
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
@@ -60,10 +68,12 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   setTagCustomerWarningData,
   setOpenAddMembersDrawer,
   setGroupCreationToast,
+  tagCustomerWarningData,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
   );
+  const [openTabContent, setOpenTabContent] = useState<boolean>(false);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -191,17 +201,30 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     <div className="threads-details-root">
       {channelType !== ChannelTypeEnum.CUSTOMERTHREAD ||
       channelSubType === 'CUST' ? (
-        <GroupThreadDetails
-          onAddCustomer={onAddCustomer}
-          setOpenAddMembersDrawer={setOpenAddMembersDrawer}
-          onAddMembersClick={onAddMembersClick}
-          onClose={onClose}
-          onIdentifyPress={onIdentifyPress}
-          openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
-          setSelectedTab={setSelectedTab}
-          setTagCustomerWarningData={setTagCustomerWarningData}
-          setGroupCreationToast={setGroupCreationToast}
-        />
+        <>
+          {openTabContent ? (
+            <TabContent
+              selectedTab={selectedTab}
+              setSelectedTab={setSelectedTab}
+              onBack={() => setOpenTabContent(false)}
+            />
+          ) : (
+            <GroupThreadDetails
+              onAddCustomer={onAddCustomer}
+              setOpenAddMembersDrawer={setOpenAddMembersDrawer}
+              onAddMembersClick={onAddMembersClick}
+              onClose={onClose}
+              onIdentifyPress={onIdentifyPress}
+              openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+              selectedTab={selectedTab}
+              setOpenTabContent={setOpenTabContent}
+              setSelectedTab={setSelectedTab}
+              setTagCustomerWarningData={setTagCustomerWarningData}
+              setGroupCreationToast={setGroupCreationToast}
+              tagCustomerWarningData={tagCustomerWarningData}
+            />
+          )}
+        </>
       ) : tab === 0 ? (
         <>
           <ThreadHeader

@@ -502,6 +502,15 @@ export const ChatActionCreateOrderFooter: React.FC<
           disabled={orderSummary?.totalSKUCount === 0}
           isLoading={isCheckingOut}
           size={orderStatus === 'SubmittedByCustomer' ? 'small' : 'medium'}
+          ref={(button) => {
+            if (
+              button &&
+              footerFocusedAction === FooterFocusedAction.CHECKOUT &&
+              triggerFooterKeyboardEvent
+            ) {
+              button?.focus();
+            }
+          }}
         />
       </div>
       {addPoNumber && (

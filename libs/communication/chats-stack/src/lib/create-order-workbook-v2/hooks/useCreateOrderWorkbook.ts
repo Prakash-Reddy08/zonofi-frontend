@@ -19,7 +19,7 @@ import {
   usePublishToBotMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import { isUndefined, set } from 'lodash';
+import { isUndefined } from 'lodash';
 import { RowItem } from '../model';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
@@ -36,8 +36,8 @@ import {
   FullWidthCellKeyDownEvent,
   ICellRendererParams,
 } from 'ag-grid-community';
-import { display, padding } from '@mui/system';
 import { AgGridReact } from 'ag-grid-react';
+import { QtyEditor } from '../components/qty-editor';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -143,14 +143,12 @@ export const useCreateOrderWorkbook = ({
     'sales_order_price_edit',
   ]);
   const [selected, setSelected] = useState<number>(0);
-  const [showDropdown, setShowDropdown] = useState(false);
   const [showKeys, setShowKeys] = useState(true);
   const [searchKey, setSearchKey] = useState('');
   const [activeCell, setActiveCell] = useState<number>(1);
   const [activeRow, setActiveRow] = useState<number>(0);
   const [dataRows, setDataRows] = useState<RowItem[]>([]);
   const [activeProductItem, setActiveProductItem] = useState(-1);
-  const [dropDownMaxHeight, setDropdownMaxHeight] = useState(260);
   const [openDiscountForRowIndex, setOpenDiscountForRowIndex] = useState<
     number | null
   >(null);
@@ -293,34 +291,37 @@ export const useCreateOrderWorkbook = ({
               selectedProduct?.productVariants?.[0]?.productVariantId
           );
           if (itemAddedToCart) {
-            setDataRows((prevState) => {
-              return prevState?.map((rowItem, jindex) => {
-                if (activeRow === jindex) {
-                  return {
-                    ...rowItem,
-                    productTitle: itemAddedToCart?.skuName,
-                    price: Number(itemAddedToCart?.unitPrice),
-                    discount: undefined,
-                    qty: itemAddedToCart?.quantity,
-                    total: Number(itemAddedToCart?.discountedLinePrice),
-                    productVariantId: itemAddedToCart?.productVariantId,
-                    discountedPrice: Number(
-                      itemAddedToCart?.discountedUnitPrice
-                    ),
-                    discountType: undefined,
-                    poFileLineId: itemAddedToCart?.poFileLineId,
-                    orderLineId: itemAddedToCart?.id,
-                    poFileId: res?.orders?.[0]?.pofileId,
-                    oldQty: itemAddedToCart?.quantity,
-                    newPrice: Number(itemAddedToCart?.discountedUnitPrice),
-                    isUnmappedProduct: itemAddedToCart?.productVariantId
-                      ? false
-                      : true,
-                  };
-                }
-                return rowItem;
-              });
+            let updatedRows: RowItem[] = dataRows?.map((rowItem, jindex) => {
+              if (activeRow === jindex) {
+                return {
+                  ...rowItem,
+                  productTitle: itemAddedToCart?.skuName,
+                  price: Number(itemAddedToCart?.unitPrice),
+                  discount: undefined,
+                  qty: itemAddedToCart?.quantity,
+                  total: Number(itemAddedToCart?.discountedLinePrice),
+                  productVariantId: itemAddedToCart?.productVariantId,
+                  discountedPrice: Number(itemAddedToCart?.discountedUnitPrice),
+                  discountType: undefined,
+                  poFileLineId: itemAddedToCart?.poFileLineId,
+                  orderLineId: itemAddedToCart?.id,
+                  poFileId: res?.orders?.[0]?.pofileId,
+                  oldQty: itemAddedToCart?.quantity,
+                  newPrice: Number(itemAddedToCart?.discountedUnitPrice),
+                  isUnmappedProduct: itemAddedToCart?.productVariantId
+                    ? false
+                    : true,
+                  baseUOM:
+                    selectedProduct?.productVariants?.[0]?.baseUom || undefined,
+                  additionalUOM:
+                    selectedProduct?.productVariants?.[0]?.additionalUOM,
+                  packSize: selectedProduct?.productVariants?.[0]?.packSize,
+                };
+              }
+              return rowItem;
             });
+
+            setDataRows(updatedRows);
             closeDropdown();
             setSearchKey('');
             callCartAPI();
@@ -493,13 +494,17 @@ export const useCreateOrderWorkbook = ({
 
   useEffect(() => {
     setSearchKey('');
-    setShowDropdown(false);
+    setDropdownState((prev) => {
+      return {
+        ...prev,
+        open: false,
+      };
+    });
   }, [activeCell, activeRow]);
 
   useEffect(() => {
     if (searchKey?.length !== 0) {
       fetchProductsFromAPI();
-      setShowDropdown(true);
       setDropdownState((prev) => {
         return {
           ...prev,
@@ -513,7 +518,6 @@ export const useCreateOrderWorkbook = ({
           open: false,
         };
       });
-      setShowDropdown(false);
       setActiveProductItem(-1);
     }
   }, [searchKey]);
@@ -525,27 +529,26 @@ export const useCreateOrderWorkbook = ({
   }, [searchKey, dropdownState?.open]);
 
   useEffect(() => {
-    setDataRows(() => {
-      return Array.from(Array(30).keys()).map((i, index) => {
-        return {
-          rowId: `empty-${index}`,
-          productTitle: '',
-          price: undefined,
-          discount: 0,
-          qty: 0,
-          total: undefined,
-          action: '',
-          productVariantId: undefined,
-          orderId: undefined,
-          isLoading: false,
-          discountedPrice: undefined,
-          discountType: undefined,
-          oldQty: 0,
-          isUnmappedProduct: false,
-          newPrice: 0,
-        };
-      });
+    let emptyLines: RowItem[] = Array.from(Array(30).keys()).map((i, index) => {
+      return {
+        rowId: `empty-${index}`,
+        productTitle: '',
+        price: undefined,
+        discount: 0,
+        qty: 0,
+        total: undefined,
+        action: '',
+        productVariantId: undefined,
+        orderId: undefined,
+        isLoading: false,
+        discountedPrice: undefined,
+        discountType: undefined,
+        oldQty: 0,
+        isUnmappedProduct: false,
+        newPrice: 0,
+      };
     });
+    setDataRows(emptyLines);
   }, []);
 
   useEffect(() => {
@@ -597,7 +600,7 @@ export const useCreateOrderWorkbook = ({
   }, [activeRow, triggerFooterKeyboardEvent]);
 
   useEffect(() => {
-    const lines = productsInCart?.map((line, index) => {
+    const lines: RowItem[] = productsInCart?.map((line, index) => {
       return {
         rowId: `line-${line.productVariantId ?? line.id ?? index}`,
         productTitle: line?.product?.description || '<Invalid Name>',
@@ -621,31 +624,34 @@ export const useCreateOrderWorkbook = ({
         oldQty: line?.quantity,
         newPrice: Number(line?.discountedUnitPrice),
         isUnmappedProduct: line?.productVariantId ? false : true,
+        additionalUOM: line?.additionalUOM || undefined,
+        baseUOM: line?.baseUOM || 'PCS',
+        packSize: line?.packSize || 1,
       };
     });
+    let emptyLines: RowItem[] = Array.from(Array(30 - lines.length).keys()).map(
+      (i, index) => {
+        return {
+          rowId: `empty-${lines.length + index}`,
+          productTitle: '',
+          price: undefined,
+          discount: undefined,
+          qty: 0,
+          total: undefined,
+          action: '',
+          productVariantId: undefined,
+          orderId: 0,
+          isLoading: false,
+          discountedPrice: undefined,
+          discountType: undefined,
+          oldQty: 0,
+          newPrice: 0,
+          isUnmappedProduct: false,
+        };
+      }
+    );
     setDataRows(() => {
-      return [
-        ...lines,
-        ...Array.from(Array(30).keys()).map((i, index) => {
-          return {
-            rowId: `empty-${lines.length + index}`,
-            productTitle: '',
-            price: undefined,
-            discount: undefined,
-            qty: 0,
-            total: undefined,
-            action: '',
-            productVariantId: undefined,
-            orderId: 0,
-            isLoading: false,
-            discountedPrice: undefined,
-            discountType: undefined,
-            oldQty: 0,
-            newPrice: 0,
-            isUnmappedProduct: false,
-          };
-        }),
-      ];
+      return [...lines, ...emptyLines];
     });
   }, [productsInCart]);
 
@@ -686,7 +692,6 @@ export const useCreateOrderWorkbook = ({
         editOrderResponse?.originalArgs?.actionIntention ===
         ActionIntention.LINE_LEVEL_DISCOUNT
       ) {
-        console.log('---->inDiscountLevel', activeRow);
         setTimeout(() => {
           gridRef.current?.api?.setFocusedCell(activeRow, 'qty');
         }, 50);
@@ -733,13 +738,13 @@ export const useCreateOrderWorkbook = ({
     if (
       listProductsAPIResponse?.isSuccess &&
       listProductsAPIResponse?.data?.products?.length > 0 &&
-      showDropdown
+      dropdownState?.open
     ) {
       if (activeProductItem === -1) {
         setActiveProductItem(0);
       }
     }
-  }, [listProductsAPIResponse, showDropdown]);
+  }, [listProductsAPIResponse, dropdownState]);
 
   useEffect(() => {
     if (replaceUnmappedProductAPIResponse?.isSuccess) {
@@ -763,7 +768,7 @@ export const useCreateOrderWorkbook = ({
         maxWidth: 60,
         cellRenderer: (params: ICellRendererParams<any>) =>
           (params.node.rowIndex || 0) + 1,
-        cellClass: 'create-order-workbook-table-grey-text',
+        cellClass: 'create-order-workbook-table-grey-text primary-font-regular',
         cellStyle: {
           ...defaultCellStyles,
           borderRight: '2px solid #e4e8f0',
@@ -786,8 +791,8 @@ export const useCreateOrderWorkbook = ({
         cellEditor: 'productTitleEditor',
         cellClass: (params) =>
           params.data.isUnmappedProduct
-            ? 'create-order-workbook-table-input unmapped-product'
-            : 'create-order-workbook-table-input',
+            ? 'create-order-workbook-table-input unmapped-product primary-font-regular'
+            : 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
           const isEditing = params.editing;
@@ -816,9 +821,12 @@ export const useCreateOrderWorkbook = ({
           if (isUndefined(row?.productVariantId)) {
             return '-';
           }
+          if (!isUndefined(row?.discountedPrice)) {
+            return getFormattedAmount(row?.discountedPrice);
+          }
           return getFormattedAmount(row?.price);
         },
-        cellClass: 'price-input-field',
+        cellClass: 'price-input-field primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
           const isEditing = params.editing;
@@ -845,16 +853,12 @@ export const useCreateOrderWorkbook = ({
       {
         headerName: 'Qty',
         field: 'qty',
-        width: 100,
         editable: true,
-        cellEditor: 'qtyEditor',
-        cellClass: 'create-order-workbook-table-input',
+        cellEditor: QtyEditor,
+
+        cellRenderer: 'qtyDisplay',
+        cellClass: 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
-        valueFormatter: (params) => {
-          return params.value === 0 && !params.data.productVariantId
-            ? ''
-            : params.value;
-        },
         suppressKeyboardEvent: (params) => {
           const isEditing = params.editing;
           const key = params.event.key;
@@ -883,7 +887,7 @@ export const useCreateOrderWorkbook = ({
           }
           return getFormattedAmount(row?.total);
         },
-        cellClass: 'create-order-workbook-table-grey-text',
+        cellClass: 'create-order-workbook-table-grey-text primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressNavigable: true,
       },
@@ -892,7 +896,7 @@ export const useCreateOrderWorkbook = ({
         field: 'action',
         width: 80,
         cellRenderer: 'deleteRenderer',
-        cellClass: 'create-order-workbook-table-delete',
+        cellClass: 'create-order-workbook-table-delete primary-font-regular',
         cellStyle: { ...defaultCellStyles },
       },
     ];
@@ -961,6 +965,14 @@ export const useCreateOrderWorkbook = ({
         // we can map colId → number if you still want 1..6 mapping
         setActiveCell(0);
       }
+      if (event?.column?.colId !== 'productTitle') {
+        setDropdownState((prev) => {
+          return {
+            ...prev,
+            open: false,
+          };
+        });
+      }
     },
     [setActiveRow, setActiveCell]
   );
@@ -994,17 +1006,11 @@ export const useCreateOrderWorkbook = ({
         return;
       }
 
-      // Tab when dropdown is open
-      if (key === 'Tab' && dropdownState.open) {
-        event?.event?.stopPropagation();
-        closeDropdown();
-        return;
-      }
-
       // Tab from empty row to footer
       const isEmptyRow = !rowData?.productVariantId && !rowData?.poFileLineId;
 
       if (key === 'Tab' && !dropdownState.open && isEmptyRow) {
+        if (cartAPIResponse?.data?.files?.length === 0) return;
         event?.event?.preventDefault();
         event?.event?.stopPropagation();
 
@@ -1066,8 +1072,6 @@ export const useCreateOrderWorkbook = ({
     cartAPIResponse,
     dropdownRef,
     activeProductItem,
-    showDropdown,
-    setShowDropdown,
     dropdownListItemsRef,
     tdRef,
     onQuantityBlur,
@@ -1082,7 +1086,6 @@ export const useCreateOrderWorkbook = ({
     onPriceChange,
     isUserAllowedToEditPrice,
     tableRef,
-    dropDownMaxHeight,
     publishToBotAPIResponse,
     selected,
     setSelected,

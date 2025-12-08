@@ -160,7 +160,7 @@ export const useErpSyncConfigMapping = ({
             masterColumns: (
               <div className="erp-mapping-master-column">
                 <TextPair
-                  firstText={field?.label}
+                  firstText={field?.label + (field?.required ? '*' : '')}
                   style={{ display: 'flex', flexDirection: 'column' }}
                 />
               </div>
@@ -543,7 +543,7 @@ export const useErpSyncConfigMapping = ({
 
       setListData([...newListData]);
       const convertedFieldMappingData: FieldMappingsData = {};
-      if (fieldMappings) {
+      if (fieldMappings && columnMapping) {
         Object.entries(fieldMappings).forEach(([key, value]) => {
           const requiredFields = mandatoryFields?.mandatoryFields[key];
           convertedFieldMappingData[key] = Object.entries(value).map(

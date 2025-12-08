@@ -1,48 +1,95 @@
 import { ICellEditorParams } from 'ag-grid-community';
 import React from 'react';
+import { Autocomplete, InputBase } from '@mui/material';
 
 export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
   props
 ) => {
-  const row = props.data;
-  const workspaceId = props?.context?.sellerWorkspaceId; // Or get from context or selector
-  const customerId = props.context.customerId;
-  const [val, setVal] = React.useState(
+  const { baseUOM, additionalUOM, productVariantId, oldQty, packSize } =
+    props.data;
+
+  const [rawNumber, setRawNumber] = React.useState(
     props.value != null ? String(props.value || '') : ''
   );
 
+  const [selectedUOM, setSelectedUOM] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const isEditable = !!row?.productVariantId;
+  const isEditable = !!productVariantId;
+
+  // Build dropdown options dynamically based on typed number
+  const options = React.useMemo(() => {
+    if (!rawNumber) return [];
+    return [
+      `${rawNumber} ${baseUOM}`,
+      ...(additionalUOM ? [`${rawNumber} ${additionalUOM}`] : []),
+    ];
+  }, [rawNumber, baseUOM, additionalUOM]);
 
   React.useEffect(() => {
     inputRef.current?.focus();
     inputRef.current?.select();
   }, []);
 
-  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = e.target.value.replace(/[^0-9]/g, '');
-    setVal(newValue);
-  };
-
   const onBlur = () => {
-    const newQty = Number(val || 0);
-
-    // 🔥 trigger quantity API just like original QtyInputField
-    if (!isNaN(newQty) && newQty !== row.oldQty) {
-      props.context.onQuantityBlur(newQty, props.rowIndex);
+    const qtyNumber = Number(rawNumber || 0);
+    if (isNaN(qtyNumber) || qtyNumber === oldQty) {
+      props.stopEditing();
+      return;
     }
 
+    let finalQty = qtyNumber;
+
+    // ✔ Convert pack to base UOM
+    if (selectedUOM === additionalUOM && packSize) {
+      finalQty = qtyNumber * packSize;
+    }
+
+    props.context.onQuantityBlur(finalQty, props.rowIndex);
     props.stopEditing();
   };
 
   return (
-    <input
-      ref={inputRef}
-      value={val}
-      onChange={onChange}
-      onBlur={onBlur}
-      className="create-order-workbook-table-input"
+    <Autocomplete
+      freeSolo
+      openOnFocus
       disabled={!isEditable}
+      options={options}
+      value={rawNumber}
+      onInputChange={(_, newValue) => {
+        const digits = newValue.replace(/[^0-9]/g, '');
+        setRawNumber(digits);
+        setSelectedUOM(null);
+      }}
+      onHighlightChange={(event, option) => {
+        console.log('Active Option:', option);
+        if (!option) return;
+        if (option.endsWith(additionalUOM)) {
+          setSelectedUOM(additionalUOM);
+        } else {
+          setSelectedUOM(baseUOM);
+        }
+      }}
+      onBlur={onBlur}
+      renderInput={(params) => (
+        <InputBase
+          {...params.InputProps}
+          inputRef={inputRef}
+          inputProps={params.inputProps}
+          autoFocus
+          sx={{ width: '100%', border: 'none', fontSize: 14 }}
+          className="primary-font-regular"
+        />
+      )}
+      sx={{ width: '100%' }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          onBlur();
+        }
+        if (e.key === 'Escape') {
+          props.stopEditing();
+        }
+      }}
     />
   );
 };

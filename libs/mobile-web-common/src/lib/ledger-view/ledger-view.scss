@@ -91,9 +91,12 @@
 
 .ledger-view-content-wrapper {
   display: flex;
+  flex-direction: column;
   flex: 1;
   overflow: hidden;
   width: 100%;
+  padding-bottom: 36px;
+  box-sizing: border-box;
 }
 
 .ledger-view-content {
@@ -104,8 +107,6 @@
   font-size: 14px;
   line-height: 20px;
   background-color: #ffffff;
-  padding-bottom: 36px;
-  box-sizing: border-box;
 }
 
 .ledger-view-content-row {
@@ -174,7 +175,7 @@
   &-text {
     display: flex;
     justify-content: flex-start;
-    justify-content: flex-start;
+    align-items: center;
 
     &:not(:first-child) {
       justify-content: flex-end;
@@ -182,6 +183,9 @@
   }
 
   &-amount {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
     color: #dd360c;
   }
 }

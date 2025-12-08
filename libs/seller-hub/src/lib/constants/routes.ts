@@ -34,6 +34,8 @@ export const SELLER_WEBAPP_ROUTES = {
   SEND_INVOICES: '/invoices/send',
   SEND_PAYMENT_REQUEST: '/invoices/payment-request',
   CHOOSE_PLAN: '/choose-plan',
+  SEND_LEDGER: '/active-customers/send-ledger',
+  LEDGER_LIST: '/active-customers/:customerId/ledger',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {

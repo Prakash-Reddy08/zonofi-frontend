@@ -8,6 +8,7 @@ import {
   ChannelTypeEnum,
   CustomerThreadItem,
   dispatch,
+  getCurrentChannel,
   getCustomerThreads,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -45,6 +46,7 @@ export const useThreadsSpotlightSearch = (
   const workSpaceId = useAppSelector(getWorkspaceId);
   const [isSearching, setIsSearching] = useState(false);
   const customerThreads = useAppSelector(getCustomerThreads);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const totalItems =
     searchThreadsAPIResponse.data?.customerThreads?.length || 0;
@@ -137,7 +139,7 @@ export const useThreadsSpotlightSearch = (
       }
       dispatch(updateCurrentChannel(channelId));
 
-      if (type && type !== 'C') {
+      if (type && type !== 'C' && currentChannel.channelSubType !== 'CUST') {
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.GROUPTHREAD));
       } else {
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMER));
