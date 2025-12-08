@@ -177,7 +177,7 @@ const TabContents: React.FC<{
 
   const subtypeTag = useMemo(
     () =>
-      type === ChannelTypeEnum.GROUPTHREAD
+      type === ChannelTypeEnum.GROUPTHREAD && channelSubType !== 'CUST'
         ? getSubtypeTag(channelSubType)
         : null,
     [type, channelSubType]
@@ -298,6 +298,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
         transform: virtualItem?.start
           ? `translateY(${virtualItem.start}px)`
           : undefined,
+        paddingLeft: channelSubType === 'CUST' ? '8px' : '20px',
       }}
       onClick={onPress}
       className={`threads-list-item threads-tab-list-item ${
@@ -306,7 +307,14 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     >
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (
-          <div className="avatar-with-icon">
+          <div
+            className="avatar-with-icon"
+            style={{
+              ...(channelSubType === GroupSubTypeEnum.CUST
+                ? { marginRight: '10px' }
+                : {}),
+            }}
+          >
             <Avatar
               title={channelName || description || threadId || '#'}
               id={threadId}
@@ -330,8 +338,12 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
             )}
             {channelType === GroupTypeEnum.WAHA &&
               channelSubType === GroupSubTypeEnum.CUST && (
-                <div className="avatar-icon-badge">
-                  <img src={ChatSVGS.WhatsappIcon} alt="status" />
+                <div className={`avatar-icon-badge waha`}>
+                  <img
+                    src={ChatSVGS.WhatsappWhiteBorder}
+                    alt="status"
+                    className="waha-icon"
+                  />
                 </div>
               )}
           </div>
