@@ -125,8 +125,10 @@ import ZotokLoc from './zotok-loc.svg';
 import CalendarSchedule from './calendar-schedule.svg';
 import NoInternet from './no-internet.svg';
 import NoClockInIcon from './no-clock-in.svg';
+import GpsLocation from './gps-location.svg';
 
 export const SVGS = {
+  GpsLocation,
   NoClockInIcon,
   NoInternet,
   CalendarSchedule,
