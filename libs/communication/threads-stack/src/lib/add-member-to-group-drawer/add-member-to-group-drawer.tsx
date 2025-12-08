@@ -445,7 +445,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
                   ? isSelected
                     ? SHARED_SVGS.CheckBoxZonoBlue
                     : SHARED_SVGS.UncheckedBox
-                  : SHARED_SVGS.CheckBoxDisable
+                  : SHARED_SVGS.ChechBoxGreySVG
               }
               alt=""
               width={16}

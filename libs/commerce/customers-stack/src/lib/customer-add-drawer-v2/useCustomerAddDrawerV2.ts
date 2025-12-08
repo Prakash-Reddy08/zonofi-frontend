@@ -265,6 +265,7 @@ export const useCustomerAddDrawerV2 = ({
         name: nonPlatformCustomerData?.displayName || '',
         mobile: nonPlatformCustomerData?.phoneNumber || '',
       });
+      console.log('test: formData after nonPlatformCustomerData: ', formData);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpenDrawer]);
@@ -901,6 +902,7 @@ export const useCustomerAddDrawerV2 = ({
         invited: details?.inviteId,
         customAttributes: details?.attributeValues,
       });
+      console.log('test: details: ', details);
       const attributeValues = details.attributeValues || {};
       const fields = customFields.map((item) => {
         const attribute = attributeValues[item?.displayName || ''];
