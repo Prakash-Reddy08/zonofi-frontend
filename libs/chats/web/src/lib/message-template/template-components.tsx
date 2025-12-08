@@ -9,7 +9,7 @@ import {
   TemplateComponentsProps,
   ContactItem,
 } from '@zonofi/common';
-import { VideoView } from './video-view';
+import { VideoView } from './video-view/video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
