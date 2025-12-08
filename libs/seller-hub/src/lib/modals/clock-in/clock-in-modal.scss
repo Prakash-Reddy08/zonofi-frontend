@@ -14,7 +14,7 @@
 }
 
 .clockin-modal__header {
-  font-size: 20px;
+  font-size: 18px;
   align-self: center;
 }
 
@@ -126,5 +126,28 @@
       color: #091e42;
       margin-top: 12px;
     }
+  }
+}
+
+.clock-in__pending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.clock-in__required-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 24px 0;
+
+  &__heading {
+    font-size: 20px;
+    color: #091e42;
+  }
+
+  &__sub-heading {
+    font-size: 16px;
+    color: #091e42;
   }
 }

@@ -9,6 +9,7 @@ import { TouchableOpacity } from '../../common';
 import { useClockInLogic } from '../../hooks';
 import { ClockInSkeleton } from './clock-in-skeleton';
 import './clock-in-modal.scss';
+import { dispatch, updateIsFromCheckIn } from '@zonofi/zono-money-store';
 
 interface ClockInModalProps {
   open: boolean;
@@ -26,6 +27,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
     isMapLoaded,
     onClockInOutPress,
     buttonLoading,
+    isFromCheckIn,
   } = useClockInLogic({ open, onClose });
 
   const infoItems = useMemo(
@@ -61,10 +63,32 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
       PaperProps={{ className: 'clockin-modal__drawer' }}
     >
       <Box className="clockin-modal__container">
-        {isOnline ? (
+        {isFromCheckIn ? (
+          <>
+            <div className="clock-in__pending">
+              <img src={SVGS.NoClockInIcon} width={135} height={135} />
+
+              <div className="clock-in__required-message">
+                <span className="clock-in__required-message__heading font-semibold">
+                  {'Clock In Required'}
+                </span>
+                <br />
+                <span className="clock-in__required-message__sub-heading font-regular">
+                  {'You need to clock in before performing any other actions.'}
+                </span>
+              </div>
+            </div>
+
+            <CommonButton
+              text={'Clock In'}
+              onPress={() => dispatch(updateIsFromCheckIn(false))}
+              buttonStyle={'clockin-modal__confirm-btn'}
+            />
+          </>
+        ) : isOnline ? (
           <>
             <div className="clockin-modal__header font-semibold">
-              {`Confirm ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}
+              {clockInInfo?.tripId ? 'Confirm Clock Out' : 'Clock In'}
             </div>
 
             {!isMapLoaded || !currentLocation ? (

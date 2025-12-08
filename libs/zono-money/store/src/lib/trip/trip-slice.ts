@@ -7,6 +7,7 @@ export const TRIP_FEATURE_KEY = 'trip';
 export interface TripState {
   clockInInfo: ClockInInfo | undefined;
   fieldAutomationConfig: FieldAutomationConfig;
+  isFromCheckIn: boolean;
 }
 
 export const initialTripState: TripState = {
@@ -16,6 +17,7 @@ export const initialTripState: TripState = {
     geoFencingRadius: 100,
     disableRetailingWithoutCheckIn: false,
   },
+  isFromCheckIn: false,
 };
 
 export const tripSlice = createSlice({
@@ -43,13 +45,19 @@ export const tripSlice = createSlice({
         ...action.payload,
       };
     },
+    updateIsFromCheckIn(state, action: PayloadAction<boolean>) {
+      state.isFromCheckIn = action.payload;
+    },
   },
 });
 
 export const tripReducers = tripSlice.reducer;
 
-export const { updateClockInInfo, updateFieldAutomationConfig } =
-  tripSlice.actions;
+export const {
+  updateClockInInfo,
+  updateFieldAutomationConfig,
+  updateIsFromCheckIn,
+} = tripSlice.actions;
 
 export const getTripState = (rootState: RootState): TripState =>
   rootState[TRIP_FEATURE_KEY];
@@ -62,4 +70,9 @@ export const getClockInInfo = createSelector(
 export const getFieldAutomationConfig = createSelector(
   getTripState,
   (state) => state.fieldAutomationConfig
+);
+
+export const getIsFromCheckIn = createSelector(
+  getTripState,
+  (state) => state.isFromCheckIn
 );

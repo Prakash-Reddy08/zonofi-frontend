@@ -8,6 +8,7 @@ import {
 import {
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
+  getClockInInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -21,9 +22,9 @@ export const useCustomerProfileScreen = () => {
   const catalogDownloadData = useAppSelector(
     getCatalogDownloadStatusForCustomer
   );
+  const clockInInfo = useAppSelector(getClockInInfo);
 
   const catalogDownloaded = catalogDownloadData(customerId ?? '');
-
   // NEW: priority-based API fetcher
   const { fetchProfileHighPriority } = useCustomerProfileFetcher();
 
@@ -160,5 +161,6 @@ export const useCustomerProfileScreen = () => {
     onBack,
     lastUpdateAt: customerProfileData?.last_updatedAt,
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
+    clockInInfo,
   };
 };

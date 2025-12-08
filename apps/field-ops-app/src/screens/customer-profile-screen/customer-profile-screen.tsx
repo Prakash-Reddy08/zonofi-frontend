@@ -1,21 +1,27 @@
 import React from 'react';
 import './customer-profile-screen.scss';
-import { useCustomerProfileScreen } from '@zonofi/seller-hub';
+import { FIELD_OPS_ROUTES, useCustomerProfileScreen } from '@zonofi/seller-hub';
 import { getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../assets/pngs';
 import { SVGS } from '../../assets/svgs';
 import { ScreenWrapper } from '../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
+import { ReactComponent as CheckinIcon } from '@zonofi/svg-icons/check-in.svg';
+import { ReactComponent as CheckedInIcon } from '@zonofi/svg-icons/checked-in.svg';
 import {
   NetworkStatus,
   useCatalogDownlaodForCustomer,
 } from '@zonofi/seller-hub';
 import moment from 'moment';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { dispatch, updateIsFromCheckIn } from '@zonofi/zono-money-store';
+import { tripModalGroupRef } from '../../global-modal-ref';
 
 export const CustomerProfileScreen: React.FC = () => {
   const { customerId } = useParams();
+  const navigate = useNavigate();
+
   const {
     address,
     creditLimit,
@@ -28,10 +34,24 @@ export const CustomerProfileScreen: React.FC = () => {
     lastUpdateAt,
     latestPayment,
     salesRepName,
+    clockInInfo,
     // onBack,
   } = useCustomerProfileScreen();
-
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
+
+  const onCheckInPress = () => {
+    if (clockInInfo?.tripId) {
+      navigate(
+        FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(
+          ':customerId',
+          customerId ?? ''
+        )
+      );
+    } else {
+      dispatch(updateIsFromCheckIn(true));
+      tripModalGroupRef?.current?.openClockInModal();
+    }
+  };
 
   return (
     <ScreenWrapper
@@ -44,6 +64,10 @@ export const CustomerProfileScreen: React.FC = () => {
           {
             icon: <NetworkStatus />,
             allowCustomStyle: true,
+          },
+          {
+            icon: <CheckinIcon color="#ffffff" />,
+            onPress: () => onCheckInPress?.(),
           },
           {
             icon: <DownloadIcon color="#ffffff" />,

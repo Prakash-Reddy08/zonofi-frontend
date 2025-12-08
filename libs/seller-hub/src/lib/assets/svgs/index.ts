@@ -124,8 +124,10 @@ import OrderIcon from './order-icon.svg';
 import ZotokLoc from './zotok-loc.svg';
 import CalendarSchedule from './calendar-schedule.svg';
 import NoInternet from './no-internet.svg';
+import NoClockInIcon from './no-clock-in.svg';
 
 export const SVGS = {
+  NoClockInIcon,
   NoInternet,
   CalendarSchedule,
   ZotokLoc,
