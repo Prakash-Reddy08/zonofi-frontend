@@ -585,6 +585,16 @@ export const useSettings = () => {
   }, [erpFileUploadAPIResponse]);
 
   useEffect(() => {
+    console.log('config', config);
+    if (config.isSyncVoucher) {
+      setConfig((prev) => ({
+        ...prev,
+        isCustomerMaster: true,
+      }));
+    }
+  }, [config]);
+
+  useEffect(() => {
     setConfig({
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',

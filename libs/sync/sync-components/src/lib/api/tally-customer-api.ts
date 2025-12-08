@@ -95,14 +95,25 @@ export const TallyCustomerAPI = async ({
     groupNames = await extractGroupNames(customerGroupsResponse);
     console.log('groupNames', groupNames);
 
+    const formattedToDate = moment(toDate).format('YYYYMMDD');
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomerWithDateRange(replacedCompanyNames)
+      getTallyCustomerWithDateRange(
+        fiscalStartDate,
+        formattedToDate,
+        replacedCompanyNames
+      )
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomerWithDateRange(replacedCompanyNames),
+      fiscalStartDate,
+      newFromDate,
+      xmlReqData: getTallyCustomerWithDateRange(
+        fiscalStartDate,
+        formattedToDate,
+        replacedCompanyNames
+      ),
       workspaceId: pref?.userData?.workspaceId,
     });
     console.log('customersResponse', customersResponse);

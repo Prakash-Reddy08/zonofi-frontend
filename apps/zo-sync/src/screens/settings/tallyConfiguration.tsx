@@ -776,9 +776,10 @@ const TallyConfiguration: React.FC<Props> = ({
                       className="checkBoxInput"
                       type="checkbox"
                       checked={config.isSyncVoucher}
-                      onChange={(e) =>
-                        onChangeVal('isSyncVoucher', e.target.checked)
-                      }
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        onChangeVal('isSyncVoucher', checked);
+                      }}
                     />
                     Vouchers
                   </label>
