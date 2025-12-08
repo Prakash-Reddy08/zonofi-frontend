@@ -1353,6 +1353,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           justifyContent: 'space-around',
           zIndex: 100,
           backgroundColor: '#132c45',
+          width: '100%',
+          margin: 0,
+          boxSizing: 'border-box',
         }}
       >
         {/* <button
@@ -1367,7 +1370,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         */}
         <ZoButton
           className="primary-font-semibold"
-          style={{ width: '40%', marginLeft: 24 }}
+          style={{ width: '48%' }}
           label="Cancel"
           variant="secondaryDanger"
           size="medium"
@@ -1385,10 +1388,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <Check size={18} />
           {isEdit ? 'Continue' : 'Add Product'}
         </button> */}
-
         <ZoButton
           className="font-semiBold"
-          style={{ width: '40%', marginRight: 24 }}
+          style={{ width: '48%' }}
           label={isEdit ? 'Update Product' : 'Add Product'}
           variant="primary"
           size="medium"
