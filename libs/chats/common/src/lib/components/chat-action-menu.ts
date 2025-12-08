@@ -296,25 +296,27 @@ export const useGetChatActions = (
     return [templateItem];
   } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
-  } else if (
-    isGroup &&
-    !treatAsCustomer &&
-    channelSubType !== GroupSubTypeEnum.CUST
-  ) {
-    const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) =>
-        [
-          'invoice',
-          'ledger',
-          'template',
-          'sendDispatch',
-          'sendOrderReceipt',
-          'sendPaymentReceipt',
-        ].includes(k)
-      )
-      .map(([k, v]) => ({ ...v, id: k as ChatActions }));
-    return [...reqActions, ...MEDIA_ACTIONS];
-  } else if (isIssue) {
+  }
+  // else if (
+  //   isGroup &&
+  //   !treatAsCustomer &&
+  //   channelSubType !== GroupSubTypeEnum.CUST
+  // ) {
+  //   const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
+  //     .filter(([k]) =>
+  //       [
+  //         'invoice',
+  //         'ledger',
+  //         'template',
+  //         'sendDispatch',
+  //         'sendOrderReceipt',
+  //         'sendPaymentReceipt',
+  //       ].includes(k)
+  //     )
+  //     .map(([k, v]) => ({ ...v, id: k as ChatActions }));
+  //   return [...reqActions, ...MEDIA_ACTIONS];
+  // }
+  else if (isIssue) {
     const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
         [
