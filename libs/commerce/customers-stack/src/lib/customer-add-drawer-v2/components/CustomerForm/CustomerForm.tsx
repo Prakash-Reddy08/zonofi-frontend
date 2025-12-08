@@ -670,7 +670,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               }}
             />
           </div>
-          <div style={{ position: 'relative', flex: 1, width: '48%' }}>
+          <div style={{ width: '48%' }}>
             <ZoButton
               className="customer-details-add-customer-button font-semiBold"
               style={{ width: '100%' }}
