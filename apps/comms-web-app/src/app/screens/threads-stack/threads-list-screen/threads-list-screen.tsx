@@ -109,7 +109,7 @@ export const ThreadsListScreen: React.FC = () => {
   const [identifyModal, setIdentifyModal] = useState(false);
   const [addCustomerModal, setAddCustomerModal] = useState<isOpenDrawerProps>({
     open: false,
-    type: 'edit',
+    type: 'new',
   });
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
