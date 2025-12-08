@@ -1,16 +1,21 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ClockInInfo, FieldAutomationConfig } from './trip-model';
+import { CheckInInfo, ClockInInfo, FieldAutomationConfig } from './trip-model';
 import { RootState } from '../root/root-types';
 
 export const TRIP_FEATURE_KEY = 'trip';
 
 export interface TripState {
   clockInInfo: ClockInInfo | undefined;
+  checkInInfo: CheckInInfo | undefined;
   fieldAutomationConfig: FieldAutomationConfig;
   isFromCheckIn: boolean;
   customerAddress: {
     address1: string;
     address2: string;
+  };
+  beatPlanScheduleIds: {
+    beatPlanScheduleCustomerId: string | null;
+    beatPlanScheduleRouteId: string | null;
   };
 }
 
@@ -26,6 +31,11 @@ export const initialTripState: TripState = {
     address1: '',
     address2: '',
   },
+  beatPlanScheduleIds: {
+    beatPlanScheduleCustomerId: null,
+    beatPlanScheduleRouteId: null,
+  },
+  checkInInfo: undefined,
 };
 
 export const tripSlice = createSlice({
@@ -62,6 +72,22 @@ export const tripSlice = createSlice({
     ) {
       state.customerAddress = action.payload;
     },
+    updateBeatPlanScheduleIds(
+      state,
+      action: PayloadAction<{
+        beatPlanScheduleCustomerId: string | null;
+        beatPlanScheduleRouteId: string | null;
+      }>
+    ) {
+      state.beatPlanScheduleIds = action.payload;
+    },
+    updateCheckInInfo(state, action: PayloadAction<CheckInInfo | undefined>) {
+      if (action.payload?.checkInId) {
+        state.checkInInfo = action.payload;
+      } else {
+        state.checkInInfo = undefined;
+      }
+    },
   },
 });
 
@@ -72,6 +98,8 @@ export const {
   updateFieldAutomationConfig,
   updateIsFromCheckIn,
   updateCustomerAddress,
+  updateBeatPlanScheduleIds,
+  updateCheckInInfo,
 } = tripSlice.actions;
 
 export const getTripState = (rootState: RootState): TripState =>
@@ -80,6 +108,11 @@ export const getTripState = (rootState: RootState): TripState =>
 export const getClockInInfo = createSelector(
   getTripState,
   (state) => state.clockInInfo
+);
+
+export const getCheckInInfo = createSelector(
+  getTripState,
+  (state) => state.checkInInfo
 );
 
 export const getFieldAutomationConfig = createSelector(
@@ -95,4 +128,9 @@ export const getIsFromCheckIn = createSelector(
 export const getCustomerAddress = createSelector(
   getTripState,
   (state) => state.customerAddress
+);
+
+export const getBeatPlanScheduleIds = createSelector(
+  getTripState,
+  (state) => state.beatPlanScheduleIds
 );

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   CheckInInfoModal,
   NetworkStatus,
@@ -8,14 +8,31 @@ import {
 import { ScreenWrapper } from '../../layout';
 import './customer-check-in-screen.scss';
 import {
+  dispatch,
+  ErrorVariants,
+  getBeatPlanScheduleIds,
+  getClockInInfo,
   getFieldAutomationConfig,
+  getUserData,
+  getWorkspaceId,
+  showToast,
+  updateCheckInInfo,
   useAppSelector,
+  useTripCheckinMutation,
 } from '@zonofi/zono-money-store';
 import { GoogleMap, MarkerF, CircleF } from '@react-google-maps/api';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export const CustomerCheckInScreen: React.FC = () => {
+  const { customerId } = useParams();
+  const navigate = useNavigate();
+  const clockInInfo = useAppSelector(getClockInInfo);
   const { currentLocation, isLoaded } = useCurrentLocation(true);
   const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
+  const beatPlanScheduleIds = useAppSelector(getBeatPlanScheduleIds);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
+  const [checkinApi, checkinApiResponse] = useTripCheckinMutation();
 
   const radius = fieldAutomationConfig?.geoFencingRadius || 100;
   const center = currentLocation
@@ -24,6 +41,55 @@ export const CustomerCheckInScreen: React.FC = () => {
         lng: Number(currentLocation.lng),
       }
     : undefined;
+
+  const onCheckInPress = () => {
+    checkinApi({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        teamMemberId: userData.inviteId || '',
+        customer_Id: customerId || '',
+        checkInLocation: {
+          lat: currentLocation?.lat.toString(),
+          lng: currentLocation?.lng.toString(),
+          address: currentLocation.address,
+        },
+        tripId: clockInInfo?.tripId || '',
+        beatPlanScheduleCustomerId:
+          beatPlanScheduleIds?.beatPlanScheduleCustomerId,
+        beatPlanScheduleRouteId: beatPlanScheduleIds?.beatPlanScheduleRouteId,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (checkinApiResponse.isSuccess && checkinApiResponse.data) {
+      const data = checkinApiResponse.data;
+
+      dispatch(
+        updateCheckInInfo({
+          checkInId: data?.id,
+          customerId: data?.customerId,
+          checkInTime: data?.checkInTime,
+          visitStatus: data?.visitStatus,
+          checkInLocation: data?.checkInLocation,
+        })
+      );
+      navigate(-1);
+
+      setTimeout(() => {
+        dispatch(
+          showToast({
+            message: 'Check-In Successful',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }, 100);
+    }
+  }, [checkinApiResponse]);
 
   return (
     <ScreenWrapper
@@ -63,8 +129,9 @@ export const CustomerCheckInScreen: React.FC = () => {
                 center={center}
                 radius={radius}
                 options={{
-                  fillColor: 'rgba(42, 187, 127, 0.5)',
-                  strokeColor: 'rgba(42, 187, 127, 1)',
+                  fillColor: '#2ABB7F80',
+                  strokeColor: '#2ABB7F',
+                  strokeWeight: 2,
                 }}
               />
             </GoogleMap>
@@ -72,7 +139,7 @@ export const CustomerCheckInScreen: React.FC = () => {
         </div>
       </div>
 
-      <CheckInInfoModal />
+      <CheckInInfoModal onCheckInPress={onCheckInPress} />
     </ScreenWrapper>
   );
 };

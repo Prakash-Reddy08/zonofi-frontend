@@ -38,14 +38,15 @@ export const CustomerProfileScreen: React.FC = () => {
     lastUpdateAt,
     latestPayment,
     salesRepName,
-    clockInInfo,
+    isClockedIn,
     isOnline,
+    isCustomerCheckedIn,
     // onBack,
   } = useCustomerProfileScreen();
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   const onCheckInPress = () => {
-    if (clockInInfo?.tripId && isOnline) {
+    if (isClockedIn && isOnline) {
       dispatch(updateCustomerAddress(address));
       navigate(
         FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(
@@ -72,8 +73,12 @@ export const CustomerProfileScreen: React.FC = () => {
             allowCustomStyle: true,
           },
           {
-            icon: <CheckinIcon color="#ffffff" />,
-            onPress: () => onCheckInPress?.(),
+            icon: isCustomerCheckedIn ? (
+              <CheckedInIcon color="#ffffff" />
+            ) : (
+              <CheckinIcon color="#ffffff" />
+            ),
+            onPress: isCustomerCheckedIn ? () => {} : () => onCheckInPress?.(),
           },
           {
             icon: <DownloadIcon color="#ffffff" />,

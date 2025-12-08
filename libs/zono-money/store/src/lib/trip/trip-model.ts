@@ -42,6 +42,17 @@ export interface ClockInInfo {
   clockOut?: string;
 }
 
+export interface CheckInInfo {
+  checkInId: string;
+  customerId: string;
+  checkInTime: string;
+  visitStatus: VisitLocationStatus;
+  checkInLocation: {
+    lat: string;
+    lng: string;
+    address?: string;
+  };
+}
 export interface TripCheckinRequest {
   params: {
     sellerWorkspaceId: string;
@@ -53,7 +64,7 @@ export interface TripCheckinRequest {
       lat: string;
       lng: string;
       address: string;
-      pincode: string;
+      pincode?: string;
     };
     tripId: string;
     beatPlanScheduleRouteId?: string;

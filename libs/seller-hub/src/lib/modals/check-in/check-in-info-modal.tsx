@@ -6,7 +6,13 @@ import { useCurrentLocation } from '../../hooks';
 import moment from 'moment';
 import { CommonButton } from '../../components';
 
-export const CheckInInfoModal: React.FC = () => {
+interface CheckInInfoModalProps {
+  onCheckInPress: () => void;
+}
+
+export const CheckInInfoModal: React.FC<CheckInInfoModalProps> = ({
+  onCheckInPress,
+}) => {
   const { currentLocation } = useCurrentLocation(true);
   const customerAddress = useAppSelector(getCustomerAddress);
 
@@ -62,7 +68,7 @@ export const CheckInInfoModal: React.FC = () => {
 
       <CommonButton
         text={'Yes, Check-in'}
-        onPress={() => {}}
+        onPress={onCheckInPress}
         buttonStyle="checkin-modal__confirm-btn"
         spinnerColor="white"
         spinnerStyle="checkin-modal__btn-spinner"

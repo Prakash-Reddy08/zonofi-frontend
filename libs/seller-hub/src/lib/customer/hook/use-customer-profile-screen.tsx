@@ -9,6 +9,7 @@ import {
 import {
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
+  getCheckInInfo,
   getClockInInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -24,6 +25,7 @@ export const useCustomerProfileScreen = () => {
     getCatalogDownloadStatusForCustomer
   );
   const clockInInfo = useAppSelector(getClockInInfo);
+  const checkInInfo = useAppSelector(getCheckInInfo);
   const { networkStatus: isOnline } = useNetworkContext();
 
   const catalogDownloaded = catalogDownloadData(customerId ?? '');
@@ -163,7 +165,8 @@ export const useCustomerProfileScreen = () => {
     onBack,
     lastUpdateAt: customerProfileData?.last_updatedAt,
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
-    clockInInfo,
+    isClockedIn: clockInInfo?.tripId,
     isOnline,
+    isCustomerCheckedIn: checkInInfo?.checkInId,
   };
 };
