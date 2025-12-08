@@ -433,13 +433,13 @@ export const paymentApi = Api.injectEndpoints({
                 'name',
                 'false'
               )?.filter((x: any) => x?.value);
-              const customersAray = mapDataToInputItems(
+              const paymentCustomerList = mapDataToInputItems(
                 paymentCustomersArray,
                 'id',
                 'name',
                 'false'
               )?.filter((x: any) => x?.value);
-              console.log(customersAray, 'return the customersArray');
+
               dispatch(
                 updateSiftByScreen({
                   screen: SiftScreenEnum.PAYMENTS_SCREEN,
@@ -447,7 +447,7 @@ export const paymentApi = Api.injectEndpoints({
                     paymentStatus: statusList,
                     paymentMode: paymentModeList,
                     paymentType: typeList,
-                    customers: customersAray,
+                    customers: paymentCustomerList,
                   },
                 })
               );

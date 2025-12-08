@@ -291,7 +291,6 @@ export const PaymentsScreen: React.FC = () => {
     );
 
     const selectedCustomers = appliedSiftFilters?.customers;
-    console.log(selectedCustomers, 'return the selectedCustomers');
 
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
@@ -306,6 +305,7 @@ export const PaymentsScreen: React.FC = () => {
       ...(status ? { status } : []),
       ...(paymentMode ? { paymentMode } : []),
       ...(doctype ? { doctype } : []),
+      ...(selectedCustomers ? { inviteIds: selectedCustomers } : []),
       includeSettlement: true,
     };
     if (action === 'fetch') {
