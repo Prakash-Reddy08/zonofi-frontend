@@ -433,17 +433,18 @@ export const useERPDataSyncPreviewColumnMapping = () => {
 
       setListData([...newListData]);
       const convertedFieldMappingData: FieldMappingsData = {};
-      if (fieldMappings && columnMapping) {
+      if (fieldMappings) {
         Object.entries(fieldMappings).forEach(([key, value]) => {
           const requiredFields = mandatoryFields?.mandatoryFields[key];
           convertedFieldMappingData[key] = Object.entries(value).map(
             ([subKey, subValue]) => ({
               label: subKey,
               masterKey: subValue,
-              value:
-                'fieldMapping' in columnMapping
+              value: columnMapping
+                ? 'fieldMapping' in columnMapping
                   ? (columnMapping?.fieldMapping?.[key]?.[subValue] ?? '')
-                  : '',
+                  : ''
+                : '',
               error: false,
               required: requiredFields?.includes(subValue),
             })
