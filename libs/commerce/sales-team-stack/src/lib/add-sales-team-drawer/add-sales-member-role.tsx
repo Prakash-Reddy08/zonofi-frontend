@@ -62,42 +62,44 @@ export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
           paddingBottom: '8px',
         }}
       />
-      <ZoSelect
-        options={teamMemberType.map((eachTeam) => ({
-          ...eachTeam,
-          ...(eachTeam?.icon
-            ? {
-                icon: () => (
-                  <img src={eachTeam.icon} width={20} height={20} alt="" />
-                ),
-              }
-            : {}),
-        }))}
-        value={addSalesTeamDetails?.type}
-        onSelectValue={(value) => {
-          updateSalesTeamDetails('type', value);
-        }}
-        error={teamMemberDataValidation?.type?.error ?? false}
-        helperText="Member Role Required"
-        showIcon={teamMemberDataValidation?.type?.error ?? false}
-        title={'Type'}
-        required={true}
-        placeholder={'Select'}
-        customMenuItemStyles={{
-          whiteSpace: 'normal',
-          width: '100%',
-          maxWidth: '365px',
-          borderBottom: '1px solid #f0f0f0',
-          paddingTop: '12px',
-          paddingBottom: '12px',
-        }}
-        customMenuStyles={{
-          height: '170px',
-          overflowY: 'auto',
-          paddingTop: '8px',
-          paddingBottom: '8px',
-        }}
-      />
+      {action === 'comms' && (
+        <ZoSelect
+          options={teamMemberType.map((eachTeam) => ({
+            ...eachTeam,
+            ...(eachTeam?.icon
+              ? {
+                  icon: () => (
+                    <img src={eachTeam.icon} width={20} height={20} alt="" />
+                  ),
+                }
+              : {}),
+          }))}
+          value={addSalesTeamDetails?.type}
+          onSelectValue={(value) => {
+            updateSalesTeamDetails('type', value);
+          }}
+          error={teamMemberDataValidation?.type?.error ?? false}
+          helperText="Member Role Required"
+          showIcon={teamMemberDataValidation?.type?.error ?? false}
+          title={'Type'}
+          required={true}
+          placeholder={'Select'}
+          customMenuItemStyles={{
+            whiteSpace: 'normal',
+            width: '100%',
+            maxWidth: '365px',
+            borderBottom: '1px solid #f0f0f0',
+            paddingTop: '12px',
+            paddingBottom: '12px',
+          }}
+          customMenuStyles={{
+            height: '170px',
+            overflowY: 'auto',
+            paddingTop: '8px',
+            paddingBottom: '8px',
+          }}
+        />
+      )}
     </div>
   );
 };
