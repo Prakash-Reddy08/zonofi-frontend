@@ -694,7 +694,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section>
           <section className="credit-settings">
-            <h3 style={{ paddingBottom: 4, marginBottom: 0 }}>
+            <h3 style={{ paddingBottom: '16px', marginBottom: 0 }}>
               Language Setting
             </h3>
             <div

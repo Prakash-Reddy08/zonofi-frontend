@@ -872,10 +872,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 value={formData.baseUom || ''}
                 options={uomOptions.map((option) => ({
                   value: option.value,
-                  label: `${option.label} (${option.value})`,
+                  // label: `${option.label} (${option.value})`,
+                  label: option.label,
                 }))}
                 placeholder="Select UoM"
                 onSelectValue={(value) => handleInputChange('baseUom', value)}
+                customMenuStyles={{ maxHeight: '280px' }}
               />
               {/* <Tooltip
                 title="Select the unit of measure for your product"
@@ -931,32 +933,21 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <div className="product-form-row two-columns">
             <div className="form-field">
               <ZoSelect
-                title="Weight UoM"
-                value={formData.weightUOM || ''}
-                options={uomOptions.map((option) => ({
-                  value: option.value,
-                  label: `${option.label} (${option.value})`,
-                }))}
-                placeholder="Select UoM"
-                onSelectValue={(value) => handleInputChange('weightUOM', value)}
-              />
-            </div>
-            <div className="form-field">
-              <ZoSelect
                 title="Additional UoM"
                 value={formData.additionalUOM || ''}
                 options={uomOptions.map((option) => ({
                   value: option.value,
-                  label: `${option.label} (${option.value})`,
+                  // label: `${option.label} (${option.value})`,
+                  label: option.label,
                 }))}
                 placeholder="Select UoM"
                 onSelectValue={(value) =>
                   handleInputChange('additionalUOM', value)
                 }
+                customMenuStyles={{ maxHeight: '280px' }}
               />
             </div>
-          </div>
-          <div className="product-form-row one-column">
+
             <div className="form-field">
               {/* <label>Box Quantity</label> */}
               {/* <input
@@ -989,6 +980,22 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     }}
                   />
                 }
+              />
+            </div>
+          </div>
+          <div className="product-form-row two-columns">
+            <div className="form-field">
+              <ZoSelect
+                title="Weight UoM"
+                value={formData.weightUOM || ''}
+                options={uomOptions.map((option) => ({
+                  value: option.value,
+                  // label: `${option.label} (${option.value})`,
+                  label: option.label,
+                }))}
+                placeholder="Select UoM"
+                onSelectValue={(value) => handleInputChange('weightUOM', value)}
+                customMenuStyles={{ maxHeight: '280px' }}
               />
             </div>
           </div>
