@@ -290,6 +290,9 @@ export const PaymentsScreen: React.FC = () => {
         ]
     );
 
+    const selectedCustomers = appliedSiftFilters?.customers;
+    console.log(selectedCustomers, 'return the selectedCustomers');
+
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`
@@ -695,6 +698,7 @@ export const PaymentsScreen: React.FC = () => {
                 ListInputItemOptions.paymentStatus,
                 ListInputItemOptions.paymentMode,
                 ListInputItemOptions.paymentType,
+                ListInputItemOptions.customers,
               ],
             }}
             SiftScreenType={SiftScreenEnum.PAYMENTS_SCREEN}

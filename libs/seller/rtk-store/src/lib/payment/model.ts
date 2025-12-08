@@ -1554,6 +1554,7 @@ export interface PaymentFilterResponse {
   paymentMode: string[];
   statusCode: number;
   responseStatus: string;
+  inviteIds: { id: string; name: string }[];
 }
 
 export interface ConfirmPaymentTransactionRequest {
