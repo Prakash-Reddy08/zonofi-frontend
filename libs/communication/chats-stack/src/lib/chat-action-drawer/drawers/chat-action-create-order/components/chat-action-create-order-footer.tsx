@@ -121,6 +121,13 @@ export const ChatActionCreateOrderFooter: React.FC<
                   e.currentTarget.blur();
                   if (!e.shiftKey && e.key === 'Tab') {
                     setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+                  } else {
+                    const element = document.getElementById(
+                      'notebook-table-wrapper'
+                    );
+                    if (element) {
+                      element.focus();
+                    }
                   }
                 }
                 if (e.key === 'Enter') {
@@ -175,6 +182,13 @@ export const ChatActionCreateOrderFooter: React.FC<
                   if (!e.shiftKey && e.key === 'Tab') {
                     e.stopPropagation();
                     setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+                  } else {
+                    const element = document.getElementById(
+                      'notebook-table-wrapper'
+                    );
+                    if (element) {
+                      element.focus();
+                    }
                   }
                 }
                 if (e.key === 'Enter') {
