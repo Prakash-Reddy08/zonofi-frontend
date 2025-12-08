@@ -142,10 +142,6 @@ export const useChatActionCreateOrder = () => {
     [currentChannel, currentPage]
   );
 
-  console.log(
-    customerId,
-    'customerId ========================================>'
-  );
   const {
     callOrderOrCartAPI,
     productsInCart,

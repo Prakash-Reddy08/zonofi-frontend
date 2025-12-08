@@ -1,83 +1,141 @@
+import React, { useState } from 'react';
+import { Autocomplete, InputBase } from '@mui/material';
+import { Product } from '@zonofi/seller-rtk-store';
 import { ICellEditorParams } from 'ag-grid-community';
-import React from 'react';
+import { CreateOrderContext, RowItem } from '../model';
+import './dropdown/create-order-workbook-dropdown.scss';
+import { ProductTitleEditorAutoCompleteItem } from './title-editor-autocomplete-item';
 
 export const ProductTitleEditorAutoComplete: React.FC<
-  ICellEditorParams & { context: any }
+  ICellEditorParams & { context: CreateOrderContext }
 > = (props) => {
-  const { value, context, rowIndex, column } = props;
-  const [input, setInput] = React.useState(value ?? '');
-  const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const { context, value } = props;
+  const {
+    searchKey,
+    productsList,
+    handleSearchChange,
+    dataRows,
+    pvidAddingToCart,
+    addingToCart,
+    onClickProduct,
+    dropdownLoading,
+  } = context;
 
-  React.useEffect(() => {
-    const el = inputRef.current;
-    if (el) {
-      el.focus();
-      el.select();
-      // Tell parent: open dropdown under this input
-      context.openDropdownForCell(rowIndex, column.getColId(), el);
-      context.setActiveProductItem(rowIndex);
-    }
-  }, []);
-
-  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const text = e.target.value;
-    setInput(text);
-    context.handleSearchChange(text); // 🔥 triggers API + searchKey
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    console.log('key pressed: ', e);
-    e.stopPropagation();
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      e.preventDefault();
-      context.closeDropdown();
-      props.stopEditing();
-      return;
-    }
-
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      e.stopPropagation();
-
-      // 🔥 Transfer focus to dropdown container so keys go there
-      context.dropdownRef.current?.focus();
-      return;
-    }
-    if (
-      e.key === 'Tab' ||
-      (e.shiftKey && e.key === 'Tab' && context.dropdownState?.open)
-    ) {
-      e.preventDefault();
-      e.stopPropagation();
-      context.closeDropdown();
-      props.stopEditing();
-    }
-    if (e.key === 'Enter' && context.dropdownState?.open) {
-      console.log('enter pressed');
-      e.preventDefault();
-      e.stopPropagation();
-      // Let parent handle select-on-enter
-      const idx = context.activeProductItem;
-      const product = context.listProductsAPIResponse?.data?.products?.[idx];
-      if (product) {
-        context.onSelectProduct(product);
-        context.closeDropdown();
-        props.stopEditing();
-      }
-      return;
-    }
-  };
+  const [input, setInput] = useState<string>(value ?? '');
+  const [highlighted, setHighlighted] = React.useState<any>(null);
 
   return (
-    <input
-      ref={inputRef}
-      value={input}
-      onChange={onChange}
-      onKeyDown={onKeyDown}
-      className={`create-order-workbook-table-input ${
-        props.data?.isUnmappedProduct ? 'unmapped-product' : ''
-      }`}
+    <Autocomplete
+      freeSolo
+      openOnFocus
+      autoSelect
+      autoHighlight
+      disableClearable
+      value={value}
+      inputValue={input}
+      filterOptions={(x) => x}
+      getOptionLabel={(option) =>
+        typeof option === 'string'
+          ? option
+          : option?.productVariants?.[0]?.name || ''
+      }
+      options={productsList || []}
+      loading={dropdownLoading}
+      onChange={(_, chosen) => {
+        onClickProduct(chosen);
+      }}
+      onInputChange={(_, newValue) => {
+        setInput(newValue);
+        handleSearchChange(newValue);
+      }}
+      renderInput={(params) => (
+        <InputBase
+          {...params.InputProps}
+          inputProps={params.inputProps}
+          autoFocus
+          sx={{ width: '100%', border: 'none', fontSize: 14 }}
+          className="primary-font-regular"
+        />
+      )}
+      sx={{ width: '100%' }}
+      onHighlightChange={(_, option) => {
+        setHighlighted(option); // ⬅ track highlighted option
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          const hasOptions = productsList?.length > 0;
+          const hasHighlighted = !!highlighted;
+
+          // Case: no options available ➜ ignore Enter
+          if (!hasOptions) {
+            e.preventDefault();
+            return;
+          }
+
+          // Case: has options, but no highlighted item yet
+          // (user typed but didn't move selection)
+          if (hasOptions && !hasHighlighted) {
+            e.preventDefault();
+            const first = productsList?.[0];
+            if (first) onClickProduct(first); // manually select first
+            return;
+          }
+
+          // Case: highlighted is already tracked
+          // Let Autocomplete handle default selection behavior
+        }
+      }}
+      slotProps={{
+        popper: {
+          placement: 'bottom-start',
+          modifiers: [
+            {
+              name: 'offset',
+              options: {
+                offset: [-8, 6], // ⬅ push popup 6px below input
+              },
+            },
+            {
+              name: 'setWidth',
+              enabled: true,
+              phase: 'beforeWrite',
+              fn: ({ state }) => {
+                state.styles.popper.width = `${state.rects.reference.width * 1.8}px`;
+              },
+            },
+          ],
+        },
+        paper: {
+          sx: {
+            width: '100%',
+          },
+        },
+      }}
+      renderOption={(props, item: Product) => {
+        const productVariant = item.productVariants?.[0];
+        const isAlreadyAdded = dataRows?.some(
+          (r: RowItem) =>
+            r?.productVariantId === productVariant?.productVariantId
+        );
+        const isAddingNow =
+          addingToCart && pvidAddingToCart === productVariant?.productVariantId;
+
+        return (
+          <li
+            {...props}
+            style={{ padding: 0 }}
+            onClick={() => !isAlreadyAdded && onClickProduct(item)}
+          >
+            <ProductTitleEditorAutoCompleteItem
+              item={item}
+              isAlreadyAdded={isAlreadyAdded}
+              isAddingNow={isAddingNow}
+              searchKey={searchKey}
+              productVariant={productVariant}
+            />
+          </li>
+        );
+      }}
     />
   );
 };

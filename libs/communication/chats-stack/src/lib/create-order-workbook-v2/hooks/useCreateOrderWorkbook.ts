@@ -39,6 +39,7 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import { QtyEditor } from '../components/qty-editor';
 import { TypeOptions } from 'react-toastify';
+import { ProductTitleEditorAutoComplete } from '../components/title-editor-autocomplete';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -415,8 +416,6 @@ export const useCreateOrderWorkbook = ({
   ) => {
     onChangeValue('newPrice', onChangeEvent?.target?.value, rowIndex);
   };
-
-  console.log('dataRows', dataRows);
 
   const onQuantityBlur = (newQty: number, rowIndex: number) => {
     const selectedRow = dataRows?.[activeRow];
@@ -821,7 +820,7 @@ export const useCreateOrderWorkbook = ({
         field: 'productTitle',
         flex: 2,
         editable: true,
-        cellEditor: 'productTitleEditor',
+        cellEditor: ProductTitleEditorAutoComplete,
         cellClass: (params) =>
           params.data.isUnmappedProduct
             ? 'create-order-workbook-table-input unmapped-product primary-font-regular'

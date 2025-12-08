@@ -363,7 +363,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      console.log('key pressed: ', event);
       if (event.ctrlKey && event.key === 'l' && customerId) {
         event.preventDefault();
         dispatch(
