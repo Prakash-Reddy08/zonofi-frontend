@@ -89,6 +89,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     gridRef,
     isAddingToCart,
     pvidAddingToCart,
+    handleGridWrapperFocus,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -166,7 +167,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
       {selected === 0 ? (
         <div
           className="create-order-workbook-table-root primary-font-regular ag-theme-quartz"
+          id="notebook-table-wrapper"
           ref={tableRef as any}
+          tabIndex={-1}
+          onFocus={handleGridWrapperFocus}
         >
           <AgGridReact
             rowHeight={40}

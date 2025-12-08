@@ -491,6 +491,23 @@ export const useCreateOrderWorkbook = ({
     },
     [setSearchKey]
   );
+  const handleGridWrapperFocus = () => {
+    const api = gridRef.current?.api;
+    if (!api) return;
+    const focusedCell = api.getFocusedCell();
+    if (!focusedCell) {
+      const nextRow = productsInCart.length;
+      const nextCol = 'productTitle';
+
+      setActiveRow(nextRow);
+      setActiveCell(1);
+
+      setTimeout(() => {
+        api.setFocusedCell(nextRow, nextCol);
+        api.startEditingCell({ rowIndex: nextRow, colKey: nextCol });
+      }, 20);
+    }
+  };
 
   useEffect(() => {
     setSearchKey('');
@@ -1103,5 +1120,6 @@ export const useCreateOrderWorkbook = ({
     gridRef,
     isAddingToCart,
     pvidAddingToCart,
+    handleGridWrapperFocus,
   };
 };
