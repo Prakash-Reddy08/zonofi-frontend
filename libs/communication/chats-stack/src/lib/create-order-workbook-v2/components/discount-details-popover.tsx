@@ -178,6 +178,11 @@ export function DiscountDetailsPopover(props: DiscountDetailsPopoverProps) {
               });
             }
           }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            cursor: 'pointer',
+          }}
         >
           <SHARED_SVGS.DeleteIcon
             color={'#DD360C'}

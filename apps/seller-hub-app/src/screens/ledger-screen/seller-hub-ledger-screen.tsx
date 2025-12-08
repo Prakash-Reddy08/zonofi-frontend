@@ -4,11 +4,18 @@ import { LedgerView } from '@zonofi/mobile-web-common';
 import { useLedgerList } from './use-ledger-list-view';
 import {
   BottomModal,
+  ChipFilters,
+  ChipFilterSection,
+  CommonButton,
   DateRangeSelector,
+  handleShare,
   SVGS,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
 import moment from 'moment';
+import './seller-hub-ledger-screen.scss';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
+import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 
 export const SellerHubLedgerViewScreen = () => {
   const customerDetails = useAppSelector(getExtraDetails);
@@ -20,7 +27,6 @@ export const SellerHubLedgerViewScreen = () => {
     lastItemRef,
     ledgerListData,
     onScroll,
-    pageNo,
     trialBalanceSummary,
     creditLimit,
     showCalendar,
@@ -29,9 +35,14 @@ export const SellerHubLedgerViewScreen = () => {
     setSelectedDateRange,
     handleSelect,
     applyNewDateRange,
+    onDownloadLedger,
+    chips,
+    pdfBlob,
   } = useLedgerList();
 
   const { resetRange } = useUrlDateRange();
+
+  console.log('pdfBlob : ', pdfBlob);
 
   return (
     <ScreenWrapper
@@ -40,20 +51,50 @@ export const SellerHubLedgerViewScreen = () => {
         subtitle: customerDetails?.customerName ?? '',
         rightIcons: [
           { icon: SVGS.CalenderIcon, onPress: () => setShowCalendar(true) },
+          {
+            icon: <DownloadIcon color="#ffffff" />,
+            onPress: () => {
+              onDownloadLedger();
+            },
+          },
+          {
+            icon: <ShareIcon color="#ffffff" />,
+            onPress: () => {
+              pdfBlob &&
+                handleShare(
+                  pdfBlob,
+                  `ledger_${customerDetails?.customerName?.replace(/\s+/g, '_')}_${moment().format('YYYY-MM-DD')}`
+                );
+            },
+          },
         ],
       }}
       disableScroll
     >
-      <LedgerView
-        ledgerListData={ledgerListData}
-        trialBalanceSummary={trialBalanceSummary}
-        onScroll={onScroll}
-        isEndOfList={isEndOfList}
-        isLedgerListLoading={isLedgerListLoading}
-        isTrialBalanceSummaryLoading={isTrialBalanceSummaryLoading}
-        lastItemRef={lastItemRef}
-        creditLimit={creditLimit}
-      />
+      <div className="ledger-screen">
+        {chips && (
+          <ChipFilters
+            sections={chips as ChipFilterSection[]}
+            chipFilterStyles={{
+              alignSelf: 'flex-start',
+              width: '100%',
+              position: 'sticky',
+              top: '0',
+              left: '0',
+            }}
+          />
+        )}
+        <LedgerView
+          ledgerListData={ledgerListData}
+          trialBalanceSummary={trialBalanceSummary}
+          onScroll={onScroll}
+          isEndOfList={isEndOfList}
+          isLedgerListLoading={isLedgerListLoading}
+          isTrialBalanceSummaryLoading={isTrialBalanceSummaryLoading}
+          lastItemRef={lastItemRef}
+          creditLimit={creditLimit}
+        />
+      </div>
       <BottomModal
         isVisible={showCalendar}
         title="Date Selection"

@@ -5,6 +5,7 @@ import {
   SelectedLine,
 } from '@zonofi/seller-rtk-store';
 import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import { TypeOptions } from 'react-toastify';
 
 export interface RowItem {
   rowId?: string;
@@ -94,4 +95,11 @@ export interface CreateOrderWorkbookProps {
   shippingAddress: any;
   otherDetails?: OtherAdditionState;
   updateDetails: (key: string, value: string) => void;
+  triggerToastMessage: ({
+    message,
+    type,
+  }: {
+    message: string;
+    type: TypeOptions;
+  }) => void;
 }

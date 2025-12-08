@@ -20,6 +20,8 @@ import { CreateOrderWorkbookProps } from './model';
 import { WorkbookHeader } from './components/workbook-header';
 import { GridReadyEvent, themeQuartz } from 'ag-grid-community';
 import { QtyDisplay } from './components/qty-display';
+import { PriceRenderer } from './components/price-renderer';
+import { ProductTitleEditorAutoComplete } from './components/title-editor-autocomplete';
 
 export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   callCartAPI,
@@ -44,6 +46,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   shippingAddress,
   otherDetails,
   updateDetails,
+  triggerToastMessage,
 }) => {
   const discountRef = useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -88,6 +91,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     gridRef,
     isAddingToCart,
     pvidAddingToCart,
+    handleGridWrapperFocus,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -107,6 +111,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     setFooterFocusedAction,
     onChangePrice,
     replaceUnmappedProductAPIResponse,
+    triggerToastMessage,
   });
 
   const context = {
@@ -165,7 +170,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
       {selected === 0 ? (
         <div
           className="create-order-workbook-table-root primary-font-regular ag-theme-quartz"
+          id="notebook-table-wrapper"
           ref={tableRef as any}
+          tabIndex={-1}
+          onFocus={handleGridWrapperFocus}
         >
           <AgGridReact
             rowHeight={40}
@@ -181,12 +189,13 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             context={context}
             suppressHeaderFocus={true}
             components={{
-              productTitleEditor: ProductTitleEditor,
+              productTitleEditor: ProductTitleEditorAutoComplete,
               qtyEditor: QtyEditor,
               priceEditor: PriceEditor,
               discountRenderer: DiscountRenderer,
               deleteRenderer: DeleteRenderer,
               qtyDisplay: QtyDisplay,
+              priceRenderer: PriceRenderer,
             }}
             singleClickEdit
             stopEditingWhenCellsLoseFocus={false}

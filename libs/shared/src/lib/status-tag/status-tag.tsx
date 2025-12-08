@@ -80,7 +80,7 @@ export const SegmentTag: React.FC<{
       <div
         style={{
           color,
-          fontSize: 12,
+          fontSize: 10,
           display: 'flex',
           alignItems: 'center',
           gap: 4,

@@ -1,4 +1,7 @@
 import {
+  getTextFromRange,
+  handleDownload,
+  SELLER_WEBAPP_ROUTES,
   SortDirection,
   usePaginatedList,
   useUrlDateRange,
@@ -10,14 +13,20 @@ import {
   getWorkspaceId,
   PartyAccountBook,
   DateRangeState,
+  useLazyDownloadLedgerQuery,
+  getExtraDetails,
+  TransactionTypes,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
-import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export const useLedgerList = () => {
+  const navigate = useNavigate();
+
   const { customerId } = useParams();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const customerDetails = useAppSelector(getExtraDetails);
 
   const [getLedgerListApi, getLedgerListResponse] =
     useLazyGetCustomerLedgerQuery();
@@ -25,11 +34,17 @@ export const useLedgerList = () => {
   const [getTrialBalanceApi, getTrialBalanceRes] =
     useLazyGetLedgerTrailBalanceSummaryQuery();
 
+  const [downloadLedgerApi, downloadLedgerResponse] =
+    useLazyDownloadLedgerQuery();
+
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
   const [showCalendar, setShowCalendar] = useState(false);
   const [selectedDateRange, setSelectedDateRange] =
     useState<DateRangeState | null>(null);
+  const [ledgerPdfUrl, setLedgerPdfUrl] = useState<string>('');
+  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
+  const [appliedStatus, setAppliedStatus] = useState<string>('all');
 
   const handleSelect = (ranges: any) => {
     const newRange: DateRangeState = {
@@ -61,9 +76,14 @@ export const useLedgerList = () => {
           )}`,
           sortBy: 'createdDate',
           sortDirection: SortDirection.DESCENDING,
+          ...(appliedStatus &&
+            appliedStatus?.length > 0 &&
+            appliedStatus !== 'all' && {
+              filter: JSON.stringify({ transactionType: [appliedStatus] }),
+            }),
         });
     },
-    [appliedDateRange, customerId, workspaceId]
+    [appliedDateRange, customerId, workspaceId, appliedStatus]
   );
 
   const {
@@ -84,6 +104,7 @@ export const useLedgerList = () => {
     dependencies: [
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      appliedStatus,
     ],
     isError: getLedgerListResponse.isError,
     paginationMeta: {
@@ -100,6 +121,64 @@ export const useLedgerList = () => {
       resetAll();
     }
   };
+
+  const onDownloadLedger = useCallback(() => {
+    if (
+      customerId &&
+      pdfBlob &&
+      pdfBlob.size > 0 &&
+      ledgerPdfUrl &&
+      ledgerPdfUrl.length > 0
+    ) {
+      handleDownload(
+        pdfBlob,
+        `${customerDetails?.customerName ?? 'customer'}_ledger_${moment(appliedDateRange.startDate).format('YYYY-MM-DD')}-${moment(appliedDateRange.endDate).format('YYYY-MM-DD')}.pdf`
+      );
+      navigate(
+        SELLER_WEBAPP_ROUTES.PREVIEW_LEDGER_PDF.replace(
+          ':customerId',
+          customerId
+        ),
+        {
+          state: {
+            pdfUrl: ledgerPdfUrl,
+            fileName: `${customerDetails?.customerName ?? 'customer'}_ledger_${moment(appliedDateRange.startDate).format('YYYY-MM-DD')}-${moment(appliedDateRange.endDate).format('YYYY-MM-DD')}.pdf`,
+          },
+        }
+      );
+    }
+  }, [
+    appliedDateRange?.startDate?.toString(),
+    appliedDateRange?.endDate?.toString(),
+    customerId,
+    workspaceId,
+    pdfBlob,
+    ledgerPdfUrl,
+  ]);
+
+  const chips = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: [
+          { id: 'all', value: 'All', selected: appliedStatus === 'all' },
+          ...(getLedgerListResponse?.data?.transactionTypes?.map((type) => ({
+            id: type,
+            value: TransactionTypes[type],
+            selected: appliedStatus === type,
+          })) ?? []),
+        ],
+        onItemPress: ({ id }: { id: keyof typeof TransactionTypes | 'all' }) =>
+          setAppliedStatus(id),
+      },
+    ],
+    [appliedDateRange, getLedgerListResponse, appliedStatus]
+  );
 
   useEffect(() => {
     if (
@@ -125,7 +204,34 @@ export const useLedgerList = () => {
     appliedDateRange?.endDate.toString(),
   ]);
 
-  console.log('appliedDateRange', appliedDateRange);
+  useEffect(() => {
+    if (customerId) {
+      downloadLedgerApi({
+        sellerWorkspaceId: workspaceId,
+        inviteId: customerId,
+        startDate: `${moment(appliedDateRange?.startDate, 'YYYY/MM/DD').format(
+          'YYYY-MM-DD'
+        )}`,
+        endDate: `${moment(appliedDateRange?.endDate, 'YYYY/MM/DD').format(
+          'YYYY-MM-DD'
+        )}`,
+        filter: '',
+        pageNo: 1,
+        pageSize: 20,
+        searchKey: '',
+        downloadContentType: 'pdf',
+      })?.then((pdfBlob) => {
+        if (pdfBlob?.data) {
+          const blob = new Blob([pdfBlob?.data], {
+            type: 'application/pdf',
+          });
+          setPdfBlob(blob);
+          const url = URL.createObjectURL(blob);
+          setLedgerPdfUrl(url);
+        }
+      });
+    }
+  }, [customerId]);
 
   return {
     trialBalanceSummary: getTrialBalanceRes.data,
@@ -143,5 +249,10 @@ export const useLedgerList = () => {
     setSelectedDateRange,
     handleSelect,
     applyNewDateRange,
+    onDownloadLedger,
+    pdfUrl: ledgerPdfUrl,
+    downloadLedgerResponse,
+    pdfBlob,
+    chips,
   };
 };

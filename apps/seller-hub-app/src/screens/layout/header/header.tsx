@@ -8,8 +8,7 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
-  updateSearchKey,
-  updateSelectedItemIds,
+  removeSearchKey,
   Workspace,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
@@ -63,6 +62,7 @@ export const Header: React.FC<HeaderProps> = ({
   const DEFAULT_LEFT_PRESS = () => {
     dispatch(clearSelectedItemIds());
     dispatch(clearSelectedItemsMap());
+    dispatch(removeSearchKey());
     navigate(-1);
   };
 
@@ -147,7 +147,7 @@ export const Header: React.FC<HeaderProps> = ({
         handleFocus={handleSearchEvent(() => setShowSearchWindow?.(true))}
         handleClick={handleSearchEvent(() => setShowSearchWindow?.(true))}
         handleClear={handleSearchEvent(() => {
-          dispatch(updateSearchKey(''));
+          dispatch(removeSearchKey());
           setShowSearchWindow?.(true);
         })}
         handleEnterPress={handleEnterPress}

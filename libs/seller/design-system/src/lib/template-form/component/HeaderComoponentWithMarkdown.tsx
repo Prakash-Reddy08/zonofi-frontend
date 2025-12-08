@@ -56,6 +56,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   setHeaderMedia: (media: any) => void;
   handleHeaderFormatChange: (value: HeaderComponent['format']) => void;
   setToastMsg: (toastMsg: ToastMsgTemplateForm) => void;
+  activeTab: number;
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -78,6 +79,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   setHeaderMedia,
   handleHeaderFormatChange,
   setToastMsg,
+  activeTab,
 }) => {
   const [headerValue, setHeaderValue] = useState(
     foundComponentHeader && 'text' in foundComponentHeader
@@ -89,7 +91,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   //   for updating header format
   const [selectedHeaderFormat, setSelectedHeaderFormat] = useState<
     HeaderComponent['format'] | 'None'
-  >(foundComponentHeader?.format || 'None');
+  >(foundComponentHeader?.format || (activeTab === 0 ? 'None' : 'IMAGE'));
 
   const [variableAnchorEl, setVariableAnchorEl] = useState<any>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -275,7 +277,9 @@ export const HeaderComponentWithMarkdown: React.FC<{
   };
 
   useEffect(() => {
-    setSelectedHeaderFormat(foundComponentHeader?.format || 'None');
+    setSelectedHeaderFormat(
+      foundComponentHeader?.format || (activeTab === 0 ? 'None' : 'IMAGE')
+    );
   }, [foundComponentHeader]);
 
   // render part :
@@ -338,6 +342,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
         <RowRadioButtonsGroup
           onFormatChange={handleFormatChange}
           selectedHeaderFormat={selectedHeaderFormat || 'None'}
+          isCarousel={activeTab === 1}
         />
         {selectedHeaderFormat !== 'None' &&
           foundComponentHeader?.format !== 'LOCATION' &&

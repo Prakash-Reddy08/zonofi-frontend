@@ -32,7 +32,7 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
 
   const onBlur = () => {
     const qtyNumber = Number(rawNumber || 0);
-    if (isNaN(qtyNumber) || qtyNumber === oldQty) {
+    if (isNaN(qtyNumber)) {
       props.stopEditing();
       return;
     }
@@ -42,6 +42,10 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
     // ✔ Convert pack to base UOM
     if (selectedUOM === additionalUOM && packSize) {
       finalQty = qtyNumber * packSize;
+    }
+    if (finalQty === oldQty) {
+      props.stopEditing();
+      return;
     }
 
     props.context.onQuantityBlur(finalQty, props.rowIndex);
@@ -55,6 +59,23 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
       disabled={!isEditable}
       options={options}
       value={rawNumber}
+      onChange={(_, chosen) => {
+        if (!chosen) return;
+
+        const [numStr, uom] = chosen.split(' ');
+        const qtyNumber = Number(numStr);
+
+        setRawNumber(numStr);
+        setSelectedUOM(uom);
+
+        let finalQty = qtyNumber;
+        if (uom === additionalUOM && packSize) {
+          finalQty = qtyNumber * packSize;
+        }
+
+        props.context.onQuantityBlur(finalQty, props.rowIndex);
+        props.stopEditing();
+      }}
       onInputChange={(_, newValue) => {
         const digits = newValue.replace(/[^0-9]/g, '');
         setRawNumber(digits);
@@ -89,6 +110,23 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
         if (e.key === 'Escape') {
           props.stopEditing();
         }
+      }}
+      slotProps={{
+        popper: {
+          modifiers: [
+            {
+              name: 'offset',
+              options: {
+                offset: [0, 6], // ⬅ push popup 6px below input
+              },
+            },
+          ],
+        },
+        paper: {
+          sx: {
+            width: '100%',
+          },
+        },
       }}
     />
   );

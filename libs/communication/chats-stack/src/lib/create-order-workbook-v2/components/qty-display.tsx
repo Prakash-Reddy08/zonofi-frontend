@@ -5,14 +5,15 @@ import { RowItem } from '../model';
 export const QtyDisplay: React.FC<ICellRendererParams & { context: any }> = (
   props
 ) => {
-  const { additionalUOM, baseUOM, packSize } = props.data as RowItem;
+  const { additionalUOM, baseUOM, packSize, qty } = props.data as RowItem;
 
   const isPresent = useMemo(() => {
     if (additionalUOM !== undefined && packSize) {
+      if (qty < packSize) return false;
       return true;
     }
     return false;
-  }, [additionalUOM, packSize]);
+  }, [additionalUOM, packSize, qty]);
 
   const valueInAddUOM = useMemo(() => {
     if (props.value && packSize) {

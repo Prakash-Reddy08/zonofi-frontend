@@ -79,6 +79,9 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
   setOpenAddMembersDrawer,
   tagCustomerWarningData,
 }) => {
+  const [selectedFilter, setSelectedFilter] = React.useState<'all' | UserType>(
+    'all'
+  );
   const {
     bottomListItems,
     channelId,
@@ -520,36 +523,89 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               )}
             </div>
 
+            <div className="group-members-filters">
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'sales', label: 'Sales' },
+                { id: 'customer', label: 'Customers' },
+                { id: 'guest', label: 'Guest' },
+                { id: 'cfa', label: 'CFA' },
+                { id: 'member', label: 'Member' },
+              ].map((filter) => (
+                <div
+                  key={filter.id}
+                  className={`filter-chip ${
+                    selectedFilter === filter.id ? 'selected' : ''
+                  } primary-font-regular`}
+                  onClick={() =>
+                    setSelectedFilter(filter.id as 'all' | UserType)
+                  }
+                >
+                  {filter.label}
+                </div>
+              ))}
+            </div>
+
             <div className="group-members-list">
               {sections.flatMap((section, sectionIdx) =>
-                section.items.map((item: any, itemIdx: number) => {
-                  const isLastSection = sectionIdx === sections.length - 1;
-                  const isLastItem = itemIdx === section.items.length - 1;
+                section.items
+                  .filter((item: any) => {
+                    if (selectedFilter === 'all') return true;
+                    const userType = section.getUserType(item);
+                    return userType === selectedFilter;
+                  })
+                  .map((item: any, itemIdx: number) => {
+                    const filteredSections = sections.map((s) => ({
+                      ...s,
+                      items: s.items.filter((i: any) => {
+                        if (selectedFilter === 'all') return true;
+                        const ut = s.getUserType(i);
+                        return ut === selectedFilter;
+                      }),
+                    }));
 
-                  const noBorder = isLastSection && isLastItem;
-                  const props = section.mapProps(item);
+                    const totalFilteredItems = filteredSections.reduce(
+                      (acc, s) => acc + s.items.length,
+                      0
+                    );
 
-                  const userType = section.getUserType(item);
+                    const currentSectionFilteredItems =
+                      filteredSections[sectionIdx].items;
 
-                  const visibleOptions = MEMBER_MENU_OPTIONS.filter(
-                    (opt) =>
-                      opt.showFor.includes(section.type) &&
-                      !(
-                        channelSubtype === 'CUST' &&
-                        opt.id === 'remove-from-group'
-                      )
-                  );
+                    const isLastItem =
+                      itemIdx === currentSectionFilteredItems.length - 1;
 
-                  return (
-                    <GroupMember
-                      key={props.id}
-                      {...props}
-                      userType={userType as UserType}
-                      noBorder={noBorder}
-                      menuOptions={visibleOptions}
-                    />
-                  );
-                })
+                    let itemsBeforeThisSection = 0;
+                    for (let i = 0; i < sectionIdx; i++) {
+                      itemsBeforeThisSection +=
+                        filteredSections[i].items.length;
+                    }
+                    const globalIndex = itemsBeforeThisSection + itemIdx;
+
+                    const noBorder = globalIndex === totalFilteredItems - 1;
+                    const props = section.mapProps(item);
+
+                    const userType = section.getUserType(item);
+
+                    const visibleOptions = MEMBER_MENU_OPTIONS.filter(
+                      (opt) =>
+                        opt.showFor.includes(section.type) &&
+                        !(
+                          channelSubtype === 'CUST' &&
+                          opt.id === 'remove-from-group'
+                        )
+                    );
+
+                    return (
+                      <GroupMember
+                        key={props.id}
+                        {...props}
+                        userType={userType as UserType}
+                        noBorder={noBorder}
+                        menuOptions={visibleOptions}
+                      />
+                    );
+                  })
               )}
             </div>
           </div>
