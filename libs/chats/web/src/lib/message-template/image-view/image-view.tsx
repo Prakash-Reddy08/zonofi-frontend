@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { chatStyles, ImageViewProps } from '@zonofi/chats-common';
+import { chatStyles, ImageViewProps, MediaAction } from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
 import { ActivityIndicator } from 'react-native';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -20,6 +20,7 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const retryRef = useRef(0);
+  const forceRef = useRef(false);
 
   const { handleMedia, isLoading } = useMediaHandler({
     ...props,
@@ -37,7 +38,7 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
         if (!blobUrl) {
           if (retryRef.current < MAX_RETRIES) {
             retryRef.current += 1;
-            await handleMedia('render', true);
+            await callHandleMedia('render', true);
           } else {
             console.error('Image failed to load after max retries.');
             setHasFailed(true);
@@ -51,7 +52,7 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
       } catch (err) {
         if (retryRef.current < MAX_RETRIES) {
           retryRef.current += 1;
-          await handleMedia('render', true);
+          await callHandleMedia('render', true);
         } else {
           console.error('Image failed to load after max retries:', err);
           setHasFailed(true);
@@ -59,6 +60,14 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
       }
     },
   });
+
+  const callHandleMedia = async (action: MediaAction, force = false) => {
+    if (action === 'render' && force) {
+      forceRef.current = true;
+    }
+
+    await handleMedia(action, force || forceRef.current);
+  };
 
   // ✅ Load cached image or trigger render
   useEffect(() => {
@@ -69,16 +78,16 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
       return;
     }
 
-    handleMedia('render');
+    callHandleMedia('render');
   }, [messageId]);
 
   const openImage = async () => {
-    await handleMedia('open', retryRef.current > 0);
+    await callHandleMedia('open');
   };
 
   const downloadImage = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
-    await handleMedia('download', retryRef.current > 0);
+    await callHandleMedia('download');
   };
 
   const handleImageError = async () => {
