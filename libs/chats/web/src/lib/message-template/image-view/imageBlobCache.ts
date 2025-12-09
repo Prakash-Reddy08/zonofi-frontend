@@ -1,9 +1,7 @@
 const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
 // Memory limits
-const MAX_CACHE_BYTES = isMobile
-  ? 25 * 1024 * 1024 // 25 MB
-  : 80 * 1024 * 1024; // 80 MB
+const MAX_CACHE_BYTES = isMobile ? 2 * 1024 * 1024 : 5 * 1024 * 1024;
 
 // key -> { url, size }
 const cache = new Map<string, { url: string; size: number }>();

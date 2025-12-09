@@ -117,20 +117,33 @@ export const commsSlice = createSlice({
         ...state.groupThreads,
       };
 
+      const getTargetState = (type: string, subType?: string) => {
+        return type === ChannelTypeEnum.CUSTOMERTHREAD || subType === 'CUST'
+          ? state.customerThreads
+          : type === ChannelTypeEnum.ISSUETHREAD
+            ? state.issueThreads
+            : state.groupThreads;
+      };
+
       for (const cId in data) {
-        const oldData = stateMap[cId];
+        const oldData = { ...stateMap[cId] };
         const newData = data[cId];
         const updatedData = { ...(oldData || {}), ...newData };
         if (updatedData.channelType === 'C')
           updatedData.type = ChannelTypeEnum.CUSTOMERTHREAD;
         const { type, customerId = '', channelSubType } = updatedData;
 
-        const targetState =
-          type === ChannelTypeEnum.CUSTOMERTHREAD || channelSubType === 'CUST'
-            ? state.customerThreads
-            : type === ChannelTypeEnum.ISSUETHREAD
-              ? state.issueThreads
-              : state.groupThreads;
+        const targetState = getTargetState(type, channelSubType);
+
+        if (oldData && oldData.type !== newData?.type) {
+          const oldTarget = getTargetState(
+            oldData.type,
+            oldData.channelSubType
+          );
+          if (oldTarget[cId]) {
+            delete oldTarget[cId];
+          }
+        }
 
         if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
           targetState[cId] = updatedData as ChannelDetails;
@@ -365,6 +378,11 @@ export const getCustomerIssueThreadsMap = createSelector(
 export const getUserChannelGroups = createSelector(
   getCommsSliceState,
   (state) => state.channelGroups
+);
+
+export const getShowTypingIndicator = createSelector(
+  getCommsSliceState,
+  (state) => state.showTypingIndicator
 );
 
 export const getChannelById = (channelId: string) =>

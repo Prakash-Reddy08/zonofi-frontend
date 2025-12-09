@@ -670,27 +670,27 @@ export const useCreateOrderWorkbook = ({
         packSize: line?.product?.packSize || 1,
       };
     });
-    let emptyLines: RowItem[] = Array.from(Array(30 - lines.length).keys()).map(
-      (i, index) => {
-        return {
-          rowId: `empty-${lines.length + index}`,
-          productTitle: '',
-          price: undefined,
-          discount: undefined,
-          qty: 0,
-          total: undefined,
-          action: '',
-          productVariantId: undefined,
-          orderId: 0,
-          isLoading: false,
-          discountedPrice: undefined,
-          discountType: undefined,
-          oldQty: 0,
-          newPrice: 0,
-          isUnmappedProduct: false,
-        };
-      }
-    );
+    let emptyLines: RowItem[] = Array.from(
+      Array(Math.max(30 - lines?.length, 10))?.keys()
+    )?.map((i, index) => {
+      return {
+        rowId: `empty-${lines.length + index}`,
+        productTitle: '',
+        price: undefined,
+        discount: undefined,
+        qty: 0,
+        total: undefined,
+        action: '',
+        productVariantId: undefined,
+        orderId: 0,
+        isLoading: false,
+        discountedPrice: undefined,
+        discountType: undefined,
+        oldQty: 0,
+        newPrice: 0,
+        isUnmappedProduct: false,
+      };
+    });
     setDataRows(() => {
       return [...lines, ...emptyLines];
     });
