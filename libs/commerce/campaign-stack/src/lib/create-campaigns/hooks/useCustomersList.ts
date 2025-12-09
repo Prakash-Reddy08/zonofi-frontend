@@ -45,6 +45,7 @@ interface CustomersListHookProps {
   openCustomersDrawer: boolean;
   addCustomerSuccess: (newIds: any) => void;
   openCustomerUploadDrawer: boolean;
+  draftCampaignId?: string;
 }
 
 export const useCustomersList = (props: CustomersListHookProps) => {
@@ -55,6 +56,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     setOpenCustomersDrawer,
     openCustomersDrawer,
     openCustomerUploadDrawer,
+    draftCampaignId,
   } = props;
   const {
     customersIds,
@@ -92,6 +94,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
   const location = useLocation();
+
   const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const flattenSelectedTreeData = (treeData, parentId = null) => {
@@ -258,7 +261,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     }
     console.log(selectedAllCustomers, 'return the parseddd', formData);
 
-    formData.append('id', campaignId);
+    formData.append('id', draftCampaignId || campaignId);
 
     await createCampaign({
       workspaceId: workspace.id,
@@ -269,7 +272,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   const getCampaignCustomer = (searchText?: string) => {
     fetchCampaignCustomer({
-      id: campaignData?.selectedCampaignId || campaignId,
+      id: draftCampaignId || campaignData?.selectedCampaignId || campaignId,
       workspaceId: workspace.id,
       ...(!_.isUndefined(searchText)
         ? {}
@@ -309,7 +312,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
       getCampaignCustomer();
-      if (campaignId) {
+      if (campaignId || draftCampaignId) {
         addCustomerSuccess(draftCustomerIds);
       }
     } else if (createCampaignResponse.isError) {
@@ -356,14 +359,16 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (
       ((campaignData?.selectedCampaignId || parsedSelectedCustomers) &&
         !_.isEmpty(campaignData?.selectedCampaignId)) ||
-      campaignId
+      campaignId ||
+      draftCampaignId
     ) {
       onAddCustomersToCampaign(
         draftCustomerIds ?? [],
-        campaignData?.selectedCampaignId || campaignId
+        draftCampaignId || campaignData?.selectedCampaignId || campaignId
       );
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
+      dispatch(clearAppliedFilter());
     }
   };
 
@@ -745,7 +750,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       campaignId
     ) {
       let payload: DeleteCampaignAudienceRequest = {
-        campaignId: campaignData?.selectedCampaignId || campaignId,
+        campaignId:
+          draftCampaignId || campaignData?.selectedCampaignId || campaignId,
         workspaceId: workspace.id,
         body: {
           audienceType: 'static',
