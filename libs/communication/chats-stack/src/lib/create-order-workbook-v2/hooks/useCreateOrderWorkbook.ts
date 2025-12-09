@@ -136,7 +136,7 @@ export const useCreateOrderWorkbook = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { orderText } = actionDrawer;
+  const { entityId: orderId, orderText, orderStatus } = actionDrawer;
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const isUserAllowedToEditPrice = useGetIsUserPermitted([
@@ -198,10 +198,12 @@ export const useCreateOrderWorkbook = ({
 
   const currentPoNumber = useMemo(
     () =>
-      cartAPIResponse?.data?.files?.find(
-        (file: PoFile) => file?.number && file?.number.trim()
-      )?.number,
-    [cartAPIResponse]
+      orderId && orderStatus === 'SubmittedByCustomer'
+        ? cartAPIResponse?.data?.poNumber
+        : cartAPIResponse?.data?.files?.find(
+            (file: PoFile) => file?.number && file?.number.trim()
+          )?.number,
+    [cartAPIResponse, orderId, orderStatus]
   );
 
   const isAddingToCart = useMemo(() => {

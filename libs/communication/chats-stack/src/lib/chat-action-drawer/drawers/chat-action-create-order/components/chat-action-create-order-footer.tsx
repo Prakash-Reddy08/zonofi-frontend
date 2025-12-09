@@ -267,6 +267,10 @@ export const ChatActionCreateOrderFooter: React.FC<
                             ? FooterFocusedAction.DRAFT
                             : FooterFocusedAction.CHECKOUT
                         );
+                      } else {
+                        setFooterFocusedAction(
+                          FooterFocusedAction.CANCEL_SUBMITTED
+                        );
                       }
                     }
                     if (e.shiftKey && e.key === 'Tab') {
@@ -443,6 +447,15 @@ export const ChatActionCreateOrderFooter: React.FC<
             disabled={orderSummary?.totalSKUCount === 0}
             isLoading={isCancellingOrder}
             size={'small'}
+            ref={(button) => {
+              if (
+                button &&
+                footerFocusedAction === FooterFocusedAction.CANCEL_SUBMITTED &&
+                triggerFooterKeyboardEvent
+              ) {
+                button?.focus();
+              }
+            }}
             onKeyDown={(e) => {
               e.stopPropagation();
               if (e.key === 'Enter') {
@@ -453,6 +466,8 @@ export const ChatActionCreateOrderFooter: React.FC<
               if (e.shiftKey && e.key === 'Tab') {
                 e.preventDefault();
                 setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              } else if (e.key === 'Tab') {
+                setFooterFocusedAction(FooterFocusedAction.APPROVE_SUBMITTED);
               }
             }}
           />
@@ -509,6 +524,11 @@ export const ChatActionCreateOrderFooter: React.FC<
                 e.preventDefault();
                 setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
               }
+              if (isDraftOrder) {
+                setFooterFocusedAction(FooterFocusedAction.DRAFT);
+              } else if (orderStatus === 'SubmittedByCustomer') {
+                setFooterFocusedAction(FooterFocusedAction.CANCEL_SUBMITTED);
+              }
             }
             if (!e.shiftKey && e.key === 'Tab') {
               e.preventDefault();
@@ -523,7 +543,9 @@ export const ChatActionCreateOrderFooter: React.FC<
           ref={(button) => {
             if (
               button &&
-              footerFocusedAction === FooterFocusedAction.CHECKOUT &&
+              (footerFocusedAction === FooterFocusedAction.CHECKOUT ||
+                footerFocusedAction ===
+                  FooterFocusedAction.APPROVE_SUBMITTED) &&
               triggerFooterKeyboardEvent
             ) {
               button?.focus();
