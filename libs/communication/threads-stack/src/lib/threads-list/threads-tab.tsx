@@ -328,6 +328,11 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
                 id={threadId}
                 size={'small'}
                 isChannel={true}
+                className={
+                  channelSubType === GroupSubTypeEnum.CUST
+                    ? 'group-thread-avatar'
+                    : 'customer-thread-avatar'
+                }
                 variant={
                   channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
                 }
