@@ -21,9 +21,17 @@ export const ProductTitleEditorAutoComplete: React.FC<
     onClickProduct,
     dropdownLoading,
     total,
+    fetchProductsFromAPI,
   } = context;
 
   const [input, setInput] = useState<string>(value ?? '');
+
+  const handleFocus = () => {
+    // 🔥 Only fetch if nothing is loaded yet
+    if (!productsList?.length && !dropdownLoading) {
+      fetchProductsFromAPI(); // initial query: empty search
+    }
+  };
 
   return (
     <Autocomplete
@@ -53,6 +61,7 @@ export const ProductTitleEditorAutoComplete: React.FC<
           {...params.InputProps}
           inputProps={params.inputProps}
           autoFocus
+          onFocus={handleFocus}
           sx={{ width: '100%', border: 'none', fontSize: 15 }}
           className="primary-font-regular"
         />
@@ -91,6 +100,13 @@ export const ProductTitleEditorAutoComplete: React.FC<
           },
         },
       }}
+      noOptionsText={
+        productsList?.length === 0 && (
+          <div className="create-order-workbook-table-dropdown-no-result">
+            <span className="primary-font-regular">No products found</span>
+          </div>
+        )
+      }
       renderOption={(props, item: Product) => {
         const productVariant = item.productVariants?.[0];
         const key = productVariant?.productVariantId ?? item?.id;
