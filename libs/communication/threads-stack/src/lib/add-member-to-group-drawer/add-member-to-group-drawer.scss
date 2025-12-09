@@ -94,6 +94,16 @@
         position: relative;
         cursor: pointer;
       }
+
+      .address-cell {
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        line-height: 20px;
+        color: #262626;
+        text-wrap: wrap;
+        width: 380px;
+      }
     }
   }
 
