@@ -7,6 +7,7 @@ interface SelectItemTagProps {
   text: string;
   onClearAction: () => void;
   isSelectedAll?: boolean;
+  variant: string;
 }
 
 export const SelectItemTag: React.FC<SelectItemTagProps> = ({
@@ -15,6 +16,7 @@ export const SelectItemTag: React.FC<SelectItemTagProps> = ({
   onClearAction,
   count,
   isSelectedAll,
+  variant,
 }) => {
   return (
     <div className="select-item-tag-continer">
@@ -28,7 +30,7 @@ export const SelectItemTag: React.FC<SelectItemTagProps> = ({
       >
         {isSelectedAll
           ? 'Clear Selection'
-          : `Select all ${totalCount} customers`}
+          : `Select all ${totalCount} ${variant}`}
       </span>
     </div>
   );

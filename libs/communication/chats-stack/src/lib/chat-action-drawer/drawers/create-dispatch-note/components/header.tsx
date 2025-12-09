@@ -3,7 +3,12 @@ import '../create-dispatch-note.scss';
 import { COMMS_SVGS } from '../../../../assets';
 import { colors, ThemeContext } from '@zonofi/shared';
 import { Avatar } from '@zonofi/chats-web';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getChatActionDrawer,
+  getCurrentChannel,
+  getSelectedCustomerDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import getString from './getString';
 import { DispatchNoteState } from '../create-dispatch-note';
 import { useUploadFileSetup } from '../hooks/use-upload-file';
@@ -15,6 +20,7 @@ interface HeaderProps {
 const Header = (props: HeaderProps) => {
   const { theme } = useContext(ThemeContext);
   const { channelName, id, emojiId } = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const { onCloseActionDrawer } = props;
   const { cancelUpload } = useUploadFileSetup(props);
   return (
@@ -30,9 +36,16 @@ const Header = (props: HeaderProps) => {
       >
         Upload Dispatch Note for
         <span style={{ marginLeft: '5px' }}>
-          <Avatar size="mini" title={channelName} id={id} emojiId={emojiId} />
+          <Avatar
+            size="mini"
+            title={
+              selectedCustomer?.name ? selectedCustomer?.name : channelName
+            }
+            id={id}
+            emojiId={emojiId}
+          />
         </span>
-        {channelName}
+        {selectedCustomer?.name ? selectedCustomer?.name : channelName}
       </span>
       <div className="dispatch-note-reset-btn">
         {getString({

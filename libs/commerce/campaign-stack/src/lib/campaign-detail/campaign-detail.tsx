@@ -321,6 +321,7 @@ export const CampaignDetail = () => {
                             ? 'products are selected.'
                             : 'products on this page are selected.'
                         }
+                        variant={'products'}
                         isSelectedAll={productsdata?.selectedAllProducts}
                         onClearAction={() => {
                           if (productsdata?.selectedAllProducts) {

@@ -22,6 +22,7 @@ import { zoomPlugin } from '@react-pdf-viewer/zoom';
 import { pageNavigationPlugin } from '@react-pdf-viewer/page-navigation';
 import { rotatePlugin } from '@react-pdf-viewer/rotate';
 import { useSearchParams } from 'react-router-dom';
+import { capitalize } from 'lodash';
 
 export interface PdfDetailsOptions {
   label: string;
@@ -468,7 +469,7 @@ export const useInvoicePDFViewer = () => {
       updatePdfMappingAPIResponse?.isSuccess
     ) {
       setToastMessage({
-        message: 'Invoice Field Mappings Updated Successfully',
+        message: `${capitalize(pdfType)} Field Mappings Updated Successfully`,
         type: 'success',
       });
     }

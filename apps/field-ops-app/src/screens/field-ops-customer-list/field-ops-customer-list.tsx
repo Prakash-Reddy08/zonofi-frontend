@@ -25,6 +25,7 @@ import {
   getSelectedItemIds,
   getWorkspace,
   RouteScheduleResponse,
+  updateBeatPlanScheduleIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
@@ -174,7 +175,26 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                   activity: customer?.activity,
                 }}
                 onCheckboxToggle={onSelectItem}
-                onCustomerSelect={onClickCustomer}
+                onCustomerSelect={(
+                  customerId,
+                  customerName,
+                  companyName,
+                  mobile
+                ) => {
+                  onClickCustomer?.(
+                    customerId,
+                    customerName,
+                    companyName,
+                    mobile
+                  );
+                  dispatch(
+                    updateBeatPlanScheduleIds({
+                      beatPlanScheduleCustomerId:
+                        customer.beatPlanScheduleCustomerId,
+                      beatPlanScheduleRouteId: customer.beatPlanScheduleRouteId,
+                    })
+                  );
+                }}
                 isFirst={index === 0}
                 isLast={index === fieldOpsCustomer.length - 1}
                 titleKey="customerName"

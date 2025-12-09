@@ -14,6 +14,7 @@ import {
   useCreateDispatchNoteMutation,
   useUploadWorkspaceDocumentsMutation,
   DispatchNoteEnum,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3 } from '@zonofi/common';
 
@@ -29,6 +30,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
@@ -76,7 +78,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
 
   const onCreateDispatchNoteClick = () => {
     createDispatchNote({
-      inviteId: currentChannel.customerId || '',
+      inviteId: selectedCustomer?.id || currentChannel?.customerId || '',
       workspaceId: workspaceId,
       dispatchDocNumber: dispatchNoteData.awbLrDocketNumber,
       dispatchDate: dispatchNoteData.dispatchDate,

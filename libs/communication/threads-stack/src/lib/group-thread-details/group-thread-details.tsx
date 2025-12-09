@@ -9,6 +9,7 @@ import {
 import { useGroupThreadDetails } from './hooks/use-group-thread-details';
 import { GroupMember } from './components/group-member/group-member';
 import { Avatar } from '@zonofi/chats-web';
+import { ChatSVGS } from '@zonofi/chats-common';
 import {
   ChannelTypeEnum,
   dispatch,
@@ -18,6 +19,7 @@ import {
   updateNonPlatformTeamMemberData,
   updateOpenDrawer,
   updateTeamMemberDrawer,
+  GroupTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
@@ -205,6 +207,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       getUserType: () => 'customer' as const,
       mapProps: (c: any) => ({
         id: c.id || '',
+        avatar: c.avatar || '',
         name: c.companyName || c.name || '',
         phone: c.phoneNumber || '',
       }),
@@ -215,6 +218,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       getUserType: () => 'member' as const,
       mapProps: (m: any) => ({
         id: m.id || '',
+        avatar: m.avatar || '',
         name: m.employeeName || '',
         phone: m.phoneNumber || '',
       }),
@@ -233,6 +237,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       },
       mapProps: (m: any) => ({
         id: m.id || '',
+        avatar: m.avatar || '',
         name: m.employeeName || '',
         phone: m.phoneNumber || '',
       }),
@@ -243,6 +248,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       getUserType: () => 'guest',
       mapProps: (m: any) => ({
         id: m.id,
+        avatar: m.avatar || '',
         name: m.displayName || m.phoneNumber,
         phone: m.displayName ? m.phoneNumber || '' : '',
       }),
@@ -359,7 +365,47 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                   className="group-info-avatar-img"
                 />
               ) : (
-                <Avatar id={channelId} size="small" title={groupName} />
+                <div className="avatar-with-icon">
+                  <Avatar
+                    variant={
+                      channelSubtype === GroupSubTypeEnum.CUST ||
+                      channelType === 'THG' ||
+                      channelType === 'INT' ||
+                      channelType === GroupTypeEnum.WAHA ||
+                      channelType === GroupTypeEnum.WAGR
+                        ? 'group'
+                        : 'user'
+                    }
+                    id={channelId}
+                    size="small"
+                    title={groupName}
+                    isChannel={true}
+                  />
+                  {channelType !== ChannelTypeEnum.CUSTOMERTHREAD &&
+                    channelType !== 'CUST' && (
+                      <div className="avatar-icon-badge">
+                        <img
+                          src={
+                            channelSubtype === 'THG' ||
+                            channelSubtype === 'BROD'
+                              ? SHARED_SVGS.ZotokCircle
+                              : ChatSVGS.WhatsappIcon
+                          }
+                          alt="status"
+                        />
+                      </div>
+                    )}
+                  {channelType === GroupTypeEnum.WAHA &&
+                    channelSubtype === GroupSubTypeEnum.CUST && (
+                      <div className={`avatar-icon-badge waha`}>
+                        <img
+                          src={ChatSVGS.WhatsappWhiteBorder}
+                          alt="status"
+                          className="waha-icon"
+                        />
+                      </div>
+                    )}
+                </div>
               )}
               <div className="group-info-name ">
                 <span className="group-info-name-text primary-font-regular">
@@ -623,6 +669,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                       <GroupMember
                         key={props.id}
                         {...props}
+                        url={props.avatar}
                         userType={userType as UserType}
                         noBorder={noBorder}
                         menuOptions={visibleOptions}

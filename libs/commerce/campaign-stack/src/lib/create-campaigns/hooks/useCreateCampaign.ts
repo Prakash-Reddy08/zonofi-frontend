@@ -178,6 +178,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     });
   };
 
+  useEffect(() => {
+    if (selectedDraftCampaign && selectedDraftCampaign.id) {
+      console.log('CHECK47', selectedDraftCampaign.id);
+      onChange('selectedCampaignId', selectedDraftCampaign.id);
+    }
+  }, [selectedDraftCampaign]);
+
+  console.log('CHECK47', campaignData?.selectedCampaignId);
+
   const getAllowedMemeTypes = () => {
     if (campaignData?.productView === 'CUSTOM') {
       switch (campaignData?.headerDetails?.campaignHeaderFormat) {

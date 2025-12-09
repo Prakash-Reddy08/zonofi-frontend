@@ -43,6 +43,7 @@ interface CustomersListProps {
   openCustomerUploadDrawer: boolean;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addCustomerSuccess: (newIds: any) => void;
+  draftCampaignId?: string;
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
@@ -53,6 +54,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   setOpenCustomersDrawer,
   openCustomersDrawer,
   addCustomerSuccess,
+  draftCampaignId,
 }) => {
   const {
     customersIds,
@@ -96,6 +98,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     setOpenCustomersDrawer,
     openCustomersDrawer,
     openCustomerUploadDrawer,
+    draftCampaignId,
   });
 
   React.useEffect(() => {
@@ -300,6 +303,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 ? 'customers are selected.'
                 : 'customer on this page are selected.'
             }
+            variant={'customers'}
             isSelectedAll={parsedSelectedCustomers}
             onClearAction={() => {
               if (parsedSelectedCustomers) {
@@ -427,6 +431,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         onClose={() => {
           setOpenCustomersDrawer(false);
           onChange('draftCustomerIds', []);
+          dispatch(clearAppliedFilter());
         }}
         columns={columns}
         selectedAllCustomers={selectedAllCustomers}

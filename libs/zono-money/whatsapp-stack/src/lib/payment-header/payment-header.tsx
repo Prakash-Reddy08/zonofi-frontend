@@ -49,7 +49,7 @@ export const PaymentHeader: React.FC<PaymentHeaderProps> = ({
           <input
             className="payment-header-search-input font-primary-semibold"
             value={searchKey}
-            placeholder="Search with Product name or SKU"
+            placeholder="Search with Payment Id"
             autoFocus
             onChange={(e) => {
               setSearchKey(e?.target?.value);

@@ -11,3 +11,4 @@ export * from './use-scroll';
 export * from './use-load-all-api-data';
 export * from './use-lazy-load-list';
 export * from './use-clock-in';
+export * from './use-current-location';

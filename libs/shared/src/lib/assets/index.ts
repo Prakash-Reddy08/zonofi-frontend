@@ -780,6 +780,7 @@ import BotImage from './pngs/bot-image.png';
 import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
 import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
 import InvoicePDF from './svgs/invoice-pdf.svg';
+import DeduplicationSetupIcon from './svgs/deduplicationSetupIcon.svg';
 import EditIconBlack from './svgs/edit-icon.svg';
 import EditIconWhite from './svgs/edit-icon-white.svg';
 import Chat from './svgs/Chat.svg?component';
@@ -1682,6 +1683,7 @@ export const SHARED_SVGS = {
   Product,
   Search,
   InvoicePDF,
+  DeduplicationSetupIcon,
   EditIconBlack,
   ZoomIn,
   ZoomOut,
