@@ -168,9 +168,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       data={thData}
       overscan={200}
       increaseViewportBy={200}
-      // ✅ Scroll anchoring during top insertions
-      followOutput="auto"
-      // ✅ Infinite loading trigger
       endReached={() => {
         if (hasMore && !loading) {
           getThreads();
