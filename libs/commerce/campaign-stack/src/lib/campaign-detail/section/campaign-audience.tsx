@@ -301,6 +301,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                 ? 'customers are selected.'
                 : 'customer on this page are selected.'
             }
+            variant={'customers'}
             isSelectedAll={allCustomerSelection}
             onClearAction={() => {
               if (allCustomerSelection) {
@@ -371,6 +372,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
           }}
           customStyles={{ position: 'absolute', bottom: 0 }}
           // position=''
+          marginLeft="0px"
           left={
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <GetString

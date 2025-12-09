@@ -394,6 +394,7 @@ export const SearchSelectProductsDrawer: React.FC<
                 ? 'products are selected.'
                 : 'products on this page are selected.'
             }
+            variant={'products'}
             isSelectedAll={selectedAllProducts}
             onClearAction={() => {
               if (selectedAllProducts) {
