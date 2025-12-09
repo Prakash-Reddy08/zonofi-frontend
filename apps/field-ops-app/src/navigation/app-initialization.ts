@@ -30,6 +30,10 @@ import {
   useLazyTripClockInHistoryQuery,
   updateClockInInfo,
   updateFieldAutomationConfig,
+  useLazyTripCheckInHistoryQuery,
+  updateCheckInInfo,
+  updateCustomerInfo,
+  Address,
 } from '@zonofi/zono-money-store';
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 // import { useFirebasePushNotifications } from './firebase-push-notifications';
@@ -55,6 +59,7 @@ export const useAppInitialization = () => {
   const [getConfigAPI] = useGetConfigDetailsMutation();
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
+  const [fetchTodayCheckInHistory] = useLazyTripCheckInHistoryQuery();
 
   const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
     useState(false);
@@ -235,7 +240,7 @@ export const useAppInitialization = () => {
   }, [workspaceDetails]);
 
   useEffect(() => {
-    if (teamMemberId) {
+    if (teamMemberId && workspace) {
       fetchTodayClockInHistory({
         sellerWorkspaceId: workspace,
         teamMemberId: teamMemberId,
@@ -260,6 +265,43 @@ export const useAppInitialization = () => {
         });
     }
   }, [teamMemberId, workspace]);
+
+  useEffect(() => {
+    if (workspace) {
+      fetchTodayCheckInHistory({
+        sellerWorkspaceId: workspace,
+        isActive: true,
+      })
+        .unwrap()
+        .then((data) => {
+          const visit = data?.visits?.[0];
+          if (visit?.id) {
+            dispatch(
+              updateCheckInInfo({
+                checkInId: visit?.id,
+                customerId: visit?.customerDetails?.id,
+                checkInTime: visit?.checkInTime,
+                checkInLocation: {
+                  lat: visit?.checkInLocation?.lat,
+                  lng: visit?.checkInLocation?.lng,
+                  address: visit?.checkInLocation?.address,
+                },
+              })
+            );
+            dispatch(
+              updateCustomerInfo({
+                customerAddress: visit?.customerDetails
+                  ?.physicalAddress as Address,
+                customerName: visit?.customerDetails?.name,
+              })
+            );
+          } else {
+            dispatch(updateCheckInInfo(undefined));
+            dispatch(updateCustomerInfo(undefined));
+          }
+        });
+    }
+  }, [workspace]);
 
   return {
     isLoading:

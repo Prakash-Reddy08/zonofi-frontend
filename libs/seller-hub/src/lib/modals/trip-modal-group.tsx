@@ -26,7 +26,10 @@ export const TripModalGroup = forwardRef(
       if (tripInfoType === TripInfoTaskType.NOT_CLOCKED_IN) {
         setTripInfoModalOpen(false);
         setClockInModalOpen(true);
-      } else if (tripInfoType === TripInfoTaskType.ALREADY_CHECKED_IN) {
+      } else if (
+        tripInfoType === TripInfoTaskType.ALREADY_CHECKED_IN ||
+        tripInfoType === TripInfoTaskType.NOT_CHECKED_OUT
+      ) {
         setTripInfoModalOpen(false);
         navigate(
           `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', checkInInfo?.customerId as string)}`

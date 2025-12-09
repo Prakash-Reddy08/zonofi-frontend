@@ -169,9 +169,9 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
                 tripModalGroupRef?.current?.openTripInfoModal(
                   TripInfoTaskType.NOT_CHECKED_OUT
                 );
-                return;
+              } else {
+                tripModalGroupRef?.current?.openClockInModal();
               }
-              tripModalGroupRef?.current?.openClockInModal();
               onClose?.();
               return;
             }
