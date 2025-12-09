@@ -151,7 +151,10 @@ export const CustomerCheckInScreen: React.FC = () => {
         </div>
       </div>
 
-      <CheckInInfoView onCheckInPress={onCheckInPress} />
+      <CheckInInfoView
+        onCheckInPress={onCheckInPress}
+        isLoading={checkinApiResponse?.isLoading}
+      />
     </ScreenWrapper>
   );
 };
