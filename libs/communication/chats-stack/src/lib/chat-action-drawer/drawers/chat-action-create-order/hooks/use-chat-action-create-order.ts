@@ -134,9 +134,7 @@ export const useChatActionCreateOrder = () => {
 
   const communicationChannelId = useMemo(
     () =>
-      [CurrentPage.GROUP_THREADS, CurrentPage.GROUP_THREADS].includes(
-        currentPage
-      )
+      [CurrentPage.GROUP_THREADS, CurrentPage.THREADS].includes(currentPage)
         ? currentChannel?.id
         : undefined,
     [currentChannel, currentPage]
