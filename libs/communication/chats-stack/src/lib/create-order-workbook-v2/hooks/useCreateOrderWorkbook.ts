@@ -1127,8 +1127,8 @@ export const useCreateOrderWorkbook = ({
 
   const onClickProduct = (item: Product) => {
     const isReplace =
-      dataRows[dropdownState.rowIndex!]?.productVariantId ||
-      dataRows[dropdownState.rowIndex!]?.poFileLineId;
+      dataRows[activeRow]?.productVariantId ||
+      dataRows[activeRow]?.poFileLineId;
     if (isReplace) {
       onReplaceProduct(item);
     } else {
