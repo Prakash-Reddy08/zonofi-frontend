@@ -11,6 +11,10 @@ interface SimulatorState {
   localhostPort?: string;
   typebotId?: string;
   typebotCustomerId?: string;
+  botName?: {
+    isCustom: boolean;
+    name: string;
+  };
 }
 
 const initialSimulatorState: SimulatorState = {};
@@ -19,14 +23,24 @@ export const simulatorSlice = createSlice({
   name: SIMULATOR_FEATURE_KEY,
   initialState: initialSimulatorState,
   reducers: {
-    updateChatId(state, action: PayloadAction<string>) {
-      state.chatId = action.payload;
-    },
     clearSimulatorData(state) {
       state.chatId = undefined;
       state.customer = undefined;
       state.gotCustomerDetails = undefined;
       state.localhostPort = undefined;
+    },
+    updateBotName(
+      state,
+      action: PayloadAction<{ isCustom: boolean; name: string }>
+    ) {
+      if (!state.botName) {
+        state.botName = { isCustom: false, name: '' };
+      }
+      state.botName.isCustom = action.payload.isCustom;
+      state.botName.name = action.payload.name;
+    },
+    updateChatId(state, action: PayloadAction<string>) {
+      state.chatId = action.payload;
     },
     updateCustomer(state, action: PayloadAction<RegisteredCustomer>) {
       state.customer = action.payload;
@@ -47,8 +61,9 @@ export const simulatorSlice = createSlice({
 });
 
 export const {
-  updateChatId,
   clearSimulatorData,
+  updateBotName,
+  updateChatId,
   updateCustomer,
   updateGotCustomerDetails,
   updateLocalhostPort,
@@ -67,6 +82,11 @@ export const getChatId = createSelector(
 export const getCompanyName = createSelector(
   simulatorSliceState,
   (state) => state.customer?.companyName
+);
+
+export const getCustomBotName = createSelector(
+  simulatorSliceState,
+  (state) => state.botName
 );
 
 export const getCustomer = createSelector(

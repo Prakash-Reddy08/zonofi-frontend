@@ -7,7 +7,7 @@ import { TemplateButtonTypeEnum } from '@zonofi/simulator-common/schema/message/
 import { theme } from '@zonofi/simulator-common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/simulator-common/hooks/render-template-ui';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
@@ -33,6 +33,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     changeToZonoMoneySimulator,
     closeCountriesDrawer,
     countryDrawerOpen,
+    customBotName,
     onMenuClick,
     openCountriesDrawer,
     publishChatMessage,
@@ -68,6 +69,13 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   >([]);
 
   const inputRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
+
+  const senderName = useMemo(() => {
+    if (customBotName?.isCustom) {
+      return customBotName.name;
+    }
+    return userName;
+  }, [customBotName, userName]);
 
   useEffect(() => {
     if (inputs && inputs.length > 0) {
@@ -162,7 +170,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       >
         {variant === 'sender' && (
           <span className="whatsapp-chat-item-name tertiary-font-semibold">
-            {userName}
+            {senderName}
           </span>
         )}
         {renderedComponents}
