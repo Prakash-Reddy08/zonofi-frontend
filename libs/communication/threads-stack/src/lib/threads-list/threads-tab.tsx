@@ -193,7 +193,7 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
       {channelSubType === GroupSubTypeEnum.CUST && customerName && (
         <div className="thread-customer-name text-ellipsis primary-font-regular">
           <Avatar
-            title={channelName || customerName || '#'}
+            title={customerName || channelName || '#'}
             id={customerId ?? threadId}
             size={'2x_mini'}
             isSquare={true}
