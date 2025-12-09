@@ -14,8 +14,11 @@ import {
   dispatch,
   ChannelTypeEnum,
   IssueTransactionType,
+  GroupSubTypeEnum,
+  GroupTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { IssueAvatarMap } from '../helpers';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface ChatHeaderWebProps extends ChatHeaderProps {
   rightSection: JSX.Element;
@@ -39,6 +42,8 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
     optedOut,
     type,
     channelMembersCount,
+    channelSubType,
+    channelType,
   } = useGetCurrentChannelData();
 
   const goBack = () => {
@@ -63,13 +68,54 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
           )}
           <div className="chat-flexRowAlCenter" onClick={onOpenDetails}>
             {type !== ChannelTypeEnum.ISSUETHREAD ? (
-              <Avatar
-                id={channelId}
-                size={'small'}
-                title={channelName}
-                variant={locked ? 'locked' : 'user'}
-                isChannel={true}
-              />
+              <div
+                className="avatar-with-icon"
+                style={{
+                  ...(channelSubType === GroupSubTypeEnum.CUST
+                    ? { marginRight: '10px' }
+                    : {}),
+                }}
+              >
+                <Avatar
+                  id={channelId}
+                  size={'small'}
+                  title={channelName}
+                  isChannel={true}
+                  variant={
+                    locked
+                      ? 'locked'
+                      : channelSubType === GroupSubTypeEnum.CUST ||
+                          channelType === 'THG' ||
+                          channelType === 'INT' ||
+                          channelType === GroupTypeEnum.WAHA ||
+                          channelType === GroupTypeEnum.WAGR
+                        ? 'group'
+                        : 'user'
+                  }
+                />
+                {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
+                  <div className="avatar-icon-badge">
+                    <img
+                      src={
+                        channelSubType === 'THG' || channelSubType === 'BROD'
+                          ? SHARED_SVGS.ZotokCircle
+                          : ChatSVGS.WhatsappIcon
+                      }
+                      alt="status"
+                    />
+                  </div>
+                )}
+                {channelType === GroupTypeEnum.WAHA &&
+                  channelSubType === GroupSubTypeEnum.CUST && (
+                    <div className={`avatar-icon-badge waha`}>
+                      <img
+                        src={ChatSVGS.WhatsappWhiteBorder}
+                        alt="status"
+                        className="waha-icon"
+                      />
+                    </div>
+                  )}
+              </div>
             ) : (
               <img
                 src={IssueAvatarMap?.[transactionType]}
