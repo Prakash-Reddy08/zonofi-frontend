@@ -32,12 +32,7 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import { DualButton, GetString } from '@zonofi/zo-components';
-
-import {
-  CustomerSegmentDrawer,
-  MultiToast,
-  SelectItemTag,
-} from '@zonofi/seller-design-system';
+import { SelectItemTag } from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
 import { CampaignAudience } from './section/campaign-audience';
 

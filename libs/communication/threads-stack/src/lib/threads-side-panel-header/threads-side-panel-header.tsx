@@ -37,10 +37,7 @@ import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 import { ThreadsFilter } from '../threads-filter/threads-filter';
 import { ThreadsSpotlightSearch } from '../threads-spotlight-search/threads-spotlight-search';
-import {
-  ChannelCustomType,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
+import { ChannelCustomType } from '@zonofi/chats-common';
 import { ThreadNewCustomerDrawer } from '../thread-search-view/thread-new-customer';
 import { useLocation } from 'react-router-dom';
 
@@ -121,10 +118,6 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     useState(false);
-
-  // const { fetchChannelMetadata } = useGetPaginatedThreadsList(
-  //   ChannelCustomType.Zoai
-  // );
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);

@@ -92,7 +92,6 @@
       "@zonofi/comms-channels-stack": [
         "libs/communication/channels-stack/src/index.ts"
       ],
-      "@zonofi/comms-helpers": ["libs/communication/helpers/src/index.ts"],
       "@zonofi/comms-threads-stack": [
         "libs/communication/threads-stack/src/index.ts"
       ],

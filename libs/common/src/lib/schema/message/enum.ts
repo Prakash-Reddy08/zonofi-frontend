@@ -64,19 +64,6 @@ export const VideoFileExtensions = [
   '.webm',
 ];
 
-export enum PnGcmMessageType {
-  TIMELINE = 'TMLN',
-  TEXT_MESSAGE = '',
-  CHANNEL_MEMBER_CREATED = 'CLMC',
-  CHANNEL_MEMBER_ADDED = 'CLMA',
-  CHANNEL_MEMBER_REMOVED = 'CLMR',
-  CHANNEL_MEMBER_UPDATED = 'CLMU',
-  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
-  WORK_SPACE_INVITE_SENT = 'WSIS',
-  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
-  TEXT = 'TEXT',
-}
-
 export enum ChatActionType {
   // SEND_PRICES = 'Send Prices',
   ACCEPT_PAYMENT = 'ACCEPT PAYMENT',
