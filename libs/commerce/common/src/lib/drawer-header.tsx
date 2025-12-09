@@ -86,7 +86,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
               className="sub-heading"
               style={{ ...theme.fontConfig.regular, ...globalStyles.m8 }}
             >
-              {channelName || customerName}
+              {customerName || channelName}
             </span>
           </div>
         </div>
