@@ -29,6 +29,7 @@ import {
   MultiToastType,
   updateActionToastData,
   TreeInput,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 
 import React, { useCallback, useEffect, useState } from 'react';
