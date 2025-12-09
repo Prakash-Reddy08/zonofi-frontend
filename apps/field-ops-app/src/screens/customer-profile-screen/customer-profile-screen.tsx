@@ -311,6 +311,7 @@ export const CustomerProfileScreen: React.FC = () => {
       <TripCheckOutModal
         open={showCheckOutModal}
         onClose={() => setShowCheckOutModal(false)}
+        customerId={customerId}
       />
     </ScreenWrapper>
   );

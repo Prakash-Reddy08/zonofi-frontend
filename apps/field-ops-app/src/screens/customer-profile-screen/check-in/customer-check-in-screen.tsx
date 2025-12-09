@@ -17,6 +17,7 @@ import {
   getWorkspaceId,
   showToast,
   updateCheckInInfo,
+  updateIsFromCheckIn,
   useAppSelector,
   useTripCheckinMutation,
 } from '@zonofi/zono-money-store';
@@ -33,6 +34,10 @@ export const CustomerCheckInScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
   const [checkinApi, checkinApiResponse] = useTripCheckinMutation();
+
+  useEffect(() => {
+    dispatch(updateIsFromCheckIn(false));
+  }, []);
 
   const radius = fieldAutomationConfig?.geoFencingRadius || 100;
   const center = currentLocation
@@ -64,7 +69,7 @@ export const CustomerCheckInScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (checkinApiResponse.isSuccess && checkinApiResponse.data) {
+    if (checkinApiResponse.isSuccess && checkinApiResponse.data?.id) {
       const data = checkinApiResponse.data;
       dispatch(
         updateCheckInInfo({
@@ -86,6 +91,17 @@ export const CustomerCheckInScreen: React.FC = () => {
           })
         );
       }, 100);
+    } else if (checkinApiResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message:
+            checkinApiResponse?.error?.data?.message?.message ||
+            'Check-In Failed',
+          responseStatus: '',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [checkinApiResponse]);
 
