@@ -1,4 +1,4 @@
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { Virtuoso } from 'react-virtuoso';
 import {
   ChannelCustomType,
   sortThreads,
@@ -13,13 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { EmptyViewNew, SHARED_PNGS } from '@zonofi/shared';
 import { isEmpty, isUndefined } from 'lodash';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ThreadsTab } from './threads-tab';
 
 interface ThreadsListProps {
@@ -41,11 +35,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   const [nextPageToken, setNextPageToken] = useState<string | undefined>();
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
-  const listRef = useRef<HTMLDivElement>(null);
 
   const appliedFilter = useAppSelector(getAppliedThreadsFilter);
 
-  /** Filters for fetching threads */
   const threadFilters = useMemo(
     () => ({
       teamMemberIds: appliedFilter?.teamMember,
@@ -65,27 +57,21 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   );
 
   const { fetchThreads, threadsSelectorMap } = useGetThreads();
+
   const threadSelector =
     type === ChannelTypeEnum.ISSUETHREAD && isArchived
       ? threadsSelectorMap['closedissues']
       : threadsSelectorMap[
           ThreadTabTypeMap[type] as keyof typeof threadsSelectorMap
         ];
-  const threadsData = useAppSelector(threadSelector);
 
-  /** Virtualizer setup */
-  const rowVirtualizer = useVirtualizer({
-    count: thData.length,
-    getScrollElement: () => listRef.current,
-    estimateSize: () => 76,
-    measureElement: (el) => el?.getBoundingClientRect().height ?? 0,
-    overscan: 5,
-  });
+  const threadsData = useAppSelector(threadSelector);
 
   /** Fetch threads (paged) */
   const getThreads = useCallback(
     async (reset = false) => {
       if (loading || (!hasMore && !reset)) return;
+
       setLoading(true);
       try {
         const response = await fetchThreads({
@@ -106,10 +92,11 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
                 ),
               ]
         );
+
         setNextPageToken(response.nextPageToken);
         setHasMore(response.hasMore);
-      } catch (error) {
-        console.error('getThreads error:', error);
+      } catch (e) {
+        console.error('getThreads error:', e);
       } finally {
         setLoading(false);
       }
@@ -125,47 +112,18 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     ]
   );
 
-  /** Infinite scroll listener */
-  useEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
-    const handleScroll = () => {
-      if (!hasMore || loading) return;
-      const scrollBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-      if (scrollBottom < 150) getThreads();
-    };
-    el.addEventListener('scroll', handleScroll);
-    return () => el.removeEventListener('scroll', handleScroll);
-  }, [getThreads, hasMore, loading]);
-
   /** Reset when filters/type/archive change */
   useEffect(() => {
     setThData([]);
     setNextPageToken(undefined);
     setHasMore(true);
     getThreads(true);
-    if (listRef.current) listRef.current.scrollTop = 0;
   }, [threadFilters, isArchived, type]);
-
-  // 🔥 Detect reorders (item moves to top)
-  const prevIdsRef = useRef<string[]>([]);
-  useEffect(() => {
-    const prevIds = prevIdsRef.current;
-    const currentIds = thData.map((x) => x.id);
-    const moved = prevIds.some(
-      (id, i) => currentIds[i] !== id && currentIds.includes(id)
-    );
-
-    if (moved) {
-      const timeout = setTimeout(() => rowVirtualizer.measure(), 50);
-      return () => clearTimeout(timeout);
-    }
-    prevIdsRef.current = currentIds;
-  }, [thData, rowVirtualizer]);
 
   /** Fallback when no filters applied */
   useEffect(() => {
     const { status, ...restFilters } = threadFilters;
+
     const isApplied =
       Object.values(status).some((x) => (x?.length || 0) > 0) ||
       Object.values(restFilters).some((x) => (x?.length || 0) > 0);
@@ -176,7 +134,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   }, [threadFilters, threadsData]);
 
   /** Empty state renderer */
-  const renderEmptyView = () => {
+  if (isEmpty(thData) || isUndefined(thData)) {
     const emptyViewMap = {
       [ChannelTypeEnum.CUSTOMERTHREAD]: {
         img: SHARED_PNGS.NoCustomerThreads,
@@ -193,6 +151,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     };
 
     const view = emptyViewMap[type];
+
     return (
       <EmptyViewNew
         imageUrl={view.img}
@@ -200,42 +159,34 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         textContainerStyles={{ width: '214px' }}
       />
     );
-  };
+  }
 
-  /** Render threads */
-
-  if (isEmpty(thData) || isUndefined(thData)) return renderEmptyView();
-
+  /** Render threads using Virtuoso */
   return (
-    <div ref={listRef} className="threads-side-panel-list">
-      <div
-        className="threads-list-container"
-        style={{
-          height: `${rowVirtualizer.getTotalSize() + 44}px`,
-          position: 'relative',
-        }}
-      >
-        {rowVirtualizer.getVirtualItems().map((virtualItem) => {
-          const thread = thData[virtualItem.index];
-          if (!thread) return null;
-          return (
-            <ThreadsTab
-              key={thread.id}
-              tab={thread}
-              virtualItem={virtualItem}
-              measureElement={rowVirtualizer.measureElement}
-            />
-          );
-        })}
-        {loading && (
-          <div
-            className="threads-side-panel-list-loading-indicator comms-font-size-small"
-            style={{ top: `${rowVirtualizer.getTotalSize()}px` }}
-          >
-            Loading more threads...
-          </div>
-        )}
-      </div>
-    </div>
+    <Virtuoso
+      style={{ height: '100%' }}
+      data={thData}
+      overscan={200}
+      increaseViewportBy={200}
+      // ✅ Scroll anchoring during top insertions
+      followOutput="auto"
+      // ✅ Infinite loading trigger
+      endReached={() => {
+        if (hasMore && !loading) {
+          getThreads();
+        }
+      }}
+      itemContent={(_idx, thread) => (
+        <ThreadsTab key={thread.id} tab={thread} />
+      )}
+      components={{
+        Footer: () =>
+          loading ? (
+            <div className="threads-side-panel-list-loading-indicator comms-font-size-small">
+              Loading more threads...
+            </div>
+          ) : null,
+      }}
+    />
   );
 };
