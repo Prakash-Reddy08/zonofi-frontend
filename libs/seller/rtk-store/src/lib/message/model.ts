@@ -1,5 +1,9 @@
 import { OrderLine } from '../orders';
-import { ChatActionType, MessageEnvelope } from '@zonofi/common';
+import {
+  ChatActionType,
+  GenerateLinkParams,
+  MessageEnvelope,
+} from '@zonofi/common';
 import { OrderImportSourceEnum, OrderStatusEnum } from '../utils/helpers/enum';
 
 interface ImageParameter {
@@ -234,6 +238,7 @@ export interface ActionDrawer {
   orderText?: string;
   openCustomerSelectionDrawer?: boolean;
   formAnswerId?: string;
+  generateFileUrlPayload?: GenerateLinkParams;
 }
 
 export interface BotMessage {
