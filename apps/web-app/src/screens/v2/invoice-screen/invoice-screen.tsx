@@ -75,11 +75,11 @@ export const InvoiceScreen: React.FC = () => {
         </div>
       ) : isEmpty ? (
         <FallBackScreen
-          image={SVGS.EmptySearch}
-          message="Oops! No products found."
+          image={SVGS.InvoiceEmptyState}
+          message="No Invoices Found"
           description=""
           contentStyle={{
-            justifyContent: 'flex-start',
+            justifyContent: 'center',
           }}
         />
       ) : invoiceList?.length > 0 ? (

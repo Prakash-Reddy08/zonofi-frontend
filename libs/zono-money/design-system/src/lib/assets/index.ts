@@ -172,6 +172,8 @@ import CatalogueOutlineBlack from './svgs/catalogue-outline-black.svg';
 import PaymentConfirmed from './svgs/payment-confirm.svg';
 import Payment from './svgs/payment.svg';
 import PaymentOutlineBlack from './svgs/payment-outline-black.svg';
+import PaymentEmptyState from './pngs/payments-empty-state.png';
+import InvoiceEmptyState from './pngs/invoice-empty-state.png';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -330,6 +332,8 @@ export const SVGS = {
   PhoneOutlineBlack,
   EnvelopOutlineBlack,
   PaymentOutlineBlack,
+  PaymentEmptyState,
+  InvoiceEmptyState,
 };
 
 export const PNGS = {

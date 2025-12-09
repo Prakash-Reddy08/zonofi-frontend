@@ -73,8 +73,8 @@ export const PaymentScreen: React.FC = () => {
         </div>
       ) : isEmpty ? (
         <FallBackScreen
-          image={SVGS.EmptySearch}
-          message="Oops! No products found."
+          image={SVGS.PaymentEmptyState}
+          message="No Payments Found"
           description=""
           contentStyle={{
             justifyContent: 'flex-start',
