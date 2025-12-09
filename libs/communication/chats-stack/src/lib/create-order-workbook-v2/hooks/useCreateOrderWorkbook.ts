@@ -22,7 +22,10 @@ import {
 import { isUndefined } from 'lodash';
 import { RowItem } from '../model';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
-import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import {
+  CurrentPage,
+  FooterFocusedAction,
+} from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
@@ -109,11 +112,6 @@ interface useCreateOrderWorkbookProps {
     type: TypeOptions;
   }) => void;
 }
-export enum CurrentPage {
-  THREADS = 'THREADS',
-  SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
-  CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
-}
 
 export const useCreateOrderWorkbook = ({
   callCartAPI,
@@ -192,6 +190,14 @@ export const useCreateOrderWorkbook = ({
     }
     return CurrentPage.THREADS;
   }, []);
+
+  const communicationChannelId = useMemo(
+    () =>
+      [CurrentPage.GROUP_THREADS].includes(currentPage)
+        ? currentChannel?.id
+        : undefined,
+    [currentChannel, currentPage]
+  );
 
   const customerId = useMemo(
     () =>
@@ -284,6 +290,7 @@ export const useCreateOrderWorkbook = ({
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           poFileId: poFileId ? poFileId : '',
+          communicationChannelId: communicationChannelId || undefined,
           lines: [
             {
               productVariantId:
@@ -1120,8 +1127,8 @@ export const useCreateOrderWorkbook = ({
 
   const onClickProduct = (item: Product) => {
     const isReplace =
-      dataRows[dropdownState.rowIndex!]?.productVariantId ||
-      dataRows[dropdownState.rowIndex!]?.poFileLineId;
+      dataRows[activeRow]?.productVariantId ||
+      dataRows[activeRow]?.poFileLineId;
     if (isReplace) {
       onReplaceProduct(item);
     } else {
@@ -1185,5 +1192,6 @@ export const useCreateOrderWorkbook = ({
     isAddingToCart,
     pvidAddingToCart,
     handleGridWrapperFocus,
+    fetchProductsFromAPI,
   };
 };

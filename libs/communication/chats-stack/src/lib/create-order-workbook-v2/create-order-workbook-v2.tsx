@@ -92,6 +92,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     isAddingToCart,
     pvidAddingToCart,
     handleGridWrapperFocus,
+    fetchProductsFromAPI,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -148,6 +149,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     addingToCart: isAddingToCart,
     pvidAddingToCart,
     dataRows,
+    fetchProductsFromAPI,
   };
 
   const handleGridReady = useCallback((params: GridReadyEvent) => {
