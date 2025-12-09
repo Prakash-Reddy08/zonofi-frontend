@@ -9,7 +9,7 @@ import {
   TemplateComponentsProps,
   ContactItem,
 } from '@zonofi/common';
-import { VideoView } from './video-view';
+// import { VideoView } from './video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
@@ -56,9 +56,9 @@ export const TemplateComponents = (
             {text}
           </div>
         )}
-        {file?.map((f, index) => (
+        {/* {file?.map((f, index) => (
           <VideoView key={index} {...f} />
-        ))}
+        ))} */}
       </div>
     );
   },
