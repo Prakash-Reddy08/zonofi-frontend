@@ -205,6 +205,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       getUserType: () => 'customer' as const,
       mapProps: (c: any) => ({
         id: c.id || '',
+        avatar: c.avatar || '',
         name: c.companyName || c.name || '',
         phone: c.phoneNumber || '',
       }),
@@ -215,6 +216,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       getUserType: () => 'member' as const,
       mapProps: (m: any) => ({
         id: m.id || '',
+        avatar: m.avatar || '',
         name: m.employeeName || '',
         phone: m.phoneNumber || '',
       }),
@@ -233,6 +235,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       },
       mapProps: (m: any) => ({
         id: m.id || '',
+        avatar: m.avatar || '',
         name: m.employeeName || '',
         phone: m.phoneNumber || '',
       }),
@@ -243,6 +246,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       getUserType: () => 'guest',
       mapProps: (m: any) => ({
         id: m.id,
+        avatar: m.avatar || '',
         name: m.displayName || m.phoneNumber,
         phone: m.displayName ? m.phoneNumber || '' : '',
       }),
@@ -623,6 +627,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                       <GroupMember
                         key={props.id}
                         {...props}
+                        url={props.avatar}
                         userType={userType as UserType}
                         noBorder={noBorder}
                         menuOptions={visibleOptions}
