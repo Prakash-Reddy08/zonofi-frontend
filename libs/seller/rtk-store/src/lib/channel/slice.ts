@@ -126,7 +126,7 @@ export const commsSlice = createSlice({
       };
 
       for (const cId in data) {
-        const oldData = stateMap[cId];
+        const oldData = { ...stateMap[cId] };
         const newData = data[cId];
         const updatedData = { ...(oldData || {}), ...newData };
         if (updatedData.channelType === 'C')
@@ -135,7 +135,7 @@ export const commsSlice = createSlice({
 
         const targetState = getTargetState(type, channelSubType);
 
-        if (oldData?.type !== newData?.type) {
+        if (oldData && oldData.type !== newData?.type) {
           const oldTarget = getTargetState(
             oldData.type,
             oldData.channelSubType
