@@ -7,6 +7,7 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   getUserData,
   getWorkspace,
   getWorkspaceId,
@@ -157,6 +158,9 @@ export const useReviewAndAcceptPaymentDrawer = ({
     onUpdateValue('paymentRefCode', `${timestamp}`);
   };
 
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const selectedCustomerId = selectedCustomerDetails?.id || customerId;
+
   const onUploadPayment = () => {
     let isCreationAllowed = true;
     if (formData?.paymentRefCode === '') {
@@ -189,7 +193,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
     const payloadObject = {
       sellerWorkspaceId: workspaceId,
       buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
-      inviteId: String(customerId),
+      inviteId: String(selectedCustomerId),
       channelId: currentChannel?.id || '',
       createdBy: userId,
       paymentDate: convertToUTC(formData?.paymentDate),
