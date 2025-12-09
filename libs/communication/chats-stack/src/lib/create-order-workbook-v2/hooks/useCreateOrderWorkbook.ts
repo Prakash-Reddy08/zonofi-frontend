@@ -817,12 +817,17 @@ export const useCreateOrderWorkbook = ({
           const isEditing = params.editing;
           const key = params.event.key;
 
-          if (isEditing) {
-            if (key === 'Escape') {
-              return true;
-            }
+          if (isEditing && key === 'Escape') {
+            return true;
           }
-
+          if (
+            key === 'Tab' &&
+            params.event.shiftKey &&
+            params.node.rowIndex === 0
+          ) {
+            params.event.preventDefault();
+            return true;
+          }
           return false;
         },
       },
