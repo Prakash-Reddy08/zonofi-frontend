@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import {
-  CheckInInfoModal,
+  CheckInInfoView,
   NetworkStatus,
   SVGS,
   useCurrentLocation,
@@ -66,13 +66,11 @@ export const CustomerCheckInScreen: React.FC = () => {
   useEffect(() => {
     if (checkinApiResponse.isSuccess && checkinApiResponse.data) {
       const data = checkinApiResponse.data;
-
       dispatch(
         updateCheckInInfo({
           checkInId: data?.id,
           customerId: data?.customerId,
           checkInTime: data?.checkInTime,
-          visitStatus: data?.visitStatus,
           checkInLocation: data?.checkInLocation,
         })
       );
@@ -139,7 +137,7 @@ export const CustomerCheckInScreen: React.FC = () => {
         </div>
       </div>
 
-      <CheckInInfoModal onCheckInPress={onCheckInPress} />
+      <CheckInInfoView onCheckInPress={onCheckInPress} />
     </ScreenWrapper>
   );
 };

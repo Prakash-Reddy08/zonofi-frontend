@@ -21,6 +21,7 @@ export const useCustomerProfileScreen = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
 
+  const [showCheckOutModal, setShowCheckOutModal] = useState(false);
   const catalogDownloadData = useAppSelector(
     getCatalogDownloadStatusForCustomer
   );
@@ -167,6 +168,8 @@ export const useCustomerProfileScreen = () => {
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
     isClockedIn: clockInInfo?.tripId,
     isOnline,
-    isCustomerCheckedIn: checkInInfo?.checkInId,
+    isCustomerCheckedIn: checkInInfo?.customerId === customerId,
+    setShowCheckOutModal,
+    showCheckOutModal,
   };
 };

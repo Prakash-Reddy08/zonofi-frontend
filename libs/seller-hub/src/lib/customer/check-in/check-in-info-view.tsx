@@ -1,16 +1,16 @@
 import React from 'react';
-import './check-in-info-modal.scss';
+import './check-in-info-view.scss';
 import { getCustomerAddress, useAppSelector } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
 import { useCurrentLocation } from '../../hooks';
 import moment from 'moment';
 import { CommonButton } from '../../components';
 
-interface CheckInInfoModalProps {
+interface CheckInInfoViewProps {
   onCheckInPress: () => void;
 }
 
-export const CheckInInfoModal: React.FC<CheckInInfoModalProps> = ({
+export const CheckInInfoView: React.FC<CheckInInfoViewProps> = ({
   onCheckInPress,
 }) => {
   const { currentLocation } = useCurrentLocation(true);

@@ -46,7 +46,6 @@ export interface CheckInInfo {
   checkInId: string;
   customerId: string;
   checkInTime: string;
-  visitStatus: VisitLocationStatus;
   checkInLocation: {
     lat: string;
     lng: string;

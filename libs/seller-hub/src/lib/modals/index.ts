@@ -1,2 +1,2 @@
 export * from './trip-modal-group';
-export * from './check-in/check-in-info-modal';
+export * from './check-out/trip-check-out-modal';

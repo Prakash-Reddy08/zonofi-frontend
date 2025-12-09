@@ -182,19 +182,18 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                   companyName,
                   mobile
                 ) => {
-                  dispatch(
-                    updateBeatPlanScheduleIds({
-                      beatPlanScheduleCustomerId:
-                        customer?.beatPlanScheduleCustomerId,
-                      beatPlanScheduleRouteId:
-                        customer?.beatPlanScheduleRouteId,
-                    })
-                  );
                   onClickCustomer?.(
                     customerId,
                     customerName,
                     companyName,
                     mobile
+                  );
+                  dispatch(
+                    updateBeatPlanScheduleIds({
+                      beatPlanScheduleCustomerId:
+                        customer.beatPlanScheduleCustomerId,
+                      beatPlanScheduleRouteId: customer.beatPlanScheduleRouteId,
+                    })
                   );
                 }}
                 isFirst={index === 0}

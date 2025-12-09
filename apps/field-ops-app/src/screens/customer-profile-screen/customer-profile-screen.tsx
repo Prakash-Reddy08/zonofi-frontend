@@ -1,6 +1,10 @@
 import React from 'react';
 import './customer-profile-screen.scss';
-import { FIELD_OPS_ROUTES, useCustomerProfileScreen } from '@zonofi/seller-hub';
+import {
+  FIELD_OPS_ROUTES,
+  TripCheckOutModal,
+  useCustomerProfileScreen,
+} from '@zonofi/seller-hub';
 import { getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../assets/pngs';
 import { SVGS } from '../../assets/svgs';
@@ -41,6 +45,8 @@ export const CustomerProfileScreen: React.FC = () => {
     isClockedIn,
     isOnline,
     isCustomerCheckedIn,
+    setShowCheckOutModal,
+    showCheckOutModal,
     // onBack,
   } = useCustomerProfileScreen();
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
@@ -60,6 +66,8 @@ export const CustomerProfileScreen: React.FC = () => {
     }
   };
 
+  const onCheckOutPress = () => setShowCheckOutModal(true);
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -78,7 +86,9 @@ export const CustomerProfileScreen: React.FC = () => {
             ) : (
               <CheckinIcon color="#ffffff" />
             ),
-            onPress: isCustomerCheckedIn ? () => {} : () => onCheckInPress?.(),
+            onPress: isCustomerCheckedIn
+              ? () => onCheckOutPress?.()
+              : () => onCheckInPress?.(),
           },
           {
             icon: <DownloadIcon color="#ffffff" />,
@@ -297,6 +307,11 @@ export const CustomerProfileScreen: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <TripCheckOutModal
+        open={showCheckOutModal}
+        onClose={() => setShowCheckOutModal(false)}
+      />
     </ScreenWrapper>
   );
 };
