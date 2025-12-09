@@ -17,7 +17,6 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
   chatId,
   ...props
 }) => {
-  console.log('isWidgetChat : ', isWidgetChat);
   const { userId, userName, msgTime, isWhatsapp, template, msgId } =
     useGetConversationMessage(props);
   const renderedComponents = useRenderTemplateUi({

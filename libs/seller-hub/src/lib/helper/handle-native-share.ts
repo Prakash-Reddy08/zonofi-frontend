@@ -16,7 +16,7 @@ export const handleShare = async (
 ) => {
   try {
     const blob = blobObj;
-    const file = new File([blob], 'product_cataloge.pdf', {
+    const file = new File([blob], title ?? 'product_cataloge.pdf', {
       type: 'application/pdf',
     });
     // Check file sharing support
