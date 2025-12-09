@@ -4,6 +4,7 @@ import { SVGS } from '../../assets';
 import { CommonButton } from '../../components';
 import './trip-info-modal.scss';
 import { TripInfoTaskType } from '../../types';
+import { getCustomerInfo, useAppSelector } from '@zonofi/zono-money-store';
 
 interface TripInfoModalProps {
   open: boolean;
@@ -18,6 +19,30 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
   onPress,
   type,
 }) => {
+  const customerInfo = useAppSelector(getCustomerInfo);
+  const tripInfoConfig = {
+    [TripInfoTaskType.NOT_CLOCKED_IN]: {
+      image: SVGS.NoClockInIcon,
+      heading: 'Clock In',
+      subHeading: 'You need to clock in before performing any other actions.',
+      buttonText: 'Clock In',
+    },
+    [TripInfoTaskType.ALREADY_CHECKED_IN]: {
+      image: SVGS.ConfirmCheckOut,
+      heading: 'Check In',
+      subHeading: `You have already checked in for ${customerInfo?.customerName}.`,
+      buttonText: `Go to Customer`,
+    },
+    [TripInfoTaskType.NOT_CHECKED_OUT]: {
+      image: SVGS.NoClockInIcon,
+      heading: 'Clock Out',
+      subHeading: `You haven't finished last trip for ${customerInfo?.customerName}.`,
+      buttonText: `Go to Customer`,
+    },
+  };
+
+  const config = tripInfoConfig?.[type];
+
   return (
     <SwipeableDrawer
       anchor="bottom"
@@ -30,21 +55,20 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
       <Box className="trip-info-modal__container">
         <>
           <div className="trip-info__pending">
-            <img src={SVGS.NoClockInIcon} width={135} height={135} />
-
+            <img src={config?.image} width={135} height={135} />
             <div className="trip-info__required-message">
               <span className="trip-info__required-message__heading font-semibold">
-                {'Clock In Required'}
+                {config?.heading}
               </span>
               <br />
               <span className="trip-info__required-message__sub-heading font-regular">
-                {'You need to clock in before performing any other actions.'}
+                {config?.subHeading}
               </span>
             </div>
           </div>
 
           <CommonButton
-            text={'Clock In'}
+            text={config?.buttonText}
             onPress={onPress}
             buttonStyle={'clockin-modal__confirm-btn'}
           />

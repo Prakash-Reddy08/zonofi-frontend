@@ -12,6 +12,7 @@ import {
   ErrorVariants,
   getBeatPlanScheduleIds,
   getClockInInfo,
+  getCustomerInfo,
   getFieldAutomationConfig,
   getUserData,
   getWorkspaceId,
@@ -26,6 +27,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 export const CustomerCheckInScreen: React.FC = () => {
   const { customerId } = useParams();
   const navigate = useNavigate();
+  const customerInfo = useAppSelector(getCustomerInfo);
   const clockInInfo = useAppSelector(getClockInInfo);
   const { currentLocation, isLoaded } = useCurrentLocation(true);
   const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
@@ -104,6 +106,7 @@ export const CustomerCheckInScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Check-In',
+        subtitle: customerInfo?.customerName || '-',
         rightIcons: [
           {
             icon: <NetworkStatus />,

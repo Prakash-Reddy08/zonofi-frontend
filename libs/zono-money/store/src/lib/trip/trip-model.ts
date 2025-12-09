@@ -52,6 +52,17 @@ export interface CheckInInfo {
     address?: string;
   };
 }
+
+export interface Address {
+  address1: string;
+  address2: string;
+}
+
+export interface CustomerInfo {
+  customerAddress: Address;
+  customerName: string;
+}
+
 export interface TripCheckinRequest {
   params: {
     sellerWorkspaceId: string;

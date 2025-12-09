@@ -20,7 +20,11 @@ import {
 } from '@zonofi/seller-hub';
 import moment from 'moment';
 import { useNavigate, useParams } from 'react-router-dom';
-import { dispatch, updateCustomerAddress } from '@zonofi/zono-money-store';
+import {
+  Address,
+  dispatch,
+  updateCustomerInfo,
+} from '@zonofi/zono-money-store';
 import { tripModalGroupRef } from '../../global-modal-ref';
 
 export const CustomerProfileScreen: React.FC = () => {
@@ -56,7 +60,12 @@ export const CustomerProfileScreen: React.FC = () => {
           TripInfoTaskType.ALREADY_CHECKED_IN
         );
       } else {
-        dispatch(updateCustomerAddress(address));
+        dispatch(
+          updateCustomerInfo({
+            customerAddress: address as Address,
+            customerName,
+          })
+        );
         navigate(
           FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(
             ':customerId',

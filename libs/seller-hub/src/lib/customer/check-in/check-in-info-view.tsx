@@ -1,6 +1,10 @@
 import React from 'react';
 import './check-in-info-view.scss';
-import { getCustomerAddress, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  Address,
+  getCustomerInfo,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
 import { useCurrentLocation } from '../../hooks';
 import moment from 'moment';
@@ -14,14 +18,16 @@ export const CheckInInfoView: React.FC<CheckInInfoViewProps> = ({
   onCheckInPress,
 }) => {
   const { currentLocation } = useCurrentLocation(true);
-  const customerAddress = useAppSelector(getCustomerAddress);
+  const customerInfo = useAppSelector(getCustomerInfo);
 
   const checkInInfo = [
     {
       key: 0,
       icon: SVGS.ZotokLoc,
       heading: 'Buyer Location',
-      lines: [Object.values(customerAddress)?.join(', ')],
+      lines: [
+        Object.values(customerInfo?.customerAddress as Address)?.join(', '),
+      ],
     },
     {
       key: 1,
