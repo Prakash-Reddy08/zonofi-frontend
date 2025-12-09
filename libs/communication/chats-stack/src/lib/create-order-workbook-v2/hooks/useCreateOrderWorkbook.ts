@@ -1090,11 +1090,18 @@ export const useCreateOrderWorkbook = ({
         setActiveRow(-1);
         setActiveCell(-1);
 
-        if (currentPoNumber) {
-          setFooterFocusedAction(FooterFocusedAction.MODIFY_PO_NUMBER);
+        if (orderStatus === 'SubmittedByCustomer') {
+          setFooterFocusedAction(FooterFocusedAction.APPROVE_SUBMITTED);
         } else {
-          setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+          setFooterFocusedAction(FooterFocusedAction.CHECKOUT);
         }
+        const checkoutButton = document.getElementById(
+          'workbook-order-checkout-button'
+        );
+        if (checkoutButton) {
+          checkoutButton.focus();
+        }
+        return;
       }
       if (key === 'Tab' && cartAPIResponse?.data?.files?.length === 0) {
         event?.event?.preventDefault();

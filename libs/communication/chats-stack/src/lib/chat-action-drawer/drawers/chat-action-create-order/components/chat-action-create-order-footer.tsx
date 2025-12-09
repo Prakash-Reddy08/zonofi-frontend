@@ -519,6 +519,7 @@ export const ChatActionCreateOrderFooter: React.FC<
               <COMMS_SVGS.Rightarrow />
             )
           }
+          id="workbook-order-checkout-button"
           onKeyDown={(e) => {
             e.stopPropagation();
             if (e.key === 'Enter') {
