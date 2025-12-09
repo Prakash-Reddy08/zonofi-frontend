@@ -39,6 +39,7 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import { QtyEditor } from '../components/qty-editor';
 import { TypeOptions } from 'react-toastify';
+import { ProductTitleEditorAutoComplete } from '../components/title-editor-autocomplete';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -418,8 +419,6 @@ export const useCreateOrderWorkbook = ({
     onChangeValue('newPrice', onChangeEvent?.target?.value, rowIndex);
   };
 
-  console.log('dataRows', dataRows);
-
   const onQuantityBlur = (newQty: number, rowIndex: number) => {
     const selectedRow = dataRows?.[activeRow];
     if (newQty === selectedRow?.oldQty) return;
@@ -732,6 +731,12 @@ export const useCreateOrderWorkbook = ({
         }, 50);
       }
     }
+    if (editOrderResponse?.isError) {
+      triggerToastMessage({
+        message: 'Something went wrong!',
+        type: 'error',
+      });
+    }
   }, [editOrderResponse]);
 
   useEffect(() => {
@@ -785,6 +790,12 @@ export const useCreateOrderWorkbook = ({
     if (replaceUnmappedProductAPIResponse?.isSuccess) {
       setActiveCell(2);
     }
+    if (replaceUnmappedProductAPIResponse?.isError) {
+      triggerToastMessage({
+        message: 'Something went wrong!',
+        type: 'error',
+      });
+    }
   }, [replaceUnmappedProductAPIResponse]);
   const defaultCellStyles = useMemo(() => {
     return {
@@ -823,26 +834,35 @@ export const useCreateOrderWorkbook = ({
         field: 'productTitle',
         flex: 2,
         editable: true,
-        cellEditor: 'productTitleEditor',
+        cellEditor: ProductTitleEditorAutoComplete,
         cellClass: (params) =>
           params.data.isUnmappedProduct
             ? 'create-order-workbook-table-input unmapped-product primary-font-regular'
             : 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
-          const isEditing = params.editing;
-          const key = params.event.key;
+          const { event, editing, column } = params;
+          const key = event.key;
 
-          if (isEditing && key === 'Escape') {
-            return true;
-          }
+          // only care about this column while editing
+          if (!editing || column.getColId() !== 'productTitle') return false;
+
+          // ❗ Let MUI Autocomplete fully handle Enter & navigation keys
           if (
-            key === 'Tab' &&
-            params.event.shiftKey &&
-            params.node.rowIndex === 0
+            key === 'Enter' ||
+            key === 'ArrowUp' ||
+            key === 'ArrowDown' ||
+            key === 'ArrowLeft' ||
+            key === 'ArrowRight'
           ) {
-            params.event.preventDefault();
-            return true;
+            return true; // grid: "do nothing for this key"
+          }
+
+          if (editing) {
+            if (key === 'Escape') {
+              params.event.stopPropagation();
+              return false;
+            }
           }
           return false;
         },
@@ -888,10 +908,24 @@ export const useCreateOrderWorkbook = ({
         cellClass: 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
-          const isEditing = params.editing;
-          const key = params.event.key;
+          const { event, editing, column } = params;
+          const key = event.key;
 
-          if (isEditing) {
+          // only care about this column while editing
+          if (!editing || column.getColId() !== 'qty') return false;
+
+          // ❗ Let MUI Autocomplete fully handle Enter & navigation keys
+          if (
+            key === 'Enter' ||
+            key === 'ArrowUp' ||
+            key === 'ArrowDown' ||
+            key === 'ArrowLeft' ||
+            key === 'ArrowRight'
+          ) {
+            return true; // grid: "do nothing for this key"
+          }
+
+          if (editing) {
             if (key === 'Escape') {
               params.event.stopPropagation();
               return false;
