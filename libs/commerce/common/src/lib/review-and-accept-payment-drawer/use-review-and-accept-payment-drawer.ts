@@ -190,6 +190,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       sellerWorkspaceId: workspaceId,
       buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
       inviteId: String(customerId),
+      channelId: currentChannel?.id || '',
       createdBy: userId,
       paymentDate: convertToUTC(formData?.paymentDate),
       amountPaid: Number(formData?.amountPaid),
