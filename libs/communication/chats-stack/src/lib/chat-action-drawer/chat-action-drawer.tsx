@@ -119,7 +119,7 @@ export const ChatActionDrawer: React.FC = () => {
     }
   };
 
-  if (!customerId) {
+  if (!customerId && type !== ChatActionType.MESSAGE_INFO) {
     return null;
   }
 
