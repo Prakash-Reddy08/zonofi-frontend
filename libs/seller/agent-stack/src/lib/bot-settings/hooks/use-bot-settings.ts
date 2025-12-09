@@ -18,6 +18,10 @@ interface ChatWidgetSettings {
     launcherLogo?: string;
     headerBackground: string;
   };
+  botName: {
+    isCustom: boolean;
+    name: string;
+  };
   launcher: {
     position: string;
     sideSpacing: number;
@@ -38,6 +42,10 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
     position: 'right',
     sideSpacing: 20,
     bottomSpacing: 20,
+  },
+  botName: {
+    isCustom: false,
+    name: 'ZoAI • AI Agent',
   },
   launchMessage: {
     enabled: false,
@@ -129,8 +137,8 @@ export const useBotSettings = () => {
         throw new Error(`Failed to fetch settings: ${res.status}`);
       }
       const data = await res.json();
-      setSettingsJson(data);
-      setChatWidgetSettings(data);
+      setSettingsJson((prev) => ({ ...prev, ...data }));
+      setChatWidgetSettings((prev) => ({ ...prev, ...data }));
     } catch (err) {
       console.error('Error fetching settings:', err);
     }
@@ -229,6 +237,26 @@ export const useBotSettings = () => {
       branding: {
         ...prev?.branding,
         homeScreenLogo: base64,
+      },
+    }));
+  };
+
+  const updateIsCustomBotName = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      botName: {
+        ...prev?.botName,
+        isCustom: !prev?.botName?.isCustom,
+      },
+    }));
+  };
+
+  const updateBotName = (name: string) => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      botName: {
+        ...prev?.botName,
+        name: name,
       },
     }));
   };
@@ -374,8 +402,10 @@ export const useBotSettings = () => {
     primaryColorPickerOpen,
     primaryColorRef,
     settingsJson,
+    updateBotName,
     updateChatWidgetSettings,
     updateHeaderBackground,
+    updateIsCustomBotName,
     updateLauncherBottomSpacing,
     updateLancherPosition,
     updateLauncherSideSpacing,
