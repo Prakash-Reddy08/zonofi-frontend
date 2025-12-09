@@ -34,6 +34,9 @@ export const SELLER_WEBAPP_ROUTES = {
   SEND_INVOICES: '/invoices/send',
   SEND_PAYMENT_REQUEST: '/invoices/payment-request',
   CHOOSE_PLAN: '/choose-plan',
+  SEND_LEDGER: '/customers/send-ledger',
+  LEDGER_LIST: '/customers/:customerId/ledger',
+  PREVIEW_LEDGER_PDF: '/customers/:customerId/ledger/pdf',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {
@@ -45,4 +48,37 @@ export const SELLER_WEBAPP_SHARE_ROUTES = {
   SHARE_AVAILABILTY: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/catalog`,
   VIEW_SELECTED_PRODUCTS: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/view-selected`,
   SELECT_SHARE_TEMPLATE: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/share-template`,
+};
+
+export const FIELD_OPS_ROUTES = {
+  HOME: '/',
+  LOGIN: '/login',
+  ERROR_SCREEN: '/error-screen',
+  CUSTOMER_LIST: '/customers',
+  ROUTE_DETAILS: '/customers/route/:routeId',
+  CUSTOMER_PROFILE: '/customers/profile/:customerId',
+  PRODUCTS_LIST: '/products/:customerId',
+  UPLOAD: '/upload',
+  DAYBOOK: '/daybook',
+  DISPATCH_NOTES: '/daybook/dispatch-notes',
+  DISPATCH_NOTE_DETAILS: '/daybook/dispatch-notes/:dispatchNoteId',
+  ORDERS_LIST: '/daybook/orders',
+  INVOICES_LIST: '/daybook/invoices',
+  PAYMENT: '/daybook/payments',
+  ORDER_DETAILS: '/daybook/orders/details',
+  INVOICE_DETAILS: '/daybook/invoices/:invoiceId',
+  PAYMENT_DETAILS: '/daybook/payments/details',
+  VIEW_SELECTED_INVOICES: '/daybook/invoices/selected',
+  ADD_PRODUCT: '/daybook/product/add',
+  SEND_INVOICES: '/daybook/invoices/send',
+  SEND_PAYMENT_REQUEST: '/daybook/invoices/payment-request',
+  EDIT_PAYMENT: '/daybook/payment/edit',
+  FIND_REPLACE_CUSTOMER: '/find-replace-customer',
+  ISSUES: '/daybook/issues',
+  ISSUE_DETAILS: '/daybook/issues/details',
+  OFFLINE_CART: '/cart/:customerId',
+  OFFLINE_CART_LIST: '/cart',
+  LEDGER_LIST: '/customers/:customerId/ledger',
+  SEND_LEDGER: '/customers/send-ledger',
+  CUSTOMER_CHECK_IN: '/customers/check-in/:customerId',
 };

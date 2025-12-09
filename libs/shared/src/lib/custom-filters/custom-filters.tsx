@@ -212,8 +212,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               ...(highlight
                 ? theme.filterButton.selected
                 : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected),
+                  ? { backgroundColor: baseColor, borderColor: baseColor }
+                  : theme.filterButton.unselected),
             }}
           >
             <CustomSvg

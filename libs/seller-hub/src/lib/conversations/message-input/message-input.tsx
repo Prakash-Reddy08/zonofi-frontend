@@ -1,8 +1,5 @@
 import React, { ChangeEvent, KeyboardEvent, useRef, useState } from 'react';
 import './message-input.scss';
-import { Text, View } from '../../common';
-import { Avatar } from '../../components';
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import { useMessageInput } from '../hooks/use-message-input';
 import { CircularProgress } from '@mui/material';
 import { SVGS } from '../../assets';
@@ -36,6 +33,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     conversationId,
     handleSendMsg,
   });
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isMultiline, setIsMultiline] = useState<boolean>(false);
 
   const [selectedOption, setSelectedOption] =
@@ -110,12 +108,12 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   return (
-    <View className="message-input">
-      <Text
+    <div className="message-input">
+      <span
         className={`message-input-mode ${
           expandedDropdownOptions ? 'expanded' : ''
         } font-semibold`}
-        onPress={(e) => {
+        onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
           setExpandedDropdownOptions(true);
@@ -142,9 +140,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                 </span>
               ))}
             </div>
-            <View
+            <div
               className="message-input-mode-backdrop"
-              onPress={(e) => {
+              onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 setExpandedDropdownOptions(false);
@@ -159,9 +157,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         ) : (
           <ExpandLess width={16} height={16} />
         )}
-      </Text>
-      <View className="message-input-container">
-        <View
+      </span>
+      <div className="message-input-container">
+        <div
           className={`message-input-container-input ${
             selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
               ? 'notes'
@@ -172,11 +170,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           }}
         >
           <textarea
-            placeholder={`${
-              selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
-                ? 'Send Notes'
-                : 'Add a comment'
-            }`}
+            placeholder={`${selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES ? 'Send Notes' : 'Add a comment'}`}
             className={`message-input-container-input-text-area ${
               selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
                 ? 'notes'
@@ -189,7 +183,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             rows={1}
             value={text}
           ></textarea>
-          <View
+          {/* <View
             className={`message-input-container-input-right ${
               selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
                 ? 'notes'
@@ -202,8 +196,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
               width={18}
               height={18}
             />
-          </View>
-        </View>
+          </View> */}
+        </div>
         <button
           aria-label="Send Message Button"
           className="message-input-container-send"
@@ -221,7 +215,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             />
           )}
         </button>
-      </View>
-    </View>
+      </div>
+    </div>
   );
 };

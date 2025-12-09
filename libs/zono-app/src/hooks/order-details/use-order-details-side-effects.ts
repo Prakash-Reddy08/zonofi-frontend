@@ -229,16 +229,17 @@ export const useOrderDetailsSideEffects = ({
                 skuCount: checkoutResponse.data?.orders?.[0].orderLine?.length,
               }
             : isPOFile
-            ? {
-                skuCount: approvePoResponse.data?.[0]?.lines?.length,
-                orderNo:
-                  approvePoResponse.data?.[0]?.orderMetaData?.refOrderNumber,
-              }
-            : {
-                skuCount: approveOrderResponse.data?.[0]?.lines?.length,
-                orderNo:
-                  approveOrderResponse.data?.[0]?.orderMetaData?.refOrderNumber,
-              },
+              ? {
+                  skuCount: approvePoResponse.data?.[0]?.lines?.length,
+                  orderNo:
+                    approvePoResponse.data?.[0]?.orderMetaData?.refOrderNumber,
+                }
+              : {
+                  skuCount: approveOrderResponse.data?.[0]?.lines?.length,
+                  orderNo:
+                    approveOrderResponse.data?.[0]?.orderMetaData
+                      ?.refOrderNumber,
+                },
         })
       );
     } else if (
@@ -249,9 +250,7 @@ export const useOrderDetailsSideEffects = ({
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
-          message: `Order Failed to ${
-            isSubmitOrder ? 'Submitted' : 'Approved'
-          } please try again`,
+          message: `Order Failed to ${isSubmitOrder ? 'Submitted' : 'Approved'} please try again`,
           canDisplay: true,
           responseStatus: '',
         })

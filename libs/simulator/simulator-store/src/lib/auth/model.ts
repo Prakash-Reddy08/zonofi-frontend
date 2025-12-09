@@ -452,6 +452,7 @@ export enum TrackEventType {
   CLICKS_ADD_PRODUCT = 'clicks_add_product',
   CLICKS_ADD_MEMBER = 'clicks_add_member',
   CLICKS_CAMPAIGN = 'clicks_campaign',
+  CLICKS_BOT = 'clicks_bot',
   CLICKS_CHECKOUT_PRODUCTS = 'clicks_checkout_products',
   CLICKS_CREATE_ORDER = 'clicks_create_order',
   CLICKS_DETAILS = 'clicks_details',
@@ -531,6 +532,7 @@ export enum TrackEventType {
   SIGNUP_SIMULATOR_PLUS_CLICK = 'signup-simulator-plus-click',
   SIGNUP_SIMULATOR_SELECT_MENU_OPTION = 'signup-simulator-select-menu-option',
   SIGNUP_SIMULATOR_SEND_MENU_OPTION = 'signup-simulator-send-menu-option',
+  SIGNUP_SIMULATOR_SEND_ON_WHATSAPP = 'signup-simulator-send-on-whatsapp',
   SIGNUP_DESKTOP_LOGIN = 'signup-desktop-login',
   TOPUP_VIEW = 'topup-view',
   TOPUP_INITIATED = 'topup-intiated',
@@ -629,4 +631,65 @@ export interface CreateUserResponse {
   mobile?: string;
   workspaceRoles: any;
   role?: string;
+}
+
+export interface Plan {
+  plan_code: string;
+  plan_id: string;
+  name: string;
+  product_name: string;
+  billing_mode: string;
+  description: string;
+  status: string;
+  status_formatted: string;
+  product_id: string;
+  tax_id: string;
+  tax_name: string;
+  tax_percentage: number;
+  tax_type: string;
+  trial_period: number;
+  setup_fee: number;
+  setup_fee_account_id: string;
+  setup_fee_account_name: string;
+  account_id: string;
+  account: string;
+  recurring_price: number;
+  pricing_scheme: string;
+  pricing_scheme_formatted: string;
+  price_brackets: PriceBracket[];
+  unit: string;
+  interval: number;
+  interval_unit: string;
+  interval_unit_formatted: string;
+  is_usage_enabled: boolean;
+  billing_cycles: number;
+  product_type: string;
+  show_in_widget: boolean;
+  store_description: string;
+  store_markup_description: string;
+  url: string;
+  image_id: string;
+  shipping_interval: number;
+  shipping_interval_unit: string;
+  group_name: string;
+  internal_name: string;
+  is_free_plan: boolean;
+  created_time: string;
+  created_time_formatted: string;
+  created_at: string;
+  created_at_formatted: string;
+  updated_time: string;
+  updated_time_formatted: string;
+  addons: Addon[];
+  custom_fields: any[];
+  suggested?: boolean;
+}
+
+export interface PriceBracket {
+  price: number;
+}
+
+export interface Addon {
+  name: string;
+  addon_code: string;
 }

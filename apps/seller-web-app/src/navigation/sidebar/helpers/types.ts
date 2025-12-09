@@ -27,7 +27,7 @@ export interface SecondarySidebarItem {
   permissions: string[];
   section?: SecondarySidebarSections;
   trackFinEvent?: FIN_EVENTS;
-  activePaths: string[];
+  activePaths: SidebarPath[];
   isHidden?: boolean;
 }
 
@@ -66,6 +66,7 @@ type SettingsMenuKey =
   | 'account'
   | 'myTeam'
   | 'whatsApp'
+  | 'botSetting'
   | 'import'
   | 'cfa'
   | 'divisions'

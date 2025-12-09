@@ -85,7 +85,8 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
               (!isNull(row?.status) &&
                 row?.status === ListErpUploadsStatus.PREPARING) ||
               row?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND ||
-              row?.status === ListErpUploadsStatus.EMPTY
+              row?.status === ListErpUploadsStatus.EMPTY ||
+              row?.status === ListErpUploadsStatus.WAITING
             ) {
               isActive = false;
             }
@@ -126,10 +127,10 @@ export const ERPDataSyncListTable: React.FC<ERPDataSyncListTableProps> = ({
                               }?${params?.toString()}`
                             )
                           : isActive
-                          ? navigate(
-                              `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${row?.id}&status=${row?.status}`
-                            )
-                          : null;
+                            ? navigate(
+                                `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${row?.id}&status=${row?.status}`
+                              )
+                            : null;
                       }}
                     >
                       <div className="seller-font-size-regular erp-data-sync-list-filename-subheading">

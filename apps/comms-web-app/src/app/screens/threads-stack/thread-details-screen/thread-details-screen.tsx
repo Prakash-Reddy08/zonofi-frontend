@@ -5,6 +5,7 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   useAppSelector,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   ThreadListItem,
@@ -12,6 +13,7 @@ import {
   TostMsg,
   ThreadSummary,
   TabContent,
+  GroupThreadDetails,
 } from '@zonofi/comms-threads-stack';
 import { SelectedTabEnum, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -21,16 +23,57 @@ interface threadDetailsScreenProps {
   onClose: (value: React.SetStateAction<boolean>) => void;
   isBackShow: boolean;
   onIdentifyPress: () => void;
+  channelType?: ChannelTypeEnum;
+  channelSubType?: string;
+  openSalesTeamMemberDrawer?: (
+    displayName: string,
+    phoneNumber: string
+  ) => void;
+  onAddCustomer?: (
+    id?: string,
+    displayName?: string,
+    phoneNumber?: string
+  ) => void;
+  onAddMembersClick?: () => void;
+  setTagCustomerWarningData?: ({
+    open,
+    content,
+    isLoading,
+    onConfirm,
+  }: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  }) => void;
+  setOpenAddMembersDrawer?: (args: { open: boolean; type: string }) => void;
+  setGroupCreationToast: (val: { display: boolean; message: string }) => void;
+  tagCustomerWarningData: {
+    open: boolean;
+    content: string;
+    isLoading?: boolean;
+    onConfirm: () => void;
+  };
 }
 
 export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   onClose,
   isBackShow,
   onIdentifyPress,
+  channelType,
+  channelSubType,
+  openSalesTeamMemberDrawer,
+  onAddCustomer,
+  onAddMembersClick,
+  setTagCustomerWarningData,
+  setOpenAddMembersDrawer,
+  setGroupCreationToast,
+  tagCustomerWarningData,
 }) => {
   const [selectedTab, setSelectedTab] = useState<SelectedTabEnum>(
     SelectedTabEnum.DETAILS
   );
+  const [openTabContent, setOpenTabContent] = useState<boolean>(false);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -47,15 +90,32 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   >(channel?.customers?.find((item) => item?.inviteId === channel?.customerId));
   const [selectedTeamMember, setSelectedTeamMember] =
     useState<ChannelTeamMember>();
-  const [tab, setTab] = React.useState(0);
-  const tabs = [
-    { tabName: 'Summary', tabIcon: SHARED_SVGS.otherInfoBlue },
-    { tabName: 'Details', tabIcon: SHARED_SVGS.detailsBlue },
-  ];
+  const [tab, setTab] = React.useState(
+    channelType === ChannelTypeEnum.CUSTOMERTHREAD ? 0 : 1
+  );
+  const tabs =
+    channelType === ChannelTypeEnum.CUSTOMERTHREAD
+      ? [
+          { tabName: 'Summary', tabIcon: SHARED_SVGS.otherInfoBlue },
+          { tabName: 'Details', tabIcon: SHARED_SVGS.detailsBlue },
+        ]
+      : [
+          { tabName: 'Group Details', tabIcon: '' },
+          // { tabName: 'Details', tabIcon: SHARED_SVGS.detailsBlue },
+        ];
 
   React.useEffect(() => {
     setSelectedTab(SelectedTabEnum.DETAILS);
   }, [channel?.id]);
+
+  React.useEffect(() => {
+    if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
+      setTab(0);
+    } else {
+      setTab(1);
+      setSelectedTab(SelectedTabEnum.DETAILS);
+    }
+  }, [channelType]);
 
   useEffect(() => {
     if (toastMsg) {
@@ -66,9 +126,9 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
   }, [channel?.id]);
 
   useEffect(() => {
-    actionDrawer?.subType &&
-      setSelectedTab(actionDrawer?.subType as SelectedTabEnum);
-    setTab(actionDrawer?.tab ?? 0);
+    // actionDrawer?.subType &&
+    //   setSelectedTab(actionDrawer?.subType as SelectedTabEnum);
+    // setTab(actionDrawer?.tab ?? 0);
   }, [actionDrawer]);
 
   useEffect(() => {
@@ -133,9 +193,39 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
     }
   };
 
+  console.log(tab, 'tab');
+  console.log(channelType, 'channelType');
+  console.log(selectedTab, 'selectedTab');
+
   return (
     <div className="threads-details-root">
-      {tab === 0 ? (
+      {channelType !== ChannelTypeEnum.CUSTOMERTHREAD ||
+      channelSubType === 'CUST' ? (
+        <>
+          {openTabContent ? (
+            <TabContent
+              selectedTab={selectedTab}
+              setSelectedTab={setSelectedTab}
+              onBack={() => setOpenTabContent(false)}
+            />
+          ) : (
+            <GroupThreadDetails
+              onAddCustomer={onAddCustomer}
+              setOpenAddMembersDrawer={setOpenAddMembersDrawer}
+              onAddMembersClick={onAddMembersClick}
+              onClose={onClose}
+              onIdentifyPress={onIdentifyPress}
+              openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+              selectedTab={selectedTab}
+              setOpenTabContent={setOpenTabContent}
+              setSelectedTab={setSelectedTab}
+              setTagCustomerWarningData={setTagCustomerWarningData}
+              setGroupCreationToast={setGroupCreationToast}
+              tagCustomerWarningData={tagCustomerWarningData}
+            />
+          )}
+        </>
+      ) : tab === 0 ? (
         <>
           <ThreadHeader
             onClose={onClose}
@@ -196,6 +286,10 @@ export const ThreadDetailsScreen: React.FC<threadDetailsScreenProps> = ({
                   setSelectedTab={setSelectedTab}
                   setToastMsg={setToastMsg}
                   isActive={!channel?.isLockedCustomer}
+                  channelType={channelType}
+                  openSalesTeamMemberDrawer={openSalesTeamMemberDrawer}
+                  onAddCustomer={onAddCustomer}
+                  onAddMembersClick={onAddMembersClick}
                 />
                 <Toast
                   open={toastMsg.toast}

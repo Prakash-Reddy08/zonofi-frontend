@@ -40,7 +40,6 @@ import {
   DownloadGeneratedCustomerListResponse,
   DownloadGeneratedCustomerListRequest,
   CreateCusomerBlukRequest,
-  // NewCustomerRequest,
   NewCreateCustomerResponse,
   CreateAttributeRequest,
   CreateAttributeResponse,
@@ -57,8 +56,6 @@ import {
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
-import _pickBy from 'lodash/pickBy';
-import _identity from 'lodash/identity';
 import {
   addCustomerList,
   updatePatyAccountBook,
@@ -69,19 +66,11 @@ import {
   updateMessageHistory,
   updateAllAssignedCustomers,
 } from './slice';
-import { dispatch } from '../root';
-import {
-  ListInputItemOptions,
-  TreeInputItemOptions,
-  addListInputItems,
-  addTreeInputItems,
-  mapDataToInputItems,
-} from '../filter';
+import { addListInputItems, addTreeInputItems } from '../filter/slice';
+import { ListInputItemOptions, TreeInputItemOptions } from '../filter/model';
+import { mapDataToInputItems } from '../filter/helpers';
 import { traverseFilterTree } from './helpers';
 import { getQueryParams } from '@zonofi/common';
-
-let INVITE_ID: string;
-let USER_ID: string;
 
 export const customersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -91,29 +80,15 @@ export const customersApi = Api.injectEndpoints({
         const param: any = {
           ...paramObject,
           sellerWorkspaceId: workspaceId,
-          random: Math.random(),
+          // random: Math.random(),
         };
-        const queryParams = Object.keys(param)
-          .map((key) => {
-            const qString: string[] = [];
-            if (Array.isArray(param[key])) {
-              //@ts-ignore
-              for (let index = 0; index < params[key].length; index++) {
-                const value = param[key][index];
-                qString.push(
-                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
-                );
-              }
-              return qString.join('&');
-            }
-            return `${encodeURIComponent(key)}=${encodeURIComponent(
-              param[key]
-            )}`;
-          })
-          .join('&');
+        const queryParams = getQueryParams(param);
         return {
           url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
+          headers: {
+            'cache-control': 'no-cache',
+          },
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -238,28 +213,8 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(params: CustomerSearchListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = _pickBy(
-          { ...paramObject, sellerWorkspaceId: workspaceId },
-          _identity
-        );
-        const queryParams = Object.keys(param)
-          .map((key) => {
-            const qString: string[] = [];
-            if (Array.isArray(param[key])) {
-              //@ts-ignore
-              for (let index = 0; index < params[key].length; index++) {
-                const value = param[key][index];
-                qString.push(
-                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
-                );
-              }
-              return qString.join('&');
-            }
-            return `${encodeURIComponent(key)}=${encodeURIComponent(
-              param[key]
-            )}`;
-          })
-          .join('&');
+        const param = { ...paramObject, sellerWorkspaceId: workspaceId };
+        const queryParams = getQueryParams(param);
         return {
           url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
@@ -272,17 +227,16 @@ export const customersApi = Api.injectEndpoints({
       CustomerPartyAccountRequest
     >({
       query(params: CustomerPartyAccountRequest) {
-        const { inviteId } = params;
-        INVITE_ID = inviteId;
-        dispatch(updateInviteId(inviteId));
         return {
           url: `invoiceservice/partyAccountBook/balanceBySeller`,
           method: 'GET',
           params: params,
         };
       },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
         try {
+          const { inviteId } = request;
+          dispatch(updateInviteId(inviteId));
           const { data } = await queryFulfilled;
           if (data) {
             const customer = _.first(data?.customers);
@@ -301,7 +255,7 @@ export const customersApi = Api.injectEndpoints({
             dispatch(
               updatePatyAccountBook({
                 partyAccountBook: patyAccount,
-                id: INVITE_ID,
+                id: inviteId,
               })
             );
           }
@@ -383,20 +337,19 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(params: InvoicesTableListRequest) {
         const { workspaceId, ...paramObject } = params;
-        INVITE_ID = paramObject.inviteId;
         return {
           url: `invoiceservice/invoices/${workspaceId}`,
           method: 'GET',
           params: paramObject,
         };
       },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
           dispatch(
             updateInvoices({
               invoicesListResponse: data,
-              id: INVITE_ID,
+              id: request.inviteId,
             })
           );
         } catch (err) {
@@ -454,18 +407,17 @@ export const customersApi = Api.injectEndpoints({
     }),
     getCheckinDetails: builder.query<any, { customerId: string }>({
       query(params) {
-        const { customerId } = params;
-        USER_ID = customerId;
         return {
           url: `visit`,
           method: 'GET',
           params: params,
         };
       },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+      async onQueryStarted(params, { dispatch, queryFulfilled }) {
         try {
+          const { customerId } = params;
           const { data } = await queryFulfilled;
-          dispatch(updateVisits({ visitResponse: data, id: USER_ID }));
+          dispatch(updateVisits({ visitResponse: data, id: customerId }));
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
@@ -476,8 +428,6 @@ export const customersApi = Api.injectEndpoints({
       MessageHistoryRequest
     >({
       query(params: MessageHistoryRequest) {
-        const { inviteId } = params;
-        INVITE_ID = inviteId;
         return {
           url: `https://integration.zonoapp.com/stage/reports/sms/summary`,
           method: 'GET',
@@ -487,11 +437,12 @@ export const customersApi = Api.injectEndpoints({
           },
         };
       },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+      async onQueryStarted(params, { dispatch, queryFulfilled }) {
         try {
+          const { inviteId } = params;
           const { data } = await queryFulfilled;
           dispatch(
-            updateMessageHistory({ messageHistory: data, id: INVITE_ID })
+            updateMessageHistory({ messageHistory: data, id: inviteId })
           );
         } catch (err) {
           console.log(err, 'dispatchErr');

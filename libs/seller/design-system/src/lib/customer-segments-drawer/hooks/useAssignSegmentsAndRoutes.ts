@@ -2,22 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   actionToastContent,
   AssignRouterCustomer,
-  Channel,
-  CustomerGroupTypeEnum,
   dispatch,
   Folder,
   getUserData,
   getWorkspaceId,
   MultiToastType,
-  RootCustomerGroups,
-  SubFolders,
   updateActionToastData,
-  useAddChannelMemberMutation,
   useAddGroupMemberMutation,
   useAppSelector,
-  useCreateChannelMutation,
-  useLazyGetChannelsQuery,
-  useLazyGetRoutesSegmentsQuery,
   useLazyGetAllGroupsQuery,
   FolderItem,
   CustomerGroupListItem,
@@ -83,11 +75,7 @@ export const useAssignSegmentsAndRoutes = ({
     string[]
   >([...selectedLifecycles]);
 
-  const [creatingNewChannel, setCreatingNewChannel] = useState(false);
-  const [createChannel, createChannelResponse] = useCreateChannelMutation();
-
   const [isAssigningCustomers, setIsAssigningCustomers] = useState(false);
-  const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
   const [getGroupsReq, getGroupsRes] = useLazyGetAllGroupsQuery();
   const [addGroupMemberReq, addGroupMemberRes] = useAddGroupMemberMutation();
   const clearAllSelected = () => {
@@ -143,50 +131,6 @@ export const useAssignSegmentsAndRoutes = ({
       selectedCustomerLifecycles,
     ]
   );
-
-  const createNewChannel = async (value: string) => {
-    if (!value) return;
-    const folderId = selectedTab === 0 ? routes?.id : customerSegments?.id;
-    if (!folderId) return;
-    setCreatingNewChannel(true);
-    const newChannel = await createChannel({
-      workspaceId,
-      inviteId: inviteId || '',
-      channelName: value,
-      emojiId: '',
-      folderId: folderId,
-      sellerWorkspaceId: workspaceId,
-    });
-    await getChannelsAPI({
-      inviteId,
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-    });
-    if ('data' in newChannel) {
-      const { id, channelName } = newChannel.data;
-      const actionToastContentData = actionToastContent({
-        actionPerformed: 'created',
-        entity: 'channel',
-      });
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: actionToastContentData.title,
-          description: `"${channelName}" has been successfully created`,
-          type: MultiToastType.SUCCESS,
-        })
-      );
-      if (selectedTab === 0) {
-        setSelectedCustomerRoutes([...selectedCustomerRoutes, id]);
-      } else if (selectedTab === 1) {
-        setSelectedCustomerSegments([...selectedCustomerSegments, id]);
-      } else {
-        setSelectedCustomerLifecycles([...selectedCustomerLifecycles, id]);
-      }
-      setAddText('');
-      setCreatingNewChannel(false);
-    }
-  };
 
   const filterFolderByName = (
     folders: FolderItem[],
@@ -333,8 +277,8 @@ export const useAssignSegmentsAndRoutes = ({
       type === 'routes'
         ? setSelectedCustomerRoutes
         : type === 'lifecycle'
-        ? setSelectedCustomerLifecycles
-        : setSelectedCustomerSegments;
+          ? setSelectedCustomerLifecycles
+          : setSelectedCustomerSegments;
     if (select) {
       setter((prev) => (type === 'lifecycle' ? [id] : [...prev, id]));
     } else {
@@ -342,12 +286,6 @@ export const useAssignSegmentsAndRoutes = ({
     }
   };
   useEffect(() => {
-    getChannelsAPI({
-      inviteId: inviteIdExt ? inviteIdExt : inviteId,
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-    });
-
     getGroupsReq({
       sellerWorkspaceId: workspaceId,
       customerGroupTypes: ['ROUTE', 'SEGMENT', 'CUSTOMER_LIFE_CYCLE'],
@@ -441,12 +379,9 @@ export const useAssignSegmentsAndRoutes = ({
     toggleSelectedSegments,
     addCustomersToChannels,
     isAssigningCustomers,
-    createNewChannel,
-    createChannelResponse,
     setSearchText,
     addText,
     setAddText,
-    creatingNewChannel,
     routeFolders,
     routeGroups,
     segmentFolders,

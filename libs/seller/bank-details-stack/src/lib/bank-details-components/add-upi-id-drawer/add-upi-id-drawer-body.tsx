@@ -3,6 +3,7 @@ import { ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import { AddUpiIdsErrors, UpiIds } from '../common/interface';
 import './add-upi-id-drawer.scss';
+import { getPhoneMaxLength } from '@zonofi/common';
 
 interface AddUpiIdDrawerBodyProps {
   companyName: string;
@@ -144,10 +145,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
                 color: 'red',
               },
             }}
-            inputFieldProps={{
-              name: 'mobileNo',
-              maxLength: 15,
-            }}
+            maxLength={getPhoneMaxLength()}
           />
         </div>
       </div>

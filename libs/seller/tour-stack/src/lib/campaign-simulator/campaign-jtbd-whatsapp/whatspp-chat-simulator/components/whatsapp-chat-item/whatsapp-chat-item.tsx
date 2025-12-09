@@ -97,11 +97,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       ? ERPMessageType.outstanding_qa
       : ERPMessageType.outstanding_prod;
 
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
     bannerData,
-    TemplateComponents(variant)
-  );
+    templateUI: TemplateComponents(variant),
+  });
   const isTourActive = useAppSelector(getIsTourActive);
   const [feedback, setFeedback] = useState<'good' | 'bad'>();
   const [showFeedbackButtons, setShowFeedbackButtons] = useState<boolean>(true);
@@ -251,8 +252,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               feedback === 'bad'
                 ? { display: 'none' }
                 : feedback === 'good'
-                ? { backgroundColor: '#2ABB7F', color: '#ffffff' }
-                : {}
+                  ? { backgroundColor: '#2ABB7F', color: '#ffffff' }
+                  : {}
             }
             onClick={() => {
               if (!feedback) {
@@ -277,8 +278,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               feedback === 'good'
                 ? { display: 'none' }
                 : feedback === 'bad'
-                ? { backgroundColor: '#E35A38', color: '#ffffff' }
-                : {}
+                  ? { backgroundColor: '#E35A38', color: '#ffffff' }
+                  : {}
             }
             onClick={() => {
               if (!feedback) {

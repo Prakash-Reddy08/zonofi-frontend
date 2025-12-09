@@ -1,7 +1,6 @@
 import React from 'react';
 import './payment-customer-info.scss';
 import { isEmpty } from 'lodash';
-import { View, Text } from '../../common';
 import { getPaymentStatusIcon } from '../helper';
 import { StatusBadge } from '../../components';
 import { getPaymentStatusStyle, getPaymentStatusText } from '../../helper';
@@ -20,24 +19,24 @@ export const PaymentCustomerInfo: React.FC<PaymentCustomerInfoProps> = ({
   if (isEmpty(paymentCustInfo)) return null;
 
   return (
-    <View className="payment-card-view">
-      <View className="payment-card-view--left">
+    <div className="payment-card-view">
+      <div className="payment-card-view--left">
         <img src={getPaymentStatusIcon(paymentCustInfo?.status ?? '')} />{' '}
-        <View className="payment-card-text">
-          <Text className="payment-card-text--ref font-semibold">
+        <div className="payment-card-text">
+          <span className="payment-card-text--ref font-semibold">
             {paymentCustInfo?.paymentRefCode ?? 'N/A'}
-          </Text>
+          </span>
           {paymentCustInfo?.customerName && (
-            <Text className="payment-card-text--customer font-semibold">
+            <span className="payment-card-text--customer font-semibold">
               {`By ${paymentCustInfo?.customerName}`}
-            </Text>
+            </span>
           )}
-        </View>
-      </View>
+        </div>
+      </div>
       <StatusBadge
         status={getPaymentStatusText(paymentCustInfo?.status ?? '')}
         style={getPaymentStatusStyle(paymentCustInfo?.status ?? '')}
       />
-    </View>
+    </div>
   );
 };

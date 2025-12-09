@@ -6,18 +6,12 @@ import { AddSegment } from '../add-segment/add-segment';
 
 interface SearchOrAddSegmentProps {
   searchText: string;
-  onAddRoute: (value: string) => void;
-  isAdding: boolean;
   selectedTab: number;
-  addText: string;
   setSearchText: React.Dispatch<React.SetStateAction<string>>;
   setAddText: React.Dispatch<React.SetStateAction<string>>;
 }
 export const SearchOrAddSegment: React.FC<SearchOrAddSegmentProps> = ({
-  onAddRoute,
-  isAdding,
   searchText,
-  addText,
   setSearchText,
   setAddText,
   selectedTab,
@@ -42,9 +36,7 @@ export const SearchOrAddSegment: React.FC<SearchOrAddSegmentProps> = ({
           onChange={(value) => {
             setSearchText(value);
           }}
-          placeHolder={`Search ${
-            selectedTab === 0 ? 'routes' : 'customer segment'
-          }`}
+          placeHolder={`Search ${selectedTab === 0 ? 'routes' : 'customer segment'}`}
           value={searchText}
         />
       ) : (

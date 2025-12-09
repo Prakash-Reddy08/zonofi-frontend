@@ -33,7 +33,7 @@ import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
 export const useOrderDetailsApi = ({
   orderId,
 }: {
-  orderId: string | undefined;
+  orderId: string | number | undefined;
 }) => {
   const navigate = useNavigate();
   const [lineActionType, setLineActionType] =
@@ -318,5 +318,6 @@ export const useOrderDetailsApi = ({
     currentOrderId,
     onApplyDiscount,
     onReplacePress,
+    isLoading: pODetailsApiResponse?.isLoading || false,
   };
 };

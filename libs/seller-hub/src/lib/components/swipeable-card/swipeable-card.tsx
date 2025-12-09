@@ -12,6 +12,7 @@ interface SwipeableCardProps {
   rightButton?: SwipeButtons;
   className?: string;
   swipeableClassName?: string;
+  isSwipeDisabled?: boolean;
 }
 
 type Props = PropsWithChildren<SwipeableCardProps>;
@@ -22,6 +23,7 @@ export const SwipeableCard: React.FC<Props> = ({
   swipeableClassName = '',
   leftButton,
   rightButton,
+  isSwipeDisabled = false,
 }) => {
   const {
     ref,
@@ -33,13 +35,15 @@ export const SwipeableCard: React.FC<Props> = ({
     handleTouchMove,
   } = useSwipeableCard({ leftButton, rightButton });
 
+  const effectiveTranslateX = isSwipeDisabled ? 0 : translateX;
+
   return (
     <div ref={ref} className={`swipeable-card-container ${swipeableClassName}`}>
-      {leftButton && (
+      {!isSwipeDisabled && leftButton && (
         <div
           className="buttons-container left"
           style={{
-            display: translateX <= 0 ? 'none' : 'flex',
+            display: effectiveTranslateX <= 0 ? 'none' : 'flex',
             width: leftButton.buttonWidth,
           }}
         >
@@ -54,11 +58,12 @@ export const SwipeableCard: React.FC<Props> = ({
           </SwipeableCardButton>
         </div>
       )}
-      {rightButton && (
+
+      {!isSwipeDisabled && rightButton && (
         <div
           className="buttons-container right"
           style={{
-            display: translateX >= 0 ? 'none' : 'flex',
+            display: effectiveTranslateX >= 0 ? 'none' : 'flex',
             width: rightButton.buttonWidth,
           }}
         >
@@ -76,14 +81,16 @@ export const SwipeableCard: React.FC<Props> = ({
       <div
         className={className}
         style={{
-          transform: `translateX(${translateX}px)`,
+          transform: `translateX(${effectiveTranslateX}px)`,
           transition: isDragging
             ? 'none'
             : 'transform 0.25s cubic-bezier(.2,1,.3,1)',
         }}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
+        {...(!isSwipeDisabled && {
+          onTouchStart: handleTouchStart,
+          onTouchMove: handleTouchMove,
+          onTouchEnd: handleTouchEnd,
+        })}
         onClick={resetCard}
       >
         {children}

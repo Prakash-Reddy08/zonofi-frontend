@@ -10,7 +10,7 @@ import './message-actions.scss';
 import { colors } from '@zonofi/common';
 import { ChatSVGS } from '@zonofi/chats-common';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
-import { useOuterClick } from '../helpers';
+import { useOuterClick } from '@zonofi/shared';
 
 interface MessageActionsWebProps extends MessageActionProps {
   actionsLoading: boolean;
@@ -93,10 +93,10 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             ...(variant === 'sender'
               ? { right: 0 }
               : showGroupMessages
-              ? { right: 0 }
-              : msgCardWidth < pickerContainerWidth
-              ? { left: '33px' }
-              : { right: 0 }),
+                ? { right: 0 }
+                : msgCardWidth < pickerContainerWidth
+                  ? { left: '33px' }
+                  : { right: 0 }),
           }}
           ref={pickerContainerRef}
         >
@@ -230,9 +230,19 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
                   }),
             }}
           >
-            {actionsSection2?.map((action, index) => (
-              <ActionItem key={index} {...action} />
-            ))}
+            {actionsSection2?.map((action, index) => {
+              const { onPress, ...restAction } = action;
+              return (
+                <ActionItem
+                  onPress={() => {
+                    onPress?.();
+                    setLoadMoreActionsClicked(false);
+                  }}
+                  key={index}
+                  {...restAction}
+                />
+              );
+            })}
           </div>
         )}
       </>

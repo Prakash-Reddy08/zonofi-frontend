@@ -97,6 +97,8 @@ interface CustomerListProps {
   setBulkInvite?: React.Dispatch<React.SetStateAction<boolean>>;
   setAssignSegments?: React.Dispatch<React.SetStateAction<boolean>>;
   setRemoveSegments?: React.Dispatch<React.SetStateAction<boolean>>;
+  removeCustomers?: boolean;
+  setRemoveCustomers?: React.Dispatch<React.SetStateAction<boolean>>;
   assignSegments?: boolean;
   removeSegments?: boolean;
   refreshCustomerScreen?: () => void;
@@ -130,6 +132,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setAssignSegments,
   setRemoveSegments,
   assignSegments,
+  setRemoveCustomers,
+  removeCustomers,
   removeSegments,
   refreshCustomerScreen,
   setSelectedAction,
@@ -483,8 +487,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 uri: !notInvited
                   ? SVGS.CheckBoxGrey
                   : isChecked
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck,
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
               }}
               style={[
                 {
@@ -494,7 +498,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               ]}
             />
           </TouchableOpacity>
-        ) : assignSegments || removeSegments ? (
+        ) : assignSegments || removeSegments || removeCustomers ? (
           <div
             onClick={() => {
               if (isChecked) {
@@ -807,8 +811,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           title: isLedgerFlow
             ? 'Go to Ledger'
             : isCfaReturnsToManualOrUploadReturnFlow
-            ? 'Place Return'
-            : 'Place Order',
+              ? 'Place Return'
+              : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -1006,18 +1010,17 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       selectedRows?.length === customersList?.length
         ? SVGS.Checked
         : selectedRows?.length > 0
-        ? SVGS.Neutral
-        : SVGS.DefaultCheck,
+          ? SVGS.Neutral
+          : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedRows?.length > 0) {
         setSelectedRows([]);
       } else {
-        console.log('invite', bulkInvite, assignSegments);
         if (bulkInvite) {
           setSelectedRows(
             customersList?.filter((x) => x?.status === 'N') || []
           );
-        } else if (assignSegments || removeSegments) {
+        } else if (assignSegments || removeSegments || removeCustomers) {
           setSelectedRows(customersList || []);
         }
       }
@@ -1031,7 +1034,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     setSortDirection,
     SVGS.sortbyIcon,
     () => {},
-    bulkInvite || assignSegments || removeSegments ? checkboxData : undefined
+    bulkInvite || assignSegments || removeSegments || removeCustomers
+      ? checkboxData
+      : undefined
   );
 
   const inviteAll = (type: string) => {

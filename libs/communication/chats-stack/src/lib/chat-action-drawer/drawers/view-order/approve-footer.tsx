@@ -17,12 +17,12 @@ import {
   OrderDiscount,
   updateCurrentTooltipIndex,
   getIsJTBDTourActive,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, SHARED_SVGS, CustomSvg } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef } from 'react';
 import { OrderData, OrderDataLine } from './interface';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
 
 export interface OrderSummaryDetails {

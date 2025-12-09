@@ -1,19 +1,47 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './zo-sync-install-view.scss';
-import { ZoButton } from '@zonofi/zo-components';
 import {
+  ZoButton,
+  ZoSwitch,
+  ZoInputText,
+  ZoToast,
+} from '@zonofi/zo-components';
+import {
+  AllInclusiveTable,
   SHARED_PNGS,
   SHARED_SVGS,
   getDocumentAsync,
   useOuterClick,
 } from '@zonofi/shared';
 import {
+  ColumnConfig,
   MasterEnum,
   getWorkspaceId,
   useAppSelector,
   useLazyGetColumnMappingStatusQuery,
   useLazyGetSFTPCredentialsQuery,
 } from '@zonofi/seller-rtk-store';
+import Popup from 'reactjs-popup';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import moment from 'moment';
+
+const pdfDropdownOptions = [
+  {
+    value: 'invoice',
+    label: 'Invoice',
+    icon: SHARED_SVGS.Invoice,
+  },
+  {
+    value: 'dispatch',
+    label: 'Dispatch Note',
+    icon: SHARED_SVGS.TruckDispatch,
+  },
+  {
+    value: 'payment',
+    label: 'Payment Receipt',
+    icon: SHARED_SVGS.PaymentReceiptOutline,
+  },
+];
 const dropdownOptions = [
   {
     value: MasterEnum.CUSTOMER_MASTER,
@@ -50,33 +78,37 @@ interface ZoSyncInstallViewProps {
   onFileUpload: (file: File, selectedOption?: MasterEnum) => void;
   onZoSyncDownload: () => void;
   isInvoiceUploaded?: boolean;
-  onClickInvoiceUpload: () => void;
+  onOpenPdfPreview: (type: string) => void;
   onClickGenerateSftpCredentials: () => void;
   getSFTPCredentialsAPIResponse?: ReturnType<
     typeof useLazyGetSFTPCredentialsQuery
   >[1];
+  openPdfUpload: (type: string) => void;
 }
 export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   onFileUpload,
   onZoSyncDownload,
-  isInvoiceUploaded,
-  onClickInvoiceUpload,
+  onOpenPdfPreview,
   onClickGenerateSftpCredentials,
   getSFTPCredentialsAPIResponse,
+  openPdfUpload,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [isInvalidFile, setIsInvalidFile] = useState<boolean>(false);
+  const [dedupeEnabled, setDedupeEnabled] = useState(false);
+  const [uniqueIdentifier, setUniqueIdentifier] = useState('');
+  const [showToast, setShowToast] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getColumnMappingStatusAPI, getColumnMappingStatusAPIResponse] =
     useLazyGetColumnMappingStatusQuery();
   const noOfMappedStructuredColumns =
     getColumnMappingStatusAPIResponse?.data?.structuredColumnMappingStats?.filter(
       (item) => item.isMapped
-    ).length || 0;
+    )?.length || 0;
   const noOfMappedUnstructuredColumns =
     getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats?.filter(
       (item) => item.isMapped
-    ).length || 0;
+    )?.length || 0;
   const openFileSelector = (value: MasterEnum) => {
     getDocumentAsync({
       type: acceptedFileTypes.join(','),
@@ -117,6 +149,8 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
         return 'Customer';
       case MasterEnum.PRODUCT_MASTER:
         return 'Product';
+      case MasterEnum.DISPATCH_INBOUND:
+        return 'Dispatch';
       case MasterEnum.INVOICE_INBOUND:
         return 'Invoice';
       case MasterEnum.LEDGER_DETAILS:
@@ -137,6 +171,61 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
         return '';
     }
   };
+  const columnConfig: Record<any, ColumnConfig> = {
+    masterName: {
+      name: 'Master',
+    },
+    lastUpdatedAt: {
+      name: 'Last Updated At',
+    },
+    viewAction: {
+      name: 'Action',
+      alignment: 'flex-end',
+      isComponent: true,
+    },
+  };
+  const columns = useReactTableCell(columnConfig);
+
+  const columnData = useMemo(() => {
+    return (
+      getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats
+        ?.filter((item) => item.isMapped)
+        ?.map((item) => {
+          let type = '';
+          switch (item.master) {
+            case MasterEnum.INVOICE_INBOUND:
+              type = 'Invoice';
+              break;
+            case MasterEnum.DISPATCH_INBOUND:
+              type = 'Dispatch';
+              break;
+            case MasterEnum.LEDGER_DETAILS:
+              type = 'payment';
+              break;
+            default:
+              break;
+          }
+          return {
+            masterName: masterToName(item.master),
+            lastUpdatedAt: item?.lastUpdatedAt
+              ? moment(item?.lastUpdatedAt).format('DD-MM-YYYY')
+              : '-',
+            viewAction: (
+              <ZoButton
+                className="view-mapping-btn"
+                style={{ width: 'max-content', border: 'none' }}
+                label={'View Mapping'}
+                onClick={() => {
+                  onOpenPdfPreview(type?.toLowerCase());
+                }}
+                size="small"
+                variant="secondary"
+              />
+            ),
+          };
+        }) || []
+    );
+  }, [getColumnMappingStatusAPIResponse]);
   useEffect(() => {
     let timeout: any;
     if (isInvalidFile) {
@@ -242,27 +331,99 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
                 document-based data.
               </div>
             </div>
-            <ZoButton
-              onClick={onClickInvoiceUpload}
-              label={isInvoiceUploaded ? 'View Mapping' : 'Upload'}
-              startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
-              style={{ width: '120px' }}
-            />
+            <Popup
+              trigger={
+                <div className="upload-pdf-button primary-font-regular">
+                  <img src={SHARED_SVGS.UploadWhiteIcon} alt="" />
+                  Upload
+                </div>
+              }
+              arrow={false}
+              position="bottom right"
+              on="click"
+              closeOnDocumentClick
+              contentStyle={{ marginTop: '4px' }}
+            >
+              <div className="upload-pdf-button-options">
+                {pdfDropdownOptions?.map((option) => (
+                  <div
+                    key={option.value}
+                    className="upload-pdf-button-options-option primary-font-regular"
+                    onClick={() => {
+                      openPdfUpload(option.value);
+                    }}
+                  >
+                    <img src={option.icon} alt="" width={24} />
+                    {option.label}
+                  </div>
+                ))}
+              </div>
+            </Popup>
           </div>
-          <div className="zo-sync-install-view-card-divider"></div>
-          {noOfMappedUnstructuredColumns > 0 && (
-            <div className="zo-sync-install-view-card-bottom primary-font-regular">
-              <img src={SHARED_SVGS.ScannIcon} alt="" />
-              Scanning done for:
-              <div className="mapping-status-tags">
-                {getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats
-                  ?.filter((data) => data?.isMapped)
-                  ?.map((data) => (
-                    <div className="mapping-status-tag primary-font-semibold">
-                      <img src={SHARED_SVGS.TickDoneCheckGreen} alt="" />
-                      {masterToName(data?.master)}
-                    </div>
-                  ))}
+          {(columnData?.length || 0) > 0 && (
+            <AllInclusiveTable
+              columns={columns}
+              data={columnData}
+              wrapperClassName={'fixActionColumn zoho-install-view-table'}
+            />
+          )}
+        </div>
+        <div
+          className="zo-sync-install-view-card vertical"
+          style={{ display: 'none' }}
+        >
+          <div className="zo-sync-install-view-card-top">
+            <img src={SHARED_SVGS.DeduplicationSetupIcon} width={40} alt="" />
+            <div className="zo-sync-install-view-card-content">
+              <div className="zo-sync-install-view-card-content-heading primary-font-semibold">
+                Deduplication Setup
+              </div>
+              <div className="zo-sync-install-view-card-content-description primary-font-regular">
+                To enable deduplication, customers must provide their unique
+                identifier/deduplication key, which could be Firm name, Mobile
+                number, Other customer specified number
+              </div>
+            </div>
+            <div className="toggleSwitch-button primary-font-regular">
+              <ZoSwitch
+                checked={dedupeEnabled}
+                onClick={() => setDedupeEnabled(!dedupeEnabled)}
+                color="#2ABB7F"
+              />
+            </div>
+          </div>
+          {dedupeEnabled && (
+            <div className="zo-sync-install-view-card-content-bottom primary-font-regular">
+              <div className="zo-sync-install-view-card-divider"></div>
+              <div className="uniqueIdentifierSec">
+                <div className="custSec">
+                  <img src={SHARED_SVGS.AddCustomerIcon} alt="" />
+                  Customers
+                </div>
+                <div className="fieldSection">
+                  <ZoInputText
+                    title=""
+                    name="uniqueIdentifier"
+                    placeholder="Enter Unique Identifier"
+                    value={uniqueIdentifier}
+                    onBlur={(val) => setUniqueIdentifier(val)}
+                    inputFieldProps={{
+                      style: {},
+                    }}
+                  />
+                  <ZoButton
+                    label="Save"
+                    size="small"
+                    variant="secondary"
+                    onClick={() => {
+                      console.log('Saved:', uniqueIdentifier);
+                      setShowToast(true);
+                    }}
+                    style={{
+                      border: 'none',
+                    }}
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -316,6 +477,13 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
           />
         </div>
       </div>
+      <ZoToast
+        toastMessage="Unique identifier saved for customers"
+        displayToast={showToast}
+        type="success"
+        toastTime={2}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

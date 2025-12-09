@@ -21,7 +21,10 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Threads',
       section: 'section1',
-      activePaths: [ALL_ROUTES.THREAD_BASE_ROUTE.path],
+      activePaths: [
+        ALL_ROUTES.THREAD_BASE_ROUTE.path,
+        ALL_ROUTES.THREAD_GROUPS_ROUTE.path,
+      ],
     },
     {
       key: 'grow',
@@ -313,6 +316,15 @@ export const SecondarySidebar: Record<
       activePaths: [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path],
     },
     {
+      key: 'botSetting',
+      section: 'section1',
+      displayText: 'Chat Widget',
+      permissions: [],
+      icon: 'ChatWidgetIcon',
+      path: ALL_ROUTES.WHATSAPP_BOT_SETTING.path,
+      activePaths: [ALL_ROUTES.WHATSAPP_BOT_SETTING.path],
+    },
+    {
       key: 'import',
       section: 'section1',
       displayText: 'Apps',
@@ -364,7 +376,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'FileManager',
       path: ALL_ROUTES.FILE_MANAGER.path,
-      activePaths: [ALL_ROUTES.FILE_MANAGER.path],
+      activePaths: [ALL_ROUTES.FILE_MANAGER.path, ALL_ROUTES.PDF_TEMPLATE.path],
     },
     // {
     //   key: 'gstPortal',

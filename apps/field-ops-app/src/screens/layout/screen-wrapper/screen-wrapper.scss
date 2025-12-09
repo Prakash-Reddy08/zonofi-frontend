@@ -1,0 +1,38 @@
+.screen-container {
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--gray-100);
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--black);
+  overflow: visible;
+}
+
+.screen-children {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  position: relative;
+  padding-bottom: 16px;
+  transition: transform 0.2s ease;
+  scrollbar-width: none;
+
+  &.no-scroll {
+    display: flex;
+    flex-direction: column !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: auto !important;
+  }
+}

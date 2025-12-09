@@ -1,8 +1,7 @@
 import React from 'react';
 import './pricing-screen.scss';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
-  View,
   SVGS,
   EmptyStateView,
   CustomerCard,
@@ -13,8 +12,8 @@ import {
   SELLER_WEBAPP_ROUTES,
   HeaderCard,
   CustomerSkeleton,
-  Text,
   EndListView,
+  useScroll,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
@@ -44,6 +43,9 @@ export const PricingScreen: React.FC = () => {
     isEndOfList,
   } = usePricingData(pathname);
 
+  const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
+    useScroll();
+
   return (
     <>
       <BaseLayout
@@ -61,9 +63,16 @@ export const PricingScreen: React.FC = () => {
             placeholderText: texts.searchPlaceholder,
           },
         }}
-        screenProps={{ onScroll }}
+        screenProps={{ disableScroll: true }}
       >
-        <View className="customer-pricing-container">
+        <div
+          className="customer-pricing-container"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          ref={scrollRef}
+          onScroll={onScroll}
+        >
           <HeaderCard
             title={texts.selectHeading}
             subtitle={texts.selectSubHeading}
@@ -72,7 +81,7 @@ export const PricingScreen: React.FC = () => {
           {isLoading ? (
             <CustomerSkeleton className="pricing-skeleton-view" />
           ) : (
-            <View
+            <div
               className={`customer-list-container ${
                 selectedItems ? 'with-padding-bottom' : ''
               }`}
@@ -87,14 +96,14 @@ export const PricingScreen: React.FC = () => {
                   {showSearch &&
                     typeof debouncedSearchValue === 'string' &&
                     debouncedSearchValue?.length > 0 && (
-                      <Text className="customer-list-container--search-results font-regular">
+                      <span className="customer-list-container--search-results font-regular">
                         {customerOrCfaData?.length} result
                         {customerOrCfaData?.length > 1 ? 's' : ''} found for "
-                        <Text className="font-semibold">
+                        <span className="font-semibold">
                           {debouncedSearchValue}
-                        </Text>
+                        </span>
                         "
-                      </Text>
+                      </span>
                     )}
                   {customerOrCfaData.map((item, index) => (
                     <CustomerCard
@@ -116,12 +125,12 @@ export const PricingScreen: React.FC = () => {
                   {isEndOfList && <EndListView />}
                 </>
               )}
-            </View>
+            </div>
           )}
-        </View>
+        </div>
       </BaseLayout>
       {selectedItems && (
-        <View className="customer-pricing-button-view">
+        <div className="customer-pricing-button-view">
           <CommonButton
             text="Next"
             onPress={() => {
@@ -140,7 +149,7 @@ export const PricingScreen: React.FC = () => {
             }}
             loading={false}
           />
-        </View>
+        </div>
       )}
     </>
   );

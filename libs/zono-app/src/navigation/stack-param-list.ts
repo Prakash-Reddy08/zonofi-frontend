@@ -81,23 +81,12 @@ export type RootStackNavProps<T extends keyof RootStackParamList> = {
  * @property OnboardingScreen - Screen for onboarding new users.
  * @property LoginScreen - Login screen parameters.
  * - `errorState` (optional): An object containing details about an authentication error.
- * @property OtpScreen - OTP screen parameters.
- * - `inputValue` (optional): The user's input value, such as an OTP code.
- * - `isMobile`: Indicates whether the channel is mobile.
- * - `mfaStatus` (optional): The multi-factor authentication status.
- * - `notAvailableChannel` (optional): Specifies an unavailable channel ('email' or 'mobile').
  * @property PrincipleInviteScreen - Screen for managing principal invites.
  */
 export type AuthStackParamList = {
   OnboardingScreen: undefined;
   LoginScreen?: {
     errorState?: AuthErrorState;
-  };
-  OtpScreen: {
-    inputValue?: string;
-    isMobile: boolean;
-    mfaStatus?: boolean;
-    notAvailableChannel?: 'email' | 'mobile';
   };
   PrincipleInviteScreen: undefined;
 };
@@ -185,7 +174,7 @@ export type BottomNavigationStackParamList = {
  *   - The type of the route prop corresponds to the navigation parameters defined in BottomNavigationStackParamList for the given screen.
  */
 export type BottomNavigationStackNavProps<
-  T extends keyof BottomNavigationStackParamList
+  T extends keyof BottomNavigationStackParamList,
 > = {
   navigation: NativeStackNavigationProp<BottomNavigationStackParamList, T>;
   route: RouteProp<BottomNavigationStackParamList, T>;
@@ -230,7 +219,7 @@ export type PrincipalSideBarStackParamList = {
  *   - The type of the route prop corresponds to the navigation parameters defined in PrincipalSideBarStackParamList for the given screen.
  */
 export type PrincipalSideBarStackNavProps<
-  T extends keyof PrincipalSideBarStackParamList
+  T extends keyof PrincipalSideBarStackParamList,
 > = {
   navigation: NativeStackNavigationProp<PrincipalSideBarStackParamList, T>;
   route: RouteProp<PrincipalSideBarStackParamList, T>;
@@ -557,6 +546,10 @@ export type ThreadsStackParamList = {
       address?: string;
     };
   };
+  ConversationDetailsScreen: {
+    conversationId: string;
+    isNotification?: boolean;
+  };
 };
 
 /**
@@ -710,7 +703,7 @@ export type SellerActionStackParamList = {
  */
 
 export type SellerActionStackNavProps<
-  T extends keyof SellerActionStackParamList
+  T extends keyof SellerActionStackParamList,
 > = {
   navigation: NativeStackNavigationProp<SellerActionStackParamList, T>;
   route: RouteProp<SellerActionStackParamList, T>;
@@ -754,7 +747,7 @@ export type BuyerToSellerStackParamList = {
  *   - The type of the route prop corresponds to the navigation parameters defined in BuyerToSellerStackParamList for the given screen.
  */
 export type BuyerToSellerStackNavProps<
-  T extends keyof BuyerToSellerStackParamList
+  T extends keyof BuyerToSellerStackParamList,
 > = {
   navigation: NativeStackNavigationProp<BuyerToSellerStackParamList, T>;
   route: RouteProp<BuyerToSellerStackParamList, T>;
@@ -768,14 +761,18 @@ export type BuyerToSellerStackNavProps<
  *
  */
 export type CampaignStackParamList = {
-  CampaignDetailsScreen: { id: string; fromScreen?: string; metric?: string };
+  CampaignDetailsScreen: {
+    id: string;
+    fromScreen?: string;
+    isMediaVisible?: boolean;
+  };
   PromotionsSearchScreen: undefined;
   CampaignOrderScreen: { id: string };
   SelectCampaignTemplateScreen: { fromScreen?: string };
-  CreateCampaignViaTemplate: { campaignId?: string; isEdit?: boolean };
-  CampaignProductScreen: { campaignId?: string; isEdit?: boolean };
-  CampaignCustomerScreen: { campaignId?: string; isEdit?: boolean };
-  CampaignReviewScreenViaTemplate: { campaignId?: string; isEdit?: boolean };
+  CreateCampaignViaTemplate: { campaignId?: string };
+  CampaignProductScreen: { campaignId?: string };
+  CampaignCustomerScreen: { campaignId?: string };
+  CampaignReviewScreenViaTemplate: { campaignId?: string };
 };
 /**
  * @description

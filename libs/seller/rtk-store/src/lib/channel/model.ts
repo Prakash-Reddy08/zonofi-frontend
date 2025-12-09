@@ -1,7 +1,7 @@
-import { MessagePayload } from '@zonofi/common';
+import { MessagePayload, WhatsappTemplateData } from '@zonofi/common';
 import { CustomerSearchResponse } from '../customers';
-import { OrderImportSourceEnum } from '../helpers';
 import { IssueRole } from '../thread';
+import { OrderImportSourceEnum } from '../utils/helpers/enum';
 
 export interface AddChannelMemberRequest {
   userId: string;
@@ -15,6 +15,17 @@ export interface AddChannelMemberRequest {
   numOfMember?: number;
   showToast?: boolean;
   isIssueRoleChange?: boolean;
+}
+
+export interface AddChannelMemberNonPlatformRequest {
+  nonPlatformMemberId: string;
+  sellerWorkspaceId: string;
+  payload: {
+    channelId: string;
+    teamMemberId?: string;
+    customerId?: string;
+    userId?: string;
+  };
 }
 
 export interface RemoveChannelMemberRequest {
@@ -219,6 +230,8 @@ export interface ChannelDetails {
   lastVisitedTimeToken: string;
   beatPlanScheduleCustomerId?: string;
   beatPlanScheduleRouteId?: string;
+  nonPlatformMembers?: NonPlatformMembers[];
+  waProvider?: string;
 }
 
 export interface ThreadTagListItem {
@@ -226,6 +239,8 @@ export interface ThreadTagListItem {
   color: string;
   backgroundColor: string;
   icon?: string;
+  isMarginTop?: boolean;
+  isMarginBottom?: boolean;
 }
 
 export interface CustomerTeam {
@@ -245,6 +260,7 @@ export interface CustomerTeam {
   status: string;
   updatedDate: string;
   userType: string | null;
+  phoneNumber?: string;
 }
 
 export interface ChannelCustomer {
@@ -257,10 +273,12 @@ export interface ChannelCustomer {
   phone?: string;
   employeeName?: string;
   team?: CustomerTeam[];
+  phoneNumber?: string;
 }
 
 export interface ChannelTeamMember {
   teamMemberRole?: any;
+  id?: string;
   inviteId: string;
   employeeCode?: string;
   employeeName?: string;
@@ -273,6 +291,8 @@ export interface ChannelTeamMember {
   phone?: string;
   issueRole?: IssueRole;
   companyName?: string;
+  userType?: string;
+  phoneNumber?: string;
 }
 
 export interface CompanyTeamMembers {
@@ -284,6 +304,22 @@ export interface CompanyTeamMembers {
   inviteId: string;
   stateName: string;
   role?: string;
+  phoneNumber?: string;
+}
+
+export interface NonPlatformMembers {
+  id: string;
+  waMemberId: string;
+  phone: string;
+  phoneNumber: string;
+  displayName: string;
+  userId: string;
+  role: string;
+  issueRole: IssueRole;
+  customerId: string;
+  teamMemberId: string;
+  userType: any;
+  avatar: any;
 }
 
 export interface MoveChannelRequest {
@@ -346,16 +382,6 @@ export interface GetWhatsappTemplateResponse {
   data: WhatsappTemplateData;
 }
 
-export interface WhatsappTemplateData {
-  name: string;
-  components: TemplateComponent[];
-  language: string;
-  status: string;
-  category: string;
-  id: string;
-  isCustomized?: boolean;
-}
-
 export interface GetCampaignCustomTemplatesRequest {
   sellerWorkspaceId: string;
   searchName?: string;
@@ -374,11 +400,75 @@ interface LogZoAIActionsRequestBody {
 
 export interface PublishMessagePayload {
   sellerWorkspaceId: string;
-  isInternalNote?: boolean;
+  conversationId?: string;
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
-  conversationId?: string;
+  isInternalNote?: boolean;
+}
+
+export interface PublishMessageToBotPayload {
+  object: string;
+  entry: {
+    id: string;
+    changes: {
+      field: string;
+      value: {
+        messaging_product: string;
+        metadata: {
+          display_phone_number: string;
+          phone_number_id: string;
+        };
+        contacts?: {
+          profile: {
+            name: string;
+          };
+          wa_id: string;
+        }[];
+        messages?: {
+          from: string;
+          id: string;
+          timestamp: string;
+          text?: {
+            body: string;
+          };
+          type: string;
+        }[];
+      };
+    }[];
+  }[];
+}
+
+export interface PublishMessageToBotPayload {
+  object: string;
+  entry: {
+    id: string;
+    changes: {
+      field: string;
+      value: {
+        messaging_product: string;
+        metadata: {
+          display_phone_number: string;
+          phone_number_id: string;
+        };
+        contacts?: {
+          profile: {
+            name: string;
+          };
+          wa_id: string;
+        }[];
+        messages?: {
+          from: string;
+          id: string;
+          timestamp: string;
+          text?: {
+            body: string;
+          };
+          type: string;
+        }[];
+      };
+    }[];
+  }[];
 }
 
 export interface PreviewWhatsAppSyncRequest {
@@ -604,6 +694,7 @@ export interface ListMessageBotsData {
   updatedAt: string;
   icon: any;
   name: string;
+  code?: string;
   folderId: any;
   publicId?: string;
   description?: string;
@@ -694,19 +785,20 @@ export interface UpdateMessageBotSettingRequest {
   body: {
     name?: string;
     intent?: string;
+    botCode?: string;
     settings?: {
       whatsApp?: {
         isEnabled?: boolean;
         sessionExpiryTimeout?: number;
         startCondition?: {
-          logicalOperator: string;
+          logicalOperator: string | null;
           comparisons: DefaultBotSettingsOptionInfo[];
         };
         audience?: {
           operator: DefaultBotOperatorEnum;
-          segments: { id: string; name: string }[];
-          channels: { id: string; name: string }[];
-          customers: {
+          segments?: { id: string; name: string }[];
+          channels?: { id: string; name: string }[];
+          customers?: {
             id: string;
             name: string;
             phoneNumber: string;

@@ -17,7 +17,6 @@ export const useHandleInvoiceDownload = ({
   invoiceId: string;
 }) => {
   const name = invoiceId;
-
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [invoiceDocBlob, setInvoiceDocBlob] = useState<Blob | null>(null);
@@ -33,21 +32,12 @@ export const useHandleInvoiceDownload = ({
   };
 
   useEffect(() => {
-    if (invoiceId) {
-      fetchInvoiceApi({
-        inviteId: invoiceId,
-        workspaceId,
-      });
-    }
-  }, [invoiceId, workspaceId]);
-
-  useEffect(() => {
     if (fetchInvoiceApiResponse?.data && fetchInvoiceApiResponse?.data?.docs) {
       const { docs } = fetchInvoiceApiResponse?.data;
       if (docs && Array.isArray(docs) && docs.length > 0) {
         const selectedDoc =
           docs.length > 1
-            ? docs.find((doc) => doc?.subtype === 'official')
+            ? (docs.find((doc) => doc?.subtype === 'official') ?? docs[0])
             : docs[0];
 
         if (selectedDoc?.url) {
@@ -57,14 +47,36 @@ export const useHandleInvoiceDownload = ({
     }
   }, [fetchInvoiceApiResponse]);
 
-  const handleInvoiceDownload = () => {
-    if (!invoiceDocBlob) return;
+  const handleInvoiceDownload = async () => {
+    if (!invoiceId) return;
 
+    // 1. Fetch invoice details
+    const response = await fetchInvoiceApi({
+      inviteId: invoiceId,
+      workspaceId,
+    });
+
+    const docs = response?.data?.docs;
+
+    const docsArray = Array.isArray(docs) ? docs : [];
+
+    if (docsArray.length === 0) return;
+
+    const selectedDoc =
+      docsArray.length > 1
+        ? (docsArray.find((doc) => doc?.subtype === 'official') ?? docsArray[0])
+        : docsArray[0];
+
+    if (!selectedDoc?.url) return;
+
+    // 3. Fetch the PDF blob
+    const blobResponse = await fetch(selectedDoc?.url);
+    const blob = await blobResponse.blob();
+
+    // 4. Download the PDF
     handleDownload(
-      invoiceDocBlob,
-      `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format(
-        'DD-MM-YYYY'
-      )}.${invoiceDocBlob?.type.split('/')[1]}`,
+      blob,
+      `invoice-${response?.data?.docNumber}-${moment(Date.now()).format('DD-MM-YYYY')}.${blob.type.split('/')[1]}`,
       [
         () =>
           dispatch(

@@ -23,8 +23,8 @@ export const getNoIntentTemplate = (
             type === 'image'
               ? 'IMAGE'
               : type === 'document'
-              ? 'DOCUMENT'
-              : undefined,
+                ? 'DOCUMENT'
+                : undefined,
         },
         { type: 'BODY', text: text },
       ],

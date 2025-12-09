@@ -24,7 +24,6 @@ import {
   showToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -43,7 +42,6 @@ export const MediaReferenceScreen: React.FC<
   const defaultOrderSourceFiles = useAppSelector(getDefaultOrderSourceFiles);
   const { channelName = '' } =
     (useAppSelector(getCurrentChannel) as ChannelDetails) || {};
-  const insets = useSafeAreaInsets();
   const [sourceFileState, setSourceFileState] = useState<
     OrderSourceFiles | undefined
   >();
@@ -144,7 +142,6 @@ export const MediaReferenceScreen: React.FC<
         globalStyles.justifyContentSpcbtwn,
         {
           backgroundColor: colors['lightTheme'].cloudedPearl,
-          marginTop: isIos() ? 0 : insets.top,
         },
       ]}
       backgroundColor={colors['lightTheme'].white}

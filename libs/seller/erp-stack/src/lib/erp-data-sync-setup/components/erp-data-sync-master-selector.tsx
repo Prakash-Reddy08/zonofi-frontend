@@ -56,7 +56,7 @@ export const ERPDataSyncMasterSelector: React.FC<{
             className="primary-font-regular"
             style={{ fontStyle: 'italic' }}
           >
-            xls, xlsx or csv file of maximum 5 mb size.
+            xls, xlsx, json or csv file of maximum 5 mb size.
           </span>
         </div>
         {selectedType === 'upload' && (

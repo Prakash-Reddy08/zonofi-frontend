@@ -10,6 +10,7 @@ export interface PaymentsRequest {
   inviteIds?: string;
   searchKey?: string;
   docType?: string;
+  status?: string;
 }
 
 export interface PaymentsResponse {
@@ -312,6 +313,16 @@ export interface GetAccountsRequest {
     workspaceId: string;
   };
 }
+export interface GetAdminAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    workspaceId: string;
+    paymentType: string;
+    inviteId: string;
+  };
+}
 
 export enum PaymentNotificationType {
   All = 'ALL',
@@ -337,7 +348,90 @@ export interface GetAccountsReponse {
     paymentNotificationtype: PaymentNotificationType;
   }[];
 }
+export interface GetAdminAccountsResponse {
+  bankAccounts: {
+    id: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolderName: string;
+    ifscCode: string;
+    paymentNotificationtype: PaymentNotificationType;
+  }[];
+  upiAccounts: {
+    id: string;
+    upiId: string;
+    mobileNo: string;
+    upiAccountHolderName: string;
+    qrCodeUrl?: string;
+    paymentNotificationtype: PaymentNotificationType;
+  }[];
+}
 
 export type PaymentAccountsMethodType =
   | ({ type: 'upi' } & GetAccountsReponse['upiAccounts'][number])
   | ({ type: 'bank' } & GetAccountsReponse['bankAccounts'][number]);
+
+export type GenerateRazorpayLinkRequest = {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    amount: string;
+    orderId: string;
+    refOrderNumber: string;
+    customer: {
+      name: string;
+      contact: string;
+      id: string;
+    };
+    redirect_url: string;
+  };
+};
+
+export type GenerateRazorpayLinkResponse = {
+  accept_partial: boolean;
+  amount: number;
+  amount_paid: number;
+  cancelled_at: number;
+  created_at: number;
+  currency: string;
+  customer: {
+    contact: string;
+    name: string;
+  };
+  description: string;
+  expire_by: number;
+  expired_at: number;
+  first_min_partial_amount: number;
+  id: string;
+  notes: {
+    customerId: string;
+  };
+  notify: {
+    email: boolean;
+    sms: boolean;
+    whatsapp: boolean;
+  };
+  payments: any;
+  reference_id: string;
+  reminder_enable: boolean;
+  reminders: Array<any>;
+  short_url: string;
+  status: string;
+  updated_at: number;
+  upi_link: boolean;
+  user_id: string;
+  whatsapp_link: boolean;
+};
+
+export enum PaymentStatusEnum {
+  PAID = 'P',
+  SENT = 'SNT',
+  CONFIRM = 'CNF',
+}
+
+export const PaymentStatusNames = {
+  [PaymentStatusEnum.PAID]: 'Paid',
+  [PaymentStatusEnum.SENT]: 'Sent',
+  [PaymentStatusEnum.CONFIRM]: 'Confirmed',
+};

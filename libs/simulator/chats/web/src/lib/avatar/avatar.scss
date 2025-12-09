@@ -56,7 +56,7 @@ $font-size-ratios-1441: (
 @mixin generate-avatar-font-sizes($sizes, $ratios) {
   @each $variant, $size in $sizes {
     .comms-avatar-font-size-#{$variant} {
-      font-size: calc(#{$size} * #{map-get($ratios, $variant)}) !important;
+      font-size: calc(#{$size} * #{map.get($ratios, $variant)}) !important;
     }
   }
 }
@@ -73,8 +73,8 @@ $font-size-ratios-1441: (
 @mixin generate-bot-avatar-sizes($sizes, $ratios) {
   @each $variant, $size in $sizes {
     .pn-bot-avatar__#{$variant} {
-      height: calc(#{$size} * #{map-get($ratios, $variant)}) !important;
-      width: calc(#{$size} * #{map-get($ratios, $variant)}) !important;
+      height: calc(#{$size} * #{map.get($ratios, $variant)}) !important;
+      width: calc(#{$size} * #{map.get($ratios, $variant)}) !important;
     }
   }
 }
@@ -148,5 +148,5 @@ $font-size-ratios-1441: (
 .group-thread-message-avatar {
   margin-inline: 0;
   margin-top: 0;
-  margin-right: 8px;
+  margin-right: 4px;
 }

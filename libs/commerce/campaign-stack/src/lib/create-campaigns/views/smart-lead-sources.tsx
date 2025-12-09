@@ -1,3 +1,4 @@
+import { getConfigValue } from '@zonofi/common';
 import {
   CampaignDataProps,
   getWorkspaceId,
@@ -30,7 +31,8 @@ export const SmartLeadSources: React.FC<SmartLeadSourcesProps> = ({
   const [copied, setCopied] = useState(false);
   const [expandInstructions, setExpandInstructions] = useState(false);
   const [expandWebHook, setExpandWebHook] = useState(false);
-  const link = `https://www.sampledomain.com/id=${workspaceId}`;
+  const apiEndpoint = getConfigValue('API_ENDPOINT');
+  const link = `${apiEndpoint}/hub/commerce-v2/webhooks/leadgen/indiamart/${workspaceId}`;
   const tabs = [
     {
       tabName: 'CTWA / Meta Lead gen',

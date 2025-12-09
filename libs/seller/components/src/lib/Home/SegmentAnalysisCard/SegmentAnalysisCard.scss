@@ -8,14 +8,17 @@
   width: 32.3%;
   overflow: hidden;
   padding: 24px 0px;
+
   .segment-analysis-card-header {
     color: #151515;
     line-height: 20px;
     text-align: center;
   }
+
   .segment-analysis-card-sub-header {
     color: #151515;
     z-index: 900000;
+
     .sub-header-span {
       color: #32a7e8;
       text-decoration: underline;
@@ -46,6 +49,10 @@
   z-index: 900;
 }
 
+.recharts-default-tooltip .recharts-tooltip-item-list {
+  font-family: 'Segoe-UI-VF' !important;
+}
+
 .custom-recharts-wrapper {
   margin-top: -18.5px;
 }
@@ -56,6 +63,7 @@
   min-height: 400px;
   max-width: 430px;
 }
+
 .segment-analysis-card-pie-chart {
   height: 100%;
   width: 100%;

@@ -26,7 +26,7 @@ import {
   useGetProductsByCustomerMutation,
   getIsSimulation,
 } from '@zonofi/zono-money-store';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -51,8 +51,6 @@ export const useCatalogScreen = () => {
   const segmentIds = querySegmentIds?.split(',');
   const queryPvIds = searchParams.get('pvIds');
   const pvIds = queryPvIds?.split(',');
-  let categoryId = searchParams.get('categoryId');
-  const queryCategoryIds = categoryId?.split(',');
   let querySkuCode = searchParams.get('skuCode');
 
   const inviteData = useAppSelector(getCustomerInvite);
@@ -244,7 +242,7 @@ export const useCatalogScreen = () => {
     );
   };
 
-  const onScroll = () => {
+  const onScroll = useCallback(() => {
     if (lastItemRef && lastItemRef?.current) {
       const elementInViewport = (element) => {
         if (!element) return false;
@@ -265,7 +263,14 @@ export const useCatalogScreen = () => {
         setIsPageLoading(true);
       }
     }
-  };
+  }, [
+    lastItemRef,
+    listProductsAPIResponse?.isLoading,
+    getCampaignProductsAPIResponse?.isLoading,
+    cartAPIResponse?.isLoading,
+    isPageLoading,
+    pageNo,
+  ]);
 
   const getName = (name: string) => {
     let words = name.split(' ');
@@ -321,6 +326,7 @@ export const useCatalogScreen = () => {
         sortDirection: 'ASC',
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
+        includeFields: ['title', 'sku', 'category', 'facets', 'facetValues'],
         productVariantIds: pvIdsPayload,
         ...(searchKey?.length !== 0 ? {} : { groupByProduct: true }),
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
@@ -647,13 +653,21 @@ export const useCatalogScreen = () => {
     if (editOrderResponse?.isLoading) {
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+      const isDeleting =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.quantity === 0;
       if (pvid) {
         setProductsList((prevState) => {
           return prevState?.map((i) => {
             if (i?.productVariantId === pvid) {
               return {
                 ...i,
-                isLoading: true,
+                ...(isDeleting
+                  ? {
+                      isDeleting: isDeleting,
+                    }
+                  : {
+                      isLoading: true,
+                    }),
               };
             }
             return i;
@@ -666,6 +680,7 @@ export const useCatalogScreen = () => {
           return {
             ...i,
             isLoading: false,
+            isDeleting: false,
           };
         });
       });
@@ -1001,39 +1016,29 @@ export const useCatalogScreen = () => {
           );
         }
       });
-      if (linesInOrder?.length !== 0) {
-        setProductsList((prevState) => {
-          return prevState?.map((item) => {
-            let isAddedToCart = false;
-            let addedQty = 0;
-            let lineInOrder: LineInOrder = null;
-            let selectedOrder = linesInOrder?.filter(
-              (line) => item?.productVariantId === line?.productVariantId
-            )?.[0];
-            let allVariantsQtyAddedToCart = linesInOrder
-              .filter((line) => item?.pvIds?.includes(line.productVariantId))
-              .reduce((sum, item) => sum + item?.quantity, 0);
-            if (selectedOrder) {
-              isAddedToCart = true;
-              addedQty = selectedOrder?.quantity;
-              lineInOrder = {
-                quantity: selectedOrder?.quantity,
-                orderId: selectedOrder?.orderId,
-                productVariantId: selectedOrder?.productVariantId,
-                orderLineId: selectedOrder?.orderLineId,
-                poFileId: selectedOrder?.poFileId,
-              };
-            }
-            return {
-              ...item,
-              isAddedToCart: isAddedToCart,
-              addedQty: addedQty,
-              lineInOrder: lineInOrder,
-              accQty: allVariantsQtyAddedToCart,
-            };
-          });
-        });
-      }
+
+      const orderMap = Object.fromEntries(
+        linesInOrder.map((line) => [line.productVariantId, line])
+      );
+
+      setProductsList((prev) =>
+        prev.map((product) => {
+          const selectedOrder = orderMap[product.productVariantId] || null;
+
+          const accQty = (product.pvIds || []).reduce(
+            (sum, id) => sum + (orderMap[id]?.quantity || 0),
+            0
+          );
+
+          return {
+            ...product,
+            isAddedToCart: Boolean(selectedOrder),
+            addedQty: selectedOrder?.quantity || 0,
+            lineInOrder: selectedOrder ? { ...selectedOrder } : null,
+            accQty,
+          };
+        })
+      );
     }
     if (cartSummaryAPIResponse?.isSuccess) {
       setOrderSummary({
@@ -1165,16 +1170,9 @@ export const useCatalogScreen = () => {
   }, [addItemToSubmittedOrderAPIResponse]);
 
   useEffect(() => {
-    if (queryCategoryIds) {
-      setSelectedCategories(
-        queryCategoryIds?.map((i) => {
-          return {
-            categoryCode: i,
-          };
-        })
-      );
-    }
-  }, []);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [onScroll]);
 
   return {
     showSearch,

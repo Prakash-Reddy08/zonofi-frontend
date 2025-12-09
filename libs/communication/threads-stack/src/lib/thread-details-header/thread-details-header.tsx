@@ -61,7 +61,7 @@ export const ThreadHeader: React.FC<ThreadHeaderProps> = ({
         ) : (
           <div
             style={{ marginLeft: isBackShow ? 0 : 16 }}
-            className="pn-header__left__text comms-font-size-regular"
+            className="pn-header__left__text comms-font-size-medium"
           >
             {headerText}
           </div>

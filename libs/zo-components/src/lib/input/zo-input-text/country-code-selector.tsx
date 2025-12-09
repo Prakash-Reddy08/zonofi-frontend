@@ -40,7 +40,8 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
       let foundCountry: CountryObject | undefined;
 
       if (initial) {
-        foundCountry = COUNTRIES_DATA.find((x) => x.dial_code === initial);
+        const code = initial.startsWith('+') ? initial : `+${initial}`;
+        foundCountry = COUNTRIES_DATA.find((x) => x.dial_code === code);
       } else {
         const defaultCountryCode = i18nService.getDefaultCountryCode();
         foundCountry = COUNTRIES_DATA.find(
@@ -49,6 +50,7 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
       }
 
       if (foundCountry) {
+        i18nService.setCurrentCountryCode(foundCountry.code);
         setSelectedCountry(foundCountry);
       }
     };
@@ -158,7 +160,7 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
               {filteredCountries.map((country) => (
                 <div
                   key={country.code}
-                  className="zo-input-country-code-selector-item"
+                  className="zo-input-country-code-selector-item primary-font-regular"
                   onClick={() => handleSelect(country)}
                 >
                   {`${country.flag} ${country.name} (${country.dial_code})`}

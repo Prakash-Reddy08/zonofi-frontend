@@ -1,14 +1,28 @@
 import React from 'react';
 import './create-invoice-success.scss';
-import { onClickBackToWhatsapp, SVGS, Text, View } from '@zonofi/seller-hub';
-import { useSearchParams } from 'react-router-dom';
-import { getCustomerInvite, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  FIELD_OPS_ROUTES,
+  onClickBackToWhatsapp,
+  SELLER_WEBAPP_ROUTES,
+  SVGS,
+} from '@zonofi/seller-hub';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  APP_TYPE,
+  getAppState,
+  getCustomerInvite,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 export const CreateInvoiceSucessScreen: React.FC = () => {
+  const navigate = useNavigate();
+
   const [searchParams] = useSearchParams();
   const orderNo = searchParams.get('orderNo');
   const invoiceNumber = searchParams.get('invoiceNo');
+
   const inviteDetails = useAppSelector(getCustomerInvite);
+  const appState = useAppSelector(getAppState);
 
   const { seller, waConfig } = inviteDetails;
 
@@ -20,42 +34,54 @@ export const CreateInvoiceSucessScreen: React.FC = () => {
   };
 
   return (
-    <View className="create-invoice-success">
-      <View className="create-invoice-success-container">
-        <View className="create-invoice-success-container-display">
+    <div className="create-invoice-success">
+      <div className="create-invoice-success-container">
+        <div className="create-invoice-success-container-display">
           <img src={SVGS.SuccesIcon} alt="" width={120} height={120} />
-          <View className="create-invoice-success-container-display-content">
-            <Text className="create-invoice-success-container-display-content-text font-semibold">
+          <div className="create-invoice-success-container-display-content">
+            <span className="create-invoice-success-container-display-content-text font-semibold">
               Invoice Upload Successfully!
-            </Text>
-            <Text className="create-invoice-success-container-display-content-description font-regular">
+            </span>
+            <span className="create-invoice-success-container-display-content-description font-regular">
               #{orderNo} has been dispatched Successfully
-            </Text>
-            <Text className="create-invoice-success-container-display-content-description font-regular">
+            </span>
+            <span className="create-invoice-success-container-display-content-description font-regular">
               Invoice Number: {invoiceNumber}
-            </Text>
-          </View>
-        </View>
-        <View className="create-invoice-success-container-button">
-          <View
+            </span>
+          </div>
+        </div>
+        <div className="create-invoice-success-container-button">
+          <div
             className="create-invoice-success-container-button-go-to-whatsapp"
-            onPress={handleGoToWhatsAppClick}
+            onClick={handleGoToWhatsAppClick}
           >
-            <Text className="create-invoice-success-container-button-go-to-whatsapp-text font-semibold">
+            <span className="create-invoice-success-container-button-go-to-whatsapp-text font-semibold">
               Go To WhatsApp
-            </Text>
-          </View>
-          {/* <View
+            </span>
+          </div>
+          <div
+            className="create-invoice-success-container-button-close"
+            onClick={() => {
+              const routeToNavigate =
+                appState === APP_TYPE.FIELDS_OPS
+                  ? FIELD_OPS_ROUTES
+                  : SELLER_WEBAPP_ROUTES;
+              navigate(routeToNavigate.ORDERS_LIST);
+            }}
+          >
+            <span className="font-semibold">Go Back</span>
+          </div>
+          {/* <div
             className="create-invoice-success-container-button-share"
             onPress={handleShare}
           >
             <ShareIcon width={20} height={20} color="black" />
-            <Text className="create-invoice-success-container-button-share-text font-semibold">
+            <span className="create-invoice-success-container-button-share-text font-semibold">
               Share
-            </Text>
-          </View> */}
-        </View>
-      </View>
-    </View>
+            </span>
+          </div> */}
+        </div>
+      </div>
+    </div>
   );
 };

@@ -57,8 +57,8 @@ export const useCustomerPerformanceReport = () => {
       type === 'search'
         ? customerPerformanceReportSearchAPI
         : type === 'enter'
-        ? customerPerformanceReportEnterAPI
-        : customerPerformanceReportAPI;
+          ? customerPerformanceReportEnterAPI
+          : customerPerformanceReportAPI;
 
     const payload = {
       sellerWorkspaceId: workspaceId,

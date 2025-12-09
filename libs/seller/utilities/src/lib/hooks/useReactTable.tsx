@@ -1,4 +1,8 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useRef, useEffect } from 'react';
+import Menu from '@mui/material/Menu';
+import { MenuItem, IconButton } from '@mui/material';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
 import {
   Tooltip,
   TexWithImage,
@@ -20,9 +24,9 @@ import {
   Button,
   AddAction,
   TexWithTruncate,
-  getConfigBasedHeaderText,
   AddToCart,
   AddToOrder,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Text, TouchableOpacity, View, Image } from 'react-native';
@@ -32,6 +36,7 @@ import {
   useAppSelector,
   ColumnConfig,
   ColumnKey,
+  checkBoxOptionsList,
 } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -48,6 +53,7 @@ export const useReactTableCell = (
     handleCheckboxClick: () => void;
     checkboxWidth?: string;
     checkboxHeight?: string;
+    options?: checkBoxOptionsList[];
   },
   headerIcon?: any,
   SVGS?: any,
@@ -58,6 +64,59 @@ export const useReactTableCell = (
   const defaultColor = theme.text.primary;
   const linkColor = theme.table.underline;
   const [info, setInfo] = useState(false);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  // const options: checkBoxOptionsList[] = [
+  //   {
+  //     onClick: () => {},
+  //     text: 'Select this Page',
+  //     size: 16,
+  //   },
+  //   {
+  //     onClick: () => {},
+  //     text: 'Select all customers',
+  //     size: 16,
+  //   },
+  // ];
+
+  const checkBoxHandleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(anchorEl ? null : event.currentTarget);
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handleOutside = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+
+      // if click is inside the menu, do nothing
+      if (menuRef.current && target && menuRef.current.contains(target)) {
+        return undefined;
+      }
+
+      // if click is inside the anchor button, do nothing (since button toggles)
+      if (anchorEl && target && anchorEl.contains(target as Node)) {
+        return undefined;
+      }
+
+      // otherwise close the menu
+      setAnchorEl(null);
+    };
+
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, [open, anchorEl]);
+
+  const checkBoxHandleClose = () => {
+    setAnchorEl(null);
+  };
 
   const headerExtras = (headerExtra: any) => {
     const type = headerExtra.type;
@@ -69,14 +128,27 @@ export const useReactTableCell = (
         return (
           <CustomPopUp
             icon={
-              <Icon
-                type={'material'}
-                name={'info'}
-                color={info ? colors.steelBlue.color : colors.manatee.color}
+              // <Icon
+              //   type={'material'}
+              //   name={'info'}
+              //   color={info ? colors.steelBlue.color : colors.manatee.color}
+              //   style={{
+              //     fontSize: 15,
+              //     marginLeft: 2,
+              //     marginRight: -5,
+              //   }}
+              // />
+              <img
+                src={info ? SHARED_SVGS.InfoIconBlue : SHARED_SVGS.InputInfo}
+                alt="info icon"
                 style={{
-                  fontSize: 15,
+                  width: 20,
+                  height: 20,
                   marginLeft: 2,
                   marginRight: -5,
+                  marginTop: 3,
+                  cursor: 'pointer',
+                  filter: info ? 'none' : 'grayscale(0.6)',
                 }}
               />
             }
@@ -89,7 +161,7 @@ export const useReactTableCell = (
             onOpen={() => setInfo(true)}
             onClose={() => setInfo(false)}
             content={
-              <span>
+              <span style={{ marginTop: '-3px' }}>
                 {headerExtra?.iconTextArray ? (
                   <div className="info-text-container">
                     {headerExtra.iconTextArray.map((each) => (
@@ -100,7 +172,10 @@ export const useReactTableCell = (
                           className="info-text-container-each-item-img"
                         />
                         <span
-                          style={{ color: each?.textColor }}
+                          style={{
+                            color: each?.textColor,
+                            ...theme.fontConfig.regular,
+                          }}
                           className="info-text-container-each-item-text"
                         >
                           {each?.text}
@@ -229,7 +304,6 @@ export const useReactTableCell = (
     const handleCheckboxClick =
       checkboxData && checkboxData.handleCheckboxClick;
     const checkboxIcon = checkboxData && checkboxData.checkboxIcon;
-
     const extraElement = headerConfig.headerExtra;
 
     const headerStyles = EStyleSheet.create({
@@ -262,58 +336,168 @@ export const useReactTableCell = (
     });
 
     return (
-      <View
-        style={[
-          headerStyles.standardHeaderStyle,
-          extraElement && extraElement.type === 'linkButton'
+      <div
+        style={{
+          ...headerStyles['standardHeaderStyle'],
+          ...(extraElement && extraElement.type === 'linkButton'
             ? { justifyContent: 'space-between' }
-            : {},
-        ]}
+            : {}),
+          display: 'flex',
+          alignItems: 'center',
+          position: 'relative',
+        }}
+        className="react-table-container"
       >
-        <Text
-          style={[headerStyles.standardHeaderTextStyle]}
-          nativeID="generic-table-header-text"
+        <div
+          id="generic-table-header-text"
+          style={{
+            ...headerStyles['standardHeaderTextStyle'],
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+          }}
         >
+          {/* ✅ Checkbox + Dropdown */}
           {isCheckboxField && (
-            <TouchableOpacity
-              onPress={() => {
-                handleCheckboxClick && handleCheckboxClick();
-              }}
-              disabled={disableCheckbox}
+            <div
               style={{
-                paddingRight: 0,
-                paddingLeft: 5,
+                display: 'flex',
+                flexDirection: 'row',
+                alignContent: 'center',
+                gap: '2px',
               }}
             >
-              <img
-                src={checkboxIcon}
+              <button
+                onClick={() => handleCheckboxClick?.()}
+                disabled={disableCheckbox}
                 style={{
-                  height: checkboxData?.checkboxHeight || 16,
-                  width: checkboxData?.checkboxWidth || 16,
-                  marginRight: '12px',
+                  background: 'none',
+                  border: 'none',
+                  paddingRight: 0,
+                  paddingLeft: 5,
+                  display: 'flex',
+                  alignItems: 'center',
+                  cursor: disableCheckbox ? 'not-allowed' : 'pointer',
                 }}
-                alt=""
-              />
-            </TouchableOpacity>
-          )}
+              >
+                <img
+                  src={checkboxIcon}
+                  style={{
+                    height: checkboxData?.checkboxHeight || 16,
+                    width: checkboxData?.checkboxWidth || 16,
+                  }}
+                  alt=""
+                />
+              </button>
+              {(checkboxData?.options?.length ?? 0) > 0 && (
+                <div style={{ position: 'relative' }}>
+                  <IconButton
+                    onClick={checkBoxHandleClick}
+                    style={{ padding: '0px' }}
+                  >
+                    {open ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+                  </IconButton>
 
-          {getConfigBasedHeaderText(headerText)}
+                  {open && (
+                    <div
+                      ref={menuRef}
+                      style={{
+                        position: 'absolute',
+                        top: '100%', // directly below the icon
+                        left: '84px',
+                        transform: 'translateX(-50%)',
+                        marginTop: 4,
+                        backgroundColor: '#fff',
+                        border: '1px solid #D9D9D9',
+                        borderRadius: 6,
+                        boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.15)',
+                        zIndex: 1300,
+                        minWidth: anchorEl ? anchorEl.offsetWidth : 120,
+                        overflow: 'hidden',
+                        padding: '8px 0px',
+                      }}
+                    >
+                      {(checkboxData?.options ?? []).map((option) => (
+                        <div
+                          key={option.text}
+                          onClick={() => {
+                            if (!option.disabled && option.onClick) {
+                              option.onClick();
+                            }
+                            checkBoxHandleClose();
+                          }}
+                          style={{
+                            padding: '8px 16px',
+                            gap: '12px',
+                            cursor: option.disabled ? 'not-allowed' : 'pointer',
+                            color: option.fontColor || '#000',
+                            fontSize: option.size || 16,
+                            borderRadius: 0,
+                            lineHeight: '20px',
+
+                            backgroundColor: option.disabled
+                              ? '#F5F5F5'
+                              : 'transparent',
+                          }}
+                          onMouseEnter={(e) => {
+                            if (!option.disabled)
+                              e.currentTarget.style.backgroundColor = '#EBF6FD';
+                          }}
+                          onMouseLeave={(e) => {
+                            if (!option.disabled)
+                              e.currentTarget.style.backgroundColor =
+                                'transparent';
+                          }}
+                        >
+                          {option.text}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+          {headerText}
           {extraElement &&
             extraElement.type !== 'linkButton' &&
             headerExtras(extraElement)}
+
+          {/* ✅ Sortable Column */}
           {isSortable && (
-            <TouchableOpacity onPress={() => handleSort(headerText)}>
-              <img style={headerStyles.sortIcon} src={sortIcon} alt="" />
-            </TouchableOpacity>
+            <button
+              onClick={() => handleSort(headerText)}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0,
+                marginLeft: '4px',
+              }}
+            >
+              <img
+                style={headerStyles.sortIcon}
+                src={sortIcon}
+                alt="Sort Icon"
+              />
+            </button>
           )}
+
+          {/* ✅ Custom Icon */}
           {customIcon && (
-            <img style={headerStyles['customIcon']} src={customIcon} alt="" />
+            <img
+              style={headerStyles.customIcon}
+              src={customIcon}
+              alt="Custom Icon"
+            />
           )}
-        </Text>
+        </div>
+
+        {/* ✅ Extra Element (linkButton type) */}
         {extraElement &&
           extraElement.type === 'linkButton' &&
           headerExtras(extraElement)}
-      </View>
+      </div>
     );
   };
 

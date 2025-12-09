@@ -11,8 +11,8 @@ import {
 import './company-edit-modal.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ErrorMessage } from '../ErrroMessage';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { CircularProgress } from '@mui/material';
+
 interface CompanyEditModalProps {
   firmDetails: FirmDetails_;
   setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails_>>;
@@ -215,7 +215,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                           </div>
                         ) : (
                           <div>
-                            <img src={SVGS.Approval} alt="" />
+                            <img src={SHARED_SVGS.Verified} alt="" />
                           </div>
                         )}
                       </div>

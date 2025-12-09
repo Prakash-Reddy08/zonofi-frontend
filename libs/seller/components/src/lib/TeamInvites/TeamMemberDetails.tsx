@@ -11,6 +11,7 @@ import {
   useUpdateTeamMobileMutation,
   getUserId,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
 import {
@@ -21,7 +22,6 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   imageTitle,
@@ -35,7 +35,7 @@ import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { mobileNumberValidate } from '@zonofi/common';
+import { getPhoneMaxLength, mobileNumberValidate } from '@zonofi/common';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
@@ -467,7 +467,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               value={teamDetails?.mobileNumber ?? ''}
               onChangeText={(v) => {
                 setPhoneStatus({ message: '', isError: false });
-                setTeamDetails({ ...teamDetails, mobileNumber: v });
+                const maxDigits = getPhoneMaxLength();
+                if (v.length <= maxDigits)
+                  setTeamDetails({ ...teamDetails, mobileNumber: v });
               }}
               titleActiveSize={14}
               titleInActiveSize={18}

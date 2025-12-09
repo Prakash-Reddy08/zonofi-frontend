@@ -1,14 +1,18 @@
 import { DropResult } from '@hello-pangea/dnd';
 import { GrowDashboardTabs, triggerToastMessage } from '@zonofi/grow-stack';
 import {
+  ScreenNameEnums,
   getWorkspaceId,
   useAppSelector,
   useDeleteFunnelMutation,
   useInitialzeFunnelMutation,
   useLazyGetCustomerFunnelsQuery,
+  useLazyGetUserViewPreferenceQuery,
   useUpdateCustomerFunnelGroupMutation,
   useUpdateFunnelMutation,
+  useUpdateUserViewPreferenceMutation,
 } from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -23,12 +27,18 @@ export const useGrowDashboard = () => {
     useLazyGetCustomerFunnelsQuery();
   const [initalizeFunnelsAPI, initalizeFunnelsAPIResponse] =
     useInitialzeFunnelMutation();
+  const [userPreferenceAPI, userPreferenceAPIResponse] =
+    useLazyGetUserViewPreferenceQuery();
+  const [updateUserViewPreferenceAPI, updateUserViewPreferenceAPIResponse] =
+    useUpdateUserViewPreferenceMutation();
   const [updateFunnelAPI, updateFunnelResponse] = useUpdateFunnelMutation();
   const [editFunnelAPI, editFunnelAPIResponse] =
     useUpdateCustomerFunnelGroupMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [isListView, setIsListView] = useState(false);
   const [deleteFunnelAPI, deleteFunnelAPIResponse] = useDeleteFunnelMutation();
+  const [openFunnelSettings, setOpenFunnelSettings] = useState(false);
+  const [pinnedFunnelId, setPinnedFunnelId] = useState<string | undefined>();
   const conversationId = useMemo(() => {
     let conversationId = '';
     getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
@@ -51,31 +61,77 @@ export const useGrowDashboard = () => {
       updateFunnelName(funnel.name);
     }
   };
+  const onPinnedFunnelClick = (id: string) => {
+    updateUserViewPreferenceAPI({
+      preference: [
+        {
+          pinnedFunnel: id,
+          screenName: ScreenNameEnums.GROW_DASHBOARD_FUNNELS,
+        },
+      ],
+      sellerWorkspaceId: workspaceId,
+    });
+  };
   useEffect(() => {
-    if (!getCustomerFunnelAPIResponse.isSuccess) return;
+    if (
+      !getCustomerFunnelAPIResponse.isSuccess &&
+      userPreferenceAPIResponse.isFetching &&
+      userPreferenceAPIResponse.isUninitialized
+    )
+      return;
 
     const funnels = getCustomerFunnelAPIResponse.data?.data?.funnels || [];
     if (!funnels.length) return;
+    const pinnedFunnelId: string | undefined =
+      userPreferenceAPIResponse.data?.preference?.pinnedFunnel;
+    setPinnedFunnelId(pinnedFunnelId);
+    const sortedFunnels = [...funnels].sort((a, b) => a.sequence - b.sequence);
+    if (pinnedFunnelId) {
+      const pinnedFunnel = sortedFunnels.findIndex(
+        (f) => f.id === pinnedFunnelId
+      );
+      if (pinnedFunnel !== -1) {
+        sortedFunnels.splice(pinnedFunnel, 1);
+        sortedFunnels.unshift(funnels.find((f) => f.id === pinnedFunnelId));
+      }
+    }
+    setTabs(sortedFunnels);
 
-    setTabs([...funnels].sort((a, b) => a.sequence - b.sequence));
-
-    const foundFunnel = funnels.find((f) => f.name === params.funnelName);
+    const foundFunnel = sortedFunnels.find((f) => f.name === params.funnelName);
 
     if (foundFunnel) {
       setActiveTabId(foundFunnel.id);
       setActiveTabName(foundFunnel.name);
     } else {
-      const firstFunnel = funnels[0];
+      const firstFunnel = sortedFunnels[0];
       setActiveTabId(firstFunnel.id);
       setActiveTabName(firstFunnel.name);
       navigate(`/admin/grow-dashboard/${firstFunnel.name}`, { replace: true });
     }
-  }, [getCustomerFunnelAPIResponse, params.funnelName, navigate]);
+  }, [
+    getCustomerFunnelAPIResponse,
+    params.funnelName,
+    navigate,
+    userPreferenceAPIResponse,
+  ]);
   useEffect(() => {
     getCustomerFunnelsAPI({
       sellerWorkspaceId: workspaceId,
     });
+    userPreferenceAPI({
+      screenName: ScreenNameEnums.GROW_DASHBOARD_FUNNELS,
+      sellerWorkspaceId: workspaceId,
+    });
   }, []);
+
+  useEffect(() => {
+    if (updateUserViewPreferenceAPIResponse.isSuccess) {
+      userPreferenceAPI({
+        screenName: ScreenNameEnums.GROW_DASHBOARD_FUNNELS,
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [updateUserViewPreferenceAPIResponse.isSuccess]);
 
   const initalizeFunnels = () => {
     initalizeFunnelsAPI({
@@ -221,6 +277,7 @@ export const useGrowDashboard = () => {
       });
     }
   }, [deleteFunnelAPIResponse]);
+
   return {
     activeTabId,
     setActiveTabId,
@@ -242,5 +299,9 @@ export const useGrowDashboard = () => {
     editFunnelAPIResponse,
     updateFunnel,
     deleteFunnel,
+    openFunnelSettings,
+    setOpenFunnelSettings,
+    pinnedFunnelId,
+    onPinnedFunnelClick,
   };
 };

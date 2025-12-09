@@ -9,9 +9,8 @@ import {
   UserPermissionsResponse,
   ResendOTPResponse,
 } from './userAuth.interface';
-import { RootState } from '../root/ReduxStore.store';
-import { CatalogueView, configApi } from '../config';
-import { userApi } from './userApi';
+import { RootState } from '../root/root-types';
+import { CatalogueView } from '../config/config-model';
 
 export const USER_AUTH_FEATURE_KEY = 'userAuth';
 
@@ -164,54 +163,6 @@ export const userAuthSlice = createSlice({
       state.workspace = initialUserAuthState.workspace;
       state.workspaces = initialUserAuthState.workspaces;
     },
-  },
-  extraReducers: (builder) => {
-    builder.addMatcher(
-      configApi.endpoints.getConfigDetails.matchFulfilled,
-      (state, action) => {
-        if (action.payload.config.catalogueView === CatalogueView.ListView) {
-          userAuthSlice.caseReducers.updateCatalogPreference(state, {
-            payload: undefined,
-            type: 'userAuth/updateCatalogPreference',
-          });
-        }
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.sendOTP.matchFulfilled,
-      (state, action) => {
-        userAuthSlice.caseReducers.onSendOTPSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.resendOTP.matchFulfilled,
-      (state, action) => {
-        userAuthSlice.caseReducers.onResendOTPSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.verifyOTP.matchFulfilled,
-      (state, action) => {
-        userAuthSlice.caseReducers.onAuthSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.regenerateToken.matchFulfilled,
-      (state, action) =>
-        userAuthSlice.caseReducers.onRefreshToken(state, action)
-    );
-    builder.addMatcher(
-      userApi.endpoints.getUserPermissions.matchFulfilled,
-      (state, action) => {
-        userAuthSlice.caseReducers.updateUserPermissions(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.getUser.matchFulfilled,
-      (state, action) => {
-        userAuthSlice.caseReducers.updateUser(state, action);
-      }
-    );
   },
 });
 

@@ -25,10 +25,13 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getChatActionDrawer,
+  getCurrentChannel,
+  GroupSubTypeEnum,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ApplyTagPopover } from './apply-tag-popover';
+import { ApplyTagPopover } from './apply-tag/apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
@@ -38,6 +41,8 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import { TemplateComponents } from './template-components';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { InternalNoteLabel } from './internal-note-label';
 
 const MessageTemplateView = forwardRef(
@@ -53,6 +58,8 @@ const MessageTemplateView = forwardRef(
     const {
       chat: { message: msgTheme },
     } = theme;
+
+    const currentChannel = useAppSelector(getCurrentChannel);
 
     const {
       variant,
@@ -83,15 +90,21 @@ const MessageTemplateView = forwardRef(
       text,
       customerId,
       isInternalNote,
+      chnType,
+      locationData,
+      contactData,
     } = useGetMessageData(envelope);
 
-    const renderedComponents = useRenderTemplateUi(
+    const renderedComponents = useRenderTemplateUi({
+      messageId: msgId,
       template,
       bannerData,
-      TemplateComponents(variant),
+      templateUI: TemplateComponents(variant, userName),
       msgType,
-      generateFileUrlPayload
-    );
+      generateFileUrlPayload,
+      locationData,
+      contactData,
+    });
 
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
@@ -128,6 +141,8 @@ const MessageTemplateView = forwardRef(
     const isPaymentTag = isPaymentSubTag(subTagValue || '');
     const isSupportTag = isSupportSubTag(subTagValue || '');
     const displayText = startCase(camelCase(tagValue || ''));
+    const pathName = useLocation().pathname;
+    const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
     const tagActions = useGetTagActions({
       channelId: channelId || '',
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
@@ -135,10 +150,55 @@ const MessageTemplateView = forwardRef(
         createOrder: () => {
           dispatch(
             updateChatActionDrawer({
-              open: true,
+              open: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? true
+                  : false
+                : true,
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
               type: ChatActionType.CREATE_ORDER,
-              customerId,
+              customerId: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : ''
+                : customerId,
               orderText: text,
+            })
+          );
+          if (currentChannel?.channelSubType === GroupSubTypeEnum.CUST) {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: currentChannel?.customerId || '',
+                name: currentChannel?.customerName || '',
+              })
+            );
+          }
+          console.log('Create Order clicked from tag actions');
+        },
+        dispatch: () => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.CREATE_DISPATCH_NOTES,
+              customerId:
+                currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : customerId,
+              generateFileUrlPayload: generateFileUrlPayload?.('image'),
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
             })
           );
         },
@@ -146,6 +206,10 @@ const MessageTemplateView = forwardRef(
     });
 
     const whatsappPhoneNo = envelope?.message?.waConfig?.whatsappPhoneNo;
+
+    if (isGroupThread && isInternalNote) {
+      return null;
+    }
 
     return (
       <div
@@ -158,8 +222,8 @@ const MessageTemplateView = forwardRef(
           background: isInternalNote
             ? msgTheme.background.internalNote
             : failedToSend
-            ? msgTheme.background.failure
-            : msgTheme.background[variant],
+              ? msgTheme.background.failure
+              : msgTheme.background[variant],
         }}
       >
         {variant === 'receiver' && (
@@ -208,8 +272,9 @@ const MessageTemplateView = forwardRef(
                 ) : null}
               </div>
             )}
-            {(messageTag?.tag !== 'personal' ||
-              messageTag?.sub_tag !== 'null') &&
+            {Boolean(messageTag?.tag) &&
+              (messageTag?.tag !== 'personal' ||
+                messageTag?.sub_tag !== 'null') &&
               envelope?.uuid !== 'group-message' && (
                 <div
                   style={{
@@ -221,39 +286,37 @@ const MessageTemplateView = forwardRef(
                   }}
                 />
               )}
-            {messageTag?.tag && (
-              <div className="message-tags primary-font-semibold">
-                {tagValue && (
-                  <ApplyTagPopover
-                    envelope={envelope}
-                    selectedTag={selectedTag}
-                    setSelectedTag={setSelectedTag}
-                    trigger={
-                      <div
-                        style={{
-                          backgroundColor: getMessageTagColor(tagValue),
-                          color: 'white',
-                          padding: '2px 4px',
-                          gap: 2,
-                          borderRadius: 4,
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                        className="comms-font-size-mini thread-tag"
-                      >
-                        <img
-                          src={SHARED_SVGS.TagWhiteIcon}
-                          style={{ width: 10, height: 10 }}
-                          alt=""
-                        />
-                        <span>{displayText}</span>
-                      </div>
-                    }
-                  />
-                )}
-                {subTagValue && <MessageTag tagKey={subTagValue} />}
-              </div>
-            )}
+            <div className="message-tags primary-font-semibold">
+              <ApplyTagPopover
+                envelope={envelope}
+                selectedTag={selectedTag}
+                setSelectedTag={setSelectedTag}
+                trigger={
+                  <div
+                    style={{
+                      backgroundColor: getMessageTagColor(tagValue ?? ''),
+                      color: 'white',
+                      padding: '2px 4px',
+                      gap: 2,
+                      borderRadius: 4,
+                      marginLeft: 4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                    }}
+                    className="comms-font-size-mini thread-tag"
+                  >
+                    <img
+                      src={SHARED_SVGS.TagWhiteIcon}
+                      style={{ width: 10, height: 10 }}
+                      alt=""
+                    />
+                    <span>{displayText === '' ? 'Add Tag' : displayText}</span>
+                  </div>
+                }
+              />
+              {subTagValue && <MessageTag tagKey={subTagValue} />}
+            </div>
           </div>
         )}
         {isForwarded && (
@@ -359,7 +422,11 @@ const MessageTemplateView = forwardRef(
                 <ActionButtonOnMessage
                   icon={
                     <img
-                      src={ChatSVGS?.[icon] || ''}
+                      src={
+                        (typeof (ChatSVGS as any)?.[icon] === 'string'
+                          ? (ChatSVGS as any)?.[icon]
+                          : '') || ''
+                      }
                       style={{ width: 10, height: 10, marginRight: 4 }}
                       alt=""
                     />
@@ -414,7 +481,7 @@ const MessageTemplateView = forwardRef(
             </span>
           </div>
         )}
-        {waGroup && (
+        {waGroup && chnType === 'C' && (
           <div
             style={{
               width: '100%',
@@ -424,7 +491,7 @@ const MessageTemplateView = forwardRef(
             }}
           />
         )}
-        {waGroup && (
+        {waGroup && chnType === 'C' && (
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={async () => {
@@ -480,6 +547,30 @@ const MessageTemplateView = forwardRef(
 );
 
 export const MessageTemplate = React.memo(MessageTemplateView);
+
+// Helper function to parse phone number from vCard
+const parsePhoneFromVCard = (vcard: string): string | undefined => {
+  if (!vcard) return undefined;
+
+  // Extract phone number from vCard format: TEL;type=CELL;type=VOICE;waid=919441239494:+91 94412 39494
+  const telMatch = vcard.match(/TEL[^:]*:([^\n\r]+)/);
+  if (telMatch) {
+    const phone = telMatch[1].trim();
+    // Format phone number: remove spaces and show in readable format
+    // Keep + and digits, format as: +91 94412 39494
+    const cleaned = phone.replace(/[^\d+]/g, '');
+    if (cleaned.startsWith('+')) {
+      // Format with space after country code
+      return cleaned.replace(/(\+\d{2})(\d+)/, '$1 $2');
+    }
+    // If no +, add it for Indian numbers (starting with 91)
+    if (cleaned.startsWith('91') && cleaned.length > 10) {
+      return `+${cleaned.slice(0, 2)} ${cleaned.slice(2)}`;
+    }
+    return cleaned;
+  }
+  return undefined;
+};
 
 const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
   displayName,

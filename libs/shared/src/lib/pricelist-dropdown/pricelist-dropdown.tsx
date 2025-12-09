@@ -77,8 +77,8 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
               screen === 'CUSTOMERS'
                 ? ['customer-price', 'customer-segment']
                 : screen === 'CFA'
-                ? ['cfa-price']
-                : [],
+                  ? ['cfa-price']
+                  : [],
             status: 'Active',
           },
         });
@@ -140,8 +140,8 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
             screen === 'CUSTOMERS'
               ? ['customer-price', 'customer-segment']
               : screen === 'CFA'
-              ? ['cfa-price']
-              : [],
+                ? ['cfa-price']
+                : [],
           status: 'Active',
         },
       });

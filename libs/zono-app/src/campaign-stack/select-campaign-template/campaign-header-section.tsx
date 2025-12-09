@@ -20,7 +20,10 @@ export const CampaignHeaderSection: React.FC<CampaignHeaderSectionProps> = ({
           resizeMode={'cover'}
           style={[
             globalStyles.borderRd10,
-            { height: ACTUAL_HEIGHT * 0.09, width: ACTUAL_WIDTH * 0.41 },
+            {
+              height: ACTUAL_HEIGHT * 0.09,
+              width: ACTUAL_WIDTH * 0.41,
+            },
           ]}
         />
       )}

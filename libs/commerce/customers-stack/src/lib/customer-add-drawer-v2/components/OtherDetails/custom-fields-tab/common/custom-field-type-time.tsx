@@ -49,9 +49,7 @@ export const CustomFieldTypeTime: React.FC<CustomFieldTypeTimeProps> = ({
       return '';
     }
 
-    const inputTime = `${hour}:${
-      minute < 10 ? '0' + minute : minute
-    } ${meridian}`;
+    const inputTime = `${hour}:${minute < 10 ? '0' + minute : minute} ${meridian}`;
 
     const parsedTime = moment(inputTime, 'hh:mm A');
 

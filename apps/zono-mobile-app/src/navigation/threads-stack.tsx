@@ -11,6 +11,7 @@ import {
   ClosedThreadScreen,
   MessageInfoScreen,
   RouteCustomersScreen,
+  ConversationDetailsScreen,
 } from '../screens';
 
 const Stack = createNativeStackNavigator<ThreadsStackParamList>();
@@ -27,51 +28,46 @@ const IssueThreadScreen = (props: any) => {
 export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
   return (
     <ErrorBoundary>
-      <Stack.Navigator>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen
           name={ZONOAPPROUTES.CONVERSATION_SCREEN}
           component={ConversationScreen}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.THREAD_DETAILS}
           component={ThreadDetails}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.THREAD_SEARCH_SCREEN}
           component={ThreadSearchScreen}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.MEDIA_SCREEN}
           component={MediaScreen}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.MEMBER_INFO_SCREEN}
           component={MemberViewInfoScreen}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.ISSUE_THREAD_SCREEN}
           component={IssueThreadScreen}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.CLOSED_THREAD_SCREEN}
           component={ClosedThreadScreen}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.MESSAGE_INFO_SCREEN}
           component={MessageInfoScreen}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.ROUTE_CUSTOMERS_SCREEN}
           component={RouteCustomersScreen}
-          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN}
+          component={ConversationDetailsScreen}
         />
       </Stack.Navigator>
     </ErrorBoundary>

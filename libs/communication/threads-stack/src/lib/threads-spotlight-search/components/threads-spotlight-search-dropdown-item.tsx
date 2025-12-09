@@ -2,6 +2,8 @@ import React, { forwardRef, useMemo } from 'react';
 import '../threads-spotlight-search-style.scss';
 import { Avatar } from '../../avatar/avatar';
 import { CustomerThreadItem } from '@zonofi/seller-rtk-store';
+import { getTagStyle } from './search-channel-tag-manager';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface ThreadsSpotlightSearchDropdownItemProps {
   index: number;
@@ -10,7 +12,7 @@ interface ThreadsSpotlightSearchDropdownItemProps {
   handleMouseEnter: (index: number) => void;
   handleMouseHoverBtn: (index: number) => void;
   focusedBtnIndex: number;
-  handleCustomerClick: (channelId: string) => void;
+  handleCustomerClick: (channelId: string, type?: string) => void;
   isKeyboardFocus: boolean;
   handleCreateOrderClick: (customerId: string, channelId: string) => void;
   handleSendPaymentRequest: (customerId: string, channelId: string) => void;
@@ -43,10 +45,10 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
 
     const toCamelCase = (str: string) => {
       return str
-        .toLowerCase()
-        .split(' ')
-        .map((word, index) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
+        ?.toLowerCase()
+        ?.split(' ')
+        ?.map((word, index) => word.charAt(0).toUpperCase() + word.slice(1))
+        ?.join(' ');
     };
 
     const buttonsData = useMemo(() => {
@@ -77,6 +79,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
       item.channelId,
       item.inviteId,
     ]);
+    const threadTag = getTagStyle(item.channelSubType);
     return (
       <div
         className={`threads-spotlight-search-dropdown-item ${
@@ -84,26 +87,44 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
         }`}
         onMouseEnter={() => handleMouseEnter(index)}
         ref={ref}
-        onClick={() => handleCustomerClick(item?.channelId || '')}
+        onClick={() =>
+          handleCustomerClick(item?.channelId || '', item?.channelSubType || '')
+        }
       >
         <div className="threads-spotlight-search-dropdown-item-details">
           <div className="threads-spotlight-search-dropdown-item-with-avatar">
-            <Avatar title={item.companyName} />
+            <Avatar title={(item?.channelName || item.companyName) ?? ''} />
             <div className="threads-spotlight-search-dropdown-item-details-data">
-              <span className="primary-font-semibold comms-font-size-regular">
-                {toCamelCase(item.companyName)}
+              <span className="primary-font-semibold comms-font-size-regular threads-spotlight-search-dropdown-item-details-data-container">
+                <span>
+                  {' '}
+                  {toCamelCase(
+                    (item?.channelName || item.companyName) as string
+                  )}
+                </span>
+                <span
+                  style={{ backgroundColor: threadTag?.bgColor }}
+                  className="threads-spotlight-search-dropdown-item-details-data-container-tag"
+                >
+                  <img src={threadTag.icon} alt="eachImage" />
+                  <span className="threads-spotlight-search-dropdown-item-details-data-container-title primary-font-regualr">
+                    {threadTag?.label}
+                  </span>
+                </span>
               </span>
-              <span
-                className="primary-font-regular comms-font-size-small"
-                style={{ color: '#8C8C8C' }}
-              >
-                {phoneNumber(item.phone)}
-                {item.name && `・${item.name}`}
-              </span>
+              {item?.channelType === 'C' && (
+                <span
+                  className="primary-font-regular comms-font-size-small"
+                  style={{ color: '#8C8C8C' }}
+                >
+                  {phoneNumber(item.phone)}
+                  {item.name && `・${item.name}`}
+                </span>
+              )}
             </div>
           </div>
 
-          {isFocusedItem && (
+          {/* {isFocusedItem && (
             <div className="threads-spotlight-search-dropdown-item-details-buttons">
               {buttonsData.map(({ label, onClick }, btnIndex) => {
                 const index = btnIndex + 1;
@@ -130,7 +151,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
                 );
               })}
             </div>
-          )}
+          )} */}
         </div>
         {/* {isFocusedItem && <COMMS_SVGS.Menu />} */}
       </div>

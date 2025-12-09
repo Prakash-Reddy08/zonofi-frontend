@@ -1,13 +1,12 @@
 import React, { useEffect } from 'react';
 import './ready-to-dispatch-screen.scss';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import {
   BottomModal,
   InvoiceForm,
   UploadInvoice,
   UploadInvoiceActions,
   useReadyToDispatch,
-  View,
 } from '@zonofi/seller-hub';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -69,9 +68,9 @@ export const ReadyToDispatchScreen: React.FC = () => {
           title: 'Ready To Dispatch',
           subtitle: `${customerFirmName} • #${orderNumber}`,
         }}
-        screenProps={{}}
+        screenProps={{ disableScroll: true }}
       >
-        <View className="ready-to-dispatch-container">
+        <div className="ready-to-dispatch-container">
           <UploadInvoice
             files={uploadedFiles}
             setShowUploadInvoiceDrawer={setShowUploadInvoiceDrawer}
@@ -100,7 +99,7 @@ export const ReadyToDispatchScreen: React.FC = () => {
             setInvoiceDetails={setInvoiceDetails}
             channelDetailsApiResponse={channelDetailsResponse?.data}
           />
-        </View>
+        </div>
       </BaseLayout>
       <BottomModal
         isVisible={showUploadInvoiceDrawer}

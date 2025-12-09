@@ -43,7 +43,7 @@ export const AddMemberDropDown: React.FC<AddMemberDropDownProps> = ({
             color: '#33A7E8',
             textTransform: 'none',
             backgroundColor: openMemberDrawer ? '#e8f4fb' : '#e8f4fb',
-            borderColor: openMemberDrawer ? '#78c4ef' : 'transparent',
+            borderColor: openMemberDrawer ? 'transparent' : 'transparent',
             '&:hover': {
               backgroundColor: '#e0f2fe',
               borderColor: '#33A7E8',

@@ -9,9 +9,11 @@ import {
   useEditOrderMutation,
   useGetCfaProductsListMutation,
   useUpdateActiveOrderItemMutation,
+  getChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CurrentPage } from './interface';
+import { ALL_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
 
 interface useAllProductsProps {
@@ -26,6 +28,7 @@ export const useAllProducts = ({
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
   const searchText = useAppSelector(getSearchKey);
 
@@ -37,6 +40,7 @@ export const useAllProducts = ({
     useGetCfaProductsListMutation();
   const [productVariantIdToEditStateMap, setProductVariantIdToEditStateMap] =
     useState<Record<number, { isLoading?: boolean; isAdding?: boolean }>>({});
+
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -44,19 +48,24 @@ export const useAllProducts = ({
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
+    }
     return CurrentPage.THREADS;
   }, []);
+
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
-        ? currentChannel?.customerId
+        ? currentChannel?.customerId || actionDrawer?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
-    [currentChannel, currentPage, selectedCustomer]
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
+    [actionDrawer, currentChannel, currentPage, selectedCustomer]
   );
 
   const buildFilter: any = useCallback(() => {
@@ -95,16 +104,6 @@ export const useAllProducts = ({
       const selectedCategories = !_.isUndefined(findCategories)
         ? findCategories[1]
         : [];
-      selectedFilters
-        .filter(
-          (x) =>
-            x[0] !== 'Divisions' &&
-            'Status ' &&
-            'Category' &&
-            'CFA Inventory' &&
-            'Stock Level'
-        )
-        ?.map((x) => (temp = [...temp, ...x[1]]));
       const collections = selectedCollections
         ?.filter((x) => x.selected)
         ?.map((x) => x.id);

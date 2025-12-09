@@ -298,7 +298,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                             style={{
                               display: 'flex',
                               flexDirection: 'column',
-                              alignItems: 'flex-end',
+                              alignItems: 'flex-start',
                               justifyContent: 'flex-start',
                               padding: 0,
                             }}
@@ -362,6 +362,10 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                               orderId: productInCart?.orderId,
                             });
                           }}
+                          moq={product?.productVariants?.[0]?.minOrderQty ?? 1}
+                          quantityMultiplier={
+                            product?.productVariants?.[0]?.qtyMultiplier ?? 1
+                          }
                         />
                       </td>
                     </tr>

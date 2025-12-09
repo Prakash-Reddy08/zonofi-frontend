@@ -1,8 +1,7 @@
 import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState } from 'react';
-import Drawer from 'react-modern-drawer';
-import 'react-modern-drawer/dist/index.css';
+import Drawer from '@mui/material/Drawer';
 import { Modal, ScrollView } from 'react-native';
 import {
   useGetLoggedInUserType,
@@ -129,29 +128,29 @@ export const SupportUserDetailsDrawer: React.FC<
   ];
 
   return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
-        onClose={closeDrawer}
-        direction="right"
-        style={{
+    <Drawer
+      open={open}
+      onClose={closeDrawer}
+      anchor="right"
+      PaperProps={{
+        sx: {
           width: '35%',
           backgroundColor: theme.drawer.background,
           borderColor: theme.drawer.border,
-        }}
-      >
-        <DrawerHeader
-          header={Strings.SUPPORT_USER_DETAILS}
-          subHeader={''}
-          onClose={closeDrawer}
-        />
-        <TabNavigator
-          TabList={tabs}
-          setSelectedTab={setSelectedTab}
-          selectedTab={selectedTab}
-        />
-      </Drawer>
-    </Modal>
+        },
+      }}
+    >
+      <DrawerHeader
+        header={Strings.SUPPORT_USER_DETAILS}
+        subHeader={''}
+        onClose={closeDrawer}
+      />
+      <TabNavigator
+        TabList={tabs}
+        setSelectedTab={setSelectedTab}
+        selectedTab={selectedTab}
+      />
+    </Drawer>
   );
 };
 

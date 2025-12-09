@@ -18,9 +18,10 @@ import {
 import axios, { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import './invite-loading-screen.scss';
 
 export const InviteLoadingScreen: React.FC = () => {
-  const navigate = useNavigate();
+  const nav = useNavigate();
   const params = useParams();
   const { inviteId } = params;
   const [searchParams] = useSearchParams();
@@ -32,6 +33,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const campaignId = searchParams.get('campaignId');
   const pricelistId = searchParams.get('pricelistId');
   const surveyFormId = searchParams.get('formId');
+  const formAnswerId = searchParams.get('formAnswerId');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const target = searchParams.get('target');
   const esLinkId = searchParams.get('esLinkID');
@@ -46,10 +48,8 @@ export const InviteLoadingScreen: React.FC = () => {
   const isSimulation = searchParams.get('isSimulation');
   const hideTour = searchParams.get('hideTour');
   const waSessionId = searchParams.get('sessionId');
-  const docNumbers = [
-    ...searchParams.getAll('docNumbers'),
-    ...searchParams.getAll('docNumber'),
-  ];
+  const subFolder = searchParams.get('subFolder');
+  const docNumber = searchParams.getAll('docNumber');
   const isMember = searchParams.get('isMember') === 'true';
   const addressParam = searchParams.get('address');
   const notesParam = searchParams.get('notes');
@@ -67,6 +67,16 @@ export const InviteLoadingScreen: React.FC = () => {
   });
 
   const [recordEngagement] = useRecordEngagementMutation();
+
+  const navigate = (path: string) => {
+    let extraParams = `token=${token}&inviteId=${inviteId}&sellerWorkspaceId=${sellerWorkspaceId}`;
+    if (path?.includes('?')) {
+      path = `${path}&${extraParams}`;
+    } else {
+      path = `${path}?${extraParams}`;
+    }
+    nav(path);
+  };
 
   useEffect(() => {
     if (notes && notes?.length !== 0) {
@@ -182,17 +192,11 @@ export const InviteLoadingScreen: React.FC = () => {
             };
           }
           dispatch(onSuccess(storeData));
-          if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
-          else if (target === 'reorder')
+          if (target === 'reorder') {
             navigate(`${WEBROUTES.REORDER}/${orderId}`);
-          else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
-          else if (docNumbers.length > 0)
-            navigate(
-              `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
-                .map((docNumber) => `docNumbers=${docNumber}`)
-                .join('&')}`
-            );
-          else if (target === 'kyc') {
+          } else if (orderId) {
+            navigate(`${WEBROUTES.ORDER}/${orderId}`);
+          } else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
           } else if (target === 'campaign' && campaignId) {
             recordEngagement({
@@ -213,7 +217,15 @@ export const InviteLoadingScreen: React.FC = () => {
           } else if (target === 'price-list' && pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
           } else if (target === 'survey' && surveyFormId) {
-            navigate(`${WEBROUTES.SURVEY_FORM}/${surveyFormId}`);
+            let params = [];
+            if (formAnswerId) {
+              params?.push(`formAnswerId=${formAnswerId}`);
+            }
+            navigate(
+              `${WEBROUTES.SURVEY_FORM}/${surveyFormId}${
+                params?.length !== 0 ? '?' : ''
+              }${params?.join('&')}`
+            );
           } else if (target === 'product') {
             let params = [];
             if (pvId) {
@@ -251,6 +263,19 @@ export const InviteLoadingScreen: React.FC = () => {
               navigate(WEBROUTES.CART);
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
+            } else if (target === 'invoice') {
+              let params = [];
+              if (subFolder) {
+                params.push(`subFolder=${subFolder}`);
+              }
+              if (docNumber) {
+                params.push(`docNumber=${docNumber}`);
+              }
+              navigate(
+                `${WEBROUTES.INVOICE}/${invoiceId}${
+                  params?.length !== 0 ? '?' : ''
+                }${params?.join('&')}`
+              );
             } else {
               navigate(WEBROUTES.ERROR_SCREEN);
             }
@@ -366,15 +391,7 @@ export const InviteLoadingScreen: React.FC = () => {
   // };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-      }}
-    >
+    <div className="invite-loading-screen">
       {error?.show ? (
         <>
           <h2>{error?.code}</h2>

@@ -12,9 +12,7 @@ import { SalesManData } from '../hooks/useSalesManagementTabs';
 import { isEmpty } from 'lodash';
 import { Toast } from '@zonofi/seller-design-system';
 import { SHARED_SVGS, Avatar } from '@zonofi/shared';
-
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import Clipboard from '@react-native-clipboard/clipboard';
 
 interface DetailsProps {
   salesManData?: SalesManData;
@@ -53,13 +51,19 @@ export const Details = (props: DetailsProps) => {
     updateUserPhnEmail,
     updateUserTypeRoleAndName,
     updateCfaOrDivision,
+    setUserCountryCode,
   } = useDetails({ salesManData });
   const inputLabelStyle = {
     fontWeight: '500',
   };
 
   const handleCopy = async (text: string) => {
-    Clipboard.setString(text);
+    try {
+      await navigator.clipboard.writeText(text);
+      console.log('Copied to clipboard:', text);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
   };
 
   return (
@@ -164,7 +168,13 @@ export const Details = (props: DetailsProps) => {
                   onBlur={() => {}}
                   textFeildStyleProps={{ minWidth: '400px' }}
                   startAdornment={
-                    <CountryCodeSelector initial={userCountryCode} />
+                    <CountryCodeSelector
+                      initial={userCountryCode}
+                      onChange={(code) => {
+                        setUserCountryCode(code);
+                        setUserMobile('');
+                      }}
+                    />
                   }
                 />
               </div>

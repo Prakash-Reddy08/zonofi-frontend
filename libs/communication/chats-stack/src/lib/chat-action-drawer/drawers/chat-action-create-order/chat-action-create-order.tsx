@@ -1,5 +1,6 @@
 import React from 'react';
 import './chat-action-create-order.scss';
+import { CreateOrderWorkbookV2 } from '../../../create-order-workbook-v2/create-order-workbook-v2';
 import { CreateOrderWorkbook } from '../../../create-order-workbook/create-order-workbook';
 import { ChatActionCreateOrderFooter } from './components/chat-action-create-order-footer';
 import { ChatActionCreateOrderHeader } from './components/chat-action-create-order-header';
@@ -11,6 +12,7 @@ import { UploadedMediaDrawer } from './components/uploaded-media-drawer/uploaded
 import { UploadedMediaDrawerToggle } from './components/uploaded-media-drawer-toggle/uploaded-media-drawer-toggle';
 import { WarningModal } from '@zonofi/shared';
 import { DualDrawer } from '@zonofi/seller-design-system';
+import { triggerToastMessage } from './utils/utils';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -125,6 +127,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     orderNotes,
     setOrderNotes,
     shippingAddress,
+    otherDetails,
+    updateDetails,
   } = useChatActionCreateOrder();
 
   return (
@@ -167,7 +171,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                 />
                 <div className="divider" />
                 {tab === 0 ? (
-                  <CreateOrderWorkbook
+                  <CreateOrderWorkbookV2
                     callCartAPI={callCartAPI}
                     productsInCart={productsInCart}
                     cartAPIResponse={cartAPIResponse}
@@ -175,6 +179,8 @@ export const ChatActionCreateOrder: React.FC = () => {
                     onReplace={onReplace}
                     orderNotes={orderNotes}
                     setOrderNotes={setOrderNotes}
+                    otherDetails={otherDetails}
+                    updateDetails={updateDetails}
                     shippingAddress={shippingAddress}
                     onChangeQuantity={onChangeQuantity}
                     editOrderResponse={editOrderResponse}
@@ -191,6 +197,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                     setFooterFocusedAction={setFooterFocusedAction}
                     onChangePrice={onChangePrice}
                     replaceUnmappedProductAPIResponse={addToCartAPIResponse}
+                    triggerToastMessage={triggerToastMessage}
                   />
                 ) : tab === 1 && campaignId ? (
                   <CreateOrderRecommendedProducts

@@ -5,7 +5,6 @@ import {
   SalesTeamDetailsList,
   TeamMemberDataValidationType,
 } from './interface';
-import { splitPhoneNumber } from '@zonofi/common';
 
 interface AddSalesMemberDetailsProps {
   addSalesTeamDetails: SalesTeamDetailsList;
@@ -15,6 +14,7 @@ interface AddSalesMemberDetailsProps {
     open: boolean;
     drawer: 'New' | 'Edit';
   };
+  digitMaxCount: number;
 }
 
 export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
@@ -22,6 +22,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
   updateSalesTeamDetails,
   teamMemberDataValidation,
   openMemberDrawer,
+  digitMaxCount,
 }) => {
   return (
     <div className="add-sales-member-details-container">
@@ -79,33 +80,8 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         }}
         placeholder="Enter Mobile Number"
         disabled={false}
-        inputFieldProps={{
-          name: 'mobile',
-          style: { padding: '8px 0px' },
-          maxLength: 15,
-          onChange: (e: { target: { value: string } }) => {
-            const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-            console.log(value, 'eesss ');
-            if (value.length <= 15) {
-              // Allow only up to 10 digits
-              updateSalesTeamDetails('mobile', value);
-            }
-          },
-        }}
-        endAdornment={
-          <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-            {splitPhoneNumber(addSalesTeamDetails?.mobile).phone.length || 0}/15
-          </span>
-        }
         name="mobile2"
-        onBlur={() => {}}
-        // onBlur={(text) => {
-        //   const value = text.replace(/\D/g, ''); // Remove non-numeric characters
-        //   if (value.length <= 15) {
-        //     // Allow only up to 10 digits
-        //     updateSalesTeamDetails('mobile', value);
-        //   }
-        // }}
+        onBlur={(value) => updateSalesTeamDetails('mobile', value)}
       />
 
       <ZoInputText

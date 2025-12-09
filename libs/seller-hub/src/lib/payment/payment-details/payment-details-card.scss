@@ -1,4 +1,6 @@
 .payment-details-info-container {
+  display: flex;
+  flex-direction: column;
   margin-top: 12px;
   background-color: var(--white);
   padding: 16px;
@@ -15,4 +17,9 @@
     color: #000000;
     margin-top: 4px;
   }
+}
+
+.payment-details-info-item {
+  display: flex;
+  flex-direction: column;
 }

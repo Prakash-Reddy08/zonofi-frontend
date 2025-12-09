@@ -13,8 +13,8 @@ export const InvoiceEngagedStatus: React.FC<InvoiceEngagedStatusProps> = ({
     engagedStatus === EngagedStatus.generate_payment_advice
       ? 'Generate payment advice'
       : engagedStatus === EngagedStatus.raise_an_issue
-      ? 'Raised an issue'
-      : '-';
+        ? 'Raised an issue'
+        : '-';
   return (
     <div className="invoice-engaged-status">
       {text !== '-' && <img src={SHARED_SVGS.Click} alt="" />}

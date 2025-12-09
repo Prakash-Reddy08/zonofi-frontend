@@ -1,4 +1,3 @@
-export * from './get-is-user-permitted';
 export * from './get-header-text';
 export * from './use-share-intent';
 export * from './download-file';
@@ -25,3 +24,4 @@ export * from './get-cart-data';
 export * from './order-details';
 export * from './cart';
 export * from './dispatch';
+export * from './auth';

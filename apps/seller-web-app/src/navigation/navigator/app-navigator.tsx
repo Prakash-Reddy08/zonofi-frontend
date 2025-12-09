@@ -4,17 +4,10 @@ import {
   Routes,
   Navigate,
   useLocation,
-  matchRoutes,
   useNavigate,
   Location,
   useSearchParams,
 } from 'react-router-dom';
-import {
-  SupportWebApp,
-  SuperAdminWebApp,
-  CommerceWebApp,
-  CommsWebApp,
-} from '../../screens';
 import {
   dispatch,
   getIsAuthenticated,
@@ -22,11 +15,9 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getUserPermissions,
-  updateInviteChannelData,
   updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
-  LoggedInUserType,
   useLazyGetWorkspaceQuery,
   useLazyGetUserPermissionsQuery,
   authenticate,
@@ -35,32 +26,40 @@ import {
   finService,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
-import {
-  CFA_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
-  CUSTOMER_COMMERCE_APP_ROUTES,
-  SUPPORT_USER_ROUTES,
-  USERS_LIST,
-} from '@zonofi/shared';
+import { ALL_ROUTES, SUPPORT_USER_ROUTES, USERS_LIST } from '@zonofi/shared';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import _ from 'lodash';
-import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
+import { useUpdateNavigateMethodsInStore } from './utils/update-navigate-methods-in-store';
 import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
+import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
+import noAuthRoutes from './routes-split/no-auth-routes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubnubListener } from '@zonofi/chats-common';
-import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
-import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
+import { useApplySiftFromReduxStore } from './utils/apply-sift-from-redux-store';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
 import { getConfigValue } from '@zonofi/common';
+import { CommsWebApp } from '../../remotes/comms';
+import { CommerceWebApp } from '../../remotes/commerce';
+import { SupportWebApp } from '../../remotes/support';
+import { SuperAdminWebApp } from '../../remotes/super-admin';
+import {
+  determineShouldCommerceAppBeRendered,
+  determineShouldCommunicationAppBeRendered,
+  determineShouldSuperAdminAppBeRendered,
+  determineShouldSupportAppBeRendered,
+  isPathOnboarding,
+  isPathNoAuth,
+} from './utils/determine-app-render';
 
 const PageNotFoundLayout = lazy(() =>
-  import('../../screens/PageNotFound/index').then(({ PageNotFoundLayout }) => ({
-    default: PageNotFoundLayout,
-  }))
+  import('../../screens/PageNotFound/page-not-found').then(
+    ({ PageNotFoundLayout }) => ({
+      default: PageNotFoundLayout,
+    })
+  )
 );
 
 const AppNavigator: React.FC = () => {
@@ -77,11 +76,11 @@ const AppNavigator: React.FC = () => {
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
+  const signupUrl = getConfigValue('SIGNUP_URL');
 
   useUpdateNavigateMethodsInStore();
   usePubnubListener();
   useHandleLastVisitTime();
-
   useApplySiftFromReduxStore(location, navigate);
 
   const permissions = (permissions: string[], element: React.FC) => {
@@ -106,8 +105,20 @@ const AppNavigator: React.FC = () => {
     location
   );
 
-  if (shouldCommerceAppBeRendered) {
-    if (loggedInUserType === 'distributor') {
+  const shouldCommunicationAppBeRendered =
+    determineShouldCommunicationAppBeRendered(location, loggedInUserType);
+
+  const isOnboardingPath = isPathOnboarding(location);
+  const isNoAuthPath = isPathNoAuth(location);
+
+  const callBaseApis = () => {
+    fetchWorkspacesReq();
+    getUserPermissionsReq();
+    navigate(ALL_ROUTES.HOME_PAGE.path);
+  };
+
+  useEffect(() => {
+    if (shouldCommerceAppBeRendered && loggedInUserType === 'distributor') {
       const url = location.pathname;
       const urlParts = url.split('/');
       const principalIndex = urlParts.indexOf('principal');
@@ -137,11 +148,7 @@ const AppNavigator: React.FC = () => {
         }
       }
     }
-  }
-
-  const shouldCommunicationAppBeRendered =
-    determineShouldCommunicationAppBeRendered(location, loggedInUserType);
-  const signupUrl = getConfigValue('SIGNUP_URL');
+  }, []);
 
   // Move navigation logic into useEffect to prevent infinite re-renders
   useEffect(() => {
@@ -154,22 +161,6 @@ const AppNavigator: React.FC = () => {
   }, [location.pathname, navigate]);
 
   useEffect(() => {
-    if (isLoggedInOnBehalf && location.pathname !== ALL_ROUTES.HOME_PAGE.path) {
-      //   // Allow settings routes for users logged in on behalf
-    }
-  }, [isLoggedInOnBehalf, navigate, location.pathname, loggedInUserType]);
-
-  const callBaseApis = () => {
-    fetchWorkspacesReq();
-    getUserPermissionsReq();
-    navigate(ALL_ROUTES.HOME_PAGE.path);
-  };
-
-  useEffect(() => {
-    const isOnboardingPath = onboardingRoutes
-      .map((route) => route.value)
-      .includes(location.pathname);
-
     if (isAuthenticated && isOnboardingPath) {
       if (loggedInUserType === 'super-admin') {
         navigate(USERS_LIST.PRINCIPAL_USERS);
@@ -181,7 +172,7 @@ const AppNavigator: React.FC = () => {
           state: { refUrl: location.pathname + location.search },
         });
       }
-    } else if (!isAuthenticated && !isOnboardingPath) {
+    } else if (!isAuthenticated && !isOnboardingPath && !isNoAuthPath) {
       navigate(ALL_ROUTES.LOGIN.path, {
         replace: true,
         state: { refUrl: location.pathname + location.search },
@@ -215,25 +206,7 @@ const AppNavigator: React.FC = () => {
     }
   }, [token, encodedData]);
 
-  if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
-    const searchParams = new URLSearchParams(location.search);
-    const channelId = searchParams.get('channelId');
-    const principalWorkspaceId = searchParams.get('principalWorkspaceId');
-    dispatch(
-      updateInviteChannelData({
-        channelId,
-        principalWorkspaceId,
-        modalOpen: true,
-      })
-    );
-
-    return <Navigate to={ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path} replace />;
-  }
-
-  if (
-    !isAuthenticated &&
-    !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
-  ) {
+  if (!isAuthenticated && !isOnboardingPath && !isNoAuthPath) {
     return (
       <Navigate
         to={ALL_ROUTES.LOGIN.path}
@@ -243,10 +216,21 @@ const AppNavigator: React.FC = () => {
     );
   }
 
-  if (
-    isAuthenticated &&
-    onboardingRoutes.map(({ value }) => value).includes(location.pathname)
-  ) {
+  if (isNoAuthPath) {
+    return (
+      <Routes>
+        {noAuthRoutes.map((route) => (
+          <Route
+            key={route.value}
+            path={route.value}
+            element={permissions(route.permissions, route.element)}
+          />
+        ))}
+      </Routes>
+    );
+  }
+
+  if (isAuthenticated && isOnboardingPath) {
     if (loggedInUserType === 'super-admin' || loggedInUserType === 'support') {
       return undefined;
     }
@@ -264,6 +248,13 @@ const AppNavigator: React.FC = () => {
       {!isAuthenticated ? (
         <Routes>
           {onboardingRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={permissions(route.permissions, route.element)}
+            />
+          ))}
+          {noAuthRoutes.map((route) => (
             <Route
               key={route.value}
               path={route.value}
@@ -298,6 +289,13 @@ const AppNavigator: React.FC = () => {
               }
             />
           ))}
+          {noAuthRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={permissions(route.permissions, route.element)}
+            />
+          ))}
           {miscSellerAppRoutes.map((route) => (
             <Route
               key={route.value}
@@ -327,71 +325,6 @@ const AppNavigator: React.FC = () => {
     </>
   );
 };
-
-function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
-  const allRoutes =
-    loggedInUserType !== 'distributor'
-      ? Object.values({
-          ...PRINCIPAL_COMMERCE_APP_ROUTES,
-          ...CFA_COMMERCE_APP_ROUTES,
-        }).map((item) => ({
-          path: item,
-        }))
-      : Object.values(CUSTOMER_COMMERCE_APP_ROUTES).map((item) => ({
-          path: item.path,
-        }));
-
-  const matches = matchRoutes(allRoutes, location.pathname);
-
-  return !_.isEmpty(matches);
-}
-
-function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
-  let matching = false;
-
-  if (
-    location.pathname.split('/').includes('communication') ||
-    location.pathname.split('/').includes('thread') ||
-    location.pathname.split('/').includes('campaigns')
-  ) {
-    matching = true;
-  }
-
-  return matching;
-}
-
-function determineShouldSupportAppBeRendered(
-  loggedInUserType: LoggedInUserType,
-  location: Location
-) {
-  if (
-    loggedInUserType === 'support' ||
-    location.pathname === SUPPORT_USER_ROUTES.CUSTOMERS_LIST
-  ) {
-    return true;
-  }
-
-  // Only render SupportWebApp for the specific customers list route
-  if (location.pathname === SUPPORT_USER_ROUTES.CUSTOMERS_LIST) {
-    return true;
-  }
-
-  return false;
-}
-
-function determineShouldSuperAdminAppBeRendered(
-  loggedInUserType: LoggedInUserType,
-  location: Location
-) {
-  if (
-    loggedInUserType === 'super-admin' &&
-    location.pathname !== ALL_ROUTES.LOGIN.path &&
-    location.pathname !== ALL_ROUTES.OTP.path
-  ) {
-    return true;
-  }
-  return false;
-}
 
 const permissionWrapper = (
   hasPermission: boolean,

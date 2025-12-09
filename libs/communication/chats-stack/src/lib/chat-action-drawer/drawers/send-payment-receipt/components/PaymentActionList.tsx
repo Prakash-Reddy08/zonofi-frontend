@@ -10,7 +10,7 @@ import moment from 'moment';
 import React from 'react';
 
 interface PaymentsListProps {
-  columnConfig: Record<ColumnKey, ColumnConfig>;
+  columnConfig: any;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;

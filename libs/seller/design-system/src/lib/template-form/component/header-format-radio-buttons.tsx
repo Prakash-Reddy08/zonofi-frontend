@@ -12,7 +12,8 @@ import {
 export const RowRadioButtonsGroup: React.FC<{
   onFormatChange: (value: string) => void;
   selectedHeaderFormat: HeaderComponent['format'] | 'None';
-}> = ({ onFormatChange, selectedHeaderFormat }) => {
+  isCarousel: boolean;
+}> = ({ onFormatChange, selectedHeaderFormat, isCarousel }) => {
   const [selectedValue, setSelectedValue] = useState('none');
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,12 +79,14 @@ export const RowRadioButtonsGroup: React.FC<{
           control={<Radio />}
           label="None"
           defaultChecked={true}
+          disabled={isCarousel}
           sx={{ ...customStyles }}
         />
         <FormControlLabel
           value="TEXT"
           control={<Radio />}
           label="Text"
+          disabled={isCarousel}
           sx={{ ...customStyles }}
         />
         <FormControlLabel
@@ -96,18 +99,21 @@ export const RowRadioButtonsGroup: React.FC<{
           value="VIDEO"
           control={<Radio />}
           label="Video"
+          disabled={isCarousel}
           sx={{ ...customStyles }}
         />
         <FormControlLabel
           value="DOCUMENT"
           control={<Radio />}
           label="Document"
+          disabled={isCarousel}
           sx={{ ...customStyles }}
         />
         <FormControlLabel
           value="LOCATION"
           control={<Radio />}
           label="Location"
+          disabled={isCarousel}
           sx={{ ...customStyles }}
         />
       </RadioGroup>

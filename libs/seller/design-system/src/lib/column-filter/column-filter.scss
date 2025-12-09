@@ -5,24 +5,21 @@
 }
 
 .column-filter-icon {
-  border-radius: 6px;
+  border-radius: 4px;
   // border: 1px solid;
-  padding: 6px;
+  padding: 7px;
   cursor: pointer;
   display: flex;
 }
 
 .column-filter-popup {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 111;
-  border: 1px solid;
-  border-radius: 6px;
-  padding: 10px;
+  border-radius: 8px;
+  padding: 10px 12px;
   max-height: 50vh;
   overflow-y: auto;
   width: 250px;
+  // box-shadow: 0px 0px 12px 0px #00000040;
+  // border: 1px solid #e0e0e0 !important;
 }
 
 .column-filter-header {

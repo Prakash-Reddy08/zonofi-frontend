@@ -1,9 +1,11 @@
-import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
+import {
+  ComOrderDataLine,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_WIDTH } from '../../../constants';
-import { useGetIsUserPermitted } from '../../../hooks';
 import { colors, globalStyles } from '../../../styles';
 import { OrderDiscountLevel } from '../../../types';
 import { AcceptOrSubmitButton } from './accept-order-submit-button';

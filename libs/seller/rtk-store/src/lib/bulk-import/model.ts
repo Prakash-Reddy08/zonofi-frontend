@@ -312,6 +312,8 @@ export interface BulkImportDataRecord {
     upload_status: string;
     mdmerror: any;
   }[];
+  dispatchDate?: string;
+  dispatchDocNumber?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -499,6 +501,7 @@ export enum ListErpUploadsStatus {
   TRANSFORMED = 'TRANSFORMED',
   ANALYSED = 'ANALYSED',
   NO_DATA_FOUND = 'NO_DATA_FOUND',
+  WAITING = 'WAITING',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -877,6 +880,7 @@ export interface LedgerMasterColumnsForMapping {
   bankReference?: string;
   bankName?: string;
   paymentMode?: string;
+  fieldMapping: Record<string, Record<string, string>>;
 }
 
 export interface GetErpColumnMappingRequest {
@@ -907,10 +911,12 @@ export interface GetErpColumnMappingResponse {
   mappedFields: MappedFields;
   notMappedFields: NotMappedFields;
   mandatoryColumns: MandatoryColumns;
+  mandatoryFields: MandatoryFields;
   fileColumnNames: string[];
   fileData: any[];
   headerRowNumber?: number;
   orderNotes: Record<any, string>;
+  fieldMappings: Record<string, Record<string, string>>;
 }
 
 export interface MappedFields {
@@ -923,6 +929,9 @@ export interface NotMappedFields {
 
 export interface MandatoryColumns {
   mandatoryColumns: string[];
+}
+export interface MandatoryFields {
+  mandatoryFields: Record<string, string[]>;
 }
 
 export interface UpdateColumnMappingRequest {
@@ -937,6 +946,7 @@ export interface UpdateColumnMappingRequest {
     customAttributes?: Record<any, string>;
     orderNotes?: Record<any, string>;
     headerRowNumber?: number;
+    fieldMapping?: Record<string, Record<string, string>>;
   };
   params: {
     erpSyncBatchId?: string;
@@ -958,6 +968,7 @@ export const codeToMaster = {
   BeatPlan: 'BEATPLAN_MASTER',
   Division: 'DIVISION_MASTER',
   TrialBalance: 'TRIALBALANCE_MASTER',
+  Dispatch: 'DISPATCH_INBOUND',
 };
 
 export const mastersToCode = {
@@ -972,6 +983,7 @@ export const mastersToCode = {
   TRIALBALANCE_MASTER: 'TrialBalance',
   CART_INBOUND: 'Cart',
   ORDER_INBOUND: 'Order',
+  DISPATCH_INBOUND: 'Dispatch',
 };
 
 export interface ListData {
@@ -985,6 +997,16 @@ export interface ListData {
   type: string;
   required: boolean;
   error: boolean;
+  columnDbName?: string;
+}
+export interface FieldMappingsData {
+  [id: string]: {
+    label: string;
+    value: string;
+    masterKey: string;
+    error: boolean;
+    required: boolean;
+  }[];
 }
 export interface UpdateErpSyncSettingsResponse {
   id: string;
@@ -1198,17 +1220,19 @@ export enum MasterEnum {
   'CART_INBOUND' = 'CART_INBOUND',
   'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
   'TRIALBALANCE_MASTER' = 'TRIALBALANCE_MASTER',
+  'DISPATCH_INBOUND' = 'DISPATCH_INBOUND',
 }
 
-export interface UploadInvoicePdfTemplateRequest {
+export interface UploadPdfTemplateRequest {
   sellerWorkspaceId: string;
   body: FormData;
   params: {
     companyCode: string;
+    type: string;
   };
 }
 
-export interface GetInvoicePdfTemplateResponse {
+export interface GetPdfTemplateResponse {
   workspaceId: string;
   mappings: {
     value: string;
@@ -1228,8 +1252,9 @@ export interface GetInvoicePdfTemplateResponse {
     'Invoice Number': Array<string>;
   };
 }
-export interface GetInvoicePdfTemplateRequest {
+export interface GetPdfTemplateRequest {
   sellerWorkspaceId: string;
+  type: string;
 }
 export interface GetPdfCoordinatesRequest {
   sellerWorkspaceId: string;
@@ -1239,6 +1264,9 @@ export interface GetPdfCoordinatesRequest {
     isCustomRegex?: boolean;
   };
   category?: string;
+  params: {
+    type: string;
+  };
 }
 export interface GetPdfCoordinatesResponse {
   matches: {
@@ -1250,7 +1278,7 @@ export interface GetPdfCoordinatesResponse {
   }[];
 }
 
-export interface UpdateInvoicePdfTemplateMappingRequest {
+export interface UpdatePdfTemplateMappingRequest {
   workspaceId: string;
   body: {
     fields: {
@@ -1261,6 +1289,9 @@ export interface UpdateInvoicePdfTemplateMappingRequest {
       percentages: Percentages;
       regex: string;
     }[];
+  };
+  params: {
+    type: string;
   };
 }
 
@@ -1294,6 +1325,7 @@ export interface GetColumnMappingStatusResponse {
   unstructuredColumnMappingStats: {
     master: MasterEnum;
     isMapped: boolean;
+    lastUpdatedAt?: string | null;
   }[];
 }
 
@@ -1318,4 +1350,5 @@ export enum ErpSystemsAppEnum {
   ZOHO = 'ZOHO',
   GOOGLESHEETS = 'GOOGLESHEETS',
   ZOTOKAPIS = 'ZOTOKAPIS',
+  THIRD_PARTY = 'THIRD_PARTY',
 }

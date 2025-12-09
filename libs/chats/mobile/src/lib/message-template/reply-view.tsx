@@ -22,11 +22,11 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   const { variant, userName, userNameColor, template, msgId } =
     useGetMessageData(envelope);
 
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
-    null,
-    TemplateComponents
-  );
+    templateUI: TemplateComponents,
+  });
 
   return (
     <TouchableOpacity
@@ -90,6 +90,51 @@ const TemplateComponents: TemplateComponentsProps = {
   ),
   banner: (_x: string, _y: string) => null,
   button: (_x: string, _y: string) => null,
+  audio: (_: string, text: string, file: FileParams[] = []) => (
+    <View key={'audio'}>
+      {text.length > 0 && (
+        <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
+      )}
+      <Text style={[chatStyles.fontRegular14Primary]}>
+        <Icon
+          type={'material'}
+          name={'audio-file'}
+          color={theme.text.secondary}
+        />
+        {file?.length > 1 ? `${file.length} Audio Files` : 'Audio File'}
+      </Text>
+    </View>
+  ),
+  location: (_: string, text: string, file: FileParams[] = []) => (
+    <View key={'location'}>
+      {text.length > 0 && (
+        <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
+      )}
+      <Text style={[chatStyles.fontRegular14Primary]}>
+        <Icon
+          type={'material'}
+          name={'location-on'}
+          color={theme.text.secondary}
+        />
+        {'Location'}
+      </Text>
+    </View>
+  ),
+  contact: (_: string, text: string, file: FileParams[] = []) => (
+    <View key={'contact'}>
+      {text.length > 0 && (
+        <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
+      )}
+      <Text style={[chatStyles.fontRegular14Primary]}>
+        <Icon
+          type={'material'}
+          name={'contacts'}
+          color={theme.text.secondary}
+        />
+        {file?.length > 1 ? `${file.length} Contacts` : 'Contact'}
+      </Text>
+    </View>
+  ),
 };
 
 const styles = StyleSheet.create({

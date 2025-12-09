@@ -28,6 +28,7 @@ import {
   useLazyGetConfigDetailsQuery,
   useLazyPriceListFiltersQuery,
   usePriceListMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -40,13 +41,11 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import Icon from 'react-native-easy-icon';
 import {
   PriceListSearchCard,
   PriceListTable,
 } from '@zonofi/commerce-price-list-stack';
 import { useNavigate } from 'react-router-dom';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { ZoButton } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
 import _ from 'lodash';
@@ -185,7 +184,7 @@ export const PriceList: React.FC = () => {
   // };
 
   const onSelectPage = (pageSize: number) => {
-    dispatch(updatePaginationKey(pageSize));
+    // dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
     setPageNo(1);
   };

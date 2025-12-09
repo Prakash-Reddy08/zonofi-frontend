@@ -1,3 +1,6 @@
+@use 'sass:map';
+@use 'sass:math';
+
 /* ************************
 ** Variables
 ** ********************* */
@@ -10,6 +13,7 @@
 }
 
 $avatar-sizes: (
+  2x_mini: 12px,
   x_mini: 16px,
   mini: 20px,
   small: 36px,
@@ -17,7 +21,17 @@ $avatar-sizes: (
   large: 68px,
 );
 
+$avatar-sizes-square: (
+  2x_mini: 8px,
+  x_mini: 12px,
+  mini: 16px,
+  small: 30px,
+  medium: 37px,
+  large: 60px,
+);
+
 $avatar-sizes-1367: (
+  2x_mini: 14px,
   x_mini: 18px,
   mini: 22px,
   small: 38px,
@@ -25,7 +39,17 @@ $avatar-sizes-1367: (
   large: 70px,
 );
 
+$avatar-sizes-square-1367: (
+  2x_mini: 10px,
+  x_mini: 14px,
+  mini: 18px,
+  small: 32px,
+  medium: 39px,
+  large: 62px,
+);
+
 $avatar-sizes-1441: (
+  2x_mini: 16px,
   x_mini: 20px,
   mini: 25px,
   small: 44px,
@@ -33,7 +57,17 @@ $avatar-sizes-1441: (
   large: 80px,
 );
 
+$avatar-sizes-square-1441: (
+  2x_mini: 12px,
+  x_mini: 16px,
+  mini: 20px,
+  small: 38px,
+  medium: 43px,
+  large: 68px,
+);
+
 $font-size-ratios: (
+  2x_mini: 0.5,
   x_mini: 0.5,
   mini: 0.6,
   small: 0.44,
@@ -42,6 +76,7 @@ $font-size-ratios: (
 );
 
 $font-size-ratios-1441: (
+  2x_mini: 0.4,
   x_mini: 0.4,
   mini: 0.48,
   small: 0.36,
@@ -56,7 +91,7 @@ $font-size-ratios-1441: (
 @mixin generate-avatar-font-sizes($sizes, $ratios) {
   @each $variant, $size in $sizes {
     .comms-avatar-font-size-#{$variant} {
-      font-size: calc(#{$size} * #{map-get($ratios, $variant)}) !important;
+      font-size: calc(#{$size} * #{map.get($ratios, $variant)}) !important;
     }
   }
 }
@@ -73,8 +108,34 @@ $font-size-ratios-1441: (
 @mixin generate-bot-avatar-sizes($sizes, $ratios) {
   @each $variant, $size in $sizes {
     .pn-bot-avatar__#{$variant} {
-      height: calc(#{$size} * #{map-get($ratios, $variant)}) !important;
-      width: calc(#{$size} * #{map-get($ratios, $variant)}) !important;
+      height: calc(#{$size} * #{map.get($ratios, $variant)}) !important;
+      width: calc(#{$size} * #{map.get($ratios, $variant)}) !important;
+    }
+  }
+}
+
+@mixin generate-square-avatar-sizes($sizes) {
+  @each $variant, $size in $sizes {
+    .pn-avatar-square__#{$variant} {
+      height: #{$size};
+      width: #{$size};
+      border-radius: math.floor(math.div($size, 5));
+    }
+  }
+}
+
+@mixin generate-group-avatar-icon-sizes($sizes) {
+  @each $variant, $size in $sizes {
+    .pn-avatar-group-icon__#{$variant} {
+      height: $size * 0.75;
+    }
+  }
+}
+
+@mixin generate-group-avatar-card-sizes($sizes) {
+  @each $variant, $size in $sizes {
+    .pn-avatar-group-card__#{$variant} {
+      height: $size;
     }
   }
 }
@@ -87,12 +148,18 @@ $font-size-ratios-1441: (
   @include generate-avatar-font-sizes($avatar-sizes, $font-size-ratios);
   @include generate-bot-avatar-sizes($avatar-sizes, $font-size-ratios);
   @include generate-avatar-sizes($avatar-sizes);
+  @include generate-square-avatar-sizes($avatar-sizes-square);
+  @include generate-group-avatar-icon-sizes($avatar-sizes-square);
+  @include generate-group-avatar-card-sizes($avatar-sizes);
 }
 
 @media screen and (min-width: 1367px) and (max-width: 1440px) {
   @include generate-avatar-font-sizes($avatar-sizes-1367, $font-size-ratios);
   @include generate-bot-avatar-sizes($avatar-sizes-1367, $font-size-ratios);
   @include generate-avatar-sizes($avatar-sizes-1367);
+  @include generate-square-avatar-sizes($avatar-sizes-square-1367);
+  @include generate-group-avatar-icon-sizes($avatar-sizes-square-1367);
+  @include generate-group-avatar-card-sizes($avatar-sizes-square-1367);
 }
 
 @media screen and (min-width: 1441px) {
@@ -105,6 +172,9 @@ $font-size-ratios-1441: (
     $font-size-ratios-1441
   );
   @include generate-avatar-sizes($avatar-sizes-1441);
+  @include generate-square-avatar-sizes($avatar-sizes-square-1441);
+  @include generate-group-avatar-icon-sizes($avatar-sizes-square-1441);
+  @include generate-group-avatar-card-sizes($avatar-sizes-square-1441);
 }
 
 /* ************************
@@ -114,12 +184,20 @@ $font-size-ratios-1441: (
 .pn-avatar {
   align-items: center;
   justify-content: center;
-  border-radius: var(--avatar__borderRadius);
   display: var(--avatar__display);
   flex: none;
-  justify-content: center;
   margin: var(--avatar__margin);
   margin-left: 0;
+
+  &-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  &--circle {
+    border-radius: var(--avatar__borderRadius);
+  }
 
   &.bot-avatar {
     background-color: #f4f0ff;
@@ -141,12 +219,17 @@ $font-size-ratios-1441: (
   }
 
   .avatar-image {
-    border-radius: 90px;
+    border-radius: var(--avatar__borderRadius);
   }
 }
 
 .group-thread-message-avatar {
   margin-inline: 0;
   margin-top: 0;
-  margin-right: 8px;
+  margin-right: 4px;
+}
+
+.customer-thread-avatar {
+  margin-right: 12px;
+  margin-left: 6px;
 }

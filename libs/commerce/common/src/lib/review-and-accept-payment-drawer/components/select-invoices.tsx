@@ -31,6 +31,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const isDisable = formData?.status === InvoiceStatusEnum.PAYMENT_PENDING;
 
   const [listInvoicesAPI, listInvoicesAPIResponse] =
     useLazyGetInvoiceListQuery();
@@ -257,6 +258,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                 className="primary-font-regular"
               />
             )}
+            disabled={isDisable}
           />
         )}
         <div className="payment-details-invoice-section">

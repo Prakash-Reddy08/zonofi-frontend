@@ -92,9 +92,9 @@ export const OrderedProductsListItem: React.FC<
               ]}
             >
               <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                <Text style={[globalStyles.textSecondaryGreyHmedium14]}>
-                  {`${Strings.PTS}:`}
-                </Text>
+                <Text
+                  style={[globalStyles.textSecondaryGreyHmedium14]}
+                >{`${Strings.PTS}:`}</Text>
                 <Text
                   style={[
                     globalStyles.ttHovesMedium14,

@@ -345,6 +345,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
           <a target="_blank" href="/admin/cancellationRefundPolicy">
             Cancellation, Refund & Pricing Policy
           </a>
+          <span className="lineDot"></span>
+          <a target="_blank" href="/admin/contactUs">
+            Contact Us
+          </a>
         </div>
       </div>
     </TopUpModal>

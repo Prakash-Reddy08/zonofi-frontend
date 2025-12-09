@@ -2,7 +2,12 @@ import React from 'react';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import './catalog-header.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { getCustomerInvite, getIsSimulation } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getCustomerInvite,
+  getIsSimulation,
+  updateIsSideDrawerOpen,
+} from '@zonofi/zono-money-store';
 import { CartIcon } from '../cart-icon/cart-icon';
 
 interface CatalogHeaderProps {
@@ -46,10 +51,13 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   isCatalogueViewToggleDisabled,
   showCategory,
 }) => {
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
   const inviteData = useAppSelector(getCustomerInvite);
   const isSimulation = useAppSelector(getIsSimulation);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
-
+  const openDrawer = () => {
+    dispatch(updateIsSideDrawerOpen(true));
+  };
   if (showSearch) {
     return (
       <div
@@ -75,6 +83,13 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             autoFocus
             onChange={(e) => {
               setSearchKey(e?.target?.value);
+            }}
+            ref={searchInputRef}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                searchInputRef?.current?.blur();
+              }
             }}
           />
           {searchKey?.length !== 0 && (
@@ -111,7 +126,10 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
           </div>
         ) : (
           <div className="catalog-header-seller">
-            <div className="catalog-header-seller-logo-container">
+            <div
+              className="catalog-header-seller-logo-container"
+              onClick={openDrawer}
+            >
               {inviteData?.seller?.profileImg ? (
                 <img
                   src={inviteData?.seller?.profileImg}
@@ -132,12 +150,12 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
                 {isCatalogue
                   ? 'Catalogue'
                   : isPriceList
-                  ? 'Price List'
-                  : 'Campaign : ' + campaignName
-                  ? campaignName
-                  : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
-                  ? 'Campaign: Book Order'
-                  : 'Campaign: Get Quote'}
+                    ? 'Price List'
+                    : 'Campaign : ' + campaignName
+                      ? campaignName
+                      : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                        ? 'Campaign: Book Order'
+                        : 'Campaign: Get Quote'}
               </span>
             </div>
           </div>
@@ -149,20 +167,14 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
               alt="search"
               onClick={() => setShowSearch(true)}
             />
-            <img
-              src={SVGS.Camera}
-              alt="camera"
-              onClick={onOpenMediaSearch}
-              width={20}
-              height={19}
-            />
+            <img src={SVGS.Camera} alt="camera" onClick={onOpenMediaSearch} />
             <img
               src={
                 isCatalogueViewToggleDisabled
                   ? SVGS.ViewToggleDisabled
                   : !listView
-                  ? SVGS.GridView
-                  : SVGS.ListView
+                    ? SVGS.GridView
+                    : SVGS.ListView
               }
               alt="list-view"
               onClick={() => {

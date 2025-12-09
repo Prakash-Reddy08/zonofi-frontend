@@ -9,13 +9,20 @@ import { ThreadActivities } from '../thread-activities/thread-activities';
 interface TabContentProps {
   selectedTab: SelectedTabEnum;
   setSelectedTab: React.Dispatch<React.SetStateAction<SelectedTabEnum>>;
+  onBack?: () => void;
 }
 
 export const TabContent: React.FC<TabContentProps> = ({
   selectedTab,
   setSelectedTab,
+  onBack,
 }) => {
-  const goBack = () => setSelectedTab(SelectedTabEnum.DETAILS);
+  const goBack = () => {
+    if (onBack) {
+      setSelectedTab(SelectedTabEnum.DETAILS);
+      onBack();
+    } else setSelectedTab(SelectedTabEnum.DETAILS);
+  };
 
   switch (selectedTab) {
     case SelectedTabEnum.MEDIA_LINKS_DOCS:

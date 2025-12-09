@@ -52,6 +52,7 @@ export interface OrderDetailsResponse {
   notes?: CheckoutNotes;
   shippingAddress?: ShippingAddress;
   billingAddress?: ShippingAddress;
+  includePaymentLink?: boolean;
 }
 
 export interface Division {
@@ -287,6 +288,7 @@ export interface PoOrderDetailsResponse {
   notes?: CheckoutNotes;
   shippingAddress?: ShippingAddress;
   billingAddress?: ShippingAddress;
+  includePaymentLink?: boolean;
 }
 
 export interface AllStatus {
@@ -492,6 +494,7 @@ export interface ActiveOrder {
   suggestedValueWithTax: string;
   taxAmount: string;
   discount: string;
+  inviteId?: string;
   fullFillmentLocationId: string;
   CFA: string;
   headDivisionName: null;
@@ -502,24 +505,25 @@ export interface ActiveOrder {
 }
 
 export interface ActiveOrderLine {
-  id: number;
-  sku: string;
-  skuName: string;
-  divisionId: string;
-  description: string;
-  unitPrice: string;
+  id?: number;
+  sku?: string;
+  skuName?: string;
+  divisionId?: string;
+  description?: string;
+  unitPrice?: string;
   productVariantId: number;
-  quantity: number;
-  linePrice: string;
-  linePriceWithTax: string;
-  discountedLinePrice: string;
-  discountedLinePriceWithTax: string;
-  proratedLinePrice: string;
-  proratedLinePriceWithTax: string;
-  suggestedValue: string;
-  suggestedQuantity: number;
-  changedValue: string;
-  adjustments: any[];
+  quantity?: number;
+  linePrice?: string;
+  linePriceWithTax?: string;
+  discountedLinePrice?: string;
+  discountedLinePriceWithTax?: string;
+  proratedLinePrice?: string;
+  proratedLinePriceWithTax?: string;
+  suggestedValue?: string;
+  suggestedQuantity?: number;
+  changedValue?: string;
+  adjustments?: any[];
+  minOrderQty?: number;
 }
 
 export interface DeletePoFileRequest {
@@ -1184,4 +1188,17 @@ export interface CreateOrderNoteRequest {
     sellerWorkspaceId: string;
   };
   body: JsonSchema;
+}
+
+export type Cart = Record<string, CustomerCart>;
+
+export interface CustomerCart {
+  customerName: string;
+  companyName: string;
+  phone?: string;
+  customerCode?: string;
+  poFileId?: string;
+  orderAmount?: number;
+  tax?: number;
+  lines: ActiveOrderLine[];
 }

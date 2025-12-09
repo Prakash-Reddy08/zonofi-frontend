@@ -74,3 +74,25 @@ export interface ConversationAssignmentNotificationData {
   conversationId: string;
   customerName: string;
 }
+
+export interface FilterProps {
+  chipFilters?: React.ReactNode;
+  selectCheckbox?: React.ReactNode;
+}
+
+export interface PaginationMeta {
+  startRecord: number;
+  endRecord: number;
+  totalCount: number;
+}
+
+export enum TripInfoTaskType {
+  NOT_CLOCKED_IN = 'NOT_CLOCKED_IN',
+  ALREADY_CHECKED_IN = 'ALREADY_CHECKED_IN',
+  NOT_CHECKED_OUT = 'NOT_CHECKED_OUT',
+}
+
+export interface TripModalGroupRef {
+  openClockInModal: () => void;
+  openTripInfoModal: (type: TripInfoTaskType) => void;
+}

@@ -57,7 +57,7 @@ export const LightTooltip = styled(
     return (
       <Tooltip
         {...props}
-        arrow
+        // arrow
         placement={placement}
         open={isOpen}
         classes={{ popper: className }}
@@ -80,10 +80,12 @@ export const LightTooltip = styled(
   [`& .${tooltipClasses.tooltip}`]: {
     backgroundColor: '#fff',
     color: '#595959',
-    boxShadow: '0 1px 0 0 rgba(0, 0, 0, 0.16)',
+    // boxShadow: '0 1px 0 0 rgba(0, 0, 0, 0.16)',
     fontSize: 14,
     borderRadius: 6,
     fontFamily: 'SEGOE-UI-VF',
+    padding: 0,
+    margin: '4px 0 !important',
   },
   [`& .${tooltipClasses.arrow}`]: {
     color: '#BFBFBF',

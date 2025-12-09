@@ -11,14 +11,16 @@ import React, { useEffect } from 'react';
 import { ConversationCard } from '../conversation-card/conversation-card';
 import './conversation-list.scss';
 import {
+  ChipFilters,
   EmptyStateView,
   EndListView,
   ListSkeleton,
   SpinnerLoader,
 } from '../../components';
-import { ConvervationModalVariant } from '../../types';
+import { ChipFilterSection, ConvervationModalVariant } from '../../types';
 import { isEmpty } from 'lodash';
 import { TagsKey } from '../contstants';
+import { useScroll } from '../../hooks';
 
 interface ConversationListProps {
   data: ConversationData[];
@@ -59,8 +61,18 @@ export const ConversationList: React.FC<ConversationListProps> = ({
     }
   }, [getWaConfigResponse]);
 
+  const { handleTouchEnd, handleTouchMove, handleTouchStart, scrollRef } =
+    useScroll();
+
   return (
-    <div className="conversation-list" onScroll={onScroll}>
+    <div
+      className="conversation-list"
+      onScroll={onScroll}
+      ref={scrollRef}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
       {isLoading ? (
         <ListSkeleton />
       ) : isEmpty(data) ? (

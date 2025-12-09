@@ -1,39 +1,28 @@
-import { SellerDetails } from '@zonofi/zo-types';
-import { useState } from 'react';
+import {
+  getEmailOtp,
+  getOtp,
+  useAppSelector,
+  useResendOTPMutation,
+  useSendOTPMutation,
+  useVerifyOTPMutation,
+} from '@zonofi/zono-money-store';
 
 export const useLoginScreen = () => {
-  const [sellerDetails, setSellerDetails] = useState<Partial<SellerDetails>>({
-    phoneNumber: '',
-    gstin: '',
-    tradeName: '',
-    companyName: '',
-    address: '',
-    city: '',
-    state: '',
-    pinCode: '',
-    contactName: '',
-    emailId: '',
-    category: undefined,
-    industry: undefined,
-    gstValidTill: '',
-    planCode: '',
-    isEmail: false,
-    selectedPlan: '',
-    utmSource: '',
-    utmCampaign: '',
-    utmMedium: '',
-  });
+  const emailOtp = useAppSelector(getEmailOtp);
+  const mobileOtp = useAppSelector(getOtp);
 
-  //fuctions
-  const onUpdateValue = (key: string, value: string | boolean) => {
-    setSellerDetails((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
-  };
+  const [sendOTPApiReq, sendOTPApiRes] = useSendOTPMutation();
+  const [resendOTPApiReq, resendOTPApiRes] = useResendOTPMutation();
+  const [verifyOTPApiReq, verifyOTPApiRes] = useVerifyOTPMutation();
 
   return {
-    onUpdateValue,
-    sellerDetails,
+    emailOtp,
+    mobileOtp,
+    resendOTPApiRes,
+    resendOTPApiReq,
+    sendOTPApiRes,
+    sendOTPApiReq,
+    verifyOTPApiRes,
+    verifyOTPApiReq,
   };
 };

@@ -28,6 +28,11 @@ export interface OrderData {
   cfaId?: string;
   userType?: string;
   orderDiscount?: OrderDiscount;
+  poNumber?: string;
+  permanentAddress?: string;
+  location?: string;
+  paymentEnable?: boolean;
+  termCondition?: string;
 }
 
 export interface OrderDataLine {

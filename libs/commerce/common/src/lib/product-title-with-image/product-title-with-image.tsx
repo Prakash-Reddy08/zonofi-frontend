@@ -121,6 +121,13 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         />
       </div>
       <div className="product-title-with-image-info">
+        <span
+          className={`primary-font-semibold ${
+            noAction ? 'product-title-text' : 'product-title-with-image-name'
+          }`}
+        >
+          {product?.name || schemeItem?.title || '-'}
+        </span>
         <div className="product-title-with-image-title" style={titleStyles}>
           <div className="sku-and-facets">
             <span className="product-title-with-image-sku primary-font-regular">
@@ -133,7 +140,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                 }`}
                 truncateValue={28}
                 color="#595959"
-                fontSize={11}
+                fontSize={12}
               />
             </span>
             {(product && 'facets' in product ? product?.facets : [])?.length !==
@@ -207,13 +214,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             />
           ) : null}
         </div>
-        <span
-          className={`primary-font-semibold ${
-            noAction ? 'product-title-text' : 'product-title-with-image-name'
-          }`}
-        >
-          {product?.name || schemeItem?.title || '-'}
-        </span>
+
         <span className="product-title-with-image-categories  primary-font-regular">
           {product &&
             'categories' in product &&

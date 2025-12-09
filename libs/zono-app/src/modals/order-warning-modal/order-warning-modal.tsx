@@ -1,8 +1,4 @@
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React from 'react';
 import {
   StyleProp,
@@ -44,23 +40,13 @@ export const OrderWarningModal = React.forwardRef<BottomSheetModal, Props>(
     },
     ref
   ) => {
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
+        enableDismissOnClose
+        enableDynamicSizing
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
           style={[globalStyles.pH16, globalStyles.alignItemsCenter]}
         >
           <Text

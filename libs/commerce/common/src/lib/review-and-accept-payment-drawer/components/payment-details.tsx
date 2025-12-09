@@ -9,6 +9,7 @@ import { InputType, ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
 import { getFormattedAmount } from '@zonofi/common';
 import {
+  InvoiceStatusEnum,
   PaymentModeEnum,
   PaymentModeMappingEnum,
 } from '@zonofi/seller-rtk-store';
@@ -35,6 +36,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   const fields =
     fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum] ?? [];
   const rows: JSX.Element[] = [];
+  const isDisable = formData?.status === InvoiceStatusEnum.PAYMENT_PENDING;
 
   for (let i = 0; i < fields.length; i += 2) {
     if (!fields[i]) continue;
@@ -69,6 +71,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
             },
             type: 'text',
           }}
+          disabled={isDisable}
           placeholder="Enter"
           required={fields[i]?.mandatory}
           onFocus={() => {}}
@@ -105,6 +108,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               },
               type: 'text',
             }}
+            disabled={isDisable}
             placeholder="Enter"
             required={fields[i + 1]?.mandatory}
             onFocus={() => {}}
@@ -140,6 +144,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
           Generate
         </span>
       }
+      disabled={isDisable}
       customZoInputContainerStyle={{ width: '48%' }}
     />
   );
@@ -259,6 +264,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 flexDirection: 'column',
                 gap: '4px',
               }}
+              disabled={isDisable}
             />
             <div className="payment-details-body-section">
               <ZoDateTimePicker
@@ -269,6 +275,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 value={formData?.paymentDate}
                 placeholder=""
                 endAdornment={<img src={SHARED_SVGS.CalendarIcon} alt="" />}
+                disabled={isDisable}
               />
               <ZoInputText
                 name="Amount"
@@ -286,6 +293,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 required={true}
                 placeholder="4000"
                 inputVariant="currency"
+                disabled={isDisable}
               />
             </div>
             {rows}
@@ -306,6 +314,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 minHeight: '60px',
                 overflow: 'scroll',
               }}
+              disabled={isDisable}
             />
           </>
         )}

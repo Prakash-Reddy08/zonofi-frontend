@@ -2,6 +2,7 @@ import React from 'react';
 import { TemplateComponentsProps } from '@zonofi/common/hooks/render-template-ui';
 import { renderTextWithLinks } from './helpers';
 import { FileParams } from '@zonofi/common/types/interface';
+import { AudioBubble } from '@zonofi/chats-web/message-template/audio-bubble/audio-bubble';
 
 export const TemplateComponents: TemplateComponentsProps = {
   video: (_x: string, _y: string, file?: FileParams[]) =>
@@ -36,9 +37,21 @@ export const TemplateComponents: TemplateComponentsProps = {
         ))}
       </div>
     ) : null,
+  audio: (templateName: string, text: string, file?: FileParams[]) => {
+    console.log('test: file: ', file);
+    return (
+      <div>
+        {file?.map((f, index) => (
+          <AudioBubble key={index} {...f} />
+        ))}
+      </div>
+    );
+  },
   banner: () => null,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   button: () => null,
+  location: (_: string, text: string) => <MessageBody text={text} />,
+  contact: (_: string, text: string) => <MessageBody text={text} />,
 };
 
 interface MessageBodyProps {

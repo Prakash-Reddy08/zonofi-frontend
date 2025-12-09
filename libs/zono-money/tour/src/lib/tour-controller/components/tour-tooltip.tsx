@@ -1,5 +1,5 @@
 import React from 'react';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { TooltipRenderProps } from 'react-joyride';
 import { arrowDirectionMap } from '../data/constants';
 import { SVGS } from '@zonofi/zono-money-design-system';
@@ -33,9 +33,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
         {step?.content}
         {!step?.data?.tooltip && (
           <div
-            className={`tour-guide-popup-container-button${
-              step?.data?.goBack ? 's' : ''
-            }`}
+            className={`tour-guide-popup-container-button${step?.data?.goBack ? 's' : ''}`}
           >
             {step?.data?.goBack && (
               <span

@@ -2,17 +2,17 @@ import React from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { Image, Text, View } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { TextStyle } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface EmptyViewProps {
-  image: string;
+  image?: string;
   header: string;
   subHeader?: string | JSX.Element;
   action?: { text: string; function: () => void };
   minHeight?: string;
   EmptyViewHeaderStyle?: TextStyle;
+  EmptyViewContainerStyle?: React.CSSProperties;
 }
 
 export const EmptyView: React.FC<EmptyViewProps> = ({
@@ -22,6 +22,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
   action,
   minHeight,
   EmptyViewHeaderStyle,
+  EmptyViewContainerStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -33,7 +34,9 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
+        width: '100%',
         minHeight,
+        ...EmptyViewContainerStyle,
       }}
     >
       <View

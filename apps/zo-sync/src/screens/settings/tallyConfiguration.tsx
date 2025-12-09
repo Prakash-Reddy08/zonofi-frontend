@@ -112,18 +112,22 @@ const TallyConfiguration: React.FC<Props> = ({
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
-            ? moment(value).format('YYYY-MM-DD')
-            : configKey === 'customerStartDate'
-            ? moment(config.customerStartDate).format('YYYY-MM-DD')
-            : configKey === 'productStartDate'
-            ? moment(config.productStartDate).format('YYYY-MM-DD')
-            : configKey === 'voucherStartDate'
-            ? moment(config.voucherStartDate).format('YYYY-MM-DD')
-            : configKey === 'voucherCustomerStartDate'
-            ? moment(config.voucherCustomerStartDate).format('YYYY-MM-DD')
-            : configKey === 'voucherProductStartDate'
-            ? moment(config.voucherProductStartDate).format('YYYY-MM-DD')
-            : 'YYYY-MM-DD'}
+              ? moment(value).format('YYYY-MM-DD')
+              : configKey === 'customerStartDate'
+                ? moment(config.customerStartDate).format('YYYY-MM-DD')
+                : configKey === 'productStartDate'
+                  ? moment(config.productStartDate).format('YYYY-MM-DD')
+                  : configKey === 'voucherStartDate'
+                    ? moment(config.voucherStartDate).format('YYYY-MM-DD')
+                    : configKey === 'voucherCustomerStartDate'
+                      ? moment(config.voucherCustomerStartDate).format(
+                          'YYYY-MM-DD'
+                        )
+                      : configKey === 'voucherProductStartDate'
+                        ? moment(config.voucherProductStartDate).format(
+                            'YYYY-MM-DD'
+                          )
+                        : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}

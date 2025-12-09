@@ -1,12 +1,44 @@
-import React from 'react';
-import { ScreenWrapper } from '../../../layout';
-import { SELLER_WEBAPP_ROUTES, ViewSelectedInvoices } from '@zonofi/seller-hub';
-import { getSendInvoiceType, useAppSelector } from '@zonofi/zono-money-store';
+import React, { useMemo } from 'react';
+import { ScreenWrapper } from '../../layout';
+import {
+  BottomModal,
+  FIELD_OPS_ROUTES,
+  SELLER_WEBAPP_ROUTES,
+  SendInvoiceSuccessDrawer,
+  ViewSelectedInvoices,
+  useInvoiceDownload,
+} from '@zonofi/seller-hub';
+import {
+  APP_TYPE,
+  clearSelectedItemIds,
+  clearSelectedItemsMap,
+  dispatch,
+  getAppState,
+  getSendInvoiceType,
+  updateSendInvoiceType,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 
 export const ViewSelectedInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const appState = useAppSelector(getAppState);
+
+  const {
+    handleSendBulkInvoice,
+    sendInvoiceLoading,
+    showSendInvoiceSuccessModal,
+    setShowSendInvoiceSuccessModal,
+  } = useInvoiceDownload();
+
+  const routeToNavigate = useMemo(
+    () =>
+      appState === APP_TYPE.FIELDS_OPS
+        ? FIELD_OPS_ROUTES
+        : SELLER_WEBAPP_ROUTES,
+    [appState]
+  );
 
   const getTitle = () => {
     if (sendInvoicesType === 'paymentRequest') return 'Send Payment Request';
@@ -16,10 +48,9 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
   };
 
   const onContinuePress = () => {
-    if (sendInvoicesType === 'paymentRequest')
-      navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
-    else if (sendInvoicesType === 'sendInvoices')
-      navigate(SELLER_WEBAPP_ROUTES.SEND_INVOICES);
+    if (sendInvoicesType === 'paymentRequest') {
+      navigate(routeToNavigate.SEND_PAYMENT_REQUEST);
+    } else if (sendInvoicesType === 'sendInvoices') handleSendBulkInvoice();
   };
 
   return (
@@ -27,10 +58,27 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
       headerProps={{
         title: getTitle(),
       }}
+      disableScroll
     >
       <ViewSelectedInvoices
         onButtonPress={onContinuePress}
         bottonText={'Send'}
+        showLoading={sendInvoiceLoading}
+        showDeletion={false}
+        needCount={false}
+      />
+      <BottomModal
+        children={<SendInvoiceSuccessDrawer />}
+        isVisible={showSendInvoiceSuccessModal}
+        onLeftAction={() => {
+          dispatch(updateSendInvoiceType(''));
+          setShowSendInvoiceSuccessModal(false);
+          dispatch(clearSelectedItemsMap());
+          dispatch(clearSelectedItemIds());
+          navigate(routeToNavigate.INVOICES_LIST);
+        }}
+        showHeader={false}
+        showDivider={false}
       />
     </ScreenWrapper>
   );

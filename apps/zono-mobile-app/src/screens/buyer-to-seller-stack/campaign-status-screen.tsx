@@ -18,14 +18,12 @@ import {
   AllContactsData,
   useLazyGetCampaignCustomersQuery,
 } from '@zonofi/seller-rtk-store';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignStatusScreen: React.FC<
   BuyerToSellerStackNavProps<'CampaignStatusScreen'>
 > = ({ navigation, route }) => {
   const { id: campaignId } = route?.params ?? {};
   const workspaceId = useAppSelector(getWorkspaceId);
-  const insets = useSafeAreaInsets();
 
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
@@ -113,7 +111,6 @@ export const CampaignStatusScreen: React.FC<
           globalStyles.flex1,
           {
             backgroundColor: colors['lightTheme'].background,
-            marginTop: insets.top,
           },
         ]}
       >

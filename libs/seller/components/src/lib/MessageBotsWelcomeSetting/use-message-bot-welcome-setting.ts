@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 export const useMessageBotWelcomeSetting = () => {
   const [params] = useSearchParams();
@@ -98,6 +99,7 @@ export const useMessageBotWelcomeSetting = () => {
   const [selectedIntent, setSelectIntent] = useState<string>(
     intent || 'no intent'
   );
+  const [botCode, setBotCode] = useState<string>('');
 
   const [selectedOptions, setSelectedOptions] = useState<
     BotSettingsOptionInfo[]
@@ -356,6 +358,7 @@ export const useMessageBotWelcomeSetting = () => {
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
           ?.isEnabled || false
       );
+      setBotCode(fetchBotDetailsAPIResponse.data?.data?.[0]?.code);
       setLogicalOperator(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
@@ -392,14 +395,19 @@ export const useMessageBotWelcomeSetting = () => {
       //     poFileId: undefined,
       //     orderType: undefined,
       //   });
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: updateBotDetailsAPIResponse?.data?.message,
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
-        })
+      toast.success(
+        updateBotDetailsAPIResponse?.data?.message
+          ? updateBotDetailsAPIResponse?.data?.message
+          : 'Successfully updated'
       );
+      // dispatch(
+      //   showToast({
+      //     canDisplay: true,
+      //     message: updateBotDetailsAPIResponse?.data?.message,
+      //     responseStatus: 'Success',
+      //     type: ErrorVariants.SUCCESS,
+      //   })
+      // );
     }
   }, [updateBotDetailsAPIResponse]);
 
@@ -502,6 +510,8 @@ export const useMessageBotWelcomeSetting = () => {
     isSaveDisabled,
     isPlatForm,
     setSelectIntent,
+    botCode,
+    setBotCode,
     selectedIntent,
     settingsOptions,
     conditionDragEnd,

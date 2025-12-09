@@ -64,7 +64,7 @@ export const NotificationSettings: React.FC = () => {
         smsSelected: true,
         appSelected: true,
         isDisabled: false,
-      } as Notification_)
+      }) as Notification_
   );
 
   const [buyerNotifications, setBuyerNotifications] =
@@ -99,8 +99,8 @@ export const NotificationSettings: React.FC = () => {
         return !_.isUndefined(obj)
           ? obj
           : x.appId === NotificationType.SELECT_ALL_UPDATES
-          ? x
-          : null;
+            ? x
+            : null;
       } else {
         return x;
       }

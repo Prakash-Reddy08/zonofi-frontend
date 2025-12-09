@@ -1,9 +1,7 @@
 import { Api } from '../api';
-import {
-  ListInputItemOptions,
-  addListInputItems,
-  mapDataToInputItems,
-} from '../filter';
+import { mapDataToInputItems } from '../filter/helpers';
+import { ListInputItemOptions } from '../filter/model';
+import { addListInputItems } from '../filter/slice';
 import {
   BulkImportDataRequest,
   BulkImportDataResponse,
@@ -12,7 +10,6 @@ import {
   BulkRecordMappingStatusTextEnum,
   BulkUploadRequest,
   DownloadErpFileRequest,
-  DownloadErpFileResponse,
   ERPUploadBatchUpdateRequest,
   ERPUploadBatchUpdateResponse,
   ErpFileUploadRequest,
@@ -34,18 +31,18 @@ import {
   GenerateCredentialResponse,
   ChangeApiKeyStatusResponse,
   DeleteApiKeyResponse,
-  UploadInvoicePdfTemplateRequest,
-  GetInvoicePdfTemplateResponse,
-  GetInvoicePdfTemplateRequest,
   GetPdfCoordinatesRequest,
   GetPdfCoordinatesResponse,
-  UpdateInvoicePdfTemplateMappingRequest,
   GetSFTPCredentialsResponse,
   GetColumnMappingStatusResponse,
   UpdateRazorPayCredentialsRequest,
   GetRazorPayCredentialsResponse,
   GetRazorPayCredentialsRequest,
   ErpSystemsAppEnum,
+  UploadPdfTemplateRequest,
+  GetPdfTemplateResponse,
+  GetPdfTemplateRequest,
+  UpdatePdfTemplateMappingRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -350,7 +347,7 @@ export const bulkImportApi = Api.injectEndpoints({
       {
         body: {
           workspaceId: string;
-          label: string;
+          label: ErpSystemsAppEnum;
         };
       }
     >({
@@ -415,10 +412,7 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
-    uploadInvoicePdfTemplate: builder.mutation<
-      any,
-      UploadInvoicePdfTemplateRequest
-    >({
+    uploadPdfTemplate: builder.mutation<any, UploadPdfTemplateRequest>({
       query(arg) {
         return {
           url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
@@ -428,13 +422,13 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
-    getInvoicePdfTemplate: builder.query<
-      GetInvoicePdfTemplateResponse,
-      GetInvoicePdfTemplateRequest
+    getPdfTemplate: builder.query<
+      GetPdfTemplateResponse,
+      GetPdfTemplateRequest
     >({
       query(arg) {
         return {
-          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
+          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}?type=${arg.type}`,
           method: 'GET',
         };
       },
@@ -448,18 +442,20 @@ export const bulkImportApi = Api.injectEndpoints({
           url: `/mdm-integration/api/pdf-templates/${arg?.sellerWorkspaceId}/regex/coordinates`,
           method: 'POST',
           body: arg?.body,
+          params: arg?.params,
         };
       },
     }),
-    updateInvoicePdfTemplateMapping: builder.mutation<
+    updatePdfTemplateMapping: builder.mutation<
       any,
-      UpdateInvoicePdfTemplateMappingRequest
+      UpdatePdfTemplateMappingRequest
     >({
       query(arg) {
         return {
           url: `mdm-integration/api/pdf-templates/${arg?.workspaceId}/mappings`,
           method: 'POST',
           body: arg?.body,
+          params: arg?.params,
         };
       },
     }),
@@ -536,6 +532,66 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    addOrgId: builder.mutation<
+      any,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+        body: {
+          organizationId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/hub/erp-integration/api/zoho/zoho-books/organization/${arg.params.sellerWorkspaceId}`,
+          method: 'PATCH',
+          body: arg.body,
+          params: arg.params,
+        };
+      },
+    }),
+    getZohoAuthState: builder.mutation<
+      {
+        isAuthorized: boolean;
+        id: string;
+        workspaceId: string;
+        organizationId: string;
+        orgName: string;
+      },
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/hub/erp-integration/api/zoho/zoho-books/account/${arg.params.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getZohoAuthUrl: builder.query<
+      {
+        url: string;
+      },
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/hub/erp-integration/api/zoho/auth/url/${arg.params.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -560,13 +616,16 @@ export const {
   useChangeApiKeyStatusMutation,
   useDeleteApiKeyMutation,
   useUpdateProcessingStatusMutation,
-  useUploadInvoicePdfTemplateMutation,
-  useLazyGetInvoicePdfTemplateQuery,
+  useUploadPdfTemplateMutation,
+  useLazyGetPdfTemplateQuery,
   useGetPdfCoordinatesMutation,
-  useUpdateInvoicePdfTemplateMappingMutation,
+  useUpdatePdfTemplateMappingMutation,
   useGenerateSFTPPasswordMutation,
   useLazyGetSFTPCredentialsQuery,
   useLazyGetColumnMappingStatusQuery,
   useUpdateRazorPayCredentialsMutation,
   useLazyGetRazorPayCredentialsQuery,
+  useAddOrgIdMutation,
+  useGetZohoAuthStateMutation,
+  useLazyGetZohoAuthUrlQuery,
 } = bulkImportApi;

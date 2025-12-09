@@ -21,3 +21,8 @@ export * from './lib/product-details-gallery-view/product-details-gallery-view';
 export * from './lib/utilities';
 export * from './lib/nested-categories/nested-categories';
 export * from './lib/order-details-other-tab/order-details-other-tab';
+export * from './lib/invoice-header/invoice-header';
+export * from './lib/category-button/category-button';
+export * from './lib/invoice-list/invoice-list';
+export * from './lib/payment-list/payment-list';
+export * from './lib/payment-header/payment-header';

@@ -1,4 +1,5 @@
 import {
+  AppliedSmartFilterView,
   CustomHeader,
   EmptyView,
   SearchCard,
@@ -7,10 +8,13 @@ import {
 import {
   CustomerWorkspace,
   DataFlushEnum,
+  InputItem,
+  ListInputItemOptions,
   MultiToastType,
   PrincipalUser,
   dispatch,
   getActionToastData,
+  getAppliedFilters,
   getConfigByTableKey,
   getSearchKey,
   updateActionToastData,
@@ -45,7 +49,7 @@ export const PrincipalUserScreen: React.FC = () => {
   const [principalUserList, setPrincipalUserList] = React.useState<
     PrincipalUser[]
   >([]);
-  principalsRes;
+
   const actionToastData = useAppSelector(getActionToastData);
 
   const [open, setOpen] = React.useState<boolean>(false);
@@ -64,8 +68,15 @@ export const PrincipalUserScreen: React.FC = () => {
     text: 'New',
   });
 
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
   const [principalUserId, setPrincipalUserId] = React.useState<string>('');
   console.log(principalUserId, 'return the PrinicpalId');
+  const selectedPrincipalType: InputItem[] =
+    appliedFilters?.listInputItem &&
+    appliedFilters?.listInputItem[ListInputItemOptions.accountStatus]?.filter(
+      (x) => x.selected
+    );
   const payloadParams = {
     pageNo: searchKey ? 1 : pageNo,
     pageSize: searchKey ? 20 : pageSize,
@@ -73,6 +84,9 @@ export const PrincipalUserScreen: React.FC = () => {
     sortDirection,
     isSeller: true,
     searchKey,
+    ...(selectedPrincipalType
+      ? { accountStatus: selectedPrincipalType[0]?.id }
+      : {}),
   };
 
   const handleKeyEnter = () => {
@@ -88,7 +102,7 @@ export const PrincipalUserScreen: React.FC = () => {
     } else {
       fetchPrincipals(payloadParams);
     }
-  }, [pageNo, searchKey, pageSize, sortBy, sortDirection]);
+  }, [pageNo, searchKey, pageSize, sortBy, sortDirection, appliedFilters]);
 
   React.useEffect(() => {
     if (dataFlushApiRes?.isSuccess) {
@@ -144,7 +158,9 @@ export const PrincipalUserScreen: React.FC = () => {
           heading={{ text: 'Principal User' }}
           left={['heading']}
           right={['search', 'filter', 'pagination', 'break', 'other']}
-          filter={{}}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.accountStatus],
+          }}
           pagination={{
             pageNo,
             pageSize,
@@ -179,6 +195,7 @@ export const PrincipalUserScreen: React.FC = () => {
           ]}
         />
       </div>
+      <AppliedSmartFilterView />
       {principalsRes.isFetching ? (
         <TableSkeleton columnCount={5} />
       ) : !isEmpty(principalsRes.data?.workspaces) ? (

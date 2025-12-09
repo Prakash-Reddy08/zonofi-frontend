@@ -5,7 +5,12 @@ import { IntegrationCardProps } from '../integration-cards/integration-cards';
 import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { useIntegrationDetail } from './use-integration-details';
 import { IntegrationModal } from './integration-modal';
-import { AppListCodes, AppTabList, MasterEnum } from '@zonofi/seller-rtk-store';
+import {
+  AppListCodes,
+  AppTabList,
+  ErpSystemsAppEnum,
+  MasterEnum,
+} from '@zonofi/seller-rtk-store';
 import { ZotokApisInstallView } from '../zotokapis-install-view/zotokapis-install-view';
 import { UploadWithZosyncDownload } from './upload-with-zosync-download';
 import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
@@ -86,9 +91,9 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     setOpenConfigSettings,
     onDownloadZosync,
     selectedMaster,
-    openInvoicePdfUpload,
-    showInvoicePdfParser,
-    setShowInvoicePdfParser,
+    openPdfUpload,
+    showPdfParser,
+    setShowPdfParser,
     isPreview,
     setIsPreview,
     onClickGenerateSftpCredentials,
@@ -96,6 +101,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     setShowSFTPCredentialsDrawer,
     getSFTPCredentialsAPIResponse,
     generateSFTPPasswordAPIResponse,
+    triggerToastMessage,
+    onOpenPdfPreview,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -108,10 +115,10 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   });
   return (
     <>
-      {showInvoicePdfParser &&
+      {showPdfParser &&
       [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) ? (
         <InvoicePdfViewer
-          onBack={() => setShowInvoicePdfParser(false)}
+          onBack={() => setShowPdfParser(false)}
           isPreview={isPreview}
           setIsPreview={setIsPreview}
         />
@@ -145,9 +152,16 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           secondaryButtonText="Uninstall"
           onSecondaryButtonClick={onUninstall}
           isSecondaryButtonLoading={unInstallAppAPIResponse?.isLoading}
-          showGenerateButton={id === AppListCodes.ZOTOKAPIS && installed}
-          showGenerateZohoCredentials={id === AppListCodes.ZOHO && installed}
-          onGenerateButtonClick={onGenerateCredentials}
+          showGenerateButton={
+            [AppListCodes.ZOTOKAPIS].includes(id) && installed
+          }
+          onGenerateButtonClick={() => {
+            onGenerateCredentials(
+              id === AppListCodes.ZOTOKAPIS
+                ? ErpSystemsAppEnum.THIRD_PARTY
+                : ErpSystemsAppEnum.ZOHO
+            );
+          }}
           isGenerateLoading={generateCredentialsResponse?.isLoading}
           primaryButtonIcon={
             [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id)
@@ -222,14 +236,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
               <ZoSyncInstallView
                 onFileUpload={onFileUpload}
                 onZoSyncDownload={onDownloadZosync}
-                onClickInvoiceUpload={
-                  isInvoiceUploaded
-                    ? () => {
-                        setShowInvoicePdfParser(true);
-                        setIsPreview(true);
-                      }
-                    : openInvoicePdfUpload
-                }
+                onOpenPdfPreview={onOpenPdfPreview}
+                openPdfUpload={openPdfUpload}
                 isInvoiceUploaded={isInvoiceUploaded}
                 onClickGenerateSftpCredentials={onClickGenerateSftpCredentials}
                 getSFTPCredentialsAPIResponse={getSFTPCredentialsAPIResponse}
@@ -246,6 +254,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             <ZohoInstallView
               generateCredentialsResponse={generateCredentialsResponse}
               onGenerateButtonClick={onGenerateCredentials}
+              triggerToastMessage={triggerToastMessage}
             />
           )}
         </DetailWrapper>

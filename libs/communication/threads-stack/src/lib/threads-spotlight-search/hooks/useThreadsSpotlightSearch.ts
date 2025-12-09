@@ -1,18 +1,17 @@
-import {
-  ChannelCustomType,
-  useGetChannelDetails,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
 import {
+  ChannelTypeEnum,
   CustomerThreadItem,
   dispatch,
+  getCurrentChannel,
   getCustomerThreads,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateChatActionDrawer,
   updateCurrentChannel,
   updateNotFoundChannelId,
+  updateThreadTabNavigationValue,
   useAppSelector,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -28,9 +27,7 @@ export const useThreadsSpotlightSearch = (
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
-  // const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
-  //   ChannelCustomType.CustomerThread
-  // );
+
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
@@ -43,6 +40,7 @@ export const useThreadsSpotlightSearch = (
   const workSpaceId = useAppSelector(getWorkspaceId);
   const [isSearching, setIsSearching] = useState(false);
   const customerThreads = useAppSelector(getCustomerThreads);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const totalItems =
     searchThreadsAPIResponse.data?.customerThreads?.length || 0;
@@ -125,7 +123,7 @@ export const useThreadsSpotlightSearch = (
   }, []);
 
   const handleCustomerClick = useCallback(
-    async (channelId: string) => {
+    async (channelId: string, type?: string) => {
       const foundChannel = customerThreads?.find(
         (thread) => thread.id === channelId
       );
@@ -134,10 +132,16 @@ export const useThreadsSpotlightSearch = (
         dispatch(updateNotFoundChannelId(channelId));
       }
       dispatch(updateCurrentChannel(channelId));
+
+      if (type && type !== 'C' && type !== 'CUST') {
+        dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.GROUPTHREAD));
+      } else {
+        dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMER));
+      }
       closeSearch();
       getChannelDetails(channelId);
     },
-    [customerThreads]
+    [customerThreads, closeSearch, getChannelDetails]
   );
 
   const handleCreateOrderClick = useCallback(
@@ -158,7 +162,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads]
+    [customerThreads, closeSearch]
   );
 
   const handleSendPaymentRequest = useCallback(
@@ -179,7 +183,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads]
+    [customerThreads, closeSearch]
   );
 
   const handleSendInvoice = useCallback(
@@ -200,7 +204,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads]
+    [customerThreads, closeSearch]
   );
 
   useEffect(() => {
@@ -228,6 +232,8 @@ export const useThreadsSpotlightSearch = (
           channel_channelSubType: item?.channelSubType,
           inviteId: item?.customerId,
           phone: item?.customer?.phone,
+          channelSubType: item?.channelSubType,
+          channelType: item?.channelType,
           channelId: item?.id,
           channelName: item?.name,
           createdAt: '',
@@ -328,6 +334,7 @@ export const useThreadsSpotlightSearch = (
       searchThreadsAPI({
         searchKey: query,
         sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+        channelType: 'ALL',
       }).finally(() => {
         setIsSearching(false);
       });

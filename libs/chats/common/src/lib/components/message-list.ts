@@ -1,5 +1,5 @@
 import {
-  ImageFileExtentions,
+  ImageFileExtensions,
   MessageEnvelope,
   MessagePayload,
   MessageType,
@@ -27,7 +27,7 @@ import {
   InternalNoteLastKey,
   InternalNotesApiResponse,
 } from '@zonofi/seller-rtk-store';
-import { FetchMessagesResponse } from 'pubnub';
+import PubNub from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useGetPresignedUrl } from '../hooks';
@@ -35,7 +35,7 @@ import { isEmpty } from 'lodash';
 import { usePrevious } from '../hooks/previous';
 import { groupMessagesByDay } from '../functions/group-messages-by-day';
 
-interface ProperFetchMessagesResponse extends FetchMessagesResponse {
+type ProperFetchMessagesResponse = PubNub.History.FetchMessagesResponse & {
   error: boolean;
   error_message: string;
   status: number;
@@ -44,7 +44,7 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
     start: string;
     url: string;
   };
-}
+};
 
 interface MessageListCoreProps {
   channelId: string;
@@ -203,7 +203,7 @@ export const useMessageListCore = ({
       const response = await getInternalNotes({
         workspaceId,
         customerId,
-        ...internalNotePaginationKey,
+        ...(internalNotePaginationKey ?? {}),
       }).unwrap();
 
       // Check if we've reached the end of internal notes pagination
@@ -252,7 +252,7 @@ export const useMessageListCore = ({
           media.map(async (file) => {
             const { path, cUrl, cntType, name, provider } = file;
             const isImage =
-              ImageFileExtentions.includes(cntType) ||
+              ImageFileExtensions.includes(cntType) ||
               cntType.includes('image');
 
             if (provider === 'redington' || path || cUrl || !isImage) {
@@ -301,17 +301,19 @@ export const useMessageListCore = ({
         const options = {
           channels: [channelId],
           count: 25,
-          start: (messages?.[0]?.timetoken as number) || undefined,
+          start: (messages?.[0]?.timetoken as string) || undefined,
           includeMessageActions: true,
         };
 
         const response = (await pubnub.fetchMessages(
           options
-        )) as ProperFetchMessagesResponse;
+        )) as unknown as ProperFetchMessagesResponse;
 
         newMessages = await Promise.all(
-          (response?.channels[channelId] || []).map((m) =>
-            updateMediaUrl(m)
+          (response?.channels[channelId] || []).map(
+            (m) =>
+              // updateMediaUrl(m as MessageEnvelope)
+              m
           ) as unknown as MessageEnvelope[]
         );
 

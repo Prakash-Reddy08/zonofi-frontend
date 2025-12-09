@@ -26,8 +26,10 @@ import {
   useTeamMembers,
 } from '../hooks/useTeamMembers';
 import '../create-campaign.scss';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 import {
+  CampaignActionType,
   CampaignDataProps,
   dispatch,
   updateActionToastDataVisibility,
@@ -43,6 +45,7 @@ interface TeamMembersProps {
   openTeamMemberDrawer: boolean;
   setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
   teamMembers: TemMemberListState[];
+  actionType?: CampaignActionType;
 }
 
 export const TeamMembers: React.FC<TeamMembersProps> = ({
@@ -52,6 +55,7 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
   openTeamMemberDrawer,
   setTeamMembers,
   teamMembers,
+  actionType,
 }) => {
   const {
     columns,
@@ -76,6 +80,7 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
     searchText,
     handleActiveSearchSelectCancelSearch,
     onActiveTeamMemberSearch,
+    editTeamMemberDeletion,
   } = useTeamMembers({
     campaignData,
     onChange,
@@ -130,8 +135,8 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
               src={
                 draftTeamMemberIds &&
                 draftTeamMemberIds?.includes(item?.id ?? '')
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}
@@ -172,6 +177,10 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
           <div
             style={{ cursor: 'pointer' }}
             onClick={() => {
+              if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+                editTeamMemberDeletion(item?.id);
+              }
+
               setTeamMembers(teamMembers?.filter((x) => x?.id !== item?.id));
 
               onChange(
@@ -370,6 +379,9 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
                     styles: { fontWeight: '600' },
                     onClick: () => {
                       onChange('draftTeamMemberIds', []);
+                      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+                        editTeamMemberDeletion();
+                      }
                       onChange(
                         'teamMembers',
                         campaignData?.teamMembers?.filter(

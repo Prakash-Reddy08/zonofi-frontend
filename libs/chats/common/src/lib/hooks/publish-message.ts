@@ -1,6 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
 import {
-  ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
   getUserId,
@@ -18,8 +17,6 @@ import {
   useSendWhatsappMessageMutation,
   updateShowTypingIndicator,
 } from '@zonofi/seller-rtk-store';
-import { usePubNub } from 'pubnub-react';
-import { updateChannelMetaData } from '../functions';
 
 interface PublishWhatsapp {
   name: string;
@@ -37,7 +34,6 @@ interface PublishWhatsapp {
 type PublishMessage = Omit<PublishMessagePayload, 'sellerWorkspaceId'>;
 
 export const usePublishMessage = () => {
-  const pubnub = usePubNub();
   const [publish] = usePublishMessageMutation();
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
   const [sendWhatsappMessage] = useSendWhatsappMessageMutation();
@@ -55,59 +51,35 @@ export const usePublishMessage = () => {
     conversationId,
   }: PublishMessage) => {
     const currentChannel = allChannels[channel];
-    const { type: channelType, sellerWorkspaceId } = currentChannel || {};
+    const { sellerWorkspaceId } = currentChannel || {};
     try {
-      if (channelType !== ChannelTypeEnum.GROUPTHREAD) {
-        const payload: PublishMessagePayload = {
-          sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-          message: { ...message, source: 'system' },
-        };
-        if (inviteIds?.length) payload.inviteIds = inviteIds;
-        else payload.channelId = channel;
-        if (conversationId) payload.conversationId = conversationId;
-        if (isInternalNote) payload.isInternalNote = isInternalNote;
-        if (waConfigId) {
-          payload.message.waConfigId = waConfigId;
-        }
-        await publish(payload)
-          .unwrap()
-          .then(() => {
-            dispatch(updateScrollToBottom(true));
-            if (isInternalNote && !conversationId) {
-              dispatch(
-                upsertMessage({
-                  channel,
-                  message,
-                  timetoken: Date.now() + '0000',
-                  publisher: uuid,
-                  isInternalNote: true,
-                })
-              );
-            }
-          });
-      } else {
-        dispatch(
-          upsertMessage({
-            channel,
-            message,
-            timetoken: Date.now() + '0000',
-            publisher: uuid,
-          })
-        );
-        pubnub.publish(
-          { channel, message },
-          async function (status: { error: any }) {
-            if (!status.error) {
-              await updateChannelMetaData(
-                pubnub,
-                channel,
-                message.text || message.type
-              );
-              dispatch(updateScrollToBottom(true));
-            }
-          }
-        );
+      const payload: PublishMessagePayload = {
+        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+        message: { ...message, source: 'system' },
+      };
+      if (inviteIds?.length) payload.inviteIds = inviteIds;
+      else payload.channelId = channel;
+      if (conversationId) payload.conversationId = conversationId;
+      if (isInternalNote) payload.isInternalNote = isInternalNote;
+      if (waConfigId) {
+        payload.message.waConfigId = waConfigId;
       }
+      await publish(payload)
+        .unwrap()
+        .then(() => {
+          dispatch(updateScrollToBottom(true));
+          if (isInternalNote && !conversationId) {
+            dispatch(
+              upsertMessage({
+                channel,
+                message,
+                timetoken: Date.now() + '0000',
+                publisher: uuid,
+                isInternalNote: true,
+              })
+            );
+          }
+        });
     } catch (error) {
       console.error(error);
     }
@@ -163,8 +135,7 @@ export const usePublishMessage = () => {
                 value: {
                   messaging_product: 'whatsapp',
                   metadata: {
-                    display_phone_number:
-                      workspace?.user?.mobile?.slice(1) ?? '',
+                    display_phone_number: workspace?.user?.mobile ?? '',
                     phone_number_id: '482675131604344',
                     workspace_id: workspaceId,
                   },

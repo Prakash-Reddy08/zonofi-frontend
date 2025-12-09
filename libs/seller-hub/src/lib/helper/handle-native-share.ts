@@ -5,6 +5,7 @@ export const createBlobObj = async (pdfApiUrl: string) => {
     return blob;
   } catch (error) {
     console.error('Error creating blob object:', error);
+    return;
   }
 };
 
@@ -15,7 +16,7 @@ export const handleShare = async (
 ) => {
   try {
     const blob = blobObj;
-    const file = new File([blob], 'product_cataloge.pdf', {
+    const file = new File([blob], title ?? 'product_cataloge.pdf', {
       type: 'application/pdf',
     });
     // Check file sharing support
@@ -44,6 +45,36 @@ export const handleShare = async (
   }
 };
 
+export const handleShareV2 = (file: File, onSuccess?: () => void) => {
+  if (!file) return;
+
+  // 1. Feature detection
+  if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
+    console.error('Cannot share file:', file);
+    return;
+  }
+
+  // 2. DO NOT make this function async.
+  // 3. DO NOT await anything before the share call.
+  navigator
+    .share({
+      files: [file],
+      title: file.name,
+    })
+    .then(() => {
+      console.log('Share successful');
+      onSuccess?.();
+    })
+    .catch((e) => {
+      if (e.name === 'AbortError') {
+        console.log('Share cancelled by user');
+        return;
+      }
+
+      console.error('Share failed:', e);
+    });
+};
+
 export const handleDownload = async (
   blobObj: Blob,
   title?: string,
@@ -51,7 +82,7 @@ export const handleDownload = async (
 ) => {
   try {
     const blob = blobObj;
-    const file = new File([blob], 'product_cataloge.pdf', {
+    const file = new File([blob], title ?? 'product_cataloge.pdf', {
       type: 'application/pdf',
     });
     const url = URL.createObjectURL(file);

@@ -116,7 +116,10 @@ export const ActionsOptionsPopover: React.FC<ActionsOptionsPopoverProps> = ({
                   {actions.length > 0 &&
                     actions.map(({ title, onPress }) => (
                       <MenuItem
-                        onClick={onPress}
+                        onClick={(e) => {
+                          if (onPress) onPress();
+                          handleClose(e);
+                        }}
                         className="comms-font-size-regular"
                         sx={{
                           '&.MuiMenuItem-root:hover': {
