@@ -95,7 +95,7 @@ const MessageTemplateView = forwardRef(
       contactData,
     } = useGetMessageData(envelope);
 
-    console.log('msgType + text', msgType, text, envelope);
+    // console.log('msgType + text', msgType, text, envelope);
 
     const renderedComponents = useRenderTemplateUi({
       messageId: msgId,
