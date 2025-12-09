@@ -80,4 +80,5 @@ export const FIELD_OPS_ROUTES = {
   OFFLINE_CART_LIST: '/cart',
   LEDGER_LIST: '/customers/:customerId/ledger',
   SEND_LEDGER: '/customers/send-ledger',
+  CUSTOMER_CHECK_IN: '/customers/check-in/:customerId',
 };

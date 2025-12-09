@@ -86,6 +86,13 @@ export interface PaginationMeta {
   totalCount: number;
 }
 
+export enum TripInfoTaskType {
+  NOT_CLOCKED_IN = 'NOT_CLOCKED_IN',
+  ALREADY_CHECKED_IN = 'ALREADY_CHECKED_IN',
+  NOT_CHECKED_OUT = 'NOT_CHECKED_OUT',
+}
+
 export interface TripModalGroupRef {
   openClockInModal: () => void;
+  openTripInfoModal: (type: TripInfoTaskType) => void;
 }

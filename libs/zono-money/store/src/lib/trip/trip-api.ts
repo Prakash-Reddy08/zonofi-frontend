@@ -1,5 +1,7 @@
 import { zonoApi } from '../api';
 import {
+  TripCheckInHistoryRequest,
+  TripCheckInHistoryResponse,
   TripCheckinRequest,
   TripCheckoutRequest,
   TripClockInHistoryRequest,
@@ -70,6 +72,21 @@ export const tripApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    tripCheckInHistory: builder.query<
+      TripCheckInHistoryResponse,
+      TripCheckInHistoryRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/orgs/api/visit/me',
+          method: 'GET',
+          params: arg,
+          headers: {
+            'Cache-control': 'no-cache',
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -79,4 +96,5 @@ export const {
   useTripCheckinMutation,
   useTripCheckoutMutation,
   useLazyTripClockInHistoryQuery,
+  useLazyTripCheckInHistoryQuery,
 } = tripApi;
