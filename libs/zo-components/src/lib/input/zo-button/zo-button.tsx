@@ -36,6 +36,8 @@ export interface ZoButtonProps {
   onKeyDown?: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
 
   ref?: LegacyRef<HTMLButtonElement>;
+
+  id?: string;
 }
 
 export const ZoButton: React.FC<ZoButtonProps> = ({
@@ -53,6 +55,7 @@ export const ZoButton: React.FC<ZoButtonProps> = ({
   type = 'button',
   onKeyDown,
   ref,
+  id = '',
 }) => {
   const getButtonClass = () => {
     let baseClass = `zo-button zo-button--${variant}`;
@@ -83,6 +86,7 @@ export const ZoButton: React.FC<ZoButtonProps> = ({
       aria-disabled={disabled}
       onKeyDown={onKeyDown}
       ref={ref || null}
+      id={id}
     >
       {isLoading ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
