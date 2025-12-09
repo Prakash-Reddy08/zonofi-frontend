@@ -44,6 +44,7 @@ export const useLedgerList = () => {
     useState<DateRangeState | null>(null);
   const [ledgerPdfUrl, setLedgerPdfUrl] = useState<string>('');
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [appliedStatus, setAppliedStatus] = useState<string>('all');
 
   const handleSelect = (ranges: any) => {
@@ -226,6 +227,15 @@ export const useLedgerList = () => {
             type: 'application/pdf',
           });
           setPdfBlob(blob);
+          const file = new File(
+            [blob],
+            `ledger_${customerDetails?.customerName?.replace(/\s+/g, '_')}_${moment().format('YYYY-MM-DD')}`,
+            {
+              type: 'application/pdf',
+              lastModified: Date.now(),
+            }
+          );
+          setPdfFile(file);
           const url = URL.createObjectURL(blob);
           setLedgerPdfUrl(url);
         }
@@ -253,6 +263,7 @@ export const useLedgerList = () => {
     pdfUrl: ledgerPdfUrl,
     downloadLedgerResponse,
     pdfBlob,
+    pdfFile,
     chips,
   };
 };
