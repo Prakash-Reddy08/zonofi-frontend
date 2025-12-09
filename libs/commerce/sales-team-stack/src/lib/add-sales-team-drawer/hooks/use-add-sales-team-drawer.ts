@@ -115,7 +115,7 @@ export const useAddSalesTeamDrawer = (
             ? 'M'
             : 'CFA'
           : 'Sales',
-      phone: appendCountryCode(addSalesTeamDetails?.mobile),
+      phone: addSalesTeamDetails?.mobile,
       ...(addSalesTeamDetails?.email
         ? { email: addSalesTeamDetails?.email }
         : {}),
