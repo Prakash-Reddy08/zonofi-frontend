@@ -17,6 +17,12 @@ interface TagsActionsProps {
 const OrderTagActions: TagsActionsProps[] = [
   { icon: 'EditOutline', chatActionId: 'createOrder' },
   {
+    title: 'CREATE_DISPATCH',
+    icon: 'DispatchIcon',
+    chatActionId: 'dispatch',
+    getTitle: true,
+  },
+  {
     title: 'SEND_ORDERS',
     icon: 'Send',
     chatActionId: 'sendOrderReceipt',
@@ -26,7 +32,6 @@ const OrderTagActions: TagsActionsProps[] = [
   { chatActionId: 'template' },
   { chatActionId: 'invoice' },
   { chatActionId: 'uploadInvoice' },
-  { chatActionId: 'dispatch' },
   { chatActionId: 'sendDispatch' },
   { chatActionId: 'sendPaymentReceipt' },
 ];
