@@ -169,7 +169,8 @@ export const Templates: React.FC<TemplatesProps> = ({
           </div>
         </div>
       </div>
-    ) : template?.productView === 'CUSTOM' ? (
+    ) : template?.productView === 'CUSTOM' &&
+      !template?.template?.components?.some((x) => x?.type === 'CAROUSEL') ? (
       <div
         className="campaign-template-list-item"
         style={{
