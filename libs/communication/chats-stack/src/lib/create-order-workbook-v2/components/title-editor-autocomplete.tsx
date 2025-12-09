@@ -5,6 +5,7 @@ import { ICellEditorParams } from 'ag-grid-community';
 import { CreateOrderContext, RowItem } from '../model';
 import './dropdown/create-order-workbook-dropdown.scss';
 import { ProductTitleEditorAutoCompleteItem } from './title-editor-autocomplete-item';
+import { TailSpin } from 'react-loader-spinner';
 
 export const ProductTitleEditorAutoComplete: React.FC<
   ICellEditorParams & { context: CreateOrderContext }
@@ -19,22 +20,21 @@ export const ProductTitleEditorAutoComplete: React.FC<
     addingToCart,
     onClickProduct,
     dropdownLoading,
+    total,
   } = context;
 
   const [input, setInput] = useState<string>(value ?? '');
-  const [highlighted, setHighlighted] = React.useState<any>(null);
 
   return (
     <Autocomplete
-      freeSolo
       openOnFocus
-      autoSelect
       autoHighlight
       disableClearable
-      value={value}
+      forcePopupIcon={false}
       inputValue={input}
+      value={value}
       filterOptions={(x) => x}
-      getOptionLabel={(option) =>
+      getOptionLabel={(option: Product) =>
         typeof option === 'string'
           ? option
           : option?.productVariants?.[0]?.name || ''
@@ -42,7 +42,7 @@ export const ProductTitleEditorAutoComplete: React.FC<
       options={productsList || []}
       loading={dropdownLoading}
       onChange={(_, chosen) => {
-        onClickProduct(chosen);
+        onClickProduct(chosen as Product);
       }}
       onInputChange={(_, newValue) => {
         setInput(newValue);
@@ -53,38 +53,16 @@ export const ProductTitleEditorAutoComplete: React.FC<
           {...params.InputProps}
           inputProps={params.inputProps}
           autoFocus
-          sx={{ width: '100%', border: 'none', fontSize: 14 }}
+          sx={{ width: '100%', border: 'none', fontSize: 15 }}
           className="primary-font-regular"
         />
       )}
       sx={{ width: '100%' }}
-      onHighlightChange={(_, option) => {
-        setHighlighted(option); // ⬅ track highlighted option
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') {
-          const hasOptions = productsList?.length > 0;
-          const hasHighlighted = !!highlighted;
-
-          // Case: no options available ➜ ignore Enter
-          if (!hasOptions) {
-            e.preventDefault();
-            return;
-          }
-
-          // Case: has options, but no highlighted item yet
-          // (user typed but didn't move selection)
-          if (hasOptions && !hasHighlighted) {
-            e.preventDefault();
-            const first = productsList?.[0];
-            if (first) onClickProduct(first); // manually select first
-            return;
-          }
-
-          // Case: highlighted is already tracked
-          // Let Autocomplete handle default selection behavior
-        }
-      }}
+      loadingText={
+        <div className="create-order-workbook-table-dropdown-loading">
+          <TailSpin height={30} width={30} />
+        </div>
+      }
       slotProps={{
         popper: {
           placement: 'bottom-start',
@@ -92,7 +70,7 @@ export const ProductTitleEditorAutoComplete: React.FC<
             {
               name: 'offset',
               options: {
-                offset: [-8, 6], // ⬅ push popup 6px below input
+                offset: [-8, 6],
               },
             },
             {
@@ -100,7 +78,9 @@ export const ProductTitleEditorAutoComplete: React.FC<
               enabled: true,
               phase: 'beforeWrite',
               fn: ({ state }) => {
-                state.styles.popper.width = `${state.rects.reference.width * 1.8}px`;
+                state.styles.popper.width = `${
+                  state.rects.reference.width * 1.8
+                }px`;
               },
             },
           ],
@@ -122,12 +102,7 @@ export const ProductTitleEditorAutoComplete: React.FC<
           addingToCart && pvidAddingToCart === productVariant?.productVariantId;
 
         return (
-          <li
-            {...props}
-            key={key}
-            style={{ padding: 0 }}
-            onClick={() => !isAlreadyAdded && onClickProduct(item)}
-          >
+          <li {...props} key={key} style={{ padding: 0 }}>
             <ProductTitleEditorAutoCompleteItem
               item={item}
               isAlreadyAdded={isAlreadyAdded}
