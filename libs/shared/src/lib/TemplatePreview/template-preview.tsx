@@ -347,7 +347,6 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
               className="template-preview-container-body-template-carousel-card"
             >
               {cardHeaderComponent &&
-              cardHeaderComponent?.format !== 'None' &&
               (cardHeaderComponent?.text ||
                 cardHeaderComponent?.example?.header_handle?.[0]) ? (
                 <div

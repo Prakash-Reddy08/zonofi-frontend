@@ -211,8 +211,8 @@ export const useWabaTemplateDetails = ({
                   return {
                     components: await Promise.all(
                       cardComponents?.map(async (component: any) => {
-                        const { type, text, buttons, format, example } =
-                          component;
+                        const { text, buttons, format, example } = component;
+                        const type = component?.type;
                         let cleanedComponent: any = { type };
 
                         if (type === ComponentTypeEnum.BODY) {

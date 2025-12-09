@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
@@ -19,12 +19,9 @@ import { displayDateTime } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
 import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
 import Popup from 'reactjs-popup';
-import { VirtualItem } from '@tanstack/react-virtual';
 
 interface IThreadsTab {
   tab: ChannelDetails;
-  virtualItem?: VirtualItem;
-  measureElement?: (el: HTMLElement | null) => void;
   fromActivites?: boolean;
 }
 
@@ -196,7 +193,7 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
       {channelSubType === GroupSubTypeEnum.CUST && customerName && (
         <div className="thread-customer-name text-ellipsis primary-font-regular">
           <Avatar
-            title={channelName || customerName || '#'}
+            title={customerName || channelName || '#'}
             id={customerId ?? threadId}
             size={'2x_mini'}
             isSquare={true}
@@ -261,8 +258,7 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
 
 /* ------------------ Main Item ------------------ */
 export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
-  ({ tab, virtualItem, measureElement, fromActivites = false }) => {
-    const ref = useRef<HTMLDivElement>(null);
+  ({ tab, fromActivites = false }) => {
     const {
       id: threadId,
       channelName,
@@ -272,21 +268,13 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
       channelType,
       channelSubType,
     } = tab;
+
     const currentThread = useAppSelector(getCurrentChannelId);
-    const { getChannelDetails } = useGetChannelDetails({});
     const threadTab = useAppSelector(getThreadTabNavigationValue);
+
     const activeTab = fromActivites ? ChannelTypeEnum.ISSUETHREAD : threadTab;
 
-    useEffect(() => {
-      const el = ref.current;
-      if (!el || !measureElement) return;
-      measureElement(el);
-
-      const resizeObserver = new ResizeObserver(() => measureElement(el));
-      resizeObserver.observe(el);
-
-      return () => resizeObserver.disconnect();
-    }, [measureElement, threadId, virtualItem?.index]);
+    const { getChannelDetails } = useGetChannelDetails({});
 
     const onPress = () => {
       dispatch(closeChatActionDrawer());
@@ -296,18 +284,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
 
     return (
       <div
-        ref={ref}
         data-id={threadId}
-        data-index={virtualItem?.index}
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          transform: virtualItem?.start
-            ? `translateY(${virtualItem.start}px)`
-            : undefined,
-        }}
         onClick={onPress}
         className={`threads-list-item threads-tab-list-item ${
           threadId === currentThread ? 'selected' : ''
@@ -328,10 +305,16 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
                 id={threadId}
                 size={'small'}
                 isChannel={true}
+                className={
+                  channelSubType === GroupSubTypeEnum.CUST
+                    ? 'group-thread-avatar'
+                    : 'customer-thread-avatar'
+                }
                 variant={
                   channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
                 }
               />
+
               {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
                 <div className="avatar-icon-badge">
                   <img
@@ -344,6 +327,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
                   />
                 </div>
               )}
+
               {channelType === GroupTypeEnum.WAHA &&
                 channelSubType === GroupSubTypeEnum.CUST && (
                   <div className={`avatar-icon-badge waha`}>
@@ -352,12 +336,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
                       alt="status"
                       className="waha-icon"
                     />
-                  </div>
-                )}
-              {channelType === GroupTypeEnum.WAHA &&
-                channelSubType === GroupSubTypeEnum.CUST && (
-                  <div className="avatar-icon-badge">
-                    <img src={ChatSVGS.WhatsappIcon} alt="status" />
                   </div>
                 )}
             </div>
@@ -372,6 +350,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
               className="threads-tab-issue-thread-avatar"
             />
           )}
+
           <TabContents tab={tab} />
         </div>
       </div>
