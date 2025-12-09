@@ -50,8 +50,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     openCustomFieldsDrawer,
   });
 
-  console.log('test: customerDetailsResponse: ', customerDetailsResponse);
-
   return (
     <Drawer
       open={isOpenDrawer?.open}

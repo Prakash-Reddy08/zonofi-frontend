@@ -93,10 +93,14 @@ export const useAddSalesTeamDrawer = (
       error: val.length === 0,
       message: 'Member Code Required',
     }),
-    type: (val) => ({
-      error: val.length === 0,
-      message: 'Type Required',
-    }),
+    ...(action === 'comms'
+      ? {
+          type: (val) => ({
+            error: val.length === 0,
+            message: 'Type Required',
+          }),
+        }
+      : {}),
   };
 
   const handleCreateTeamMember = () => {

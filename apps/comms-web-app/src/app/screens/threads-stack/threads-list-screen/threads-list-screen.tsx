@@ -109,7 +109,7 @@ export const ThreadsListScreen: React.FC = () => {
   const [identifyModal, setIdentifyModal] = useState(false);
   const [addCustomerModal, setAddCustomerModal] = useState<isOpenDrawerProps>({
     open: false,
-    type: 'edit',
+    type: 'new',
   });
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
@@ -409,10 +409,6 @@ export const ThreadsListScreen: React.FC = () => {
           },
           groupCustomers: groupCustomers,
           groupTeamMembers: groupTeamMembers,
-          headerText:
-            openAddMemberDrawer?.type === 'edit'
-              ? 'Find & Update Customer'
-              : 'Add Members to the Group',
           resetOnClose: true,
           useInternalHandler: true,
         })}

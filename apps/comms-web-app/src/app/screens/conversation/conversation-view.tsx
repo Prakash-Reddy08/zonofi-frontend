@@ -256,14 +256,14 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   useEffect(() => {
-    if (
-      actionDrawer.openCustomerSelectionDrawer &&
-      (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-        actionDrawer.type === ChatActionType.CREATE_ORDER ||
-        actionDrawer.type === ChatActionType.SEND_INVOICES)
-    ) {
+    if (actionDrawer.openCustomerSelectionDrawer) {
       setOpenDrawer({
         open: true,
+        type: 'new',
+      });
+    } else {
+      setOpenDrawer({
+        open: false,
         type: 'new',
       });
     }
