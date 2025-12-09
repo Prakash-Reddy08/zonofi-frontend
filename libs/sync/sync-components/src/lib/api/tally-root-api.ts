@@ -173,6 +173,7 @@ export const TallyAPIProductsCustomers = async ({
       Object.keys(validDataMap).length > 0
     ) {
       let combinedXmlData = `<ENVELOPE><BODY>`;
+      let hasValidData = false;
 
       productCustomerResponses.forEach((response, index) => {
         if (response) {
@@ -183,6 +184,7 @@ export const TallyAPIProductsCustomers = async ({
             combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
               index + 1
             }>`;
+            hasValidData = true;
           }
         }
       });
@@ -190,11 +192,14 @@ export const TallyAPIProductsCustomers = async ({
       combinedXmlData += `</BODY></ENVELOPE>`;
       console.log('combinedXmlData', combinedXmlData);
 
-      return {
-        combinedXmlDataProductsCustomers: combinedXmlData,
-        validDataMap,
-        trialBalanceResponse: customerTrialBalanceResponse,
-      };
+      // Only return combined XML if it contains actual data
+      if (hasValidData) {
+        return {
+          combinedXmlDataProductsCustomers: combinedXmlData,
+          validDataMap,
+          trialBalanceResponse: customerTrialBalanceResponse,
+        };
+      }
     }
 
     return {
@@ -389,6 +394,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
       Object.keys(validDataMaps).length > 0
     ) {
       let combinedXmlData = `<ENVELOPE><BODY>`;
+      let hasValidData = false;
 
       vouchersProductsCustomersResponses.forEach((response: string) => {
         if (response) {
@@ -398,6 +404,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
               ?.trim();
             if (dataContent && dataContent.length > 0) {
               combinedXmlData += `<DATA>${dataContent}</DATA>`;
+              hasValidData = true;
             }
           } catch (error) {
             console.error('Error processing response:', error);
@@ -408,11 +415,14 @@ export const TallyVouchersProductsCustomersAPI = async ({
       combinedXmlData += `</BODY></ENVELOPE>`;
       console.log('combinedXmlData:', combinedXmlData);
 
-      return {
-        combinedXmlDataVouchersProductsCustomers: combinedXmlData,
-        validDataMaps,
-        trialBalanceResponse: voucherCustomerTrialBalanceResponse,
-      };
+      // Only return combined XML if it contains actual data
+      if (hasValidData) {
+        return {
+          combinedXmlDataVouchersProductsCustomers: combinedXmlData,
+          validDataMaps,
+          trialBalanceResponse: voucherCustomerTrialBalanceResponse,
+        };
+      }
     }
 
     return {

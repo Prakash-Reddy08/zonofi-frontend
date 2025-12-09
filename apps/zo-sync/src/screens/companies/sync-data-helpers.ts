@@ -389,10 +389,14 @@ export const handleProductsAndCustomers = async (
 
   if (
     !isNull(combinedXmlDataProductsCustomers) &&
+    validDataMap &&
+    Object.keys(validDataMap).length > 0 &&
     ((pref?.settings?.isProductMaster &&
-      !pref?.settings?.isVoucherProductMaster) ||
+      !pref?.settings?.isVoucherProductMaster &&
+      validDataMap.product) ||
       (pref?.settings?.isCustomerMaster &&
-        !pref?.settings?.isVoucherCustomerMaster))
+        !pref?.settings?.isVoucherCustomerMaster &&
+        validDataMap.customer))
   ) {
     let successMessage = '';
     if (validDataMap.product && validDataMap.customer) {
@@ -447,9 +451,12 @@ export const handleVouchersWithProductsCustomers = async (
   });
 
   if (
-    (!isNull(combinedXmlDataVouchersProductsCustomers) &&
-      pref?.settings?.isVoucherCustomerMaster) ||
-    pref?.settings?.isVoucherProductMaster
+    !isNull(combinedXmlDataVouchersProductsCustomers) &&
+    validDataMaps &&
+    Object.keys(validDataMaps).length > 0 &&
+    ((pref?.settings?.isVoucherCustomerMaster &&
+      validDataMaps?.voucherCustomer) ||
+      (pref?.settings?.isVoucherProductMaster && validDataMaps?.voucherProduct))
   ) {
     let successMessage = '';
     if (validDataMaps?.voucherCustomer && validDataMaps?.voucherProduct) {
