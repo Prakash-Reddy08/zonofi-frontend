@@ -667,6 +667,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         invoiceAmount: Number(
           invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
         ),
+        channelId: currentChannel?.id,
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -685,6 +686,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         invoiceAmount: Number(
           invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
         ),
+        channelId: currentChannel?.id,
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
