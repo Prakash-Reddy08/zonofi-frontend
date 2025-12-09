@@ -438,7 +438,10 @@ export const AddMembers: React.FC<AddMembersProps> = ({
             setPageSize: onSelectPage,
           }}
           share={
-            <ShareModal channelId={channel?.id} workspaceId={workspaceId} />
+            <ShareModal
+              channelId={channel?.id ?? ''}
+              workspaceId={workspaceId}
+            />
           }
           extraJSXElements={[
             <div

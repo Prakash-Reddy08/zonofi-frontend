@@ -6,18 +6,12 @@ import { AddSegment } from '../add-segment/add-segment';
 
 interface SearchOrAddSegmentProps {
   searchText: string;
-  onAddRoute: (value: string) => void;
-  isAdding: boolean;
   selectedTab: number;
-  addText: string;
   setSearchText: React.Dispatch<React.SetStateAction<string>>;
   setAddText: React.Dispatch<React.SetStateAction<string>>;
 }
 export const SearchOrAddSegment: React.FC<SearchOrAddSegmentProps> = ({
-  onAddRoute,
-  isAdding,
   searchText,
-  addText,
   setSearchText,
   setAddText,
   selectedTab,

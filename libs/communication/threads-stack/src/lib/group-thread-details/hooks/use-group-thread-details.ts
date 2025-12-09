@@ -179,11 +179,6 @@ export const useGroupThreadDetails = ({
       name: channel?.customerName || '',
       phone: channel?.phoneNumber || '',
     });
-    // setShowSubtypeEdit(
-    //   channel?.channelSubType === null ||
-    //     channel?.channelSubType === undefined ||
-    //     channel?.channelSubType === ''
-    // );
   }, [channel]);
 
   useEffect(() => {

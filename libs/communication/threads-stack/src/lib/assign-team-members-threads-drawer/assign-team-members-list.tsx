@@ -1,21 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { TableSkeleton } from '@zonofi/shared';
+import React, { useEffect, useState } from 'react';
 import {
   AssignedCustomer,
-  CustomerListResponse,
-  NotificationTypeEnum,
-  PreviewWhatsAppSyncCustomer,
-  PreviewWhatsAppSyncGroup,
   TeamMember,
-  WhatsAppSyncCustomerStatus,
-  WhatsAppSyncCustomerType,
   getWorkspaceId,
   useAppSelector,
-  useCheckWhatsAppSyncStatusMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListQuery,
-  useLazyPreviewWhatsAppSyncQuery,
-  useSyncWhatsAppGroupsMutation,
 } from '@zonofi/seller-rtk-store';
 import { AssignTeamMembersHeader } from './assign-team-members-header';
 import { AssignTeamMembersListLeft } from './assign-team-members-list-left';

@@ -1,9 +1,5 @@
 import { OrderLine } from '../orders';
-import {
-  ChatActionType,
-  MessageEnvelope,
-  PnGcmMessageType,
-} from '@zonofi/common';
+import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { OrderImportSourceEnum, OrderStatusEnum } from '../utils/helpers/enum';
 
 interface ImageParameter {
@@ -174,37 +170,6 @@ export interface UserAvatar {
   isLoading: boolean;
   contentType: string;
   storageStatus: string;
-}
-
-export interface PnGcm {
-  data: Data;
-  android: Android;
-}
-
-interface Android {
-  priority: string;
-  importance: string;
-}
-
-interface Data {
-  notification: Notification;
-  eventDate: string;
-  eventId: string;
-  messageType: PnGcmMessageType;
-  inviteId: string;
-  customerName: string;
-  addInfo: AddInfoChannelInfo | any;
-}
-
-export interface AddInfoChannelInfo {
-  channelName: string;
-  channelId: string;
-  emojiId: string;
-}
-
-interface Notification {
-  title: string;
-  body: string;
 }
 
 export interface BatmanPriceEnquiry {
