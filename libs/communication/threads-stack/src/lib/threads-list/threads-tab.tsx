@@ -282,6 +282,13 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
 
+    console.log(
+      channelSubType,
+      channelType,
+      channelName,
+      'channelSubType and channelType'
+    );
+
     return (
       <div
         data-id={threadId}
@@ -306,12 +313,22 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
                 size={'small'}
                 isChannel={true}
                 className={
-                  channelSubType === GroupSubTypeEnum.CUST
+                  channelSubType === GroupSubTypeEnum.CUST ||
+                  channelType === 'THG' ||
+                  channelType === 'INT' ||
+                  channelType === GroupTypeEnum.WAHA ||
+                  channelType === GroupTypeEnum.WAGR
                     ? 'group-thread-avatar'
                     : 'customer-thread-avatar'
                 }
                 variant={
-                  channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
+                  channelSubType === GroupSubTypeEnum.CUST ||
+                  channelType === 'THG' ||
+                  channelType === 'INT' ||
+                  channelType === GroupTypeEnum.WAHA ||
+                  channelType === GroupTypeEnum.WAGR
+                    ? 'group'
+                    : 'user'
                 }
               />
 
