@@ -49,7 +49,7 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
           <input
             className="invoice-header-search-input font-primary-semibold"
             value={searchKey}
-            placeholder="Search with Product name or SKU"
+            placeholder="Search with Invoice Number"
             autoFocus
             onChange={(e) => {
               setSearchKey(e?.target?.value);

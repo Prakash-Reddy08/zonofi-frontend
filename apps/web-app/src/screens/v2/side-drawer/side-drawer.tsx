@@ -45,10 +45,7 @@ export const SideDrawer = () => {
       <div className="zm-side-bar-header">
         <div className="zm-side-bar-header-seller-logo-container">
           {inviteData?.seller?.profileImg ? (
-            <img
-              src={inviteData?.seller?.profileImg}
-              className="invoice-header-seller-logo-container-img"
-            />
+            <img src={inviteData?.seller?.profileImg} width={40} />
           ) : (
             <ZoAvatar
               title={inviteData?.seller?.name}
