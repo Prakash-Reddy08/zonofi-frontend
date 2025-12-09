@@ -201,6 +201,7 @@ export const useCampaingScreen = () => {
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
+      setPublishNow((prev) => true);
       setSuccessModal(true);
     }
   }, [publishCampaignResponse]);

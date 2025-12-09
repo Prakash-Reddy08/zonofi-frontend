@@ -183,7 +183,9 @@ export const useGetChatActions = (
         ? i18nService.t('chats:UPLOAD_DISPATCH_NOTE')
         : i18nService.t('chats:UPLOAD_DISPATCH'),
       icon: 'Dispatch',
-      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
+      onPress:
+        actionEvents.dispatch ||
+        (() => actionPress(ChatActionType.CREATE_DISPATCH_NOTES)),
       color: colors.veryPaleOrange,
       disabled: isMember,
     },
@@ -296,25 +298,27 @@ export const useGetChatActions = (
     return [templateItem];
   } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
-  } else if (
-    isGroup &&
-    !treatAsCustomer &&
-    channelSubType !== GroupSubTypeEnum.CUST
-  ) {
-    const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) =>
-        [
-          'invoice',
-          'ledger',
-          'template',
-          'sendDispatch',
-          'sendOrderReceipt',
-          'sendPaymentReceipt',
-        ].includes(k)
-      )
-      .map(([k, v]) => ({ ...v, id: k as ChatActions }));
-    return [...reqActions, ...MEDIA_ACTIONS];
-  } else if (isIssue) {
+  }
+  // else if (
+  //   isGroup &&
+  //   !treatAsCustomer &&
+  //   channelSubType !== GroupSubTypeEnum.CUST
+  // ) {
+  //   const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
+  //     .filter(([k]) =>
+  //       [
+  //         'invoice',
+  //         'ledger',
+  //         'template',
+  //         'sendDispatch',
+  //         'sendOrderReceipt',
+  //         'sendPaymentReceipt',
+  //       ].includes(k)
+  //     )
+  //     .map(([k, v]) => ({ ...v, id: k as ChatActions }));
+  //   return [...reqActions, ...MEDIA_ACTIONS];
+  // }
+  else if (isIssue) {
     const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
         [

@@ -24,6 +24,7 @@ import {
   useGetProductsListMutation,
   updateActionToastData,
   MultiToastType,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -610,6 +611,7 @@ export const useProductsList = (props: ProductListHookProps) => {
 
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
+      dispatch(clearAppliedFilter());
     }
   };
 

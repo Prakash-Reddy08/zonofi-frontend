@@ -90,8 +90,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
 
   //   for updating header format
   const [selectedHeaderFormat, setSelectedHeaderFormat] = useState<
-    HeaderComponent['format'] | 'None'
-  >(foundComponentHeader?.format || (activeTab === 0 ? 'None' : 'IMAGE'));
+    HeaderComponent['format'] | 'None' | 'IMAGE'
+  >(activeTab === 1 ? 'IMAGE' : foundComponentHeader?.format || 'None');
 
   const [variableAnchorEl, setVariableAnchorEl] = useState<any>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -138,6 +138,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
 
     return matches;
   };
+
+  console.log('selectedHeaderFormat', selectedHeaderFormat);
 
   const onSuccess = (files: FileUploadOutput) => {
     console.log('Called onSuccess with files : ', files);
@@ -278,7 +280,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
 
   useEffect(() => {
     setSelectedHeaderFormat(
-      foundComponentHeader?.format || (activeTab === 0 ? 'None' : 'IMAGE')
+      activeTab === 1 ? 'IMAGE' : foundComponentHeader?.format || 'None'
     );
   }, [foundComponentHeader]);
 
@@ -341,7 +343,9 @@ export const HeaderComponentWithMarkdown: React.FC<{
         </div>
         <RowRadioButtonsGroup
           onFormatChange={handleFormatChange}
-          selectedHeaderFormat={selectedHeaderFormat || 'None'}
+          selectedHeaderFormat={
+            activeTab === 1 ? 'IMAGE' : selectedHeaderFormat || 'None'
+          }
           isCarousel={activeTab === 1}
         />
         {selectedHeaderFormat !== 'None' &&

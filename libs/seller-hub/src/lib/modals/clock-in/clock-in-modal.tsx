@@ -64,7 +64,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
         {isOnline ? (
           <>
             <div className="clockin-modal__header font-semibold">
-              {`Confirm ${clockInInfo?.tripId ? 'Clock Out' : 'Clock In'}`}
+              {clockInInfo?.tripId ? 'Confirm Clock Out' : 'Clock In'}
             </div>
 
             {!isMapLoaded || !currentLocation ? (

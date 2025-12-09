@@ -73,12 +73,12 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
   }, [messageId]);
 
   const openImage = async () => {
-    await handleMedia('open');
+    await handleMedia('open', retryRef.current > 0);
   };
 
   const downloadImage = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
-    await handleMedia('download');
+    await handleMedia('download', retryRef.current > 0);
   };
 
   const handleImageError = async () => {

@@ -13,6 +13,14 @@ export const AgentSettings: React.FC<AgentSettingsProps> = ({
   const { getAgentSettings, updateAgentSettings, settingsResponse } =
     useAgentSettings();
 
+  const [botSettingAction, setBotSettingAction] = useState<{
+    bot: boolean;
+    autoResponse: boolean;
+  }>({
+    bot: true,
+    autoResponse: true,
+  });
+
   const [isBotEnabled, setIsBotEnabled] = useState(true);
   const [selectedTab, setSelectedTab] = useState<number>(0);
 
@@ -22,13 +30,29 @@ export const AgentSettings: React.FC<AgentSettingsProps> = ({
 
   useEffect(() => {
     if (settingsResponse?.isSuccess && settingsResponse?.data) {
-      setIsBotEnabled(settingsResponse?.data?.isBotEnabled);
+      setBotSettingAction((prev) => ({
+        bot: settingsResponse?.data?.isBotEnabled ?? true,
+        autoResponse: settingsResponse?.data?.muteOutOfScopeResponse ?? true,
+      }));
     }
   }, [settingsResponse]);
 
   const toogleSetting = () => {
-    setIsBotEnabled(!isBotEnabled);
-    updateAgentSettings({ isBotEnabled: !isBotEnabled });
+    setBotSettingAction((prev) => ({
+      ...prev,
+      bot: !botSettingAction?.bot,
+    }));
+    updateAgentSettings({ isBotEnabled: !botSettingAction?.bot });
+  };
+
+  const toggleAutoSetting = () => {
+    setBotSettingAction((prev) => ({
+      ...prev,
+      autoResponse: !botSettingAction?.autoResponse,
+    }));
+    updateAgentSettings({
+      muteOutOfScopeResponse: !botSettingAction?.autoResponse,
+    });
   };
 
   // const descriptionText = isBotEnabled
@@ -68,20 +92,29 @@ export const AgentSettings: React.FC<AgentSettingsProps> = ({
         </span>
       </div> */}
       {selectedTab === 0 ? (
-        <TaskItem
-          className="width-55"
-          title={'✅ Turn On Bot Responses'}
-          titleOff={'❌ Turn Off Bot Responses'}
-          description={
-            'Enable automated replies from the AI agent. The bot will respond to customers on your behalf.'
-          }
-          descriptionOff={
-            'Disable all automated replies. You’ll manage all customer conversations manually.'
-          }
-          state={isBotEnabled}
-          toggleState={toogleSetting}
-          showEnableDescription={showEnableDescription}
-        />
+        <>
+          <TaskItem
+            className="width-55"
+            title={'Enable all bot replies'}
+            description={
+              'Use this toggle to turn automated replies from the AI Agent / Bot ON or OFF for all customers. Switch it OFF to pause bot responses and manage conversations manually.'
+            }
+            state={botSettingAction?.bot}
+            toggleState={toogleSetting}
+            showEnableDescription={false}
+          />
+          <TaskItem
+            className="width-55"
+            title={'Mute Auto-Response for Out-of-Scope Messages'}
+            description={
+              'The Ai agent is designed to respond to the all kind of messages. For out of scope messages it is not designed for the question the user is asking, in that case enabling the agent will mutes itself then the seller or your team respond to the user manually.'
+            }
+            extraInfo="If you’re using a Co-exist WABA account, the bot can read and respond to WhatsApp messages while the AI Agent cannot. However, with a Cloud API WABA account, both the AI Agent and bot can read and respond to WhatsApp messages."
+            state={botSettingAction?.autoResponse}
+            toggleState={toggleAutoSetting}
+            showEnableDescription={false}
+          />
+        </>
       ) : (
         <BotSettings />
       )}

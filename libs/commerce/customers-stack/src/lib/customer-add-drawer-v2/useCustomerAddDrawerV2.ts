@@ -265,7 +265,6 @@ export const useCustomerAddDrawerV2 = ({
         name: nonPlatformCustomerData?.displayName || '',
         mobile: nonPlatformCustomerData?.phoneNumber || '',
       });
-      console.log('test: formData after nonPlatformCustomerData: ', formData);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpenDrawer]);
@@ -765,84 +764,82 @@ export const useCustomerAddDrawerV2 = ({
     }
   }, [updateGroupMembersAPIResponse, currentChannelId, getChannelDetails]);
 
+  /* ------------------------------------------------------------------------ */
+
+  const handleCreateNewCustomerSuccess = () => {
+    onCloseAddCustomerDrawer(true);
+    dispatch(
+      showToast({
+        message: 'Customer created successfully!',
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: 'Success',
+      })
+    );
+
+    if (nonPlatformCustomerData?.id) {
+      updateGroupMembersAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          channelId: currentChannelId,
+          workspaceId: workspaceId,
+          groupMembers: {
+            updateMembers: [
+              {
+                customerId: createNewCustomerAPIResponse?.data?.data?.inviteId,
+                id: nonPlatformCustomerData?.id,
+              },
+            ],
+          },
+        },
+      });
+    }
+
+    dispatch(
+      updateNonPlatformCustomerData({
+        id: '',
+        displayName: '',
+        phoneNumber: '',
+      })
+    );
+    setFormEdited?.(false);
+    if (isTourActive) {
+      if (activeTourStepIndex === 9) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        console.log('checklistItemId : from add customer : ', checklistItemId);
+        checklistItemId && updateTourProgress(checklistItemId);
+        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
+        dispatch(updateShowChecklistCompletionModal(1));
+      }
+    } else {
+      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 3);
+    }
+  };
+
+  const handleCreateCustomerError = () => {
+    setErrorModal({
+      show: true,
+      message: (createNewCustomerAPIResponse?.error as any)?.data?.message,
+    });
+  };
+
   useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
-      onCloseAddCustomerDrawer(true);
-      dispatch(
-        showToast({
-          message: 'Customer created successfully!',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-
-      if (nonPlatformCustomerData?.id) {
-        updateGroupMembersAPI({
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-          body: {
-            channelId: currentChannelId,
-            workspaceId: workspaceId,
-            groupMembers: {
-              updateMembers: [
-                {
-                  customerId:
-                    createNewCustomerAPIResponse?.data?.data?.inviteId,
-                  id: nonPlatformCustomerData?.id,
-                },
-              ],
-            },
-          },
-        });
-      }
-
-      dispatch(
-        updateNonPlatformCustomerData({
-          id: '',
-          displayName: '',
-          phoneNumber: '',
-        })
-      );
-      setFormEdited?.(false);
-      if (isTourActive) {
-        if (activeTourStepIndex === 9) {
-          const checklistItemId = tourDataFromFirebase?.find(
-            (tour) => tour.order === activeChecklistItemIndex
-          )?.id;
-          console.log(
-            'checklistItemId : from add customer : ',
-            checklistItemId
-          );
-          checklistItemId && updateTourProgress(checklistItemId);
-          dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
-          dispatch(updateShowChecklistCompletionModal(1));
-        }
-      } else {
-        updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 3);
-      }
+      handleCreateNewCustomerSuccess();
     }
     if (
       createNewCustomerAPIResponse?.isError &&
       createNewCustomerAPIResponse?.error
     ) {
-      setErrorModal({
-        show: true,
-        message: (createNewCustomerAPIResponse?.error as any)?.data?.message,
-      });
+      handleCreateCustomerError();
     }
   }, [
-    createNewCustomerAPIResponse,
-    nonPlatformCustomerData,
-    updateGroupMembersAPI,
-    workspaceId,
-    currentChannelId,
-    isTourActive,
-    activeTourStepIndex,
-    activeChecklistItemIndex,
-    tourDataFromFirebase,
-    setFormEdited,
+    createNewCustomerAPIResponse?.isSuccess,
+    createNewCustomerAPIResponse?.isError,
   ]);
 
   useEffect(() => {
@@ -902,7 +899,6 @@ export const useCustomerAddDrawerV2 = ({
         invited: details?.inviteId,
         customAttributes: details?.attributeValues,
       });
-      console.log('test: details: ', details);
       const attributeValues = details.attributeValues || {};
       const fields = customFields.map((item) => {
         const attribute = attributeValues[item?.displayName || ''];

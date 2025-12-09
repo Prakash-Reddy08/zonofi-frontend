@@ -119,12 +119,7 @@ export const ChatActionDrawer: React.FC = () => {
     }
   };
 
-  if (
-    !customerId &&
-    (type === ChatActionType.SEND_LEDGER ||
-      type === ChatActionType.CREATE_ORDER ||
-      type === ChatActionType.SEND_INVOICES)
-  ) {
+  if (!customerId && type !== ChatActionType.MESSAGE_INFO) {
     return null;
   }
 
@@ -132,13 +127,15 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.SEND_INVOICES:
       return (
         <ChatActionInvoicesDrawer
-          onBackClick={() =>
-            updateChatActionDrawer({
-              ...actionDrawer,
-              openCustomerSelectionDrawer: true,
-              open: false,
-            })
-          }
+          onBackClick={() => {
+            dispatch(
+              updateChatActionDrawer({
+                type: ChatActionType.SEND_INVOICES,
+                openCustomerSelectionDrawer: true,
+                open: false,
+              })
+            );
+          }}
           publishMessage={onPublishMessage}
         />
       );

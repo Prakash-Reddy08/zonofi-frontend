@@ -246,6 +246,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                 ? 'customers are selected.'
                 : 'customer on this page are selected.'
             }
+            variant={'customers'}
             isSelectedAll={selectedAllCustomers}
             onClearAction={() => {
               if (selectedAllCustomers) {

@@ -430,7 +430,7 @@ export const AssignCustomerToTeamMember: React.FC<
         },
 
         customerId: item?.customerCode ?? item?.distributorCode ?? '',
-        phone: item?.phone ? item.phone.slice(1) : '',
+        phone: item?.phone ? `+${item.phone}` : '',
         // @ts-ignore
         state: item?.stateName ?? item?.state ?? '',
       };

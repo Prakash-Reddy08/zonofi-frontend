@@ -17,12 +17,7 @@ import {
 import { ChatActionViewInvoiceDrawer } from '@zonofi/commerce-common';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { ChatActionType } from '@zonofi/common';
-import {
-  AddChannelMembers,
-  ChannelDetailsDrawerV2,
-} from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
-import { OpenMemberDrawerProps } from '@zonofi/sales-team-stack';
 
 interface ThreadsRightProps {
   viewportWidth: number;
@@ -200,29 +195,6 @@ export const ThreadsRight: React.FC<ThreadsRightProps> = ({
           tagCustomerWarningData={tagCustomerWarningData}
         />
       )}
-
-      {/* {detailsDrawerState &&
-        actionDrawer.type === ChatActionType.DETAILS &&
-        channelType !== ChannelTypeEnum.CUSTOMERTHREAD && (
-          <>
-          
-            <AddChannelMembers
-              open={openModal}
-              onClose={() => {
-                setOpenModal(false);
-                setTabSelection('');
-              }}
-              isNewChannel={false}
-              tabSelection={tabSelection}
-              variant="thread"
-            />
-            <ChannelDetailsDrawerV2
-              openChannelDetails={detailsDrawerState && !openModal}
-              setOpenChannelDetails={() => setDetailsDrawer(false)}
-              screen="thread-issues"
-            />
-          </>
-        )} */}
     </React.Fragment>
   );
 };

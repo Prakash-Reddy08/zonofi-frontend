@@ -1,8 +1,4 @@
-import {
-  ChannelCustomType,
-  useGetChannelDetails,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
 import {
   ChannelTypeEnum,
@@ -31,9 +27,7 @@ export const useThreadsSpotlightSearch = (
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
-  // const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
-  //   ChannelCustomType.CustomerThread
-  // );
+
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);

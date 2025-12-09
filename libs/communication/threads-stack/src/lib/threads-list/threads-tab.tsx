@@ -19,15 +19,13 @@ import { displayDateTime } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
 import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
 import Popup from 'reactjs-popup';
-import { VirtualItem } from '@tanstack/react-virtual';
 
 interface IThreadsTab {
   tab: ChannelDetails;
-  virtualItem?: VirtualItem;
-  measureElement?: (el: HTMLElement | null) => void;
   fromActivites?: boolean;
 }
 
+/* ------------------ Tag Components ------------------ */
 const ThreadTag: React.FC<ThreadTagListItem> = ({
   text,
   backgroundColor,
@@ -59,8 +57,8 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   tags = [],
 }) => {
   const { theme } = React.useContext(ThemeContext);
-
   if (tags.length === 0) return null;
+
   return (
     <Popup
       trigger={
@@ -87,8 +85,7 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
 };
 
 const ThreadTagsList: React.FC<{ tags: ThreadTagListItem[] }> = ({ tags }) => {
-  const moreTags = useMemo(() => (tags || [])?.slice(2), [tags]);
-
+  const moreTags = useMemo(() => (tags || []).slice(2), [tags]);
   return (
     <div className="tags-list">
       {(tags || []).slice(0, 2).map((item, index) => (
@@ -117,15 +114,12 @@ const UnreadMessageCount: React.FC<{ unreadCount: number }> = ({
   );
 };
 
+/* ------------------ Utility ------------------ */
 const getSubtypeTag = (
   channelSubType?: string | null
 ): ThreadTagListItem | null => {
   if (!channelSubType) return null;
-
-  const subtypeMap: Record<
-    string,
-    { text: string; color: string; backgroundColor: string }
-  > = {
+  const subtypeMap: Record<string, ThreadTagListItem> = {
     [GroupSubTypeEnum.CUST]: {
       text: 'Customer',
       color: '#00398c',
@@ -142,14 +136,11 @@ const getSubtypeTag = (
       backgroundColor: '#E3D0FF',
     },
   };
-
   return subtypeMap[channelSubType] || null;
 };
 
-const TabContents: React.FC<{
-  tab: ChannelDetails;
-  activeTheadTab: ChannelTypeEnum;
-}> = ({ tab }) => {
+/* ------------------ Thread Row ------------------ */
+const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
   const { theme } = React.useContext(ThemeContext);
   const {
     channelName,
@@ -165,22 +156,22 @@ const TabContents: React.FC<{
     customerId,
     id: threadId,
   } = tab || {};
+
   const unreadMessages = useAppSelector(getChannelUnreadMesssageCount(tab?.id));
   const dateTime = useMemo(
     () => displayDateTime(latestMessageTimeToken, 'short'),
     [latestMessageTimeToken]
   );
-  let message;
-  let userName;
+
+  let message, userName;
   try {
     const parsedMessage = JSON.parse(latestMessage);
     if (parsedMessage?.text) {
       message = parsedMessage.text;
       userName = parsedMessage.username;
     }
-  } catch (e) {
-    // latestMessage is not valid JSON, use it as-is
-    message = null;
+  } catch {
+    message = latestMessage;
     userName = null;
   }
 
@@ -202,7 +193,7 @@ const TabContents: React.FC<{
       {channelSubType === GroupSubTypeEnum.CUST && customerName && (
         <div className="thread-customer-name text-ellipsis primary-font-regular">
           <Avatar
-            title={channelName || customerName || '#'}
+            title={customerName || channelName || '#'}
             id={customerId ?? threadId}
             size={'2x_mini'}
             isSquare={true}
@@ -248,7 +239,7 @@ const TabContents: React.FC<{
           }}
           className="thread-description text-ellipsis"
         >
-          {userName ? `${userName}: ${message}` : latestMessage}
+          {userName ? `${userName}: ${message}` : message}
         </div>
         <div
           style={{
@@ -265,108 +256,121 @@ const TabContents: React.FC<{
   );
 };
 
-const ThreadsTabView: React.FC<IThreadsTab> = ({
-  tab,
-  fromActivites = false,
-  virtualItem,
-  measureElement,
-}) => {
-  const {
-    id: threadId,
-    channelName,
-    description,
-    transactionType = IssueTransactionType.UNKNOWN,
-    type,
-    channelType,
-    channelSubType,
-  } = tab;
-  const currentThread = useAppSelector(getCurrentChannelId);
-  const { getChannelDetails } = useGetChannelDetails({});
+/* ------------------ Main Item ------------------ */
+export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
+  ({ tab, fromActivites = false }) => {
+    const {
+      id: threadId,
+      channelName,
+      description,
+      transactionType = IssueTransactionType.UNKNOWN,
+      type,
+      channelType,
+      channelSubType,
+    } = tab;
 
-  const threadTab = useAppSelector(getThreadTabNavigationValue);
-  const activeTheadTab = fromActivites
-    ? ChannelTypeEnum.ISSUETHREAD
-    : threadTab;
+    const currentThread = useAppSelector(getCurrentChannelId);
+    const threadTab = useAppSelector(getThreadTabNavigationValue);
 
-  const onPress = () => {
-    dispatch(closeChatActionDrawer());
-    getChannelDetails(threadId);
-    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
-  };
+    const activeTab = fromActivites ? ChannelTypeEnum.ISSUETHREAD : threadTab;
 
-  return (
-    <div
-      ref={measureElement}
-      data-index={virtualItem?.index}
-      data-channel-id={threadId}
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        transform: virtualItem?.start
-          ? `translateY(${virtualItem.start}px)`
-          : undefined,
-        paddingLeft: channelSubType === 'CUST' ? '8px' : '20px',
-      }}
-      onClick={onPress}
-      className={`threads-list-item threads-tab-list-item ${
-        threadId === currentThread ? 'selected' : ''
-      }`}
-    >
-      <div className="item-container">
-        {type !== ChannelTypeEnum.ISSUETHREAD ? (
-          <div
-            className="avatar-with-icon"
-            style={{
-              ...(channelSubType === GroupSubTypeEnum.CUST
-                ? { marginRight: '10px' }
-                : {}),
-            }}
-          >
-            <Avatar
-              title={channelName || description || threadId || '#'}
-              id={threadId}
-              size={'small'}
-              isChannel={true}
-              variant={
-                channelSubType === GroupSubTypeEnum.CUST ? 'group' : 'user'
-              }
-            />
-            {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
-              <div className="avatar-icon-badge">
-                <img
-                  src={
-                    channelSubType === 'THG' || channelSubType === 'BROD'
-                      ? SHARED_SVGS.ZotokCircle
-                      : ChatSVGS.WhatsappIcon
-                  }
-                  alt="status"
-                />
-              </div>
-            )}
-            {channelType === GroupTypeEnum.WAHA &&
-              channelSubType === GroupSubTypeEnum.CUST && (
-                <div className={`avatar-icon-badge waha`}>
+    const { getChannelDetails } = useGetChannelDetails({});
+
+    const onPress = () => {
+      dispatch(closeChatActionDrawer());
+      getChannelDetails(threadId);
+      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+    };
+
+    console.log(
+      channelSubType,
+      channelType,
+      channelName,
+      'channelSubType and channelType'
+    );
+
+    return (
+      <div
+        data-id={threadId}
+        onClick={onPress}
+        className={`threads-list-item threads-tab-list-item ${
+          threadId === currentThread ? 'selected' : ''
+        }`}
+      >
+        <div className="item-container">
+          {type !== ChannelTypeEnum.ISSUETHREAD ? (
+            <div
+              className="avatar-with-icon"
+              style={{
+                ...(channelSubType === GroupSubTypeEnum.CUST
+                  ? { marginRight: '10px' }
+                  : {}),
+              }}
+            >
+              <Avatar
+                title={channelName || description || threadId || '#'}
+                id={threadId}
+                size={'small'}
+                isChannel={true}
+                className={
+                  channelSubType === GroupSubTypeEnum.CUST ||
+                  channelType === 'THG' ||
+                  channelType === 'INT' ||
+                  channelType === GroupTypeEnum.WAHA ||
+                  channelType === GroupTypeEnum.WAGR
+                    ? 'group-thread-avatar'
+                    : 'customer-thread-avatar'
+                }
+                variant={
+                  channelSubType === GroupSubTypeEnum.CUST ||
+                  channelType === 'THG' ||
+                  channelType === 'INT' ||
+                  channelType === GroupTypeEnum.WAHA ||
+                  channelType === GroupTypeEnum.WAGR
+                    ? 'group'
+                    : 'user'
+                }
+              />
+
+              {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
+                <div className="avatar-icon-badge">
                   <img
-                    src={ChatSVGS.WhatsappWhiteBorder}
+                    src={
+                      channelSubType === 'THG' || channelSubType === 'BROD'
+                        ? SHARED_SVGS.ZotokCircle
+                        : ChatSVGS.WhatsappIcon
+                    }
                     alt="status"
-                    className="waha-icon"
                   />
                 </div>
               )}
-          </div>
-        ) : (
-          <img
-            src={IssueAvatarMap?.[transactionType]}
-            alt={`${transactionType} avatar`}
-            className="threads-tab-issue-thread-avatar"
-          />
-        )}
-        <TabContents tab={tab} activeTheadTab={activeTheadTab} />
-      </div>
-    </div>
-  );
-};
 
-export const ThreadsTab = React.memo(ThreadsTabView);
+              {channelType === GroupTypeEnum.WAHA &&
+                channelSubType === GroupSubTypeEnum.CUST && (
+                  <div className={`avatar-icon-badge waha`}>
+                    <img
+                      src={ChatSVGS.WhatsappWhiteBorder}
+                      alt="status"
+                      className="waha-icon"
+                    />
+                  </div>
+                )}
+            </div>
+          ) : (
+            <img
+              src={
+                IssueAvatarMap?.[
+                  transactionType || IssueTransactionType.UNKNOWN
+                ]
+              }
+              alt={`${transactionType} avatar`}
+              className="threads-tab-issue-thread-avatar"
+            />
+          )}
+
+          <TabContents tab={tab} />
+        </div>
+      </div>
+    );
+  }
+);

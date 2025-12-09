@@ -119,10 +119,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
   );
 
   const selectActionButtonText = useMemo(() => {
-    console.log(openAddMemberDrawer, 'return the openAddMember');
     if (openAddMemberDrawer?.type === 'edit') {
       return 'Update Contact';
     }
+
+    console.log(actionDrawer, 'return the actionDrawer');
     switch (type) {
       case ChatActionType.CREATE_ORDER:
         return 'Select & Create Order';
@@ -337,6 +338,13 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       const isSelected = selected[currentVariant].some(
         (selected) => selected.id === item.id
       );
+
+      const existenList =
+        currentVariant === 'teamMembers' ? groupTeamMembers : groupCustomers;
+      const isAlreadyExistItem = existenList?.some(
+        (each) => each?.id === item?.id
+      );
+
       const isSuggested = '_isSuggested' in item && item._isSuggested === true;
 
       if (currentVariant === 'teamMembers') {
@@ -364,14 +372,18 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             image: (
               <img
                 src={
-                  isSelected
-                    ? SHARED_SVGS.CheckBoxZonoBlue
-                    : SHARED_SVGS.UncheckedBox
+                  isAlreadyExistItem
+                    ? SHARED_SVGS?.ChechBoxGreySVG
+                    : isSelected
+                      ? SHARED_SVGS.CheckBoxZonoBlue
+                      : SHARED_SVGS.UncheckedBox
                 }
                 alt=""
                 width={16}
                 height={16}
-                onClick={() => toggleSelect(item)}
+                onClick={() => {
+                  if (!isAlreadyExistItem) toggleSelect(item);
+                }}
                 className="team-member-checkbox"
               />
             ),
@@ -441,17 +453,21 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
           image: (
             <img
               src={
-                isActiveCustomer
-                  ? isSelected
-                    ? SHARED_SVGS.CheckBoxZonoBlue
-                    : SHARED_SVGS.UncheckedBox
-                  : SHARED_SVGS.ChechBoxGreySVG
+                isAlreadyExistItem
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : isActiveCustomer
+                    ? isSelected
+                      ? SHARED_SVGS.CheckBoxZonoBlue
+                      : SHARED_SVGS.UncheckedBox
+                    : SHARED_SVGS.ChechBoxGreySVG
               }
               alt=""
               width={16}
               height={16}
               onClick={() => {
-                if (isActiveCustomer) toggleSelect(item);
+                if (!isAlreadyExistItem) {
+                  if (isActiveCustomer) toggleSelect(item);
+                }
               }}
               className="team-member-checkbox"
             />

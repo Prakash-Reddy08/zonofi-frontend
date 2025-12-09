@@ -22,7 +22,10 @@ import {
 import { isUndefined } from 'lodash';
 import { RowItem } from '../model';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
-import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import {
+  CurrentPage,
+  FooterFocusedAction,
+} from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
@@ -39,6 +42,7 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import { QtyEditor } from '../components/qty-editor';
 import { TypeOptions } from 'react-toastify';
+import { ProductTitleEditorAutoComplete } from '../components/title-editor-autocomplete';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -108,11 +112,6 @@ interface useCreateOrderWorkbookProps {
     type: TypeOptions;
   }) => void;
 }
-export enum CurrentPage {
-  THREADS = 'THREADS',
-  SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
-  CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
-}
 
 export const useCreateOrderWorkbook = ({
   callCartAPI,
@@ -145,7 +144,7 @@ export const useCreateOrderWorkbook = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { orderText } = actionDrawer;
+  const { entityId: orderId, orderText, orderStatus } = actionDrawer;
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const isUserAllowedToEditPrice = useGetIsUserPermitted([
@@ -192,6 +191,14 @@ export const useCreateOrderWorkbook = ({
     return CurrentPage.THREADS;
   }, []);
 
+  const communicationChannelId = useMemo(
+    () =>
+      [CurrentPage.GROUP_THREADS].includes(currentPage)
+        ? currentChannel?.id
+        : undefined,
+    [currentChannel, currentPage]
+  );
+
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
@@ -207,10 +214,12 @@ export const useCreateOrderWorkbook = ({
 
   const currentPoNumber = useMemo(
     () =>
-      cartAPIResponse?.data?.files?.find(
-        (file: PoFile) => file?.number && file?.number.trim()
-      )?.number,
-    [cartAPIResponse]
+      orderId && orderStatus === 'SubmittedByCustomer'
+        ? cartAPIResponse?.data?.poNumber
+        : cartAPIResponse?.data?.files?.find(
+            (file: PoFile) => file?.number && file?.number.trim()
+          )?.number,
+    [cartAPIResponse, orderId, orderStatus]
   );
 
   const isAddingToCart = useMemo(() => {
@@ -281,6 +290,7 @@ export const useCreateOrderWorkbook = ({
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           poFileId: poFileId ? poFileId : '',
+          communicationChannelId: communicationChannelId || undefined,
           lines: [
             {
               productVariantId:
@@ -415,8 +425,6 @@ export const useCreateOrderWorkbook = ({
   ) => {
     onChangeValue('newPrice', onChangeEvent?.target?.value, rowIndex);
   };
-
-  console.log('dataRows', dataRows);
 
   const onQuantityBlur = (newQty: number, rowIndex: number) => {
     const selectedRow = dataRows?.[activeRow];
@@ -730,6 +738,12 @@ export const useCreateOrderWorkbook = ({
         }, 50);
       }
     }
+    if (editOrderResponse?.isError) {
+      triggerToastMessage({
+        message: 'Something went wrong!',
+        type: 'error',
+      });
+    }
   }, [editOrderResponse]);
 
   useEffect(() => {
@@ -783,6 +797,12 @@ export const useCreateOrderWorkbook = ({
     if (replaceUnmappedProductAPIResponse?.isSuccess) {
       setActiveCell(2);
     }
+    if (replaceUnmappedProductAPIResponse?.isError) {
+      triggerToastMessage({
+        message: 'Something went wrong!',
+        type: 'error',
+      });
+    }
   }, [replaceUnmappedProductAPIResponse]);
   const defaultCellStyles = useMemo(() => {
     return {
@@ -821,22 +841,36 @@ export const useCreateOrderWorkbook = ({
         field: 'productTitle',
         flex: 2,
         editable: true,
-        cellEditor: 'productTitleEditor',
+        cellEditor: ProductTitleEditorAutoComplete,
         cellClass: (params) =>
           params.data.isUnmappedProduct
             ? 'create-order-workbook-table-input unmapped-product primary-font-regular'
             : 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
-          const isEditing = params.editing;
-          const key = params.event.key;
+          const { event, editing, column } = params;
+          const key = event.key;
 
-          if (isEditing) {
-            if (key === 'Escape') {
-              return true;
-            }
+          // only care about this column while editing
+          if (!editing || column.getColId() !== 'productTitle') return false;
+
+          // ❗ Let MUI Autocomplete fully handle Enter & navigation keys
+          if (
+            key === 'Enter' ||
+            key === 'ArrowUp' ||
+            key === 'ArrowDown' ||
+            key === 'ArrowLeft' ||
+            key === 'ArrowRight'
+          ) {
+            return true; // grid: "do nothing for this key"
           }
 
+          if (editing) {
+            if (key === 'Escape') {
+              params.event.stopPropagation();
+              return false;
+            }
+          }
           return false;
         },
       },
@@ -881,10 +915,24 @@ export const useCreateOrderWorkbook = ({
         cellClass: 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressKeyboardEvent: (params) => {
-          const isEditing = params.editing;
-          const key = params.event.key;
+          const { event, editing, column } = params;
+          const key = event.key;
 
-          if (isEditing) {
+          // only care about this column while editing
+          if (!editing || column.getColId() !== 'qty') return false;
+
+          // ❗ Let MUI Autocomplete fully handle Enter & navigation keys
+          if (
+            key === 'Enter' ||
+            key === 'ArrowUp' ||
+            key === 'ArrowDown' ||
+            key === 'ArrowLeft' ||
+            key === 'ArrowRight'
+          ) {
+            return true; // grid: "do nothing for this key"
+          }
+
+          if (editing) {
             if (key === 'Escape') {
               params.event.stopPropagation();
               return false;
@@ -1049,11 +1097,18 @@ export const useCreateOrderWorkbook = ({
         setActiveRow(-1);
         setActiveCell(-1);
 
-        if (currentPoNumber) {
-          setFooterFocusedAction(FooterFocusedAction.MODIFY_PO_NUMBER);
+        if (orderStatus === 'SubmittedByCustomer') {
+          setFooterFocusedAction(FooterFocusedAction.APPROVE_SUBMITTED);
         } else {
-          setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+          setFooterFocusedAction(FooterFocusedAction.CHECKOUT);
         }
+        const checkoutButton = document.getElementById(
+          'workbook-order-checkout-button'
+        );
+        if (checkoutButton) {
+          checkoutButton.focus();
+        }
+        return;
       }
       if (key === 'Tab' && cartAPIResponse?.data?.files?.length === 0) {
         event?.event?.preventDefault();
@@ -1072,8 +1127,8 @@ export const useCreateOrderWorkbook = ({
 
   const onClickProduct = (item: Product) => {
     const isReplace =
-      dataRows[dropdownState.rowIndex!]?.productVariantId ||
-      dataRows[dropdownState.rowIndex!]?.poFileLineId;
+      dataRows[activeRow]?.productVariantId ||
+      dataRows[activeRow]?.poFileLineId;
     if (isReplace) {
       onReplaceProduct(item);
     } else {
@@ -1137,5 +1192,6 @@ export const useCreateOrderWorkbook = ({
     isAddingToCart,
     pvidAddingToCart,
     handleGridWrapperFocus,
+    fetchProductsFromAPI,
   };
 };
