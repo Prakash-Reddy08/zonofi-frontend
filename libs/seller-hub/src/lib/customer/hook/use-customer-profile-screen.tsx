@@ -171,5 +171,6 @@ export const useCustomerProfileScreen = () => {
     isCustomerCheckedIn: checkInInfo?.customerId === customerId,
     setShowCheckOutModal,
     showCheckOutModal,
+    alreadyCheckedInCustomerExist: checkInInfo?.checkInId,
   };
 };

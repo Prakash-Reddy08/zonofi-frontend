@@ -30,7 +30,6 @@ import {
   useLazyTripClockInHistoryQuery,
   updateClockInInfo,
   updateFieldAutomationConfig,
-  updateIsFromCheckIn,
 } from '@zonofi/zono-money-store';
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 // import { useFirebasePushNotifications } from './firebase-push-notifications';
@@ -219,7 +218,6 @@ export const useAppInitialization = () => {
       dispatch(clearSelectedItemIds());
       dispatch(clearCollectPaymentSuccess());
       dispatch(clearSelectedItemsMap());
-      dispatch(updateIsFromCheckIn(false));
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);

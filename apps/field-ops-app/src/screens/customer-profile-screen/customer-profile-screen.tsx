@@ -3,6 +3,7 @@ import './customer-profile-screen.scss';
 import {
   FIELD_OPS_ROUTES,
   TripCheckOutModal,
+  TripInfoTaskType,
   useCustomerProfileScreen,
 } from '@zonofi/seller-hub';
 import { getFormattedAmount } from '@zonofi/common';
@@ -19,11 +20,7 @@ import {
 } from '@zonofi/seller-hub';
 import moment from 'moment';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  dispatch,
-  updateCustomerAddress,
-  updateIsFromCheckIn,
-} from '@zonofi/zono-money-store';
+import { dispatch, updateCustomerAddress } from '@zonofi/zono-money-store';
 import { tripModalGroupRef } from '../../global-modal-ref';
 
 export const CustomerProfileScreen: React.FC = () => {
@@ -47,22 +44,30 @@ export const CustomerProfileScreen: React.FC = () => {
     isCustomerCheckedIn,
     setShowCheckOutModal,
     showCheckOutModal,
+    alreadyCheckedInCustomerExist,
     // onBack,
   } = useCustomerProfileScreen();
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   const onCheckInPress = () => {
     if (isClockedIn && isOnline) {
-      dispatch(updateCustomerAddress(address));
-      navigate(
-        FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(
-          ':customerId',
-          customerId ?? ''
-        )
-      );
+      if (alreadyCheckedInCustomerExist && !isCustomerCheckedIn) {
+        tripModalGroupRef?.current?.openTripInfoModal(
+          TripInfoTaskType.ALREADY_CHECKED_IN
+        );
+      } else {
+        dispatch(updateCustomerAddress(address));
+        navigate(
+          FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(
+            ':customerId',
+            customerId ?? ''
+          )
+        );
+      }
     } else {
-      dispatch(updateIsFromCheckIn(true));
-      tripModalGroupRef?.current?.openClockInModal();
+      tripModalGroupRef?.current?.openTripInfoModal(
+        TripInfoTaskType.NOT_CLOCKED_IN
+      );
     }
   };
 

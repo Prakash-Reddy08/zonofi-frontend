@@ -17,7 +17,6 @@ import {
   getWorkspaceId,
   showToast,
   updateCheckInInfo,
-  updateIsFromCheckIn,
   useAppSelector,
   useTripCheckinMutation,
 } from '@zonofi/zono-money-store';
@@ -34,10 +33,6 @@ export const CustomerCheckInScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
   const [checkinApi, checkinApiResponse] = useTripCheckinMutation();
-
-  useEffect(() => {
-    dispatch(updateIsFromCheckIn(false));
-  }, []);
 
   const radius = fieldAutomationConfig?.geoFencingRadius || 100;
   const center = currentLocation

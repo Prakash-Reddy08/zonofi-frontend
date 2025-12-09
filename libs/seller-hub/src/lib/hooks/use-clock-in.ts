@@ -3,7 +3,6 @@ import {
   dispatch,
   ErrorVariants,
   getClockInInfo,
-  getIsFromCheckIn,
   getUserData,
   getWorkspaceId,
   showToast,
@@ -31,7 +30,6 @@ export const useClockInLogic = (props: ClockInModalProps) => {
   const clockInInfo = useAppSelector(getClockInInfo);
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
-  const isFromCheckIn = useAppSelector(getIsFromCheckIn);
 
   const [currentLocation, setCurrentLocation] = useState<TripLocation>();
 
@@ -180,6 +178,5 @@ export const useClockInLogic = (props: ClockInModalProps) => {
     isMapLoaded: isLoaded,
     onClockInOutPress,
     buttonLoading,
-    isFromCheckIn,
   };
 };
