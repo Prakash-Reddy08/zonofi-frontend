@@ -120,6 +120,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
               uploadError={uploadError}
               selectedUploadedFileDetails={selectedUploadedFileDetails}
               onPaymentProofClose={onPaymentProofClose}
+              type={formData?.status as InvoiceStatusEnum}
             />
           )}
           <div className="review-and-accept-payment-drawer-body">
@@ -134,7 +135,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
             ) : (
               <div className="review-and-accept-payment-drawer-body-section">
                 <div className="review-and-accept-payment-drawer-body-section-container">
-                  {formData?.status !== InvoiceStatusEnum.PAYMENT_PENDING && (
+                  {files && (
                     <PaymentProofUpload
                       onUploadClick={onUpload}
                       uploadedFileDetails={uploadedFileDetails}
@@ -147,6 +148,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                       deleteFile={deleteFile}
                       parsedFile={parsedFile}
                       files={files}
+                      type={formData?.status as InvoiceStatusEnum}
                     />
                   )}
                   <PaymentDetails
