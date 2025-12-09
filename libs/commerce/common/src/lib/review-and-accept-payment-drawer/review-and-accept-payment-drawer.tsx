@@ -135,7 +135,8 @@ export const ReviewAcceptPaymentDrawer: React.FC<
             ) : (
               <div className="review-and-accept-payment-drawer-body-section">
                 <div className="review-and-accept-payment-drawer-body-section-container">
-                  {files && (
+                  {(formData?.status !== InvoiceStatusEnum.PAYMENT_PENDING ||
+                    files?.length > 0) && (
                     <PaymentProofUpload
                       onUploadClick={onUpload}
                       uploadedFileDetails={uploadedFileDetails}
