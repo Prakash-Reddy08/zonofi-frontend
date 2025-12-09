@@ -530,7 +530,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         // />
 
         customerCode: customerItem.distributorCode || '-',
-        address: physicalAddress?.address1 ?? '-',
+        address: (
+          <span className="address-cell primary-font-regular">
+            {physicalAddress.address1 || '-'}
+          </span>
+        ),
         action: (
           <div
             className="team-member-action"
