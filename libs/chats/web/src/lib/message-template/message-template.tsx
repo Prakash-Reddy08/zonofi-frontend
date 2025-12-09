@@ -294,7 +294,7 @@ const MessageTemplateView = forwardRef(
                 trigger={
                   <div
                     style={{
-                      backgroundColor: getMessageTagColor(tagValue ?? ''),
+                      backgroundColor: getMessageTagColor(subTagValue ?? ''),
                       color: 'white',
                       padding: '2px 4px',
                       gap: 2,
@@ -311,11 +311,13 @@ const MessageTemplateView = forwardRef(
                       style={{ width: 10, height: 10 }}
                       alt=""
                     />
-                    <span>{displayText === '' ? 'Add Tag' : displayText}</span>
+                    <span>
+                      {displayText === '' ? 'Add Tag' : `${subTagValue}`}
+                    </span>
                   </div>
                 }
               />
-              {subTagValue && <MessageTag tagKey={subTagValue} />}
+              {/* {subTagValue && <MessageTag tagKey={subTagValue} />} */}
             </div>
           </div>
         )}
