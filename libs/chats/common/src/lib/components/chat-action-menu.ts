@@ -183,7 +183,9 @@ export const useGetChatActions = (
         ? i18nService.t('chats:UPLOAD_DISPATCH_NOTE')
         : i18nService.t('chats:UPLOAD_DISPATCH'),
       icon: 'Dispatch',
-      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
+      onPress:
+        actionEvents.dispatch ||
+        (() => actionPress(ChatActionType.CREATE_DISPATCH_NOTES)),
       color: colors.veryPaleOrange,
       disabled: isMember,
     },
