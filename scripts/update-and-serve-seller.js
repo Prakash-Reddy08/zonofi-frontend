@@ -81,7 +81,7 @@ const envFile = envFiles[env];
 try {
   console.log(`🚀 Serving ${env}...`);
   execSync(
-    `NODE_OPTIONS=\"--max-old-space-size=8192\" npx env-cmd -f ${envFile} nx serve seller-web-app --configuration=development`,
+    `NODE_OPTIONS=\"--max-old-space-size=20000\" npx env-cmd -f ${envFile} nx serve seller-web-app --configuration=development`,
     { stdio: 'inherit' }
   );
 } catch (err) {
