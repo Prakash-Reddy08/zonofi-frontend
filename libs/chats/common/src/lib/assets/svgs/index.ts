@@ -1,6 +1,7 @@
 import BackIcon from './back_icon.svg';
 import InfoIconWeb from './info.svg?component';
 import WhatsappIcon from './whatsapp-icon.svg';
+import WhatsappWhiteBorder from './whatapp-white-border.svg';
 import ZoeyIcon from './zoey-icon.svg';
 import ArrowDownWeb from './arrow-down.svg?component';
 import ForwardArrowWeb from './forward.svg?component';
@@ -40,6 +41,7 @@ import XlsFile from './xls_file.svg';
 import TextFile from './text_file.svg';
 import UnknownFile from './unknown_file.svg';
 import DispatchIconWeb from './dispatch-web.svg?component';
+import DispatchIcon from './dispatch-web.svg';
 import RedirectWeb from './redirect.svg?component';
 import BrownSpinner from './brown_spinner.svg';
 import VerifiedAccount from './verified_account.svg';
@@ -94,8 +96,10 @@ export const ChatSVGS = {
   NotePad,
   UserSmall,
   Dispatch: DispatchIconWeb,
+  DispatchIcon: DispatchIcon,
   InfoIcon: InfoIconWeb,
   WhatsappIcon,
+  WhatsappWhiteBorder,
   ZoeyIcon,
   ArrowDown: ArrowDownWeb,
   Forward: ForwardArrowWeb,

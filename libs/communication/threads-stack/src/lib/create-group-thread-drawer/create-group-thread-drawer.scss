@@ -39,7 +39,8 @@
     @include flexGap(column, 8px);
     padding: 0px 16px;
     flex: 1;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
 
     .group-details {
       @include flexGap(column, 0px);
@@ -81,8 +82,7 @@
       border-radius: 8px;
       border: 1px solid #d9d9d9;
       background-color: #ffffff;
-      flex: 1;
-      overflow: hidden;
+      min-height: 200px;
 
       &-header {
         @include flexGap(row, 4px);
@@ -122,7 +122,7 @@
         @include flexGap(column, 12px);
         justify-content: center;
         align-items: center;
-        flex: 1;
+        padding: 32px 16px;
 
         &-image {
           width: 64px;
@@ -136,7 +136,6 @@
 
       &-list {
         @include flexGap(column, 8px);
-        overflow: auto;
 
         .group-team-member {
           @include flexGap(row, 8px);

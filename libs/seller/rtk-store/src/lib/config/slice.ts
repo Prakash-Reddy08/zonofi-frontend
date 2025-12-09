@@ -54,6 +54,11 @@ const initialState: ConfigState = {
               text: '',
               example: { body_text: [] },
             },
+            {
+              type: ComponentTypeEnum.HEADER,
+              format: 'IMAGE',
+              example: { header_handle: [] },
+            },
           ],
         },
       ],

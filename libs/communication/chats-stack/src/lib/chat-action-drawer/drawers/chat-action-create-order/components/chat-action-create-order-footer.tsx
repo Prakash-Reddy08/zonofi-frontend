@@ -75,7 +75,11 @@ export const ChatActionCreateOrderFooter: React.FC<
     orderStatus,
     isDraftOrder,
     handleNotifyToBuyer,
-  } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
+  } = useChatActionCreateOrderFooter({
+    cartAPIResponse,
+    callCartAPI,
+    setFooterFocusedAction,
+  });
   const discountButtonRef = React.useRef<any>(null);
   React.useEffect(() => {
     if (!isPopupOpen) return () => {};
@@ -117,6 +121,13 @@ export const ChatActionCreateOrderFooter: React.FC<
                   e.currentTarget.blur();
                   if (!e.shiftKey && e.key === 'Tab') {
                     setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+                  } else {
+                    const element = document.getElementById(
+                      'notebook-table-wrapper'
+                    );
+                    if (element) {
+                      element.focus();
+                    }
                   }
                 }
                 if (e.key === 'Enter') {
@@ -171,6 +182,13 @@ export const ChatActionCreateOrderFooter: React.FC<
                   if (!e.shiftKey && e.key === 'Tab') {
                     e.stopPropagation();
                     setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+                  } else {
+                    const element = document.getElementById(
+                      'notebook-table-wrapper'
+                    );
+                    if (element) {
+                      element.focus();
+                    }
                   }
                 }
                 if (e.key === 'Enter') {
@@ -248,6 +266,10 @@ export const ChatActionCreateOrderFooter: React.FC<
                           isDraftOrder
                             ? FooterFocusedAction.DRAFT
                             : FooterFocusedAction.CHECKOUT
+                        );
+                      } else {
+                        setFooterFocusedAction(
+                          FooterFocusedAction.CANCEL_SUBMITTED
                         );
                       }
                     }
@@ -376,12 +398,19 @@ export const ChatActionCreateOrderFooter: React.FC<
                             );
                           }
                           if (e.key === 'Enter') {
+                            e.preventDefault();
                             if (discountInputValue) {
-                              applyDiscount(discountInputValue, discountType);
+                              const finalDiscount =
+                                discountType === 'percent'
+                                  ? Number(discountInputValue)
+                                  : toMinorCurrency(Number(discountInputValue));
+                              applyDiscount(finalDiscount, discountType);
                               setIsPopupOpen(false);
+                              setTriggerFooterKeyboardEvents(true);
                               setFooterFocusedAction(
                                 FooterFocusedAction.DISCOUNT
                               );
+                              e.currentTarget.blur();
                             }
                           }
                         }}
@@ -425,6 +454,15 @@ export const ChatActionCreateOrderFooter: React.FC<
             disabled={orderSummary?.totalSKUCount === 0}
             isLoading={isCancellingOrder}
             size={'small'}
+            ref={(button) => {
+              if (
+                button &&
+                footerFocusedAction === FooterFocusedAction.CANCEL_SUBMITTED &&
+                triggerFooterKeyboardEvent
+              ) {
+                button?.focus();
+              }
+            }}
             onKeyDown={(e) => {
               e.stopPropagation();
               if (e.key === 'Enter') {
@@ -435,6 +473,8 @@ export const ChatActionCreateOrderFooter: React.FC<
               if (e.shiftKey && e.key === 'Tab') {
                 e.preventDefault();
                 setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              } else if (e.key === 'Tab') {
+                setFooterFocusedAction(FooterFocusedAction.APPROVE_SUBMITTED);
               }
             }}
           />
@@ -491,6 +531,11 @@ export const ChatActionCreateOrderFooter: React.FC<
                 e.preventDefault();
                 setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
               }
+              if (isDraftOrder) {
+                setFooterFocusedAction(FooterFocusedAction.DRAFT);
+              } else if (orderStatus === 'SubmittedByCustomer') {
+                setFooterFocusedAction(FooterFocusedAction.CANCEL_SUBMITTED);
+              }
             }
             if (!e.shiftKey && e.key === 'Tab') {
               e.preventDefault();
@@ -505,7 +550,9 @@ export const ChatActionCreateOrderFooter: React.FC<
           ref={(button) => {
             if (
               button &&
-              footerFocusedAction === FooterFocusedAction.CHECKOUT &&
+              (footerFocusedAction === FooterFocusedAction.CHECKOUT ||
+                footerFocusedAction ===
+                  FooterFocusedAction.APPROVE_SUBMITTED) &&
               triggerFooterKeyboardEvent
             ) {
               button?.focus();

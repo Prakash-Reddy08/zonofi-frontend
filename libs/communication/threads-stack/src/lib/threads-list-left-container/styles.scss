@@ -228,6 +228,7 @@
   padding: 6px 8px;
   cursor: pointer;
   box-sizing: border-box;
+  will-change: height;
 
   &:hover {
     background-color: #f0f0f0; /* Optional: hover background */
@@ -266,6 +267,23 @@
       justify-content: center;
       // box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 
+      &.waha {
+        position: absolute;
+        bottom: -8px;
+        right: -2px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .waha-icon {
+          width: 24px;
+          height: 24px;
+        }
+      }
+
       img {
         width: 12px;
         height: 12px;
@@ -297,7 +315,6 @@
       overflow: hidden; /* Hides overflowed content */
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2; /* Limits text to 2 lines */
       text-overflow: ellipsis; /* Displays "..." for overflowed text */
       width: 70%; /* Set the width of the container as needed */
       text-align: left;
@@ -306,7 +323,6 @@
     .thread-customer-name {
       display: flex;
       flex-direction: row;
-      gap: 4px;
       align-items: center;
       font-size: 12px;
       line-height: 16px;
@@ -320,6 +336,7 @@
     }
 
     .thread-description {
+      color: var(--text-black-black7, #595959);
       line-height: 20px;
       letter-spacing: -0.12px;
     }
@@ -344,14 +361,14 @@
       display: flex;
       gap: 4px;
       flex-direction: row;
+      flex-wrap: wrap;
     }
   }
 }
 
 .thread-tag {
-  padding-inline: 4px;
-  padding-right: 6px;
-  font-weight: 600;
+  padding-inline: 6px;
+  padding-bottom: 2px;
   font-size: 10px;
   letter-spacing: -0.08px;
   line-height: 12px;

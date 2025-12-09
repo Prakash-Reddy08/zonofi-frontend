@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './group-member.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { Avatar } from '@zonofi/chats-web';
+import { Avatar, loadImageBlob } from '@zonofi/chats-web';
 import { splitPhoneNumber } from '@zonofi/common';
 import { Menu, MenuItem } from '@mui/material';
 import { MemberChip } from '../member-chip';
 
-type UserType = 'customer' | 'member' | 'sales' | 'cfa';
+type UserType = 'customer' | 'member' | 'sales' | 'cfa' | 'guest';
 
 interface MenuOption {
   title: string;
@@ -43,6 +43,38 @@ export const GroupMember: React.FC<GroupMemberProps> = ({
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+  const [cachedImageUrl, setCachedImageUrl] = useState<string | undefined>(url);
+
+  // Load and cache the image using id as the cache key
+  useEffect(() => {
+    if (!url) {
+      setCachedImageUrl(undefined);
+      return;
+    }
+
+    let isMounted = true;
+
+    const loadCachedImage = async () => {
+      try {
+        const blobUrl = await loadImageBlob(id, url);
+        if (isMounted && blobUrl) {
+          setCachedImageUrl(blobUrl);
+        }
+      } catch (error) {
+        console.error('Failed to load cached image:', error);
+        // Fallback to original URL on error
+        if (isMounted) {
+          setCachedImageUrl(url);
+        }
+      }
+    };
+
+    loadCachedImage();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id, url]);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -55,7 +87,7 @@ export const GroupMember: React.FC<GroupMemberProps> = ({
   return (
     <div className={`group-member ${noBorder ? 'no-border' : ''}`}>
       <div className="group-member-info">
-        <Avatar size="small" title={name} id={id} />
+        <Avatar size="small" imgUrl={cachedImageUrl} title={name} id={id} />
 
         <div className="group-member-info-details">
           <div className="group-member-info-details-name">

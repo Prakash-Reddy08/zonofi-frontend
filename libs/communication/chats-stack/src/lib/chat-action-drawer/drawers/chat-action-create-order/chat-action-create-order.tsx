@@ -12,6 +12,7 @@ import { UploadedMediaDrawer } from './components/uploaded-media-drawer/uploaded
 import { UploadedMediaDrawerToggle } from './components/uploaded-media-drawer-toggle/uploaded-media-drawer-toggle';
 import { WarningModal } from '@zonofi/shared';
 import { DualDrawer } from '@zonofi/seller-design-system';
+import { triggerToastMessage } from './utils/utils';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -196,6 +197,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                     setFooterFocusedAction={setFooterFocusedAction}
                     onChangePrice={onChangePrice}
                     replaceUnmappedProductAPIResponse={addToCartAPIResponse}
+                    triggerToastMessage={triggerToastMessage}
                   />
                 ) : tab === 1 && campaignId ? (
                   <CreateOrderRecommendedProducts

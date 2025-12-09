@@ -7,6 +7,7 @@ export interface CustomerLedgerResponse {
   responseStatus: string;
   divisionData: DivisionData[];
   creditLimit: number;
+  transactionTypes?: Array<keyof typeof TransactionTypes>;
 }
 
 export interface PartyAccountBook {
@@ -62,4 +63,28 @@ export interface GetLedgerTrailBalanceSummaryResponse {
   closingBalance: number | string;
   netBalance: number;
   openingBalance: number;
+}
+
+export interface DownloadLedgerRequest {
+  sellerWorkspaceId: string;
+  inviteId: string;
+  startDate: string;
+  endDate: string;
+  searchKey?: string;
+  filter?: string;
+  pageNo?: number;
+  pageSize?: number;
+  downloadContentType?: string;
+}
+
+export enum TransactionTypes {
+  INV = 'Invoice',
+  PYMNT = 'Payment',
+  DN = 'Debit Note',
+  CN = 'Credit Note',
+  OB = 'Opening Balance',
+  SPMNT = 'Seller Payment',
+  PINV = 'Purchase Invoice',
+  JCR = 'Journal Credit',
+  JDR = 'Journal Debit',
 }

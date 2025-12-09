@@ -79,6 +79,9 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
   setOpenAddMembersDrawer,
   tagCustomerWarningData,
 }) => {
+  const [selectedFilter, setSelectedFilter] = React.useState<'all' | UserType>(
+    'all'
+  );
   const {
     bottomListItems,
     channelId,
@@ -202,6 +205,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       getUserType: () => 'customer' as const,
       mapProps: (c: any) => ({
         id: c.id || '',
+        avatar: c.avatar || '',
         name: c.companyName || c.name || '',
         phone: c.phoneNumber || '',
       }),
@@ -212,6 +216,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       getUserType: () => 'member' as const,
       mapProps: (m: any) => ({
         id: m.id || '',
+        avatar: m.avatar || '',
         name: m.employeeName || '',
         phone: m.phoneNumber || '',
       }),
@@ -230,6 +235,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       },
       mapProps: (m: any) => ({
         id: m.id || '',
+        avatar: m.avatar || '',
         name: m.employeeName || '',
         phone: m.phoneNumber || '',
       }),
@@ -240,6 +246,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       getUserType: () => 'guest',
       mapProps: (m: any) => ({
         id: m.id,
+        avatar: m.avatar || '',
         name: m.displayName || m.phoneNumber,
         phone: m.displayName ? m.phoneNumber || '' : '',
       }),
@@ -321,139 +328,162 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
 
       {selectedDetailsTab === 0 &&
         existenChannelSubType === GroupSubTypeEnum.CUST && (
-          <ThreadSummary onIdentifyPress={onIdentifyPress} />
+          <ThreadSummary
+            onIdentifyPress={onIdentifyPress}
+            isGroupThread={true}
+            groupInfo={{
+              profilePic,
+              channelId,
+              groupName,
+              description,
+              channelType,
+              channelSubtype,
+              showSubtypeEdit,
+              setShowSubtypeEdit,
+              subTypeLabels,
+              selectedCustomer,
+              existenChannelSubType,
+              setChannelSubtype,
+              setSelectedCustomer,
+              taggedCustomerId,
+              onUpdateChannelSubtype,
+              subTypeError,
+            }}
+          />
         )}
       {(selectedDetailsTab === 1 ||
         existenChannelSubType !== GroupSubTypeEnum.CUST) && (
         <div className="group-thread-details-body">
-          <div className="group-info">
-            {profilePic ? (
-              <img
-                src={profilePic}
-                alt="group-avatar"
-                className="group-info-avatar-img"
-              />
-            ) : (
-              <Avatar id={channelId} size="small" title={groupName} />
-            )}
-            <div className="group-info-name ">
-              <span className="group-info-name-text primary-font-regular">
-                {groupName}
-              </span>
-            </div>
-            {description && (
-              <span className="group-info-description primary-font-regular">
-                {description}
-              </span>
-            )}
-            <span className="group-info-underline"></span>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                gap: '12px',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div className="group-info-type">
-                <div className="group-info-type-left">
-                  <span className="group-info-type-left-title primary-font-regular">
-                    Group Type
-                  </span>
-                  <span className="group-info-type-left-description primary-font-regular">
-                    {channelType} Group
-                  </span>
-                </div>
+          {existenChannelSubType !== GroupSubTypeEnum.CUST && (
+            <div className="group-info">
+              {profilePic ? (
+                <img
+                  src={profilePic}
+                  alt="group-avatar"
+                  className="group-info-avatar-img"
+                />
+              ) : (
+                <Avatar id={channelId} size="small" title={groupName} />
+              )}
+              <div className="group-info-name ">
+                <span className="group-info-name-text primary-font-regular">
+                  {groupName}
+                </span>
               </div>
-              {channelSubtype && !showSubtypeEdit && (
+              {description && (
+                <span className="group-info-description primary-font-regular">
+                  {description}
+                </span>
+              )}
+              <span className="group-info-underline"></span>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  gap: '12px',
+                  justifyContent: 'space-between',
+                }}
+              >
                 <div className="group-info-type">
                   <div className="group-info-type-left">
                     <span className="group-info-type-left-title primary-font-regular">
-                      classification
+                      Group Type
                     </span>
-
                     <span className="group-info-type-left-description primary-font-regular">
-                      {subTypeLabels[channelSubtype ?? null]}
+                      {channelType} Group
                     </span>
                   </div>
-                  {channelType === 'WAHA' && (
-                    <img
-                      src={SHARED_SVGS.EditBlackIcon}
-                      alt="edit-icon"
-                      className="group-thread-details-header-right-edit"
-                      onClick={() => setShowSubtypeEdit(true)}
-                      width={20}
-                      height={20}
-                    />
-                  )}
                 </div>
-              )}
-            </div>
-            {selectedCustomer?.name &&
-              channelSubtype === 'CUST' &&
-              !showSubtypeEdit && (
-                <div className="group-info-customer-list">
-                  <span className="group-info-customer-list-title primary-font-regular">
-                    Customers
-                  </span>
-                  <div className="group-info-customer">
-                    <ZoAvatar title={selectedCustomer?.name} />
-                    <div className="group-info-customer-container">
-                      <span className="group-info-customer-container-title primary-font-regular">
-                        {selectedCustomer?.name}
+                {channelSubtype && !showSubtypeEdit && (
+                  <div className="group-info-type">
+                    <div className="group-info-type-left">
+                      <span className="group-info-type-left-title primary-font-regular">
+                        classification
                       </span>
-                      <span className="group-info-customer-container-description primary-font-regular">
-                        {selectedCustomer?.phone}
+
+                      <span className="group-info-type-left-description primary-font-regular">
+                        {subTypeLabels[channelSubtype ?? null]}
                       </span>
                     </div>
-                  </div>
-                </div>
-              )}
-            {channelType === 'WAHA' &&
-              (showSubtypeEdit || !existenChannelSubType) && (
-                <div className="group-type-selection">
-                  <div className="group-type-selection-classification">
-                    <SubtypeClassification
-                      channelSubtype={channelSubtype}
-                      setChannelSubtype={setChannelSubtype}
-                    />
-                    {channelSubtype === GroupSubTypeEnum.CUST && (
-                      <CustomerSelectionDropdown
-                        onSelect={(customer) => {
-                          setSelectedCustomer(customer);
-                        }}
-                        selectedCustomer={selectedCustomer}
-                        setSelectedCustomer={setSelectedCustomer}
-                        taggedCustomerId={taggedCustomerId}
+                    {channelType === 'WAHA' && (
+                      <img
+                        src={SHARED_SVGS.EditBlackIcon}
+                        alt="edit-icon"
+                        className="group-thread-details-header-right-edit"
+                        onClick={() => setShowSubtypeEdit(true)}
+                        width={20}
+                        height={20}
                       />
                     )}
-                    {subTypeError && (
-                      <span className="group-type-selection-error primary-font-regular">
-                        {subTypeError}*
-                      </span>
-                    )}
                   </div>
+                )}
+              </div>
+              {selectedCustomer?.name &&
+                channelSubtype === 'CUST' &&
+                !showSubtypeEdit && (
+                  <div className="group-info-customer-list">
+                    <span className="group-info-customer-list-title primary-font-regular">
+                      Customers
+                    </span>
+                    <div className="group-info-customer">
+                      <ZoAvatar title={selectedCustomer?.name} />
+                      <div className="group-info-customer-container">
+                        <span className="group-info-customer-container-title primary-font-regular">
+                          {selectedCustomer?.name}
+                        </span>
+                        <span className="group-info-customer-container-description primary-font-regular">
+                          {selectedCustomer?.phone}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              {channelType === 'WAHA' &&
+                (showSubtypeEdit || !existenChannelSubType) && (
+                  <div className="group-type-selection">
+                    <div className="group-type-selection-classification">
+                      <SubtypeClassification
+                        channelSubtype={channelSubtype}
+                        setChannelSubtype={setChannelSubtype}
+                      />
+                      {channelSubtype === GroupSubTypeEnum.CUST && (
+                        <CustomerSelectionDropdown
+                          onSelect={(customer) => {
+                            setSelectedCustomer(customer);
+                          }}
+                          selectedCustomer={selectedCustomer}
+                          setSelectedCustomer={setSelectedCustomer}
+                          taggedCustomerId={taggedCustomerId}
+                        />
+                      )}
+                      {subTypeError && (
+                        <span className="group-type-selection-error primary-font-regular">
+                          {subTypeError}*
+                        </span>
+                      )}
+                    </div>
 
-                  <div className="group-type-selection-footer">
-                    {existenChannelSubType && (
+                    <div className="group-type-selection-footer">
+                      {existenChannelSubType && (
+                        <ZoButton
+                          onClick={() => {
+                            setShowSubtypeEdit(false);
+                          }}
+                          label={'Cancel'}
+                          variant="secondary"
+                          className="save-btn"
+                        />
+                      )}
                       <ZoButton
-                        onClick={() => {
-                          setShowSubtypeEdit(false);
-                        }}
-                        label={'Cancel'}
-                        variant="secondary"
+                        onClick={onUpdateChannelSubtype}
+                        label={'Save'}
                         className="save-btn"
                       />
-                    )}
-                    <ZoButton
-                      onClick={onUpdateChannelSubtype}
-                      label={'Save'}
-                      className="save-btn"
-                    />
+                    </div>
                   </div>
-                </div>
-              )}
-          </div>
+                )}
+            </div>
+          )}
 
           {channelSubtype === GroupSubTypeEnum.CUST && (
             <div className="group-commerce">
@@ -520,36 +550,90 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               )}
             </div>
 
+            <div className="group-members-filters">
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'sales', label: 'Sales' },
+                { id: 'customer', label: 'Customers' },
+                { id: 'guest', label: 'Guest' },
+                { id: 'cfa', label: 'CFA' },
+                { id: 'member', label: 'Member' },
+              ].map((filter) => (
+                <div
+                  key={filter.id}
+                  className={`filter-chip ${
+                    selectedFilter === filter.id ? 'selected' : ''
+                  } primary-font-regular`}
+                  onClick={() =>
+                    setSelectedFilter(filter.id as 'all' | UserType)
+                  }
+                >
+                  {filter.label}
+                </div>
+              ))}
+            </div>
+
             <div className="group-members-list">
               {sections.flatMap((section, sectionIdx) =>
-                section.items.map((item: any, itemIdx: number) => {
-                  const isLastSection = sectionIdx === sections.length - 1;
-                  const isLastItem = itemIdx === section.items.length - 1;
+                section.items
+                  .filter((item: any) => {
+                    if (selectedFilter === 'all') return true;
+                    const userType = section.getUserType(item);
+                    return userType === selectedFilter;
+                  })
+                  .map((item: any, itemIdx: number) => {
+                    const filteredSections = sections.map((s) => ({
+                      ...s,
+                      items: s.items.filter((i: any) => {
+                        if (selectedFilter === 'all') return true;
+                        const ut = s.getUserType(i);
+                        return ut === selectedFilter;
+                      }),
+                    }));
 
-                  const noBorder = isLastSection && isLastItem;
-                  const props = section.mapProps(item);
+                    const totalFilteredItems = filteredSections.reduce(
+                      (acc, s) => acc + s.items.length,
+                      0
+                    );
 
-                  const userType = section.getUserType(item);
+                    const currentSectionFilteredItems =
+                      filteredSections[sectionIdx].items;
 
-                  const visibleOptions = MEMBER_MENU_OPTIONS.filter(
-                    (opt) =>
-                      opt.showFor.includes(section.type) &&
-                      !(
-                        channelSubtype === 'CUST' &&
-                        opt.id === 'remove-from-group'
-                      )
-                  );
+                    const isLastItem =
+                      itemIdx === currentSectionFilteredItems.length - 1;
 
-                  return (
-                    <GroupMember
-                      key={props.id}
-                      {...props}
-                      userType={userType as UserType}
-                      noBorder={noBorder}
-                      menuOptions={visibleOptions}
-                    />
-                  );
-                })
+                    let itemsBeforeThisSection = 0;
+                    for (let i = 0; i < sectionIdx; i++) {
+                      itemsBeforeThisSection +=
+                        filteredSections[i].items.length;
+                    }
+                    const globalIndex = itemsBeforeThisSection + itemIdx;
+
+                    const noBorder = globalIndex === totalFilteredItems - 1;
+                    const props = section.mapProps(item);
+
+                    const userType = section.getUserType(item);
+
+                    const visibleOptions = MEMBER_MENU_OPTIONS.filter(
+                      (opt) =>
+                        opt.showFor.includes(section.type) &&
+                        !(
+                          channelSubtype === 'CUST' &&
+                          opt.id === 'remove-from-group'
+                        )
+                    );
+
+                    return (
+                      <GroupMember
+                        key={props.id}
+                        {...props}
+                        url={props.avatar}
+                        userType={userType as UserType}
+                        noBorder={noBorder}
+                        menuOptions={visibleOptions}
+                      />
+                    );
+                  })
               )}
             </div>
           </div>

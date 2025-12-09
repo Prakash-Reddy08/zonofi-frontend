@@ -15,7 +15,13 @@ export interface ChatHeaderProps {
 }
 
 // AVATAR
-export type AvatarSizes = 'small' | 'medium' | 'large' | 'mini' | 'x_mini';
+export type AvatarSizes =
+  | 'small'
+  | 'medium'
+  | 'large'
+  | 'mini'
+  | 'x_mini'
+  | '2x_mini';
 
 export type AvatarVariant = 'user' | 'bot' | 'whatsapp' | 'locked' | 'group';
 
@@ -28,6 +34,7 @@ export interface AvatarProps {
   imgUrl?: string;
   className?: string;
   isChannel?: boolean;
+  isSquare?: boolean;
 }
 
 // UNREAD COUNT BUBBLE

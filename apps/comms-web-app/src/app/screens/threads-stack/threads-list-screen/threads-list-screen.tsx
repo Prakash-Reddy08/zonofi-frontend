@@ -59,6 +59,7 @@ export const ThreadsListScreen: React.FC = () => {
       email: '',
       code: '',
       role: '',
+      type: '',
     });
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannel);
@@ -108,7 +109,7 @@ export const ThreadsListScreen: React.FC = () => {
   const [identifyModal, setIdentifyModal] = useState(false);
   const [addCustomerModal, setAddCustomerModal] = useState<isOpenDrawerProps>({
     open: false,
-    type: 'edit',
+    type: 'new',
   });
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
@@ -180,7 +181,6 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   const onAddCustomers = (customers: any[]) => {
-    console.log(customers, 'return the customers');
     setGroupCustomers(customers);
     onCloseAddMemberDrawer();
   };
@@ -237,10 +237,7 @@ export const ThreadsListScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (
-      openCreateGroupDrawer?.open &&
-      openCreateGroupDrawer?.drawer === 'edit'
-    ) {
+    if (openAddMemberDrawer?.open) {
       const updateTeamMembers = channel?.teamMembers?.map((each) => ({
         id: each?.inviteId,
         mobile: each?.phoneNumber,
@@ -248,19 +245,28 @@ export const ThreadsListScreen: React.FC = () => {
         title: '',
         userType: each?.userType,
       }));
+      const companyTeamMembers = channel?.companyTeamMembers?.map((each) => ({
+        id: each?.inviteId,
+        mobile: each?.phoneNumber,
+        name: each?.companyName,
+        title: '',
+        userType: '',
+      }));
+      const teamMemberList = [...updateTeamMembers, companyTeamMembers];
+
       const updateCustomer = channel?.customers?.map((each) => ({
         id: each?.inviteId,
         mobile: each?.phoneNumber,
         name: each.name,
       }));
-      console.log(channel?.customers, 'return the customers');
-      setGroupTeamMembers(updateTeamMembers ?? []);
+
+      setGroupTeamMembers(teamMemberList ?? []);
       setGroupCustomers(updateCustomer ?? []);
     } else {
       setGroupCustomers([]);
       setGroupTeamMembers([]);
     }
-  }, [openCreateGroupDrawer]);
+  }, [openAddMemberDrawer]);
 
   useEffect(() => {
     let timer;
@@ -370,6 +376,7 @@ export const ThreadsListScreen: React.FC = () => {
             role: '',
           }));
         }}
+        action="comms"
       />
       <CreateGroupThreadDrawer
         openCreateGroupDrawer={openCreateGroupDrawer}
@@ -407,10 +414,6 @@ export const ThreadsListScreen: React.FC = () => {
           },
           groupCustomers: groupCustomers,
           groupTeamMembers: groupTeamMembers,
-          headerText:
-            openAddMemberDrawer?.type === 'edit'
-              ? 'Find & Update Customer'
-              : 'Add Members to the Group',
           resetOnClose: true,
           useInternalHandler: true,
         })}

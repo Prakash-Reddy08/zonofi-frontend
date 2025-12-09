@@ -1,3 +1,4 @@
+import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoSwitch } from '@zonofi/zo-components';
 import React from 'react';
 
@@ -10,6 +11,7 @@ interface TaskItemProps {
   state: boolean;
   toggleState: () => void;
   showEnableDescription?: boolean;
+  extraInfo?: string;
 }
 
 export const TaskItem: React.FC<TaskItemProps> = ({
@@ -21,6 +23,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   state,
   toggleState,
   showEnableDescription = false,
+  extraInfo,
 }) => {
   const parts = (description || '')?.split(/(_.*?_)/g) || [];
   const partsOff = (descriptionOff || '')?.split(/(_.*?_)/g) || [];
@@ -82,6 +85,19 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               )
             )}
           </div>
+          {extraInfo && (
+            <div className="agent-settings-content-extra-info">
+              <img
+                src={SHARED_SVGS.InfoIconBlack}
+                alt="infoIcon"
+                width={24}
+                height={24}
+              />
+              <span className="agent-settings-content-extra-info-text primary-font-regular">
+                {extraInfo}
+              </span>
+            </div>
+          )}
         </div>
       </div>
       <ZoSwitch checked={state} onClick={toggleState} color="#2ABB7F" />

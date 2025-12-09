@@ -349,6 +349,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           message={actionToastData.title}
         />
       )}
+
       <CampaignCustomerUploadDrawer
         open={openCustomerUploadDrawer}
         onClose={() => {

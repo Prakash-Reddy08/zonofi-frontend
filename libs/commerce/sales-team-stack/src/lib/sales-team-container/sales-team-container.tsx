@@ -214,6 +214,7 @@ export const SalesTeamContainer: React.FC = () => {
                     email: eachSales?.email ?? '',
                     code: eachSales?.employeeCode ?? '',
                     role: eachSales?.roletitle ?? '',
+                    type: 'Sales',
                   }));
                   setOpenMemberDrawer({
                     open: true,
@@ -449,6 +450,7 @@ export const SalesTeamContainer: React.FC = () => {
             email: '',
             code: '',
             role: '',
+            type: '',
           }));
         }}
       />

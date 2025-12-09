@@ -54,6 +54,16 @@ export const AudioFileExtensions = [
   'oga',
 ];
 
+export const VideoFileExtensions = [
+  '.mp4',
+  '.mov',
+  '.3gp',
+  '.mkv',
+  '.avi',
+  '.m4v',
+  '.webm',
+];
+
 export enum PnGcmMessageType {
   TIMELINE = 'TMLN',
   TEXT_MESSAGE = '',

@@ -2,6 +2,7 @@ import { zonoApi } from '../api';
 import {
   CustomerLedgerRequest,
   CustomerLedgerResponse,
+  DownloadLedgerRequest,
   GetLedgerTrailBalanceSummaryRequest,
   GetLedgerTrailBalanceSummaryResponse,
 } from './ledger-model';
@@ -32,10 +33,21 @@ export const ledgerApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    downloadLedger: builder.query<any, DownloadLedgerRequest>({
+      query(params: DownloadLedgerRequest) {
+        return {
+          url: `invoiceservice/partyaccountbook/list/download`,
+          method: 'GET',
+          params: params,
+          responseHandler: (response) => response.arrayBuffer(),
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useLazyGetCustomerLedgerQuery,
   useLazyGetLedgerTrailBalanceSummaryQuery,
+  useLazyDownloadLedgerQuery,
 } = ledgerApi;

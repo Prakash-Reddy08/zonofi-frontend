@@ -29,11 +29,11 @@ const variableOptions = [
 ];
 
 const productVariableOptions = [
-  { name: 'Product Name', value: 'product_name' },
+  { name: 'Product Name', value: 'name' },
   { name: 'SKU Name', value: 'sku' },
-  { name: 'sellerPrice', value: 'ptr' },
-  { name: 'Pack Size', value: 'pack_size' },
-  { name: 'Tax Category Code', value: 'tax_category_code' },
+  { name: 'Price', value: 'price' },
+  // { name: 'Pack Size', value: 'pack_size' },
+  // { name: 'Tax Category Code', value: 'tax_category_code' },
 ];
 
 export const BodyComponentWithMarkdown: React.FC<{
