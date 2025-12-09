@@ -217,7 +217,7 @@ export const ConversationHeaderRightSection: React.FC<
         }}
       >
         {loggedInUser !== 'distributor' && (
-          <Tooltip title="Cart">
+          <Tooltip title="Cart (Ctrl + l)">
             <div
               className="conversation-view-cart-container"
               onClick={onCartOpen}
@@ -322,7 +322,7 @@ export const ConversationHeaderRightSection: React.FC<
     customerId
   ) {
     return (
-      <Tooltip title="Cart">
+      <Tooltip title="Cart (Ctrl + l)">
         <div className="conversation-view-cart-container" onClick={onCartOpen}>
           <CustomSvg
             svg={ChatSVGS.CartIcon}

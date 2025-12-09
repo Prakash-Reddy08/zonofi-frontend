@@ -108,8 +108,8 @@ export function DiscountDetailsPopover(props: DiscountDetailsPopoverProps) {
                 display: 'flex',
                 alignItems: 'center',
                 cursor: 'pointer',
-                justifyContent: 'flex-start',
                 textTransform: 'none',
+                minWidth: 'initial',
               }}
               className="comms-font-size-small"
               onClick={handleOpen}
@@ -177,6 +177,11 @@ export function DiscountDetailsPopover(props: DiscountDetailsPopoverProps) {
                 discountType: 'percent',
               });
             }
+          }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            cursor: 'pointer',
           }}
         >
           <SHARED_SVGS.DeleteIcon

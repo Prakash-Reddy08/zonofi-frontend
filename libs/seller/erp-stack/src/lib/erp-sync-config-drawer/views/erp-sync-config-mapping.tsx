@@ -8,7 +8,7 @@ import {
 import { MasterEnum } from '@zonofi/seller-rtk-store';
 import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import React from 'react';
-import { ZoInputText } from '@zonofi/zo-components';
+import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { useErpSyncConfigMapping } from '../hooks/use-erp-sync-config-mapping';
 
 interface MappingProps {
@@ -30,7 +30,7 @@ export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
     getColumnMapping,
     SHARED_SVGS,
     columns,
-    getData,
+    tableData,
     mappedValue,
     totalValue,
     percentage,
@@ -67,7 +67,9 @@ export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
             sx={{
               borderRadius: 1.5, // 6px = 1.5 * 4
               minWidth: 300,
+              fontSize: 14,
             }}
+            className="primary-font-regular"
           >
             {mastersDropdownOptions.map(({ key, label, value }) => (
               <MenuItem key={key} value={value || label}>
@@ -78,7 +80,7 @@ export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
         </div>
       </div>
       {getErpColumnMappingResponse?.isLoading ? (
-        <TableSkeleton columnCount={5} />
+        <TableSkeleton columnCount={3} />
       ) : error ? (
         <div className="erp-config-error">
           <span className="primary-font-regular">Something went wrong!</span>
@@ -109,7 +111,7 @@ export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
           <div className="erp-config-mapping-table">
             <AllInclusiveTable
               columns={columns}
-              data={getData() || []}
+              data={tableData || []}
               overrideCellWidth={true}
             />
           </div>
@@ -138,18 +140,15 @@ export const ERPSyncConfigMapping: React.FC<MappingProps> = ({
               </span>
             </div>
             <div className="mapping-footer-btns primary-font-semibold">
-              <div
-                className={`erp-footer-btn-primary `}
-                onClick={
-                  updateColumnMappingAPIResponse?.isLoading
-                    ? () => {}
-                    : onSubmit
-                }
-              >
-                {updateColumnMappingAPIResponse?.isLoading
-                  ? 'Please wait'
-                  : 'Map Now'}
-              </div>
+              <ZoButton
+                onClick={onSubmit}
+                isLoading={updateColumnMappingAPIResponse?.isLoading}
+                label="Map Now"
+                disabled={updateColumnMappingAPIResponse?.isLoading}
+                style={{
+                  width: 'max-content',
+                }}
+              />
             </div>
           </div>
         </>

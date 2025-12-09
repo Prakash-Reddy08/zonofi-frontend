@@ -84,6 +84,8 @@ export const LightTooltip = styled(
     fontSize: 14,
     borderRadius: 6,
     fontFamily: 'SEGOE-UI-VF',
+    padding: 0,
+    margin: '4px 0 !important',
   },
   [`& .${tooltipClasses.arrow}`]: {
     color: '#BFBFBF',

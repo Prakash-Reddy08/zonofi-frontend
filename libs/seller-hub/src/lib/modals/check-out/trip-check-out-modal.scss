@@ -1,0 +1,42 @@
+.checkout-modal__drawer {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  margin: 0 auto;
+}
+
+.checkout-modal__container {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.check-out__pending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.check-out__required-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 24px 0;
+
+  &__heading {
+    font-size: 20px;
+    color: #091e42;
+  }
+
+  &__sub-heading {
+    font-size: 16px;
+    color: #091e42;
+  }
+}
+
+.check-out-modal__confirm-btn {
+  margin-top: 25px;
+}

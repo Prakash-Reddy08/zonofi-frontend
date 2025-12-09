@@ -5,6 +5,8 @@ import {
   SelectedLine,
 } from '@zonofi/seller-rtk-store';
 import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import { TypeOptions } from 'react-toastify';
+import { Product } from '@zonofi/seller-rtk-store';
 
 export interface RowItem {
   rowId?: string;
@@ -13,7 +15,7 @@ export interface RowItem {
   qty: number;
   total: undefined | number;
   productVariantId: any;
-  orderId: number;
+  orderId?: number;
   isLoading: boolean;
   discountedPrice?: number;
   discount?: number;
@@ -25,6 +27,9 @@ export interface RowItem {
   oldQty: number;
   newPrice: number;
   isUnmappedProduct: boolean;
+  baseUOM?: string;
+  additionalUOM?: string;
+  packSize?: number;
 }
 
 export interface CreateOrderWorkbookProps {
@@ -91,4 +96,86 @@ export interface CreateOrderWorkbookProps {
   shippingAddress: any;
   otherDetails?: OtherAdditionState;
   updateDetails: (key: string, value: string) => void;
+  triggerToastMessage: ({
+    message,
+    type,
+  }: {
+    message: string;
+    type: TypeOptions;
+  }) => void;
+}
+
+export interface CreateOrderContext {
+  onClickProduct: (item: Product) => void;
+  onSelectProduct: (item: Product) => void;
+  onReplaceProduct: (item: Product) => void;
+  onDeleteProduct: (selectedProduct: RowItem) => void;
+  onApplyDiscount: (
+    discount: { discount: number; discountType: 'percent' | 'direct' },
+    data: RowItem
+  ) => void;
+  onChangeQuantity: (
+    selectedLine: any,
+    qty: number,
+    sellerWorkspaceId: string,
+    customerId: string,
+    actionIntention?: any
+  ) => void;
+  onChangePrice: (
+    selectedLine: any,
+    qty: number,
+    price: number,
+    sellerWorkspaceId: string,
+    customerId: string,
+    actionIntention?: any
+  ) => void;
+
+  openDiscountForRowIndex: number | null;
+  setOpenDiscountForRowIndex: (val: number | null) => void;
+
+  listProductsAPIResponse: any;
+  addToCartAPIResponse: any;
+  replaceUnmappedProductAPIResponse: any;
+
+  searchKey: string;
+  setSearchKey: (val: string) => void;
+
+  activeProductItem: number;
+  setActiveProductItem: (val: number) => void;
+
+  dropdownRef: React.RefObject<HTMLDivElement>;
+  dropdownListItemsRef: React.MutableRefObject<any[]>;
+
+  isUserAllowedToEditPrice: boolean;
+
+  discountRef: any;
+  customerId: string | undefined;
+
+  openDropdownForCell: (
+    rowIndex: number,
+    colId: string,
+    anchorEl: HTMLInputElement | null
+  ) => void;
+  closeDropdown: () => void;
+
+  handleSearchChange: (text: string) => void;
+
+  dropdownState: {
+    open: boolean;
+    rowIndex: number | null;
+    colId: string | null;
+    top: number;
+    left: number;
+  };
+
+  onPriceBlur: (newPrice: number, rowIndex: number) => void;
+  onQuantityBlur: (newQty: number, rowIndex: number) => void;
+
+  dropdownLoading: boolean;
+  total: number;
+  productsList: Product[];
+
+  addingToCart: boolean;
+  pvidAddingToCart: number | undefined;
+  dataRows: RowItem[];
 }

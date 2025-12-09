@@ -115,7 +115,7 @@ export const CampaignScreen: React.FC<{}> = () => {
         (x) => x?.type === 'HEADER'
       )?.format;
 
-      console.log(item?.createdDate, 'return the createDate');
+      console.log(item?.startDate, item?.endDate, 'return the createDate');
       return {
         name: (
           <div
@@ -208,13 +208,13 @@ export const CampaignScreen: React.FC<{}> = () => {
                         Scheduled From - To
                       </span>
                       <span className="campaign-schedule-container-details-date primary-font-regular">
-                        {moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A'
-                        )}
+                        {moment(item?.startDate)
+                          .tz('Asia/Kolkata')
+                          .format('DD MMM, hh:mm A')}
                         -{' '}
-                        {moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A'
-                        )}
+                        {moment(item?.endDate)
+                          .tz('Asia/Kolkata')
+                          .format('DD MMM, hh:mm A')}
                       </span>
                     </div>
                   </Popup>

@@ -16,9 +16,12 @@ import { ProductTitleEditor } from './components/title-editor';
 import { QtyEditor } from './components/qty-editor';
 import { DiscountRenderer } from './components/discount-rendered';
 import { DeleteRenderer } from './components/delete-rendered';
-import { CreateOrderWorkbookProps } from './model';
+import { CreateOrderContext, CreateOrderWorkbookProps } from './model';
 import { WorkbookHeader } from './components/workbook-header';
 import { GridReadyEvent, themeQuartz } from 'ag-grid-community';
+import { QtyDisplay } from './components/qty-display';
+import { PriceRenderer } from './components/price-renderer';
+import { ProductTitleEditorAutoComplete } from './components/title-editor-autocomplete';
 
 export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   callCartAPI,
@@ -43,6 +46,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   shippingAddress,
   otherDetails,
   updateDetails,
+  triggerToastMessage,
 }) => {
   const discountRef = useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -66,7 +70,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     setOpenDiscountForRowIndex,
     isUserAllowedToEditPrice,
     tableRef,
-    dropDownMaxHeight,
     publishToBotAPIResponse,
     selected,
     setSelected,
@@ -86,6 +89,9 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     onPriceBlur,
     onQuantityBlur,
     gridRef,
+    isAddingToCart,
+    pvidAddingToCart,
+    handleGridWrapperFocus,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -105,9 +111,11 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     setFooterFocusedAction,
     onChangePrice,
     replaceUnmappedProductAPIResponse,
+    triggerToastMessage,
   });
 
-  const context = {
+  const context: CreateOrderContext = {
+    onClickProduct,
     onSelectProduct,
     onReplaceProduct,
     onDeleteProduct,
@@ -124,8 +132,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     activeProductItem,
     dropdownRef,
     dropdownListItemsRef,
-    // dropdownPosition,
-    dropDownMaxHeight,
     isUserAllowedToEditPrice,
     discountRef,
     customerId,
@@ -136,6 +142,12 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     dropdownState,
     onPriceBlur,
     onQuantityBlur,
+    dropdownLoading: listProductsAPIResponse?.isLoading,
+    total: listProductsAPIResponse?.data?.total || 0,
+    productsList: listProductsAPIResponse?.data?.products || [],
+    addingToCart: isAddingToCart,
+    pvidAddingToCart,
+    dataRows,
   };
 
   const handleGridReady = useCallback((params: GridReadyEvent) => {
@@ -163,7 +175,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
       {selected === 0 ? (
         <div
           className="create-order-workbook-table-root primary-font-regular ag-theme-quartz"
+          id="notebook-table-wrapper"
           ref={tableRef as any}
+          tabIndex={-1}
+          onFocus={handleGridWrapperFocus}
         >
           <AgGridReact
             rowHeight={40}
@@ -179,11 +194,13 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             context={context}
             suppressHeaderFocus={true}
             components={{
-              productTitleEditor: ProductTitleEditor,
+              productTitleEditor: ProductTitleEditorAutoComplete,
               qtyEditor: QtyEditor,
               priceEditor: PriceEditor,
               discountRenderer: DiscountRenderer,
               deleteRenderer: DeleteRenderer,
+              qtyDisplay: QtyDisplay,
+              priceRenderer: PriceRenderer,
             }}
             singleClickEdit
             stopEditingWhenCellsLoseFocus={false}
@@ -218,7 +235,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
           shippingAddress={shippingAddress}
         />
       )}
-      {dropdownState.open && (
+      {/* {dropdownState.open && (
         <div
           className="create-order-workbook-table-dropdown primary-font-regular"
           style={{
@@ -237,19 +254,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             searchKey={searchKey}
             total={listProductsAPIResponse?.data?.total || 0}
             productsList={listProductsAPIResponse?.data?.products || []}
-            addingToCart={
-              addToCartAPIResponse?.isLoading ||
-              editOrderResponse?.isLoading ||
-              replaceUnmappedProductAPIResponse?.isLoading
-            }
-            pvidAddingToCart={
-              addToCartAPIResponse?.originalArgs?.body?.lines?.[0]
-                ?.productVariantId ||
-              editOrderResponse?.originalArgs?.body?.lines?.[0]
-                ?.productVariantId ||
-              replaceUnmappedProductAPIResponse?.originalArgs?.body?.lines?.[0]
-                ?.productVariantId
-            }
+            addingToCart={isAddingToCart}
+            pvidAddingToCart={pvidAddingToCart}
             dataRows={dataRows}
             activeProductItem={activeProductItem}
             setActiveProductItem={setActiveProductItem}
@@ -261,7 +267,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             closeDropdown={closeDropdown}
           />
         </div>
-      )}
+      )} */}
     </div>
   );
 };

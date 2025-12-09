@@ -872,10 +872,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 value={formData.baseUom || ''}
                 options={uomOptions.map((option) => ({
                   value: option.value,
-                  label: `${option.label} (${option.value})`,
+                  // label: `${option.label} (${option.value})`,
+                  label: option.label,
                 }))}
                 placeholder="Select UoM"
                 onSelectValue={(value) => handleInputChange('baseUom', value)}
+                customMenuStyles={{ maxHeight: '280px' }}
               />
               {/* <Tooltip
                 title="Select the unit of measure for your product"
@@ -931,32 +933,21 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <div className="product-form-row two-columns">
             <div className="form-field">
               <ZoSelect
-                title="Weight UoM"
-                value={formData.weightUOM || ''}
-                options={uomOptions.map((option) => ({
-                  value: option.value,
-                  label: `${option.label} (${option.value})`,
-                }))}
-                placeholder="Select UoM"
-                onSelectValue={(value) => handleInputChange('weightUOM', value)}
-              />
-            </div>
-            <div className="form-field">
-              <ZoSelect
                 title="Additional UoM"
                 value={formData.additionalUOM || ''}
                 options={uomOptions.map((option) => ({
                   value: option.value,
-                  label: `${option.label} (${option.value})`,
+                  // label: `${option.label} (${option.value})`,
+                  label: option.label,
                 }))}
                 placeholder="Select UoM"
                 onSelectValue={(value) =>
                   handleInputChange('additionalUOM', value)
                 }
+                customMenuStyles={{ maxHeight: '280px' }}
               />
             </div>
-          </div>
-          <div className="product-form-row one-column">
+
             <div className="form-field">
               {/* <label>Box Quantity</label> */}
               {/* <input
@@ -989,6 +980,22 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     }}
                   />
                 }
+              />
+            </div>
+          </div>
+          <div className="product-form-row two-columns">
+            <div className="form-field">
+              <ZoSelect
+                title="Weight UoM"
+                value={formData.weightUOM || ''}
+                options={uomOptions.map((option) => ({
+                  value: option.value,
+                  // label: `${option.label} (${option.value})`,
+                  label: option.label,
+                }))}
+                placeholder="Select UoM"
+                onSelectValue={(value) => handleInputChange('weightUOM', value)}
+                customMenuStyles={{ maxHeight: '280px' }}
               />
             </div>
           </div>
@@ -1346,6 +1353,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           justifyContent: 'space-around',
           zIndex: 100,
           backgroundColor: '#132c45',
+          width: '100%',
+          margin: 0,
+          boxSizing: 'border-box',
         }}
       >
         {/* <button
@@ -1360,7 +1370,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         */}
         <ZoButton
           className="primary-font-semibold"
-          style={{ width: '40%', marginLeft: 24 }}
+          style={{ width: '48%' }}
           label="Cancel"
           variant="secondaryDanger"
           size="medium"
@@ -1378,10 +1388,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <Check size={18} />
           {isEdit ? 'Continue' : 'Add Product'}
         </button> */}
-
         <ZoButton
           className="font-semiBold"
-          style={{ width: '40%', marginRight: 24 }}
+          style={{ width: '48%' }}
           label={isEdit ? 'Update Product' : 'Add Product'}
           variant="primary"
           size="medium"

@@ -92,7 +92,6 @@
       "@zonofi/comms-channels-stack": [
         "libs/communication/channels-stack/src/index.ts"
       ],
-      "@zonofi/comms-helpers": ["libs/communication/helpers/src/index.ts"],
       "@zonofi/comms-threads-stack": [
         "libs/communication/threads-stack/src/index.ts"
       ],
@@ -109,6 +108,7 @@
       "@zonofi/gandalf-utilities": ["libs/gandalf/utilities/src/index.ts"],
       "@zonofi/grow-stack": ["libs/seller/grow-stack/src/index.ts"],
       "@zonofi/i18n": ["libs/i18n/src/index.ts"],
+      "@zonofi/mobile-web-common": ["libs/mobile-web-common/src/index.ts"],
       "@zonofi/sales-team-stack": [
         "libs/commerce/sales-team-stack/src/index.ts"
       ],

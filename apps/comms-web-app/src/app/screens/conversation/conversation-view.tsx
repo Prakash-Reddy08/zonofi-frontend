@@ -31,6 +31,7 @@ import {
   updateChatActionCustomerId,
   updateChatActionDrawerOpen,
   GroupTypeEnum,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -92,6 +93,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     channelId,
     sellerWorkspaceId,
     customerId,
+    customerName,
     channelName,
     customerDetails,
     channelType,
@@ -109,6 +111,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const { handleInvoiceDownload, invoiceDetailsRes } = useHandleInvoiceDownload(
     {
       invoiceId: (data as InvoiceMessage)?.invoiceId ?? '',
+    }
+  );
+
+  const [openDrawer, setOpenDrawer] = useState<{ open: boolean; type: string }>(
+    {
+      open: false,
+      type: 'new',
     }
   );
   const unReadMessagesCount = useAppSelector(
@@ -246,6 +255,20 @@ export const ConversationView: React.FC<ConversationProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (actionDrawer.openCustomerSelectionDrawer) {
+      setOpenDrawer({
+        open: true,
+        type: 'new',
+      });
+    } else {
+      setOpenDrawer({
+        open: false,
+        type: 'new',
+      });
+    }
+  }, [actionDrawer]);
+
   const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
     const botMsgData: PaymentActionMessage = {
       type,
@@ -337,6 +360,31 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const selectCustomerForActionDrawer = (customerIds: any[]) => {
     dispatch(updateChatActionCustomerId(customerIds[0]?.id || ''));
   };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === 'l' && customerId) {
+        event.preventDefault();
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.CREATE_ORDER,
+            customerId,
+          })
+        );
+        dispatch(
+          updateSelectedCustomerDetails({
+            id: customerId || '',
+            name: customerName || '',
+          })
+        );
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [customerId, customerName]);
 
   useEffect(() => {
     if (fetchPOFileAPIResponse?.isSuccess) {
@@ -476,14 +524,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
         multiSelect={false}
         onAddCustomers={selectCustomerForActionDrawer}
         onClose={() => {
+          setOpenDrawer({
+            open: false,
+            type: 'new',
+          });
           dispatch(closeChatActionDrawer());
         }}
-        open={
-          actionDrawer.openCustomerSelectionDrawer &&
-          (actionDrawer.type === ChatActionType.SEND_LEDGER ||
-            actionDrawer.type === ChatActionType.CREATE_ORDER ||
-            actionDrawer.type === ChatActionType.SEND_INVOICES)
-        }
+        openAddMemberDrawer={openDrawer}
         resetOnClose={true}
       />
     </>

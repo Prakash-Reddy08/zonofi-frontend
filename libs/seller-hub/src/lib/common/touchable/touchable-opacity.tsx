@@ -35,7 +35,9 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
     if (!container) return;
 
     const circle = document.createElement('span');
-    const diameter = Math.max(container.clientWidth, container.clientHeight);
+
+    const diameter =
+      Math.max(container.clientWidth, container.clientHeight) * 0.6;
     const radius = diameter / 2;
 
     circle.style.width = circle.style.height = `${diameter}px`;
@@ -52,11 +54,10 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   };
 
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (!disabled) {
-      event.stopPropagation();
-      allowAnimation && createRipple(event);
-      onPress?.(event);
-    }
+    if (disabled) return;
+    event.stopPropagation();
+    if (allowAnimation) createRipple(event);
+    onPress?.(event);
   };
 
   return (

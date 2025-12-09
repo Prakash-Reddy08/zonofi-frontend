@@ -39,6 +39,8 @@ import { ConversationMessagesScreen } from '../screens/conversation-screens/conv
 import { OfflineCartScreen } from '../screens/cart-screens';
 import { FieldOpsProductsScreen } from '../screens/products-screen/products-screen';
 import { FieldOpsCart } from '../screens/field-ops-cart/field-ops-cart';
+import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
+import { CustomerCheckInScreen } from '../screens/customer-profile-screen/check-in';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -137,6 +139,10 @@ export const AppNavigator: React.FC = () => {
               path={`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE}`}
               element={<CustomerProfileScreen />}
             />
+            <Route
+              path={`${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN}`}
+              element={<CustomerCheckInScreen />}
+            />
 
             {DAYBOOK_ROUTES.map((route) => (
               <Route path={route} element={<DaybookScreen />} />
@@ -233,6 +239,11 @@ export const AppNavigator: React.FC = () => {
             >
               <Route path=":customerId" element={<OfflineCartScreen />} />
             </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.LEDGER_LIST}
+              element={<FieldOpsLedgerScreen />}
+            />
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

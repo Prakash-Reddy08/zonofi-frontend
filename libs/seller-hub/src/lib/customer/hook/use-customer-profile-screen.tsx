@@ -3,11 +3,14 @@ import {
   DisplayNotificationObject,
   FIELD_OPS_ROUTES,
   SVGS,
+  useNetworkContext,
   useNotificationToast,
 } from '@zonofi/seller-hub';
 import {
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
+  getCheckInInfo,
+  getClockInInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -18,12 +21,15 @@ export const useCustomerProfileScreen = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
 
+  const [showCheckOutModal, setShowCheckOutModal] = useState(false);
   const catalogDownloadData = useAppSelector(
     getCatalogDownloadStatusForCustomer
   );
+  const clockInInfo = useAppSelector(getClockInInfo);
+  const checkInInfo = useAppSelector(getCheckInInfo);
+  const { networkStatus: isOnline } = useNetworkContext();
 
   const catalogDownloaded = catalogDownloadData(customerId ?? '');
-
   // NEW: priority-based API fetcher
   const { fetchProfileHighPriority } = useCustomerProfileFetcher();
 
@@ -116,7 +122,13 @@ export const useCustomerProfileScreen = () => {
       {
         moduleName: 'Ledger',
         icon: SVGS.ProductsIcon,
-        onClick: () => {},
+        onClick: () => {
+          const routeToNavigate = FIELD_OPS_ROUTES.LEDGER_LIST.replace(
+            ':customerId',
+            customerId!
+          );
+          navigate(routeToNavigate);
+        },
       },
       {
         moduleName: 'Check-in List',
@@ -154,5 +166,11 @@ export const useCustomerProfileScreen = () => {
     onBack,
     lastUpdateAt: customerProfileData?.last_updatedAt,
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
+    isClockedIn: clockInInfo?.tripId,
+    isOnline,
+    isCustomerCheckedIn: checkInInfo?.customerId === customerId,
+    setShowCheckOutModal,
+    showCheckOutModal,
+    alreadyCheckedInCustomerExist: checkInInfo?.checkInId,
   };
 };

@@ -133,6 +133,11 @@ export const chatStyles = StyleSheet.create({
     ...theme.fontConfig.regular,
     fontSize: 10,
   },
+  fontRegular12Failure: {
+    color: '#bd2d09',
+    ...theme.fontConfig.regular,
+    fontSize: 12,
+  },
   fontSemiBold16White: {
     ...theme.fontConfig.semiBold,
     fontSize: 16,

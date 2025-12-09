@@ -38,10 +38,12 @@ import { GetString } from '@zonofi/zo-components';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
+  onBackClick?: () => void;
 }
 
 export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   publishMessage,
+  onBackClick,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -501,12 +503,25 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     checkboxData
   );
 
+  const openCustomerSelectionDrawer = actionDrawer?.openCustomerSelectionDrawer;
+  console.log(
+    openCustomerSelectionDrawer,
+    'return the openCustomerSelectionDrawer'
+  );
+
   return (
-    <DrawerWrapper open={actionDrawer?.open} onClose={onCloseActionDrawer}>
+    <DrawerWrapper
+      open={actionDrawer?.open && !openCustomerSelectionDrawer}
+      onClose={onCloseActionDrawer}
+    >
       <div className="chat-drawer-main">
         <DrawerHeader
           onCloseActionDrawer={onCloseActionDrawer}
           action={actionDrawer?.type || ''}
+          onBackClick={() => {
+            onBackClick && onBackClick();
+            // onCloseActionDrawer();
+          }}
         />
         <div className="divider" />
         <div className="contents">

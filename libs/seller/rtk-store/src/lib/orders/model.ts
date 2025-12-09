@@ -263,6 +263,8 @@ export interface ProductVariant {
   cfas: Cfa[];
   assets: Asset[];
   productVariantId?: number;
+  additionalUOM?: string;
+  baseUOM?: string;
 }
 
 export interface ProductDetails {
@@ -1165,6 +1167,8 @@ export interface PoProduct {
   packSize?: number;
   productVariantId?: number;
   dtProductName?: string;
+  additionalUOM?: string;
+  baseUOM?: string;
 }
 
 export interface PoSummary {
@@ -1262,6 +1266,8 @@ export interface POLines {
     assetUrl?: string;
     facetValues?: FacetValues[];
     segments?: ProductSegment[];
+    additionalUOM?: string;
+    baseUOM?: string;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;

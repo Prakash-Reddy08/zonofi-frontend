@@ -11,7 +11,6 @@ import {
   LoadingSpinner,
   PlainButton,
   ThemeContext,
-  globalStyles,
   WarningModal,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
@@ -22,7 +21,7 @@ import { AddThreadMembersHeader } from '../add-thread-members-header/add-thread-
 import { MessageEnvelope } from '@zonofi/common';
 import { MessageTemplate } from '@zonofi/chats-web';
 import { useCreateIssueThread } from '@zonofi/chats-common';
-import { Drawer, Modal } from '@mui/material';
+import { Drawer } from '@mui/material';
 
 export interface AddThreadMembersProps {
   open: boolean;

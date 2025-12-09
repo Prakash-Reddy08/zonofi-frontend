@@ -676,7 +676,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         >
           <ZoButton
             className="font-semiBold add-product-cancel-button"
-            style={{ width: '40%', marginLeft: 24 }}
+            style={{ width: '48%' }}
             label="Cancel"
             variant="secondaryDanger"
             size="medium"
@@ -711,32 +711,32 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               }
             }}
           />
-          <div style={{ position: 'relative', flex: 1 }}>
-            <ZoButton
-              className="font-semiBold add-product-submit-button tour-product-add-button"
-              label={
-                isLoading
-                  ? 'Adding...'
-                  : isEdit
-                    ? 'Update Product'
-                    : 'Add Product'
+
+          <ZoButton
+            className="font-semiBold add-product-submit-button tour-product-add-button"
+            style={{ width: '48%' }}
+            label={
+              isLoading
+                ? 'Adding...'
+                : isEdit
+                  ? 'Update Product'
+                  : 'Add Product'
+            }
+            variant="primary"
+            size="medium"
+            shape="squared"
+            startIcon={isLoading ? null : <Check size={20} />}
+            isLoading={isLoading}
+            // disabled={isLoading || isLoadingProduct}
+            onClick={() => {
+              if (validateForm()) {
+                onSubmit(formData);
               }
-              variant="primary"
-              size="medium"
-              shape="squared"
-              startIcon={isLoading ? null : <Check size={20} />}
-              isLoading={isLoading}
-              // disabled={isLoading || isLoadingProduct}
-              onClick={() => {
-                if (validateForm()) {
-                  onSubmit(formData);
-                }
-              }}
-            />
-            {[4, 10].includes(currentTourStepIndex) && isTourActive && (
-              <CustomBeacon style={{ top: '10%', left: '50%' }} />
-            )}
-          </div>
+            }}
+          />
+          {[4, 10].includes(currentTourStepIndex) && isTourActive && (
+            <CustomBeacon style={{ top: '10%', left: '50%' }} />
+          )}
         </div>
       </form>
     </div>

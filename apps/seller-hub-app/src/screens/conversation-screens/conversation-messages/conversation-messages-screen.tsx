@@ -45,8 +45,8 @@ export const ConversationMessagesScreen: React.FC = () => {
   useEffect(() => {
     if (conversationsResponse.isSuccess && conversationsResponse.data?.data) {
       const conversation = Array.isArray(conversationsResponse.data.data[0])
-        ? conversationsResponse.data.data[0][0]
-        : conversationsResponse.data.data[0];
+        ? (conversationsResponse.data.data?.[0]?.[0] ?? {})
+        : (conversationsResponse.data.data?.[0] ?? {});
       dispatch(updateCurrentConversation(conversation));
     }
   }, [conversationsResponse]);

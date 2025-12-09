@@ -15,7 +15,6 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getUserPermissions,
-  updateInviteChannelData,
   updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,

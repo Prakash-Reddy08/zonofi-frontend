@@ -62,6 +62,7 @@ export interface KebabMenuCampaignProps {
         >;
     onClick?: ([campaignId]: string, name: string) => void;
     disabled?: boolean;
+    nativeID?: string;
   }[];
   CamId?: string;
   payload?: any;
@@ -87,6 +88,7 @@ export interface KebabMenuCamapaignDetailsProps {
     onClick?: ([campaignId]: string, name: string) => void;
     disabled?: boolean;
     styles?: React.CSSProperties;
+    nativeID?: string;
   };
 }
 

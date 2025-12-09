@@ -15,6 +15,7 @@
     align-items: center;
     gap: 4px;
     padding: 10px 12px;
+
     &:focus {
       border: 1px solid #32a7e8;
     }
@@ -31,16 +32,20 @@
     outline: none;
     font-family: 'Seogoe-UI-VF';
     flex: 1;
+
     &:focus::placeholder {
       color: #bfbfbf;
     }
+
     &::placeholder {
       color: #bfbfbf;
     }
+
     &.selected {
       &::placeholder {
         color: #000000;
       }
+
       &:focus::placeholder {
         color: #bfbfbf;
       }
@@ -133,7 +138,7 @@
   }
 
   &__title {
-    font-weight: 500;
+    font-weight: 400;
     color: #1a202c;
     margin-bottom: 0.25rem;
   }

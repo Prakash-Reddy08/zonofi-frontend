@@ -5,6 +5,7 @@ export const createBlobObj = async (pdfApiUrl: string) => {
     return blob;
   } catch (error) {
     console.error('Error creating blob object:', error);
+    return;
   }
 };
 
@@ -15,7 +16,7 @@ export const handleShare = async (
 ) => {
   try {
     const blob = blobObj;
-    const file = new File([blob], 'product_cataloge.pdf', {
+    const file = new File([blob], title ?? 'product_cataloge.pdf', {
       type: 'application/pdf',
     });
     // Check file sharing support
@@ -51,7 +52,7 @@ export const handleDownload = async (
 ) => {
   try {
     const blob = blobObj;
-    const file = new File([blob], 'product_cataloge.pdf', {
+    const file = new File([blob], title ?? 'product_cataloge.pdf', {
       type: 'application/pdf',
     });
     const url = URL.createObjectURL(file);
