@@ -398,12 +398,19 @@ export const ChatActionCreateOrderFooter: React.FC<
                             );
                           }
                           if (e.key === 'Enter') {
+                            e.preventDefault();
                             if (discountInputValue) {
-                              applyDiscount(discountInputValue, discountType);
+                              const finalDiscount =
+                                discountType === 'percent'
+                                  ? Number(discountInputValue)
+                                  : toMinorCurrency(Number(discountInputValue));
+                              applyDiscount(finalDiscount, discountType);
                               setIsPopupOpen(false);
+                              setTriggerFooterKeyboardEvents(true);
                               setFooterFocusedAction(
                                 FooterFocusedAction.DISCOUNT
                               );
+                              e.currentTarget.blur();
                             }
                           }
                         }}
