@@ -32,6 +32,7 @@ import {
   handleInvoiceDocuments,
   handleProductsAndCustomers,
   handleVouchersWithProductsCustomers,
+  handleTrialBalanceOnce,
   handleVouchers,
   handleManualSyncCompletion,
   handleNavigationAfterSync,
@@ -239,6 +240,28 @@ export const useSyncData = () => {
       // @ts-ignore
       await window.electron?.logCompany(activeCompanyName);
       await updatePreviousCompanyPreferences(finalSelectedCompany);
+      // @ts-ignore
+      const updatedPref = await window.electron?.getPreferences();
+
+      const isTrialBalanceSynced = updatedPref?.settings?.isTrialBalanceSynced;
+      const companyNamePrev = updatedPref?.settings?.companyNamePrev;
+      const CUSTOMER_ALTERID =
+        updatedPref?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
+      if (
+        isTrialBalanceSynced !== true &&
+        updatedPref?.settings?.isCustomerMaster === true &&
+        CUSTOMER_ALTERID > 0
+      ) {
+        await handleTrialBalanceOnce(
+          updatedPref,
+          config,
+          finalSelectedCompany,
+          erpFileUploadAPI,
+          erpSystemCode,
+          companyCode,
+          sellerWorkspaceId
+        );
+      }
 
       await handleProductsAndCustomers(
         pref,

@@ -147,7 +147,7 @@ const TallyConfiguration: React.FC<Props> = ({
         setPreferences(pref);
         const syncComplete = pref?.settings?.syncComplete || false;
         setIsSyncComplete(syncComplete);
-        handlePreferenceFile();
+        // handlePreferenceFile();
       } catch (error) {
         console.error('Error loading syncComplete from preferences:', error);
       }
@@ -155,9 +155,7 @@ const TallyConfiguration: React.FC<Props> = ({
     loadSyncComplete();
   }, []);
 
-  const handlePreferenceFile = async (
-    dateType?: 'startDate' | 'salesOrderDate'
-  ) => {
+  const handlePreferenceFile = async () => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
@@ -179,67 +177,6 @@ const TallyConfiguration: React.FC<Props> = ({
 
       const { settingsToUpdate, updatedPreferences } =
         processSyncSettingsAndUpdatePreferences(syncSettings, preferences);
-
-      if (dateType) {
-        if (dateType === 'startDate' && responseWithAny?.syncDate) {
-          const { dateObj, formattedDate } = formatSyncDateForPreferences(
-            responseWithAny.syncDate
-          );
-          setStartDate(dateObj);
-          onChangeVal('startDate', formattedDate);
-
-          const finalPreferences = {
-            ...preferences,
-            settings: {
-              ...preferences?.settings,
-              startDate: formattedDate,
-            },
-          };
-
-          // @ts-ignore
-          await window.electron
-            .setPreferences(finalPreferences)
-            .catch((err) => {
-              console.error('Failed to update startDate in preferences:', err);
-            });
-          setPreferences(finalPreferences);
-        } else if (
-          dateType === 'salesOrderDate' &&
-          syncSettings?.salesOrderDate
-        ) {
-          const rawSalesOrderDate = syncSettings.salesOrderDate;
-          const dateObj =
-            typeof rawSalesOrderDate === 'number'
-              ? new Date(rawSalesOrderDate)
-              : moment(rawSalesOrderDate).toDate();
-          setSalesOrderDate(dateObj);
-          onChangeVal('salesOrderDate', rawSalesOrderDate);
-
-          const finalPreferences = {
-            ...preferences,
-            settings: {
-              ...preferences?.settings,
-              salesOrderDate: rawSalesOrderDate,
-            },
-          };
-
-          // @ts-ignore
-          await window.electron
-            .setPreferences(finalPreferences)
-            .catch((err) => {
-              console.error(
-                'Failed to update salesOrderDate in preferences:',
-                err
-              );
-            });
-          setPreferences(finalPreferences);
-        }
-
-        if (getDataFromPrefAndUpdateStore) {
-          await getDataFromPrefAndUpdateStore();
-        }
-        return;
-      }
 
       Object.keys(settingsToUpdate).forEach((key) => {
         if (config.hasOwnProperty(key)) {
@@ -317,10 +254,6 @@ const TallyConfiguration: React.FC<Props> = ({
     } catch (error) {
       console.error('Error fetching sync workspace data:', error);
     }
-  };
-
-  const handleFetchDate = async (dateType: 'startDate' | 'salesOrderDate') => {
-    await handlePreferenceFile(dateType);
   };
 
   return (
@@ -520,7 +453,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleFetchDate('startDate')}
+                  onClick={() => handlePreferenceFile()}
                   style={{
                     padding: '6px 16px',
                     backgroundColor: '#ffffff',
@@ -1036,9 +969,9 @@ const TallyConfiguration: React.FC<Props> = ({
                   />
                 </div>
               </div>
-              <button
+              {/* <button
                 type="button"
-                onClick={() => handleFetchDate('salesOrderDate')}
+                onClick={() => handleFetchDate()}
                 style={{
                   padding: '6px 16px',
                   backgroundColor: '#ffffff',
@@ -1054,7 +987,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 }}
               >
                 {isSyncing ? 'Fetching...' : 'Fetch Date'}
-              </button>
+              </button> */}
             </div>
           </div>
         </div>

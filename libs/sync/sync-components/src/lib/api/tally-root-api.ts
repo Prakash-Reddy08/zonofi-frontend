@@ -2,6 +2,7 @@ import { TallyCustomerAPI } from './tally-customer-api';
 import { TallyProductAPI } from './tally-product-api';
 import { TallyVoucherAPI } from './tally-voucher-api';
 import { TallyVoucherCustomersAPI } from './tally-voucher-customer-api';
+import { TallyTrialBalanceAPI } from './tally-trial-balance-api';
 import { TallyAPIVoucherProducts } from './tally-voucher-product-api';
 
 const hasStockItem = (response: string) =>
@@ -56,7 +57,8 @@ export const TallyAPIProductsCustomers = async ({
   const CUSTOMER_ALTERID =
     preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
 
-  let customerTrialBalanceResponse: string | null = null;
+  let trialBalanceResponse: string | null = null;
+  let trialBalanceXmlResponse: string | null = null;
   console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
 
   if (preferences?.settings?.port) {
@@ -197,7 +199,7 @@ export const TallyAPIProductsCustomers = async ({
         return {
           combinedXmlDataProductsCustomers: combinedXmlData,
           validDataMap,
-          trialBalanceResponse: customerTrialBalanceResponse,
+          trialBalanceResponse: trialBalanceResponse,
         };
       }
     }
@@ -205,14 +207,14 @@ export const TallyAPIProductsCustomers = async ({
     return {
       combinedXmlDataProductsCustomers: null,
       validDataMap: null,
-      trialBalanceResponse: customerTrialBalanceResponse,
+      trialBalanceResponse: trialBalanceResponse,
     };
   }
 
   return {
     combinedXmlDataProductsCustomers: null,
     validDataMap: null,
-    trialBalanceResponse: customerTrialBalanceResponse,
+    trialBalanceResponse: trialBalanceResponse,
   };
 };
 
@@ -353,8 +355,6 @@ export const TallyVouchersProductsCustomersAPI = async ({
         voucherCustomerGroupsResponse,
         voucherCustomersResponse
       );
-
-      // Trial balance will be uploaded separately by the caller
     }
 
     // Fetch Voucher Products
@@ -436,6 +436,115 @@ export const TallyVouchersProductsCustomersAPI = async ({
     combinedXmlDataVouchersProductsCustomers: null,
     validDataMap: null,
     trialBalanceResponse: voucherCustomerTrialBalanceResponse,
+  };
+};
+
+interface TallyTrialBalanceAPIWrapperProps {
+  workspaceId: string;
+  config: {
+    port: string;
+    ipAddress: string;
+    isSyncMaster: boolean;
+    isSyncVoucher: boolean;
+    isCustomerMaster: boolean;
+    isProductMaster: boolean;
+    isVoucherProductMaster: boolean;
+    isVoucherCustomerMaster: boolean;
+  };
+  selectedCompany?: string;
+  selectedCompanyGuid?: string;
+}
+
+export const TallyTrialBalanceAPIWrapper = async ({
+  workspaceId,
+  config,
+  selectedCompany,
+  selectedCompanyGuid,
+}: TallyTrialBalanceAPIWrapperProps) => {
+  // @ts-ignore
+  const preferences = await window.electron.getPreferences();
+  console.log('preferences for TallyTrialBalanceAPI: ', preferences);
+
+  const companyNamePrev = preferences?.settings?.companyNamePrev;
+
+  const CUSTOMER_ALTERID =
+    preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
+
+  const { fromDate: customerStartDate, toDate: customerToDate } =
+    await getTallyFinancialYearRange(config, 'CUSTOMER');
+
+  let trialBalanceXmlResponse: any;
+
+  if (preferences?.settings?.port) {
+    const hostname = preferences?.settings?.ipAddress
+      ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
+      : `http://localhost:${preferences?.settings?.port}`;
+
+    let trialBalanceResponses: any[] = [];
+
+    const trialBalanceData = await TallyTrialBalanceAPI({
+      VOUCHERS_CUSTOMERS_ALTERID: CUSTOMER_ALTERID,
+      hostname,
+      workspaceId: preferences?.userData?.workspaceId,
+      fromDate: customerStartDate,
+      toDate: customerToDate,
+      companyName: selectedCompany,
+      companyGuid: companyNamePrev,
+    });
+
+    trialBalanceXmlResponse = trialBalanceData.trialBalanceResponse || '';
+    trialBalanceResponses.push(trialBalanceXmlResponse);
+
+    console.log('trialBalanceResponses:', trialBalanceResponses);
+
+    const validDataMaps: Record<string, boolean> = {};
+
+    if (hasLedger(trialBalanceXmlResponse)) {
+      validDataMaps['trialBalance'] = true;
+    }
+
+    if (
+      trialBalanceResponses.length !== 0 &&
+      Object.keys(validDataMaps).length > 0
+    ) {
+      let combinedXmlData = `<ENVELOPE><BODY>`;
+
+      trialBalanceResponses.forEach((response: string) => {
+        if (response) {
+          try {
+            const dataContent = response
+              .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+              ?.trim();
+            if (dataContent && dataContent.length > 0) {
+              combinedXmlData += `<DATA>${dataContent}</DATA>`;
+            }
+          } catch (error) {
+            console.error('Error processing response:', error);
+          }
+        }
+      });
+
+      combinedXmlData += `</BODY></ENVELOPE>`;
+      console.log('combinedXmlData for Trial Balance:', combinedXmlData);
+
+      return {
+        combinedXmlDataTrialBalance: combinedXmlData,
+        validDataMaps,
+        trialBalanceResponse: trialBalanceXmlResponse,
+      };
+    }
+
+    return {
+      combinedXmlDataTrialBalance: null,
+      validDataMaps: null,
+      trialBalanceResponse: trialBalanceXmlResponse,
+    };
+  }
+
+  return {
+    combinedXmlDataTrialBalance: null,
+    validDataMaps: null,
+    trialBalanceResponse: trialBalanceXmlResponse,
   };
 };
 

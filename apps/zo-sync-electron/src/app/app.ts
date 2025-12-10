@@ -1778,23 +1778,119 @@ export default class App {
         return preferences;
       }
 
-      const { startDate, customerStartDate, voucherCustomerStartDate } =
-        preferences.settings;
+      // Start with existing preferences; we'll enforce flags after alter IDs are reset
+      let updatedPreferences = {
+        ...preferences,
+      };
 
-      if (startDate) {
-        return preferences;
+      let preferencesChanged = false;
+
+      const workspaceId = preferences?.userData?.workspaceId;
+      const isCustomerMaster = preferences?.settings?.isCustomerMaster;
+      const isVoucherCustomerMaster =
+        preferences?.settings?.isVoucherCustomerMaster;
+      const companyKey =
+        preferences?.settings?.companyNamePrev ||
+        preferences?.settings?.companyGuidPrev ||
+        '';
+
+      // Reset customer alterId only when customer master is enabled
+      if (
+        workspaceId &&
+        companyKey &&
+        isCustomerMaster &&
+        isVoucherCustomerMaster
+      ) {
+        const customerAlterIds = { ...(preferences?.CUSTOMER_ALTERID || {}) };
+        const workspaceCustomerAlterIds = {
+          ...(customerAlterIds[workspaceId] || {}),
+        };
+        if (workspaceCustomerAlterIds[companyKey] !== '0') {
+          workspaceCustomerAlterIds[companyKey] = '0';
+          customerAlterIds[workspaceId] = workspaceCustomerAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            CUSTOMER_ALTERID: customerAlterIds,
+          };
+          preferencesChanged = true;
+        }
+      }
+      const isVoucherProductMaster =
+        preferences?.settings?.isVoucherProductMaster;
+      const isProductMaster = preferences?.settings?.isProductMaster;
+
+      if (
+        workspaceId &&
+        companyKey &&
+        isProductMaster &&
+        isVoucherProductMaster
+      ) {
+        const voucherProductAlterIds = {
+          ...(preferences?.VOUCHERS_PRODUCTS_ALTERID || {}),
+        };
+        const workspaceVoucherProductAlterIds = {
+          ...(voucherProductAlterIds[workspaceId] || {}),
+        };
+        if (workspaceVoucherProductAlterIds[companyKey] !== '0') {
+          workspaceVoucherProductAlterIds[companyKey] = '0';
+          voucherProductAlterIds[workspaceId] = workspaceVoucherProductAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            VOUCHERS_PRODUCTS_ALTERID: voucherProductAlterIds,
+          };
+          preferencesChanged = true;
+        }
+
+        const tempVoucherProductAlterIds = {
+          ...(preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID || {}),
+        };
+        const workspaceTempVoucherProductAlterIds = {
+          ...(tempVoucherProductAlterIds[workspaceId] || {}),
+        };
+        if (workspaceTempVoucherProductAlterIds[companyKey] !== '0') {
+          workspaceTempVoucherProductAlterIds[companyKey] = '0';
+          tempVoucherProductAlterIds[workspaceId] =
+            workspaceTempVoucherProductAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            TEMP_VOUCHERS_PRODUCTS_ALTERID: tempVoucherProductAlterIds,
+          };
+          preferencesChanged = true;
+        }
       }
 
-      const dateToUse = voucherCustomerStartDate || customerStartDate;
+      updatedPreferences = {
+        ...updatedPreferences,
+        settings: {
+          ...(updatedPreferences.settings || {}),
+          isCustomerMaster: true,
+          isVoucherCustomerMaster: false,
+          isProductMaster: false,
+          isVoucherProductMaster: true,
+        },
+      };
+
+      const { startDate, voucherStartDate, voucherCustomerStartDate } =
+        updatedPreferences.settings;
+
+      if (startDate) {
+        if (preferencesChanged) {
+          savePreferences(updatedPreferences);
+        }
+        return updatedPreferences;
+      }
+
+      const dateToUse = voucherStartDate || voucherCustomerStartDate;
 
       if (dateToUse) {
-        const updatedPreferences = {
-          ...preferences,
+        updatedPreferences = {
+          ...updatedPreferences,
           settings: {
-            ...(preferences.settings || {}),
+            ...(updatedPreferences.settings || {}),
             startDate: dateToUse,
           },
         };
+        preferencesChanged = true;
 
         console.log(
           `Setting startDate to: ${dateToUse} (from ${
@@ -1803,7 +1899,9 @@ export default class App {
               : 'customerStartDate'
           })`
         );
+      }
 
+      if (preferencesChanged) {
         savePreferences(updatedPreferences);
         return updatedPreferences;
       }

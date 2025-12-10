@@ -472,81 +472,81 @@ const hasLedger = (response: string) =>
     response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
   );
 
-export const fetchTrialBalanceFromCustomerResponse = async (
-  customerResponse: string,
-  hostname: string,
-  workspaceId: string,
-  companyName: string,
-  logPrefix: string = 'customer'
-): Promise<string | null> => {
-  if (!customerResponse) {
-    return null;
-  }
+// export const fetchTrialBalanceFromCustomerResponse = async (
+//   customerResponse: string,
+//   hostname: string,
+//   workspaceId: string,
+//   companyName: string,
+//   logPrefix: string = 'customer'
+// ): Promise<string | null> => {
+//   if (!customerResponse) {
+//     return null;
+//   }
 
-  const ledgerNames = extractLedgerNamesFromCustomers(customerResponse);
-  console.log(
-    `Total ledger names collected from ${logPrefix}:`,
-    ledgerNames.length
-  );
+//   const ledgerNames = extractLedgerNamesFromCustomers(customerResponse);
+//   console.log(
+//     `Total ledger names collected from ${logPrefix}:`,
+//     ledgerNames.length
+//   );
 
-  if (ledgerNames.length === 0) {
-    console.log(
-      `No ledger names collected from ${logPrefix} processing, skipping trial balance call`
-    );
-    return null;
-  }
+//   if (ledgerNames.length === 0) {
+//     console.log(
+//       `No ledger names collected from ${logPrefix} processing, skipping trial balance call`
+//     );
+//     return null;
+//   }
 
-  // @ts-ignore
-  const preferences = await window.electron?.getPreferences();
-  const startDate = preferences?.settings?.startDate;
-  const trialBalanceDate = startDate
-    ? formatDateTrialBalance(startDate)
-    : formatDate(new Date());
+//   // @ts-ignore
+//   const preferences = await window.electron?.getPreferences();
+//   const startDate = preferences?.settings?.startDate;
+//   const trialBalanceDate = startDate
+//     ? formatDateTrialBalance(startDate)
+//     : formatDate(new Date());
 
-  console.log('Calling Trial Balance API with date:', trialBalanceDate);
-  console.log('Using ledger names:', ledgerNames);
+//   console.log('Calling Trial Balance API with date:', trialBalanceDate);
+//   console.log('Using ledger names:', ledgerNames);
 
-  const trailBalancePayload = getTallyTrailBalanceWithDateRange(
-    trialBalanceDate,
-    formatDate(new Date()),
-    ledgerNames,
-    companyName
-  );
+//   const trailBalancePayload = getTallyTrailBalanceWithDateRange(
+//     trialBalanceDate,
+//     formatDate(new Date()),
+//     ledgerNames,
+//     companyName
+//   );
 
-  console.log('trailBalancePayload: ', trailBalancePayload);
+//   console.log('trailBalancePayload: ', trailBalancePayload);
 
-  // @ts-ignore
-  let trialBalanceResponse = await window.electron.getTrailBalance({
-    hostname,
-    xmlReqData: trailBalancePayload,
-    workspaceId,
-  });
-  console.log('trialBalanceResponse: ', trialBalanceResponse);
+//   // @ts-ignore
+//   let trialBalanceResponse = await window.electron.getTrailBalance({
+//     hostname,
+//     xmlReqData: trailBalancePayload,
+//     workspaceId,
+//   });
+//   console.log('trialBalanceResponse: ', trialBalanceResponse);
 
-  if (!trialBalanceResponse) {
-    return null;
-  }
+//   if (!trialBalanceResponse) {
+//     return null;
+//   }
 
-  trialBalanceResponse = await replaceSpecialCharsForNameTags(
-    trialBalanceResponse
-  );
-  console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
+//   trialBalanceResponse = await replaceSpecialCharsForNameTags(
+//     trialBalanceResponse
+//   );
+//   console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
 
-  if (hasLedger(trialBalanceResponse)) {
-    trialBalanceResponse = addTrialBalanceTags(
-      trialBalanceResponse,
-      trialBalanceDate
-    );
-    console.log(
-      'Modified trial balance response with tags:',
-      trialBalanceResponse
-    );
-    return trialBalanceResponse;
-  } else {
-    console.log('Empty trial balance response...');
-    return null;
-  }
-};
+//   if (hasLedger(trialBalanceResponse)) {
+//     trialBalanceResponse = addTrialBalanceTags(
+//       trialBalanceResponse,
+//       trialBalanceDate
+//     );
+//     console.log(
+//       'Modified trial balance response with tags:',
+//       trialBalanceResponse
+//     );
+//     return trialBalanceResponse;
+//   } else {
+//     console.log('Empty trial balance response...');
+//     return null;
+//   }
+// };
 
 export function formatDateVoucherDate(dateStr: any) {
   if (!dateStr) return '';

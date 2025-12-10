@@ -238,50 +238,90 @@ export const getTallyCustomerWithDateRange = (
 export const getTallyTrailBalanceWithDateRange = (
   fromDate: string,
   toDate: string,
-  ledgerNames: string[],
-  companyName?: string
+  companyName: string
 ) => {
-  const ledgerCondition =
-    ledgerNames.length > 0
-      ? ledgerNames.map((ledgerName) => `$Name = "${ledgerName}"`).join(' OR ')
-      : '1=1';
-
   return `
-  <ENVELOPE>
-    <HEADER>
-        <VERSION>1</VERSION>
-        <TALLYREQUEST>EXPORT</TALLYREQUEST>
-        <TYPE>COLLECTION</TYPE>
-        <ID>Ledger Outstandings</ID>
-    </HEADER>
-    <BODY>
-        <DESC>
-            <STATICVARIABLES>
-                <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                      <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
-                      <SVTODATE Type="DATE">${toDate}</SVTODATE>
-                              ${
-                                companyName
-                                  ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                                  : ''
-                              }
-            </STATICVARIABLES>
-            <TDL>
-                <TDLMESSAGE>
-                    <COLLECTION NAME='Ledger Outstandings' ISMODIFY='Yes'>
-                        <NATIVEMETHOD>openingBalance, closingBalance</NATIVEMETHOD>
-                        <NATIVEMETHOD>guid</NATIVEMETHOD>
-                        <COMPUTE>parentGuid:$GUID:GROUP:$parent</COMPUTE>
-                        <COMPUTE>masterReservedName:$ReservedName:Group:$_PrimaryGroup</COMPUTE>
-                        <FILTERS>OnlySelectedLedgers</FILTERS>
+        <ENVELOPE>
+      <HEADER>
+          <VERSION>1</VERSION>
+          <TALLYREQUEST>EXPORT</TALLYREQUEST>
+          <TYPE>COLLECTION</TYPE>
+          <ID>ActiveDebtors</ID>
+      </HEADER>
+      <BODY>
+          <DESC>
+              <STATICVARIABLES>
+                        <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                        <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+                        <SVTODATE Type="DATE">${toDate}</SVTODATE>
+                        ${
+                          companyName
+                            ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                            : ''
+                        }
+                    </STATICVARIABLES>
+              <TDL>
+                  <TDLMESSAGE>
+                    <COLLECTION NAME="ActiveDebtors" ISINITIALIZE="Yes">
+                        <TYPE>Ledger</TYPE>
+                         <CHILDOF>$$GroupSundryDebtors</CHILDOF>
+                        <NATIVEMETHOD>Name</NATIVEMETHOD>
+                        <NATIVEMETHOD>Parent,OpeningBalance,ClosingBalance,alterId</NATIVEMETHOD>
                     </COLLECTION>
-                    <SYSTEM TYPE="Formulae" NAME="OnlySelectedLedgers">
-                        ${ledgerCondition}
-                    </SYSTEM>
-                </TDLMESSAGE>
-            </TDL>
-        </DESC>
-    </BODY>
-</ENVELOPE>   
-  `;
+                  </TDLMESSAGE>
+              </TDL>
+          </DESC>
+      </BODY>
+  </ENVELOPE>
+      `;
 };
+// export const getTallyTrailBalanceWithDateRange = (
+//   fromDate: string,
+//   toDate: string,
+//   ledgerNames: string[],
+//   companyName?: string
+// ) => {
+//   const ledgerCondition =
+//     ledgerNames.length > 0
+//       ? ledgerNames.map((ledgerName) => `$Name = "${ledgerName}"`).join(' OR ')
+//       : '1=1';
+
+//   return `
+//   <ENVELOPE>
+//     <HEADER>
+//         <VERSION>1</VERSION>
+//         <TALLYREQUEST>EXPORT</TALLYREQUEST>
+//         <TYPE>COLLECTION</TYPE>
+//         <ID>Ledger Outstandings</ID>
+//     </HEADER>
+//     <BODY>
+//         <DESC>
+//             <STATICVARIABLES>
+//                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+//                       <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+//                       <SVTODATE Type="DATE">${toDate}</SVTODATE>
+//                               ${
+//                                 companyName
+//                                   ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+//                                   : ''
+//                               }
+//             </STATICVARIABLES>
+//             <TDL>
+//                 <TDLMESSAGE>
+//                     <COLLECTION NAME='Ledger Outstandings' ISMODIFY='Yes'>
+//                         <NATIVEMETHOD>openingBalance, closingBalance</NATIVEMETHOD>
+//                         <NATIVEMETHOD>guid</NATIVEMETHOD>
+//                         <COMPUTE>parentGuid:$GUID:GROUP:$parent</COMPUTE>
+//                         <COMPUTE>masterReservedName:$ReservedName:Group:$_PrimaryGroup</COMPUTE>
+//                         <FILTERS>OnlySelectedLedgers</FILTERS>
+//                     </COLLECTION>
+//                     <SYSTEM TYPE="Formulae" NAME="OnlySelectedLedgers">
+//                         ${ledgerCondition}
+//                     </SYSTEM>
+//                 </TDLMESSAGE>
+//             </TDL>
+//         </DESC>
+//     </BODY>
+// </ENVELOPE>
+//   `;
+// };
