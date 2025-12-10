@@ -522,7 +522,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('stateCode', each[0]?.value);
                   }}
                   required={false} // Set `true` if the field is required
-                  endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
+                  // endAdornment={<CustomDropdownIcon />}
+                  customMenuStyles={{ maxHeight: '280px' }}
                 />
               </div>
               <div className="form-field">

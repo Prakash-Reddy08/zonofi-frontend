@@ -39,9 +39,12 @@
       cursor: default !important;
     }
 
-    &:hover {
-    }
+    &:hover {}
   }
+}
+
+.delete-kebab-option:hover {
+  background-color: #FCEBE7 !important;
 }
 
 .kebab-menu-icon.menu-open {
