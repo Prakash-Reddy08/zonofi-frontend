@@ -89,7 +89,11 @@ const ThreadTagsList: React.FC<{
   tags: ThreadTagListItem[];
 }> = ({ conversationTags, tags }) => {
   let tagsToRender = tags;
-  if (conversationTags && conversationTags.length > 0) {
+  if (
+    conversationTags &&
+    conversationTags.length > 0 &&
+    typeof conversationTags !== 'string'
+  ) {
     tagsToRender = conversationTags;
   }
   const moreTags = useMemo(() => (tagsToRender || []).slice(2), [tagsToRender]);
