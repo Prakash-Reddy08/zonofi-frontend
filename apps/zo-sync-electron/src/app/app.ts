@@ -308,9 +308,7 @@ export default class App {
       try {
         console.log('Initializing cron jobs on app startup...');
         const savedPreferences = loadPreferences();
-
-        migrateAlterIdsFromGuidToName(savedPreferences);
-
+        initializeStartDate(savedPreferences);
         if (
           savedPreferences?.settings?.syncType === 'Automatic Sync' &&
           savedPreferences?.settings?.frequency > 0
@@ -354,7 +352,7 @@ export default class App {
 
           if (response?.data) {
             const preferences = loadPreferences();
-            const voucherStartDate = preferences?.settings?.voucherStartDate;
+            const startDate = preferences?.settings?.startDate;
 
             parser.parseString(response.data, (err, result) => {
               if (err) {
@@ -374,10 +372,7 @@ export default class App {
               }
 
               console.log('Vouchers found:', vouchers.length);
-              console.log(
-                'VoucherStartDate from preferences:',
-                voucherStartDate
-              );
+              console.log('startDate from preferences:', startDate);
 
               const allAlterIds = vouchers.map((voucher) =>
                 parseInt(voucher?.ALTERID?.[0]?._, 10)
@@ -386,10 +381,10 @@ export default class App {
 
               let filteredVouchers = vouchers.filter((voucher) => {
                 const voucherDate = voucher?.DATE?.[0]?._ || voucher?.DATE?.[0];
-                return voucherDate === voucherStartDate;
+                return voucherDate === startDate;
               });
               console.log(
-                'Vouchers with exact voucherStartDate:',
+                'Vouchers with exact startDate:',
                 filteredVouchers.length
               );
 
@@ -400,11 +395,9 @@ export default class App {
                   .sort();
 
                 console.log('All available dates:', allDates);
-                console.log('Looking for date >=', voucherStartDate);
+                console.log('Looking for date >=', startDate);
 
-                const closestDate = allDates.find(
-                  (date) => date >= voucherStartDate
-                );
+                const closestDate = allDates.find((date) => date >= startDate);
 
                 if (closestDate) {
                   console.log('Found closest date:', closestDate);
@@ -414,7 +407,7 @@ export default class App {
                     return voucherDate === closestDate;
                   });
                 } else {
-                  console.log('No date found >= voucherStartDate');
+                  console.log('No date found >= startDate');
                 }
               }
 
@@ -433,8 +426,8 @@ export default class App {
                 console.log('Highest ALTERID from all vouchers:', maxAlterId);
               } else {
                 console.log(
-                  'No vouchers found for any date >= voucherStartDate:',
-                  voucherStartDate
+                  'No vouchers found for any date >= startDate:',
+                  startDate
                 );
                 // Both minAlterId and maxAlterId remain 0 when no data found
                 console.log('Setting both minAlterId and maxAlterId to 0');
@@ -1443,6 +1436,7 @@ export default class App {
           isSyncDivisions,
           isSyncTrialBalance,
           isSyncOrderInbound,
+          isSyncDispatchInbound,
         } = savedPreferences?.settings || {};
 
         const masterSyncMap = {
@@ -1455,6 +1449,7 @@ export default class App {
           DIVISION_MASTER: isSyncDivisions,
           TRIALBALANCE_MASTER: isSyncTrialBalance,
           ORDER_INBOUND: isSyncOrderInbound,
+          DISPATCH_INBOUND: isSyncDispatchInbound,
         };
 
         for (const file of allFiles) {
@@ -1468,8 +1463,9 @@ export default class App {
           const isLedgerFile = /ledger/i.test(file);
           const isCfaFile = /cfa/i.test(file);
           const isDivisionFile = /division/i.test(file);
-          const isTrialBalanceFile = /trial[_ ]?balance/i.test(file);
-          const isSyncOrderInboundFile = /order[_ ]?inbound/i.test(file);
+          const isTrialBalanceFile = /trial[_\s-]?balance/i.test(file);
+          const isSyncOrderInboundFile = /order[_\s-]?inbound/i.test(file);
+          const isDispatchInboundFile = /dispatch[_\s-]?inbound/i.test(file);
 
           const shouldIncludeFile =
             (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
@@ -1480,7 +1476,8 @@ export default class App {
             (masterSyncMap['CFA_MASTER'] && isCfaFile) ||
             (masterSyncMap['DIVISION_MASTER'] && isDivisionFile) ||
             (masterSyncMap['TRIALBALANCE_MASTER'] && isTrialBalanceFile) ||
-            (masterSyncMap['ORDER_INBOUND'] && isSyncOrderInboundFile);
+            (masterSyncMap['ORDER_INBOUND'] && isSyncOrderInboundFile) ||
+            (masterSyncMap['DISPATCH_INBOUND'] && isDispatchInboundFile);
 
           if (!shouldIncludeFile) continue;
 
@@ -1555,6 +1552,8 @@ export default class App {
           isSyncDivisions: savedPreferences?.settings?.isSyncDivisions,
           isSyncTrialBalance: savedPreferences?.settings?.isSyncTrialBalance,
           isSyncOrderInbound: savedPreferences?.settings?.isSyncOrderInbound,
+          isSyncDispatchInbound:
+            savedPreferences?.settings?.isSyncDispatchInbound,
           isAll: savedPreferences?.settings?.isAll,
         };
 
@@ -1581,6 +1580,7 @@ export default class App {
             isSyncDivisions: [/divisions?/i],
             isSyncTrialBalance: [/trial[_\s-]?balance/i],
             isSyncOrderInbound: [/order[_\s-]?inbound/i],
+            isSyncDispatchInbound: [/dispatch[_\s-]?inbound/i],
           };
 
           files = files.filter((file) => {
@@ -1759,122 +1759,11 @@ export default class App {
     function loadPreferences() {
       try {
         const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
-
-        const migratedPreferences = checkAndMigrateAlterIds(preferences);
-
-        if (migratedPreferences !== preferences) {
-          savePreferences(migratedPreferences);
-        }
-
-        return migratedPreferences;
+        const updatedPreferences = initializeStartDate(preferences);
+        return updatedPreferences;
       } catch (error) {
         return {};
       }
-    }
-
-    function checkAndMigrateAlterIds(preferences) {
-      if (!preferences) return preferences;
-
-      const workspaceId = preferences?.userData?.workspaceId;
-      const lastSyncedCompanyName = preferences?.settings?.companyNamePrev;
-
-      console.log('Alter ID migration check started...');
-
-      if (!workspaceId || !lastSyncedCompanyName) {
-        console.log(
-          'Missing workspace ID or last synced company name, skipping migration.'
-        );
-        return preferences;
-      }
-
-      const alterIdKeys = [
-        'TEMP_PRODUCT_ALTERID',
-        'PRODUCT_ALTERID',
-        'TEMP_CUSTOMER_ALTERID',
-        'CUSTOMER_ALTERID',
-        'TEMP_VOUCHERS_ALTERID',
-        'VOUCHERS_ALTERID',
-        'TEMP_VOUCHERS_PRODUCTS_ALTERID',
-        'VOUCHERS_PRODUCTS_ALTERID',
-        'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
-        'VOUCHERS_CUSTOMERS_ALTERID',
-      ];
-
-      let hasChanges = false;
-      const migratedPreferences = { ...preferences };
-
-      alterIdKeys.forEach((key) => {
-        const alterIdData = preferences[key];
-
-        if (alterIdData && typeof alterIdData === 'object') {
-          if (alterIdData[workspaceId]) {
-            // Old format (string or number)
-            if (
-              typeof alterIdData[workspaceId] === 'string' ||
-              typeof alterIdData[workspaceId] === 'number'
-            ) {
-              console.log(
-                `Migrating ${key} (workspaceId: ${workspaceId}) from old to new format.`
-              );
-              const alterIdValue = alterIdData[workspaceId];
-              migratedPreferences[key] = {
-                [workspaceId]: {
-                  [lastSyncedCompanyName]: alterIdValue,
-                },
-              };
-              hasChanges = true;
-            }
-            // else already new format, no log needed
-          } else {
-            const existingWorkspaceIds = Object.keys(alterIdData);
-            if (existingWorkspaceIds.length > 0) {
-              let needsMigration = false;
-              const oldFormatData = {};
-
-              existingWorkspaceIds.forEach((existingWorkspaceId) => {
-                const value = alterIdData[existingWorkspaceId];
-                if (typeof value === 'string' || typeof value === 'number') {
-                  oldFormatData[existingWorkspaceId] = value;
-                  needsMigration = true;
-                }
-              });
-
-              if (needsMigration) {
-                console.log(
-                  `Migrating ${key} from old format(s) under other workspaceIds to current workspaceId.`
-                );
-                const newFormatData = { [workspaceId]: {} };
-
-                Object.keys(oldFormatData).forEach((existingWorkspaceId) => {
-                  newFormatData[workspaceId][lastSyncedCompanyName] =
-                    oldFormatData[existingWorkspaceId];
-                });
-
-                if (
-                  alterIdData[workspaceId] &&
-                  typeof alterIdData[workspaceId] === 'object'
-                ) {
-                  newFormatData[workspaceId] = {
-                    ...newFormatData[workspaceId],
-                    ...alterIdData[workspaceId],
-                  };
-                }
-
-                migratedPreferences[key] = newFormatData;
-                hasChanges = true;
-              }
-            }
-          }
-        }
-      });
-
-      if (hasChanges) {
-        console.log('Alter ID migration completed with some changes.');
-      } else {
-        console.log('Alter ID migration not needed.');
-      }
-
-      return migratedPreferences;
     }
 
     // Save preferences
@@ -1882,6 +1771,201 @@ export default class App {
       console.log('userDataPath: ', userDataPath);
       console.log('preferencesFile: ', preferencesFile);
       writeFileSync(preferencesFile, JSON.stringify(preferences, null, 2));
+    }
+
+    function initializeStartDate(preferences) {
+      if (!preferences || !preferences.settings) {
+        return preferences;
+      }
+
+      // Start with existing preferences; we'll enforce flags after alter IDs are reset
+      let updatedPreferences = {
+        ...preferences,
+      };
+
+      let preferencesChanged = false;
+
+      const workspaceId = preferences?.userData?.workspaceId;
+      const isCustomerMaster = preferences?.settings?.isCustomerMaster;
+      const isVoucherCustomerMaster =
+        preferences?.settings?.isVoucherCustomerMaster;
+      const companyKey =
+        preferences?.settings?.companyNamePrev ||
+        preferences?.settings?.companyGuidPrev ||
+        '';
+
+      // Reset customer alterId only when customer master is enabled
+      if (
+        workspaceId &&
+        companyKey &&
+        isCustomerMaster &&
+        isVoucherCustomerMaster
+      ) {
+        const customerAlterIds = { ...(preferences?.CUSTOMER_ALTERID || {}) };
+        const workspaceCustomerAlterIds = {
+          ...(customerAlterIds[workspaceId] || {}),
+        };
+        if (workspaceCustomerAlterIds[companyKey] !== '0') {
+          workspaceCustomerAlterIds[companyKey] = '0';
+          customerAlterIds[workspaceId] = workspaceCustomerAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            CUSTOMER_ALTERID: customerAlterIds,
+          };
+          preferencesChanged = true;
+        }
+      }
+      const isVoucherProductMaster =
+        preferences?.settings?.isVoucherProductMaster;
+      const isProductMaster = preferences?.settings?.isProductMaster;
+
+      if (
+        workspaceId &&
+        companyKey &&
+        isProductMaster &&
+        isVoucherProductMaster
+      ) {
+        const voucherProductAlterIds = {
+          ...(preferences?.VOUCHERS_PRODUCTS_ALTERID || {}),
+        };
+        const workspaceVoucherProductAlterIds = {
+          ...(voucherProductAlterIds[workspaceId] || {}),
+        };
+        if (workspaceVoucherProductAlterIds[companyKey] !== '0') {
+          workspaceVoucherProductAlterIds[companyKey] = '0';
+          voucherProductAlterIds[workspaceId] = workspaceVoucherProductAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            VOUCHERS_PRODUCTS_ALTERID: voucherProductAlterIds,
+          };
+          preferencesChanged = true;
+        }
+
+        const tempVoucherProductAlterIds = {
+          ...(preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID || {}),
+        };
+        const workspaceTempVoucherProductAlterIds = {
+          ...(tempVoucherProductAlterIds[workspaceId] || {}),
+        };
+        if (workspaceTempVoucherProductAlterIds[companyKey] !== '0') {
+          workspaceTempVoucherProductAlterIds[companyKey] = '0';
+          tempVoucherProductAlterIds[workspaceId] =
+            workspaceTempVoucherProductAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            TEMP_VOUCHERS_PRODUCTS_ALTERID: tempVoucherProductAlterIds,
+          };
+          preferencesChanged = true;
+        }
+      }
+
+      if (
+        workspaceId &&
+        companyKey &&
+        isProductMaster &&
+        !isVoucherProductMaster
+      ) {
+        const productAlterIds = {
+          ...(preferences?.PRODUCT_ALTERID || {}),
+        };
+        const workspaceProductAlterIds = {
+          ...(productAlterIds[workspaceId] || {}),
+        };
+        const productAlterId = workspaceProductAlterIds[companyKey];
+
+        if (productAlterId) {
+          const voucherProductAlterIds = {
+            ...(preferences?.VOUCHERS_PRODUCTS_ALTERID || {}),
+          };
+          const workspaceVoucherProductAlterIds = {
+            ...(voucherProductAlterIds[workspaceId] || {}),
+          };
+          workspaceVoucherProductAlterIds[companyKey] = productAlterId;
+          voucherProductAlterIds[workspaceId] = workspaceVoucherProductAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            VOUCHERS_PRODUCTS_ALTERID: voucherProductAlterIds,
+          };
+          preferencesChanged = true;
+        }
+
+        const tempProductAlterIds = {
+          ...(preferences?.TEMP_PRODUCT_ALTERID || {}),
+        };
+        const workspaceTempProductAlterIds = {
+          ...(tempProductAlterIds[workspaceId] || {}),
+        };
+        const tempProductAlterId = workspaceTempProductAlterIds[companyKey];
+
+        if (tempProductAlterId) {
+          const tempVoucherProductAlterIds = {
+            ...(preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID || {}),
+          };
+          const workspaceTempVoucherProductAlterIds = {
+            ...(tempVoucherProductAlterIds[workspaceId] || {}),
+          };
+          workspaceTempVoucherProductAlterIds[companyKey] = tempProductAlterId;
+          tempVoucherProductAlterIds[workspaceId] =
+            workspaceTempVoucherProductAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            TEMP_VOUCHERS_PRODUCTS_ALTERID: tempVoucherProductAlterIds,
+          };
+          preferencesChanged = true;
+        }
+      }
+
+      updatedPreferences = {
+        ...updatedPreferences,
+        settings: {
+          ...(updatedPreferences.settings || {}),
+          isCustomerMaster: true,
+          isVoucherCustomerMaster: false,
+          isProductMaster: false,
+          isVoucherProductMaster: true,
+        },
+      };
+
+      const { startDate, voucherStartDate, voucherCustomerStartDate } =
+        updatedPreferences.settings;
+
+      if (startDate) {
+        if (preferencesChanged) {
+          savePreferences(updatedPreferences);
+        }
+        return updatedPreferences;
+      }
+
+      const dateToUse = voucherStartDate || voucherCustomerStartDate;
+
+      if (dateToUse) {
+        updatedPreferences = {
+          ...updatedPreferences,
+          settings: {
+            ...(updatedPreferences.settings || {}),
+            startDate: dateToUse,
+          },
+        };
+        preferencesChanged = true;
+
+        console.log(
+          `Setting startDate to: ${dateToUse} (from ${
+            voucherCustomerStartDate
+              ? 'voucherCustomerStartDate'
+              : 'customerStartDate'
+          })`
+        );
+      }
+
+      if (preferencesChanged) {
+        savePreferences(updatedPreferences);
+        return updatedPreferences;
+      }
+
+      console.log(
+        'No customerStartDate or voucherCustomerStartDate found, startDate not set'
+      );
+      return preferences;
     }
 
     // Listen for IPC events
@@ -2778,56 +2862,5 @@ export default class App {
         }
       }
     );
-
-    function migrateAlterIdsFromGuidToName(preferences) {
-      if (
-        !preferences?.userData?.workspaceId ||
-        !preferences?.settings?.companyGuidPrev ||
-        !preferences?.settings?.companyNamePrev
-      ) {
-        return preferences;
-      }
-
-      const workspaceId = preferences.userData.workspaceId;
-      const companyGuidPrev = preferences.settings.companyGuidPrev;
-      const companyNamePrev = preferences.settings.companyNamePrev;
-
-      const alterIdKeys = [
-        'TEMP_PRODUCT_ALTERID',
-        'PRODUCT_ALTERID',
-        'TEMP_CUSTOMER_ALTERID',
-        'CUSTOMER_ALTERID',
-        'TEMP_VOUCHERS_ALTERID',
-        'VOUCHERS_ALTERID',
-        'TEMP_VOUCHERS_PRODUCTS_ALTERID',
-        'VOUCHERS_PRODUCTS_ALTERID',
-        'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
-        'VOUCHERS_CUSTOMERS_ALTERID',
-      ];
-
-      let hasChanges = false;
-      const migratedPreferences = { ...preferences };
-
-      alterIdKeys.forEach((key) => {
-        const alterIdValue = preferences[key]?.[workspaceId]?.[companyGuidPrev];
-        if (alterIdValue !== undefined) {
-          const newWorkspaceData = { ...preferences[key][workspaceId] };
-          delete newWorkspaceData[companyGuidPrev];
-          newWorkspaceData[companyNamePrev] = alterIdValue;
-
-          migratedPreferences[key] = {
-            ...preferences[key],
-            [workspaceId]: newWorkspaceData,
-          };
-          hasChanges = true;
-        }
-      });
-
-      if (hasChanges) {
-        savePreferences(migratedPreferences);
-      }
-
-      return migratedPreferences;
-    }
   }
 }

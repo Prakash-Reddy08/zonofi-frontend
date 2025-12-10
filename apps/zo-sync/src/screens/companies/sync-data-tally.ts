@@ -11,11 +11,15 @@ import {
   useResetAlterIdMutation,
   useUpdateErpSyncAdvancedSettingsMutation,
   ErpSyncSettingsResponse,
+  useLazyGetSyncWorkspaceQuery,
+  useSyncWorkspaceMutation,
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
+import { callSyncWorkspace } from '../helper/utils';
 import { useNavigate } from 'react-router-dom';
 import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
+import { formatSyncDateForPreferences } from '@zonofi/sync-components';
 import { useCompanies } from './useCompanies';
 import {
   getCurrentTimestamp,
@@ -28,6 +32,7 @@ import {
   handleInvoiceDocuments,
   handleProductsAndCustomers,
   handleVouchersWithProductsCustomers,
+  handleTrialBalanceOnce,
   handleVouchers,
   handleManualSyncCompletion,
   handleNavigationAfterSync,
@@ -61,7 +66,6 @@ export const useSyncData = () => {
   const [companyNameFromPref, setCompanyNameFromPref] = useState('');
   const [orderLoading, setOrderLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
-
   // Hooks and selectors
   const {
     fetchAndUploadLocalFiles,
@@ -75,6 +79,8 @@ export const useSyncData = () => {
   const [resetAlterId] = useResetAlterIdMutation();
   const [updateErpSyncAdvancedSettings] =
     useUpdateErpSyncAdvancedSettingsMutation();
+  const [getSyncWorkspace] = useLazyGetSyncWorkspaceQuery();
+  const [syncWorkspace] = useSyncWorkspaceMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
@@ -91,6 +97,52 @@ export const useSyncData = () => {
   ): Promise<void> => {
     console.log(`SyncData called at ${getCurrentTimestamp()} IST`);
     setIsSyncing(true);
+
+    try {
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+      const workspaceId = pref?.userData?.workspaceId;
+
+      if (workspaceId) {
+        const syncResponse = await getSyncWorkspace({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        }).unwrap();
+
+        if (syncResponse?.deletionStatus === 'IN_PROGRESS') {
+          console.log('Deletion is in progress, aborting sync');
+          setIsSyncing(false);
+          return;
+        }
+
+        if (syncResponse?.syncDate) {
+          const { formattedDate } = formatSyncDateForPreferences(
+            syncResponse.syncDate
+          );
+
+          const updatedPreferences = {
+            ...pref,
+            settings: {
+              ...(pref?.settings || {}),
+              startDate: formattedDate,
+            },
+          };
+
+          // @ts-ignore
+          await window.electron
+            .setPreferences(updatedPreferences)
+            .then(() =>
+              console.log('startDate saved in preferences:', formattedDate)
+            )
+            .catch((err) =>
+              console.error('Failed to update startDate in preferences:', err)
+            );
+        }
+      }
+    } catch (error) {
+      console.error('Error checking deletion status:', error);
+    }
 
     try {
       try {
@@ -188,6 +240,28 @@ export const useSyncData = () => {
       // @ts-ignore
       await window.electron?.logCompany(activeCompanyName);
       await updatePreviousCompanyPreferences(finalSelectedCompany);
+      // @ts-ignore
+      const updatedPref = await window.electron?.getPreferences();
+
+      const isTrialBalanceSynced = updatedPref?.settings?.isTrialBalanceSynced;
+      const companyNamePrev = updatedPref?.settings?.companyNamePrev;
+      const CUSTOMER_ALTERID =
+        updatedPref?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
+      if (
+        isTrialBalanceSynced !== true &&
+        updatedPref?.settings?.isCustomerMaster === true &&
+        CUSTOMER_ALTERID > 0
+      ) {
+        await handleTrialBalanceOnce(
+          updatedPref,
+          config,
+          finalSelectedCompany,
+          erpFileUploadAPI,
+          erpSystemCode,
+          companyCode,
+          sellerWorkspaceId
+        );
+      }
 
       await handleProductsAndCustomers(
         pref,
@@ -221,6 +295,24 @@ export const useSyncData = () => {
       handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
       // Upload log files
       await uploadLogFiles();
+
+      try {
+        // @ts-ignore
+        const pref = await window.electron?.getPreferences();
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...(pref?.settings || {}),
+            syncComplete: true,
+          },
+        });
+        console.log('Sync complete flag saved to preferences');
+      } catch (prefError) {
+        console.error('Failed to save syncComplete to preferences:', prefError);
+      }
+
+      await callSyncWorkspace(syncWorkspace, getCurrentTimestamp);
     } catch (error) {
       console.error('Error in API calls or combining XML data:', error);
       // Upload log files
@@ -372,7 +464,7 @@ export const useSyncData = () => {
 
       // Upload log files
       await uploadLogFiles();
-
+      await callSyncWorkspace(syncWorkspace, getCurrentTimestamp);
       setOrderLoading(false);
     } catch (error) {
       console.error('Error in SyncOrder:', error);

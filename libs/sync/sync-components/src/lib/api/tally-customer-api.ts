@@ -1,3 +1,4 @@
+import moment from 'moment';
 import {
   tallyCustomersGroupRequestPayload,
   replaceSpecialCharsForNameTags,
@@ -6,8 +7,13 @@ import {
   getTallyCustomerWithDateRange,
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
-import { toast } from 'react-toastify';
-import { addLedgerTags, sanitizeCompanyName } from '../helpers/xml-helpers';
+import {
+  addLedgerTags,
+  sanitizeCompanyName,
+  getFiscalYearStartDate,
+  getFiscalStartDateForDate,
+} from '../helpers/xml-helpers';
+
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
   hostname: string;
@@ -31,6 +37,9 @@ export const TallyCustomerAPI = async ({
   let groupNames = null;
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
+  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
+  const fiscalStartDate = getFiscalStartDateForDate(newFromDate);
+  console.log('fiscalStartDate', fiscalStartDate);
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
   if (
@@ -86,16 +95,23 @@ export const TallyCustomerAPI = async ({
     groupNames = await extractGroupNames(customerGroupsResponse);
     console.log('groupNames', groupNames);
 
+    const formattedToDate = moment(toDate).format('YYYYMMDD');
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomerWithDateRange(fromDate, toDate, replacedCompanyNames)
+      getTallyCustomerWithDateRange(
+        fiscalStartDate,
+        newFromDate,
+        replacedCompanyNames
+      )
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
+      fiscalStartDate,
+      newFromDate,
       xmlReqData: getTallyCustomerWithDateRange(
-        fromDate,
-        toDate,
+        fiscalStartDate,
+        newFromDate,
         replacedCompanyNames
       ),
       workspaceId: pref?.userData?.workspaceId,
@@ -106,7 +122,11 @@ export const TallyCustomerAPI = async ({
   // Process XML responses
   if (customersResponse) {
     customersResponse = replaceSpecialCharsForNameTags(customersResponse);
-    customersResponse = addLedgerTags(customersResponse);
+    customersResponse = addLedgerTags(
+      customersResponse,
+      fiscalStartDate,
+      newFromDate
+    );
   }
 
   if (customerGroupsResponse) {
@@ -114,7 +134,6 @@ export const TallyCustomerAPI = async ({
       customerGroupsResponse
     );
   }
-
   return {
     customerGroupsResponse,
     customersResponse,
