@@ -74,7 +74,7 @@ export const TemplateComponents = (
     );
   },
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <div style={{ width: '100%' }}>
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"
