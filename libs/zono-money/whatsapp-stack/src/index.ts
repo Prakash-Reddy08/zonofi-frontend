@@ -26,3 +26,4 @@ export * from './lib/category-button/category-button';
 export * from './lib/invoice-list/invoice-list';
 export * from './lib/payment-list/payment-list';
 export * from './lib/payment-header/payment-header';
+export * from './lib/payment-list/helper';

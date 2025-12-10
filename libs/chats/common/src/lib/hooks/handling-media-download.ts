@@ -148,6 +148,9 @@ export const useHandleMediaDownload = ({
             };
 
             url = await getPresignedUrl(presignedUrlParams);
+          } else {
+            // ✅ Fallback: if link exists but no S3 pattern, use the link directly
+            url = link;
           }
         }
 

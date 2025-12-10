@@ -266,8 +266,8 @@ export const ThreadsListScreen: React.FC = () => {
       setGroupTeamMembers(teamMemberList);
       setGroupCustomers(updateCustomer);
     } else {
-      setGroupCustomers([]);
-      setGroupTeamMembers([]);
+      // setGroupCustomers([]);
+      // setGroupTeamMembers([]);
     }
   }, [openAddMemberDrawer]);
 

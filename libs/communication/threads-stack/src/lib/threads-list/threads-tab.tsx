@@ -257,120 +257,106 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
 };
 
 /* ------------------ Main Item ------------------ */
-export const ThreadsTab: React.FC<IThreadsTab> = React.memo(
-  ({ tab, fromActivites = false }) => {
-    const {
-      id: threadId,
-      channelName,
-      description,
-      transactionType = IssueTransactionType.UNKNOWN,
-      type,
-      channelType,
-      channelSubType,
-    } = tab;
+export const ThreadsTab: React.FC<IThreadsTab> = React.memo(({ tab }) => {
+  const {
+    id: threadId,
+    channelName,
+    description,
+    transactionType = IssueTransactionType.UNKNOWN,
+    type,
+    channelType,
+    channelSubType,
+  } = tab;
 
-    const currentThread = useAppSelector(getCurrentChannelId);
-    const threadTab = useAppSelector(getThreadTabNavigationValue);
+  const currentThread = useAppSelector(getCurrentChannelId);
 
-    const activeTab = fromActivites ? ChannelTypeEnum.ISSUETHREAD : threadTab;
+  const { getChannelDetails } = useGetChannelDetails({});
 
-    const { getChannelDetails } = useGetChannelDetails({});
+  const onPress = () => {
+    dispatch(closeChatActionDrawer());
+    getChannelDetails(threadId);
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+  };
 
-    const onPress = () => {
-      dispatch(closeChatActionDrawer());
-      getChannelDetails(threadId);
-      dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
-    };
+  return (
+    <div
+      data-id={threadId}
+      onClick={onPress}
+      className={`threads-list-item threads-tab-list-item ${
+        threadId === currentThread ? 'selected' : ''
+      }`}
+    >
+      <div className="item-container">
+        {type !== ChannelTypeEnum.ISSUETHREAD ? (
+          <div
+            className="avatar-with-icon"
+            style={{
+              ...(channelSubType === GroupSubTypeEnum.CUST
+                ? { marginRight: '10px' }
+                : {}),
+            }}
+          >
+            <Avatar
+              title={channelName || description || threadId || '#'}
+              id={threadId}
+              size={'small'}
+              isChannel={true}
+              className={
+                channelSubType === GroupSubTypeEnum.CUST ||
+                channelType === 'THG' ||
+                channelType === 'INT' ||
+                channelType === GroupTypeEnum.WAHA ||
+                channelType === GroupTypeEnum.WAGR
+                  ? 'group-thread-avatar'
+                  : 'customer-thread-avatar'
+              }
+              variant={
+                channelSubType === GroupSubTypeEnum.CUST ||
+                channelType === 'THG' ||
+                channelType === 'INT' ||
+                channelType === GroupTypeEnum.WAHA ||
+                channelType === GroupTypeEnum.WAGR
+                  ? 'group'
+                  : 'user'
+              }
+            />
 
-    console.log(
-      channelSubType,
-      channelType,
-      channelName,
-      'channelSubType and channelType'
-    );
+            {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
+              <div className="avatar-icon-badge">
+                <img
+                  src={
+                    channelSubType === 'THG' || channelSubType === 'BROD'
+                      ? SHARED_SVGS.ZotokCircle
+                      : ChatSVGS.WhatsappIcon
+                  }
+                  alt="status"
+                />
+              </div>
+            )}
 
-    return (
-      <div
-        data-id={threadId}
-        onClick={onPress}
-        className={`threads-list-item threads-tab-list-item ${
-          threadId === currentThread ? 'selected' : ''
-        }`}
-      >
-        <div className="item-container">
-          {type !== ChannelTypeEnum.ISSUETHREAD ? (
-            <div
-              className="avatar-with-icon"
-              style={{
-                ...(channelSubType === GroupSubTypeEnum.CUST
-                  ? { marginRight: '10px' }
-                  : {}),
-              }}
-            >
-              <Avatar
-                title={channelName || description || threadId || '#'}
-                id={threadId}
-                size={'small'}
-                isChannel={true}
-                className={
-                  channelSubType === GroupSubTypeEnum.CUST ||
-                  channelType === 'THG' ||
-                  channelType === 'INT' ||
-                  channelType === GroupTypeEnum.WAHA ||
-                  channelType === GroupTypeEnum.WAGR
-                    ? 'group-thread-avatar'
-                    : 'customer-thread-avatar'
-                }
-                variant={
-                  channelSubType === GroupSubTypeEnum.CUST ||
-                  channelType === 'THG' ||
-                  channelType === 'INT' ||
-                  channelType === GroupTypeEnum.WAHA ||
-                  channelType === GroupTypeEnum.WAGR
-                    ? 'group'
-                    : 'user'
-                }
-              />
-
-              {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
-                <div className="avatar-icon-badge">
+            {channelType === GroupTypeEnum.WAHA &&
+              channelSubType === GroupSubTypeEnum.CUST && (
+                <div className={`avatar-icon-badge waha`}>
                   <img
-                    src={
-                      channelSubType === 'THG' || channelSubType === 'BROD'
-                        ? SHARED_SVGS.ZotokCircle
-                        : ChatSVGS.WhatsappIcon
-                    }
+                    src={ChatSVGS.WhatsappWhiteBorder}
                     alt="status"
+                    className="waha-icon"
                   />
                 </div>
               )}
+          </div>
+        ) : (
+          <img
+            src={
+              IssueAvatarMap?.[transactionType || IssueTransactionType.UNKNOWN]
+            }
+            alt={`${transactionType} avatar`}
+            className="threads-tab-issue-thread-avatar"
+          />
+        )}
 
-              {channelType === GroupTypeEnum.WAHA &&
-                channelSubType === GroupSubTypeEnum.CUST && (
-                  <div className={`avatar-icon-badge waha`}>
-                    <img
-                      src={ChatSVGS.WhatsappWhiteBorder}
-                      alt="status"
-                      className="waha-icon"
-                    />
-                  </div>
-                )}
-            </div>
-          ) : (
-            <img
-              src={
-                IssueAvatarMap?.[
-                  transactionType || IssueTransactionType.UNKNOWN
-                ]
-              }
-              alt={`${transactionType} avatar`}
-              className="threads-tab-issue-thread-avatar"
-            />
-          )}
-
-          <TabContents tab={tab} />
-        </div>
+        <TabContents tab={tab} />
       </div>
-    );
-  }
-);
+    </div>
+  );
+});
