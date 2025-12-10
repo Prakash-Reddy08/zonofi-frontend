@@ -132,6 +132,7 @@
   .reply-view {
     border-radius: 6px;
     background: #0000001a;
+    width: -webkit-fill-available;
     border-left: 3px solid;
     padding: 8px;
     max-height: 75px;
@@ -175,6 +176,7 @@
     white-space: pre-line;
     line-height: 18px;
     word-wrap: break-word;
+    word-break: break-word;
   }
 
   .message-footer {
