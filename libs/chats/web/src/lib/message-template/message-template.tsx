@@ -169,6 +169,7 @@ const MessageTemplateView = forwardRef(
                   ? currentChannel?.customerId
                   : ''
                 : customerId,
+              generateFileUrlPayload: generateFileUrlPayload?.('image'),
               orderText: text,
             })
           );
