@@ -132,7 +132,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
       case ChatActionType.SEND_INVOICES:
         return 'Select & Send Invoices';
       default:
-        return 'Select & Add Customer';
+        return 'Select';
     }
   }, [type, openAddMemberDrawer]);
 
