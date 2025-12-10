@@ -710,18 +710,23 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                                 </Text>
                               </TouchableOpacity>
 
-                              <div style={{ display: 'flex' }}>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                }}
+                              >
                                 <TouchableOpacity
                                   onPress={() => handleEditTag(index)}
                                   style={styles.editDelete}
                                 >
                                   <Text style={styles.buttonText}>
                                     {' '}
-                                    <SHARED_SVGS.EditIcon
+                                    <SHARED_SVGS.EditIconNew
                                       style={{
-                                        height: 13,
-                                        width: 13,
-                                        marginRight: 5,
+                                        height: 16,
+                                        width: 16,
                                         opacity: 1,
                                       }}
                                     />
@@ -737,11 +742,11 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                                   {' '}
                                   <Image
                                     source={{
-                                      uri: SHARED_SVGS.SmallDeleteIcon,
+                                      uri: SHARED_SVGS.DeleteIconNew,
                                     }}
                                     style={{
-                                      height: 17,
-                                      width: 17,
+                                      height: 16,
+                                      width: 16,
                                       opacity: 1,
                                       tintColor: '#DD360C',
                                     }}
@@ -1041,18 +1046,23 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                           )}
                         </TouchableOpacity>
 
-                        <div>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
                           <TouchableOpacity
                             onPress={() => handleEditTag(index)}
                             style={styles.editDelete}
                           >
                             <Text style={styles.buttonText}>
                               {' '}
-                              <SHARED_SVGS.EditIcon
+                              <SHARED_SVGS.EditIconNew
                                 style={{
-                                  height: 13,
-                                  width: 13,
-                                  marginRight: 5,
+                                  height: 16,
+                                  width: 16,
                                   opacity: 1,
                                 }}
                               />
@@ -1067,10 +1077,10 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                           >
                             {' '}
                             <Image
-                              source={{ uri: SHARED_SVGS.SmallDeleteIcon }}
+                              source={{ uri: SHARED_SVGS.DeleteIconNew }}
                               style={{
-                                height: 17,
-                                width: 17,
+                                height: 16,
+                                width: 16,
                                 opacity: 1,
                                 tintColor: '#DD360C',
                               }}
@@ -1287,13 +1297,15 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   editDelete: {
-    height: 30,
+    height: 34,
     borderRadius: 6,
     justifyContent: 'center',
   },
   buttonText: {
     color: 'black',
     fontSize: 14,
+    display: 'flex',
+    alignItems: 'center',
   },
   addTagMessage: {
     paddingVertical: 4,
