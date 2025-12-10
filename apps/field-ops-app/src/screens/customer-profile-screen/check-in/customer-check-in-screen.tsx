@@ -8,6 +8,7 @@ import {
 import { ScreenWrapper } from '../../layout';
 import './customer-check-in-screen.scss';
 import {
+  addOfflineEvents,
   dispatch,
   ErrorVariants,
   getBeatPlanScheduleIds,
@@ -18,7 +19,6 @@ import {
   getWorkspaceId,
   showToast,
   updateCheckInInfo,
-  updateOfflineCheckIns,
   useAppSelector,
   useTripCheckinMutation,
 } from '@zonofi/zono-money-store';
@@ -93,10 +93,8 @@ export const CustomerCheckInScreen: React.FC = () => {
       dispatch(
         showToast({
           canDisplay: true,
-          message:
-            checkinApiResponse?.error?.data?.message?.message ||
-            'Check-In Failed',
-          responseStatus: '',
+          message: 'Sorry, Check-In Failed',
+          responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
       );
@@ -105,12 +103,11 @@ export const CustomerCheckInScreen: React.FC = () => {
 
   const offlineCheckInPress = () => {
     dispatch(
-      updateOfflineCheckIns({
+      addOfflineEvents({
+        type: 'checkin',
         customer_Id: customerId,
-        checkInLocation: {
-          lat: currentLocation?.lat.toString(),
-          lng: currentLocation?.lng.toString(),
-        },
+        checkInLocation: currentLocation,
+        timestamp: Date.now(),
       })
     );
     navigate(-1);

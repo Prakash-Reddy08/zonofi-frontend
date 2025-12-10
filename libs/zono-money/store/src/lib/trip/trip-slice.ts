@@ -4,7 +4,7 @@ import {
   ClockInInfo,
   CustomerInfo,
   FieldAutomationConfig,
-  OfflineCheckIns,
+  OfflineEvent,
 } from './trip-model';
 import { RootState } from '../root/root-types';
 
@@ -19,8 +19,7 @@ export interface TripState {
     beatPlanScheduleCustomerId: string | null;
     beatPlanScheduleRouteId: string | null;
   };
-  offlineCheckInsInfo: OfflineCheckIns[];
-  offlineCheckOutsInfo: string[];
+  offlineEvents: OfflineEvent[];
 }
 
 export const initialTripState: TripState = {
@@ -36,8 +35,7 @@ export const initialTripState: TripState = {
   },
   checkInInfo: undefined,
   customerInfo: undefined,
-  offlineCheckInsInfo: [],
-  offlineCheckOutsInfo: [],
+  offlineEvents: [],
 };
 
 export const tripSlice = createSlice({
@@ -84,16 +82,19 @@ export const tripSlice = createSlice({
         state.checkInInfo = undefined;
       }
     },
-    updateOfflineCheckIns(state, action: PayloadAction<OfflineCheckIns>) {
-      state.offlineCheckInsInfo.push(action.payload);
+    addOfflineEvents(state, action: PayloadAction<OfflineEvent>) {
+      state.offlineEvents.push(action.payload);
     },
-    updateOfflineCheckOut(state, action: PayloadAction<string>) {
-      state.offlineCheckOutsInfo.push(action.payload);
+    clearFirstOfflineEvents(state) {
+      state.offlineEvents.shift();
+    },
+    clearAllOfflineEvents(state) {
+      state.offlineEvents = [];
     },
   },
 });
 
-export const tripReducers = tripSlice.reducer;
+export const tripReducer = tripSlice.reducer;
 
 export const {
   updateClockInInfo,
@@ -101,8 +102,9 @@ export const {
   updateBeatPlanScheduleIds,
   updateCheckInInfo,
   updateCustomerInfo,
-  updateOfflineCheckIns,
-  updateOfflineCheckOut,
+  addOfflineEvents,
+  clearFirstOfflineEvents,
+  clearAllOfflineEvents,
 } = tripSlice.actions;
 
 export const getTripState = (rootState: RootState): TripState =>
@@ -133,12 +135,7 @@ export const getBeatPlanScheduleIds = createSelector(
   (state) => state.beatPlanScheduleIds
 );
 
-export const getOfflineCheckIns = createSelector(
+export const getOfflineEvents = createSelector(
   getTripState,
-  (state) => state.offlineCheckInsInfo
-);
-
-export const getOfflineCheckOuts = createSelector(
-  getTripState,
-  (state) => state.offlineCheckOutsInfo
+  (state) => state.offlineEvents ?? []
 );

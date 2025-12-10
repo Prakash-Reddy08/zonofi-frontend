@@ -4,6 +4,7 @@ import './trip-check-out-modal.scss';
 import { SVGS } from '../../assets';
 import { CommonButton } from '../../components';
 import {
+  addOfflineEvents,
   dispatch,
   ErrorVariants,
   getCheckInInfo,
@@ -11,7 +12,6 @@ import {
   getWorkspaceId,
   showToast,
   updateCheckInInfo,
-  updateOfflineCheckOut,
   useAppSelector,
   useTripCheckoutMutation,
 } from '@zonofi/zono-money-store';
@@ -71,10 +71,8 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
       dispatch(
         showToast({
           canDisplay: true,
-          message:
-            checkoutApiResponse?.error?.data?.message?.message ||
-            'Check-Out Failed',
-          responseStatus: '',
+          message: 'Sorry, Check-Out Failed',
+          responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
       );
@@ -82,7 +80,13 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
   }, [checkoutApiResponse]);
 
   const offlineCheckOutPress = () => {
-    dispatch(updateOfflineCheckOut(customerId));
+    dispatch(
+      addOfflineEvents({
+        type: 'checkout',
+        customer_Id: customerId,
+        timestamp: Date.now(),
+      })
+    );
     onClose?.();
   };
 

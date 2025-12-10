@@ -209,7 +209,17 @@ export interface PhysicalAddress {
   pinCode?: string;
 }
 
-export interface OfflineCheckIns {
+export interface OfflineCheckInEvent {
+  type: 'checkin';
   customer_Id: string;
   checkInLocation: TripLocation;
+  timestamp: number;
 }
+
+export interface OfflineCheckOutEvent {
+  type: 'checkout';
+  customer_Id: string;
+  timestamp: number;
+}
+
+export type OfflineEvent = OfflineCheckInEvent | OfflineCheckOutEvent;
