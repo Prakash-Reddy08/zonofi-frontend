@@ -392,6 +392,7 @@ export interface ThreadListChannel {
   optedOut?: boolean;
   channelSubType?: string;
   channelType?: string;
+  conversationTags?: string[];
 }
 
 export type ThreadTagTypes =
