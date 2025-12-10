@@ -1,6 +1,7 @@
 import { getConfigValue } from '@zonofi/common';
 import {
   dispatch,
+  getWorkspace,
   getWorkspaceId,
   MultiToastType,
   updateActionToastData,
@@ -55,6 +56,7 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
 
 export const useBotSettings = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspace = useAppSelector(getWorkspace);
   const settingsUrl = `${getConfigValue(
     'CLOUDFRONT_URL'
   )}${workspaceId}/chat-widget/settings.json`;
@@ -382,6 +384,7 @@ export const useBotSettings = () => {
     closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
     colors,
+    companyName: workspace?.businessDetails?.companyName || '',
     copied,
     copyTheScript,
     deleteHomeScreenLogo,
