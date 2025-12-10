@@ -302,29 +302,27 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
                     aria-labelledby="composition-button"
                     onKeyDown={handleListKeyDown}
                   >
-                    {getInitialValue() === ChannelTypeEnum.GROUPTHREAD && (
-                      <MenuItem
-                        onClick={(e) => {
-                          handleClose(e);
-                          onOpenCreateGroupDrawer();
-                        }}
-                        className="comms-font-size-regular"
-                        sx={{
-                          '&.MuiMenuItem-root:hover': {
-                            background: '#DCF0FB 0% 0% no-repeat padding-box',
-                          },
-                          ...theme.fontConfig.regular,
-                        }}
-                      >
-                        <SHARED_SVGS.AddCircleUnfilled
-                          width={20}
-                          height={20}
-                          style={{ marginLeft: 4, marginRight: 8 }}
-                          color="#808285"
-                        />
-                        Create New Group
-                      </MenuItem>
-                    )}
+                    <MenuItem
+                      onClick={(e) => {
+                        handleClose(e);
+                        onOpenCreateGroupDrawer();
+                      }}
+                      className="comms-font-size-regular"
+                      sx={{
+                        '&.MuiMenuItem-root:hover': {
+                          background: '#DCF0FB 0% 0% no-repeat padding-box',
+                        },
+                        ...theme.fontConfig.regular,
+                      }}
+                    >
+                      <SHARED_SVGS.AddCircleUnfilled
+                        width={20}
+                        height={20}
+                        style={{ marginLeft: 4, marginRight: 8 }}
+                        color="#808285"
+                      />
+                      Create New Group
+                    </MenuItem>
                     <MenuItem
                       onClick={(e) => {
                         handleClose(e);

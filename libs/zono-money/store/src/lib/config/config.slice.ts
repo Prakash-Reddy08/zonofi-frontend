@@ -16,7 +16,7 @@ export const configSlice = createSlice({
   initialState: initialConfigState,
   reducers: {
     updateIsSideDrawerOpen: (state, action: PayloadAction<boolean>) => {
-      state.isSideDrawerOpen = action.payload;
+      state.isSideDrawerOpen = false;
     },
   },
 });

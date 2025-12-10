@@ -8,9 +8,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import { getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DispatchNoteState } from '../create-dispatch-note';
-import { MediaAction, useHandleMediaDownload } from '@zonofi/chats-common';
+import {
+  isS3Media,
+  MediaAction,
+  useHandleMediaDownload,
+} from '@zonofi/chats-common';
+import { ImageFileExtensions } from '@zonofi/common';
 
 interface UploadFileSetupProps {
   dispatchNoteData: DispatchNoteState;
@@ -66,6 +71,20 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
 
   const { generateFileUrlPayload } = actionDrawer;
 
+  const fallbackMimetype = useMemo(() => {
+    if (generateFileUrlPayload && isS3Media(generateFileUrlPayload)) {
+      const ext = generateFileUrlPayload?.cntType?.toLowerCase() || '';
+      if (ImageFileExtensions.includes(ext)) {
+        if (['whatsapp-image', 'sendPaymentRequestQR'].includes(ext))
+          return ext;
+        if (ext === 'svg') return 'image/svg+xml';
+        return 'image/' + (ext === 'jpg' ? 'jpeg' : ext);
+      }
+    }
+
+    return 'application/octet-stream';
+  }, [generateFileUrlPayload]);
+
   const { getMedia } = useHandleMediaDownload({
     onSuccess: async (url: string, action: MediaAction) => {
       if (action === 'download') {
@@ -76,7 +95,8 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
           const urlParts = url.split('/');
           const filename = 'cached-dispatch-note';
 
-          const mimeType = blob.type || 'application/octet-stream';
+          const mimeType =
+            blob.type || fallbackMimetype || 'application/octet-stream';
 
           const file = new File([blob], filename, { type: mimeType });
 

@@ -89,12 +89,19 @@ export const CustomerCheckInScreen: React.FC = () => {
         );
       }, 100);
     } else if (checkinApiResponse.isError) {
+      const err = checkinApiResponse?.error as unknown;
+
+      const errorMessage =
+        (typeof err === 'object' &&
+          err !== null &&
+          'data' in err &&
+          typeof (err as any).data?.message?.message === 'string' &&
+          (err as any).data.message.message) ||
+        'Check-In Failed';
       dispatch(
         showToast({
           canDisplay: true,
-          message:
-            checkinApiResponse?.error?.data?.message?.message ||
-            'Check-In Failed',
+          message: errorMessage || 'Check-In Failed',
           responseStatus: '',
           type: ErrorVariants.DANGER,
         })

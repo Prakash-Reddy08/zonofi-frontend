@@ -1,4 +1,8 @@
-import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
+import {
+  getSelectedCustomerDetails,
+  SignedUrlResponse,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { DrawerWrapper } from '../drawer-wrapper';
 import { DrawerHeader } from '../drawer-header';
@@ -46,6 +50,7 @@ export const ChatActionSendPaymentRequest: React.FC<
   isWindowComponent = false,
   publishToBotRes,
 }) => {
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const {
     upiAccounts,
     bankAccounts,
@@ -118,7 +123,9 @@ export const ChatActionSendPaymentRequest: React.FC<
             tabs={tabs}
             showTabs={fromInvoices_ ? false : !fromInvoices}
             showBackIcon={fromInvoices_ ? false : fromInvoices}
-            customerName={customerDetails?.customerName}
+            customerName={
+              selectedCustomer?.name ?? customerDetails?.customerName
+            }
             onGoback={() => {
               setFromInvoices(false);
               setAmountValue('');
