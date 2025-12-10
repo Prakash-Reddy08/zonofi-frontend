@@ -44,6 +44,7 @@ import { TemplateComponents } from './template-components';
 import { useLocation } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { InternalNoteLabel } from './internal-note-label';
+import { ZoButton } from '@zonofi/zo-components';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -200,7 +201,9 @@ const MessageTemplateView = forwardRef(
           connectedThread ? 'have-reply' : ''
         }  `}
         style={{
-          ...(messageTag?.sub_tag
+          ...(messageTag?.sub_tag !== 'null' &&
+          messageTag?.sub_tag &&
+          !isSupportTag
             ? {
                 border: '1px solid #132C45',
                 padding: 0,
@@ -421,9 +424,9 @@ const MessageTemplateView = forwardRef(
                     ) : (
                       <CustomSvg
                         svg={(ChatSVGS as any)?.[icon]}
-                        height={16}
-                        width={16}
-                        colors={{ fill: '#32A7E8' }}
+                        height={14}
+                        width={14}
+                        colors={{ fill: '#FFF' }}
                       />
                     )
                   }
@@ -613,26 +616,35 @@ const ActionButtonOnMessage: React.FC<{
 }> = ({ text, onPress, icon }) => {
   const { theme } = React.useContext(ThemeContext);
   return (
-    <span
-      className="action-button-message"
+    <ZoButton
+      onClick={onPress}
+      className="action-button-message primary-font-semibold action-btn-media"
       style={{
         ...theme.fontConfig.regular,
-        fontSize: 10,
-        marginRight: 4,
         cursor: 'pointer',
-        color: '#32A7E8',
+        color: '#FFFF',
         border: '1px solid #32A7E8',
         padding: '4px 8px',
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
-        height: '32px',
+        height: '24px',
         boxSizing: 'border-box',
+        background: '#32a7e8',
+        whiteSpace: 'nowrap',
+        width: 'fit-content',
       }}
-      onClick={onPress}
-    >
-      {icon} {text}
-    </span>
+      label={text}
+      startIcon={icon}
+    />
+
+    // <span
+    //   className="action-button-message primary-font-semibold action-btn-media"
+
+    //   onClick={onPress}
+    // >
+    //   {} {text}
+    // </span>
   );
 };
