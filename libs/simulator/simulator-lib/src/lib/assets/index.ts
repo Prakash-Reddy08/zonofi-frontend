@@ -16,8 +16,10 @@ import CheckGreenIcon from './svgs/check-green-icon.svg?url';
 import CloseBlackIcon from './svgs/close-black-icon.svg?url';
 import CloseGreyIcon from './svgs/close-grey-icon.svg?url';
 import ErrorFillIcon from './svgs/error-fill-icon.svg?url';
+import Info from './svgs/info.svg?url';
 import InfoFillIcon from './svgs/info-fill-icon.svg?url';
 import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg?url';
+import InfoNew from './svgs/info-icon-new.svg?url';
 import RadioSelected from './svgs/radio-selected.svg?url';
 import RadioUnSelected from './svgs/radio-unselected.svg?url';
 import ReplyIcon from './svgs/reply-icon.svg?url';
@@ -55,8 +57,10 @@ export const JTBD_SVGS = {
   CloseBlackIcon,
   CloseGreyIcon,
   ErrorFillIcon,
+  Info,
   InfoFillIcon,
   InfoFillWhiteIcon,
+  InfoNew,
   RadioSelected,
   RadioUnSelected,
   ReplyIcon,

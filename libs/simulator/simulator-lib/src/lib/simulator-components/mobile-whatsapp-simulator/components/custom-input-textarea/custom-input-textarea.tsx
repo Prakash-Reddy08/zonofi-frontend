@@ -32,7 +32,7 @@ interface InputTextAreaProps {
 const TextareaContainer = styled('div')`
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   border: 1px solid #d9d9d9;
   border-radius: 21px;
   background: #fff;
@@ -59,7 +59,7 @@ const Textarea = styled(BaseTextareaAutosize)`
 
   &::placeholder {
     color: #bfc0c2;
-    opacity: 1;
+    opacity: 1;isPhoneNumber
     font-size: 14px;
     font-family: SF-Pro-Display-Regular;
     font-weight: 400;

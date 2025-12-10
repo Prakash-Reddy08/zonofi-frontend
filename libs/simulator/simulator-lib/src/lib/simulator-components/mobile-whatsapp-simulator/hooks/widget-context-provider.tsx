@@ -38,6 +38,7 @@ import {
   getTypebotCustomerId,
   getTypebotId,
   getCustomBotName,
+  updateCustomBotName,
 } from '@zonofi/simulator-store';
 import axios from 'axios';
 import { isEmpty } from 'lodash';
@@ -584,6 +585,11 @@ export const WidgetContextProvider = ({
 
         dispatch(updateTheme({ branding: receivedConfig.branding }));
         setWorkspaceDetails(receivedConfig?.workspaceDetails ?? null);
+        dispatch(
+          updateCustomBotName(
+            receivedConfig?.botName ?? { isCustom: false, name: '' }
+          )
+        );
       }
     };
 

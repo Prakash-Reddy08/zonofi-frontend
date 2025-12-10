@@ -29,7 +29,7 @@ export const simulatorSlice = createSlice({
       state.gotCustomerDetails = undefined;
       state.localhostPort = undefined;
     },
-    updateBotName(
+    updateCustomBotName(
       state,
       action: PayloadAction<{ isCustom: boolean; name: string }>
     ) {
@@ -62,7 +62,7 @@ export const simulatorSlice = createSlice({
 
 export const {
   clearSimulatorData,
-  updateBotName,
+  updateCustomBotName,
   updateChatId,
   updateCustomer,
   updateGotCustomerDetails,
