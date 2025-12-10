@@ -3,7 +3,6 @@ import { Autocomplete, InputBase } from '@mui/material';
 import { Product } from '@zonofi/seller-rtk-store';
 import { ICellEditorParams } from 'ag-grid-community';
 import { CreateOrderContext, RowItem } from '../model';
-import './dropdown/create-order-workbook-dropdown.scss';
 import { ProductTitleEditorAutoCompleteItem } from './title-editor-autocomplete-item';
 import { TailSpin } from 'react-loader-spinner';
 
@@ -72,6 +71,13 @@ export const ProductTitleEditorAutoComplete: React.FC<
           <TailSpin height={30} width={30} />
         </div>
       }
+      getOptionDisabled={(item: Product) => {
+        const productVariant = item.productVariants?.[0];
+        return dataRows?.some(
+          (r: RowItem) =>
+            r?.productVariantId === productVariant?.productVariantId
+        );
+      }}
       slotProps={{
         popper: {
           placement: 'bottom-start',
@@ -97,6 +103,15 @@ export const ProductTitleEditorAutoComplete: React.FC<
         paper: {
           sx: {
             width: '100%',
+            // 🟦 hovered state
+            '& .MuiAutocomplete-option:hover': {
+              backgroundColor: '#e2f4ffff !important', // soft primary highlight
+            },
+
+            // 🟩 keyboard highlighted / focused state
+            '& .Mui-focused': {
+              backgroundColor: '#e2f4ffff !important',
+            },
           },
         },
       }}

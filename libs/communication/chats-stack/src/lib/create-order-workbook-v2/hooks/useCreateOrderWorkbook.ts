@@ -188,6 +188,9 @@ export const useCreateOrderWorkbook = ({
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
+    }
     return CurrentPage.THREADS;
   }, []);
 
@@ -206,6 +209,7 @@ export const useCreateOrderWorkbook = ({
         : [
               CurrentPage.SEARCH_AND_ADD_PRODUCT,
               CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
             ].includes(currentPage)
           ? selectedCustomer?.id
           : '',
