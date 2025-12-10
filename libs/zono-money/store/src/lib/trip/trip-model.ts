@@ -19,7 +19,7 @@ export interface TotalWorkingHours {
 export interface TripLocation {
   lat: string;
   lng: string;
-  address: string;
+  address?: string;
   pincode?: string;
 }
 
@@ -208,3 +208,18 @@ export interface PhysicalAddress {
   address2?: string;
   pinCode?: string;
 }
+
+export interface OfflineCheckInEvent {
+  type: 'checkin';
+  customer_Id: string;
+  checkInLocation: TripLocation;
+  timestamp: number;
+}
+
+export interface OfflineCheckOutEvent {
+  type: 'checkout';
+  customer_Id: string;
+  timestamp: number;
+}
+
+export type OfflineEvent = OfflineCheckInEvent | OfflineCheckOutEvent;

@@ -4,6 +4,7 @@ import './trip-check-out-modal.scss';
 import { SVGS } from '../../assets';
 import { CommonButton } from '../../components';
 import {
+  addOfflineEvents,
   dispatch,
   ErrorVariants,
   getCheckInInfo,
@@ -15,6 +16,7 @@ import {
   useTripCheckoutMutation,
 } from '@zonofi/zono-money-store';
 import { useEffect } from 'react';
+import { useNetworkContext } from '../../network';
 
 interface TripCheckOutModalProps {
   open: boolean;
@@ -27,6 +29,7 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
   onClose,
   customerId,
 }) => {
+  const { networkStatus: isOnline } = useNetworkContext();
   const checkInInfo = useAppSelector(getCheckInInfo);
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -68,23 +71,33 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
       const err = checkoutApiResponse?.error as unknown;
 
       const errorMessage =
-        (typeof err === 'object' &&
-          err !== null &&
-          'data' in err &&
-          typeof (err as any).data?.message?.message === 'string' &&
-          (err as any).data.message.message) ||
-        'Check-Out Failed';
+        typeof err === 'object' &&
+        err !== null &&
+        'data' in err &&
+        typeof (err as any).data?.message?.message === 'string' &&
+        (err as any).data.message.message;
 
       dispatch(
         showToast({
           canDisplay: true,
-          message: errorMessage,
-          responseStatus: '',
+          message: errorMessage || 'Check-Out Failed',
+          responseStatus: 'error',
           type: ErrorVariants.DANGER,
         })
       );
     }
   }, [checkoutApiResponse]);
+
+  const offlineCheckOutPress = () => {
+    dispatch(
+      addOfflineEvents({
+        type: 'checkout',
+        customer_Id: customerId,
+        timestamp: Date.now(),
+      })
+    );
+    onClose?.();
+  };
 
   return (
     <SwipeableDrawer
@@ -113,7 +126,7 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
 
           <CommonButton
             text={'Yes, Check Out'}
-            onPress={onCheckOutPress}
+            onPress={isOnline ? onCheckOutPress : offlineCheckOutPress}
             buttonStyle={'check-out-modal__confirm-btn'}
             loading={checkoutApiResponse?.isLoading}
             spinnerColor="white"
