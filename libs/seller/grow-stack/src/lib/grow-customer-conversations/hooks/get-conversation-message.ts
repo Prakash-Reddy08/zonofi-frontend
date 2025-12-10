@@ -175,5 +175,6 @@ export const useGetConversationMessage = ({
     msgTime,
     ...template,
     msgId: msgId,
+    msgText,
   };
 };
