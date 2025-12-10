@@ -4,6 +4,7 @@ import {
   ClockInInfo,
   CustomerInfo,
   FieldAutomationConfig,
+  OfflineEvent,
 } from './trip-model';
 import { RootState } from '../root/root-types';
 
@@ -18,6 +19,7 @@ export interface TripState {
     beatPlanScheduleCustomerId: string | null;
     beatPlanScheduleRouteId: string | null;
   };
+  offlineEvents: OfflineEvent[];
 }
 
 export const initialTripState: TripState = {
@@ -33,6 +35,7 @@ export const initialTripState: TripState = {
   },
   checkInInfo: undefined,
   customerInfo: undefined,
+  offlineEvents: [],
 };
 
 export const tripSlice = createSlice({
@@ -73,16 +76,25 @@ export const tripSlice = createSlice({
       state.beatPlanScheduleIds = action.payload;
     },
     updateCheckInInfo(state, action: PayloadAction<CheckInInfo | undefined>) {
-      if (action.payload?.checkInId) {
+      if (action.payload?.checkInId || action.payload?.checkInTime) {
         state.checkInInfo = action.payload;
       } else {
         state.checkInInfo = undefined;
       }
     },
+    addOfflineEvents(state, action: PayloadAction<OfflineEvent>) {
+      state.offlineEvents.push(action.payload);
+    },
+    clearFirstOfflineEvents(state) {
+      state.offlineEvents.shift();
+    },
+    clearAllOfflineEvents(state) {
+      state.offlineEvents = [];
+    },
   },
 });
 
-export const tripReducers = tripSlice.reducer;
+export const tripReducer = tripSlice.reducer;
 
 export const {
   updateClockInInfo,
@@ -90,6 +102,9 @@ export const {
   updateBeatPlanScheduleIds,
   updateCheckInInfo,
   updateCustomerInfo,
+  addOfflineEvents,
+  clearFirstOfflineEvents,
+  clearAllOfflineEvents,
 } = tripSlice.actions;
 
 export const getTripState = (rootState: RootState): TripState =>
@@ -118,4 +133,9 @@ export const getCustomerInfo = createSelector(
 export const getBeatPlanScheduleIds = createSelector(
   getTripState,
   (state) => state.beatPlanScheduleIds
+);
+
+export const getOfflineEvents = createSelector(
+  getTripState,
+  (state) => state.offlineEvents ?? []
 );

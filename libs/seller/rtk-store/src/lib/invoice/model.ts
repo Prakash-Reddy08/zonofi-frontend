@@ -818,6 +818,7 @@ export interface createDispatchNoteReq {
   orderIds?: number[];
   invoiceIds?: string[];
   deliveryDate?: string;
+  channelId?: string;
 }
 export interface createDispatchNoteResponse {
   dispatchDocNumber: string;

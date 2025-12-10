@@ -9,6 +9,7 @@ import {
   CommonButton,
   DateRangeSelector,
   handleShare,
+  handleShareV2,
   SVGS,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
@@ -38,11 +39,12 @@ export const SellerHubLedgerViewScreen = () => {
     onDownloadLedger,
     chips,
     pdfBlob,
+    pdfFile,
   } = useLedgerList();
 
   const { resetRange } = useUrlDateRange();
 
-  console.log('pdfBlob : ', pdfBlob);
+  console.log('pdfBlob, pdfFile : ', pdfBlob, pdfFile);
 
   return (
     <ScreenWrapper
@@ -60,11 +62,11 @@ export const SellerHubLedgerViewScreen = () => {
           {
             icon: <ShareIcon color="#ffffff" />,
             onPress: () => {
-              pdfBlob &&
-                handleShare(
-                  pdfBlob,
-                  `ledger_${customerDetails?.customerName?.replace(/\s+/g, '_')}_${moment().format('YYYY-MM-DD')}`
-                );
+              if (pdfFile) {
+                handleShareV2(pdfFile, () => {
+                  console.log('Post-share callbacks...');
+                });
+              }
             },
           },
         ],

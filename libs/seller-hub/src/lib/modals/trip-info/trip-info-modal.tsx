@@ -5,6 +5,8 @@ import { CommonButton } from '../../components';
 import './trip-info-modal.scss';
 import { TripInfoTaskType } from '../../types';
 import { getCustomerInfo, useAppSelector } from '@zonofi/zono-money-store';
+import { useNetworkContext } from '../../network';
+import { NoInternetView } from '../clock-in/no-internet-view';
 
 interface TripInfoModalProps {
   open: boolean;
@@ -20,6 +22,8 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
   type,
 }) => {
   const customerInfo = useAppSelector(getCustomerInfo);
+  const { networkStatus: isOnline } = useNetworkContext();
+
   const tripInfoConfig = {
     [TripInfoTaskType.NOT_CLOCKED_IN]: {
       image: SVGS.NoClockInIcon,
@@ -53,26 +57,30 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
       PaperProps={{ className: 'trip-info-modal__drawer' }}
     >
       <Box className="trip-info-modal__container">
-        <>
-          <div className="trip-info__pending">
-            <img src={config?.image} width={135} height={135} />
-            <div className="trip-info__required-message">
-              <span className="trip-info__required-message__heading font-semibold">
-                {config?.heading}
-              </span>
-              <br />
-              <span className="trip-info__required-message__sub-heading font-regular">
-                {config?.subHeading}
-              </span>
+        {!isOnline && type === TripInfoTaskType.NOT_CHECKED_OUT ? (
+          <NoInternetView />
+        ) : (
+          <>
+            <div className="trip-info__pending">
+              <img src={config?.image} width={135} height={135} />
+              <div className="trip-info__required-message">
+                <span className="trip-info__required-message__heading font-semibold">
+                  {config?.heading}
+                </span>
+                <br />
+                <span className="trip-info__required-message__sub-heading font-regular">
+                  {config?.subHeading}
+                </span>
+              </div>
             </div>
-          </div>
 
-          <CommonButton
-            text={config?.buttonText}
-            onPress={onPress}
-            buttonStyle={'clockin-modal__confirm-btn'}
-          />
-        </>
+            <CommonButton
+              text={config?.buttonText}
+              onPress={onPress}
+              buttonStyle={'clockin-modal__confirm-btn'}
+            />
+          </>
+        )}
       </Box>
     </SwipeableDrawer>
   );

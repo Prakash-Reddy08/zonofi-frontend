@@ -14,6 +14,7 @@ import {
   Invoice,
   getSearchKey,
   getChannelById,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import { sum } from 'lodash';
@@ -72,6 +73,9 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     props;
   const { theme } = React.useContext(ThemeContext); // Keeping it if required elsewhere
   const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
+
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [note, setNote] = useState('');
   const [amountValue, setAmountValue] = useState(
@@ -246,9 +250,11 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       ...(currentChannel?.id ? { channelId: currentChannel?.id } : {}),
       ...(currentChannel?.customerId ||
       customerDetails?.customerId ||
-      currentChannel?.customerInfo?.id
+      currentChannel?.customerInfo?.id ||
+      selectedCustomerDetails?.id
         ? {
             inviteId:
+              selectedCustomerDetails?.id ||
               customerDetails?.customerId ||
               currentChannel?.customerInfo?.inviteId ||
               currentChannel?.customerId,

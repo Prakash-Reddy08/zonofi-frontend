@@ -118,24 +118,6 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
     nonPlatformCustomerData?.phoneNumber || ''
   );
 
-  const selectActionButtonText = useMemo(() => {
-    if (openAddMemberDrawer?.type === 'edit') {
-      return 'Update Contact';
-    }
-
-    console.log(actionDrawer, 'return the actionDrawer');
-    switch (type) {
-      case ChatActionType.CREATE_ORDER:
-        return 'Select & Create Order';
-      case ChatActionType.SEND_LEDGER:
-        return 'Select & Send Ledger';
-      case ChatActionType.SEND_INVOICES:
-        return 'Select & Send Invoices';
-      default:
-        return 'Select & Add Customer';
-    }
-  }, [type, openAddMemberDrawer]);
-
   const suggestedCustomers = useMemo(() => {
     if (
       !currentChannel?.customers ||
@@ -530,7 +512,11 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
         // />
 
         customerCode: customerItem.distributorCode || '-',
-        address: physicalAddress?.address1 ?? '-',
+        address: (
+          <span className="address-cell primary-font-regular">
+            {physicalAddress.address1 || '-'}
+          </span>
+        ),
         action: (
           <div
             className="team-member-action"
@@ -572,7 +558,7 @@ export const AddMemberToGroupDrawer: React.FC<AddMemberToGroupDrawerProps> = ({
             }}
           >
             <GetString
-              text={selectActionButtonText}
+              text={'Select'}
               fontStyle="semibold"
               fontSize="14px"
               fontColor="#32a7e8"

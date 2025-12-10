@@ -40,4 +40,5 @@ export const WEBROUTES = {
   CATALOG_TOOL: '/catalog-tool',
   PAYMENT_ADVICE: '/payment-advice',
   PAYMENTS: '/payments',
+  PAYMENT: '/payment',
 };
