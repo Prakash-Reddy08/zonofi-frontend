@@ -3,6 +3,8 @@ import {
   clearSimulatorData,
   dispatch,
   getCustomer,
+  getWorkspaceId,
+  logOut,
   persistor,
   store,
   updateTypebotCustomerId,
@@ -42,6 +44,7 @@ const Simulator = () => {
   // Use the custom hook to get iframe parameters
   const customerDetails = getCustomer(store.getState());
   const { urlParams } = useIframeParams();
+  const currentWorkspaceId = getWorkspaceId(store.getState());
 
   // const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
   const workspaceId = urlParams?.workspaceId;
@@ -59,6 +62,9 @@ const Simulator = () => {
 
   useEffect(() => {
     if (workspaceId) {
+      if (currentWorkspaceId !== workspaceId) {
+        dispatch(logOut());
+      }
       dispatch(updateWorkspaceId(workspaceId || ''));
     }
     if (typebotId) {
