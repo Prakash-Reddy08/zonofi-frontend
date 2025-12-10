@@ -7,7 +7,7 @@
   background: #132c45;
   box-shadow: 0 1px 0 0 rgba(179, 125, 125, 0.12);
   // padding: 4px;
-  max-width: 250px;
+  max-width: 310px;
   box-sizing: border-box;
   // position: relative;
 
@@ -199,7 +199,7 @@
   .button-container {
     display: flex;
     flex-direction: column;
-
+    width: 100%;
     button.template-button {
       border: none;
       border-top: 1px solid #dcdfe4;
@@ -337,9 +337,17 @@
 .message-template-tag-action {
   display: flex;
   padding: 6px;
+  gap: 4px;
   align-items: center;
-  gap: 6px;
   align-self: stretch;
-  background-color: #132C45;
-  border-radius: '0px 0px 4px 4px'
+  background-color: #132c45;
+  border-radius: '0px 0px 4px 4px';
+}
+.action-btn-media {
+  font-size: 11px;
+}
+@media (max-width: 1441px) {
+  .action-btn {
+    font-size: 14px;
+  }
 }
