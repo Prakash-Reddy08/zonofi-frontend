@@ -84,11 +84,18 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   );
 };
 
-const ThreadTagsList: React.FC<{ tags: ThreadTagListItem[] }> = ({ tags }) => {
-  const moreTags = useMemo(() => (tags || []).slice(2), [tags]);
+const ThreadTagsList: React.FC<{
+  conversationTags: ThreadTagListItem[];
+  tags: ThreadTagListItem[];
+}> = ({ conversationTags, tags }) => {
+  let tagsToRender = tags;
+  if (conversationTags && conversationTags.length > 0) {
+    tagsToRender = conversationTags;
+  }
+  const moreTags = useMemo(() => (tagsToRender || []).slice(2), [tagsToRender]);
   return (
     <div className="tags-list">
-      {(tags || []).slice(0, 2).map((item, index) => (
+      {(tagsToRender || []).slice(0, 2).map((item, index) => (
         <ThreadTag {...item} key={index} isMarginTop={true} />
       ))}
       {moreTags?.length > 0 && <MoreThreadsTags tags={moreTags} />}
@@ -155,7 +162,10 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
     customerName,
     customerId,
     id: threadId,
+    conversationTags,
   } = tab || {};
+
+  console.log(conversationTags, tab, 'conversationTags i am the key');
 
   const unreadMessages = useAppSelector(getChannelUnreadMesssageCount(tab?.id));
   const dateTime = useMemo(
@@ -251,7 +261,13 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
           {dateTime}
         </div>
       </div>
-      {threadTags?.length > 0 && <ThreadTagsList tags={threadTags} />}
+      {((threadTags?.length ?? 0) > 0 ||
+        (conversationTags?.length ?? 0) > 0) && (
+        <ThreadTagsList
+          conversationTags={conversationTags || []}
+          tags={threadTags}
+        />
+      )}
     </div>
   );
 };

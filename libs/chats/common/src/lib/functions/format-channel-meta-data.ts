@@ -182,6 +182,116 @@ export const getCustomerTagList = (
   }));
 };
 
+const conversationTagsColorMap: Record<
+  string,
+  {
+    color: string;
+    backgroundColor: string;
+  }
+> = {
+  // Order related tags
+  create_order: {
+    color: '#8c5e00',
+    backgroundColor: '#fff3dc',
+  },
+  modify_order: {
+    color: '#8c5e00',
+    backgroundColor: '#fff3dc',
+  },
+  cancel_order: {
+    color: '#cc6600',
+    backgroundColor: '#ffe6d9',
+  },
+  order_enquiry: {
+    color: '#8c5e00',
+    backgroundColor: '#fff3dc',
+  },
+  // Enquiry related tags
+  product_enquiry: {
+    color: '#0099cc',
+    backgroundColor: '#d9e9ff',
+  },
+  delivery_enquiry: {
+    color: '#370085',
+    backgroundColor: '#e8d8ff',
+  },
+  // Inventory related tags
+  stock_update: {
+    color: '#006666',
+    backgroundColor: '#d6f4f4',
+  },
+  // Pricing/Negotiation tags
+  negotiation: {
+    color: '#996600',
+    backgroundColor: '#fff0d9',
+  },
+  discount: {
+    color: '#996600',
+    backgroundColor: '#fff0d9',
+  },
+  // Payment related tags
+  payment: {
+    color: '#186846',
+    backgroundColor: '#def8ed',
+  },
+  // Invoice related tags
+  invoice: {
+    color: '#00398c',
+    backgroundColor: '#dbe9ff',
+  },
+  // Accounting tags
+  ledger: {
+    color: '#004d66',
+    backgroundColor: '#d9f0f7',
+  },
+  // Return/Refund tags
+  return: {
+    color: '#8c3900',
+    backgroundColor: '#ffe6d9',
+  },
+  credit_note: {
+    color: '#8c3900',
+    backgroundColor: '#ffe6d9',
+  },
+  refund: {
+    color: '#8c3900',
+    backgroundColor: '#ffe6d9',
+  },
+  // Support related tags
+  issue: {
+    color: '#cc0000',
+    backgroundColor: '#ffe6e6',
+  },
+  support_request: {
+    color: '#cc0000',
+    backgroundColor: '#ffe6e6',
+  },
+  query: {
+    color: '#005c99',
+    backgroundColor: '#d9ecf7',
+  },
+};
+
+export const convertConversationTagsToThreadTagList = (
+  conversationTags: string[]
+): ThreadTagListItem[] => {
+  return conversationTags.map((tag) => {
+    // Convert snake_case to Start Case (e.g., "create_order" -> "Create Order")
+    const formattedText = startCase(tag.replace(/_/g, ' '));
+
+    // Get color from map or use default
+    const colorData = conversationTagsColorMap[tag] || {
+      color: '#666666',
+      backgroundColor: '#f0f0f0',
+    };
+
+    return {
+      text: formattedText,
+      ...colorData,
+    };
+  });
+};
+
 const issueStatusMap: Partial<Record<IssueStatus, ThreadTagListItem>> = {
   [IssueStatus.CLOSED]: {
     text: 'Closed',
