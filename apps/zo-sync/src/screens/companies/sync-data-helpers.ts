@@ -537,6 +537,14 @@ export const handleTrialBalanceOnce = async (
           latestPref?.settings?.companyNamePrev || '',
           latestPref?.settings?.companyGuidPrev || ''
         );
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...latestPref,
+          settings: {
+            ...(latestPref?.settings || {}),
+            isTrialBalanceSynced: true,
+          },
+        });
       });
   }
 
