@@ -9,7 +9,7 @@ export default createViteConfig({
 
   server: {
     port: 4209,
-    host: 'localhost',
+    host: true,
     cors: true,
     hmr: true,
     watch: {

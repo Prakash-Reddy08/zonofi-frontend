@@ -5,12 +5,14 @@ import {
   CustomInputTextArea,
   CustomSwipeableDrawer,
   WhatsappChatMenu,
+  ZoTooltip,
 } from './components';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { WhatsappChatSimulator } from './components/whatspp-chat-simulator/whatsapp-chat-simulator';
 import { ZonoMoneySimulator } from '../../zono-money-simulator/zono-money-simulator';
 import { SimulatorScreenEnum } from '../../common/interface';
 import { useWidgetContext } from './hooks/widget-context-provider';
+import { isColorDark } from '@zonofi/simulator-common';
 
 export const MobileWhatsappSimulator: React.FC = () => {
   const {
@@ -46,16 +48,30 @@ export const MobileWhatsappSimulator: React.FC = () => {
         className="profile-bar"
         style={{ background: chatWidgetTheme?.branding?.primaryColor }}
       >
-        <img
-          src={
-            chatWidgetTheme?.branding?.homeScreenLogo ?? JTBD_PNGS.ProfileIcon
-          }
-          alt=""
-          className="profile-bar-icon"
-        />
-        <div className="profile-bar-details">
-          <span className="details-heading tertiary-font-bold">{firmName}</span>
-        </div>
+        <ZoTooltip
+          title={firmName}
+          arrowDirection="bottom"
+          theme="dark"
+          hideIcon={true}
+        >
+          <img
+            src={
+              chatWidgetTheme?.branding?.homeScreenLogo ?? JTBD_PNGS.ProfileIcon
+            }
+            alt=""
+            className="profile-bar-icon"
+          />
+        </ZoTooltip>
+        <span
+          className="profile-details-heading tertiary-font-bold"
+          style={{
+            color: isColorDark(chatWidgetTheme?.branding?.primaryColor)
+              ? '#fff'
+              : '#000',
+          }}
+        >
+          {firmName}
+        </span>
       </div>
       <div
         className="mobile-whatsapp-simulator-body"

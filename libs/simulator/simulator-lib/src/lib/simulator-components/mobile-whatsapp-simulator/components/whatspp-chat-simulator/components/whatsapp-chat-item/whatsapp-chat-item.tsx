@@ -44,7 +44,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     variant,
     buttons,
     template,
-    userName,
     msgId,
     bannerData,
     msgType,
@@ -69,13 +68,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   >([]);
 
   const inputRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
-
-  const senderName = useMemo(() => {
-    if (customBotName?.isCustom) {
-      return customBotName.name;
-    }
-    return userName;
-  }, [customBotName, userName]);
 
   useEffect(() => {
     if (inputs && inputs.length > 0) {
@@ -168,9 +160,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               }
         }
       >
-        {variant === 'sender' && (
+        {variant === 'sender' && customBotName?.isCustom && (
           <span className="whatsapp-chat-item-name tertiary-font-semibold">
-            {senderName}
+            {customBotName.name}
           </span>
         )}
         {renderedComponents}
@@ -184,16 +176,18 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 <div key={index} className="input-item tertiary-font-regular">
                   <CustomInputTextArea
                     minRows={1}
-                    maxRows={4}
+                    maxRows={isPhoneNumber ? 1 : 4}
                     adornmentPosition="bottom"
                     onChange={() => {}}
                     value={
-                      inputValues[index]?.slice(
-                        0,
-                        mobileNumberDigitsLimits[
-                          selectedCountry?.code || 'IN'
-                        ][1]
-                      ) || ''
+                      isPhoneNumber
+                        ? inputValues[index]?.slice(
+                            0,
+                            mobileNumberDigitsLimits[
+                              selectedCountry?.code || 'IN'
+                            ][1]
+                          ) || ''
+                        : inputValues[index] || ''
                     }
                     {...(isPhoneNumber
                       ? {
@@ -372,6 +366,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     ref={(el) => {
                       inputRefs.current[index] = el;
                     }}
+                    inputTextAreaStyle={{ resize: 'none' }}
                     focusInput={
                       index === inputs.findIndex((inp) => !inp.hideInput)
                     }

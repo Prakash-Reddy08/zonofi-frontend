@@ -1,0 +1,98 @@
+@use '../variables.scss';
+
+.zoTooltip {
+  display: flex;
+  align-items: center;
+  .zo-tooltip__button {
+    border-radius: 50px;
+    background: var(--text-black-p-white);
+    min-width: auto;
+    padding: 0;
+    margin: 0;
+    position: absolute;
+    right: 12px;
+    top: 54%;
+    z-index: 99;
+    color: var(--text-black-grey6);
+    line-height: 16px;
+    font-size: 12px;
+    font-family: 'Segoe-UI-VF';
+    border: 1px solid var(--text-black-grey6);
+    box-shadow: none;
+    width: 16px;
+    height: 16px;
+    text-transform: lowercase;
+  }
+  .zo-tooltip__button:hover {
+    background-color: var(--primary-cyan-prim-c2);
+    box-shadow: none;
+  }
+}
+.zo-tooltip__content {
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  gap: 10px;
+  .infoicon {
+    width: 16px !important;
+    height: 16px !important;
+    margin-top: 2px;
+  }
+}
+.zo-tooltip__tooltip {
+  //   background-color: var(--text-black-black7) !important;
+  //   color: var(--text-black-p-white) !important;
+  font-size: 14px !important;
+  line-height: 20px;
+  padding: 12px !important;
+  border-radius: 4px;
+  font-family: 'Segoe-UI-VF' !important;
+}
+
+.zo-tooltip__tooltip--dark {
+  background-color: var(--text-black-black7) !important;
+  color: var(--text-black-p-white) !important;
+  border: 1px solid var(--text-black-grey4);
+  box-shadow: 2px 4px 10px var(--text-black-grey4);
+}
+
+.zo-tooltip__tooltip--light {
+  background-color: var(--text-black-p-white) !important;
+  color: var(--text-black-p-black) !important;
+  border: 1px solid var(--text-black-grey4);
+  box-shadow: 2px 4px 10px var(--text-black-grey4);
+}
+
+.zo-tooltip__arrow--dark {
+  color: var(--text-black-black7) !important;
+}
+
+.zo-tooltip__arrow--light {
+  color: var(--text-black-grey4) !important;
+}
+
+.zo-tooltip__content--dark .infoicon {
+  color: var(--text-black-p-white) !important;
+}
+
+.zo-tooltip__content--light .infoicon {
+  color: var(--text-black-p-black) !important;
+}
+
+// .zo-tooltip__arrow {
+//   color: var(--text-black-black7) !important;
+// }
+
+// Font Family
+.font-regular {
+  font-family: 'Segoe-UI-VF';
+  font-weight: 400;
+}
+.font-semiBold {
+  font-family: 'Segoe-UI-SemiBold';
+  font-weight: 600;
+}
+.font-bold {
+  font-family: 'Segoe-UI-Bold';
+  font-weight: 700;
+}

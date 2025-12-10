@@ -62,9 +62,9 @@ const Simulator = () => {
 
   useEffect(() => {
     if (workspaceId) {
-      if (currentWorkspaceId !== workspaceId) {
-        dispatch(logOut());
-      }
+      // if (currentWorkspaceId !== workspaceId) {
+      //   dispatch(logOut());
+      // }
       dispatch(updateWorkspaceId(workspaceId || ''));
     }
     if (typebotId) {
