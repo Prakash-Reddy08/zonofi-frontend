@@ -41,4 +41,5 @@ export const WEBROUTES = {
   PAYMENT_ADVICE: '/payment-advice',
   PAYMENTS: '/payments',
   PAYMENT: '/payment',
+  LEDGER: '/ledger',
 };

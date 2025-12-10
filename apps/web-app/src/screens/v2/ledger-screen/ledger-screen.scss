@@ -1,0 +1,15 @@
+.ledger-screen {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  min-height: 100vh;
+  gap: 0px !important;
+
+  &-header-category-container {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    z-index: 20;
+    top: 0;
+  }
+}
