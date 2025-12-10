@@ -126,10 +126,12 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
           .then((presignedUrl) => {
             createDispatchNote({
               id: createDispatchNoteRes?.data?.id,
-              inviteId: currentChannel.customerId || '',
+              channelId: currentChannel?.id || '',
+              inviteId:
+                selectedCustomer?.id || currentChannel?.customerId || '',
               workspaceId: workspaceId,
               dispatchDocNumber: createDispatchNoteRes?.data.dispatchDocNumber,
-              dispatchDate: dispatchNoteData.dispatchDate,
+              dispatchDate: dispatchNoteData.dispatchDate?.slice(0, 10),
               type: getDispatchNoteEnum(),
               docs: {
                 [getDispatchNoteEnum()]: presignedUrl,
