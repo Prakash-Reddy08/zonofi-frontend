@@ -63,7 +63,7 @@ export const useGetConversationMessage = ({
     sId,
     media: msgMedia = [],
     fileUrl,
-    _id: msgId,
+    _id: msgId = '',
     cId: channelId,
   } = message || {};
 
@@ -174,6 +174,7 @@ export const useGetConversationMessage = ({
     isSeller,
     msgTime,
     ...template,
-    msgId: message._id,
+    msgId: msgId,
+    msgText,
   };
 };
