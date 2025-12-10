@@ -15,6 +15,8 @@ import {
   getUserData,
   updateSelectedErpType,
   useGetErpColumnMappingMutation,
+  useSyncWorkspaceMutation,
+  useLazyGetSyncWorkspaceQuery,
 } from '@zonofi/sync-store';
 import _, { isEmpty } from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
@@ -28,6 +30,8 @@ import {
   SupportedLanguage,
   CountryCode,
 } from '@zonofi/i18n';
+import { formatSyncDateForPreferences } from '@zonofi/sync-components';
+import { processSyncSettingsAndUpdatePreferences } from '../helper/utils';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -56,6 +60,10 @@ export const Login: React.FC = () => {
   const [erpSettings] = useLazyGetErpSyncSettingsQuery();
   const userDetails = useAppSelector(getUserData);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  const [syncWorkspace] = useSyncWorkspaceMutation();
+  const [getSyncWorkspace] = useLazyGetSyncWorkspaceQuery();
+  const userData = useAppSelector(getUserData);
+  const sellerWorkspaceId = userData.workspaceId;
 
   const onSubmit = async () => {
     setShow(true);
@@ -178,6 +186,69 @@ export const Login: React.FC = () => {
     }
   };
 
+  const handlePreferenceFile = async () => {
+    try {
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+      const workspaceId = preferences?.userData?.workspaceId;
+
+      const response = await getSyncWorkspace({
+        params: {
+          sellerWorkspaceId: workspaceId || sellerWorkspaceId,
+        },
+      }).unwrap();
+
+      const responseWithAny = response as any;
+      const syncSettings = responseWithAny?.syncSettings;
+
+      if (!syncSettings) {
+        console.log('empty sync settings');
+        return;
+      }
+
+      const { updatedPreferences } = processSyncSettingsAndUpdatePreferences(
+        syncSettings,
+        preferences
+      );
+
+      let finalPreferences = updatedPreferences;
+
+      // Update startDate from syncDate if present
+      if (responseWithAny?.syncDate) {
+        const { formattedDate } = formatSyncDateForPreferences(
+          responseWithAny.syncDate
+        );
+        finalPreferences = {
+          ...finalPreferences,
+          settings: {
+            ...finalPreferences.settings,
+            startDate: formattedDate,
+          },
+        };
+      }
+
+      if (syncSettings?.salesOrderDate) {
+        const rawSalesOrderDate = syncSettings.salesOrderDate;
+        finalPreferences = {
+          ...finalPreferences,
+          settings: {
+            ...finalPreferences.settings,
+            salesOrderDate: rawSalesOrderDate,
+          },
+        };
+      }
+
+      // @ts-ignore
+      await window.electron.setPreferences(finalPreferences).catch((err) => {
+        console.error('Failed to update preferences:', err);
+      });
+
+      setUserPref(finalPreferences);
+    } catch (error) {
+      console.error('Error fetching sync workspace data:', error);
+    }
+  };
+
   useEffect(() => {
     if (response?.data?.mobile?.message) {
       setError(response?.data?.mobile?.message);
@@ -190,11 +261,86 @@ export const Login: React.FC = () => {
     }
   }, [verifyOtpResponse]);
 
+  const handleSyncWorkspace = async () => {
+    try {
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+
+      const customerStartDate = preferences?.settings?.customerStartDate;
+      const voucherCustomerStartDate =
+        preferences?.settings?.voucherCustomerStartDate;
+      const workspaceId = preferences?.userData?.workspaceId;
+      let startDate = preferences?.settings?.startDate;
+
+      if (!startDate) {
+        const localSyncDate = customerStartDate || voucherCustomerStartDate;
+
+        if (localSyncDate) {
+          startDate = localSyncDate;
+        } else if (workspaceId) {
+          try {
+            console.log('Fetching syncDate from API...');
+            const syncResponse = await getSyncWorkspace({
+              params: {
+                sellerWorkspaceId: workspaceId,
+              },
+            }).unwrap();
+
+            if (syncResponse?.syncDate) {
+              const { formattedDate } = formatSyncDateForPreferences(
+                syncResponse.syncDate
+              );
+              startDate = formattedDate;
+              console.log('Fetched syncDate from API:', startDate);
+            }
+          } catch (apiError) {
+            console.error('Failed to fetch syncDate from API:', apiError);
+          }
+        }
+
+        if (startDate) {
+          const updatedPreferences = {
+            ...preferences,
+            settings: {
+              ...(preferences?.settings || {}),
+              startDate: startDate,
+            },
+          };
+
+          // @ts-ignore
+          await window.electron
+            .setPreferences(updatedPreferences)
+            .then(() =>
+              console.log('startDate saved in preferences:', startDate)
+            )
+            .catch((err) =>
+              console.error('Failed to update startDate in preferences:', err)
+            );
+        }
+      }
+
+      // // If we have a startDate, sync the workspace
+      if (startDate && workspaceId) {
+        await syncWorkspace({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            syncDate: startDate,
+          },
+        }).unwrap();
+
+        console.log('Workspace sync completed successfully');
+      }
+    } catch (error) {
+      console.error('Error syncing workspace:', error);
+    }
+  };
+
   const fetchWorkspacesData = async () => {
     try {
       const responsed = await fetchWorkspaces();
 
-      // Update i18n config from fetched workspace details
       try {
         const ws = responsed?.data?.[0];
         if (ws) {
@@ -214,7 +360,8 @@ export const Login: React.FC = () => {
         !_.isEmpty(userDetails.workspaceId)
       ) {
         fetchBatchDetails(userDetails.workspaceId);
-        // fetchAndHandleWorkspaces();
+        await handleSyncWorkspace();
+        await handlePreferenceFile();
       } else {
         setWorkError('User Does Not Exist');
       }
@@ -350,12 +497,16 @@ export const Login: React.FC = () => {
 
       // @ts-ignore
       window.electron
-        .setPreferences({
-          ...userPref,
-          userData: {
-            ...verifyOtpResponse.data,
-            code: workspaceCode,
-          },
+        ?.getPreferences()
+        ?.then((pref) => {
+          // @ts-ignore
+          return window.electron.setPreferences({
+            ...pref,
+            userData: {
+              ...verifyOtpResponse.data,
+              code: workspaceCode,
+            },
+          });
         })
         .then((res) => console.log(res))
         .catch((err) => console.error('Error setting preferences:', err));

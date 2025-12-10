@@ -10,10 +10,12 @@ import {
   useErpFileUploadMutation,
   useGetErpColumnMappingMutation,
   useGetSalesOrdersMutation,
+  useSyncWorkspaceMutation,
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
-import { convertToString } from '../helper/utils';
+import { convertToString, callSyncWorkspace } from '../helper/utils';
 import { toMajorCurrency } from '@zonofi/common';
+import { getCurrentTimestamp } from '../companies/sync-data-helpers';
 
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -31,6 +33,7 @@ export const useSyncNowCustom = () => {
   const config = useAppSelector(getSettingsPreference);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isOrder, setIsOrder] = useState(false);
+  const [syncWorkspace] = useSyncWorkspaceMutation();
 
   const [status, setStatus] = useState('');
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
@@ -171,6 +174,7 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncDivisions &&
       !configData?.settings?.isSyncTrialBalance &&
       !configData?.settings?.isSyncOrderInbound &&
+      !configData?.settings?.isSyncDispatchInbound &&
       !configData?.settings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
@@ -193,6 +197,7 @@ export const useSyncNowCustom = () => {
         'DIVISION_MASTER',
         'TRIALBALANCE_MASTER',
         'ORDER_INBOUND',
+        'DISPATCH_INBOUND',
       ];
 
       const mappedMasters = allMasters.filter(
@@ -211,6 +216,7 @@ export const useSyncNowCustom = () => {
         DIVISION_MASTER: 'Division',
         TRIALBALANCE_MASTER: 'Trial Balance',
         ORDER_INBOUND: 'Order_Inbound',
+        DISPATH_INBOUND: 'Dispatch_Inbound',
       };
 
       const missingMasters = [
@@ -241,6 +247,9 @@ export const useSyncNowCustom = () => {
         configData?.settings?.isSyncOrderInbound &&
           !mappedMasters.includes('ORDER_INBOUND') &&
           'ORDER_INBOUND',
+        configData?.settings?.isSyncDispatchInbound &&
+          !mappedMasters.includes('DISPATCH_INBOUND') &&
+          'DISPATCH_INBOUND',
       ].filter(Boolean);
 
       // @ts-ignore
@@ -302,7 +311,8 @@ export const useSyncNowCustom = () => {
                 workspaceId: sellerWorkspaceIdUserData || workspaceId,
                 body: formData,
               });
-              toast.success(`Upload successful`);
+              toast.success(`Uploaded successfully`);
+              callSyncWorkspace(syncWorkspace, getCurrentTimestamp);
               uploadLogFiles();
             } else {
               toast.warn(`Sync failed! No files found in the selected folder`);

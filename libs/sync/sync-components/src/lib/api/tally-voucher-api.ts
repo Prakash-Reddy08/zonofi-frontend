@@ -1,8 +1,6 @@
 import { toast } from 'react-toastify';
 import {
   tallyInvoicesGroupRequestPayload,
-  tallyCustomersGroupRequestPayload,
-  replaceSpecialCharsForNameTags,
   extractVoucherTypesForParents,
   generateRanges,
 } from '../helpers/constants';
@@ -12,17 +10,12 @@ import {
   getTallyVouchersWithAlterId,
   getTallyVouchersWithinAlterIds,
 } from '../helpers/tally-voucher-payload';
-import { getTallyTrailBalanceWithDateRange } from '../helpers/tally-customer-payload';
 import {
   replaceXmlSpecialCharacters,
   extractLedgerNamesFromVouchers,
-  addTrialBalanceTags,
   addVoucherTags,
-  combineCustomerGroupsAndTrialBalance,
   replaceSpecialCharacters,
   sanitizeCompanyName,
-  formatDate,
-  formatDateVoucherDate,
 } from '../helpers/xml-helpers';
 
 const hasVoucher = (response: string) =>
@@ -32,13 +25,6 @@ const hasVoucher = (response: string) =>
     response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
   );
 
-const hasLedger = (response: string) =>
-  response &&
-  /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
-  /<(LEDGERNAME|LEDGER)\b[^>]*>/.test(
-    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
-  );
-
 interface TallyVoucherAPIProps {
   VOUCHERS_ALTERID: string;
   hostname: string;
@@ -49,20 +35,7 @@ interface TallyVoucherAPIProps {
   voucherInterval: number;
   companyName?: string;
   companyGuid?: string;
-  voucherStartDate?: string;
-}
-
-interface TallyVoucherAPIProps {
-  VOUCHERS_ALTERID: string;
-  hostname: string;
-  workspaceId: string;
-  fromDate: string;
-  toDate: string;
-  uploadVoucherDataCallback: (data: any) => Promise<any>;
-  voucherInterval: number;
-  companyName?: string;
-  companyGuid?: string;
-  voucherStartDate?: string;
+  startDate?: string;
 }
 
 export const TallyVoucherAPI = async ({
@@ -75,15 +48,13 @@ export const TallyVoucherAPI = async ({
   voucherInterval,
   companyName,
   companyGuid,
-  voucherStartDate,
+  startDate,
 }: TallyVoucherAPIProps) => {
   let voucherGroupsResponse = null;
   let vouchersResponse = null;
   let voucherTypeNames = null;
   let voucherGroupsResponseafter = null;
   let uploadedBatches = 0;
-
-  const ledgerNamesSet = new Set<string>();
 
   // @ts-ignore
   const preferences = await window.electron?.getPreferences();
@@ -255,13 +226,6 @@ export const TallyVoucherAPI = async ({
 
               if (hasVoucher(vouchersResponse)) {
                 console.log('hasVoucher', hasVoucher(vouchersResponse));
-
-                const batchLedgerNames =
-                  extractLedgerNamesFromVouchers(vouchersResponse);
-                batchLedgerNames.forEach((ledgerName) => {
-                  ledgerNamesSet.add(ledgerName);
-                });
-                console.log('Ledger names set size:', ledgerNamesSet.size);
 
                 await uploadVoucherDataCallback(combinedXmlData);
 
@@ -446,13 +410,6 @@ export const TallyVoucherAPI = async ({
               console.log('combinedXmlData: ', combinedXmlData);
 
               if (hasVoucher(vouchersResponse)) {
-                const batchLedgerNames =
-                  extractLedgerNamesFromVouchers(vouchersResponse);
-                batchLedgerNames.forEach((ledgerName) => {
-                  ledgerNamesSet.add(ledgerName);
-                });
-                console.log('Ledger names set size:', ledgerNamesSet.size);
-
                 await uploadVoucherDataCallback(combinedXmlData);
                 // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
 
@@ -499,117 +456,6 @@ export const TallyVoucherAPI = async ({
       console.log(
         'voucherGroupsResponseAfterReplacement',
         voucherGroupsResponse
-      );
-    }
-
-    let trialBalanceResponse = null;
-    let customerGroupsResponse = null;
-    if (ledgerNamesSet.size > 0) {
-      console.log('Total ledger names collected:', ledgerNamesSet.size);
-
-      console.log('Making customer groups call...');
-      console.log(
-        'Request Payload Customer Groups: ',
-        tallyCustomersGroupRequestPayload(replacedCompanyName)
-      );
-
-      //@ts-ignore
-      customerGroupsResponse = await window.electron.getCustomerGroups({
-        hostname,
-        xmlReqData: tallyCustomersGroupRequestPayload(replacedCompanyName),
-        workspaceId: pref?.userData?.workspaceId,
-        companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
-      });
-      console.log('customerGroupsResponse: ', customerGroupsResponse);
-
-      if (customerGroupsResponse) {
-        customerGroupsResponse = await replaceXmlSpecialCharacters(
-          customerGroupsResponse
-        );
-        console.log(
-          'customerGroupsResponseAfterReplacement',
-          customerGroupsResponse
-        );
-      }
-
-      let trialBalanceDate;
-
-      if (
-        VOUCHERS_ALTERID &&
-        VOUCHERS_ALTERID !== undefined &&
-        VOUCHERS_ALTERID > '0'
-      ) {
-        trialBalanceDate = formatDate(new Date());
-
-        console.log(
-          'Using current date for trial balance (VOUCHER_ALTERID exists):',
-          trialBalanceDate
-        );
-      } else {
-        trialBalanceDate = voucherStartDate
-          ? formatDateVoucherDate(voucherStartDate)
-          : formatDate(new Date());
-
-        console.log(
-          'Using voucherStartDate or current date for trial balance:',
-          trialBalanceDate
-        );
-      }
-
-      const ledgerNames = Array.from(ledgerNamesSet);
-      console.log('Calling Trial Balance API with date:', trialBalanceDate);
-      console.log('Using ledger names:', ledgerNames);
-
-      const trailBalancePayload = getTallyTrailBalanceWithDateRange(
-        trialBalanceDate,
-        formatDate(new Date()),
-        ledgerNames,
-        replacedCompanyName
-      );
-
-      console.log('trailBalancePayload: ', trailBalancePayload);
-
-      //@ts-ignore
-      trialBalanceResponse = await window.electron.getTrailBalance({
-        hostname,
-        xmlReqData: trailBalancePayload,
-        workspaceId: pref?.userData?.workspaceId,
-      });
-      console.log('trialBalanceResponse: ', trialBalanceResponse);
-
-      if (trialBalanceResponse) {
-        trialBalanceResponse = await replaceSpecialCharsForNameTags(
-          trialBalanceResponse
-        );
-        console.log(
-          'trialBalanceResponseAfterReplacement',
-          trialBalanceResponse
-        );
-
-        if (hasLedger(trialBalanceResponse)) {
-          const modifiedTrialBalanceResponse = addTrialBalanceTags(
-            trialBalanceResponse,
-            trialBalanceDate
-          );
-          console.log(
-            'Modified trial balance response with tags:',
-            modifiedTrialBalanceResponse
-          );
-
-          const combinedResponse = combineCustomerGroupsAndTrialBalance(
-            customerGroupsResponse,
-            modifiedTrialBalanceResponse
-          );
-          console.log('Combined response:', combinedResponse);
-
-          await uploadVoucherDataCallback(combinedResponse);
-        } else {
-          console.log('Empty trial balance response...');
-        }
-      }
-    } else {
-      console.log(
-        'No ledger names collected from voucher processing, skipping trial balance call'
       );
     }
 

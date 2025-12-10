@@ -1,5 +1,8 @@
 import { Parser, Builder } from 'xml2js';
 import { decodeXML, encodeXML } from 'entities';
+import moment from 'moment';
+import { getTallyTrailBalanceWithDateRange } from './tally-customer-payload';
+import { replaceSpecialCharsForNameTags } from './constants';
 
 const shouldSanitizeTag = (tagName: string): boolean => /NAME/i.test(tagName);
 
@@ -109,6 +112,73 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
     // Fallback to regex if DOMParser fails
     console.log('Trying regex fallback due to parsing error...');
     const ledgerNameRegex = /<LEDGERNAME[^>]*>([^<]+)<\/LEDGERNAME>/gi;
+    let match;
+
+    while ((match = ledgerNameRegex.exec(xmlData)) !== null) {
+      const ledgerName = match[1].trim();
+      if (ledgerName) {
+        ledgerNamesSet.add(ledgerName);
+      }
+    }
+
+    return Array.from(ledgerNamesSet);
+  }
+};
+
+export const extractLedgerNamesFromCustomers = (xmlData: string): string[] => {
+  const ledgerNamesSet = new Set<string>();
+
+  try {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+
+    const parseError = xmlDoc.getElementsByTagName('parsererror');
+    if (parseError.length > 0) {
+      throw new Error('XML parsing failed with DOMParser');
+    }
+
+    const ledgerNodes = xmlDoc.getElementsByTagName('LEDGER');
+    console.log('Found LEDGER count:', ledgerNodes.length);
+
+    for (let i = 0; i < ledgerNodes.length; i++) {
+      const ledger = ledgerNodes[i];
+      const nameElement = ledger.getElementsByTagName('NAME')[0];
+
+      if (nameElement) {
+        const ledgerName = nameElement.textContent?.trim();
+        if (ledgerName) {
+          ledgerNamesSet.add(ledgerName);
+        }
+      }
+    }
+
+    if (ledgerNamesSet.size === 0) {
+      console.log(
+        'No ledger names found with DOMParser, trying regex fallback...'
+      );
+      const ledgerNameRegex = /<NAME[^>]*>([^<]+)<\/NAME>/gi;
+      let match;
+
+      while ((match = ledgerNameRegex.exec(xmlData)) !== null) {
+        const ledgerName = match[1].trim();
+        if (ledgerName) {
+          ledgerNamesSet.add(ledgerName);
+        }
+      }
+    }
+
+    const result = Array.from(ledgerNamesSet);
+    console.log(
+      'Total unique ledger names found from customers:',
+      result.length
+    );
+    return result;
+  } catch (error) {
+    console.error('Error parsing XML: ', error);
+
+    // Fallback to regex if DOMParser fails
+    console.log('Trying regex fallback due to parsing error...');
+    const ledgerNameRegex = /<NAME[^>]*>([^<]+)<\/NAME>/gi;
     let match;
 
     while ((match = ledgerNameRegex.exec(xmlData)) !== null) {
@@ -236,7 +306,11 @@ export const addStockItemTags = (xmlResponse: string): string => {
   }
 };
 
-export const addLedgerTags = (xmlResponse: string): string => {
+export const addLedgerTags = (
+  xmlResponse: string,
+  fromDate?: string,
+  toDate?: string
+): string => {
   try {
     const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
     const match = dataCollectionRegex.exec(xmlResponse);
@@ -246,7 +320,25 @@ export const addLedgerTags = (xmlResponse: string): string => {
       const beforeData = xmlResponse.substring(0, dataTagEnd);
       const afterData = xmlResponse.substring(dataTagEnd);
 
-      const tagsToInsert = `<TYPE>LEDGERS</TYPE>`;
+      let formattedFromDate = '';
+
+      if (fromDate) {
+        if (fromDate.includes('-')) {
+          formattedFromDate = fromDate.split('-').reverse().join('');
+        } else {
+          formattedFromDate = fromDate;
+        }
+      } else {
+        // Default to current date if not provided
+        formattedFromDate = new Date()
+          .toISOString()
+          .slice(0, 10)
+          .replace(/-/g, '');
+      }
+
+      const tagsToInsert = `<TYPE>LEDGERS</TYPE>
+        <FROMDATE>${formattedFromDate}</FROMDATE>
+        <TODATE>${toDate}</TODATE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {
@@ -341,10 +433,154 @@ export const formatDate = (date: Date): string => {
   return `${day}-${month}-${year}`;
 };
 
+export const formatDateTrialBalance = (dateStr: string): string => {
+  if (!dateStr || dateStr.length !== 8) {
+    return new Date()
+      .toISOString()
+      .split('T')[0]
+      .split('-')
+      .reverse()
+      .join('-');
+  }
+  const year = dateStr.substring(0, 4);
+  const month = dateStr.substring(4, 6);
+  const day = dateStr.substring(6, 8);
+  return `${day}-${month}-${year}`;
+};
+
+export const formatSyncDateForPreferences = (
+  syncDate: string
+): { dateObj: Date; formattedDate: string } => {
+  if (!syncDate) {
+    const defaultDate = new Date();
+    return {
+      dateObj: defaultDate,
+      formattedDate: moment(defaultDate).format('YYYYMMDD'),
+    };
+  }
+
+  const dateObj = moment(syncDate).toDate();
+  const formattedDate = moment(syncDate).format('YYYYMMDD');
+
+  return { dateObj, formattedDate };
+};
+
+const hasLedger = (response: string) =>
+  response &&
+  /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
+  /<(LEDGERNAME|LEDGER)\b[^>]*>/.test(
+    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
+  );
+
+// export const fetchTrialBalanceFromCustomerResponse = async (
+//   customerResponse: string,
+//   hostname: string,
+//   workspaceId: string,
+//   companyName: string,
+//   logPrefix: string = 'customer'
+// ): Promise<string | null> => {
+//   if (!customerResponse) {
+//     return null;
+//   }
+
+//   const ledgerNames = extractLedgerNamesFromCustomers(customerResponse);
+//   console.log(
+//     `Total ledger names collected from ${logPrefix}:`,
+//     ledgerNames.length
+//   );
+
+//   if (ledgerNames.length === 0) {
+//     console.log(
+//       `No ledger names collected from ${logPrefix} processing, skipping trial balance call`
+//     );
+//     return null;
+//   }
+
+//   // @ts-ignore
+//   const preferences = await window.electron?.getPreferences();
+//   const startDate = preferences?.settings?.startDate;
+//   const trialBalanceDate = startDate
+//     ? formatDateTrialBalance(startDate)
+//     : formatDate(new Date());
+
+//   console.log('Calling Trial Balance API with date:', trialBalanceDate);
+//   console.log('Using ledger names:', ledgerNames);
+
+//   const trailBalancePayload = getTallyTrailBalanceWithDateRange(
+//     trialBalanceDate,
+//     formatDate(new Date()),
+//     ledgerNames,
+//     companyName
+//   );
+
+//   console.log('trailBalancePayload: ', trailBalancePayload);
+
+//   // @ts-ignore
+//   let trialBalanceResponse = await window.electron.getTrailBalance({
+//     hostname,
+//     xmlReqData: trailBalancePayload,
+//     workspaceId,
+//   });
+//   console.log('trialBalanceResponse: ', trialBalanceResponse);
+
+//   if (!trialBalanceResponse) {
+//     return null;
+//   }
+
+//   trialBalanceResponse = await replaceSpecialCharsForNameTags(
+//     trialBalanceResponse
+//   );
+//   console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
+
+//   if (hasLedger(trialBalanceResponse)) {
+//     trialBalanceResponse = addTrialBalanceTags(
+//       trialBalanceResponse,
+//       trialBalanceDate
+//     );
+//     console.log(
+//       'Modified trial balance response with tags:',
+//       trialBalanceResponse
+//     );
+//     return trialBalanceResponse;
+//   } else {
+//     console.log('Empty trial balance response...');
+//     return null;
+//   }
+// };
+
 export function formatDateVoucherDate(dateStr: any) {
   if (!dateStr) return '';
   return `${dateStr.slice(6, 8)}-${dateStr.slice(4, 6)}-${dateStr.slice(0, 4)}`;
 }
+
+export const getFiscalYearStartDate = (): string => {
+  const d = new Date();
+  const fyStart = new Date(
+    d.getFullYear() - (d.getMonth() + 1 < 4 ? 1 : 0),
+    3,
+    1
+  );
+  return `${fyStart.getFullYear()}${String(fyStart.getMonth() + 1).padStart(
+    2,
+    '0'
+  )}${String(fyStart.getDate()).padStart(2, '0')}`;
+};
+
+export const getFiscalStartDateForDate = (fromDate: string): string => {
+  let fiscalStartDate = getFiscalYearStartDate();
+
+  const fromDateMoment = moment(fromDate, 'YYYYMMDD');
+  const fiscalStartDateMoment = moment(fiscalStartDate, 'YYYYMMDD');
+
+  if (fromDateMoment.isBefore(fiscalStartDateMoment)) {
+    const previousFiscalYear = fiscalStartDateMoment.subtract(1, 'year');
+    fiscalStartDate = `${previousFiscalYear.year()}${String(
+      previousFiscalYear.month() + 1
+    ).padStart(2, '0')}${String(previousFiscalYear.date()).padStart(2, '0')}`;
+  }
+
+  return fiscalStartDate;
+};
 
 export const sanitizeCompanyName = (companyName: string): string => {
   if (!companyName || typeof companyName !== 'string') return '';
