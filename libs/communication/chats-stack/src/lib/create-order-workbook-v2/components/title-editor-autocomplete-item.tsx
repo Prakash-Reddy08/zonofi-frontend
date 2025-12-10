@@ -8,7 +8,6 @@ import { highlight, SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import React from 'react';
 import { TailSpin } from 'react-loader-spinner';
 import Parser from 'html-react-parser';
-import './dropdown/create-order-workbook-dropdown.scss';
 
 export const ProductTitleEditorAutoCompleteItem: React.FC<{
   item: Product;
