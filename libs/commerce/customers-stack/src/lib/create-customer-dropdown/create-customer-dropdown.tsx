@@ -393,7 +393,15 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="primary-font-regular create-product-pop-up-item"
+            style={{
+              height: '1px',
+              width: '100%',
+              marginBlock: '4px',
+              backgroundColor: 'rgb(240, 240, 240)',
+            }}
+          />
+          <div
+            className="primary-font-regular create-customer-pop-up-item delete"
             onClick={() => {
               setRemoveCustomers &&
                 setRemoveCustomers(
@@ -434,16 +442,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               Delete Customers
             </Text>
           </div>
+
           <div
-            style={{
-              height: '1px',
-              width: '100%',
-              marginBlock: '4px',
-              backgroundColor: 'rgb(240, 240, 240)',
-            }}
-          />
-          <div
-            className="create-customer-pop-up-item"
+            className="create-customer-pop-up-item delete"
             onClick={() => {
               setSelectedAction(
                 selectedAction === CustomerActions.RemoveSegments

@@ -7,13 +7,27 @@ interface PaymentStatusChipsProps {
     value: string;
     onClick: () => void;
   }[];
+  appliedFilters?: string[];
 }
 export const PaymentStatusChips: React.FC<PaymentStatusChipsProps> = ({
   selectedStatus,
   statusChips,
+  appliedFilters,
 }) => {
   return (
     <div className="payment-status-chips">
+      {appliedFilters?.map((chip) => (
+        <div
+          key={chip}
+          className={`payment-status-chips-chip active`}
+          onClick={() => {}}
+        >
+          {chip}
+        </div>
+      ))}
+      {appliedFilters?.length > 0 && (
+        <div className="chips-vertical-divider"></div>
+      )}
       {statusChips.map((chip) => (
         <div
           key={chip.value}

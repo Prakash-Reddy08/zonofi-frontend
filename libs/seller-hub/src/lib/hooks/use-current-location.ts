@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { TripLocation } from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { useJsApiLoader } from '@react-google-maps/api';
+import { useNetworkContext } from '../network';
 
 const GOOGLE_MAP_API_KEY = getConfigValue('GOOGLE_MAP_API_KEY');
 
 export const useCurrentLocation = (shouldFetch: boolean) => {
   const [currentLocation, setCurrentLocation] = useState<TripLocation>();
+  const { networkStatus: isOnline } = useNetworkContext();
+
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: GOOGLE_MAP_API_KEY,
@@ -40,7 +43,14 @@ export const useCurrentLocation = (shouldFetch: boolean) => {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude } = pos.coords;
-        reverseGeocode(latitude, longitude);
+        if (isOnline) {
+          reverseGeocode(latitude, longitude);
+        } else {
+          setCurrentLocation({
+            lat: String(latitude),
+            lng: String(longitude),
+          });
+        }
       },
       (err) => {
         console.log('Location Error: ', err);
@@ -58,5 +68,6 @@ export const useCurrentLocation = (shouldFetch: boolean) => {
     currentLocation,
     isLoaded,
     fetchLocation,
+    isOnline,
   };
 };

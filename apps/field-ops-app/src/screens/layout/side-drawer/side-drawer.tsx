@@ -20,6 +20,7 @@ import {
   updateAppType,
   getClockInInfo,
   getCheckInInfo,
+  clearAllOfflineEvents,
 } from '@zonofi/zono-money-store';
 
 import { TripInfoTaskType, useInstaller } from '@zonofi/seller-hub';
@@ -124,6 +125,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     } finally {
       setTimeout(() => {
         dispatch(logOut());
+        dispatch(clearAllOfflineEvents());
         dispatch(updateAppType(APP_TYPE.FIELDS_OPS));
       }, 100);
     }

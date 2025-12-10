@@ -63,10 +63,10 @@ export const PaymentList: React.FC<{
           </div>
           <div className="payment-list-item-bottom-details">
             <div className="payment-list-item-bottom-details-label font-primary-semibold">
-              Type Of Payment
+              Mode Of Payment
             </div>
             <div className="payment-list-item-bottom-details-value font-primary-semibold">
-              {payment.paymentType || '-'}
+              {payment.paymentMode || '-'}
             </div>
           </div>
           <div className="payment-list-item-bottom-details">

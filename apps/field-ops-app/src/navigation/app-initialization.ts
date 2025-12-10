@@ -34,8 +34,14 @@ import {
   updateCheckInInfo,
   updateCustomerInfo,
   Address,
+  getOfflineEvents,
 } from '@zonofi/zono-money-store';
-import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
+import {
+  CatalogueView,
+  defaultDateRangeValue,
+  useNetworkContext,
+  useSyncOfflineCheckEvents,
+} from '@zonofi/seller-hub';
 // import { useFirebasePushNotifications } from './firebase-push-notifications';
 import {
   i18nService,
@@ -50,6 +56,9 @@ export const useAppInitialization = () => {
   const workspace = workspaceDetails?.id ?? '';
   const userData = useAppSelector(getUserData);
   const { inviteId: teamMemberId = '' } = userData;
+  const offlineEvents = useAppSelector(getOfflineEvents);
+  const { networkStatus: isOnline } = useNetworkContext();
+  const { sync } = useSyncOfflineCheckEvents();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -302,6 +311,12 @@ export const useAppInitialization = () => {
         });
     }
   }, [workspace]);
+
+  useEffect(() => {
+    if (isOnline && offlineEvents.length > 0) {
+      sync(offlineEvents);
+    }
+  }, [isOnline, offlineEvents]);
 
   return {
     isLoading:
