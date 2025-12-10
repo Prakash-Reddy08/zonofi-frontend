@@ -74,7 +74,9 @@ import ExpandEmojies from './ExpandEmojies.svg';
 import ExpandEmojiesSelected from './ExpandEmojiesSelected.svg';
 import HamburgerMenu from './HamburgerMenu.svg';
 import TagBlackOutline from './tag-black-outline.svg?component';
+import SendComponent from './send-outline.svg?component';
 import Send from './send-outline.svg';
+import FileUploadComponent from './file-upload.svg?component';
 import FileUpload from './file-upload.svg';
 import AiAgent from './ai-agent.svg?component';
 import NotePad from './note-pad.svg';
@@ -168,7 +170,9 @@ export const ChatSVGS = {
   HamburgerMenu: HamburgerMenu,
   Tag: TagBlackOutline,
   Send,
+  SendComponent,
   FileUpload,
+  FileUploadComponent,
   GroupCards,
   GroupUser,
 };

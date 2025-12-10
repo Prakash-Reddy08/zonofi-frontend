@@ -21,7 +21,7 @@ import {
 import { Button } from '@mui/material';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getChatActionDrawer,
@@ -198,8 +198,15 @@ const MessageTemplateView = forwardRef(
         ref={ref}
         className={`message-template ${variant} ${msgType} ${
           connectedThread ? 'have-reply' : ''
-        }`}
+        }  `}
         style={{
+          ...(messageTag?.sub_tag
+            ? {
+                border: '1px solid #132C45',
+                padding: 0,
+                borderRadius: '6px 6px 6px 6px',
+              }
+            : {}),
           ...(customStyles || {}),
           background: isInternalNote
             ? msgTheme.background.internalNote
@@ -401,19 +408,24 @@ const MessageTemplateView = forwardRef(
           messageTag?.sub_tag !== 'null' &&
           messageTag?.sub_tag &&
           !isSupportTag && (
-            <span style={{ display: 'flex', padding: 6, alignItems: 'center' }}>
+            <span className="message-template-tag-action">
               {tagActions.quick.map(({ icon, title, onPress }) => (
                 <ActionButtonOnMessage
                   icon={
-                    <img
-                      src={
-                        (typeof (ChatSVGS as any)?.[icon] === 'string'
-                          ? (ChatSVGS as any)?.[icon]
-                          : '') || ''
-                      }
-                      style={{ width: 10, height: 10, marginRight: 4 }}
-                      alt=""
-                    />
+                    typeof (ChatSVGS as any)?.[icon] === 'string' ? (
+                      <img
+                        src={(ChatSVGS as any)?.[icon] || ''}
+                        style={{ width: 10, height: 10, marginRight: 4 }}
+                        alt=""
+                      />
+                    ) : (
+                      <CustomSvg
+                        svg={(ChatSVGS as any)?.[icon]}
+                        height={16}
+                        width={16}
+                        colors={{ fill: '#32A7E8' }}
+                      />
+                    )
                   }
                   text={title}
                   onPress={onPress}
@@ -432,7 +444,7 @@ const MessageTemplateView = forwardRef(
                 : { borderColor: '#4500ff', color: '#4500ff' }
             }
           >
-            {actionButton?.text}
+            {actionButton?.text}sss
             <Icon
               {...(actionButton?.color === 'green'
                 ? {
@@ -608,12 +620,15 @@ const ActionButtonOnMessage: React.FC<{
         fontSize: 10,
         marginRight: 4,
         cursor: 'pointer',
-        color: '#000000',
-        border: '1px solid #D9D9D9',
+        color: '#32A7E8',
+        border: '1px solid #32A7E8',
         padding: '4px 8px',
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
+        gap: '4px',
+        height: '32px',
+        boxSizing: 'border-box',
       }}
       onClick={onPress}
     >
