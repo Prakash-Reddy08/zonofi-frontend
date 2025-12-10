@@ -72,11 +72,12 @@ export const ActionsOptionsPopover: React.FC<ActionsOptionsPopoverProps> = ({
         style={{
           minWidth: 'unset',
           padding: '4px 8px',
-          border: '0px solid #D9D9D9',
+          border: '1px solid #32A7E8',
           borderRadius: 4,
           color: '#000000',
           textTransform: 'none',
           fontSize: 10,
+          height: 32,
         }}
       >
         <CustomSvg
@@ -84,7 +85,7 @@ export const ActionsOptionsPopover: React.FC<ActionsOptionsPopoverProps> = ({
           height={20}
           width={20}
           colors={{
-            fill: open ? '#1976d2' : '#454545',
+            fill: '#32A7E8',
           }}
         />
       </Button>
