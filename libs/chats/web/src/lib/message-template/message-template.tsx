@@ -444,7 +444,7 @@ const MessageTemplateView = forwardRef(
                 : { borderColor: '#4500ff', color: '#4500ff' }
             }
           >
-            {actionButton?.text}sss
+            {actionButton?.text}
             <Icon
               {...(actionButton?.color === 'green'
                 ? {
