@@ -513,6 +513,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             docNumber: invoiceDetails?.invoiceNumber,
             inviteId: actionDrawer?.customerId,
             description: invoiceDetails?.note,
+            channelId: currentChannel?.id,
             orderIds: [fetchOrderDetailsResponse?.data?.id],
             itemList: itemList,
             isVersionTwo: true,
@@ -545,6 +546,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             invoiceAmount: Number(
               invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
             ),
+            channelId: currentChannel?.id,
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -568,6 +570,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             invoiceAmount: Number(
               invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
             ),
+            channelId: currentChannel?.id,
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -607,6 +610,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             invoiceAmount: Number(
               invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
             ),
+            channelId: currentChannel?.id,
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
