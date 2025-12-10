@@ -8,7 +8,10 @@ import {
 } from '@zonofi/zono-money-store';
 import { startCase } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
+import { useUrlDateRange } from '@zonofi/seller-hub/hooks/use-url-date-range';
+import { useCustomDateRange } from '@zonofi/seller-hub/hooks/use-custom-date-range';
+import moment from 'moment';
+import { isToday, isYesterday } from '@zonofi/zono-money-whatsapp-stack';
 const PAGE_SIZE = 10;
 
 export const usePaymentScreen = () => {
@@ -16,7 +19,8 @@ export const usePaymentScreen = () => {
 
   const lastItemRef = useRef<null | HTMLDivElement>(null);
   const debounceTimerRef = useRef<any>(null);
-
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  const { applyNewDateRange } = useCustomDateRange();
   const [pageNo, setPageNo] = useState(1);
   const [searchKey, setSearchKey] = useState('');
   const [debouncedSearchKey, setDebouncedSearchKey] = useState('');
@@ -35,7 +39,7 @@ export const usePaymentScreen = () => {
     show: false,
     message: '',
   });
-
+  const [filterPage, setFilterPage] = useState<string>('');
   const [getPaymentsListAPI, getPaymentsListAPIResponse] =
     useLazyGetPaymentListQuery();
 
@@ -58,6 +62,33 @@ export const usePaymentScreen = () => {
       })),
     ];
   }, []);
+  const openFiltersDrawer = (filterPage: string) => {
+    setFilterPage(filterPage);
+  };
+  const memoizedRange = useMemo(
+    () => ({
+      startDate: appliedDateRange?.startDate,
+      endDate: appliedDateRange?.endDate,
+    }),
+    [appliedDateRange?.startDate, appliedDateRange?.endDate]
+  );
+  const appliedFilters = useMemo(() => {
+    const isAppliedDateToday = isToday(
+      memoizedRange.startDate,
+      memoizedRange.endDate
+    );
+    const isAppliedDateYesterday = isYesterday(
+      memoizedRange.startDate,
+      memoizedRange.endDate
+    );
+
+    const dateFilter = isAppliedDateToday
+      ? 'Today'
+      : isAppliedDateYesterday
+        ? 'Yesterday'
+        : `${moment(memoizedRange.startDate).format('DD-MM-YYYY')} to ${moment(memoizedRange.endDate).format('DD-MM-YYYY')}`;
+    return [dateFilter];
+  }, [memoizedRange]);
   useEffect(() => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
@@ -95,6 +126,12 @@ export const usePaymentScreen = () => {
       pageNo: pageNo,
       pageSize: PAGE_SIZE,
       ...(appliedStatusFilter ? { status: appliedStatusFilter } : {}),
+      startDate: moment(memoizedRange?.startDate)
+        .startOf('day')
+        .format('YYYY-MM-DD HH:mm:ss'),
+      endDate: moment(memoizedRange?.endDate)
+        .endOf('day')
+        .format('YYYY-MM-DD HH:mm:ss'),
     };
 
     if (debouncedSearchKey) {
@@ -106,9 +143,10 @@ export const usePaymentScreen = () => {
     pageNo,
     debouncedSearchKey,
     appliedStatusFilter,
-    inviteData?.seller?.workspaceId,
-    inviteData?.inviteId,
+    inviteData,
     getPaymentsListAPI,
+    memoizedRange?.startDate?.getTime(),
+    memoizedRange?.endDate?.getTime(),
   ]);
 
   useEffect(() => {
@@ -154,12 +192,7 @@ export const usePaymentScreen = () => {
         message: errorData?.data?.message || 'An error occurred',
       });
     }
-  }, [
-    getPaymentsListAPIResponse?.isSuccess,
-    getPaymentsListAPIResponse?.isError,
-    getPaymentsListAPIResponse?.data,
-    getPaymentsListAPIResponse?.error,
-  ]);
+  }, [getPaymentsListAPIResponse]);
 
   const onScroll = useCallback(() => {
     if (!lastItemRef?.current) return;
@@ -215,5 +248,11 @@ export const usePaymentScreen = () => {
     isPageLoading,
     statusChips,
     appliedStatusFilter,
+    filterPage,
+    setFilterPage,
+    openFiltersDrawer,
+    appliedDateRange,
+    applyNewDateRange,
+    appliedFilters,
   };
 };
