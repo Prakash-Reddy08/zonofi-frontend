@@ -4,6 +4,7 @@ import {
   ClockInInfo,
   CustomerInfo,
   FieldAutomationConfig,
+  OfflineCheckIns,
 } from './trip-model';
 import { RootState } from '../root/root-types';
 
@@ -18,6 +19,8 @@ export interface TripState {
     beatPlanScheduleCustomerId: string | null;
     beatPlanScheduleRouteId: string | null;
   };
+  offlineCheckInsInfo: OfflineCheckIns[];
+  offlineCheckOutsInfo: string[];
 }
 
 export const initialTripState: TripState = {
@@ -33,6 +36,8 @@ export const initialTripState: TripState = {
   },
   checkInInfo: undefined,
   customerInfo: undefined,
+  offlineCheckInsInfo: [],
+  offlineCheckOutsInfo: [],
 };
 
 export const tripSlice = createSlice({
@@ -79,6 +84,12 @@ export const tripSlice = createSlice({
         state.checkInInfo = undefined;
       }
     },
+    updateOfflineCheckIns(state, action: PayloadAction<OfflineCheckIns>) {
+      state.offlineCheckInsInfo.push(action.payload);
+    },
+    updateOfflineCheckOut(state, action: PayloadAction<string>) {
+      state.offlineCheckOutsInfo.push(action.payload);
+    },
   },
 });
 
@@ -90,6 +101,8 @@ export const {
   updateBeatPlanScheduleIds,
   updateCheckInInfo,
   updateCustomerInfo,
+  updateOfflineCheckIns,
+  updateOfflineCheckOut,
 } = tripSlice.actions;
 
 export const getTripState = (rootState: RootState): TripState =>
@@ -118,4 +131,14 @@ export const getCustomerInfo = createSelector(
 export const getBeatPlanScheduleIds = createSelector(
   getTripState,
   (state) => state.beatPlanScheduleIds
+);
+
+export const getOfflineCheckIns = createSelector(
+  getTripState,
+  (state) => state.offlineCheckInsInfo
+);
+
+export const getOfflineCheckOuts = createSelector(
+  getTripState,
+  (state) => state.offlineCheckOutsInfo
 );

@@ -11,6 +11,8 @@ import {
   getCatalogDownloadStatusForCustomer,
   getCheckInInfo,
   getClockInInfo,
+  getOfflineCheckIns,
+  getOfflineCheckOuts,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -28,6 +30,13 @@ export const useCustomerProfileScreen = () => {
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
   const { networkStatus: isOnline } = useNetworkContext();
+  const offlineCheckIns = useAppSelector(getOfflineCheckIns);
+  const offlineCheckOuts = useAppSelector(getOfflineCheckOuts);
+
+  const isOfflineCheckedIn = offlineCheckIns.some(
+    (item) => item.customer_Id === customerId
+  );
+  const isOfflineCheckedOut = offlineCheckOuts.includes(customerId || '');
 
   const catalogDownloaded = catalogDownloadData(customerId ?? '');
   // NEW: priority-based API fetcher
@@ -168,7 +177,9 @@ export const useCustomerProfileScreen = () => {
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
     isClockedIn: clockInInfo?.tripId,
     isOnline,
-    isCustomerCheckedIn: checkInInfo?.customerId === customerId,
+    isCustomerCheckedIn: isOnline
+      ? checkInInfo?.customerId === customerId
+      : isOfflineCheckedIn && !isOfflineCheckedOut,
     setShowCheckOutModal,
     showCheckOutModal,
     alreadyCheckedInCustomerExist: checkInInfo?.checkInId,

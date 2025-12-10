@@ -11,10 +11,12 @@ import {
   getWorkspaceId,
   showToast,
   updateCheckInInfo,
+  updateOfflineCheckOut,
   useAppSelector,
   useTripCheckoutMutation,
 } from '@zonofi/zono-money-store';
 import { useEffect } from 'react';
+import { useNetworkContext } from '../../network';
 
 interface TripCheckOutModalProps {
   open: boolean;
@@ -27,6 +29,7 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
   onClose,
   customerId,
 }) => {
+  const { networkStatus: isOnline } = useNetworkContext();
   const checkInInfo = useAppSelector(getCheckInInfo);
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -78,6 +81,11 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
     }
   }, [checkoutApiResponse]);
 
+  const offlineCheckOutPress = () => {
+    dispatch(updateOfflineCheckOut(customerId));
+    onClose?.();
+  };
+
   return (
     <SwipeableDrawer
       anchor="bottom"
@@ -105,7 +113,7 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
 
           <CommonButton
             text={'Yes, Check Out'}
-            onPress={onCheckOutPress}
+            onPress={isOnline ? onCheckOutPress : offlineCheckOutPress}
             buttonStyle={'check-out-modal__confirm-btn'}
             loading={checkoutApiResponse?.isLoading}
             spinnerColor="white"

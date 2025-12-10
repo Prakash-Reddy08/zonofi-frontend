@@ -19,7 +19,7 @@ export interface TotalWorkingHours {
 export interface TripLocation {
   lat: string;
   lng: string;
-  address: string;
+  address?: string;
   pincode?: string;
 }
 
@@ -207,4 +207,9 @@ export interface PhysicalAddress {
   address1?: string;
   address2?: string;
   pinCode?: string;
+}
+
+export interface OfflineCheckIns {
+  customer_Id: string;
+  checkInLocation: TripLocation;
 }

@@ -18,6 +18,7 @@ import {
   getWorkspaceId,
   showToast,
   updateCheckInInfo,
+  updateOfflineCheckIns,
   useAppSelector,
   useTripCheckinMutation,
 } from '@zonofi/zono-money-store';
@@ -29,7 +30,7 @@ export const CustomerCheckInScreen: React.FC = () => {
   const navigate = useNavigate();
   const customerInfo = useAppSelector(getCustomerInfo);
   const clockInInfo = useAppSelector(getClockInInfo);
-  const { currentLocation, isLoaded } = useCurrentLocation(true);
+  const { currentLocation, isLoaded, isOnline } = useCurrentLocation(true);
   const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
   const beatPlanScheduleIds = useAppSelector(getBeatPlanScheduleIds);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -102,6 +103,19 @@ export const CustomerCheckInScreen: React.FC = () => {
     }
   }, [checkinApiResponse]);
 
+  const offlineCheckInPress = () => {
+    dispatch(
+      updateOfflineCheckIns({
+        customer_Id: customerId,
+        checkInLocation: {
+          lat: currentLocation?.lat.toString(),
+          lng: currentLocation?.lng.toString(),
+        },
+      })
+    );
+    navigate(-1);
+  };
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -152,7 +166,7 @@ export const CustomerCheckInScreen: React.FC = () => {
       </div>
 
       <CheckInInfoView
-        onCheckInPress={onCheckInPress}
+        onCheckInPress={isOnline ? onCheckInPress : offlineCheckInPress}
         isLoading={checkinApiResponse?.isLoading}
       />
     </ScreenWrapper>
