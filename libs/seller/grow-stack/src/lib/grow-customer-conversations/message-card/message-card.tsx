@@ -92,6 +92,10 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
           <span className="msg-contents-node-body primary-font-regular">
             {renderTextWithLinks(internalNoteMessage?.text || '')}
           </span>
+        ) : !props?.message && internalNoteMessage ? (
+          <span className="msg-contents-node-body primary-font-regular">
+            {internalNoteMessage?.text}
+          </span>
         ) : (
           renderedComponents
         )}
