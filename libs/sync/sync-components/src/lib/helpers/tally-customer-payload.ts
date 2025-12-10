@@ -266,7 +266,7 @@ export const getTallyTrailBalanceWithDateRange = (
                         <TYPE>Ledger</TYPE>
                          <CHILDOF>$$GroupSundryDebtors</CHILDOF>
                         <NATIVEMETHOD>Name</NATIVEMETHOD>
-                        <NATIVEMETHOD>Parent,OpeningBalance,ClosingBalance,alterId</NATIVEMETHOD>
+                        <NATIVEMETHOD>Guid,Parent,OpeningBalance,ClosingBalance,alterId</NATIVEMETHOD>
                     </COLLECTION>
                   </TDLMESSAGE>
               </TDL>

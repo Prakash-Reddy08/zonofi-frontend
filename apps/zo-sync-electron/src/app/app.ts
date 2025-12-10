@@ -1859,6 +1859,62 @@ export default class App {
         }
       }
 
+      if (
+        workspaceId &&
+        companyKey &&
+        isProductMaster &&
+        !isVoucherProductMaster
+      ) {
+        const productAlterIds = {
+          ...(preferences?.PRODUCT_ALTERID || {}),
+        };
+        const workspaceProductAlterIds = {
+          ...(productAlterIds[workspaceId] || {}),
+        };
+        const productAlterId = workspaceProductAlterIds[companyKey];
+
+        if (productAlterId) {
+          const voucherProductAlterIds = {
+            ...(preferences?.VOUCHERS_PRODUCTS_ALTERID || {}),
+          };
+          const workspaceVoucherProductAlterIds = {
+            ...(voucherProductAlterIds[workspaceId] || {}),
+          };
+          workspaceVoucherProductAlterIds[companyKey] = productAlterId;
+          voucherProductAlterIds[workspaceId] = workspaceVoucherProductAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            VOUCHERS_PRODUCTS_ALTERID: voucherProductAlterIds,
+          };
+          preferencesChanged = true;
+        }
+
+        const tempProductAlterIds = {
+          ...(preferences?.TEMP_PRODUCT_ALTERID || {}),
+        };
+        const workspaceTempProductAlterIds = {
+          ...(tempProductAlterIds[workspaceId] || {}),
+        };
+        const tempProductAlterId = workspaceTempProductAlterIds[companyKey];
+
+        if (tempProductAlterId) {
+          const tempVoucherProductAlterIds = {
+            ...(preferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID || {}),
+          };
+          const workspaceTempVoucherProductAlterIds = {
+            ...(tempVoucherProductAlterIds[workspaceId] || {}),
+          };
+          workspaceTempVoucherProductAlterIds[companyKey] = tempProductAlterId;
+          tempVoucherProductAlterIds[workspaceId] =
+            workspaceTempVoucherProductAlterIds;
+          updatedPreferences = {
+            ...updatedPreferences,
+            TEMP_VOUCHERS_PRODUCTS_ALTERID: tempVoucherProductAlterIds,
+          };
+          preferencesChanged = true;
+        }
+      }
+
       updatedPreferences = {
         ...updatedPreferences,
         settings: {
