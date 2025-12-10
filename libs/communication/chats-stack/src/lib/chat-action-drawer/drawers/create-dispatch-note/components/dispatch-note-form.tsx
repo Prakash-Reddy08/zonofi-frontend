@@ -81,7 +81,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       inviteId: selectedCustomer?.id || currentChannel?.customerId || '',
       workspaceId: workspaceId,
       dispatchDocNumber: dispatchNoteData.awbLrDocketNumber,
-      dispatchDate: dispatchNoteData.dispatchDate,
+      dispatchDate: dispatchNoteData?.dispatchDate?.slice(0, 10) || '',
       numOfBoxes: dispatchNoteData.totalBox,
       totalWeightINKg: dispatchNoteData.totalWeight,
       transporterName: dispatchNoteData.transporterName,
@@ -92,6 +92,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
         dispatchNoteData.driverPhoneNumber.length === 10
           ? dispatchNoteData.driverPhoneNumber
           : '',
+      channelId: currentChannel?.id,
       destinationCity: dispatchNoteData.city,
       destinationZipCode: dispatchNoteData.pincode,
       destinationAddress: dispatchNoteData.fullAddress,
@@ -125,10 +126,12 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
           .then((presignedUrl) => {
             createDispatchNote({
               id: createDispatchNoteRes?.data?.id,
-              inviteId: currentChannel.customerId || '',
+              channelId: currentChannel?.id || '',
+              inviteId:
+                selectedCustomer?.id || currentChannel?.customerId || '',
               workspaceId: workspaceId,
               dispatchDocNumber: createDispatchNoteRes?.data.dispatchDocNumber,
-              dispatchDate: dispatchNoteData.dispatchDate,
+              dispatchDate: dispatchNoteData.dispatchDate?.slice(0, 10),
               type: getDispatchNoteEnum(),
               docs: {
                 [getDispatchNoteEnum()]: presignedUrl,

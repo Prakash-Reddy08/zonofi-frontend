@@ -225,7 +225,7 @@
 .threads-tab-list-item {
   display: flex;
   align-items: center;
-  padding: 6px 8px;
+  padding: 8px;
   cursor: pointer;
   box-sizing: border-box;
   will-change: height;
@@ -300,7 +300,7 @@
     .contents-column {
       display: flex;
       flex-direction: column;
-      width: 85%;
+      width: 80%;
     }
 
     .text-ellipsis {
@@ -382,11 +382,14 @@
   border-radius: 2px;
   padding-inline: 4px;
   padding-right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .more-threads-tags-popup {
   box-shadow: 0px 3px 12px #00000029;
-  width: 100px;
+  // width: 100px;
   padding: 4px;
   gap: 4px;
   align-items: flex-start;

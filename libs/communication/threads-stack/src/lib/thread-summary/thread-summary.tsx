@@ -13,6 +13,8 @@ import {
   PaymentList,
   getCurrentChannelId,
   GroupSubTypeEnum,
+  ChannelTypeEnum,
+  GroupTypeEnum,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -41,7 +43,7 @@ import _, { isEmpty } from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
-import { useGetChannelDetails } from '@zonofi/chats-common';
+import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
 import { IdentifyCustomerButton } from '../identify-customer';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import {
@@ -398,11 +400,43 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
                 className="group-info-avatar-img"
               />
             ) : (
-              <Avatar
-                id={groupInfo.channelId}
-                size="small"
-                title={groupInfo.groupName}
-              />
+              <div className="avatar-with-icon">
+                <Avatar
+                  id={groupInfo.channelId}
+                  size="small"
+                  title={groupInfo.groupName}
+                  isChannel={true}
+                  variant={
+                    groupInfo.channelSubtype === GroupSubTypeEnum.CUST
+                      ? 'group'
+                      : 'user'
+                  }
+                />
+                {channel?.type !== ChannelTypeEnum.CUSTOMERTHREAD &&
+                  channel?.type !== 'CUST' && (
+                    <div className="avatar-icon-badge">
+                      <img
+                        src={
+                          groupInfo.channelSubtype === 'THG' ||
+                          groupInfo.channelSubtype === 'BROD'
+                            ? SHARED_SVGS.ZotokCircle
+                            : ChatSVGS.WhatsappIcon
+                        }
+                        alt="status"
+                      />
+                    </div>
+                  )}
+                {groupInfo.channelType === GroupTypeEnum.WAHA &&
+                  groupInfo.channelSubtype === GroupSubTypeEnum.CUST && (
+                    <div className={`avatar-icon-badge waha`}>
+                      <img
+                        src={ChatSVGS.WhatsappWhiteBorder}
+                        alt="status"
+                        className="waha-icon"
+                      />
+                    </div>
+                  )}
+              </div>
             )}
             <div className="group-info-name ">
               <span className="group-info-name-text primary-font-regular">

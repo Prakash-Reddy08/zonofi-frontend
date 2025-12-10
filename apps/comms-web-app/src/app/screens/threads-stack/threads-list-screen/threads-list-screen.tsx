@@ -238,33 +238,36 @@ export const ThreadsListScreen: React.FC = () => {
 
   useEffect(() => {
     if (openAddMemberDrawer?.open) {
-      const updateTeamMembers = channel?.teamMembers?.map((each) => ({
-        id: each?.inviteId,
-        mobile: each?.phoneNumber,
-        name: each?.employeeName,
-        title: '',
-        userType: each?.userType,
-      }));
-      const companyTeamMembers = channel?.companyTeamMembers?.map((each) => ({
-        id: each?.inviteId,
-        mobile: each?.phoneNumber,
-        name: each?.companyName,
-        title: '',
-        userType: '',
-      }));
-      const teamMemberList = [...updateTeamMembers, companyTeamMembers];
+      const updateTeamMembers =
+        channel?.teamMembers?.map((each) => ({
+          id: each?.inviteId,
+          mobile: each?.phoneNumber,
+          name: each?.employeeName,
+          title: '',
+          userType: each?.userType,
+        })) || [];
+      const companyTeamMembers =
+        channel?.companyTeamMembers?.map((each) => ({
+          id: each?.inviteId,
+          mobile: each?.phoneNumber,
+          name: each?.companyName,
+          title: '',
+          userType: '',
+        })) || [];
+      const teamMemberList = [...updateTeamMembers, ...companyTeamMembers];
 
-      const updateCustomer = channel?.customers?.map((each) => ({
-        id: each?.inviteId,
-        mobile: each?.phoneNumber,
-        name: each.name,
-      }));
+      const updateCustomer =
+        channel?.customers?.map((each) => ({
+          id: each?.inviteId,
+          mobile: each?.phoneNumber,
+          name: each.name,
+        })) || [];
 
-      setGroupTeamMembers(teamMemberList ?? []);
-      setGroupCustomers(updateCustomer ?? []);
+      setGroupTeamMembers(teamMemberList);
+      setGroupCustomers(updateCustomer);
     } else {
-      setGroupCustomers([]);
-      setGroupTeamMembers([]);
+      // setGroupCustomers([]);
+      // setGroupTeamMembers([]);
     }
   }, [openAddMemberDrawer]);
 

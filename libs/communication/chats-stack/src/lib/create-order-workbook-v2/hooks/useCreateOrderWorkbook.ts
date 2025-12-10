@@ -22,7 +22,10 @@ import {
 import { isUndefined } from 'lodash';
 import { RowItem } from '../model';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
-import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import {
+  CurrentPage,
+  FooterFocusedAction,
+} from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
@@ -109,11 +112,6 @@ interface useCreateOrderWorkbookProps {
     type: TypeOptions;
   }) => void;
 }
-export enum CurrentPage {
-  THREADS = 'THREADS',
-  SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
-  CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
-}
 
 export const useCreateOrderWorkbook = ({
   callCartAPI,
@@ -190,8 +188,19 @@ export const useCreateOrderWorkbook = ({
     if (pathName.includes('/customers')) {
       return CurrentPage.CUSTOMERS_PAGE;
     }
+    if (pathName.includes('/groups')) {
+      return CurrentPage.GROUP_THREADS;
+    }
     return CurrentPage.THREADS;
   }, []);
+
+  const communicationChannelId = useMemo(
+    () =>
+      [CurrentPage.GROUP_THREADS, CurrentPage.THREADS].includes(currentPage)
+        ? currentChannel?.id
+        : undefined,
+    [currentChannel, currentPage]
+  );
 
   const customerId = useMemo(
     () =>
@@ -200,6 +209,7 @@ export const useCreateOrderWorkbook = ({
         : [
               CurrentPage.SEARCH_AND_ADD_PRODUCT,
               CurrentPage.CUSTOMERS_PAGE,
+              CurrentPage.GROUP_THREADS,
             ].includes(currentPage)
           ? selectedCustomer?.id
           : '',
@@ -284,6 +294,7 @@ export const useCreateOrderWorkbook = ({
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           poFileId: poFileId ? poFileId : '',
+          communicationChannelId: communicationChannelId || undefined,
           lines: [
             {
               productVariantId:
@@ -663,27 +674,27 @@ export const useCreateOrderWorkbook = ({
         packSize: line?.product?.packSize || 1,
       };
     });
-    let emptyLines: RowItem[] = Array.from(Array(30 - lines.length).keys()).map(
-      (i, index) => {
-        return {
-          rowId: `empty-${lines.length + index}`,
-          productTitle: '',
-          price: undefined,
-          discount: undefined,
-          qty: 0,
-          total: undefined,
-          action: '',
-          productVariantId: undefined,
-          orderId: 0,
-          isLoading: false,
-          discountedPrice: undefined,
-          discountType: undefined,
-          oldQty: 0,
-          newPrice: 0,
-          isUnmappedProduct: false,
-        };
-      }
-    );
+    let emptyLines: RowItem[] = Array.from(
+      Array(Math.max(30 - lines?.length, 10))?.keys()
+    )?.map((i, index) => {
+      return {
+        rowId: `empty-${lines.length + index}`,
+        productTitle: '',
+        price: undefined,
+        discount: undefined,
+        qty: 0,
+        total: undefined,
+        action: '',
+        productVariantId: undefined,
+        orderId: 0,
+        isLoading: false,
+        discountedPrice: undefined,
+        discountType: undefined,
+        oldQty: 0,
+        newPrice: 0,
+        isUnmappedProduct: false,
+      };
+    });
     setDataRows(() => {
       return [...lines, ...emptyLines];
     });
@@ -1120,8 +1131,8 @@ export const useCreateOrderWorkbook = ({
 
   const onClickProduct = (item: Product) => {
     const isReplace =
-      dataRows[dropdownState.rowIndex!]?.productVariantId ||
-      dataRows[dropdownState.rowIndex!]?.poFileLineId;
+      dataRows[activeRow]?.productVariantId ||
+      dataRows[activeRow]?.poFileLineId;
     if (isReplace) {
       onReplaceProduct(item);
     } else {
@@ -1185,5 +1196,6 @@ export const useCreateOrderWorkbook = ({
     isAddingToCart,
     pvidAddingToCart,
     handleGridWrapperFocus,
+    fetchProductsFromAPI,
   };
 };

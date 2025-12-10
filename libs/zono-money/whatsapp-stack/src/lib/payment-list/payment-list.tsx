@@ -28,9 +28,9 @@ export const PaymentList: React.FC<{
         key={idx}
         className="payment-list-item"
         onClick={() => {
-          // navigate(
-          //   `${WEBROUTES.PAYMENT_SCREEN}/${payment.id}?token=${token}&sellerWorkspaceId=${sellerWorkspaceId}&inviteId=${inviteId}&docNumber=${payment.id}`
-          // );
+          navigate(
+            `${WEBROUTES.PAYMENT_SCREEN}/${payment.id}?token=${token}&sellerWorkspaceId=${sellerWorkspaceId}&inviteId=${inviteId}&docNumber=${payment.id}`
+          );
         }}
       >
         <div className="payment-list-item-top">

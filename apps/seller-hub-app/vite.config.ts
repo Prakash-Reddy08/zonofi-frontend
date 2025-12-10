@@ -8,7 +8,7 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   srcDir: 'public',
   filename: 'sw.js',
   injectManifest: {
-    swSrc: 'apps/seller-hub-app/public/sw.js',
+    swSrc: 'sw.js',
     globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   },
@@ -47,9 +47,10 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: true,
+    enabled: false,
     type: 'module',
   },
+  disable: process.env.NODE_ENV === 'development',
 };
 
 const config = createViteConfig({
@@ -57,13 +58,17 @@ const config = createViteConfig({
   appName: 'seller-hub',
   base: '/seller/',
   server: {
-    host: true,
+    host: '0.0.0.0',
     port: 4200,
+    strictPort: true,
     fs: {
       allow: [
         path.resolve(__dirname, '../../libs'),
         path.resolve(__dirname, '../../node_modules'),
       ],
+    },
+    watch: {
+      usePolling: true, // Sometimes needed for network access
     },
   },
   plugins: [
@@ -81,6 +86,7 @@ const config = createViteConfig({
     include: ['survey-creator-core', 'survey-core'],
   },
   build: {
+    outDir: path.resolve(__dirname, '../../dist/apps/seller-hub-app/seller'),
     rollupOptions: {
       output: {
         manualChunks(id) {

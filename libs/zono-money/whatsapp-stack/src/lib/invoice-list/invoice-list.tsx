@@ -31,7 +31,7 @@ export const InvoiceList: React.FC<{
         className="invoice-list-item"
         onClick={() => {
           navigate(
-            `${WEBROUTES.INVOICE}/${invoice.id}?token=${token}&sellerWorkspaceId=${sellerWorkspaceId}&inviteId=${inviteId}&docNumber=${invoice.docNumber}`
+            `${WEBROUTES.INVOICE}/${invoice.id}?token=${token}&sellerWorkspaceId=${sellerWorkspaceId}&inviteId=${inviteId}&docNumber=${invoice.docNumber}&showBack=true`
           );
         }}
       >

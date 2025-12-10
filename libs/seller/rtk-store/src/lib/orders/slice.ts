@@ -24,6 +24,7 @@ import {
 } from './model';
 import _ from 'lodash';
 import { Platform } from 'react-native';
+import { clearSelectedCustomers } from '../customers';
 
 const SLICE_FEATURE_KEY = 'Orders';
 const emptyPOFileArray: PoFile[] = [];
@@ -132,6 +133,10 @@ export const ordersSlice = createSlice({
       action: PayloadAction<{ id: string; name: string }>
     ) {
       state.selectedCustomer = action.payload;
+    },
+    clearSelectedCustomerDetails(state, action: PayloadAction<void>) {
+      state.selectedCustomer.id = '';
+      state.selectedCustomer.name = '';
     },
     updateDefaultSelectOrderItems(state, action: PayloadAction<boolean>) {
       state.defaultSelectOrderItems = action.payload;
@@ -516,6 +521,7 @@ export const {
   updateReorderCustomerId,
   updateNotifyOrderStatus,
   updateDefaultOrderSourceFiles,
+  clearSelectedCustomerDetails,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderState =>

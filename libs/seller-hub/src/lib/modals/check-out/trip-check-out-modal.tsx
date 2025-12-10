@@ -68,11 +68,20 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
         );
       }, 100);
     } else if (checkoutApiResponse.isError) {
+      const err = checkoutApiResponse?.error as unknown;
+
+      const errorMessage =
+        typeof err === 'object' &&
+        err !== null &&
+        'data' in err &&
+        typeof (err as any).data?.message?.message === 'string' &&
+        (err as any).data.message.message;
+
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Sorry, Check-Out Failed',
-          responseStatus: 'Error',
+          message: errorMessage || 'Check-Out Failed',
+          responseStatus: 'error',
           type: ErrorVariants.DANGER,
         })
       );

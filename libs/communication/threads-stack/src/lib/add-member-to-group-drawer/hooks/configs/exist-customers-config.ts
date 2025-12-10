@@ -7,6 +7,7 @@ export const existCustomerConfig: Record<any, ColumnConfig> = {
   },
   address: {
     name: 'Address',
+    isComponent: true,
   },
   action: {
     name: 'Actions',

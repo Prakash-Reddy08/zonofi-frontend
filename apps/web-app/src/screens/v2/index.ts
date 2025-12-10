@@ -13,3 +13,5 @@ export * from './payment-advice/payment-advice';
 export * from './invoice-screen/invoice-screen';
 export * from './invoice-preview-screen/invoice-preview-screen';
 export * from './payment-screen/payment-screen';
+export * from './side-drawer/side-drawer';
+export * from './payment-details-screen/payment-details-screen';

@@ -59,6 +59,7 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
           {...params.InputProps}
           inputProps={params.inputProps}
           autoFocus
+          onFocus={(e) => e.target.select()}
           sx={{ width: '100%', border: 'none', fontSize: 14 }}
           className="primary-font-regular"
         />
@@ -78,6 +79,25 @@ export const QtyEditor: React.FC<ICellEditorParams & { context: any }> = (
         paper: {
           sx: {
             width: '100%',
+            '& .MuiAutocomplete-listbox': {
+              fontSize: 14, // 🔹 smaller option font-size
+              padding: 0, // optional cleanup
+            },
+            '& .MuiAutocomplete-option': {
+              minHeight: 32, // optional smaller height
+              fontSize: 14, // ensure consistency
+              padding: '6px 10px',
+            },
+
+            // 🟦 hovered state
+            '& .MuiAutocomplete-option:hover': {
+              backgroundColor: '#e2f4ffff !important', // soft primary highlight
+            },
+
+            // 🟩 keyboard highlighted / focused state
+            '& .Mui-focused': {
+              backgroundColor: '#e2f4ffff !important',
+            },
           },
         },
       }}

@@ -42,14 +42,6 @@ export const PdfPreviewScreenContent: React.FC<{
           </Worker>
         </div>
       )}
-      <div className="pdf-preview-send-ledger-btn-container">
-        <CommonButton
-          text="Send Ledger"
-          textStyle="pdf-preview-send-ledger-btn-text"
-          buttonStyle="pdf-preview-send-ledger-btn"
-          onPress={() => {}}
-        />
-      </div>
     </div>
   );
 };

@@ -109,7 +109,7 @@ export const ShareBar: React.FC<ShareBarProps> = ({ selectedImages }) => {
           }`}
         >
           <img src={SVGS.ShareIcon} className={styles.shareIcon} alt="Share" />
-          <span>
+          <span style={{ fontFamily: 'Segoe-UI-VF' }}>
             {isLoading
               ? 'Preparing...'
               : `Share ${selectedImages.length} ${
