@@ -203,6 +203,26 @@ export const PaymentDetailsScreen = () => {
                     </div>
                   </div>
                 )}
+                {getPaymentDetailsAPIResponse.data?.upiId && (
+                  <div className="payment-details-screen-body-parsed-details-items-item">
+                    <div className="payment-details-screen-body-parsed-details-items-item-primary font-primary">
+                      UPI ID
+                    </div>
+                    <div className="payment-details-screen-body-parsed-details-items-item-secondary">
+                      {getPaymentDetailsAPIResponse.data?.upiId}
+                    </div>
+                  </div>
+                )}
+                {getPaymentDetailsAPIResponse.data?.bankReference && (
+                  <div className="payment-details-screen-body-parsed-details-items-item">
+                    <div className="payment-details-screen-body-parsed-details-items-item-primary font-primary">
+                      UTR Number
+                    </div>
+                    <div className="payment-details-screen-body-parsed-details-items-item-secondary">
+                      {getPaymentDetailsAPIResponse.data?.bankReference}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </>
