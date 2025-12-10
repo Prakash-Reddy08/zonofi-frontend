@@ -83,7 +83,7 @@ export const useInvoiceScreen = () => {
       setIsEmpty(false);
     }
   }, [debouncedSearchKey, appliedStatusFilter]);
-
+  console.log('getInvoiceListAPIResponse', getInvoiceListAPIResponse);
   useEffect(() => {
     setError({
       show: false,
@@ -110,7 +110,6 @@ export const useInvoiceScreen = () => {
     appliedStatusFilter,
     inviteData?.seller?.workspaceId,
     inviteData?.inviteId,
-    getInvoiceListAPI,
   ]);
 
   useEffect(() => {
