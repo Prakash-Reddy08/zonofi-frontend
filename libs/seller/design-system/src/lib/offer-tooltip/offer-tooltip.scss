@@ -4,6 +4,8 @@
   flex-direction: column;
   gap: 8px;
   border-radius: 12px;
+  width: 100%;
+  box-sizing: border-box;
 
   &-header {
     display: flex;
@@ -210,7 +212,7 @@
 }
 
 .offer-tooltip-container {
-  min-width: 300px;
+  min-width: 350px;
   min-height: 260px;
   background-color: #fff;
   display: flex;

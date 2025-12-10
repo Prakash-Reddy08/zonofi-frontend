@@ -77,11 +77,6 @@ export const ButtonsComponentWithMarkdown: React.FC<{
         flexDirection: 'column',
         gap: '24px',
         alignItems: 'flex-start',
-        background: 'white',
-        padding: '16px',
-        boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
-        borderRadius: '8px',
-        boxSizing: 'border-box',
         width: '100%',
       }}
     >

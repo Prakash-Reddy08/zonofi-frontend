@@ -26,6 +26,7 @@ import {
   getCurrentTooltipId,
   getCurrentTooltipIndex,
   updateCurrentTooltipIndex,
+  GroupSubTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -141,10 +142,6 @@ export const useChatActionCreateOrder = () => {
     [currentChannel, currentPage]
   );
 
-  console.log(
-    customerId,
-    'customerId ========================================>'
-  );
   const {
     callOrderOrCartAPI,
     productsInCart,

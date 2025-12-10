@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { GroupDetails } from '../components';
 import {
+  CreateGroupDrawerState,
+  getCurrentChannel,
   getWorkspaceId,
   GroupSubTypeEnum,
   GroupTypeEnum,
@@ -15,7 +17,7 @@ const groupDetailsInitialState = {
 };
 
 interface useCreateGroupThreadDrawerProps {
-  drawerOpen: boolean;
+  openCreateGroupDrawer: CreateGroupDrawerState;
   groupCustomers: any[];
   groupTeamMembers: any[];
   onClose: () => void;
@@ -24,7 +26,7 @@ interface useCreateGroupThreadDrawerProps {
 }
 
 export const useCreateGroupThreadDrawer = ({
-  drawerOpen,
+  openCreateGroupDrawer,
   groupCustomers,
   groupTeamMembers,
   onClose,
@@ -43,6 +45,7 @@ export const useCreateGroupThreadDrawer = ({
   ) => {
     setGroupDetails((prev) => ({ ...prev, [key]: value }));
   };
+  const channel = useAppSelector(getCurrentChannel);
 
   const onCreateGroupClick = () => {
     createGroupReq({
@@ -56,6 +59,10 @@ export const useCreateGroupThreadDrawer = ({
         ...(groupDetails.channelSubType && {
           channelSubType: groupDetails.channelSubType,
         }),
+        ...(openCreateGroupDrawer?.drawer === 'edit'
+          ? { id: channel?.id }
+          : {}),
+
         description: groupDetails.description,
         groupMembers: {
           members: [
@@ -78,10 +85,20 @@ export const useCreateGroupThreadDrawer = ({
   };
 
   useEffect(() => {
-    if (!drawerOpen) {
+    if (!openCreateGroupDrawer?.open) {
       setGroupDetails(groupDetailsInitialState);
+    } else if (
+      openCreateGroupDrawer?.drawer === 'edit' &&
+      openCreateGroupDrawer?.open
+    ) {
+      setGroupDetails((prev) => ({
+        groupName: channel?.channelName ?? '',
+        channelType: (channel?.channelType as GroupTypeEnum) ?? null,
+        channelSubType: (channel?.channelSubType as GroupSubTypeEnum) ?? null,
+        description: channel?.description ?? '',
+      }));
     }
-  }, [drawerOpen]);
+  }, [openCreateGroupDrawer]);
 
   useEffect(() => {
     if (createGroupRes.isSuccess) {
@@ -104,5 +121,7 @@ export const useCreateGroupThreadDrawer = ({
     isLoading: createGroupRes?.isLoading,
     onCreateGroupClick,
     onUpdateValue,
+    channelType:
+      openCreateGroupDrawer?.drawer === 'edit' ? channel?.channelType : null,
   };
 };

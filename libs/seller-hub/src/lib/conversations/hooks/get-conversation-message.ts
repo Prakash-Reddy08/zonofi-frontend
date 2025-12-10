@@ -62,7 +62,7 @@ export const useGetConversationMessage = ({
     sType,
     media: msgMedia = [],
     fileUrl,
-    _id: msgId,
+    _id: msgId = '',
   } = customerMessage || {};
 
   const {
@@ -208,5 +208,12 @@ export const useGetConversationMessage = ({
 
   // console.log(timetoken, originalTemplate, template.template);
 
-  return { userId, userName, isWhatsapp, msgTime, ...template };
+  return {
+    userId,
+    userName,
+    isWhatsapp,
+    msgTime,
+    ...template,
+    msgId: msgId,
+  };
 };

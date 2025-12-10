@@ -23,13 +23,15 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
-  ChannelTypeEnum,
   dispatch,
   getChatActionDrawer,
+  getCurrentChannel,
+  GroupSubTypeEnum,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ApplyTagPopover } from './apply-tag-popover';
+import { ApplyTagPopover } from './apply-tag/apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
@@ -56,6 +58,8 @@ const MessageTemplateView = forwardRef(
     const {
       chat: { message: msgTheme },
     } = theme;
+
+    const currentChannel = useAppSelector(getCurrentChannel);
 
     const {
       variant,
@@ -91,20 +95,16 @@ const MessageTemplateView = forwardRef(
       contactData,
     } = useGetMessageData(envelope);
 
-    console.log('msgType + text', msgType, text, envelope);
-
-    // Extract location data for location messages
-    const message = envelope?.message as any;
-
-    const renderedComponents = useRenderTemplateUi(
+    const renderedComponents = useRenderTemplateUi({
+      messageId: msgId,
       template,
       bannerData,
-      TemplateComponents(variant, userName),
+      templateUI: TemplateComponents(variant, userName),
       msgType,
       generateFileUrlPayload,
       locationData,
-      contactData
-    );
+      contactData,
+    });
 
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
@@ -150,11 +150,55 @@ const MessageTemplateView = forwardRef(
         createOrder: () => {
           dispatch(
             updateChatActionDrawer({
-              open: isGroupThread ? false : true,
-              openCustomerSelectionDrawer: isGroupThread ? true : false,
+              open: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? true
+                  : false
+                : true,
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
               type: ChatActionType.CREATE_ORDER,
-              customerId: isGroupThread ? '' : customerId,
+              customerId: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : ''
+                : customerId,
               orderText: text,
+            })
+          );
+          if (currentChannel?.channelSubType === GroupSubTypeEnum.CUST) {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: currentChannel?.customerId || '',
+                name: currentChannel?.customerName || '',
+              })
+            );
+          }
+          console.log('Create Order clicked from tag actions');
+        },
+        dispatch: () => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.CREATE_DISPATCH_NOTES,
+              customerId:
+                currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : customerId,
+              generateFileUrlPayload: generateFileUrlPayload?.('image'),
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
             })
           );
         },
@@ -250,7 +294,7 @@ const MessageTemplateView = forwardRef(
                 trigger={
                   <div
                     style={{
-                      backgroundColor: getMessageTagColor(tagValue),
+                      backgroundColor: getMessageTagColor(tagValue ?? ''),
                       color: 'white',
                       padding: '2px 4px',
                       gap: 2,

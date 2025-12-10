@@ -82,6 +82,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     msgType,
     locationData,
     contactData,
+    msgId,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -97,15 +98,16 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     }
   }, [connectedThread]);
 
-  const renderedComponents = useRenderTemplateUi(
+  const renderedComponents = useRenderTemplateUi({
+    messageId: msgId,
     template,
     bannerData,
-    TemplateComponents(variant, onLongPress),
+    templateUI: TemplateComponents(variant, onLongPress),
     msgType,
     generateFileUrlPayload,
     locationData,
-    contactData
-  );
+    contactData,
+  });
 
   return (
     <View
@@ -364,13 +366,11 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ link, filename, generateLinkParams }, index) => (
+      {file?.map((f, index) => (
         <ImageView
           key={index}
-          link={link}
-          filename={filename}
+          {...f}
           templateName={templateName}
-          generateLinkParams={generateLinkParams}
           onLongPress={onLongPress}
         />
       ))}
@@ -389,8 +389,8 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ link }, index) => (
-        <VideoView key={index} link={link} />
+      {file?.map((f, index) => (
+        <VideoView key={index} {...f} />
       ))}
     </View>
   ),
@@ -411,13 +411,12 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ filename, generateLinkParams, link }, index) => (
+      {file?.map((f, index) => (
         <DocumentView
           key={index}
-          filename={filename || templateName}
-          link={link}
+          {...f}
+          filename={f.filename || templateName}
           onLongPress={onLongPress}
-          generateLinkParams={generateLinkParams}
         />
       ))}
     </View>
@@ -448,12 +447,11 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ link, filename, generateLinkParams }, index) => (
+      {file?.map((f, index) => (
         <AudioView
           key={index}
-          link={link}
-          filename={filename || templateName}
-          generateLinkParams={generateLinkParams}
+          {...f}
+          filename={f.filename || templateName}
           onLongPress={onLongPress}
         />
       ))}

@@ -1,13 +1,10 @@
-import {
-  ChannelCustomType,
-  useGetChannelDetails,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
 import {
   ChannelTypeEnum,
   CustomerThreadItem,
   dispatch,
+  getCurrentChannel,
   getCustomerThreads,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -30,9 +27,7 @@ export const useThreadsSpotlightSearch = (
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
-  // const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
-  //   ChannelCustomType.CustomerThread
-  // );
+
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
@@ -45,6 +40,7 @@ export const useThreadsSpotlightSearch = (
   const workSpaceId = useAppSelector(getWorkspaceId);
   const [isSearching, setIsSearching] = useState(false);
   const customerThreads = useAppSelector(getCustomerThreads);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const totalItems =
     searchThreadsAPIResponse.data?.customerThreads?.length || 0;
@@ -137,7 +133,7 @@ export const useThreadsSpotlightSearch = (
       }
       dispatch(updateCurrentChannel(channelId));
 
-      if (type && type !== 'C') {
+      if (type && type !== 'C' && type !== 'CUST') {
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.GROUPTHREAD));
       } else {
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMER));
@@ -145,7 +141,7 @@ export const useThreadsSpotlightSearch = (
       closeSearch();
       getChannelDetails(channelId);
     },
-    [customerThreads]
+    [customerThreads, closeSearch, getChannelDetails]
   );
 
   const handleCreateOrderClick = useCallback(
@@ -166,7 +162,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads]
+    [customerThreads, closeSearch]
   );
 
   const handleSendPaymentRequest = useCallback(
@@ -187,7 +183,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads]
+    [customerThreads, closeSearch]
   );
 
   const handleSendInvoice = useCallback(
@@ -208,7 +204,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads]
+    [customerThreads, closeSearch]
   );
 
   useEffect(() => {

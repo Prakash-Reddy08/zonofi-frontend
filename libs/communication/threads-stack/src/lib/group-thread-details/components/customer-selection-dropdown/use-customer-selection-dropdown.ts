@@ -31,7 +31,6 @@ export const useCustomerSelectionDropdown = ({
     useLazyGetCustomerListQuery();
   const [fetchCustomersSearchReq, fetchCustomersSearchRes] =
     useLazyGetCustomerListSearchQuery();
-  const [getCustomerByIdReq, getCustomerByIdRes] = useLazySearchCustomerQuery();
 
   const closeDropdown = () => {
     setIsDropdownOpen(false);
@@ -47,17 +46,6 @@ export const useCustomerSelectionDropdown = ({
       setSearchTerm('');
     }
   }, [isDropdownOpen]);
-
-  useEffect(() => {
-    if (taggedCustomerId) {
-      getCustomerByIdReq({
-        workspaceId: workspaceId,
-        inviteId: taggedCustomerId,
-        includeInactive: true,
-        includeCFA: true,
-      });
-    }
-  }, [taggedCustomerId]);
 
   useEffect(() => {
     if (searchTerm) {
@@ -101,16 +89,6 @@ export const useCustomerSelectionDropdown = ({
       setSearchResults(fetchCustomersSearchRes.data?.customers || []);
     }
   }, [fetchCustomersSearchRes]);
-
-  useEffect(() => {
-    if (getCustomerByIdRes.isSuccess && getCustomerByIdRes.data) {
-      setSelectedCustomer({
-        id: getCustomerByIdRes.data?.inviteId || '',
-        name: getCustomerByIdRes.data?.name || '',
-        phone: getCustomerByIdRes.data?.telephone || '',
-      });
-    }
-  }, [getCustomerByIdRes]);
 
   useEffect(() => {
     if (!isDropdownOpen) return;

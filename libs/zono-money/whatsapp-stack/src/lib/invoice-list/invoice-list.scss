@@ -1,0 +1,139 @@
+.invoice-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: auto;
+  gap: 8px;
+  padding: 8px 12px;
+  scrollbar-width: none;
+
+  &-grid {
+    display: grid;
+    background-color: #ffffff;
+    overflow: auto;
+    scrollbar-width: none;
+    padding: 0 4px;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+
+    @media (max-width: 768px) {
+      // Mobile view breakpoint
+      grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+      ); // Fixed 2-column grid for mobile
+    }
+  }
+}
+
+.invoice-list-item {
+  display: flex;
+  gap: 12px;
+  flex-direction: column;
+  padding: 16px;
+  background-color: #fff;
+  border-radius: 12px;
+  &-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    &-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      &-customer {
+        color: #758195;
+        font-size: 12px;
+      }
+      &-doc-number {
+        color: #091e42;
+        font-size: 16px;
+      }
+    }
+  }
+  &-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    &-details {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      &-label {
+        color: #8c8c8c;
+        font-size: 12px;
+      }
+      &-value {
+        color: #000;
+        font-size: 14px;
+      }
+    }
+  }
+}
+.invoice-list-item-top-badge {
+  padding: 2px 4px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex;
+  font-size: 12px;
+}
+
+// Status background styles
+.status-draft-bg {
+  background-color: var(--gray-200);
+}
+
+.status-draft-text {
+  color: var(--gray-700);
+}
+
+.status-pending-bg {
+  background-color: var(--peach-100);
+}
+
+.status-pending-text {
+  color: var(--amber-800);
+}
+
+.status-default-bg {
+  background-color: #d6e8ff;
+}
+
+.status-default-text {
+  color: #0067ff;
+}
+
+.status-approved-bg {
+  background-color: #ccefe0;
+}
+
+.status-approved-text {
+  color: #2abb7f;
+}
+
+.status-cancelled-bg {
+  background-color: #fce4df;
+}
+
+.status-cancelled-text {
+  color: #dd360c;
+}
+
+.horizontal-divider {
+  border: 1px solid #e5e7eb;
+  width: 100%;
+}
+
+.status-partially-paid-bg {
+  background-color: #fcebe7;
+}
+.status-partially-paid-bg {
+  color: #ea8066;
+}
+.status-over-due-bg {
+  background-color: #f4ecff;
+}
+.status-over-due-bg {
+  color: #3f1b73;
+}

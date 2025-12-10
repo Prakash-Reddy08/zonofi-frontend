@@ -6,6 +6,7 @@ import {
   globalStyles,
   Tooltip,
   CustomSvg,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
@@ -19,6 +20,9 @@ import {
   getAllConnectedWabaAccounts,
   GetConnectedUsersApiResponse,
   finService,
+  ThreadTypeEnum,
+  ChannelTypeEnum,
+  getThreadTabNavigationValue,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -33,13 +37,18 @@ import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 import { ThreadsFilter } from '../threads-filter/threads-filter';
 import { ThreadsSpotlightSearch } from '../threads-spotlight-search/threads-spotlight-search';
-import {
-  ChannelCustomType,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
+import { ChannelCustomType } from '@zonofi/chats-common';
 import { ThreadNewCustomerDrawer } from '../thread-search-view/thread-new-customer';
+import { useLocation } from 'react-router-dom';
 
-export const ThreadsSidePanelHeader: React.FC = () => {
+interface ThreadsSidePanelHeaderProps {
+  onOpenCreateGroupDrawer: () => void;
+}
+
+export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
+  onOpenCreateGroupDrawer,
+}) => {
+  const location = useLocation();
   const { theme } = useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -55,6 +64,22 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   //   useGenerateShortUrlMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
+
+  const getInitialValue = (): ThreadTypeEnum => {
+    if (location.pathname === ALL_ROUTES.THREAD_GROUPS_ROUTE.path) {
+      return ChannelTypeEnum.GROUPTHREAD;
+    }
+    // For /admin/thread, use Redux state if it's a valid ThreadTypeEnum, otherwise default to CUSTOMERTHREAD
+    if (
+      threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD ||
+      threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD ||
+      threadTabNavigationValue === ChannelTypeEnum.GROUPTHREAD
+    ) {
+      return threadTabNavigationValue as ThreadTypeEnum;
+    }
+    return ChannelTypeEnum.CUSTOMERTHREAD;
+  };
 
   const handleToggle = () => {
     setOpen((prevOpen) => !prevOpen);
@@ -93,10 +118,6 @@ export const ThreadsSidePanelHeader: React.FC = () => {
 
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     useState(false);
-
-  // const { fetchChannelMetadata } = useGetPaginatedThreadsList(
-  //   ChannelCustomType.Zoai
-  // );
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
@@ -281,6 +302,27 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                     aria-labelledby="composition-button"
                     onKeyDown={handleListKeyDown}
                   >
+                    <MenuItem
+                      onClick={(e) => {
+                        handleClose(e);
+                        onOpenCreateGroupDrawer();
+                      }}
+                      className="comms-font-size-regular"
+                      sx={{
+                        '&.MuiMenuItem-root:hover': {
+                          background: '#DCF0FB 0% 0% no-repeat padding-box',
+                        },
+                        ...theme.fontConfig.regular,
+                      }}
+                    >
+                      <SHARED_SVGS.AddCircleUnfilled
+                        width={20}
+                        height={20}
+                        style={{ marginLeft: 4, marginRight: 8 }}
+                        color="#808285"
+                      />
+                      Create New Group
+                    </MenuItem>
                     <MenuItem
                       onClick={(e) => {
                         handleClose(e);

@@ -404,6 +404,17 @@ export const paymentApi = Api.injectEndpoints({
                   selected: false,
                 })
               );
+              const paymentCustomersArray = data?.inviteIds?.map(
+                (customersDetails) => ({
+                  id: customersDetails?.id,
+                  name: customersDetails?.name
+                    .toLowerCase()
+                    .replace(/[-_]/g, ' ')
+                    .replace(/\b\w/g, (c) => c.toUpperCase()),
+                  eitherOr: true,
+                  selected: false,
+                })
+              );
               const statusList = mapDataToInputItems(
                 statusArray,
                 'id',
@@ -422,6 +433,13 @@ export const paymentApi = Api.injectEndpoints({
                 'name',
                 'false'
               )?.filter((x: any) => x?.value);
+              const paymentCustomerList = mapDataToInputItems(
+                paymentCustomersArray,
+                'id',
+                'name',
+                'false'
+              )?.filter((x: any) => x?.value);
+
               dispatch(
                 updateSiftByScreen({
                   screen: SiftScreenEnum.PAYMENTS_SCREEN,
@@ -429,6 +447,7 @@ export const paymentApi = Api.injectEndpoints({
                     paymentStatus: statusList,
                     paymentMode: paymentModeList,
                     paymentType: typeList,
+                    customers: paymentCustomerList,
                   },
                 })
               );

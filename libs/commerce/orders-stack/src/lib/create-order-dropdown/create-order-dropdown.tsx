@@ -194,6 +194,9 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
           paper: {
             style: {
               borderRadius: 8,
+              boxShadow: '0px 0px 12px 0px #00000040',
+              overflow: 'hidden',
+              marginTop: '4px',
             },
           },
         }}
@@ -307,6 +310,16 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
         anchorEl={submenuAnchorEl}
         open={Boolean(submenuAnchorEl)}
         onClose={handleCloseSubmenu}
+        slotProps={{
+          paper: {
+            style: {
+              borderRadius: '8px',
+              boxShadow: '0px 0px 12px 0px #00000040',
+              overflow: 'hidden',
+              marginTop: '4px',
+            },
+          },
+        }}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
       >

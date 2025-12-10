@@ -26,6 +26,14 @@ import {
   updateWorkspaces,
   getWorkspace,
   logOut,
+  getUserData,
+  useLazyTripClockInHistoryQuery,
+  updateClockInInfo,
+  updateFieldAutomationConfig,
+  useLazyTripCheckInHistoryQuery,
+  updateCheckInInfo,
+  updateCustomerInfo,
+  Address,
 } from '@zonofi/zono-money-store';
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 // import { useFirebasePushNotifications } from './firebase-push-notifications';
@@ -40,6 +48,8 @@ export const useAppInitialization = () => {
   const token = useAppSelector(getToken);
   const workspaceDetails = useAppSelector(getWorkspace);
   const workspace = workspaceDetails?.id ?? '';
+  const userData = useAppSelector(getUserData);
+  const { inviteId: teamMemberId = '' } = userData;
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,6 +58,8 @@ export const useAppInitialization = () => {
   const [fetchWorkspaces, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getConfigAPI] = useGetConfigDetailsMutation();
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
+  const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
+  const [fetchTodayCheckInHistory] = useLazyTripCheckInHistoryQuery();
 
   const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
     useState(false);
@@ -95,6 +107,18 @@ export const useAppInitialization = () => {
         );
       } catch (error) {
         console.error('Failed to fetch catalog config:', error);
+      }
+
+      try {
+        const fieldAutomationConfig = await getConfigAPI({
+          workspaceId: currentWorkspace.id,
+          module: ConfigModule.FIELD_AUTOMATION,
+          rollback: false,
+        }).unwrap();
+
+        dispatch(updateFieldAutomationConfig(fieldAutomationConfig?.config));
+      } catch (error) {
+        console.error('Failed to fetch field automation config:', error);
       }
 
       // Fetch user permissions
@@ -214,6 +238,70 @@ export const useAppInitialization = () => {
       });
     }
   }, [workspaceDetails]);
+
+  useEffect(() => {
+    if (teamMemberId && workspace) {
+      fetchTodayClockInHistory({
+        sellerWorkspaceId: workspace,
+        teamMemberId: teamMemberId,
+        isActive: true,
+      })
+        .unwrap()
+        .then((data) => {
+          const record = data?.records?.[0];
+          const activity = record?.dayActivity?.[0];
+          if (activity?.clockIn) {
+            dispatch(
+              updateClockInInfo({
+                tripId: activity?.tripId,
+                clockIn: activity?.clockIn,
+                clockInLocation: activity?.clockInLocation,
+                clockOut: activity?.clockOut,
+              })
+            );
+          } else {
+            dispatch(updateClockInInfo(undefined));
+          }
+        });
+    }
+  }, [teamMemberId, workspace]);
+
+  useEffect(() => {
+    if (workspace) {
+      fetchTodayCheckInHistory({
+        sellerWorkspaceId: workspace,
+        isActive: true,
+      })
+        .unwrap()
+        .then((data) => {
+          const visit = data?.visits?.[0];
+          if (visit?.id) {
+            dispatch(
+              updateCheckInInfo({
+                checkInId: visit?.id,
+                customerId: visit?.customerDetails?.id,
+                checkInTime: visit?.checkInTime,
+                checkInLocation: {
+                  lat: visit?.checkInLocation?.lat,
+                  lng: visit?.checkInLocation?.lng,
+                  address: visit?.checkInLocation?.address,
+                },
+              })
+            );
+            dispatch(
+              updateCustomerInfo({
+                customerAddress: visit?.customerDetails
+                  ?.physicalAddress as Address,
+                customerName: visit?.customerDetails?.name,
+              })
+            );
+          } else {
+            dispatch(updateCheckInInfo(undefined));
+            dispatch(updateCustomerInfo(undefined));
+          }
+        });
+    }
+  }, [workspace]);
 
   return {
     isLoading:

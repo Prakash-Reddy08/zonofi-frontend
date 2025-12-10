@@ -1,10 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './customer-selection-dropdown.scss';
 import { useCustomerSelectionDropdown } from './use-customer-selection-dropdown';
 import { Avatar } from '@zonofi/chats-web';
 import { splitPhoneNumber } from '@zonofi/common';
 import { SelectedCustomer } from '../../hooks';
+import { CustomerData } from '@zonofi/seller-rtk-store';
 
 interface CustomerSelectionDropdownProps {
   onSelect: (customer: SelectedCustomer) => void;
@@ -73,11 +74,17 @@ export const CustomerSelectionDropdown: React.FC<
         {customers.map((customer, index) => {
           const phoneObject = splitPhoneNumber(customer.phone || '');
           const isLastItem = index === totalCustomers - 1;
+          const fullPhoneNumber = `${phoneObject.dialCode || ''} ${phoneObject.phone}`;
+
           return (
-            <div
-              className={`customer-selection-dropdown-content-item ${customer.id === selectedCustomer?.id ? 'selected' : ''}`}
+            <CustomerItem
               key={customer.id}
-              onClick={() => {
+              customer={customer}
+              phoneObject={phoneObject}
+              fullPhoneNumber={fullPhoneNumber}
+              isLastItem={isLastItem}
+              isSelected={customer.id === selectedCustomer?.id}
+              onSelect={() => {
                 onSelect?.({
                   id: customer.id,
                   name: customer.name || '',
@@ -85,26 +92,85 @@ export const CustomerSelectionDropdown: React.FC<
                 });
                 closeDropdown();
               }}
-              style={{
-                borderBottom: isLastItem ? 'none' : '1px solid #f0f0f0',
-              }}
-            >
-              <div className="customer-selection-dropdown-content-item-details">
-                <Avatar
-                  id={customer.id}
-                  title={customer.name || ''}
-                  size={'mini'}
-                />
-                <span className="customer-name primary-font-regular">
-                  {customer.name}
-                </span>
-              </div>
-              <span className="customer-phone primary-font-regular">
-                {phoneObject.dialCode} {phoneObject.phone}
-              </span>
-            </div>
+            />
           );
         })}
+      </div>
+    </div>
+  );
+};
+
+interface CustomerItemProps {
+  customer: CustomerData;
+  phoneObject: ReturnType<typeof splitPhoneNumber>;
+  fullPhoneNumber: string;
+  isLastItem: boolean;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+const CustomerItem: React.FC<CustomerItemProps> = ({
+  customer,
+  phoneObject,
+  fullPhoneNumber,
+  isLastItem,
+  isSelected,
+  onSelect,
+}) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(fullPhoneNumber);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
+  return (
+    <div
+      className={`customer-selection-dropdown-content-item ${isSelected ? 'selected' : ''}`}
+      onClick={onSelect}
+      style={{
+        borderBottom: isLastItem ? 'none' : '1px solid #f0f0f0',
+      }}
+    >
+      <div className="customer-selection-dropdown-content-item-avatar">
+        <Avatar id={customer.id} title={customer.name || ''} size={'mini'} />
+      </div>
+      <div className="customer-selection-dropdown-content-item-info">
+        <span className="customer-name primary-font-regular">
+          {customer.name}
+        </span>
+        <div className="customer-phone-container">
+          <span className="customer-phone primary-font-regular">
+            {phoneObject.dialCode || ''} {phoneObject.phone}
+          </span>
+          <div className="customer-phone-copy-wrapper">
+            {copied ? (
+              <div className="customer-phone-copy-success">
+                <img
+                  src={SHARED_SVGS.SuccessTick}
+                  alt="copied"
+                  className="customer-phone-copy-success-icon"
+                />
+                <span className="customer-phone-copy-success-text">
+                  Copied!
+                </span>
+              </div>
+            ) : (
+              <img
+                src={SHARED_SVGS.CopyIcon}
+                alt="copy"
+                className="customer-phone-copy-icon"
+                onClick={handleCopy}
+              />
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

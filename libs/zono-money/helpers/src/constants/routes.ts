@@ -6,6 +6,7 @@ export const WEBROUTES = {
   PAYMENT_SCREEN: '/payment',
   CUSTOMER_INVITE_LOADING_SCREEN: '/invite',
   INVOICE: '/invoice',
+  INVOICE_SCREEN: '/invoices',
   PAYMENT_SUCCESS_SCREEN: '/success',
   OTP_LOCK_SCREEN: '/otp-lock',
   ADD_BANK_DETAILS_SCREEN: '/bank',
@@ -38,4 +39,5 @@ export const WEBROUTES = {
   SURVEY_FORM: '/survey',
   CATALOG_TOOL: '/catalog-tool',
   PAYMENT_ADVICE: '/payment-advice',
+  PAYMENTS: '/payments',
 };

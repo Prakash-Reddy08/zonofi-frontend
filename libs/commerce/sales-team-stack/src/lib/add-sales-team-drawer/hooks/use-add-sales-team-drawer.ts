@@ -18,8 +18,11 @@ import {
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
+  useUpdateGroupMembersMutation,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import { appendCountryCode, getPhoneMaxLength } from '@zonofi/common';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 const validationResultInitialState: ValidationResult = {
   error: false,
@@ -32,12 +35,14 @@ const ValidationTeamMemberVAlidationInitialState: TeamMemberDataValidationType =
     email: validationResultInitialState,
     code: validationResultInitialState,
     role: validationResultInitialState,
+    type: validationResultInitialState,
   };
 
 export const useAddSalesTeamDrawer = (
   setOpen,
   addSalesTeamDetails: SalesTeamDetailsList,
-  setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void
+  setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void,
+  action: string
 ) => {
   const [teamMemberDataValidation, setTeamMemberDataValidation] =
     useState<TeamMemberDataValidationType>(
@@ -88,6 +93,14 @@ export const useAddSalesTeamDrawer = (
       error: val.length === 0,
       message: 'Member Code Required',
     }),
+    ...(action === 'comms'
+      ? {
+          type: (val) => ({
+            error: val.length === 0,
+            message: 'Type Required',
+          }),
+        }
+      : {}),
   };
 
   const handleCreateTeamMember = () => {
@@ -96,8 +109,13 @@ export const useAddSalesTeamDrawer = (
     );
     createTeamMember({
       workspaceId: workspaceId,
-      userType: 'Sales',
-      phone: appendCountryCode(addSalesTeamDetails?.mobile),
+      userType:
+        action === 'comms' && addSalesTeamDetails?.type !== 'Sales'
+          ? addSalesTeamDetails?.type === 'Member'
+            ? 'M'
+            : 'CFA'
+          : 'Sales',
+      phone: addSalesTeamDetails?.mobile,
       ...(addSalesTeamDetails?.email
         ? { email: addSalesTeamDetails?.email }
         : {}),
@@ -146,14 +164,18 @@ export const useAddSalesTeamDrawer = (
     getNonPlatformTeamMemberData
   );
 
-  const [
-    addChannelMemberNonPlatformAPI,
-    addChannelMemberNonPlatformAPIResponse,
-  ] = useAddChannelMemberNonPlatformMutation();
+  const [updateGroupMembersAPI, updateGroupMembersAPIResponse] =
+    useUpdateGroupMembersMutation();
   const currentChannelId = useAppSelector(getCurrentChannelId);
+  const { getChannelDetails } = useGetChannelDetails({});
 
   React.useEffect(() => {
-    if (addChannelMemberNonPlatformAPIResponse?.isSuccess) {
+    if (updateGroupMembersAPIResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: 'Team member added to group successfully!',
+        })
+      );
       dispatch(
         updateNonPlatformTeamMemberData({
           id: '',
@@ -161,18 +183,28 @@ export const useAddSalesTeamDrawer = (
           phoneNumber: '',
         })
       );
+      getChannelDetails(currentChannelId);
     }
-  }, [addChannelMemberNonPlatformAPIResponse]);
+  }, [updateGroupMembersAPIResponse]);
 
   useEffect(() => {
     if (createTeamMemberResponse?.isSuccess) {
       if (currentChannelId) {
-        addChannelMemberNonPlatformAPI({
-          nonPlatformMemberId: nonPlatformTeamMemberData?.id || '',
-          sellerWorkspaceId: workspaceId,
-          payload: {
+        updateGroupMembersAPI({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
             channelId: currentChannelId,
-            teamMemberId: createTeamMemberResponse?.data?.teamMember?.id,
+            workspaceId: workspaceId,
+            groupMembers: {
+              updateMembers: [
+                {
+                  teamMemberId: createTeamMemberResponse?.data?.teamMember?.id,
+                  id: nonPlatformTeamMemberData?.id || '',
+                },
+              ],
+            },
           },
         });
       }
@@ -258,6 +290,21 @@ export const useAddSalesTeamDrawer = (
     },
   ];
 
+  const teamMemberType = [
+    {
+      label: 'CFA',
+      value: 'CFA',
+    },
+    {
+      label: 'Member',
+      value: 'Member',
+    },
+    {
+      label: 'Sales',
+      value: 'Sales',
+    },
+  ];
+
   return {
     teamMemberOptions,
     addSalesTeamDetails,
@@ -266,5 +313,6 @@ export const useAddSalesTeamDrawer = (
     submitForm,
     updateTeamMemberDataValidation,
     digitMaxCount,
+    teamMemberType,
   };
 };

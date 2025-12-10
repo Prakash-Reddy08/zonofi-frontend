@@ -9,7 +9,6 @@ import {
 } from './template-schema';
 import { invoiceSchema } from './invoice-message';
 import { paymentSchema } from './payment-schema';
-import { pngcmSchema } from './pngcm-schema';
 import { invoiceListItemSchema } from './list-message-schema';
 import { campaignSchema } from './campaign-schema';
 import { interactiveSchema } from './interactive-template-schema';
@@ -129,7 +128,6 @@ const messagePayloadSchema = (
     fileUrl: z.string().optional(),
     rFor: z.string().optional(),
     isZoey: z.boolean().optional(),
-    pn_gcm: pngcmSchema.optional(),
     sType: messageTypeSchema.optional(),
     inviteId: z.string().optional(),
     conversation: z.object({ id: z.string() }).optional(),

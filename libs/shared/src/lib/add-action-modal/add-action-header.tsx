@@ -1,5 +1,4 @@
 import React, { useContext } from 'react';
-import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { CustomSvg } from '../custom-svg/custom-svg';
 import { SHARED_SVGS } from '../assets';
@@ -17,7 +16,6 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
   subHeader,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const goBack = () => {};
   return (
     <div
       style={{

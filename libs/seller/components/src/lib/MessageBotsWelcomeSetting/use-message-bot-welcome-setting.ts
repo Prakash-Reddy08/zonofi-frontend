@@ -99,6 +99,7 @@ export const useMessageBotWelcomeSetting = () => {
   const [selectedIntent, setSelectIntent] = useState<string>(
     intent || 'no intent'
   );
+  const [botCode, setBotCode] = useState<string>('');
 
   const [selectedOptions, setSelectedOptions] = useState<
     BotSettingsOptionInfo[]
@@ -357,6 +358,7 @@ export const useMessageBotWelcomeSetting = () => {
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
           ?.isEnabled || false
       );
+      setBotCode(fetchBotDetailsAPIResponse.data?.data?.[0]?.code);
       setLogicalOperator(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
@@ -508,6 +510,8 @@ export const useMessageBotWelcomeSetting = () => {
     isSaveDisabled,
     isPlatForm,
     setSelectIntent,
+    botCode,
+    setBotCode,
     selectedIntent,
     settingsOptions,
     conditionDragEnd,

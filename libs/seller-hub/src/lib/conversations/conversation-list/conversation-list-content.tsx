@@ -1,8 +1,10 @@
 import React from 'react';
+import './conversation-list-content.scss';
 import { ConversationsModalGroup } from '../conversations-modal-group/conversations-modal-group';
 import { useGetCommonConverationFunctions } from '../hooks/get-common-conversation-functions';
 import { useGetConversationList } from '../hooks/get-conversation-list';
 import { ConversationList } from './conversation-list';
+import { ChipFilters } from '../../components';
 
 interface ConversationListContentProps {
   filterPage?: string;
@@ -39,7 +41,19 @@ export const ConversationListContent: React.FC<
   } = useGetCommonConverationFunctions();
 
   return (
-    <>
+    <div className="conversation-list-content">
+      {chips && (
+        <ChipFilters
+          sections={chips}
+          chipFilterStyles={{
+            alignSelf: 'flex-start',
+            width: '100%',
+            position: 'sticky',
+            top: 0,
+            left: 0,
+          }}
+        />
+      )}
       <ConversationList
         data={conversationsData}
         onActionPress={onActionPress}
@@ -50,7 +64,6 @@ export const ConversationListContent: React.FC<
         findStatusCategory={findStatusCategory}
         findTagType={findTagType}
         isEndOfList={isEndOfList}
-        chips={chips}
       />
       <ConversationsModalGroup
         modalState={modalState}
@@ -64,6 +77,6 @@ export const ConversationListContent: React.FC<
           close: () => setShowFilter(false),
         }}
       />
-    </>
+    </div>
   );
 };

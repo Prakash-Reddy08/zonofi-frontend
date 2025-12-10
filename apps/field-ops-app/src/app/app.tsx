@@ -7,6 +7,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { BrowserRouter } from 'react-router-dom';
 import {
   LoadingScreen,
+  TripModalGroup,
   NetworkContextProvider,
   NotificationToastProvider,
   Toast,
@@ -17,6 +18,7 @@ import { useEffect, useState } from 'react';
 import { i18nService } from '@zonofi/i18n';
 import { ErrorBoundary } from './error-boundry';
 import { VersionUpdateListener } from './version-update-listener';
+import { tripModalGroupRef } from '../global-modal-ref';
 
 export function App() {
   useInstaller();
@@ -43,6 +45,7 @@ export function App() {
                   <Toast />
                   <VersionUpdateListener />
                   <AppNavigator />
+                  <TripModalGroup ref={tripModalGroupRef} />
                 </ErrorBoundary>
               </NotificationToastProvider>
             </NetworkContextProvider>

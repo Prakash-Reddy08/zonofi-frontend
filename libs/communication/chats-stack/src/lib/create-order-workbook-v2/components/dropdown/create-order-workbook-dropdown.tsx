@@ -171,7 +171,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                 activeIndex === index
                   ? 'create-order-workbook-table-dropdown-result-list-active'
                   : ''
-              }`}
+              } ${isAddedAlready || isAddingToCart ? 'create-order-workbook-table-dropdown-result-list-inactive' : ''}`}
               onClick={onClick}
               aria-disabled={isAddingToCart}
               ref={(ref) => (dropdownListItemsRef.current[index] = ref)}

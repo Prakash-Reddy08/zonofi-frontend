@@ -9,6 +9,7 @@ export enum ConfigModule {
   CREDIT_LIMIT = 'Credit Limit',
   WBA = 'WBA',
   PRICING = 'Pricing',
+  FIELD_AUTOMATION = 'Field Automation',
 }
 
 export enum CreditLimitStrategy {

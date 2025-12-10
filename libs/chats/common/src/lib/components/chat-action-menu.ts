@@ -10,6 +10,8 @@ import {
   updateActionToastData,
   MultiToastType,
   getChannelById,
+  GroupSubTypeEnum,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { i18nService } from '@zonofi/i18n';
 
@@ -74,8 +76,10 @@ export const useGetChatActions = (
   const {
     type,
     customerId = '',
+    customerName = '',
     isLockedCustomer,
     channelName,
+    channelSubType,
   } = currentChannel || {};
   const isGroup = type === ChannelTypeEnum.GROUPTHREAD;
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
@@ -96,10 +100,25 @@ export const useGetChatActions = (
       updateChatActionDrawer({
         open: true,
         type,
-        customerId: isGroup ? '' : customerId,
-        openCustomerSelectionDrawer: isGroup ? true : false,
+        customerId: isGroup
+          ? channelSubType === GroupSubTypeEnum.CUST && customerId
+            ? customerId
+            : ''
+          : customerId,
+        openCustomerSelectionDrawer:
+          isGroup && !(channelSubType === GroupSubTypeEnum.CUST && customerId)
+            ? true
+            : false,
       })
     );
+    if (channelSubType === GroupSubTypeEnum.CUST) {
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: customerId || '',
+          name: customerName || '',
+        })
+      );
+    }
   };
 
   const CHAT_ACTION_BUTTONS: Partial<Record<ChatActions, ChatActionOptions>> = {
@@ -164,7 +183,9 @@ export const useGetChatActions = (
         ? i18nService.t('chats:UPLOAD_DISPATCH_NOTE')
         : i18nService.t('chats:UPLOAD_DISPATCH'),
       icon: 'Dispatch',
-      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
+      onPress:
+        actionEvents.dispatch ||
+        (() => actionPress(ChatActionType.CREATE_DISPATCH_NOTES)),
       color: colors.veryPaleOrange,
       disabled: isMember,
     },
@@ -277,21 +298,27 @@ export const useGetChatActions = (
     return [templateItem];
   } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
-  } else if (isGroup && !treatAsCustomer) {
-    const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) =>
-        [
-          'invoice',
-          'ledger',
-          'template',
-          'sendDispatch',
-          'sendOrderReceipt',
-          'sendPaymentReceipt',
-        ].includes(k)
-      )
-      .map(([k, v]) => ({ ...v, id: k as ChatActions }));
-    return [...reqActions, ...MEDIA_ACTIONS];
-  } else if (isIssue) {
+  }
+  // else if (
+  //   isGroup &&
+  //   !treatAsCustomer &&
+  //   channelSubType !== GroupSubTypeEnum.CUST
+  // ) {
+  //   const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
+  //     .filter(([k]) =>
+  //       [
+  //         'invoice',
+  //         'ledger',
+  //         'template',
+  //         'sendDispatch',
+  //         'sendOrderReceipt',
+  //         'sendPaymentReceipt',
+  //       ].includes(k)
+  //     )
+  //     .map(([k, v]) => ({ ...v, id: k as ChatActions }));
+  //   return [...reqActions, ...MEDIA_ACTIONS];
+  // }
+  else if (isIssue) {
     const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
         [

@@ -20,6 +20,8 @@ import {
   getCurrentChannel,
   getThreadTabNavigationValue,
   ChannelTypeEnum,
+  updateOpenDrawer,
+  selectDrawer,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -37,6 +39,8 @@ import {
 } from '@zonofi/sales-team-stack';
 import { ZoToast } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS, WarningModal } from '@zonofi/shared';
+import { Box, Modal } from '@mui/material';
+import { GroupGuestModal } from '../guest-modal/group-guest-modal';
 
 type AddMemberMode = 'createGroup' | 'addToExistingGroup';
 
@@ -47,6 +51,7 @@ export const ThreadsListScreen: React.FC = () => {
       open: false,
       drawer: 'New',
     });
+  const [updateGuestModal, setUpdateGuestModal] = useState<boolean>(false);
   const [addSalesTeamDetails, setAddSalesTeamDetails] =
     useState<SalesTeamDetailsList>({
       name: '',
@@ -54,6 +59,7 @@ export const ThreadsListScreen: React.FC = () => {
       email: '',
       code: '',
       role: '',
+      type: '',
     });
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannel);
@@ -61,10 +67,14 @@ export const ThreadsListScreen: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const listRef = useRef<HTMLDivElement | null>(null);
   const listRefGroupMessages = useRef<HTMLDivElement | null>(null);
-  const [openCreateGroupDrawer, setOpenCreateGroupDrawer] =
-    useState<boolean>(false);
-  const [openAddMemberDrawer, setOpenAddMembersDrawer] =
-    useState<boolean>(false);
+  const openCreateGroupDrawer = useAppSelector(selectDrawer);
+  const [openAddMemberDrawer, setOpenAddMembersDrawer] = useState<{
+    open: boolean;
+    type: string;
+  }>({
+    open: false,
+    type: 'edit',
+  });
   const [groupTeamMembers, setGroupTeamMembers] = useState<any[]>([]);
   const [groupCustomers, setGroupCustomers] = useState<any[]>([]);
   const [groupCreationToast, setGroupCreationToast] = useState<{
@@ -82,6 +92,7 @@ export const ThreadsListScreen: React.FC = () => {
   const [tagCustomerWarningData, setTagCustomerWarningData] = useState<{
     open: boolean;
     content: string;
+    isLoading?: boolean;
     onConfirm: () => void;
   }>({
     open: false,
@@ -98,7 +109,7 @@ export const ThreadsListScreen: React.FC = () => {
   const [identifyModal, setIdentifyModal] = useState(false);
   const [addCustomerModal, setAddCustomerModal] = useState<isOpenDrawerProps>({
     open: false,
-    type: 'edit',
+    type: 'new',
   });
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
 
@@ -147,17 +158,21 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   const onOpenCreateGroupDrawer = () => {
-    setOpenCreateGroupDrawer(true);
+    dispatch(updateOpenDrawer({ open: true, drawer: 'new' }));
+
     setResetDrawerState(false);
   };
 
   const onCloseCreateGroupDrawer = () => {
     setResetDrawerState(true);
-    setOpenCreateGroupDrawer(false);
+    dispatch(updateOpenDrawer({ open: false }));
   };
 
   const onCloseAddMemberDrawer = () => {
-    setOpenAddMembersDrawer(false);
+    setOpenAddMembersDrawer({
+      open: false,
+      type: 'new',
+    });
   };
 
   const onAddTeamMembers = (members: any[]) => {
@@ -180,12 +195,18 @@ export const ThreadsListScreen: React.FC = () => {
 
   const onAddMembersForNewGroup = () => {
     setAddMemberMode('createGroup');
-    setOpenAddMembersDrawer(true);
+    setOpenAddMembersDrawer({
+      open: true,
+      type: 'new',
+    });
   };
 
   const onAddMembersToExistingGroup = () => {
     setAddMemberMode('addToExistingGroup');
-    setOpenAddMembersDrawer(true);
+    setOpenAddMembersDrawer({
+      open: true,
+      type: 'new',
+    });
     // The Redux state is already updated in thread-list-item.tsx if called from member action
   };
 
@@ -195,6 +216,8 @@ export const ThreadsListScreen: React.FC = () => {
     if (connectedWabaAccounts.length === 0) {
       getConnectedWabaWahaAccounts({ sellerWorkspaceId });
     }
+    setGroupCustomers([]);
+    setGroupTeamMembers([]);
   }, []);
 
   // useEffect(() => {
@@ -212,6 +235,38 @@ export const ThreadsListScreen: React.FC = () => {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+
+  useEffect(() => {
+    if (openAddMemberDrawer?.open) {
+      const updateTeamMembers = channel?.teamMembers?.map((each) => ({
+        id: each?.inviteId,
+        mobile: each?.phoneNumber,
+        name: each?.employeeName,
+        title: '',
+        userType: each?.userType,
+      }));
+      const companyTeamMembers = channel?.companyTeamMembers?.map((each) => ({
+        id: each?.inviteId,
+        mobile: each?.phoneNumber,
+        name: each?.companyName,
+        title: '',
+        userType: '',
+      }));
+      const teamMemberList = [...updateTeamMembers, companyTeamMembers];
+
+      const updateCustomer = channel?.customers?.map((each) => ({
+        id: each?.inviteId,
+        mobile: each?.phoneNumber,
+        name: each.name,
+      }));
+
+      setGroupTeamMembers(teamMemberList ?? []);
+      setGroupCustomers(updateCustomer ?? []);
+    } else {
+      setGroupCustomers([]);
+      setGroupTeamMembers([]);
+    }
+  }, [openAddMemberDrawer]);
 
   useEffect(() => {
     let timer;
@@ -262,6 +317,7 @@ export const ThreadsListScreen: React.FC = () => {
       <ThreadsRight
         viewportWidth={viewportWidth}
         detailsDrawerState={detailsDrawerState}
+        setOpenAddMembersDrawer={setOpenAddMembersDrawer}
         setDetailsDrawer={setDetailsDrawer}
         listRef={listRef}
         listRefGroupMessages={listRefGroupMessages}
@@ -271,6 +327,7 @@ export const ThreadsListScreen: React.FC = () => {
         onAddMembersClick={onAddMembersToExistingGroup}
         setTagCustomerWarningData={setTagCustomerWarningData}
         setGroupCreationToast={setGroupCreationToast}
+        tagCustomerWarningData={tagCustomerWarningData}
       />
       {actionToastData.visibility && (
         <MultiToast
@@ -319,9 +376,10 @@ export const ThreadsListScreen: React.FC = () => {
             role: '',
           }));
         }}
+        action="comms"
       />
       <CreateGroupThreadDrawer
-        open={openCreateGroupDrawer}
+        openCreateGroupDrawer={openCreateGroupDrawer}
         onClose={onCloseCreateGroupDrawer}
         onOpenAddMemberDrawer={onAddMembersForNewGroup}
         groupCustomers={groupCustomers}
@@ -332,8 +390,14 @@ export const ThreadsListScreen: React.FC = () => {
         resetDrawerState={resetDrawerState}
       />
       <AddMemberToGroupDrawer
-        drawerVariant={'both'}
-        open={openAddMemberDrawer}
+        drawerVariant={
+          openAddMemberDrawer?.type === 'edit' ? 'customers' : 'both'
+        }
+        addGuestCustomer={() => {
+          onAddCustomer();
+        }}
+        setUpdateGuestModal={setUpdateGuestModal}
+        openAddMemberDrawer={openAddMemberDrawer}
         onClose={onCloseAddMemberDrawer}
         {...(addMemberMode === 'createGroup' && {
           groupCustomers: groupCustomers,
@@ -350,11 +414,35 @@ export const ThreadsListScreen: React.FC = () => {
           },
           groupCustomers: groupCustomers,
           groupTeamMembers: groupTeamMembers,
-          headerText: 'Add Members to the Group',
           resetOnClose: true,
           useInternalHandler: true,
         })}
       />
+      <Modal
+        open={updateGuestModal}
+        onClose={() => setUpdateGuestModal(false)}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 'max-content',
+            bgcolor: 'background.paper',
+            boxShadow: 24,
+            borderRadius: 2,
+          }}
+        >
+          <GroupGuestModal
+            setUpdateGuestModal={setUpdateGuestModal}
+            setGroupCreationToast={setGroupCreationToast}
+            setOpenAddMembersDrawer={setOpenAddMembersDrawer}
+          />
+        </Box>
+      </Modal>
       <ZoToast
         displayToast={groupCreationToast?.display}
         toastMessage={groupCreationToast?.message}
@@ -383,6 +471,7 @@ export const ThreadsListScreen: React.FC = () => {
           onPress: () => tagCustomerWarningData.onConfirm(),
         }}
         content={tagCustomerWarningData.content}
+        primaryButtonLoading={tagCustomerWarningData.isLoading}
       />
     </div>
   );

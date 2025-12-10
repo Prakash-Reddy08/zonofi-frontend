@@ -290,6 +290,8 @@ export const PaymentsScreen: React.FC = () => {
         ]
     );
 
+    const selectedCustomers = appliedSiftFilters?.customers;
+
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`
@@ -303,6 +305,7 @@ export const PaymentsScreen: React.FC = () => {
       ...(status ? { status } : []),
       ...(paymentMode ? { paymentMode } : []),
       ...(doctype ? { doctype } : []),
+      ...(selectedCustomers ? { inviteIds: selectedCustomers } : []),
       includeSettlement: true,
     };
     if (action === 'fetch') {
@@ -485,7 +488,11 @@ export const PaymentsScreen: React.FC = () => {
                 >
                   Bulk Action
                 </Text>
-                <img src={SHARED_SVGS.ArrowDownBlue} alt="arrowDownBlue" />
+                <img
+                  src={SHARED_SVGS.ArrowDownBlue}
+                  alt="arrowDownBlue"
+                  className={`arrow-rotate-icon ${popup ? 'rotate-arrow' : ''}`}
+                />
               </View>
             }
             iconStyles={{
@@ -501,20 +508,28 @@ export const PaymentsScreen: React.FC = () => {
               borderRadius: 4,
               backgroundColor: 'inherit',
             }}
-            contentStyles={{ marginLeft: -16 }}
+            contentStyles={{
+              marginTop: -6,
+              marginLeft: 4,
+              paddingTop: 0,
+              transform: 'translateY(0px) !important',
+              boxShadow: '0px 0px 12px 0px #00000040',
+            }}
             event="click"
             arrow={false}
-            position={['bottom left', 'bottom right']}
+            position={['bottom right', 'top right']}
             content={
               <div
                 style={{
                   backgroundColor: theme.dropDown.background,
                   borderWidth: 1,
                   borderColor: colors.chineseWhite.primary,
-                  borderRadius: 6,
+                  borderRadius: 8,
                   borderStyle: 'solid',
                   paddingTop: 8,
                   paddingBottom: 8,
+                  // boxShadow:
+                  //   "0px 0px 12px 0px #00000040",
                 }}
               >
                 <div
@@ -683,6 +698,7 @@ export const PaymentsScreen: React.FC = () => {
                 ListInputItemOptions.paymentStatus,
                 ListInputItemOptions.paymentMode,
                 ListInputItemOptions.paymentType,
+                ListInputItemOptions.customers,
               ],
             }}
             SiftScreenType={SiftScreenEnum.PAYMENTS_SCREEN}

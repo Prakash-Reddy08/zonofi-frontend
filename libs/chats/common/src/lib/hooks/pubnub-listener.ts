@@ -1,12 +1,10 @@
 import {
-  ImageFileExtentions,
+  ImageFileExtensions,
   Media,
   MessageEnvelope,
   MessageType,
-  PnGcmMessageType,
 } from '@zonofi/common/schema/message';
 import {
-  AddInfoChannelInfo,
   ChannelDetails,
   ChannelTypeEnum,
   dispatch,
@@ -17,7 +15,6 @@ import {
   getUserChannelGroups,
   getUserId,
   getWorkspaceId,
-  removeChannel,
   store,
   updateUnreadMessageCount,
   upsertChannel,
@@ -69,7 +66,7 @@ export const usePubnubListener = () => {
         const filePromises = media.map(async (file) => {
           const { path, cUrl, cntType, name, provider } = file;
           const isImage =
-            ImageFileExtentions.includes(cntType) || cntType.includes('image');
+            ImageFileExtensions.includes(cntType) || cntType.includes('image');
           if (provider === 'redington' || path || cUrl || !isImage) return file;
           const presignedUrl = await getPresignedUrl({
             name: name ?? '',
@@ -109,7 +106,6 @@ export const usePubnubListener = () => {
         const { message, channel, timetoken } = envelope;
         const {
           chnType = '',
-          pn_gcm,
           media = [],
           _id: msgId,
           text = '',
@@ -117,30 +113,6 @@ export const usePubnubListener = () => {
           cId = '',
           data,
         } = message || {};
-
-        if (pn_gcm) {
-          const { messageType, addInfo } = pn_gcm.data;
-          const { channelName, emojiId } = addInfo as AddInfoChannelInfo;
-
-          if (messageType === PnGcmMessageType.CHANNEL_MEMBER_CREATED) {
-            dispatch(
-              upsertChannel({
-                [cId]: {
-                  id: cId,
-                  channelName,
-                  emojiId,
-                  channelType: chnType,
-                  latestMessage: channelName,
-                  latestMessageTimeToken: Date.now() + '0000',
-                  type: getChannelType(chnType),
-                },
-              })
-            );
-          } else if (messageType === PnGcmMessageType.CHANNEL_MEMBER_REMOVED) {
-            dispatch(removeChannel(cId));
-          }
-          return;
-        }
 
         // Process media if present
         if (media.length > 0) {

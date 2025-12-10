@@ -614,6 +614,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         </div> */}
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT &&
+          campaignData?.adSource !== AdSource.INDIAMART &&
+          campaignData?.adSource !== AdSource.CTWA &&
+          campaignData?.audienceType !== 'events' &&
           _.isNull(campaignData?.eventTriggers) && (
             <div className="campaign-preview-card">
               <div className="campaign-form-card-content">
@@ -739,6 +742,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           )}
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT &&
+          campaignData?.adSource !== AdSource.INDIAMART &&
+          campaignData?.adSource !== AdSource.CTWA &&
           _.isNull(campaignData?.eventTriggers) && (
             <div className="campaign-preview-card">
               <div className="campaign-form-card-content">

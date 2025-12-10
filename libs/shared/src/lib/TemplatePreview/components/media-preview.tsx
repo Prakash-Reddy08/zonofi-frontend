@@ -67,11 +67,16 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
           src={presentMedia}
           alt="Header preview"
           className="media-preview-image"
+          style={{ width: '100%' }}
         />
       )}
 
       {mediaType === 'video' && (
-        <video controls className="media-preview-video">
+        <video
+          controls
+          className="media-preview-video"
+          style={{ width: '100%' }}
+        >
           <source
             src={presentMedia}
             type={headerMedia?.url?.split(';')?.[0]?.split(':')?.[1] || type}

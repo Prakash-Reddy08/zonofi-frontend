@@ -223,7 +223,11 @@ export const useProductScreen = ({ extraComponents }) => {
   let tempColumnConfig = useMemo(() => {
     if (
       userType === 'principal' &&
-      (categoryEdit || enableProducts || disableProducts || deleteProducts)
+      (categoryEdit ||
+        enableProducts ||
+        disableProducts ||
+        deleteProducts ||
+        shareCatalogueOpen)
     ) {
       const modifiedConfig: Record<any, ColumnConfig> = {
         ...productsConfig,
@@ -248,7 +252,13 @@ export const useProductScreen = ({ extraComponents }) => {
     } else {
       return productsConfig;
     }
-  }, [categoryEdit, enableProducts, disableProducts, deleteProducts]);
+  }, [
+    categoryEdit,
+    enableProducts,
+    disableProducts,
+    deleteProducts,
+    shareCatalogueOpen,
+  ]);
 
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
@@ -469,17 +479,7 @@ export const useProductScreen = ({ extraComponents }) => {
         : [];
       selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
       selectedSchemes = !_.isUndefined(findSchemes) ? findSchemes[1] : [];
-      selectedFilters
-        ?.filter(
-          (x) =>
-            x[0] !== 'Divisions' &&
-            'Status ' &&
-            'Category' &&
-            'CFA Inventory' &&
-            'Stock Level' &&
-            'CFAs'
-        )
-        ?.map((x) => (temp = [...temp, ...x[1]]));
+
       const collections = selectedCollections
         ?.filter((x) => x.selected)
         ?.map((x) => x.id);

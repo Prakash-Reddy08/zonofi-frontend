@@ -43,7 +43,11 @@ export const InvoiceBulkActionsDropdown: React.FC<
         <span className="invoice-bulk-actions-dropdown-trigger-text primary-font-semibold">
           Bulk Actions
         </span>
-        <img src={SHARED_SVGS.BlueArrowDown} alt="Dropdown" />
+        <img
+          className="arrowIcon"
+          src={SHARED_SVGS.BlueArrowDown}
+          alt="Dropdown"
+        />
       </div>
 
       <Menu
@@ -57,6 +61,16 @@ export const InvoiceBulkActionsDropdown: React.FC<
         transformOrigin={{
           vertical: 'top',
           horizontal: 'right',
+        }}
+        slotProps={{
+          paper: {
+            sx: {
+              boxShadow: '0px 0px 12px 0px #00000040',
+              borderRadius: '8px',
+              overflow: 'hidden',
+              mt: '4px',
+            },
+          },
         }}
       >
         <div

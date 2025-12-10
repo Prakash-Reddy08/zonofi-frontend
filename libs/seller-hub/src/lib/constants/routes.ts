@@ -34,6 +34,9 @@ export const SELLER_WEBAPP_ROUTES = {
   SEND_INVOICES: '/invoices/send',
   SEND_PAYMENT_REQUEST: '/invoices/payment-request',
   CHOOSE_PLAN: '/choose-plan',
+  SEND_LEDGER: '/customers/send-ledger',
+  LEDGER_LIST: '/customers/:customerId/ledger',
+  PREVIEW_LEDGER_PDF: '/customers/:customerId/ledger/pdf',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {
@@ -58,6 +61,7 @@ export const FIELD_OPS_ROUTES = {
   UPLOAD: '/upload',
   DAYBOOK: '/daybook',
   DISPATCH_NOTES: '/daybook/dispatch-notes',
+  DISPATCH_NOTE_DETAILS: '/daybook/dispatch-notes/:dispatchNoteId',
   ORDERS_LIST: '/daybook/orders',
   INVOICES_LIST: '/daybook/invoices',
   PAYMENT: '/daybook/payments',
@@ -74,4 +78,7 @@ export const FIELD_OPS_ROUTES = {
   ISSUE_DETAILS: '/daybook/issues/details',
   OFFLINE_CART: '/cart/:customerId',
   OFFLINE_CART_LIST: '/cart',
+  LEDGER_LIST: '/customers/:customerId/ledger',
+  SEND_LEDGER: '/customers/send-ledger',
+  CUSTOMER_CHECK_IN: '/customers/check-in/:customerId',
 };

@@ -1,0 +1,155 @@
+.clockin-modal__drawer {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  margin: 0 auto;
+}
+
+.clockin-modal__container {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.clockin-modal__header {
+  font-size: 18px;
+  align-self: center;
+}
+
+.clockin-modal__map {
+  height: 300px;
+  width: 100%;
+  margin: 24px 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* INFO SECTION */
+.clockin-modal__info {
+  margin-bottom: 20px;
+}
+
+.clockin-modal__info-title {
+  font-size: 12px;
+  color: #758195;
+  margin-bottom: 6px;
+  margin-left: 30px;
+}
+
+.clockin-modal__info-row {
+  display: flex;
+  gap: 10px;
+}
+
+.clockin-modal__info-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.clockin-modal__info-lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.clockin-modal__info-text {
+  font-size: 14px;
+  color: #000;
+}
+
+/* ACTIONS */
+.clockin-modal__confirm-btn {
+  margin-top: 25px;
+}
+
+.clockin-modal__cancel-btn {
+  margin-top: 10px;
+  padding: 16px 0;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.clockin-modal__cancel-text {
+  font-size: 16px;
+  color: #0067ff;
+}
+
+.clockin-skeleton {
+  display: flex;
+  flex-direction: column;
+  margin: 24px 0;
+  gap: 20px;
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.clockin-modal__btn-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 100%;
+  background-color: transparent;
+}
+
+.clockIn-no-internet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 12px;
+
+  &__image {
+    width: 135px;
+    height: 135px;
+    margin: 24px 0;
+  }
+
+  &__content {
+    span {
+      display: block;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    &-title {
+      font-size: 20px;
+      color: #091e42;
+    }
+
+    &-sub-title {
+      white-space: pre-line;
+      font-size: 16px;
+      color: #091e42;
+      margin-top: 12px;
+    }
+  }
+}
+
+.clock-in__pending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.clock-in__required-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 24px 0;
+
+  &__heading {
+    font-size: 20px;
+    color: #091e42;
+  }
+
+  &__sub-heading {
+    font-size: 16px;
+    color: #091e42;
+  }
+}

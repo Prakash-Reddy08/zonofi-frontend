@@ -5,8 +5,9 @@ export const existCustomerConfig: Record<any, ColumnConfig> = {
     name: 'Customer',
     isComponent: true,
   },
-  mobileNumber: {
-    name: 'Mobile Number',
+  address: {
+    name: 'Address',
+    isComponent: true,
   },
   action: {
     name: 'Actions',
