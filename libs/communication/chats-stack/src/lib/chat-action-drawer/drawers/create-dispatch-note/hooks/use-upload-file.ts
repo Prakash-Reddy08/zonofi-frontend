@@ -104,9 +104,11 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
             name: file.name,
             type: file.type,
             size: file.size,
+            uri: file.arrayBuffer(),
           });
 
           setUploadedFile(file);
+          onChange('uri', file.arrayBuffer().toString());
           setIsFileUploaded(true);
           onChange('isFileUploaded', true);
         } catch (error) {
@@ -229,10 +231,21 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       console.log('parsedData: ', parsedData);
 
       // Only call onChange when the data exists
-      if (parsedData?.lrNo || parsedData?.dispatchDocNo) {
+      if (
+        parsedData?.lrNo ||
+        parsedData?.dispatchDocNo ||
+        parsedData?.dispatch_number ||
+        parsedData?.DispatchDocNo ||
+        parsedData?.dispatch_number
+      ) {
         onChange(
           'awbLrDocketNumber',
-          parsedData?.lrNo ?? parsedData?.dispatchDocNo ?? ''
+          parsedData?.lrNo ||
+            parsedData?.dispatchDocNo ||
+            parsedData?.dispatch_number ||
+            parsedData?.DispatchDocNo ||
+            parsedData?.dispatch_number ||
+            ''
         );
       }
 
