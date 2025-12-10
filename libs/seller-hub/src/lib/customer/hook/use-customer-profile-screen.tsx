@@ -11,13 +11,25 @@ import {
   getCatalogDownloadStatusForCustomer,
   getCheckInInfo,
   getClockInInfo,
-  getOfflineCheckIns,
-  getOfflineCheckOuts,
+  getOfflineEvents,
+  OfflineEvent,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
+
+const getCurrentlyCheckedInCustomerIds = (offlineEvents: OfflineEvent[]) => {
+  const checkedInIds = new Set<string>();
+  offlineEvents.forEach((e) => {
+    if (e.type === 'checkin') {
+      checkedInIds.add(e.customer_Id);
+    } else if (e.type === 'checkout') {
+      checkedInIds.delete(e.customer_Id);
+    }
+  });
+  return Array.from(checkedInIds);
+};
 
 export const useCustomerProfileScreen = () => {
   const navigate = useNavigate();
@@ -30,13 +42,9 @@ export const useCustomerProfileScreen = () => {
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
   const { networkStatus: isOnline } = useNetworkContext();
-  const offlineCheckIns = useAppSelector(getOfflineCheckIns);
-  const offlineCheckOuts = useAppSelector(getOfflineCheckOuts);
-
-  const isOfflineCheckedIn = offlineCheckIns.some(
-    (item) => item.customer_Id === customerId
-  );
-  const isOfflineCheckedOut = offlineCheckOuts.includes(customerId || '');
+  const offlineEvents = useAppSelector(getOfflineEvents);
+  const currentlyCheckedInCustomerIds =
+    getCurrentlyCheckedInCustomerIds(offlineEvents);
 
   const catalogDownloaded = catalogDownloadData(customerId ?? '');
   // NEW: priority-based API fetcher
@@ -179,9 +187,11 @@ export const useCustomerProfileScreen = () => {
     isOnline,
     isCustomerCheckedIn: isOnline
       ? checkInInfo?.customerId === customerId
-      : isOfflineCheckedIn && !isOfflineCheckedOut,
+      : currentlyCheckedInCustomerIds.includes(customerId ?? ''),
     setShowCheckOutModal,
     showCheckOutModal,
-    alreadyCheckedInCustomerExist: checkInInfo?.checkInId,
+    alreadyCheckedInCustomerExist: isOnline
+      ? Boolean(checkInInfo?.checkInId || checkInInfo?.checkInTime)
+      : currentlyCheckedInCustomerIds.length > 0,
   };
 };

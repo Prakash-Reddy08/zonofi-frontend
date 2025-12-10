@@ -44,7 +44,6 @@ export const CustomerProfileScreen: React.FC = () => {
     latestPayment,
     salesRepName,
     isClockedIn,
-    isOnline,
     isCustomerCheckedIn,
     setShowCheckOutModal,
     showCheckOutModal,

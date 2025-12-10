@@ -76,7 +76,7 @@ export const tripSlice = createSlice({
       state.beatPlanScheduleIds = action.payload;
     },
     updateCheckInInfo(state, action: PayloadAction<CheckInInfo | undefined>) {
-      if (action.payload?.checkInId) {
+      if (action.payload?.checkInId || action.payload?.checkInTime) {
         state.checkInInfo = action.payload;
       } else {
         state.checkInInfo = undefined;
