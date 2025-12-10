@@ -134,7 +134,7 @@ export const GalleryViewScreen: React.FC = () => {
   if (!folderId) {
     return (
       <div className="catalog-tool">
-        <FolderList folders={folders} images={images} />
+        <FolderList folders={folders} images={images} files={files} />
       </div>
     );
   }

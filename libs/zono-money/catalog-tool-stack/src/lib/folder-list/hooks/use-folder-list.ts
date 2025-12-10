@@ -144,6 +144,7 @@ export async function getImageBlobFromLambda(
 // ✅ Hook: fetches folders + files from Lambda
 export const useFolderList = () => {
   const [folders, setFolders] = useState<S3Folder[]>([]);
+  const [rootFiles, setRootFiles] = useState<S3File[]>([]);
   const [files, setFiles] = useState<S3File[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -168,7 +169,7 @@ export const useFolderList = () => {
       listGallery(workspaceId, isQa)
         .then((data) => {
           setFolders(data.folders);
-          setFiles(data.files);
+          setRootFiles(data.files);
           setError(null);
         })
         .catch((err) => {
@@ -210,7 +211,7 @@ export const useFolderList = () => {
   return {
     folders: foldersData,
     images,
-    files,
+    files: rootFiles,
     loading,
     error,
     getSignedImageUrl,
