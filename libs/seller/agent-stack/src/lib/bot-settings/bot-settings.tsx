@@ -14,12 +14,14 @@ import {
 import { useBotSettings } from './hooks/use-bot-settings';
 import Menu from '@mui/material/Menu';
 import { ColorPicker } from './components/color-picker';
+import { isColorDark } from '@zonofi/common';
 
 export const BotSettings: React.FC = () => {
   const {
     chatWidgetSettings,
     closePrimaryColorPicker,
     colors,
+    companyName,
     copied,
     copyTheScript,
     deleteHomeScreenLogo,
@@ -539,19 +541,23 @@ export const BotSettings: React.FC = () => {
                   backgroundColor: chatWidgetSettings?.branding?.primaryColor,
                 }}
               >
-                <img
-                  src={SHARED_SVGS.ToggleOpen}
-                  alt=""
-                  className="profile-bar-back"
-                />
                 <div className="profile-bar-content">
                   <img
                     src={chatWidgetSettings?.branding?.homeScreenLogo}
                     alt=""
                     className="profile-bar-content-icon"
                   />
-                  <span className="profile-bar-content-text tertiary-font-semibold">
-                    Agri Tech Pvt
+                  <span
+                    className="profile-bar-content-text tertiary-font-semibold"
+                    style={{
+                      color: isColorDark(
+                        chatWidgetSettings?.branding?.primaryColor
+                      )
+                        ? '#FFFFFF'
+                        : '#000000',
+                    }}
+                  >
+                    {companyName}
                   </span>
                 </div>
               </div>
@@ -573,10 +579,13 @@ export const BotSettings: React.FC = () => {
                     backgroundColor: chatWidgetSettings?.branding?.primaryColor,
                   }}
                 >
-                  <img
-                    src={SHARED_SVGS.SendIcon}
-                    alt=""
+                  <SHARED_SVGS.SendIconComponent
                     className="send-btn-icon"
+                    color={
+                      isColorDark(chatWidgetSettings?.branding?.primaryColor)
+                        ? '#FFFFFF'
+                        : '#000000'
+                    }
                   />
                 </div>
               </div>
