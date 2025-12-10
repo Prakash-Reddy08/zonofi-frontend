@@ -229,7 +229,7 @@ export const useLedgerList = () => {
           setPdfBlob(blob);
           const file = new File(
             [blob],
-            `ledger_${customerDetails?.customerName?.replace(/\s+/g, '_')}_${moment().format('YYYY-MM-DD')}`,
+            `ledger_${customerDetails?.customerName?.replace(/\s+/g, '_')}_${moment().format('YYYY-MM-DD')}.pdf`,
             {
               type: 'application/pdf',
               lastModified: Date.now(),

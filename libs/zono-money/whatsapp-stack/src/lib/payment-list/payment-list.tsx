@@ -28,9 +28,9 @@ export const PaymentList: React.FC<{
         key={idx}
         className="payment-list-item"
         onClick={() => {
-          // navigate(
-          //   `${WEBROUTES.PAYMENT_SCREEN}/${payment.id}?token=${token}&sellerWorkspaceId=${sellerWorkspaceId}&inviteId=${inviteId}&docNumber=${payment.id}`
-          // );
+          navigate(
+            `${WEBROUTES.PAYMENT_SCREEN}/${payment.id}?token=${token}&sellerWorkspaceId=${sellerWorkspaceId}&inviteId=${inviteId}&docNumber=${payment.id}`
+          );
         }}
       >
         <div className="payment-list-item-top">
@@ -63,10 +63,10 @@ export const PaymentList: React.FC<{
           </div>
           <div className="payment-list-item-bottom-details">
             <div className="payment-list-item-bottom-details-label font-primary-semibold">
-              Type Of Payment
+              Mode Of Payment
             </div>
             <div className="payment-list-item-bottom-details-value font-primary-semibold">
-              {payment.paymentType || '-'}
+              {payment.paymentMode || '-'}
             </div>
           </div>
           <div className="payment-list-item-bottom-details">

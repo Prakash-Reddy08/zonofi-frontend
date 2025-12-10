@@ -25,6 +25,8 @@ import {
   InvoicePreviewScreen,
   InvoiceScreen,
   PaymentScreen,
+  PaymentDetailsScreen,
+  SideDrawer,
 } from '../../screens';
 import {
   APP_TYPE,
@@ -46,7 +48,6 @@ import { i18nService, SupportedCurrency } from '@zonofi/i18n';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import axios from 'axios';
 import { getConfigValue } from '@zonofi/common';
-import { SideDrawer } from '../../screens/v2/side-drawer/side-drawer';
 
 export const AppNavigator: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -189,6 +190,9 @@ export const AppNavigator: React.FC = () => {
         </Route>
         <Route path={WEBROUTES.PAYMENTS} element={<PaymentScreen />}>
           <Route path=":paymentId" element={<PaymentScreen />} />
+        </Route>
+        <Route path={WEBROUTES.PAYMENT} element={<PaymentDetailsScreen />}>
+          <Route path=":paymentId" element={<PaymentDetailsScreen />} />
         </Route>
         <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />}>
           <Route path=":invoiceId" element={<InvoiceScreen />} />

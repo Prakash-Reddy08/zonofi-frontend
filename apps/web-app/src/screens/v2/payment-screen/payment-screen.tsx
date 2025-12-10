@@ -9,7 +9,8 @@ import {
   PaymentList,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { PaymentStatusChips } from '../payment-status-chips/payment-status-chips';
-
+import { FilterModal } from '@zonofi/seller-hub/components/filter/filter-modal';
+import { FilterRoute } from '@zonofi/zono-money-store';
 export const PaymentScreen: React.FC = () => {
   const {
     showSearch,
@@ -27,6 +28,12 @@ export const PaymentScreen: React.FC = () => {
     isPageLoading,
     statusChips,
     appliedStatusFilter,
+    filterPage,
+    setFilterPage,
+    openFiltersDrawer,
+    appliedDateRange,
+    applyNewDateRange,
+    appliedFilters,
   } = usePaymentScreen();
 
   return (
@@ -38,6 +45,9 @@ export const PaymentScreen: React.FC = () => {
           searchKey={searchKey}
           setSearchKey={setSearchKey}
           showCategory={true}
+          appliedDateRange={appliedDateRange}
+          applyNewDateRange={applyNewDateRange}
+          openFiltersDrawer={openFiltersDrawer}
         />
         {filters &&
           searchKey?.length <= 0 &&
@@ -66,6 +76,7 @@ export const PaymentScreen: React.FC = () => {
       <PaymentStatusChips
         selectedStatus={appliedStatusFilter}
         statusChips={statusChips}
+        appliedFilters={appliedFilters}
       />
       {isLoading ? (
         <div className="payment-screen-loading">
@@ -104,6 +115,15 @@ export const PaymentScreen: React.FC = () => {
         )
       )}
       {/* main section end  */}
+      <FilterModal
+        open={!!filterPage}
+        onClose={() => {
+          setFilterPage('');
+        }}
+        route={FilterRoute.Payment}
+        filterPage={filterPage}
+        dateSelectionMode="dateRange"
+      />
     </div>
   );
 };
