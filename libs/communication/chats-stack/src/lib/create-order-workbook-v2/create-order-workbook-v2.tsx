@@ -2,7 +2,6 @@ import React, { useCallback, useRef } from 'react';
 import './create-order-workbook-v2.scss';
 import { TableSkeleton } from '@zonofi/shared';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
-import { CreateOrderWorkbookDropdown } from './components/dropdown/create-order-workbook-dropdown';
 import { PriceEditor } from './components/price-editor';
 import {
   UpdatedLine,
@@ -12,7 +11,6 @@ import {
 import { OrderNoteDisplay } from '@zonofi/seller-design-system';
 
 import { AgGridReact } from 'ag-grid-react';
-import { ProductTitleEditor } from './components/title-editor';
 import { QtyEditor } from './components/qty-editor';
 import { DiscountRenderer } from './components/discount-rendered';
 import { DeleteRenderer } from './components/delete-rendered';
@@ -237,39 +235,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
           shippingAddress={shippingAddress}
         />
       )}
-      {/* {dropdownState.open && (
-        <div
-          className="create-order-workbook-table-dropdown primary-font-regular"
-          style={{
-            position: 'fixed',
-            top: dropdownState.top,
-            left: dropdownState.left,
-            zIndex: 9999,
-          }}
-          tabIndex={-1}
-          ref={dropdownRef}
-        >
-          <CreateOrderWorkbookDropdown
-            onSelectProduct={onClickProduct}
-            onReplaceProduct={onReplaceProduct}
-            isLoading={listProductsAPIResponse?.isLoading}
-            searchKey={searchKey}
-            total={listProductsAPIResponse?.data?.total || 0}
-            productsList={listProductsAPIResponse?.data?.products || []}
-            addingToCart={isAddingToCart}
-            pvidAddingToCart={pvidAddingToCart}
-            dataRows={dataRows}
-            activeProductItem={activeProductItem}
-            setActiveProductItem={setActiveProductItem}
-            dropdownListItemsRef={dropdownListItemsRef}
-            activeRow={dropdownState.rowIndex ?? 0}
-            className="dropdown-bottom"
-            dropDownMaxHeight={260}
-            dropdownRef={dropdownRef}
-            closeDropdown={closeDropdown}
-          />
-        </div>
-      )} */}
     </div>
   );
 };
