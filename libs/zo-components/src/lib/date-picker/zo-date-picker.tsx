@@ -83,7 +83,7 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
     color: `${value ? '#091E42' : '#8f8f8f'}`,
     caretColor: 'transparent',
     cursor: 'pointer',
-    zIndex: 9999,
+    zIndex: 99,
     ...inputFieldProps,
   };
   const handleClearDate = () => {
@@ -264,12 +264,12 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
               },
               InputProps: {
                 startAdornment: startAdornment && (
-                  <div style={{ zIndex: 99999, display: 'flex' }}>
+                  <div style={{ zIndex: 99, display: 'flex' }}>
                     {startAdornment}
                   </div>
                 ),
                 endAdornment: endAdornment && (
-                  <div style={{ zIndex: 99999, display: 'flex' }}>
+                  <div style={{ zIndex: 99, display: 'flex' }}>
                     {endAdornment}
                   </div>
                 ),

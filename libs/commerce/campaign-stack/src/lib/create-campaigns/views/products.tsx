@@ -237,6 +237,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               }}
               onClick={() => {
                 setOpenProductsDrawer(true);
+                onChange('assignedParsedProductIds', []);
               }}
             >
               <img
