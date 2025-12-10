@@ -102,25 +102,14 @@ export const CustomerCheckInScreen: React.FC = () => {
   }, [checkinApiResponse]);
 
   const offlineCheckInPress = () => {
-    setTimeout(() => {
-      dispatch(
-        updateCheckInInfo({
-          checkInId: '',
-          customerId: customerId,
-          checkInTime: Date.now().toString(),
-          checkInLocation: currentLocation,
-        })
-      );
-      dispatch(
-        addOfflineEvents({
-          type: 'checkin',
-          customer_Id: customerId,
-          checkInLocation: currentLocation,
-          timestamp: Date.now(),
-        })
-      );
-    }, 100);
-
+    dispatch(
+      addOfflineEvents({
+        type: 'checkin',
+        customer_Id: customerId,
+        checkInLocation: currentLocation,
+        timestamp: Date.now(),
+      })
+    );
     navigate(-1);
   };
 

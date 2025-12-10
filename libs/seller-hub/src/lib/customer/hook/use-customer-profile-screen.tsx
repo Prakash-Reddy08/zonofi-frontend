@@ -191,7 +191,7 @@ export const useCustomerProfileScreen = () => {
     setShowCheckOutModal,
     showCheckOutModal,
     alreadyCheckedInCustomerExist: isOnline
-      ? Boolean(checkInInfo?.checkInId || checkInInfo?.checkInTime)
-      : currentlyCheckedInCustomerIds.length > 0,
+      ? Boolean(checkInInfo?.checkInId?.trim?.())
+      : Boolean(currentlyCheckedInCustomerIds.length),
   };
 };
