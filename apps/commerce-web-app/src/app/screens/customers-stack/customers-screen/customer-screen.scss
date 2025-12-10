@@ -58,6 +58,14 @@
   &-item:hover {
     background-color: #e8f4fb;
   }
+
+  .delete {
+    background-color: white;
+
+    &:hover {
+      background-color: #FCEBE7;
+    }
+  }
 }
 
 .create-customer-popup-container {

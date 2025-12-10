@@ -202,17 +202,22 @@ export const PlanListScreen: React.FC = () => {
         <KebabMenu
           options={[
             {
-              icon: SHARED_SVGS.EditIcon,
+              icon: SHARED_SVGS.EditIconNew,
               text: 'Edit',
+              size: 20,
+              className: 'custom-kabab-option',
+              nativeID: 'generic-table-cell-text',
               onClick: () => {
                 navigateToBeatPlanDetails(item?.id);
               },
               fontColor: 'black',
             },
             {
-              icon: SHARED_SVGS?.TrashIcon,
-              size: 16,
+              icon: SHARED_SVGS?.DeleteIconNew,
+              size: 20,
               text: 'Delete',
+              className: 'delete-kebab-option',
+              nativeID: 'generic-table-cell-text',
               onClick: () => {
                 setWarningModal({
                   open: true,

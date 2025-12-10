@@ -212,14 +212,14 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               Bulk Upload
             </Text>
           </div>
-          <div
+          {/* <div
             style={{
               width: '100%',
               height: '1px',
               backgroundColor: '#F0F0F0',
               marginBlock: '4px',
             }}
-          />
+          /> */}
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={goToUploadProductHistory}
@@ -297,14 +297,14 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               Share Catalogue
             </Text>
           </div>
-          <div
+          {/* <div
             style={{
               width: '100%',
               height: '1px',
               backgroundColor: '#F0F0F0',
               marginBlock: '4px',
             }}
-          />
+          /> */}
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
@@ -397,7 +397,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div> */}
           <div
-            className="primary-font-regular create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item delete"
             onClick={() => {
               setEnableProducts(false);
               setCategoryEdit(false);
@@ -428,7 +428,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
-            className="primary-font-regular create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item delete"
             onClick={() => {
               setCategoryEdit(true);
               setCategoryActionType('remove');

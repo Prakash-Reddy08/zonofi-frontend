@@ -9,6 +9,8 @@ import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 import List from '@mui/material/List';
+import './zo-input-text.scss';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface CountryCodeSelectorProps {
   initial?: string;
@@ -128,35 +130,53 @@ export const CountryCodeSelector: React.FC<CountryCodeSelectorProps> = ({
           className="zo-input-country-code-selector-anchor"
         >
           {selectedCountry?.dial_code}
-          {!disabled && <KeyboardArrowDown />}
+          {!disabled && (
+            <img
+              src={SHARED_SVGS.SelectArrowDown}
+              className={`country-arrow-icon ${open ? 'rotate' : ''}`}
+              alt="arrow"
+            />
+          )}
         </div>
 
         <Popper
           open={open}
           anchorEl={anchorRef.current}
           placement="bottom-start"
-          modifiers={[{ name: 'offset', options: { offset: [0, 8] } }]}
+          modifiers={[{ name: 'offset', options: { offset: [0, 10] } }]}
           style={{ zIndex: 1300 }}
         >
-          <Paper className="zo-input-country-code-selector-dropdown">
-            <TextField
-              placeholder="Search"
-              size="small"
-              fullWidth
-              inputRef={inputRef}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" />
-                  </InputAdornment>
-                ),
-                style: { fontSize: 14 },
-              }}
-              className="customer-search"
-            />
-            <List dense>
+          <Paper
+            className="zo-input-country-code-selector-dropdown"
+            elevation={4}
+            sx={{
+              boxShadow:
+                'rgba(0, 0, 0, 0.2) 0px 5px 5px -3px, rgba(0, 0, 0, 0.14) 0px 8px 10px 1px, rgba(0, 0, 0, 0.12) 0px 3px 14px 2px',
+            }}
+          >
+            <div className="zo-input-country-code-selector-dropdown-searchField">
+              <TextField
+                placeholder="Search"
+                size="small"
+                fullWidth
+                inputRef={inputRef}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                  style: { fontSize: 14 },
+                }}
+                className="customer-search"
+              />
+            </div>
+            <List
+              dense
+              className="zo-input-country-code-selector-dropdown-countrylist"
+            >
               {filteredCountries.map((country) => (
                 <div
                   key={country.code}
