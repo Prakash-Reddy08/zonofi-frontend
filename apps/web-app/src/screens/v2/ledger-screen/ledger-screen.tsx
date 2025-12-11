@@ -7,7 +7,8 @@ import {
 import { useLedgerScreen } from './hooks/use-ledger-screen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { LedgerView } from '@zonofi/mobile-web-common';
-
+import { FilterModal } from '@zonofi/seller-hub/components/filter/filter-modal';
+import { FilterRoute } from '@zonofi/zono-money-store';
 export const LedgerScreen: React.FC = () => {
   const {
     pageNo,
@@ -20,12 +21,15 @@ export const LedgerScreen: React.FC = () => {
     isEndOfList,
     ledgerListAPIResponse,
     getLedgerSummaryAPIResponse,
+    filterPage,
+    openFiltersDrawer,
+    setFilterPage,
   } = useLedgerScreen();
 
   return (
     <div className="ledger-screen">
       <div className="ledger-screen-header-category-container">
-        <LedgerHeader />
+        <LedgerHeader openFiltersDrawer={openFiltersDrawer} />
       </div>
       {error?.show && (
         <div className="ledger-screen-v2-error-section font-primary">
@@ -74,6 +78,15 @@ export const LedgerScreen: React.FC = () => {
           </div>
         )
       )}
+      <FilterModal
+        open={!!filterPage}
+        onClose={() => {
+          setFilterPage('');
+        }}
+        route={FilterRoute.Ledger}
+        filterPage={filterPage}
+        dateSelectionMode="dateRange"
+      />
     </div>
   );
 };
