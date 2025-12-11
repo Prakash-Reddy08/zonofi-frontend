@@ -4,6 +4,7 @@ import {
   ChannelTypeEnum,
   CustomerThreadItem,
   dispatch,
+  getAllChannelsAndThreads,
   getCurrentChannel,
   getCustomerThreads,
   getSelectedPrincipalAccount,
@@ -39,8 +40,7 @@ export const useThreadsSpotlightSearch = (
     useLazySearchThreadsQuery();
   const workSpaceId = useAppSelector(getWorkspaceId);
   const [isSearching, setIsSearching] = useState(false);
-  const customerThreads = useAppSelector(getCustomerThreads);
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const threads = useAppSelector(getAllChannelsAndThreads);
 
   const totalItems =
     searchThreadsAPIResponse.data?.customerThreads?.length || 0;
@@ -123,17 +123,15 @@ export const useThreadsSpotlightSearch = (
   }, []);
 
   const handleCustomerClick = useCallback(
-    async (channelId: string, type?: string) => {
-      const foundChannel = customerThreads?.find(
-        (thread) => thread.id === channelId
-      );
+    async (channelId: string, isCustomer?: boolean) => {
+      const foundChannel = threads[channelId];
       if (!foundChannel) {
         // this triggers useeffect in threads-list-screen
         dispatch(updateNotFoundChannelId(channelId));
       }
       dispatch(updateCurrentChannel(channelId));
 
-      if (type && type !== 'C' && type !== 'CUST') {
+      if (!isCustomer) {
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.GROUPTHREAD));
       } else {
         dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMER));
@@ -141,14 +139,12 @@ export const useThreadsSpotlightSearch = (
       closeSearch();
       getChannelDetails(channelId);
     },
-    [customerThreads, closeSearch, getChannelDetails]
+    [threads, closeSearch, getChannelDetails]
   );
 
   const handleCreateOrderClick = useCallback(
     async (customerId: string, channelId: string) => {
-      const foundChannel = customerThreads?.find(
-        (thread) => thread.id === channelId
-      );
+      const foundChannel = threads[channelId];
       if (!foundChannel) {
         // await fetchChannelMetadataByIds([channelId]);
       }
@@ -162,14 +158,12 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads, closeSearch]
+    [threads, closeSearch]
   );
 
   const handleSendPaymentRequest = useCallback(
     async (customerId: string, channelId: string) => {
-      const foundChannel = customerThreads?.find(
-        (thread) => thread.id === channelId
-      );
+      const foundChannel = threads[channelId];
       if (!foundChannel) {
         // await fetchChannelMetadataByIds([channelId]);
       }
@@ -183,14 +177,12 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads, closeSearch]
+    [threads, closeSearch]
   );
 
   const handleSendInvoice = useCallback(
     async (customerId: string, channelId: string) => {
-      const foundChannel = customerThreads?.find(
-        (thread) => thread.id === channelId
-      );
+      const foundChannel = threads[channelId];
       if (!foundChannel) {
         // await fetchChannelMetadataByIds([channelId]);
       }
@@ -204,7 +196,7 @@ export const useThreadsSpotlightSearch = (
       );
       closeSearch();
     },
-    [customerThreads, closeSearch]
+    [threads, closeSearch]
   );
 
   useEffect(() => {
@@ -284,7 +276,11 @@ export const useThreadsSpotlightSearch = (
       ) {
         const foundChannel = customerThreadsItems?.[focusedIndex];
         if (focusedBtnIndex === 0) {
-          handleCustomerClick(foundChannel?.channelId || '');
+          handleCustomerClick(
+            foundChannel?.channelId || '',
+            foundChannel?.channelType === 'C' ||
+              foundChannel?.channelSubType === 'CUST'
+          );
         }
         if (focusedBtnIndex === 1) {
           handleCreateOrderClick(

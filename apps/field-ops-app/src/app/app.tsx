@@ -43,7 +43,7 @@ export function App() {
               <NotificationToastProvider>
                 <ErrorBoundary>
                   <Toast />
-                  <VersionUpdateListener />
+                  {/*<VersionUpdateListener />*/}
                   <AppNavigator />
                   <TripModalGroup ref={tripModalGroupRef} />
                 </ErrorBoundary>
