@@ -427,12 +427,12 @@ export type GenerateRazorpayLinkResponse = {
 export enum PaymentStatusEnum {
   PAID = 'P',
   SENT = 'SNT',
-  CONFIRM = 'CNF',
+  CONFIRMED = 'CNF',
   DEFAULT = '',
 }
 
 export const PaymentStatusNames = {
   [PaymentStatusEnum.PAID]: 'Paid',
   [PaymentStatusEnum.SENT]: 'Sent',
-  [PaymentStatusEnum.CONFIRM]: 'Confirmed',
+  [PaymentStatusEnum.CONFIRMED]: 'Confirmed',
 };

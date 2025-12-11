@@ -98,15 +98,13 @@ export const usePaymentScreen = () => {
     const filters = statusList.map((status) => ({
       id: PaymentStatusEnum[status as keyof typeof PaymentStatusEnum],
       value: startCase(camelCase(status)),
-      selected: appliedStatusFilter.includes(
-        PaymentStatusEnum[status as keyof typeof PaymentStatusEnum]
-      ),
+      selected: appliedStatusFilter === status,
     }));
 
     filters.unshift({
       id: PaymentStatusEnum.DEFAULT,
       value: 'All',
-      selected: appliedStatusFilter.length === 0,
+      selected: appliedStatusFilter === '',
     });
 
     return filters;

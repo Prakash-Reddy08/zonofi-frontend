@@ -46,6 +46,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     {
       id: 'custom',
       icon: SVGS.CalenderIconNew,
+      activeIcon: SVGS.CalenderIconWithNew,
       isIcon: true,
       isSelected: !todayRange && !yesterdayRange,
       onPress: handleCustomRange,
@@ -53,14 +54,18 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   ];
   return (
     <div className="zm-date-range-filter_container font-primary-semibold">
-      {items.map(({ id, icon, isIcon, isSelected, onPress }) => (
+      {items.map(({ id, icon, isIcon, isSelected, onPress, activeIcon }) => (
         <div
           key={id}
           className={`zm-date-range-filter_item ${isSelected ? 'selected' : ''}`}
           onClick={onPress}
         >
           {isIcon ? (
-            <img src={icon} alt="" className="zm-contents" />
+            <img
+              src={!todayRange && !yesterdayRange ? activeIcon : icon}
+              alt=""
+              className="zm-contents"
+            />
           ) : (
             <div className="zm-contents">{icon}</div>
           )}
