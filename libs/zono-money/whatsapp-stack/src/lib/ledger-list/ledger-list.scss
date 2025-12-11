@@ -1,0 +1,21 @@
+.ledger-list {
+  padding: 4px 14px;
+  background-color: #ffffff;
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0 12px; // adds 12px vertical space
+  }
+
+  &-item {
+    display: flex;
+    flex-direction: column;
+
+    &-description {
+      color: #595959;
+      display: flex;
+      gap: 2px;
+      font-size: 13px;
+    }
+  }
+}

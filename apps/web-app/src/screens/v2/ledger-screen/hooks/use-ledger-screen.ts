@@ -43,6 +43,26 @@ export const useLedgerScreen = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (ledgerListAPIResponse?.isSuccess) {
+      setLedgerList(ledgerListAPIResponse?.data?.partyAccountBook);
+    } else if (ledgerListAPIResponse?.isError) {
+      console.log('error: ', ledgerListAPIResponse?.error);
+      if (ledgerListAPIResponse?.error) {
+        setIsEmpty(false);
+        setLedgerList([]);
+        setError({
+          show: true,
+          code: (ledgerListAPIResponse?.error as any)?.status ?? 500,
+          message:
+            (ledgerListAPIResponse?.error as any)?.data?.message?.message ??
+            'Something went wrong!',
+        });
+      }
+    }
+    setIsPageLoading(false);
+  }, [ledgerListAPIResponse]);
+
   return {
     isPageLoading,
     setIsPageLoading,
