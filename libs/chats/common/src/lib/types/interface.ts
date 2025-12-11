@@ -34,6 +34,7 @@ export interface ChannelMetaData {
   cSubType: string;
   cType: string;
   lastVisitedTimeToken: string;
+  conversationTags: string[];
 }
 
 export const messageTagTypes = [
