@@ -1,5 +1,5 @@
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './payment-details-screen.scss';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -9,7 +9,10 @@ import {
   useAppSelector,
   useLazyGetPaymentDetailsByIdQuery,
 } from '@zonofi/zono-money-store';
-import { getInvoiceIcon } from '@zonofi/zono-money-whatsapp-stack';
+import {
+  getInvoiceIcon,
+  ProductDetailsGalleryView,
+} from '@zonofi/zono-money-whatsapp-stack';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 export const PaymentDetailsScreen = () => {
@@ -23,6 +26,10 @@ export const PaymentDetailsScreen = () => {
     useLazyGetPaymentDetailsByIdQuery();
   const [isViewReceipt, setIsViewReceipt] = useState(false);
   const [receiptURL, setReceiptURL] = useState<string>('');
+  const [urlContentType, setUrlContentType] = useState<string>('');
+  const imageUrlExtensions = useMemo(() => {
+    return ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'];
+  }, []);
   useEffect(() => {
     if (paymentId) {
       getPaymentDetailsAPI({
@@ -103,6 +110,14 @@ export const PaymentDetailsScreen = () => {
                         key={idx}
                         className="payment-details-screen-body-receipt-items-item"
                         onClick={() => {
+                          const cleanUrl = file?.url
+                            ?.split('?')?.[0]
+                            ?.toLowerCase();
+                          let urlContent = '';
+                          if (cleanUrl.endsWith('.pdf')) urlContent = 'pdf';
+                          if (cleanUrl.match(/\.(jpeg|jpg|png|gif|webp|svg)$/))
+                            urlContent = 'image';
+                          setUrlContentType(urlContent);
                           setReceiptURL(file.url);
                           setIsViewReceipt(true);
                         }}
@@ -228,7 +243,15 @@ export const PaymentDetailsScreen = () => {
           </>
         ) : (
           <>
-            <iframe src={receiptURL} title="PDF Viewer" style={{ flex: 1 }} />
+            {urlContentType === 'image' ? (
+              <ProductDetailsGalleryView
+                open={isViewReceipt}
+                onClose={() => setIsViewReceipt(false)}
+                images={[{ src: receiptURL, alt: '', type: 'image' }]}
+              />
+            ) : (
+              <iframe src={receiptURL} title="PDF Viewer" style={{ flex: 1 }} />
+            )}
           </>
         )}
       </div>

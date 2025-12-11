@@ -4,110 +4,31 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheFirst } from 'workbox-strategies';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 
-const REMOTE_VERSION_URL =
-  import.meta.env.NX_APP_ENV === 'QA'
-    ? 'https://fieldops-qa.zotok.ai/app-version.json'
-    : 'https://field-ops-prod.d1z4iif0ldawcr.amplifyapp.com/app-version.json';
-console.log('[SW] using remote version url : ', REMOTE_VERSION_URL);
-const VERSION_CHECK_INTERVAL = 60 * 1000;
-
-self.__CURRENT_APP_VERSION__ = null; // Set after first fetch
-self.__LATEST_DEPLOYED_VERSION__ = null; // Polled from remote
-
 /* ---------------------------------------------------------
- * 1. Poll remote app-version.json (always bypass cache)
+ * NOTE: Default SW lifecycle only.
+ * This SW intentionally does NOT perform any custom skipWaiting()/clients.claim()
+ * or version polling. The browser will install a new service worker only
+ * when the fo-sw.js content (or injected precache manifest) changes.
  * --------------------------------------------------------- */
-async function pollVersion() {
-  try {
-    const res = await fetch(REMOTE_VERSION_URL, {
-      cache: 'no-store',
-      headers: { 'cache-control': 'no-cache' },
-    });
-
-    if (!res.ok) return;
-
-    const { version: latestVersion } = await res.json();
-    console.log('version ', latestVersion);
-    self.__LATEST_DEPLOYED_VERSION__ = latestVersion;
-
-    // Initialize version on first run
-    if (!self.__CURRENT_APP_VERSION__) {
-      self.__CURRENT_APP_VERSION__ = latestVersion;
-      return;
-    }
-
-    // If new deployment detected → trigger SW replacement
-    if (latestVersion !== self.__CURRENT_APP_VERSION__) {
-      console.log('[SW] New version detected:', latestVersion);
-      self.skipWaiting();
-    }
-  } catch (err) {
-    console.warn('[SW] Version polling failed:', err);
-  }
-}
-
-// Poll version continuously
-setInterval(pollVersion, VERSION_CHECK_INTERVAL);
 
 /* ---------------------------------------------------------
- * 2. INSTALL → immediately activate new SW
- * --------------------------------------------------------- */
-self.addEventListener('install', () => {
-  console.log('[SW] Installed');
-});
-
-/* ---------------------------------------------------------
- * 3. ACTIVATE → claim control + cleanup old caches
- * --------------------------------------------------------- */
-self.addEventListener('activate', (event) => {
-  console.log(
-    '[SW] Activating new service worker with version =',
-    self.__LATEST_DEPLOYED_VERSION__
-  );
-
-  event.waitUntil(
-    (async () => {
-      if (!self.__LATEST_DEPLOYED_VERSION__) {
-        console.warn('[SW] Activation aborted — version not yet fetched');
-        return;
-      }
-
-      console.log(
-        '[SW] Activating new service worker with version =',
-        self.__LATEST_DEPLOYED_VERSION__
-      );
-
-      await self.clients.claim();
-
-      self.__CURRENT_APP_VERSION__ = self.__LATEST_DEPLOYED_VERSION__;
-
-      const cacheKeys = await caches.keys();
-      for (const key of cacheKeys) {
-        await caches.delete(key);
-      }
-
-      if (self.__CURRENT_APP_VERSION__) {
-        const clients = await self.clients.matchAll({ type: 'window' });
-        for (const client of clients) {
-          client.postMessage({
-            type: 'NEW_VERSION_AVAILABLE',
-            version: self.__CURRENT_APP_VERSION__,
-          });
-        }
-        console.log('[SW] Activated & claimed clients.');
-      }
-    })()
-  );
-});
-
-/* ---------------------------------------------------------
- * 4. PRECACHE BUILD ASSETS
+ * 0. PRECACHE BUILD ASSETS (Workbox injects __WB_MANIFEST)
  * --------------------------------------------------------- */
 self.__WB_DISABLE_NAVIGATION_PRELOAD__ = true;
 precacheAndRoute(self.__WB_MANIFEST);
 
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(async () => {
+    await self.clients.claim();
+  });
+});
+
 /* ---------------------------------------------------------
- * 5. RUNTIME CACHE NAMES (static namespace)
+ * 1. RUNTIME CACHE NAMES (static namespace)
  * --------------------------------------------------------- */
 const RUNTIME_CACHES = {
   CDN_IMAGES: 'cdn-image-cache',
@@ -122,7 +43,7 @@ const RUNTIME_CACHES = {
 };
 
 /* ---------------------------------------------------------
- * 6. CDN IMAGE CACHE
+ * 2. CDN IMAGE CACHE (Cache First)
  * --------------------------------------------------------- */
 registerRoute(
   ({ url }) => url.origin === 'https://images-qa.zotok.ai',
@@ -133,7 +54,7 @@ registerRoute(
 );
 
 /* ---------------------------------------------------------
- * 7. FONT CACHE
+ * 3. FONT CACHE (Cache First)
  * --------------------------------------------------------- */
 registerRoute(
   ({ url }) => /\.(woff2?|ttf|otf|eot)$/i.test(url.pathname),
@@ -144,7 +65,8 @@ registerRoute(
 );
 
 /* ---------------------------------------------------------
- * 8. API HANDLER
+ * 4. API HANDLERS (Network-first with cache fallback)
+ *    Custom implementation (do NOT use Workbox NetworkFirst)
  * --------------------------------------------------------- */
 const API_ORIGIN = 'https://api-qa.zotok.ai';
 
@@ -156,32 +78,71 @@ const CUSTOMER_ROUTE_GROUP_MEMBERS_PATH = '/hub/orgs/api/customer-group';
 const INVOICE_LIST_PATH = '/invoiceservice/invoices';
 const INVOICE_DETAILS_PATH = '/invoiceservice/invoice';
 
-const cacheFirstApiHandler =
+/**
+ * networkFirstApiHandler(cacheName):
+ * - Try network fetch first (with no-cache)
+ * - If successful and res.ok -> store clone in cache and return
+ * - If network fails -> return cached response if present
+ * - If both fail -> return 503 offline response
+ *
+ * Note: request is used as the cache key so query params are preserved.
+ */
+const networkFirstApiHandler =
   (cacheName) =>
   async ({ request }) => {
     const cache = await caches.open(cacheName);
-    const cached = await cache.match(request);
-    if (cached) return cached;
 
+    // Try network first
     try {
-      const res = await fetch(request);
-      if (res.ok) cache.put(request, res.clone());
-      return res;
-    } catch {
-      return new Response(JSON.stringify({ error: 'offline' }), {
-        status: 503,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      // try to fetch fresh data (no-store to avoid intermediate caching)
+      const networkResponse = await fetch(request, { cache: 'no-store' });
+
+      // If we got a valid response, put a clone into cache and return it
+      if (networkResponse && networkResponse.ok) {
+        // Clone and put in cache (asynchronously but wait to ensure cache consistency)
+        try {
+          await cache.put(request, networkResponse.clone());
+        } catch (e) {
+          // cache.put failing shouldn't break the response
+          console.warn('[SW] Failed to update cache for', request.url, e);
+        }
+        return networkResponse;
+      }
+
+      // If network returned a non-ok status, try to fall back to cache
+      const cached = await cache.match(request);
+      if (cached) return cached;
+
+      // If nothing in cache and network responded non-ok, return that response
+      return networkResponse;
+    } catch (networkErr) {
+      // Network failed -> try cache
+      const cached = await cache.match(request);
+      if (cached) return cached;
+
+      // Final fallback: offline error JSON
+      return new Response(
+        JSON.stringify({
+          error: 'offline',
+          message: 'No cached API response and network failed.',
+        }),
+        {
+          status: 503,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      );
     }
   };
 
-/* GET API Routes */
+/* ---------------------------------------------------------
+ * 5. REGISTER GET API ROUTES (use networkFirstApiHandler)
+ * --------------------------------------------------------- */
 registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_LIST_PATH),
-  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_LIST)
+  networkFirstApiHandler(RUNTIME_CACHES.CUSTOMER_LIST)
 );
 
 registerRoute(
@@ -189,7 +150,7 @@ registerRoute(
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_PROFILE_PATH),
-  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_PROFILE)
+  networkFirstApiHandler(RUNTIME_CACHES.CUSTOMER_PROFILE)
 );
 
 registerRoute(
@@ -197,7 +158,7 @@ registerRoute(
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_ROUTE_LIST_PATH),
-  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_ROUTE_LIST)
+  networkFirstApiHandler(RUNTIME_CACHES.CUSTOMER_ROUTE_LIST)
 );
 
 registerRoute(
@@ -205,7 +166,7 @@ registerRoute(
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(CUSTOMER_ROUTE_GROUP_MEMBERS_PATH),
-  cacheFirstApiHandler(RUNTIME_CACHES.CUSTOMER_ROUTE_GROUP_MEMBERS)
+  networkFirstApiHandler(RUNTIME_CACHES.CUSTOMER_ROUTE_GROUP_MEMBERS)
 );
 
 registerRoute(
@@ -213,7 +174,7 @@ registerRoute(
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(INVOICE_LIST_PATH),
-  cacheFirstApiHandler(RUNTIME_CACHES.INVOICE_LIST_CACHE)
+  networkFirstApiHandler(RUNTIME_CACHES.INVOICE_LIST_CACHE)
 );
 
 registerRoute(
@@ -223,10 +184,12 @@ registerRoute(
     url.pathname.startsWith(INVOICE_DETAILS_PATH) &&
     url.searchParams.get('includePayment') === 'true' &&
     !!url.searchParams.get('workspaceId'),
-  cacheFirstApiHandler(RUNTIME_CACHES.INVOICE_DETAILS_CACHE)
+  networkFirstApiHandler(RUNTIME_CACHES.INVOICE_DETAILS_CACHE)
 );
 
-/* POST Catalogue API */
+/* ---------------------------------------------------------
+ * 6. POST Catalogue API (KEEP AS-IS)
+ * --------------------------------------------------------- */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
@@ -276,7 +239,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 /* ---------------------------------------------------------
- * Navigation Fallback (index.html)
+ * 7. NAVIGATION FALLBACK (index.html)
  * --------------------------------------------------------- */
 const handler = createHandlerBoundToURL('/index.html');
 

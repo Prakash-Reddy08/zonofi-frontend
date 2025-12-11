@@ -124,17 +124,25 @@ export const useCustomerProfileScreen = () => {
       {
         moduleName: 'Orders',
         icon: SVGS.OrderIcon,
-        onClick: () => {},
+        onClick: () => {
+          navigate(
+            `${FIELD_OPS_ROUTES.ORDERS_LIST}/customerId=${customerId ?? ''}`
+          );
+        },
       },
-      {
-        moduleName: 'Payments',
-        icon: SVGS.ProductsIcon,
-        onClick: () => {},
-      },
+      // {
+      //   moduleName: 'Payments',
+      //   icon: SVGS.ProductsIcon,
+      //   onClick: () => {},
+      // },
       {
         moduleName: 'Invoices',
         icon: SVGS.OrderIcon,
-        onClick: () => {},
+        onClick: () => {
+          navigate(
+            `${FIELD_OPS_ROUTES.INVOICES_LIST}/customerId=${customerId ?? ''}`
+          );
+        },
       },
       {
         moduleName: 'Ledger',
@@ -147,13 +155,13 @@ export const useCustomerProfileScreen = () => {
           navigate(routeToNavigate);
         },
       },
-      {
-        moduleName: 'Check-in List',
-        icon: SVGS.OrderIcon,
-        onClick: () => {},
-      },
+      // {
+      //   moduleName: 'Check-in List',
+      //   icon: SVGS.OrderIcon,
+      //   onClick: () => {},
+      // },
     ],
-    [catalogDownloaded]
+    [catalogDownloaded, customerId]
   );
 
   const onBack = () => navigate(-1);

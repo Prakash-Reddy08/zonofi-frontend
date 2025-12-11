@@ -9,6 +9,9 @@ import {
   InvoiceList,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { InvoiceStatusChips } from '../invoice-status-chips/invoice-status-chips';
+import { isEmpty } from 'lodash';
+import { FilterModal } from '@zonofi/seller-hub/components/filter/filter-modal';
+import { FilterRoute } from '@zonofi/zono-money-store';
 
 export const InvoiceScreen: React.FC = () => {
   const {
@@ -16,19 +19,22 @@ export const InvoiceScreen: React.FC = () => {
     setShowSearch,
     searchKey,
     setSearchKey,
-    filters,
-    selectedFilters,
-    invoiceList,
-    isEmpty,
     error,
     isLoading,
-    pageNo,
     lastItemRef,
     onScroll,
-    getInvoiceListAPIResponse,
-    isPageLoading,
     statusChips,
     appliedStatusFilter,
+    filterPage,
+    setFilterPage,
+    openFiltersDrawer,
+    appliedDateRange,
+    applyNewDateRange,
+    appliedFilters,
+    invoicesData,
+    isEndOfList,
+    pageNo,
+    getInvoiceListAPIResponse,
   } = useInvoiceScreen();
 
   return (
@@ -40,24 +46,10 @@ export const InvoiceScreen: React.FC = () => {
           searchKey={searchKey}
           setSearchKey={setSearchKey}
           showCategory={true}
+          appliedDateRange={appliedDateRange}
+          applyNewDateRange={applyNewDateRange}
+          openFiltersDrawer={openFiltersDrawer}
         />
-        {filters &&
-          searchKey?.length <= 0 &&
-          filters?.map((i, id) => {
-            return (
-              <CategoryButton
-                key={id}
-                item={filters}
-                className={`category-button ${
-                  selectedFilters?.some((c) => c?.id === i?.id)
-                    ? 'selected'
-                    : ''
-                }`}
-                onClick={(val) => {}}
-                buttonName={i?.name || ''}
-              />
-            );
-          })}
       </div>
       {error?.show && (
         <div className="invoice-screen-error-section font-primary">
@@ -68,12 +60,13 @@ export const InvoiceScreen: React.FC = () => {
       <InvoiceStatusChips
         selectedStatus={appliedStatusFilter}
         statusChips={statusChips}
+        appliedFilters={appliedFilters}
       />
       {isLoading ? (
         <div className="invoice-screen-loading">
           <LoadingSpinner />
         </div>
-      ) : isEmpty ? (
+      ) : isEmpty(invoicesData) ? (
         <FallBackScreen
           image={SVGS.InvoiceEmptyState}
           message="No Invoices Found"
@@ -82,21 +75,23 @@ export const InvoiceScreen: React.FC = () => {
             justifyContent: 'center',
           }}
         />
-      ) : invoiceList?.length > 0 ? (
+      ) : invoicesData?.length > 0 ? (
         <>
           <div className="invoice-list" onTouchMove={onScroll}>
-            <InvoiceList invoiceList={invoiceList} />
+            <InvoiceList invoiceList={invoicesData} />
             <div
               ref={lastItemRef}
               className="lastItemRef"
               style={{ backgroundColor: 'transparent' }}
             />
           </div>
-          {isPageLoading && (
-            <div className="invoice-screen-list-loading font-primary">
-              <LoadingSpinner size={'small'} />
-            </div>
-          )}
+          {!isEndOfList &&
+            pageNo !== 1 &&
+            getInvoiceListAPIResponse.isFetching && (
+              <div className="invoice-screen-list-loading font-primary">
+                <LoadingSpinner size={'small'} />
+              </div>
+            )}
         </>
       ) : (
         !error?.show && (
@@ -106,6 +101,15 @@ export const InvoiceScreen: React.FC = () => {
         )
       )}
       {/* main section end  */}
+      <FilterModal
+        open={!!filterPage}
+        onClose={() => {
+          setFilterPage('');
+        }}
+        route={FilterRoute.Invoice}
+        filterPage={filterPage}
+        dateSelectionMode="dateRange"
+      />
     </div>
   );
 };

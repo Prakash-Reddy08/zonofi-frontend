@@ -1,47 +1,78 @@
 import {
-  dispatch,
   getCustomerInvite,
-  Invoice,
-  InvoiceListRequest,
   InvoiceStatusNames,
-  updateIsSideDrawerOpen,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
-import { startCase } from 'lodash';
+import { debounce, startCase } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-const PAGE_SIZE = 10;
+import { useUrlDateRange } from '@zonofi/seller-hub/hooks/use-url-date-range';
+import { useCustomDateRange } from '@zonofi/seller-hub/hooks/use-custom-date-range';
+import moment from 'moment';
+import {
+  isToday,
+  isYesterday,
+  usePaginatedList,
+} from '@zonofi/zono-money-whatsapp-stack';
 
 export const useInvoiceScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
-
-  const lastItemRef = useRef<null | HTMLDivElement>(null);
-  const debounceTimerRef = useRef<any>(null);
-
-  const [pageNo, setPageNo] = useState(1);
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  const { applyNewDateRange } = useCustomDateRange();
   const [searchKey, setSearchKey] = useState('');
   const [debouncedSearchKey, setDebouncedSearchKey] = useState('');
-  const [isEmpty, setIsEmpty] = useState<boolean>(false);
-  const [isPageLoading, setIsPageLoading] = useState(false);
-  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-  const [selectedFilters, setSelectedFilters] = useState<any[]>([]);
   const [showSearch, setShowSearch] = useState(false);
   const [appliedStatusFilter, setAppliedStatusFilter] = useState<string>('');
+  const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState({
     show: false,
     code: null,
     message: null,
   });
-  const [showToastError, setShowToastError] = useState({
-    show: false,
-    message: '',
-  });
-
+  const [filterPage, setFilterPage] = useState<string>('');
   const [getInvoiceListAPI, getInvoiceListAPIResponse] =
     useLazyGetInvoiceListQuery();
+  const openFiltersDrawer = (filterPage: string) => {
+    setFilterPage(filterPage);
+  };
+  const memoizedRange = useMemo(
+    () => ({
+      startDate: appliedDateRange?.startDate,
+      endDate: appliedDateRange?.endDate,
+    }),
+    [appliedDateRange?.startDate, appliedDateRange?.endDate]
+  );
+  const appliedFilters = useMemo(() => {
+    const isAppliedDateToday = isToday(
+      memoizedRange.startDate,
+      memoizedRange.endDate
+    );
+    const isAppliedDateYesterday = isYesterday(
+      memoizedRange.startDate,
+      memoizedRange.endDate
+    );
 
-  const isLoading = getInvoiceListAPIResponse?.isFetching && pageNo === 1;
+    const dateFilter = isAppliedDateToday
+      ? 'Today'
+      : isAppliedDateYesterday
+        ? 'Yesterday'
+        : `${moment(memoizedRange.startDate).format('DD-MM-YYYY')} to ${moment(memoizedRange.endDate).format('DD-MM-YYYY')}`;
+    return [dateFilter];
+  }, [memoizedRange]);
+  const debouncedFunction = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearchKey(value);
+      }, 500),
+    []
+  );
+
+  useEffect(() => {
+    if (searchKey) {
+      setIsSearching(true);
+    }
+    debouncedFunction(searchKey);
+  }, [searchKey, debouncedFunction]);
   const statusChips = useMemo(() => {
     return [
       {
@@ -60,161 +91,99 @@ export const useInvoiceScreen = () => {
       })),
     ];
   }, []);
-  useEffect(() => {
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
 
-    debounceTimerRef.current = setTimeout(() => {
-      setDebouncedSearchKey(searchKey);
-    }, 500);
+  const fetchInvoiceList = useCallback(
+    ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
+      getInvoiceListAPI({
+        workspaceId: inviteData?.seller?.workspaceId,
+        inviteId: inviteData?.inviteId,
+        pageNo,
+        pageSize,
+        startDate: `${moment(appliedDateRange?.startDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        sortBy: 'createdDate',
+        ...(appliedStatusFilter
+          ? { invoiceStatus: [appliedStatusFilter] }
+          : {}),
+        dispatchFilter: true,
+        ...(searchKey &&
+          searchKey?.length && { searchKey: debouncedSearchKey }),
+      });
+    },
+    [appliedDateRange, appliedStatusFilter, debouncedSearchKey]
+  );
 
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
-  }, [searchKey]);
+  const memoizedPaymentData = useMemo(() => {
+    return getInvoiceListAPIResponse?.data?.invoices ?? [];
+  }, [getInvoiceListAPIResponse?.data?.invoices]);
 
-  useEffect(() => {
-    if (pageNo !== 1) {
-      setPageNo(1);
-      setInvoiceList([]);
-      setIsEmpty(false);
-    }
-  }, [debouncedSearchKey, appliedStatusFilter]);
-  console.log('getInvoiceListAPIResponse', getInvoiceListAPIResponse);
-  useEffect(() => {
-    setError({
-      show: false,
-      code: null,
-      message: '',
-    });
-
-    const params: InvoiceListRequest = {
-      workspaceId: inviteData?.seller?.workspaceId,
-      inviteId: inviteData?.inviteId,
-      pageNo: pageNo,
-      pageSize: PAGE_SIZE,
-      invoiceStatus: [appliedStatusFilter],
-    };
-
-    if (debouncedSearchKey) {
-      params.searchKey = debouncedSearchKey;
-    }
-
-    getInvoiceListAPI(params);
-  }, [
+  const {
+    data: invoicesData,
     pageNo,
-    debouncedSearchKey,
-    appliedStatusFilter,
-    inviteData?.seller?.workspaceId,
-    inviteData?.inviteId,
-  ]);
-
-  useEffect(() => {
-    if (getInvoiceListAPIResponse?.isSuccess) {
-      const responseData = getInvoiceListAPIResponse.data;
-      const newInvoices = responseData?.invoices || [];
-      const page = getInvoiceListAPIResponse.originalArgs.pageNo || 1;
-
-      if (newInvoices.length === 0) {
-        if (page === 1) {
-          setIsEmpty(true);
-          setInvoiceList([]);
-        }
-        setIsPageLoading(false);
-        return;
-      }
-
-      setInvoiceList((prevList) => {
-        // Page 1: Replace list
-        if (page === 1) {
-          return newInvoices;
-        }
-
-        // Page 2+: Append only if not already present
-        const existingIds = new Set(prevList.map((inv) => inv.id));
-        const uniqueNewInvoices = newInvoices.filter(
-          (inv) => !existingIds.has(inv.id)
-        );
-
-        return [...prevList, ...uniqueNewInvoices];
-      });
-
-      setIsEmpty(false);
-      setIsPageLoading(false);
-    }
-
-    if (getInvoiceListAPIResponse?.isError) {
-      setIsPageLoading(false);
-      const errorData = getInvoiceListAPIResponse.error as any;
-      setError({
-        show: true,
-        code: errorData?.status || null,
-        message: errorData?.data?.message || 'An error occurred',
-      });
-    }
-  }, [
-    getInvoiceListAPIResponse?.isSuccess,
-    getInvoiceListAPIResponse?.isError,
-    getInvoiceListAPIResponse?.data,
-    getInvoiceListAPIResponse?.error,
-  ]);
-
-  const onScroll = useCallback(() => {
-    if (!lastItemRef?.current) return;
-
-    const elementInViewport = (element: HTMLDivElement) => {
-      const rect = element.getBoundingClientRect();
-      return rect.bottom - 10 <= window.innerHeight;
-    };
-
-    const reachedBottom = elementInViewport(lastItemRef.current);
-
-    if (
-      reachedBottom &&
-      !getInvoiceListAPIResponse?.isLoading &&
-      !isPageLoading
-    ) {
-      // Check if we've reached the end
-      const hasMoreData =
-        getInvoiceListAPIResponse?.data?.endRecord <
-        getInvoiceListAPIResponse?.data?.totalInvoices;
-
-      if (hasMoreData) {
-        setIsPageLoading(true);
-        setPageNo((prev) => prev + 1);
-      }
-    }
-  }, [
-    getInvoiceListAPIResponse?.isLoading,
-    getInvoiceListAPIResponse?.data?.endRecord,
-    getInvoiceListAPIResponse?.data?.totalInvoices,
+    lastItemRef,
     isPageLoading,
-  ]);
-
+    onScroll,
+    isEndOfList,
+  } = usePaginatedList<any>({
+    fetchDataApiCall: fetchInvoiceList,
+    apiResponseData: memoizedPaymentData,
+    isLoading: getInvoiceListAPIResponse.isLoading,
+    uniqueKey: 'id',
+    dependencies: [
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
+      appliedStatusFilter,
+      debouncedSearchKey,
+    ],
+    isError: getInvoiceListAPIResponse.isError,
+    paginationMeta: {
+      startRecord: getInvoiceListAPIResponse?.data?.startRecord || 0,
+      endRecord: getInvoiceListAPIResponse?.data?.endRecord || 0,
+      totalCount: getInvoiceListAPIResponse?.data?.totalInvoices || 0,
+    },
+  });
+  console.log(
+    'invoicesData: ',
+    invoicesData,
+    'isEndOfList: ',
+    isEndOfList,
+    'pageNo: ',
+    pageNo,
+    'isLoading',
+    pageNo === 1 &&
+      (getInvoiceListAPIResponse?.isUninitialized ||
+        getInvoiceListAPIResponse?.isFetching ||
+        isSearching)
+  );
   return {
     showSearch,
     setShowSearch,
     searchKey,
     setSearchKey,
-    filters: [],
-    selectedFilters,
-    setSelectedFilters,
-    invoiceList,
-    isEmpty,
-    setIsEmpty,
     error,
     setError,
-    isLoading,
     pageNo,
-    setPageNo,
     onScroll,
     lastItemRef,
-    getInvoiceListAPIResponse,
     isPageLoading,
     statusChips,
     appliedStatusFilter,
+    filterPage,
+    setFilterPage,
+    openFiltersDrawer,
+    appliedDateRange,
+    applyNewDateRange,
+    appliedFilters,
+    invoicesData,
+    isLoading:
+      pageNo === 1 &&
+      (getInvoiceListAPIResponse?.isUninitialized ||
+        getInvoiceListAPIResponse?.isFetching),
+    isEndOfList,
+    getInvoiceListAPIResponse,
   };
 };
