@@ -39,6 +39,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   scrollToItemGroupMessage = () => {},
   focusedMessage = null,
   setFocusedMessage,
+  currentIndex,
 }) => {
   const {
     chat: { reply: msgTheme },

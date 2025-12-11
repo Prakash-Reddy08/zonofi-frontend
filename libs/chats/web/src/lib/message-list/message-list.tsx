@@ -30,6 +30,8 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { useKeyboardListNavigation } from '../shortcut-keywords-hooks/use-keyboard-list-navigation';
+import { useChatShortcuts } from '../shortcut-keywords-hooks/use-chat-shortcuts';
 
 export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,
@@ -46,6 +48,9 @@ export const MessageList: React.FC<MessageListProps> = ({
   const customerId = subChannelId ? undefined : channel?.customerId;
   const loggedInUserType = useGetLoggedInUserType();
   const includeInternalNotes = loggedInUserType !== 'distributor';
+  const bodyRef = useRef(null);
+  console.log(bodyRef, 'return the bodyRefIs');
+  const [actionEnabled, setActionEnable] = useState(true);
 
   const {
     prevChannelId,
@@ -91,6 +96,17 @@ export const MessageList: React.FC<MessageListProps> = ({
       return msgs;
     } else return groupedMessages;
   }, [messages, showGroupMessages, groupedMessages]);
+  const { index, selected, selectNext, selectPrev } =
+    useKeyboardListNavigation(allMessages);
+  console.log(index, 'retrun the selectedTimeToken', actionEnabled, bodyRef);
+  // Keyboard shortcuts hook
+  useChatShortcuts({
+    enabled: actionEnabled,
+    bodyRef,
+    onArrowDown: selectNext,
+    onArrowUp: selectPrev,
+    onShiftTab: () => console.log('Shift+Tab pressed'),
+  });
 
   showGroupMessages && console.log(allMessages);
 
@@ -290,7 +306,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   }, [messages, showGroupMessages, fetchingMessages, loadMore]);
 
   return (
-    <div className="pn-msg-list">
+    <div className="pn-msg-list" ref={bodyRef}>
       <UnreadCountBubble
         unreadMessages={unreadMessages}
         scrollToBottom={!showGroupMessages ? scrollToBottom : () => {}}
@@ -350,6 +366,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                 <MessageItem
                   key={item.timetoken}
                   envelope={item}
+                  currentIndex={index ?? 0}
                   isAppChannel={isAppChannel}
                   navigateToIssueThread={navigateToIssueThread}
                   scrollToItem={scrollToItem}

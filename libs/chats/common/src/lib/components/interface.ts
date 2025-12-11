@@ -74,6 +74,7 @@ export interface MessageItemProps {
     React.SetStateAction<string | number | null>
   >;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
+  currentIndex?: string | number;
 }
 
 // MESSAGE TEMPLATE
