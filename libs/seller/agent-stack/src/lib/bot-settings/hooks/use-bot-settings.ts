@@ -1,6 +1,7 @@
 import { getConfigValue } from '@zonofi/common';
 import {
   dispatch,
+  getWorkspace,
   getWorkspaceId,
   MultiToastType,
   updateActionToastData,
@@ -17,6 +18,10 @@ interface ChatWidgetSettings {
     homeScreenLogo?: string;
     launcherLogo?: string;
     headerBackground: string;
+  };
+  botName: {
+    isEnabled: boolean;
+    name: string;
   };
   launcher: {
     position: string;
@@ -39,6 +44,10 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
     sideSpacing: 20,
     bottomSpacing: 20,
   },
+  botName: {
+    isEnabled: false,
+    name: 'ZoAI • AI Agent',
+  },
   launchMessage: {
     enabled: false,
     content: '👋 Hi there! Welcome! How can we help you today?',
@@ -47,6 +56,7 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
 
 export const useBotSettings = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspace = useAppSelector(getWorkspace);
   const settingsUrl = `${getConfigValue(
     'CLOUDFRONT_URL'
   )}${workspaceId}/chat-widget/settings.json`;
@@ -129,8 +139,8 @@ export const useBotSettings = () => {
         throw new Error(`Failed to fetch settings: ${res.status}`);
       }
       const data = await res.json();
-      setSettingsJson(data);
-      setChatWidgetSettings(data);
+      setSettingsJson((prev) => ({ ...prev, ...data }));
+      setChatWidgetSettings((prev) => ({ ...prev, ...data }));
     } catch (err) {
       console.error('Error fetching settings:', err);
     }
@@ -229,6 +239,26 @@ export const useBotSettings = () => {
       branding: {
         ...prev?.branding,
         homeScreenLogo: base64,
+      },
+    }));
+  };
+
+  const updateIsCustomBotName = () => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      botName: {
+        ...prev?.botName,
+        isEnabled: !prev?.botName?.isEnabled,
+      },
+    }));
+  };
+
+  const updateBotName = (name: string) => {
+    setChatWidgetSettings((prev) => ({
+      ...prev,
+      botName: {
+        ...prev?.botName,
+        name: name,
       },
     }));
   };
@@ -354,6 +384,7 @@ export const useBotSettings = () => {
     closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
     colors,
+    companyName: workspace?.spaceName || '',
     copied,
     copyTheScript,
     deleteHomeScreenLogo,
@@ -374,8 +405,10 @@ export const useBotSettings = () => {
     primaryColorPickerOpen,
     primaryColorRef,
     settingsJson,
+    updateBotName,
     updateChatWidgetSettings,
     updateHeaderBackground,
+    updateIsCustomBotName,
     updateLauncherBottomSpacing,
     updateLancherPosition,
     updateLauncherSideSpacing,

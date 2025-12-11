@@ -875,6 +875,7 @@ import TeamMemberOwner from './svgs/team-member-owner.svg';
 import CloseCrossIconRed from './svgs/Close_Red_Icon.svg';
 import EmptySearchState from './svgs/empty-search-state.svg';
 import SendIcon from './svgs/send-icon.svg';
+import SendIconComponent from './svgs/send-icon.svg?component';
 import ColorPalette from './svgs/color-palette.svg';
 import WhiteTick from './svgs/white-tick.svg';
 import NotificationIcon from './svgs/notification-icon.svg';
@@ -1789,6 +1790,7 @@ export const SHARED_SVGS = {
   CloseCrossIconRed,
   EmptySearchState,
   SendIcon,
+  SendIconComponent,
   ColorPalette,
   WhiteTick,
   SearchIconBlack,
