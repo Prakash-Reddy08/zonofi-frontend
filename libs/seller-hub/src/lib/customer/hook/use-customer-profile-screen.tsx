@@ -126,7 +126,7 @@ export const useCustomerProfileScreen = () => {
         icon: SVGS.OrderIcon,
         onClick: () => {
           navigate(
-            `${FIELD_OPS_ROUTES.ORDERS_LIST}/customerId=${customerId ?? ''}`
+            `${FIELD_OPS_ROUTES.ORDERS_LIST}?customerId=${customerId ?? ''}`
           );
         },
       },
@@ -140,7 +140,7 @@ export const useCustomerProfileScreen = () => {
         icon: SVGS.OrderIcon,
         onClick: () => {
           navigate(
-            `${FIELD_OPS_ROUTES.INVOICES_LIST}/customerId=${customerId ?? ''}`
+            `${FIELD_OPS_ROUTES.INVOICES_LIST}?customerId=${customerId ?? ''}`
           );
         },
       },
