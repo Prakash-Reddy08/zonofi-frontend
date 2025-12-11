@@ -232,6 +232,7 @@ export interface ChannelDetails {
   beatPlanScheduleRouteId?: string;
   nonPlatformMembers?: NonPlatformMembers[];
   waProvider?: string;
+  conversationTags?: ThreadTagListItem[];
 }
 
 export interface ThreadTagListItem {
@@ -239,6 +240,8 @@ export interface ThreadTagListItem {
   color: string;
   backgroundColor: string;
   icon?: string;
+  isMarginTop?: boolean;
+  isMarginBottom?: boolean;
 }
 
 export interface CustomerTeam {

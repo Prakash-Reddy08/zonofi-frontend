@@ -160,7 +160,7 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
 
   const handleChangeMemberRole = (roleSlug: string, memberId: string) => {
     const addPayload: AddChannelMemberRequest = {
-      channelId: channel.id,
+      channelId: channel?.id,
       workspaceId: workspaceId,
       userId: userId,
       customerIds: [],

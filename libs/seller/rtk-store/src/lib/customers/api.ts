@@ -80,12 +80,15 @@ export const customersApi = Api.injectEndpoints({
         const param: any = {
           ...paramObject,
           sellerWorkspaceId: workspaceId,
-          random: Math.random(),
+          // random: Math.random(),
         };
         const queryParams = getQueryParams(param);
         return {
           url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
+          headers: {
+            'cache-control': 'no-cache',
+          },
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {

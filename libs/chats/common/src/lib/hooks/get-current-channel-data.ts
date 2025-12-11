@@ -71,9 +71,10 @@ export const useGetCurrentChannelData = () => {
   const isChannel = !type?.includes('TH');
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
   const isApp = type === ChannelTypeEnum.APP;
-  const isMyIssue = type === ChannelTypeEnum.ISSUETHREAD && uuid === ownerId;
-  const isClosedThread =
-    type === ChannelTypeEnum.ISSUETHREAD && issueStatus === IssueStatus.CLOSED;
+  const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
+  const isMyIssue = isIssue && uuid === ownerId;
+  const isClosedThread = isIssue && issueStatus === IssueStatus.CLOSED;
+  const isGroupThread = !isCustomerThread && !isIssue;
 
   const hideInput = useMemo(
     () =>
@@ -121,5 +122,6 @@ export const useGetCurrentChannelData = () => {
     customerCode,
     channelType,
     channelSubType,
+    isGroupThread,
   };
 };

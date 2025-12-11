@@ -511,8 +511,8 @@ export const useProductsList = ({
   const getProductListActions = (product: ProductVariants) => {
     return [
       {
-        icon: SHARED_SVGS.EditNewIconBlack,
-        size: 18,
+        icon: SHARED_SVGS.EditIconNew,
+        size: 20,
         text: 'Edit Details',
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
@@ -523,12 +523,13 @@ export const useProductsList = ({
             sellerWorkspaceId: workspaceId,
           });
         },
+        nativeID: 'generic-table-cell-text',
         fontColor: 'black',
       },
       {
         icon: SHARED_SVGS.DiscountIcon,
         text: 'Create Scheme',
-        size: 22,
+        size: 20,
         onClick: () => {
           onClickEdit && onClickEdit(product?.id, product?.productId);
 
@@ -536,22 +537,29 @@ export const useProductsList = ({
             `${CFA_COMMERCE_ROUTES_VARIABLES.CREATE_SCHEME_VIEW(product?.id)}`
           );
         },
+        nativeID: 'generic-table-cell-text',
         fontColor: 'black',
       },
+      // {
+      //   text: '',
+      //   isDivider: true,
+      //   onClick: () => {},
+      // },
       {
-        text: '',
-        isDivider: true,
-        onClick: () => {},
-      },
-      {
-        icon: product?.enabled ? SHARED_SVGS.ToggleOff : SHARED_SVGS.EnableIcon,
+        icon: product?.enabled
+          ? SHARED_SVGS.ToggleOffDeActive
+          : SHARED_SVGS.ToggleOnActive,
         text: product?.enabled ? 'Disable' : 'Enable',
-        size: 24,
+        size: 20,
         onClick: () => {
           onClickDisableEnable &&
             onClickDisableEnable(product?.productVariantId, product?.productId);
         },
-        fontColor: product?.enabled ? '#DD360C' : 'black',
+        className: product?.enabled
+          ? 'custom-kabab-option deactivate-item'
+          : 'custom-kabab-option activate-item',
+        nativeID: 'generic-table-cell-text',
+        fontColor: product?.enabled ? '#DD360C' : '#000000',
       },
     ];
   };
@@ -1266,6 +1274,7 @@ export const useProductsList = ({
                           vertical: 'top',
                           horizontal: 'right',
                         }}
+                        styles={{ marginTop: 5 }}
                       />
                     )}
                   </Hoverable>

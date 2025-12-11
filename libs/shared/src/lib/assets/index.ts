@@ -156,7 +156,9 @@ import CalendarIcon from './svgs/calendarIcon.svg';
 import CalendarRoundCorners from './svgs/calendar.svg?component';
 import TrashIcon from './svgs/trash_can.svg';
 import TrashIconNew from './svgs/TrashNewIcon.svg';
+import DeleteIconNew from './svgs/deleteIcon_New.svg';
 import EditIcon from './svgs/edit-icon.svg?component';
+import EditIconNew from './svgs/editIcon_New.svg?component';
 import EditNewIconBlack from './svgs/edit-icon.svg?component';
 import CalendarFaded from './svgs/calender-faded.svg';
 import Calender from './svgs/calendar.svg';
@@ -601,7 +603,10 @@ import GenerateKeyBlue from './svgs/key-icon-blue.svg';
 import ConnectIcon from './svgs/connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
 import ToggleOff from './svgs/toggle-off.svg';
+import ToggleOnActive from './svgs/ToggleOnActive_Icon.svg';
+import ToggleOffDeActive from './svgs/ToggleOffDeactivate_Icon.svg';
 import ViewEye from './svgs/view-eye.svg';
+import ViewEyeNew from './svgs/ViewNew_Icon.svg';
 import NoDynamicSegements from './pngs/no-dynamic-segments.png';
 import dynamicSegment from './svgs/dynamic-segment.svg?component';
 import FilterIconLarge from './pngs/filter-icon.png';
@@ -775,6 +780,7 @@ import BotImage from './pngs/bot-image.png';
 import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
 import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
 import InvoicePDF from './svgs/invoice-pdf.svg';
+import DeduplicationSetupIcon from './svgs/deduplicationSetupIcon.svg';
 import EditIconBlack from './svgs/edit-icon.svg';
 import EditIconWhite from './svgs/edit-icon-white.svg';
 import Chat from './svgs/Chat.svg?component';
@@ -869,6 +875,7 @@ import TeamMemberOwner from './svgs/team-member-owner.svg';
 import CloseCrossIconRed from './svgs/Close_Red_Icon.svg';
 import EmptySearchState from './svgs/empty-search-state.svg';
 import SendIcon from './svgs/send-icon.svg';
+import SendIconComponent from './svgs/send-icon.svg?component';
 import ColorPalette from './svgs/color-palette.svg';
 import WhiteTick from './svgs/white-tick.svg';
 import NotificationIcon from './svgs/notification-icon.svg';
@@ -897,6 +904,7 @@ import customHtmlIcon from './svgs/custom-html.svg';
 import codeIcon from './svgs/code.svg';
 import TruckDispatch from './svgs/truck-dispatch.svg';
 import PaymentReceiptOutline from './svgs/payment-outline.svg';
+import DiscountTag from './svgs/discount-tag.svg';
 import AddCustomerIcon from './svgs/add-customer-icon.svg';
 import CircleMinusRedIcon from './svgs/circle-minus-red.svg';
 import AddCircleBlackIcon from './svgs/add-circle-black.svg';
@@ -1250,10 +1258,12 @@ export const SHARED_SVGS = {
   DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
+  EditIconNew: EditIconNew,
   EditNewIconBlack: EditNewIconBlack,
   AddIconComponent: AddIconComponent,
   TrashIcon: TrashIcon,
   TrashIconNew: TrashIconNew,
+  DeleteIconNew: DeleteIconNew,
   CalendarIcon: CalendarIcon,
   CalendarRoundCorners: CalendarRoundCorners,
   UncheckedBox: UncheckedBox,
@@ -1610,7 +1620,10 @@ export const SHARED_SVGS = {
   ConnectIcon,
   CloseIconSmall,
   ToggleOff,
+  ToggleOnActive,
+  ToggleOffDeActive,
   ViewEye,
+  ViewEyeNew,
   CloseIconSmallGrey,
   Filter,
   CustomersIconNew,
@@ -1671,6 +1684,7 @@ export const SHARED_SVGS = {
   Product,
   Search,
   InvoicePDF,
+  DeduplicationSetupIcon,
   EditIconBlack,
   ZoomIn,
   ZoomOut,
@@ -1776,6 +1790,7 @@ export const SHARED_SVGS = {
   CloseCrossIconRed,
   EmptySearchState,
   SendIcon,
+  SendIconComponent,
   ColorPalette,
   WhiteTick,
   SearchIconBlack,
@@ -1797,6 +1812,7 @@ export const SHARED_SVGS = {
   TruckDispatch,
   PaymentReceiptOutline,
   customHtmlIcon,
+  DiscountTag,
   CircleMinusRedIcon,
   AddCircleBlackIcon,
   RestApiIcon,

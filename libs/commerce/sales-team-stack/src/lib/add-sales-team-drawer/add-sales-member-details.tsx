@@ -80,21 +80,8 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         }}
         placeholder="Enter Mobile Number"
         disabled={false}
-        inputFieldProps={{
-          name: 'mobile',
-          style: { padding: '8px 0px' },
-          maxLength: digitMaxCount,
-          onChange: (e: { target: { value: string } }) => {
-            const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-            console.log(value, 'eesss ');
-            if (value.length <= 15) {
-              // Allow only up to 10 digits
-              updateSalesTeamDetails('mobile', value);
-            }
-          },
-        }}
         name="mobile2"
-        onBlur={() => {}}
+        onBlur={(value) => updateSalesTeamDetails('mobile', value)}
       />
 
       <ZoInputText

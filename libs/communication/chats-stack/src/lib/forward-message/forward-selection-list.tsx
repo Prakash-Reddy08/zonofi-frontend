@@ -1,4 +1,3 @@
-import { useGetNestedChannelList } from '@zonofi/comms-helpers';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ForwardChannelList } from './forward-channel-list';
 import { RadioButton, ThemeContext } from '@zonofi/shared';
@@ -33,9 +32,7 @@ export const ForwardSelectionList: React.FC<ForwardSelectionListProps> = ({
 
   const [customerList, setCustomerList] = useState<CustomerData[]>([]);
   const [customerPageSize, setCustomerPageSize] = useState(20);
-  const channelsList = useGetNestedChannelList({
-    includeWhatsappChannels: true,
-  });
+  const channelsList = [];
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCustomers, customersResponse] =

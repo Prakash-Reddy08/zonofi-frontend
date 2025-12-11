@@ -1,6 +1,7 @@
 import BackIcon from './back_icon.svg';
 import InfoIconWeb from './info.svg?component';
 import WhatsappIcon from './whatsapp-icon.svg';
+import WhatsappWhiteBorder from './whatapp-white-border.svg';
 import ZoeyIcon from './zoey-icon.svg';
 import ArrowDownWeb from './arrow-down.svg?component';
 import ForwardArrowWeb from './forward.svg?component';
@@ -40,6 +41,7 @@ import XlsFile from './xls_file.svg';
 import TextFile from './text_file.svg';
 import UnknownFile from './unknown_file.svg';
 import DispatchIconWeb from './dispatch-web.svg?component';
+import DispatchIcon from './dispatch-web.svg';
 import RedirectWeb from './redirect.svg?component';
 import BrownSpinner from './brown_spinner.svg';
 import VerifiedAccount from './verified_account.svg';
@@ -72,7 +74,9 @@ import ExpandEmojies from './ExpandEmojies.svg';
 import ExpandEmojiesSelected from './ExpandEmojiesSelected.svg';
 import HamburgerMenu from './HamburgerMenu.svg';
 import TagBlackOutline from './tag-black-outline.svg?component';
+import SendComponent from './send-outline.svg?component';
 import Send from './send-outline.svg';
+import FileUploadComponent from './file-upload.svg?component';
 import FileUpload from './file-upload.svg';
 import AiAgent from './ai-agent.svg?component';
 import NotePad from './note-pad.svg';
@@ -81,6 +85,8 @@ import PlayIcon from './play_icon.svg';
 import PauseIcon from './pause_icon.svg';
 import DownloadIcon from './download_icon.svg';
 import BlueCheck from './blue-check.svg';
+import GroupCards from './group-cards.svg';
+import GroupUser from './group-user.svg?component';
 
 export const ChatSVGS = {
   BlueCheck,
@@ -92,8 +98,10 @@ export const ChatSVGS = {
   NotePad,
   UserSmall,
   Dispatch: DispatchIconWeb,
+  DispatchIcon: DispatchIcon,
   InfoIcon: InfoIconWeb,
   WhatsappIcon,
+  WhatsappWhiteBorder,
   ZoeyIcon,
   ArrowDown: ArrowDownWeb,
   Forward: ForwardArrowWeb,
@@ -162,5 +170,9 @@ export const ChatSVGS = {
   HamburgerMenu: HamburgerMenu,
   Tag: TagBlackOutline,
   Send,
+  SendComponent,
   FileUpload,
+  FileUploadComponent,
+  GroupCards,
+  GroupUser,
 };

@@ -60,7 +60,7 @@ export const YearMonthDropdown: React.FC<YearMonthDropdownProps> = ({
   return (
     <div className="year-month-dropdown-wrapper">
       <div
-        className="year-month-dropdown-button primary-font-regular"
+        className={`year-month-dropdown-button primary-font-regular ${isOpen ? 'open' : ''}`}
         onClick={toggleDropdown}
         ref={calendarRef}
       >

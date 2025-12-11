@@ -157,6 +157,27 @@ import CanvasShape from './svgs/canvas-shape.svg';
 import CanvasShapeActive from './svgs/canvas-shape-active.svg';
 import CopyIconGray from './svgs/copy.svg';
 import BankIcon from './svgs/bank-icon.svg';
+import InvoicePartiallyPaid from './svgs/invoice-partially-paid.svg';
+import InvoicePaid from './svgs/invoice-paid.svg';
+import CatalogueIcon from './svgs/catalogue-icon.svg';
+import InvoiceIconOutline from './svgs/invoice-outline.svg';
+import LedgerOutline from './svgs/ledger-outline.svg';
+import PhoneIcon from './svgs/phone-icon.svg';
+import PhoneOutlineBlack from './svgs/phone-outline-black.svg';
+import EnvelopIcon from './svgs/envelope-icon.svg';
+import EnvelopOutlineBlack from './svgs/envelope-outline-black.svg';
+import LedgerOutlineBlack from './svgs/ledger-outline-black.svg';
+import InvoiceIconOutlineBlack from './svgs/invoice-outline-black.svg';
+import CatalogueOutlineBlack from './svgs/catalogue-outline-black.svg';
+import PaymentConfirmed from './svgs/payment-confirm.svg';
+import Payment from './svgs/payment.svg';
+import PaymentOutlineBlack from './svgs/payment-outline-black.svg';
+import PaymentEmptyState from './pngs/payments-empty-state.png';
+import InvoiceEmptyState from './pngs/invoice-empty-state.png';
+import EyeIcon from './svgs/eye-icon.svg';
+import CalenderIconNew from './svgs/calender-icon.svg';
+import CalenderIconWithNew from './svgs/calendar-white.svg';
+import FiltersIcon from './svgs/filters-icon.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -300,6 +321,27 @@ export const SVGS = {
   CanvasShapeActive,
   CopyIconGray,
   BankIcon,
+  InvoicePartiallyPaid,
+  InvoicePaid,
+  CatalogueIcon,
+  InvoiceIconOutline,
+  LedgerOutline,
+  PhoneIcon,
+  EnvelopIcon,
+  PaymentConfirmed,
+  Payment,
+  LedgerOutlineBlack,
+  InvoiceIconOutlineBlack,
+  CatalogueOutlineBlack,
+  PhoneOutlineBlack,
+  EnvelopOutlineBlack,
+  PaymentOutlineBlack,
+  PaymentEmptyState,
+  InvoiceEmptyState,
+  EyeIcon,
+  CalenderIconNew,
+  FiltersIcon,
+  CalenderIconWithNew,
 };
 
 export const PNGS = {

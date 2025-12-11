@@ -38,9 +38,9 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
         top,
         ...(position ? { position } : { position: 'static' }),
         bottom: 0,
-        width: width ? width : '100%',
+        width: width ? width : '-webkit-fill-available',
         justifyContent: 'center',
-        alignItems: 'center',
+        // alignItems: 'center',
         ...customStyles,
       }}
     >

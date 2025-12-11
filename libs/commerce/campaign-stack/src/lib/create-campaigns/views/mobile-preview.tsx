@@ -340,7 +340,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 </>
               ))}
             </div>
-          ) : campaignData.productView === 'CUSTOM' ? (
+          ) : campaignData.productView === 'CUSTOM' &&
+            !campaignData.template?.components?.some(
+              (x) => x?.type === 'CAROUSEL'
+            ) ? (
             <div className="campaign-mobile-preview-msg-template">
               {campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ? (
                 (fileData?.uri &&

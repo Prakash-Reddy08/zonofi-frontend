@@ -1,5 +1,10 @@
 import { Api } from '../api/root-api';
 import {
+  addListInputItems,
+  ListInputItemOptions,
+  mapDataToInputItems,
+} from '../filter';
+import {
   CustomerLedgerRequest,
   CustomerLedgerResponse,
   Ledger,
@@ -16,6 +21,7 @@ import {
   CustomerDivisionCreditLimitResponse,
   GetLedgerTrailBalanceSummaryRequest,
   GetLedgerTrailBalanceSummaryResponse,
+  DocumentTypeDisplay,
 } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
@@ -30,6 +36,26 @@ export const ledgerApi = Api.injectEndpoints({
           method: 'GET',
           params: CustomerLedgerRequest,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const { data } = response;
+          const typeArray = data?.transactionTypes?.map((type) => ({
+            id: type,
+            value:
+              DocumentTypeDisplay[type as keyof typeof DocumentTypeDisplay],
+
+            eitherOr: true,
+            selected: false,
+          }));
+
+          dispatch(
+            addListInputItems({
+              inputItems: typeArray,
+              key: ListInputItemOptions.ledgerTransactionType,
+            })
+          );
+        });
       },
     }),
     getCustomerDivisionCreditLimit: builder.mutation<

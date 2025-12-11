@@ -35,6 +35,13 @@ jobs:
           echo "Error: Production deployments are only allowed with tags"
           exit 1
 
+      - name: Free space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo docker system prune -af || true
+
       - name: Check out code
         uses: actions/checkout@v4
 

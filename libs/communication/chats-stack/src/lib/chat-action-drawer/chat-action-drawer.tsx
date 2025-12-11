@@ -11,6 +11,7 @@ import {
   updateChatActionDrawer,
   useAppSelector,
   finService,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
@@ -119,18 +120,26 @@ export const ChatActionDrawer: React.FC = () => {
     }
   };
 
-  if (
-    !customerId &&
-    (type === ChatActionType.SEND_LEDGER ||
-      type === ChatActionType.CREATE_ORDER ||
-      type === ChatActionType.SEND_INVOICES)
-  ) {
+  if (!customerId && type !== ChatActionType.MESSAGE_INFO) {
     return null;
   }
 
   switch (type) {
     case ChatActionType.SEND_INVOICES:
-      return <ChatActionInvoicesDrawer publishMessage={onPublishMessage} />;
+      return (
+        <ChatActionInvoicesDrawer
+          onBackClick={() => {
+            dispatch(
+              updateChatActionDrawer({
+                type: ChatActionType.SEND_INVOICES,
+                openCustomerSelectionDrawer: true,
+                open: false,
+              })
+            );
+          }}
+          publishMessage={onPublishMessage}
+        />
+      );
     case ChatActionType.CREATE_INVOICE:
       return <ChatActionCreateInvoiceDrawer />;
     case ChatActionType.CREATE_INVOICE_ACTION:

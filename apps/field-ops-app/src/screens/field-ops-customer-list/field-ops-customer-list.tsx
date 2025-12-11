@@ -25,6 +25,7 @@ import {
   getSelectedItemIds,
   getWorkspace,
   RouteScheduleResponse,
+  updateBeatPlanScheduleIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
@@ -33,7 +34,6 @@ import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 import { ReactComponent as ArrowRightIcon } from '@zonofi/svg-icons/arrow_right.svg';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { useVirtualizer } from '@tanstack/react-virtual';
 
 export const FieldOpsCustomerListScreen: React.FC = () => {
   const [_, setSearchParams] = useSearchParams();
@@ -175,7 +175,26 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                   activity: customer?.activity,
                 }}
                 onCheckboxToggle={onSelectItem}
-                onCustomerSelect={onClickCustomer}
+                onCustomerSelect={(
+                  customerId,
+                  customerName,
+                  companyName,
+                  mobile
+                ) => {
+                  onClickCustomer?.(
+                    customerId,
+                    customerName,
+                    companyName,
+                    mobile
+                  );
+                  dispatch(
+                    updateBeatPlanScheduleIds({
+                      beatPlanScheduleCustomerId:
+                        customer.beatPlanScheduleCustomerId,
+                      beatPlanScheduleRouteId: customer.beatPlanScheduleRouteId,
+                    })
+                  );
+                }}
                 isFirst={index === 0}
                 isLast={index === fieldOpsCustomer.length - 1}
                 titleKey="customerName"

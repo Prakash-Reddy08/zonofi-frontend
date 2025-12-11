@@ -16,6 +16,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
+import { LedgerPreviewScreen } from '../screens/ledger-screen/ledger-preview-screen';
 
 const AcceptPaymentsScreen = lazy(() =>
   import(
@@ -192,6 +193,20 @@ const ViewSelectedProductsScreen = lazy(() =>
   }))
 );
 
+const SelectCustomerListActionScreen = lazy(() =>
+  import(
+    '../screens/customer-screens/customers-list/select-customer-action-screen'
+  ).then((m) => ({
+    default: m.SelectCustomerListActionScreen,
+  }))
+);
+
+const LedgerListViewScreen = lazy(() =>
+  import('../screens/ledger-screen/seller-hub-ledger-screen')?.then((m) => ({
+    default: m.SellerHubLedgerViewScreen,
+  }))
+);
+
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
   SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
@@ -257,6 +272,17 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
               element={<ActiveCustomersScreen />}
             />
+
+            <Route
+              path={SELLER_WEBAPP_ROUTES.SEND_LEDGER}
+              element={
+                <SelectCustomerListActionScreen
+                  sendLedger={true}
+                  title="Send Ledger"
+                />
+              }
+            />
+
             <Route
               path={SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}
               element={<CustomerDetailsScreen />}
@@ -381,6 +407,14 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
               element={<ChoosePlan />}
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.LEDGER_LIST}
+              element={<LedgerListViewScreen />}
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.PREVIEW_LEDGER_PDF}
+              element={<LedgerPreviewScreen />}
             />
 
             {/* Catch-all for authenticated users with workspace */}

@@ -809,7 +809,7 @@
     align-items: center;
     &-select {
       background-color: #ffffff;
-      height: 20px;
+      height: 36px;
       border: none;
       border-radius: 0;
       border-top-left-radius: 4px;
@@ -819,6 +819,10 @@
       .select-option {
         background-color: #ffffff;
         color: #000000;
+      }
+      &:focus {
+        box-shadow: none;
+        background-color: #e6f0ff;
       }
     }
   }

@@ -148,6 +148,7 @@ export const useAcceptPayment = () => {
       paymentMode: paymentDetails?.paymentMode,
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       doctype: 'PYMNT',
+      channelId: channelId || '',
       paymentRefCode:
         paymentDetails?.paymentRefCode ||
         paymentDetails?.upiId ||

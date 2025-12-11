@@ -29,7 +29,7 @@ export const ContactViewAllPopup: React.FC<ContactViewAllPopupProps> = ({
     <Popup
       ref={ref}
       trigger={trigger}
-      position="bottom left"
+      position="top left"
       arrow={false}
       closeOnDocumentClick={true}
       className="contact-view-all-popup"

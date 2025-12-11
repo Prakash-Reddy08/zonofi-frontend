@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import './zo-sync-install-view.scss';
-import { ZoButton } from '@zonofi/zo-components';
+import {
+  ZoButton,
+  ZoSwitch,
+  ZoInputText,
+  ZoToast,
+} from '@zonofi/zo-components';
 import {
   AllInclusiveTable,
   SHARED_PNGS,
@@ -90,6 +95,9 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [isInvalidFile, setIsInvalidFile] = useState<boolean>(false);
+  const [dedupeEnabled, setDedupeEnabled] = useState(false);
+  const [uniqueIdentifier, setUniqueIdentifier] = useState('');
+  const [showToast, setShowToast] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getColumnMappingStatusAPI, getColumnMappingStatusAPIResponse] =
     useLazyGetColumnMappingStatusQuery();
@@ -330,9 +338,11 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
                   Upload
                 </div>
               }
-              position="bottom left"
+              arrow={false}
+              position="bottom right"
               on="click"
               closeOnDocumentClick
+              contentStyle={{ marginTop: '4px' }}
             >
               <div className="upload-pdf-button-options">
                 {pdfDropdownOptions?.map((option) => (
@@ -356,6 +366,66 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
               data={columnData}
               wrapperClassName={'fixActionColumn zoho-install-view-table'}
             />
+          )}
+        </div>
+        <div
+          className="zo-sync-install-view-card vertical"
+          style={{ display: 'none' }}
+        >
+          <div className="zo-sync-install-view-card-top">
+            <img src={SHARED_SVGS.DeduplicationSetupIcon} width={40} alt="" />
+            <div className="zo-sync-install-view-card-content">
+              <div className="zo-sync-install-view-card-content-heading primary-font-semibold">
+                Deduplication Setup
+              </div>
+              <div className="zo-sync-install-view-card-content-description primary-font-regular">
+                To enable deduplication, customers must provide their unique
+                identifier/deduplication key, which could be Firm name, Mobile
+                number, Other customer specified number
+              </div>
+            </div>
+            <div className="toggleSwitch-button primary-font-regular">
+              <ZoSwitch
+                checked={dedupeEnabled}
+                onClick={() => setDedupeEnabled(!dedupeEnabled)}
+                color="#2ABB7F"
+              />
+            </div>
+          </div>
+          {dedupeEnabled && (
+            <div className="zo-sync-install-view-card-content-bottom primary-font-regular">
+              <div className="zo-sync-install-view-card-divider"></div>
+              <div className="uniqueIdentifierSec">
+                <div className="custSec">
+                  <img src={SHARED_SVGS.AddCustomerIcon} alt="" />
+                  Customers
+                </div>
+                <div className="fieldSection">
+                  <ZoInputText
+                    title=""
+                    name="uniqueIdentifier"
+                    placeholder="Enter Unique Identifier"
+                    value={uniqueIdentifier}
+                    onBlur={(val) => setUniqueIdentifier(val)}
+                    inputFieldProps={{
+                      style: {},
+                    }}
+                  />
+                  <ZoButton
+                    label="Save"
+                    size="small"
+                    variant="secondary"
+                    onClick={() => {
+                      console.log('Saved:', uniqueIdentifier);
+                      setShowToast(true);
+                    }}
+                    style={{
+                      border: 'none',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
           )}
         </div>
       </div>
@@ -407,6 +477,13 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
           />
         </div>
       </div>
+      <ZoToast
+        toastMessage="Unique identifier saved for customers"
+        displayToast={showToast}
+        type="success"
+        toastTime={2}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

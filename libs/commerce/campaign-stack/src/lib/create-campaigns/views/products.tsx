@@ -21,6 +21,8 @@ import {
   ListInputItemOptions,
   CampaignActionType,
   CampaignDataProps,
+  dispatch,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import { SearchSelectProductsDrawer } from './search-select-products-drawer';
@@ -235,6 +237,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               }}
               onClick={() => {
                 setOpenProductsDrawer(true);
+                onChange('assignedParsedProductIds', []);
               }}
             >
               <img
@@ -268,6 +271,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 ? 'products are selected.'
                 : 'products on this page are selected.'
             }
+            variant={'products'}
             isSelectedAll={parsedSelectedProducts}
             onClearAction={() => {
               if (parsedSelectedProducts) {
@@ -395,6 +399,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         onClose={() => {
           setOpenProductsDrawer(false);
           onChange('draftProductIds', []);
+          dispatch(clearAppliedFilter());
         }}
         columns={columns}
         assignedProductIds={assignedProductIds}

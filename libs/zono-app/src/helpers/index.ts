@@ -23,7 +23,6 @@ export * from './date-helpers';
 export * from './get-document-type';
 export * from './check-object-data';
 export * from './get-url-ids';
-export * from './useMemberInvite';
 export * from './get-formatted-number';
 export * from './get-formatted-address';
 export * from './get-file-size';

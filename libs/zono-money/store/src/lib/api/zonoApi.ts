@@ -27,6 +27,7 @@ const baseQuery = fetchBaseQuery({
     const accessToken = getToken(getState() as RootState);
     if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
+      headers.set('Cache-Control', 'no-cache'); // 🚫 Prevent caching
     }
     return headers;
   },
@@ -86,5 +87,5 @@ export const zonoApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_API,
   baseQuery: baseQueryWithReAuth,
   endpoints: () => ({}),
-  tagTypes: ['User', 'CustomerInvite', 'FiledOps'],
+  tagTypes: ['User', 'CustomerInvite', 'FiledOps', 'trip'],
 });

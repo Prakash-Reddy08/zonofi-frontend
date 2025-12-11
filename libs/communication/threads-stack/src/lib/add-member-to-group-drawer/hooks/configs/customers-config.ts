@@ -7,7 +7,8 @@ export const customerConfig: Record<any, ColumnConfig> = {
     isCheckboxField: true,
     field: 'checkboxText',
   },
-  mobileNumber: {
-    name: 'Mobile Number',
-  },
+  // address: {
+  //   name: 'Address',
+  //   isComponent: true,
+  // },
 };

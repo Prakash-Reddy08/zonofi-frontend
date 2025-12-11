@@ -57,18 +57,27 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     isPageLoading,
   } = useGetSalesCustomers();
 
-  const { fetchThreadsList, isLoadingThreads, threads, isFilterApplied } =
-    useGetThreadsList({
-      screen: MobileSiftScreen.CUSTOMER_THREADS,
-    });
+  const {
+    threads,
+    fetchThreadsList,
+    isLoadingThreads,
+    isFilterApplied,
+    hasMore,
+  } = useGetThreadsList({
+    screen: MobileSiftScreen.CUSTOMER_THREADS,
+  });
 
-  const getData = ({ refresh }: { refresh?: boolean }) => {
-    if (isSalesList) {
-      fetchSalesCustomer({ refresh });
-    } else {
-      fetchThreadsList({ type: ChannelCustomType.CustomerThread, refresh });
-    }
-  };
+  /** Initial & refresh fetch */
+  const getData = useCallback(
+    ({ refresh }: { refresh?: boolean }) => {
+      if (isSalesList) {
+        fetchSalesCustomer({ refresh });
+      } else {
+        fetchThreadsList({ type: ChannelCustomType.CustomerThread, refresh });
+      }
+    },
+    [isSalesList, fetchSalesCustomer, fetchThreadsList]
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -82,40 +91,31 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     }
   }, [refreshing, params?.refetch]);
 
+  /** Infinite scroll trigger */
   const onEndReached = () => {
     if (isSalesList) {
       onSaleListEnd();
-    } else if (threads.length !== 0) {
-      getData({ refresh: false });
+    } else if (hasMore && !isLoadingThreads) {
+      fetchThreadsList({ type: ChannelCustomType.CustomerThread });
     }
   };
 
-  const renderThreadItem = ({
-    item: {
-      isLockedCustomer,
-      channelName,
-      id,
-      customerId,
-      latestMessage,
-      threadTags,
-      latestMessageTimeToken,
-    },
-  }: {
-    item: ChannelDetails;
-  }) => (
+  /** Render thread item */
+  const renderThreadItem = ({ item }: { item: ChannelDetails }) => (
     <CustomerItem
-      varient={'thread'}
-      channelId={id}
-      customerId={customerId || ''}
-      companyName={channelName || ''}
-      isActive={!isLockedCustomer}
-      latestMessage={latestMessage}
-      threadTags={threadTags}
-      latestMessageTimeToken={latestMessageTimeToken}
+      varient="thread"
+      channelId={item.id}
+      customerId={item.customerId || ''}
+      companyName={item.channelName || ''}
+      isActive={!item.isLockedCustomer}
+      latestMessage={item.latestMessage}
+      threadTags={item.threadTags}
+      latestMessageTimeToken={item.latestMessageTimeToken}
       onActiveCheckIn={onActiveCheckIn}
     />
   );
 
+  /** Loading & empty states */
   if (
     isSalesList
       ? pageNo === 1 && isSalesCustomerLoading

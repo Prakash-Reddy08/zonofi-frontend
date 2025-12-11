@@ -9,7 +9,7 @@ import {
   TemplateComponentsProps,
   ContactItem,
 } from '@zonofi/common';
-import { VideoView } from './video-view';
+import { VideoView } from './video-view/video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
@@ -74,7 +74,7 @@ export const TemplateComponents = (
     );
   },
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <div style={{ width: '100%' }}>
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"

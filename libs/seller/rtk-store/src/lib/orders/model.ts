@@ -263,6 +263,8 @@ export interface ProductVariant {
   cfas: Cfa[];
   assets: Asset[];
   productVariantId?: number;
+  additionalUOM?: string;
+  baseUOM?: string;
 }
 
 export interface ProductDetails {
@@ -1165,6 +1167,8 @@ export interface PoProduct {
   packSize?: number;
   productVariantId?: number;
   dtProductName?: string;
+  additionalUOM?: string;
+  baseUOM?: string;
 }
 
 export interface PoSummary {
@@ -1262,6 +1266,8 @@ export interface POLines {
     assetUrl?: string;
     facetValues?: FacetValues[];
     segments?: ProductSegment[];
+    additionalUOM?: string;
+    baseUOM?: string;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1738,6 +1744,8 @@ export interface UpdateOrderRequest {
 export enum ActionIntention {
   DELETE = 'DELETE',
   CREATE = 'CREATE',
+  REPLACE = 'REPLACE',
+  LINE_LEVEL_DISCOUNT = 'LINE_LEVEL_DISCOUNT',
 }
 export interface UpdatedLine {
   productVariantId?: number;

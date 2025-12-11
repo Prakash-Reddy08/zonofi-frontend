@@ -6,7 +6,6 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import './styles.scss';
@@ -17,7 +16,6 @@ export const AssignTeamMembersThreadsDrawer: React.FC<{
 }> = ({ open, setOpen }) => {
   const { theme } = useContext(ThemeContext);
   const urlParams = new URLSearchParams(window.location.search);
-  const [getChannels] = useLazyGetChannelsQuery();
 
   const inviteId = useAppSelector(getUserData).inviteId;
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -28,12 +26,6 @@ export const AssignTeamMembersThreadsDrawer: React.FC<{
   const onClose = () => {
     setOpen(false);
     setShowGroupsPreview(false);
-
-    getChannels({
-      inviteId,
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-    });
   };
 
   useEffect(() => {
@@ -71,11 +63,6 @@ export const AssignTeamMembersThreadsDrawer: React.FC<{
           </Button>
         </div>
         <AssignTeamMembersList />
-        {/* {showGroupsPreview ? (
-          <GroupsPreview />
-        ) : (
-          <StepsToSync openPreview={() => setShowGroupsPreview(true)} />
-        )} */}
       </div>
       <PushNotificationPopUp />
     </Drawer>

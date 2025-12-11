@@ -195,6 +195,7 @@ export const Campaign: React.FC<CampaignProps> = ({
               setOpenCustomersDrawer={setOpenCustomersDrawer}
               openCustomersDrawer={openCustomersDrawer}
               addCustomerSuccess={addCustomerSuccess}
+              draftCampaignId={draftCampaignId}
             />
           )}
 

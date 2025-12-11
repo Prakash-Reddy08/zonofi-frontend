@@ -6,14 +6,21 @@ import {
   useLazyGetDocumentsQuery,
   useLazyGetWorkspaceDocumentQuery,
 } from '@zonofi/zono-money-store';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { SVGS } from '@zonofi/zono-money-design-system';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
 
 export const InvoicePreviewScreen: React.FC = () => {
   const params = useParams();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const subFolder = searchParams?.get('subFolder');
   const docNumber = searchParams?.get('docNumber');
+  const showBack = searchParams?.get('showBack');
+  const token = searchParams?.get('token');
+  const sellerWorkspaceId = searchParams?.get('sellerWorkspaceId');
+  const inviteId = searchParams?.get('inviteId');
   const { invoiceId } = params;
 
   const inviteDetails = useAppSelector(getCustomerInvite);
@@ -66,6 +73,18 @@ export const InvoicePreviewScreen: React.FC = () => {
   return (
     <div className="invoice-screen">
       <div className="invoice-screen-header">
+        {showBack && (
+          <img
+            src={SVGS.LeftArrowBlack}
+            alt="back"
+            width={10}
+            onClick={() => {
+              navigate(
+                `${WEBROUTES.INVOICE_SCREEN}?token=${token}&sellerWorkspaceId=${sellerWorkspaceId}&inviteId=${inviteId}`
+              );
+            }}
+          />
+        )}
         <span className=" font-primary-semibold">
           Invoice Details - {docNumber}
         </span>

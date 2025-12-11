@@ -178,6 +178,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     });
   };
 
+  useEffect(() => {
+    if (selectedDraftCampaign && selectedDraftCampaign.id) {
+      console.log('CHECK47', selectedDraftCampaign.id);
+      onChange('selectedCampaignId', selectedDraftCampaign.id);
+    }
+  }, [selectedDraftCampaign]);
+
+  console.log('CHECK47', campaignData?.selectedCampaignId);
+
   const getAllowedMemeTypes = () => {
     if (campaignData?.productView === 'CUSTOM') {
       switch (campaignData?.headerDetails?.campaignHeaderFormat) {
@@ -1175,13 +1184,31 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         previewCompletedFn();
       }
     } else if (createCampaignResponse.isError) {
+      let errorMessage;
+      //@ts-ignore
+      if (createCampaignResponse?.error?.data?.message) {
+        //@ts-ignore
+        if (typeof createCampaignResponse.error.data.message === 'string') {
+          //@ts-ignore
+          errorMessage = createCampaignResponse.error.data.message;
+        } else if (
+          //@ts-ignore
+          typeof createCampaignResponse.error.data.message === 'object' &&
+          //@ts-ignore
+          createCampaignResponse.error.data.message?.message
+        ) {
+          //@ts-ignore
+          errorMessage = createCampaignResponse.error.data.message.message;
+        } else {
+          errorMessage = 'Failed to Send Campaign';
+        }
+      } else {
+        errorMessage = 'Failed to Send Campaign';
+      }
       dispatch(
         updateActionToastData({
           visibility: true,
-          title:
-            //@ts-ignore
-            createCampaignResponse?.error?.data?.message ??
-            'Failed to Send Campaign',
+          title: errorMessage,
           description: '',
           type: MultiToastType.ERROR,
         })

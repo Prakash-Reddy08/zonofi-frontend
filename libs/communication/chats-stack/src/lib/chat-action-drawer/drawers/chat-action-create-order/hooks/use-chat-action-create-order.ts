@@ -26,6 +26,7 @@ import {
   getCurrentTooltipId,
   getCurrentTooltipIndex,
   updateCurrentTooltipIndex,
+  GroupSubTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -41,6 +42,7 @@ import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
 import { downloadOrder } from '@zonofi/commerce-orders-stack';
+import { getFileFromMessage } from '@zonofi/chats-common';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -103,6 +105,8 @@ export const useChatActionCreateOrder = () => {
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
   const [showCancelPopup, setShowCancelPopup] = useState(false);
 
+  const { file, error } = getFileFromMessage();
+
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     console.log('pathName', pathName);
@@ -133,18 +137,12 @@ export const useChatActionCreateOrder = () => {
 
   const communicationChannelId = useMemo(
     () =>
-      [CurrentPage.GROUP_THREADS, CurrentPage.GROUP_THREADS].includes(
-        currentPage
-      )
+      [CurrentPage.GROUP_THREADS, CurrentPage.THREADS].includes(currentPage)
         ? currentChannel?.id
         : undefined,
     [currentChannel, currentPage]
   );
 
-  console.log(
-    customerId,
-    'customerId ========================================>'
-  );
   const {
     callOrderOrCartAPI,
     productsInCart,
@@ -434,13 +432,14 @@ export const useChatActionCreateOrder = () => {
       type: 'sheet',
     });
   };
-  const onUploadSelectedFile = () => {
-    console.log('==========> uploadedFile: ', uploadedFile);
-    if (uploadedFile) {
+  const onUploadSelectedFile = (file?: File) => {
+    const selectedFile = file ?? uploadedFile;
+    console.log('==========> uploadedFile: ', selectedFile);
+    if (selectedFile) {
       const formData = new FormData();
-      formData.append('file', uploadedFile);
+      formData.append('file', selectedFile);
 
-      if (!uploadedFile?.type?.toLowerCase()?.includes('csv')) {
+      if (!selectedFile?.type?.toLowerCase()?.includes('csv')) {
         console.log('parse and create order');
         parseFileAPI({
           sellerWorkspaceId: workspaceId,
@@ -624,6 +623,21 @@ export const useChatActionCreateOrder = () => {
       true
     );
   };
+
+  useEffect(() => {
+    if (error) {
+      setIsFileError(true);
+    } else {
+      setIsFileError(false);
+    }
+    if (file) {
+      const fileInfo = getFileSizeNameType(file);
+      setFileDetails(fileInfo);
+      setUploadedFile(file);
+      onUploadSelectedFile(file);
+      setImageUploadOpen(true);
+    }
+  }, [file]);
 
   useEffect(() => {
     if (

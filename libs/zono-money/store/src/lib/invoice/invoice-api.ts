@@ -14,6 +14,7 @@ import {
   InvoiceListRequest,
   DispatchListRequest,
   DispatchListResponse,
+  DispatchListDetailsRes,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -131,7 +132,18 @@ export const invoiceApi = zonoApi.injectEndpoints({
           url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(
             args.body || {}
           )}`,
-          method: 'get',
+          method: 'GET',
+        };
+      },
+    }),
+    getDispatchNoteDetails: builder.query<
+      DispatchListDetailsRes,
+      { dispatchId: string; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/dispatch/details/${args.dispatchId}/${args.workspaceId}`,
+          method: 'GET',
         };
       },
     }),
@@ -149,4 +161,5 @@ export const {
   useLazyGetChannelDetailsQuery,
   useLazyGetDispatchNoteParsedDataQuery,
   useLazyGetDispatchNoteListQuery,
+  useLazyGetDispatchNoteDetailsQuery,
 } = invoiceApi;
