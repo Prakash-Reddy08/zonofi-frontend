@@ -28,4 +28,5 @@ export * from './lib/payment-list/payment-list';
 export * from './lib/payment-header/payment-header';
 export * from './lib/payment-list/helper';
 export * from './lib/ledger-header/ledger-header';
+export * from './lib/ledger-list/ledger-list';
 export * from './lib/utilities/index';
