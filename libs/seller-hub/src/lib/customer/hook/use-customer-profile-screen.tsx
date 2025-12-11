@@ -155,11 +155,11 @@ export const useCustomerProfileScreen = () => {
           navigate(routeToNavigate);
         },
       },
-      {
-        moduleName: 'Check-in List',
-        icon: SVGS.OrderIcon,
-        onClick: () => {},
-      },
+      // {
+      //   moduleName: 'Check-in List',
+      //   icon: SVGS.OrderIcon,
+      //   onClick: () => {},
+      // },
     ],
     [catalogDownloaded, customerId]
   );

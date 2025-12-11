@@ -13,15 +13,7 @@ if ('serviceWorker' in navigator) {
       console.log('[PWA] App ready for offline use');
     },
   });
-
-  let hasRefreshed = false;
-
-  navigator.serviceWorker.addEventListener('message', (evt) => {
-    if (evt.data?.type === 'NEW_VERSION_AVAILABLE' && !hasRefreshed) {
-      hasRefreshed = true;
-      window.location.reload();
-    }
-  });
 }
+
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 root.render(<App />);
