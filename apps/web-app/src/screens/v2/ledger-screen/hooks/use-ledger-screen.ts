@@ -4,8 +4,9 @@ import {
   SortDirection,
   useAppSelector,
   useLazyGetCustomerLedgerQuery,
+  useLazyGetLedgerTrailBalanceSummaryQuery,
 } from '@zonofi/zono-money-store';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export const useLedgerScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
@@ -26,26 +27,104 @@ export const useLedgerScreen = () => {
 
   const [ledgerListAPI, ledgerListAPIResponse] =
     useLazyGetCustomerLedgerQuery();
+  const [getLedgerSummaryAPI, getLedgerSummaryAPIResponse] =
+    useLazyGetLedgerTrailBalanceSummaryQuery();
 
-  const isLedgerLoading = false;
+  const isLedgerLoading = useMemo(() => {
+    return ledgerListAPIResponse?.isLoading;
+  }, [ledgerListAPIResponse]);
 
-  const onScroll = () => {};
+  const isEndOfList = useMemo(() => {
+    return (
+      ledgerListAPIResponse?.data?.endRecord ===
+      ledgerListAPIResponse?.data?.totalPartyAccountBook
+    );
+  }, [ledgerListAPIResponse]);
 
-  useEffect(() => {
+  const onScroll = useCallback(() => {
+    if (lastItemRef && lastItemRef?.current) {
+      const elementInViewport = (element) => {
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+
+        return rect.bottom - 10 <= window.innerHeight;
+      };
+      const reachedBottom = elementInViewport(lastItemRef?.current);
+      if (
+        reachedBottom &&
+        !ledgerListAPIResponse?.isLoading &&
+        !ledgerListAPIResponse?.isFetching &&
+        !isPageLoading
+      ) {
+        console.log('reached');
+        setPageNo(pageNo + 1);
+        setIsPageLoading(true);
+      }
+    }
+  }, [
+    lastItemRef,
+    ledgerListAPIResponse?.isLoading,
+    ledgerListAPIResponse?.isFetching,
+    isPageLoading,
+    pageNo,
+  ]);
+
+  const getLedgerList = (isPageChange?: boolean) => {
+    setError({
+      show: false,
+      code: null,
+      message: '',
+    });
+    if (
+      isPageChange &&
+      ledgerListAPIResponse?.isSuccess &&
+      ledgerListAPIResponse?.data?.endRecord >=
+        ledgerListAPIResponse?.data?.totalPartyAccountBook
+    ) {
+      return;
+    }
     ledgerListAPI({
       sellerWorkspaceId: inviteData?.seller?.workspaceId,
       inviteId: inviteData?.inviteId,
       startDate: '2025-11-10',
       endDate: '2025-12-10',
       pageSize: 20,
-      pageNo: 1,
+      pageNo: pageNo,
       sortDirection: SortDirection.Descending,
     });
+    getLedgerSummaryAPI({
+      sellerWorkspaceId: inviteData?.seller?.workspaceId,
+      inviteId: inviteData?.inviteId,
+      startDate: '2025-11-10',
+      endDate: '2025-12-10',
+    });
+  };
+
+  useEffect(() => {
+    setPageNo(1);
+    setIsEmpty(false);
+    setLedgerList([]);
+    getLedgerList();
   }, []);
 
   useEffect(() => {
+    getLedgerList(true);
+  }, [pageNo]);
+
+  useEffect(() => {
     if (ledgerListAPIResponse?.isSuccess) {
-      setLedgerList(ledgerListAPIResponse?.data?.partyAccountBook);
+      let ledgerToAdd = ledgerListAPIResponse?.data?.partyAccountBook;
+      if (ledgerToAdd?.length === 0) return setIsEmpty(true);
+      setIsEmpty(false);
+      if (ledgerListAPIResponse?.originalArgs?.pageNo !== 1) {
+        setLedgerList((prevState) => {
+          return [...prevState, ...ledgerToAdd];
+        });
+      } else {
+        setLedgerList((prevState) => {
+          return [...ledgerToAdd];
+        });
+      }
     } else if (ledgerListAPIResponse?.isError) {
       console.log('error: ', ledgerListAPIResponse?.error);
       if (ledgerListAPIResponse?.error) {
@@ -78,6 +157,8 @@ export const useLedgerScreen = () => {
     ledgerList,
     onScroll,
     lastItemRef,
+    isEndOfList,
     ledgerListAPIResponse,
+    getLedgerSummaryAPIResponse,
   };
 };

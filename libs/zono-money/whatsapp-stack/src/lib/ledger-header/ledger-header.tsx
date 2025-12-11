@@ -1,16 +1,24 @@
 import React from 'react';
 import './ledger-header.scss';
-import { getCustomerInvite, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getCustomerInvite,
+  updateIsSideDrawerOpen,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { SVGS } from '@zonofi/zono-money-design-system';
 
 export const LedgerHeader: React.FC = () => {
   const inviteData = useAppSelector(getCustomerInvite);
+  const openDrawer = () => {
+    dispatch(updateIsSideDrawerOpen(true));
+  };
   return (
     <div className="ledger-screen-header">
       <div className="ledger-screen-header-seller">
         <div
           className="ledger-screen-header-seller-logo-container"
-          onClick={() => {}}
+          onClick={openDrawer}
         >
           {inviteData?.seller?.profileImg ? (
             <img

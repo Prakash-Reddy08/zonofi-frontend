@@ -3,28 +3,23 @@ import './ledger-screen.scss';
 import {
   FallBackScreen,
   LedgerHeader,
-  LedgerList,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useLedgerScreen } from './hooks/use-ledger-screen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import { LedgerView } from '@zonofi/mobile-web-common';
 
 export const LedgerScreen: React.FC = () => {
   const {
-    isPageLoading,
-    setIsPageLoading,
     pageNo,
-    setPageNo,
     isEmpty,
-    setIsEmpty,
     error,
-    setError,
-    showToastError,
-    setShowToastError,
     isLedgerLoading,
     ledgerList,
     onScroll,
     lastItemRef,
+    isEndOfList,
     ledgerListAPIResponse,
+    getLedgerSummaryAPIResponse,
   } = useLedgerScreen();
 
   return (
@@ -53,10 +48,19 @@ export const LedgerScreen: React.FC = () => {
         />
       ) : ledgerList?.length > 0 ? (
         <>
-          <div className={'ledger-list'} onTouchMove={onScroll}>
-            <LedgerList ledger={ledgerList} />
-            <div ref={lastItemRef} className="lastItemRef" />
-          </div>
+          <LedgerView
+            ledgerListData={ledgerList}
+            onScroll={onScroll}
+            lastItemRef={lastItemRef}
+            isLedgerListLoading={isLedgerLoading}
+            creditLimit={ledgerListAPIResponse?.data?.creditLimit}
+            trialBalanceSummary={getLedgerSummaryAPIResponse?.data}
+            isEndOfList={isEndOfList}
+            isTrialBalanceSummaryLoading={
+              getLedgerSummaryAPIResponse?.isLoading ||
+              getLedgerSummaryAPIResponse?.isFetching
+            }
+          />
           {ledgerListAPIResponse?.isLoading && pageNo !== 1 && (
             <div className="ledger-screen-v2-list-loading font-primary">
               <LoadingSpinner size={'small'} />
