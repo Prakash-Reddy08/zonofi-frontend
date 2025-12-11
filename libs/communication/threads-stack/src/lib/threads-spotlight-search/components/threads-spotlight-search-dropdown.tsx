@@ -23,7 +23,7 @@ interface SpotlightSearchDropdownProps {
   searchText: string;
   isSearching: boolean;
   isKeyboardFocus: boolean;
-  handleCustomerClick: (channelId: string) => void;
+  handleCustomerClick: (channelId: string, type?: string) => void;
   handleCreateOrderClick: (customerId: string, channelId: string) => void;
   handleSendPaymentRequest: (customerId: string, channelId: string) => void;
   handleSendInvoice: (customerId: string, channelId: string) => void;

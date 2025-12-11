@@ -1,7 +1,4 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { amountValidate, getCalculatedAmount } from '@zonofi/common';
-import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
-import React, { Ref, useCallback, useEffect, useMemo } from 'react';
+import React, { Ref, useCallback, useEffect, useMemo, Fragment } from 'react';
 import {
   Keyboard,
   KeyboardEventListener,
@@ -9,18 +6,35 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper, Text, TextInput } from '../../common';
-import { Strings } from '../../locales';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  amountValidate,
+  getCalculatedAmount,
+  getCurrencySign,
+  getFormattedAmount,
+  toMajorCurrency,
+  toMinorCurrency,
+} from '@zonofi/common';
+import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
+import {
+  BottomSheetModalWrapper,
+  Divider,
+  Text,
+  TextInput,
+} from '../../common';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
-import { DiscountType, OrderDiscountLevel } from '../../types';
+import {
+  DiscountType,
+  InputKeyboardType,
+  OrderDiscountLevel,
+} from '../../types';
 import {
   ComOrderData,
   ComOrderDataLine,
   OrderDiscount,
 } from '@zonofi/seller-rtk-store';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Strings } from '../../locales';
 
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
@@ -61,7 +75,6 @@ export const AddOrderDiscountModal = React.forwardRef(
     const [discountValue, setDiscountValue] = React.useState('');
     const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
     const [error, setError] = React.useState('');
-    const insets = useSafeAreaInsets();
 
     const handleClosePress = useCallback(() => {
       ref?.current?.close();
@@ -84,143 +97,198 @@ export const AddOrderDiscountModal = React.forwardRef(
         !isEmpty(orderLevelDiscount?.discount) &&
         orderDiscountType === OrderDiscountLevel.ORDER
       ) {
-        setDiscountValue(String(orderLevelDiscount?.discount));
+        const existingDiscountType =
+          orderLevelDiscount.discountType as DiscountType;
+        setDiscountType(existingDiscountType);
+
+        const displayValue =
+          existingDiscountType === 'direct'
+            ? toMajorCurrency(orderLevelDiscount.discount)
+            : orderLevelDiscount.discount;
+
+        setDiscountValue(String(displayValue));
       } else {
         setDiscountValue('');
       }
     }, [orderLevelDiscount, orderDiscountType]);
 
+    const itemTotalPrice = useMemo(() => {
+      return (data?.price || 0) * (data?.newQty || 0);
+    }, [data]);
+
+    const orderTotalPrice = useMemo(() => {
+      return Number(orderSummary?.total || 0);
+    }, [orderSummary]);
+
     const maxDiscountValue = React.useMemo(() => {
       return orderDiscountType === OrderDiscountLevel.ITEM
-        ? data?.price * data?.newQty
-        : Number(orderSummary?.total) + Number(orderSummary?.discount);
-    }, [data, orderSummary, orderDiscountType]);
+        ? itemTotalPrice
+        : orderTotalPrice;
+    }, [data, itemTotalPrice, orderTotalPrice]);
 
-    const discountPerQnty = React.useMemo(
-      () => Number(discountValue) / (data?.newQty || 1),
-      [discountValue, data?.newQty]
-    );
+    const discountAmountInMinor = useMemo(() => {
+      if (!discountValue || isNaN(Number(discountValue))) return 0;
+
+      const basePrice =
+        orderDiscountType === OrderDiscountLevel.ITEM
+          ? data?.price
+          : orderTotalPrice;
+
+      if (discountType === 'percent') {
+        return Math.round((basePrice * Number(discountValue)) / 100);
+      } else {
+        const directDiscount =
+          orderDiscountType === OrderDiscountLevel.ITEM
+            ? Number(discountValue) / data?.newQty
+            : Number(discountValue);
+        return toMinorCurrency(directDiscount);
+      }
+    }, [
+      discountValue,
+      discountType,
+      orderDiscountType,
+      data?.price,
+      orderTotalPrice,
+      data?.newQty,
+    ]);
+
+    const discountPerQnty = React.useMemo(() => {
+      if (
+        orderDiscountType !== OrderDiscountLevel.ITEM ||
+        !data?.newQty ||
+        data.newQty === 0
+      )
+        return 0;
+      return discountAmountInMinor;
+    }, [discountAmountInMinor, orderDiscountType, data?.newQty]);
+
     const snapPoints = useMemo(
       () => (isKeyboardVisible ? ['100%'] : ['75%']),
       [isKeyboardVisible, orderDiscountType]
     );
+
+    const newPrice = useMemo(() => {
+      const basePrice =
+        orderDiscountType === 'item' ? data?.price || 0 : orderTotalPrice;
+
+      if (orderDiscountType === 'item') {
+        return Math.max(0, basePrice - discountPerQnty);
+      } else {
+        return Math.max(0, basePrice - discountAmountInMinor);
+      }
+    }, [
+      orderDiscountType,
+      data?.price,
+      orderTotalPrice,
+      discountPerQnty,
+      discountAmountInMinor,
+    ]);
+
+    const handleApply = () => {
+      const orderline =
+        orderDiscountType === OrderDiscountLevel.ITEM
+          ? data
+          : orderSummary?.lines?.[0] || data;
+
+      if (orderline) {
+        const finalDiscount =
+          discountType === 'percent'
+            ? Number(discountValue)
+            : toMinorCurrency(Number(discountValue));
+
+        onApply(
+          orderline as ComOrderDataLine,
+          discountType,
+          finalDiscount,
+          orderDiscountType
+        );
+
+        handleClosePress();
+      }
+    };
 
     const onChangeDiscountType = (discountType: DiscountType) => {
       setDiscountValue('');
       setDiscountType(discountType);
     };
 
-    const handleApply = () => {
-      const orderline =
+    const actions = useMemo(
+      () => [
+        {
+          text: Strings.CANCEL,
+          onPress: handleClosePress,
+          textColor: colors['lightTheme'].primaryTextBlack,
+          bgColor: colors['lightTheme'].grayishblue,
+        },
+        {
+          text: Strings.APPLY,
+          onPress: handleApply,
+          textColor:
+            Boolean(error) || isEmpty(discountValue)
+              ? colors['lightTheme'].primaryTextBlack
+              : colors['lightTheme'].white,
+          bgColor:
+            Boolean(error) || isEmpty(discountValue)
+              ? colors['lightTheme'].grayishblue
+              : colors['lightTheme'].black,
+          disabled: Boolean(error) || isEmpty(discountValue) ? true : false,
+        },
+      ],
+      [handleClosePress, handleApply, discountValue]
+    );
+
+    const estimate = useMemo(() => {
+      const basePrice =
         orderDiscountType === OrderDiscountLevel.ITEM
-          ? data
-          : orderSummary?.lines.find((line) => line.productVariantId);
+          ? data?.price || 0
+          : orderTotalPrice;
 
-      onApply(
-        orderline,
-        discountType,
-        Number(discountValue),
-        orderDiscountType
-      );
-
-      handleClosePress();
-    };
-
-    const newPrice = React.useMemo(() => {
-      const price =
-        orderDiscountType === OrderDiscountLevel.ITEM
-          ? data?.price
-          : Number(orderSummary?.total || 0) +
-            Number(orderSummary?.discount || 0);
-
-      if (!price) {
-        return 0;
-      }
-      if (discountType === 'percent') {
-        return price - price * Number(discountValue) * 0.01;
-      }
-
-      if (orderDiscountType === OrderDiscountLevel.ITEM) {
-        return price - discountPerQnty;
-      }
-      return price - Number(discountValue);
-    }, [data, discountValue, discountType, orderSummary, orderDiscountType]);
-
-    const actions = [
-      {
-        textColor: colors['lightTheme'].primaryTextBlack,
-        bgColor: colors['lightTheme'].grayishblue,
-        text: Strings.CANCEL,
-        onPress: handleClosePress,
-      },
-      {
-        textColor:
-          Boolean(error) || isEmpty(discountValue)
-            ? colors['lightTheme'].primaryTextBlack
-            : colors['lightTheme'].white,
-        bgColor:
-          Boolean(error) || isEmpty(discountValue)
-            ? colors['lightTheme'].grayishblue
-            : colors['lightTheme'].black,
-        text: Strings.APPLY,
-        onPress: handleApply,
-        disabled: Boolean(error) || isEmpty(discountValue) ? true : false,
-      },
-    ];
-
-    const estimate = [
-      {
-        text: Strings.OLD_PRICE,
-        value: `₹${
-          orderDiscountType === OrderDiscountLevel.ITEM
-            ? data?.price
-            : Number(orderSummary?.total || 0) +
-              Number(orderSummary?.discount || 0)
-        }`,
-      },
-      {
-        text: `${
-          discountType === 'percent' ? `${discountValue}%` : `₹${discountValue}`
-        } Discount`,
-        value: `${
-          discountType === 'percent' && discountValue
-            ? `₹${(orderDiscountType === OrderDiscountLevel.ITEM
-                ? Number(data?.price) * Number(discountValue)
-                : (Number(orderSummary?.total || 0) +
-                    Number(orderSummary?.discount || 0)) *
-                  Number(discountValue)
-              ).toFixed(2)}`
-            : orderDiscountType === OrderDiscountLevel.ITEM
-            ? `₹${discountPerQnty.toFixed(2)}`
-            : `₹${discountValue}`
-        }`,
-        valColor: colors['lightTheme'].limeGreen,
-        textColor: colors['lightTheme'].limeGreen,
-        sign: '- ',
-        isDivider: true,
-      },
-      {
-        text: Strings.NEW_PRICE,
-        value: `₹${newPrice.toFixed(2)}`,
-        sign: '= ',
-      },
-      {
-        text: Strings.QUANTITY,
-        value: data?.quantity || '0',
-        sign: 'x ',
-        isDivider: true,
-        level: 'item',
-      },
-      {
-        text: Strings.INLINE_PRICE,
-        value: `₹${formatNumberWithCommas(
-          Number(((data?.newQty || 0) * newPrice).toFixed(2))
-        )}`,
-        sign: '= ',
-        color: colors['lightTheme'].primaryTextBlack,
-        level: 'item',
-      },
-    ];
+      return [
+        {
+          text: Strings.OLD_PRICE,
+          value: getFormattedAmount(basePrice),
+        },
+        {
+          text: `${
+            discountType === 'percent' ? `%` : `${getCurrencySign()}`
+          } Discount`,
+          value: discountValue
+            ? `${getFormattedAmount(discountAmountInMinor)}`
+            : `${getCurrencySign()} 0.00`,
+          valColor: colors['lightTheme'].limeGreen,
+          textColor: colors['lightTheme'].limeGreen,
+          sign: '- ',
+          isDivider: true,
+        },
+        {
+          text: Strings.NEW_PRICE,
+          value: getFormattedAmount(newPrice),
+          sign: '= ',
+        },
+        {
+          text: Strings.QUANTITY,
+          value: data?.newQty || '0',
+          sign: 'x ',
+          isDivider: true,
+          level: 'item',
+        },
+        {
+          text: Strings.INLINE_PRICE,
+          value: getFormattedAmount(newPrice * (data?.newQty || 0)),
+          sign: '= ',
+          color: colors['lightTheme'].primaryTextBlack,
+          level: 'item',
+        },
+      ];
+    }, [
+      orderDiscountType,
+      data,
+      orderTotalPrice,
+      discountType,
+      discountValue,
+      discountAmountInMinor,
+      newPrice,
+    ]);
 
     React.useEffect(() => {
       const onKeyboardShow: KeyboardEventListener = () =>
@@ -264,8 +332,8 @@ export const AddOrderDiscountModal = React.forwardRef(
                   ? _.level !== 'item'
                   : true
               )
-              .map((item) => (
-                <>
+              .map((item, idx) => (
+                <Fragment key={idx}>
                   <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
                     <Text
                       style={[
@@ -292,7 +360,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                     </Text>
                   </View>
                   {item.isDivider && <Divider style={globalStyles.divider} />}
-                </>
+                </Fragment>
               ))}
           </View>
         </View>
@@ -301,7 +369,7 @@ export const AddOrderDiscountModal = React.forwardRef(
 
     React.useEffect(() => {
       if (amountValidate(discountValue).error) {
-        setError(amountValidate(discountValue).error);
+        setError(amountValidate(discountValue).error as string);
       } else if (discountType === DiscountType.PERCENT) {
         if (Number(discountValue) > 100) {
           setError(Strings.PERCENT_DISCOUNT_MAX);
@@ -327,7 +395,6 @@ export const AddOrderDiscountModal = React.forwardRef(
         ref={ref}
         hasBlur={true}
         snapPoints={snapPoints}
-        topInset={insets.top}
         onDismiss={handleClosePress}
         handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
       >
@@ -435,7 +502,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                               : styles.buttonText,
                           ]}
                         >
-                          {Strings.RUPEE_SIGN}
+                          {getCurrencySign()}
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
@@ -470,11 +537,12 @@ export const AddOrderDiscountModal = React.forwardRef(
                         colors['lightTheme'].primaryTextBlack
                       }
                       placeholder={Strings.ENTER_VALUE}
-                      keyboardType="numeric"
+                      keyboardType={InputKeyboardType.NUMBER}
                       value={discountValue}
                       onChangeText={(text) => {
                         setDiscountValue(text);
                       }}
+                      validateInput={amountValidate}
                     />
                   </View>
                   {Boolean(error) && (
@@ -493,8 +561,9 @@ export const AddOrderDiscountModal = React.forwardRef(
               globalStyles.gap16,
             ]}
           >
-            {actions.map((button) => (
+            {actions.map((button, index) => (
               <TouchableOpacity
+                key={index}
                 style={[styles.button, { backgroundColor: button.bgColor }]}
                 onPress={button.onPress}
                 disabled={button.disabled}

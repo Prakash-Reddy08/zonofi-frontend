@@ -1,6 +1,7 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
+  FieldMappingsData,
   ListData,
   MasterEnum,
   codeToMaster,
@@ -16,6 +17,8 @@ import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
+import { ZoInputText } from '@zonofi/zo-components';
+import { MappingInputRow } from '../../helpers/field-mapping';
 
 const ERPDataSyncColumnMappingConfig: Record<any, ColumnConfig> = {
   sNo: {
@@ -49,6 +52,9 @@ export const useErpSyncConfigMapping = ({
   const [selectedMaster, setSelectedMaster] = useState('Customer Master');
   const [error, setError] = useState(false);
   const [listData, setListData] = useState<ListData[]>([]);
+  const [fieldMappingsData, setFieldMappingsData] = useState<FieldMappingsData>(
+    {}
+  );
   const [options, setOptions] = useState<
     {
       label: string;
@@ -97,20 +103,27 @@ export const useErpSyncConfigMapping = ({
       { key: 'customer beat plan', label: 'Customer Beat Plan' },
       { key: 'route beat plan', label: 'Route Beat Plan' },
       { key: 'trial balance', label: 'Trial Balance' },
+      { key: 'dispatch inbound', label: 'Dispatch Inbound' },
     ];
   }, []);
 
   const filteredOptions = useMemo(() => {
     const selectedValues = listData
       .map((d) => d.selectedFileColumn?.value)
-      .filter((value) => value && value.trim() !== '');
-
-    return options.filter((option) => !selectedValues.includes(option.value));
+      .filter((v) => !!v && v.trim() !== '');
+    return options.filter(
+      (opt, i, self) =>
+        !selectedValues.includes(opt.value) &&
+        i === self.findIndex((o) => o.value === opt.value)
+    );
   }, [options, listData]);
-  const getData = () => {
-    return listData?.map((item, index) => {
+  const tableData = useMemo(() => {
+    const result: any = [];
+    listData?.forEach((item, index) => {
       const firstText = item?.masterColumnLabel + (item?.required ? '*' : '');
-      return {
+
+      // Main Mapping Row
+      result.push({
         sNo: index + 1,
         masterColumns: (
           <div className="erp-mapping-master-column">
@@ -121,7 +134,7 @@ export const useErpSyncConfigMapping = ({
             />
           </div>
         ),
-        arrow: <img src={Z_SVGS.RightArrow} />,
+        arrow: <img src={Z_SVGS.RightArrow} alt="" />,
         fileColumns: (
           <div className="erp-mapping-input-container">
             <ColumnMappingDropDown
@@ -138,10 +151,49 @@ export const useErpSyncConfigMapping = ({
             />
           </div>
         ),
-      };
-    });
-  };
+      });
 
+      if (item?.columnDbName && fieldMappingsData[item?.columnDbName]) {
+        fieldMappingsData[item?.columnDbName]?.forEach((field, fieldIndex) => {
+          result.push({
+            sNo: '',
+            masterColumns: (
+              <div className="erp-mapping-master-column">
+                <TextPair
+                  firstText={field?.label + (field?.required ? '*' : '')}
+                  style={{ display: 'flex', flexDirection: 'column' }}
+                />
+              </div>
+            ),
+            arrow: <img src={Z_SVGS.RightArrow} alt="" />,
+            fileColumns: (
+              <div className="erp-mapping-input-container">
+                <MappingInputRow
+                  value={field?.value}
+                  onChange={(newValue) => {
+                    const columnDbName = item?.columnDbName;
+                    if (!columnDbName) return;
+
+                    setFieldMappingsData((prevState) => ({
+                      ...prevState,
+                      [columnDbName]:
+                        prevState[columnDbName]?.map((f, i) =>
+                          i === fieldIndex
+                            ? { ...f, error: false, value: newValue }
+                            : f
+                        ) ?? [],
+                    }));
+                  }}
+                  error={field?.error}
+                />
+              </div>
+            ),
+          });
+        });
+      }
+    });
+    return result;
+  }, [listData, fieldMappingsData, filteredOptions]);
   const mappedValue = useMemo(() => {
     if (listData?.length !== 0) {
       return listData?.filter((i) => !isEmpty(i?.selectedFileColumn?.value))
@@ -183,9 +235,26 @@ export const useErpSyncConfigMapping = ({
         error: false,
       };
     });
-
+    const updatedFieldMappingsData = Object.fromEntries(
+      Object.entries(fieldMappingsData).map(([key, value]) => {
+        return [
+          key,
+          value?.map((i) => {
+            if (i?.required && isEmpty(i?.value)) {
+              requiredFieldsMapped = false;
+              return { ...i, error: true };
+            }
+            return {
+              ...i,
+              error: false,
+            };
+          }),
+        ];
+      })
+    );
     if (!requiredFieldsMapped) {
       setListData(temp);
+      setFieldMappingsData(updatedFieldMappingsData);
       return;
     }
 
@@ -208,15 +277,22 @@ export const useErpSyncConfigMapping = ({
           customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
         }
       });
-
+    const fieldMapping: Record<string, Record<string, string>> = {};
+    Object.entries(fieldMappingsData).forEach(([key, value]) => {
+      fieldMapping[key] = Object.fromEntries(
+        value
+          .filter((i) => !isEmpty(i?.value))
+          ?.map((i) => [i?.masterKey, i?.value])
+      );
+    });
     updateColumnMappingAPI({
       params: {
         master: selectedMaster.endsWith('Beat Plan')
           ? codeToMaster['BeatPlan']
           : selectedMaster.startsWith('Trial')
-          ? codeToMaster['TrialBalance']
-          : // @ts-ignore
-            codeToMaster[selectedMaster?.split(' ')?.[0]],
+            ? codeToMaster['TrialBalance']
+            : // @ts-ignore
+              codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
@@ -226,6 +302,7 @@ export const useErpSyncConfigMapping = ({
         ...(selectedMaster === 'Order Inbound'
           ? { orderNotes: customAttributes }
           : { customAttributes: customAttributes }),
+        fieldMapping,
       },
     });
   };
@@ -242,6 +319,8 @@ export const useErpSyncConfigMapping = ({
       beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
     } else if (selectedMaster.startsWith('Trial')) {
       master = 'TrialBalance';
+    } else if (selectedMaster.startsWith('Dispatch')) {
+      master = 'Dispatch';
     }
 
     getErpColumnMappingRequest({
@@ -302,6 +381,8 @@ export const useErpSyncConfigMapping = ({
         masterColumnNames,
         mandatoryColumns,
         orderNotes,
+        fieldMappings,
+        mandatoryFields,
       } = data || {};
 
       if (!Object.values(masterColumnNames).length) {
@@ -349,6 +430,7 @@ export const useErpSyncConfigMapping = ({
               },
               type: '',
               required: requiredColumnsSet.has(columnDBName),
+              columnDbName: columnDBName,
               error: false,
             };
           }
@@ -362,6 +444,7 @@ export const useErpSyncConfigMapping = ({
             },
             type: '',
             required: requiredColumnsSet.has(columnDBName),
+            columnDbName: columnDBName,
             error: false,
           };
         });
@@ -459,6 +542,26 @@ export const useErpSyncConfigMapping = ({
       newListData = [...newListData, ...orderNotesFields];
 
       setListData([...newListData]);
+      const convertedFieldMappingData: FieldMappingsData = {};
+      if (fieldMappings) {
+        Object.entries(fieldMappings).forEach(([key, value]) => {
+          const requiredFields = mandatoryFields?.mandatoryFields[key];
+          convertedFieldMappingData[key] = Object.entries(value).map(
+            ([subKey, subValue]) => ({
+              label: subKey,
+              masterKey: subValue,
+              value: columnMapping
+                ? 'fieldMapping' in columnMapping
+                  ? (columnMapping?.fieldMapping?.[key]?.[subValue] ?? '')
+                  : ''
+                : '',
+              error: false,
+              required: requiredFields?.includes(subValue),
+            })
+          );
+        });
+      }
+      setFieldMappingsData(convertedFieldMappingData);
     }
   }, [getErpColumnMappingResponse]);
 
@@ -480,7 +583,7 @@ export const useErpSyncConfigMapping = ({
     getColumnMapping,
     SHARED_SVGS,
     columns,
-    getData,
+    tableData,
     mappedValue,
     totalValue,
     percentage,

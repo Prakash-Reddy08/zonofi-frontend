@@ -1,20 +1,25 @@
 import React from 'react';
 import { chatStyles } from '@zonofi/chats-common/styles';
 import { MessageVariant } from '@zonofi/chats-common/components/interface';
-import { ImageView } from './image-view';
+import { ImageView } from './image-view/image-view';
 import {
   theme,
   BannerTypeKeys,
   FileParams,
   TemplateComponentsProps,
+  ContactItem,
 } from '@zonofi/common';
-import { VideoView } from './video-view';
+import { VideoView } from './video-view/video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
+import { AudioBubble } from './audio-bubble/audio-bubble';
+import { Avatar } from '../avatar';
+import { ContactView } from './contact-view/contact-view';
 
 export const TemplateComponents = (
-  variant: MessageVariant
+  variant: MessageVariant,
+  userName?: string
 ): TemplateComponentsProps => ({
   header: (_: string, text: string) =>
     text.length > 0 ? (
@@ -35,15 +40,8 @@ export const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-        <ImageView
-          key={index}
-          link={link}
-          filename={filename}
-          templateName={templateName}
-          caption={caption}
-          generateLinkParams={generateLinkParams}
-        />
+      {file?.map((f, index) => (
+        <ImageView key={index} {...f} templateName={templateName} />
       ))}
     </div>
   ),
@@ -58,16 +56,25 @@ export const TemplateComponents = (
             {text}
           </div>
         )}
-        {file?.map(({ link }, index) => (
-          <VideoView key={index} link={link} />
+        {file?.map((f, index) => (
+          <VideoView key={index} {...f} />
         ))}
       </div>
     );
   },
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
+  audio: (_x: string, _y: string, file?: FileParams[]) => {
+    return (
+      <div>
+        {file?.map((f, index) => (
+          <AudioBubble key={index} {...f} />
+        ))}
+      </div>
+    );
+  },
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <div style={{ width: '100%' }}>
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"
@@ -76,12 +83,11 @@ export const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ filename, generateLinkParams, link }, index) => (
+      {file?.map((f, index) => (
         <DocumentView
           key={index}
-          link={link}
-          filename={filename || templateName}
-          generateLinkParams={generateLinkParams}
+          {...f}
+          filename={f.filename || templateName}
         />
       ))}
     </div>
@@ -90,4 +96,114 @@ export const TemplateComponents = (
     <Banner type={type as BannerTypeKeys} timetoken={text} />
   ),
   button: (_x: string, _y: string) => null,
+  location: (_: string, text: string, locationData?: any) => {
+    if (locationData?.thumbnail) {
+      const { thumbnail, latitude, longitude } = locationData;
+      return (
+        <div key="location-thumbnail" className="image-wrapper">
+          <img
+            className="template-image"
+            src={`data:image/jpeg;base64,${thumbnail}`}
+            alt="Location"
+            style={{
+              width: '100%',
+              maxWidth: '300px',
+              borderRadius: '8px',
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              // Open location in maps if coordinates are available
+              if (latitude && longitude) {
+                window.open(
+                  `https://www.google.com/maps?q=${latitude},${longitude}`,
+                  '_blank'
+                );
+              }
+            }}
+          />
+        </div>
+      );
+    }
+    return <MessageBody text={text} />;
+  },
+  contact: (_: string, text: string, contactData?: any) => {
+    // Handle both single contact and array of contacts
+    const contacts: ContactItem[] = Array.isArray(contactData)
+      ? contactData
+      : contactData
+        ? [contactData]
+        : [];
+
+    if (contacts.length === 0) {
+      return <MessageBody text={text} />;
+    }
+
+    // Single contact - show full card
+    if (contacts.length === 1) {
+      const { displayName, phoneNumber } = contacts[0];
+      return (
+        <div
+          key="contact-card"
+          style={{
+            border: '1px solid #e0e0e0',
+            borderRadius: '8px',
+            padding: '12px',
+            maxWidth: '300px',
+            backgroundColor: '#f9f9f9',
+            cursor: 'pointer',
+            marginTop: '8px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+            }}
+          >
+            <Avatar
+              id={phoneNumber || displayName || '-'}
+              title={displayName || 'Unknown'}
+              variant="user"
+              size="medium"
+            />
+            <div
+              style={{
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
+              <div
+                style={{
+                  ...chatStyles.fontSemiBold14Primary,
+                  marginBottom: '4px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {displayName || 'Unknown Contact'}
+              </div>
+              {phoneNumber && (
+                <div
+                  style={{
+                    ...chatStyles.fontRegular12,
+                    color: theme.text.secondary,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {phoneNumber}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Multiple contacts - show compact view with "View all" button
+    return <ContactView contacts={contacts} userName={userName || ''} />;
+  },
 });

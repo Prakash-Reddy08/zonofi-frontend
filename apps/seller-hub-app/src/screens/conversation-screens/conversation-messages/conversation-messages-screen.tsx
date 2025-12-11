@@ -1,4 +1,4 @@
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 import React, { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
@@ -45,8 +45,8 @@ export const ConversationMessagesScreen: React.FC = () => {
   useEffect(() => {
     if (conversationsResponse.isSuccess && conversationsResponse.data?.data) {
       const conversation = Array.isArray(conversationsResponse.data.data[0])
-        ? conversationsResponse.data.data[0][0]
-        : conversationsResponse.data.data[0];
+        ? (conversationsResponse.data.data?.[0]?.[0] ?? {})
+        : (conversationsResponse.data.data?.[0] ?? {});
       dispatch(updateCurrentConversation(conversation));
     }
   }, [conversationsResponse]);

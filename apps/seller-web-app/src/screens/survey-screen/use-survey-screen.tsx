@@ -17,6 +17,7 @@ import { getSurveyScreenStatusTag } from './survey-screen-tag';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { KebabMenu } from '@zonofi/zo-components';
+import { GlobalStyles } from '@mui/material';
 
 export const useSurveyScreen = () => {
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ export const useSurveyScreen = () => {
     useLazyUpdateSurveyFormByIdQuery();
 
   const columnConfig: Record<any, ColumnConfig> = {
-    sNo: { name: 'S No.' },
+    // sNo: { name: 'S No.' },
     title: { name: 'Title', field: 'NavigateLink' },
     type: { name: 'Type' },
     totalResponses: { name: 'Total Responses' },
@@ -65,7 +66,7 @@ export const useSurveyScreen = () => {
   const getData = () => {
     return listSurveyFormsAPIResponse?.data?.data?.map((item, index) => {
       return {
-        sNo: listSurveyFormsAPIResponse?.data?.pagination?.startRecord + index,
+        // sNo: listSurveyFormsAPIResponse?.data?.pagination?.startRecord + index,
         title: {
           title: item?.title || '<NA>',
           isHyperLink: true,
@@ -81,7 +82,10 @@ export const useSurveyScreen = () => {
         createdBy: item?.createdBy,
         status: getSurveyScreenStatusTag(item?.isActive),
         action: (
-          <div className="survey-screen-kebab">
+          <div
+            className="survey-screen-kebab custom-kebab"
+            style={{ marginTop: '4px' }}
+          >
             <KebabMenu
               options={[
                 {
@@ -91,8 +95,10 @@ export const useSurveyScreen = () => {
                     );
                   },
                   text: 'Edit',
-                  icon: SHARED_SVGS.EditIcon,
-                  size: 16,
+                  icon: SHARED_SVGS.EditIconNew,
+                  size: 20,
+                  className: 'custom-kabab-option',
+                  nativeID: 'generic-table-cell-text',
                 },
                 {
                   onClick: () => {
@@ -102,8 +108,10 @@ export const useSurveyScreen = () => {
                     });
                   },
                   text: 'Preview',
-                  icon: SHARED_SVGS.ViewEye,
-                  size: 16,
+                  icon: SHARED_SVGS.ViewEyeNew,
+                  size: 20,
+                  className: 'custom-kabab-option',
+                  nativeID: 'generic-table-cell-text',
                 },
                 {
                   onClick: () => {
@@ -111,10 +119,14 @@ export const useSurveyScreen = () => {
                   },
                   text: item?.isActive ? 'Deactivate' : 'Activate',
                   icon: item?.isActive
-                    ? SHARED_SVGS.DeactivateIconRed
-                    : SHARED_SVGS.EnableIcon,
-                  fontColor: item?.isActive ? '#DD360C' : '#414854',
-                  size: 26,
+                    ? SHARED_SVGS.ToggleOffDeActive
+                    : SHARED_SVGS.ToggleOnActive,
+                  fontColor: item?.isActive ? '#DD360C' : '#000000',
+                  size: 20,
+                  className: item?.isActive
+                    ? 'custom-kabab-option deactivate-item'
+                    : 'custom-kabab-option activate-item',
+                  nativeID: 'generic-table-cell-text',
                 },
               ]}
               kebabMenuCustomStyles={{
@@ -129,6 +141,7 @@ export const useSurveyScreen = () => {
                 vertical: 'top',
                 horizontal: 'right',
               }}
+              styles={{ marginTop: 5 }}
             />
           </div>
         ),
@@ -223,5 +236,14 @@ export const useSurveyScreen = () => {
     setPreview,
     preview,
     onDeactivate,
+    customMenuStyles: (
+      <GlobalStyles
+        styles={{
+          '.custom-kabab-option.kebab-menu-option': {
+            padding: '10px 16px !important',
+          },
+        }}
+      />
+    ),
   };
 };

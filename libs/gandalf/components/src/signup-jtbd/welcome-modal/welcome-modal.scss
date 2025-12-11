@@ -35,4 +35,39 @@
       text-align: center;
     }
   }
+
+  &-error-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+
+    &-text {
+      font-size: 14px;
+      line-height: 20px;
+      color: #1f1f1f;
+      padding: 8px;
+      text-align: center;
+      background: #fad0d0;
+      border: 2px solid #e35a38;
+      border-radius: 8px;
+    }
+
+    &-buttons {
+      @include flexGap(row, 12px);
+      align-items: center;
+
+      .welcome-modal-retry-button {
+        width: 100px;
+        background-color: #e2e8f0;
+        border: none;
+        color: #1f1f1f;
+      }
+
+      .welcome-modal-upload-button {
+        width: 100px;
+        border: none;
+      }
+    }
+  }
 }

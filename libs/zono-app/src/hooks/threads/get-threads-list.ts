@@ -35,64 +35,110 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
     shallowEqual
   );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
-  const { fetchThreads, isLoadingThreads } = useGetThreads();
+  const { fetchThreads } = useGetThreads();
+
   const [threads, setThreads] = useState<ChannelDetails[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [nextPageToken, setNextPageToken] = useState<string | undefined>();
+  const [hasMore, setHasMore] = useState(true);
 
   const { booleanFilter = [], ...restAppliedFilters } = appliedFilters || {};
   const isFilterApplied = hasAppliedFilters(screen, restAppliedFilters);
 
+  /** Filter unread threads if unread filter applied */
   const filterUnreadThreads = useCallback(
     (threads: ChannelDetails[]): ChannelDetails[] => {
-      const isUnreadFilterApplied = booleanFilter.includes(
-        BooleanFilterKeys.UnreadMessages
-      );
+      const isUnreadFilterApplied =
+        restAppliedFilters.listFilter?.[ListFilterKeys.ThreadStatus]?.some(
+          (f) => f.id === 'unread'
+        ) ?? false;
+
       if (isUnreadFilterApplied) {
-        const unread = threads.filter(
-          ({ id }) => unReadMessagesCount[id]?.count > 0
-        );
-        return unread;
+        return threads.filter(({ id }) => unReadMessagesCount[id]?.count > 0);
       }
       return threads;
     },
-    [booleanFilter, unReadMessagesCount]
+    [restAppliedFilters.listFilter, unReadMessagesCount]
   );
 
-  const handleRequest = useCallback(
-    (payload: ThreadsPayload) => {
-      fetchThreads(payload).then((data) => {
-        const filtered = filterUnreadThreads(data);
-        setThreads(filtered);
-      });
+  /** Build filter payload based on screen type */
+  const buildFilters = useCallback(
+    (type: ChannelCustomType): FiltersPayload | undefined => {
+      if (type === ChannelCustomType.CustomerThread)
+        return buildCustomerThreadFilter(restAppliedFilters);
+      if (type === ChannelCustomType.IssueThread)
+        return buildIssueThreadFilter(restAppliedFilters);
+      return undefined;
     },
-    [fetchThreads, filterUnreadThreads]
+    [restAppliedFilters]
   );
 
+  /** Main fetch logic (supports pagination) */
   const fetchThreadsList = useCallback(
-    ({ type, ...rest }: Omit<ThreadsPayload, 'filters'>) => {
-      if (isFilterApplied) {
-        if (type === ChannelCustomType.CustomerThread) {
-          const filters = buildCustomerThreadFilter(restAppliedFilters || {});
-          handleRequest({ type, filters, ...rest });
-        }
-        if (type === ChannelCustomType.IssueThread) {
-          const filters = buildIssueThreadFilter(restAppliedFilters || {});
-          handleRequest({ type, filters, ...rest });
-        }
-      } else {
-        handleRequest({ type, ...rest });
+    async ({
+      type,
+      refresh = false,
+    }: {
+      type: ChannelCustomType;
+      refresh?: boolean;
+    }) => {
+      if (loading || (!hasMore && !refresh)) return;
+
+      setLoading(true);
+
+      try {
+        const filters = isFilterApplied ? buildFilters(type) : undefined;
+
+        const response = await fetchThreads({
+          type,
+          filters,
+          refresh,
+          nextPageToken: refresh ? undefined : nextPageToken,
+        });
+
+        const filteredThreads = filterUnreadThreads(response.data);
+
+        setThreads((prev) =>
+          refresh
+            ? filteredThreads
+            : [
+                ...prev,
+                ...filteredThreads.filter(
+                  (x) => !prev.some((p) => p.id === x.id)
+                ),
+              ]
+        );
+
+        setNextPageToken(response.nextPageToken);
+        setHasMore(response.hasMore);
+      } catch (error) {
+        console.error('fetchThreadsList error:', error);
+      } finally {
+        setLoading(false);
       }
     },
-    [handleRequest, isFilterApplied, restAppliedFilters]
+    [
+      fetchThreads,
+      loading,
+      hasMore,
+      isFilterApplied,
+      buildFilters,
+      filterUnreadThreads,
+      nextPageToken,
+    ]
   );
 
   return {
     threads,
     fetchThreadsList,
-    isLoadingThreads:
-      screen === MobileSiftScreen.CUSTOMER_THREADS ? isLoadingThreads : false,
+    isLoadingThreads: loading,
     isFilterApplied,
+    nextPageToken,
+    hasMore,
   };
 };
+
+/** Filter builders (unchanged) */
 
 export const buildCustomerThreadFilter = (
   appliedFilters: AppliedFiltersData
@@ -117,21 +163,26 @@ export const buildCustomerThreadFilter = (
     appliedFilters,
     TreeFilterKeys.Segments
   ) as string[];
+  const dynamicSegmentIds = getSelectedFilterIds(
+    appliedFilters,
+    TreeFilterKeys.DynamicSegments
+  ) as string[];
+  const customerLifeCycleIds = getSelectedFilterIds(
+    appliedFilters,
+    TreeFilterKeys.CustomerLifeCycle
+  ) as string[];
 
   const statusFilters =
     appliedFilters?.sectionFilter?.[SectionFilterKeys.Status] || [];
-
   const otherFilters =
     appliedFilters?.sectionFilter?.[SectionFilterKeys.Other] || [];
 
   const typeFilter = otherFilters
     .filter((x) => camelCase(x.section) === 'type')
     .map((item) => item.id);
-
   const customerStatusFilter = otherFilters
     .filter((x) => camelCase(x.section) === 'customerStatus')
     .map((item) => item.id);
-
   const whatsappFilter = otherFilters
     .filter((x) => camelCase(x.section) === 'whatsapp')
     .map((item) => item.id);
@@ -147,6 +198,8 @@ export const buildCustomerThreadFilter = (
     customerStatus: customerStatusFilter,
     type: typeFilter,
     whatsapp: whatsappFilter,
+    dynamicSegment: dynamicSegmentIds,
+    customerLifeCycle: customerLifeCycleIds,
   };
 };
 
@@ -184,9 +237,7 @@ const buildIssueThreadFilter = (
     teamMemberIds: teamMember,
     divisionIds: [],
     cfaIds: [],
-    status: {
-      transactionType,
-    },
+    status: { transactionType },
     customers,
   };
 };

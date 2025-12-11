@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { PrincipalUserDetailsState } from './principal-user-drawer-interface';
 import { useLazyGetPrincipalUserQuery } from '@zonofi/seller-rtk-store';
 

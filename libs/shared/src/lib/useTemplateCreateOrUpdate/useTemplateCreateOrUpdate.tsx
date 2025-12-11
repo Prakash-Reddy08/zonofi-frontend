@@ -3,10 +3,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import {
   ComponentTypeEnum,
+  ConnectedUsersStatusEnum,
   dispatch,
   getLastUpdated,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  TemplateListResponse,
   updateTemplateCategory,
   updateTemplateComponents,
   updateTemplateLanguage,
@@ -90,10 +92,95 @@ export const useTemplateCreateOrUpdate = () => {
         type: 'FOOTER',
         text: 'This portion is the header. Use it as required',
       },
+      {
+        type: 'CAROUSEL',
+        cards: [
+          {
+            components: [
+              {
+                type: 'HEADER',
+                format: 'IMAGE',
+                example: {
+                  header_handle: [
+                    'https://sample-videos.com/img/Sample-png-image-500kb.png',
+                  ],
+                },
+              },
+              {
+                type: 'BODY',
+                text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
+                example: {
+                  body_text: [['Romit']],
+                },
+              },
+              {
+                type: 'BUTTONS',
+                buttons: [
+                  {
+                    type: 'PHONE_NUMBER',
+                    text: 'Call Us',
+                    phone_number: '917089379345',
+                  },
+                  {
+                    type: 'URL',
+                    text: 'Visit',
+                    url: 'https://redington.com/{{1}}',
+                    example: ['https://redington.com/events'],
+                  },
+                ],
+              },
+              {
+                type: 'FOOTER',
+                text: 'This portion is the header. Use it as required',
+              },
+            ],
+          },
+          {
+            components: [
+              {
+                type: 'HEADER',
+                format: 'IMAGE',
+                example: {
+                  header_handle: [
+                    'https://sample-videos.com/img/Sample-png-image-500kb.png',
+                  ],
+                },
+              },
+              {
+                type: 'BODY',
+                text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
+                example: {
+                  body_text: [['Romit']],
+                },
+              },
+              {
+                type: 'BUTTONS',
+                buttons: [
+                  {
+                    type: 'PHONE_NUMBER',
+                    text: 'Call Us',
+                    phone_number: '917089379345',
+                  },
+                  {
+                    type: 'URL',
+                    text: 'Visit',
+                    url: 'https://redington.com/{{1}}',
+                    example: ['https://redington.com/events'],
+                  },
+                ],
+              },
+              {
+                type: 'FOOTER',
+                text: 'This portion is the header. Use it as required',
+              },
+            ],
+          },
+        ],
+      },
     ],
   });
 
-  const defaultWabaTemplateResponse: WabaTemplateResponse = {
+  const defaultWabaTemplateResponse: TemplateListResponse = {
     id: '',
     createdDate: '',
     updatedDate: '',
@@ -109,7 +196,7 @@ export const useTemplateCreateOrUpdate = () => {
     messageLimit: null,
     isDefault: false,
     active: false,
-    status: '',
+    status: '' as ConnectedUsersStatusEnum,
     displayName: '',
     profilePic: null,
     projectId: '',
@@ -125,7 +212,17 @@ export const useTemplateCreateOrUpdate = () => {
       page: 0,
       limit: 0,
       totalPages: 0,
+      startRecord: 0,
+      endRecord: 0,
     },
+    metaBusinessToken: '',
+    isShared: false,
+    isDeleted: false,
+    deletedAt: null,
+    authCode: null,
+    isCoexistence: false,
+    isCatalogueSyncEnable: false,
+    fbmId: '',
   };
 
   const [templateDetails, setTemplateDetails] = useState({});
@@ -133,13 +230,17 @@ export const useTemplateCreateOrUpdate = () => {
   const [uploadedFile, setUploadedFile] = useState<
     FileUploadOutput | any | undefined
   >();
+  const [cardUploadedFile, setCardUploadedFile] = useState<
+    FileUploadOutput | any | undefined
+  >();
   const [wabaTemplateDetails, setWabaTemplateDetails] =
-    useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
+    useState<TemplateListResponse>(defaultWabaTemplateResponse);
   const [headerMedia, setHeaderMedia] = useState<{
     url: string;
     type: File['type'];
     file: File | null;
   } | null>(null);
+  const [isCarouselCampaign, setIsCarouselCampaign] = useState<boolean>(false);
 
   console.log('InitialJson : ', initialJson);
 
@@ -234,10 +335,15 @@ export const useTemplateCreateOrUpdate = () => {
               getTemplateWithIdResponse?.data?.templateBody?.category
           )
         );
+
+        const isCarouselCampaign =
+          getTemplateWithIdResponse?.data?.templateData?.components?.some(
+            (component: any) => component?.type === ComponentTypeEnum.CAROUSEL
+          );
+        setIsCarouselCampaign(isCarouselCampaign);
         dispatch(
           updateTemplateComponents(
-            getTemplateWithIdResponse?.data?.templateData?.components ||
-              getTemplateListDataResponse?.data?.templateBody?.components
+            getTemplateWithIdResponse?.data?.templateData?.components
           )
         );
       }
@@ -286,10 +392,13 @@ export const useTemplateCreateOrUpdate = () => {
     templateCustomResponse,
     uploadedFile,
     setUploadedFile,
+    cardUploadedFile,
+    setCardUploadedFile,
     wabaTemplateDetails,
     selectedPrincipal,
     screen,
     headerMedia,
     setHeaderMedia,
+    isCarouselCampaign,
   };
 };

@@ -36,6 +36,7 @@ interface CreateProductDropdownProps {
   goToUploadProduct: () => void;
   setCategoryEdit: (val: boolean) => any;
   setCategoryActionType: (val: string) => void;
+  setDeleteProducts?: (val: boolean) => void;
   downloadProductList: () => void;
   setEnableProducts: (val: boolean) => void;
   setDisableProducts: (val: boolean) => void;
@@ -58,6 +59,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   goToUploadProductHistory,
   setIsOpenDownloads,
   setShareCatalogueOpen,
+  setDeleteProducts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -210,14 +212,14 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               Bulk Upload
             </Text>
           </div>
-          <div
+          {/* <div
             style={{
               width: '100%',
               height: '1px',
               backgroundColor: '#F0F0F0',
               marginBlock: '4px',
             }}
-          />
+          /> */}
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={goToUploadProductHistory}
@@ -295,14 +297,14 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               Share Catalogue
             </Text>
           </div>
-          <div
+          {/* <div
             style={{
               width: '100%',
               height: '1px',
               backgroundColor: '#F0F0F0',
               marginBlock: '4px',
             }}
-          />
+          /> */}
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
@@ -395,7 +397,38 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div> */}
           <div
-            className="primary-font-regular create-product-pop-up-item"
+            className="primary-font-regular create-product-pop-up-item delete"
+            onClick={() => {
+              setEnableProducts(false);
+              setCategoryEdit(false);
+
+              setPopup(false);
+              setDeleteProducts && setDeleteProducts(true);
+            }}
+          >
+            <CustomSvg
+              //@ts-ignore
+              svg={SVGS.DeleteNewIconComponent}
+              colors={{}}
+              height={18}
+              width={18}
+            />
+
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
+                {
+                  color: '#DD360C',
+
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Delete Products
+            </Text>
+          </div>
+          <div
+            className="primary-font-regular create-product-pop-up-item delete"
             onClick={() => {
               setCategoryEdit(true);
               setCategoryActionType('remove');

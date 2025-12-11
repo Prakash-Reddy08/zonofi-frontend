@@ -1,6 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { WEBROUTES } from '@zonofi/zono-money-helpers';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useSearchParams,
+} from 'react-router-dom';
 import {
   InviteLoadingScreen,
   OrderSuccessfull,
@@ -15,18 +20,116 @@ import {
   GstScreen,
   EmbeddedSignupScreen,
   SurveyFormScreen,
+  GalleryViewScreen,
+  PaymentAdvice,
+  InvoicePreviewScreen,
+  InvoiceScreen,
+  PaymentScreen,
+  PaymentDetailsScreen,
+  SideDrawer,
 } from '../../screens';
 import {
+  APP_TYPE,
+  CustomerInviteDetailsResponse,
+  CustomerInviteResponse,
+  OnGuestUserAuthenticated,
+  dispatch,
+  getCustomerInvite,
+  getIsSideDrawerOpen,
   getIsTourActive,
+  getToken,
   getWorkspaceDefaults,
+  onSuccess,
+  updateAppType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { TourController } from '@zonofi/zono-money-tour';
 import { i18nService, SupportedCurrency } from '@zonofi/i18n';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+import axios from 'axios';
+import { getConfigValue } from '@zonofi/common';
 
 export const AppNavigator: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token');
+  const inviteId = searchParams.get('inviteId');
+  const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const isTourActive = useAppSelector(getIsTourActive);
   const workspaceDefaults = useAppSelector(getWorkspaceDefaults);
+  const storeToken = useAppSelector(getToken);
+  const inviteData = useAppSelector(getCustomerInvite);
+  const isSideDrawerOpen = useAppSelector(getIsSideDrawerOpen);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const requiresGetInviteDetails =
+    !location.pathname.startsWith('/invite') &&
+    token !== storeToken &&
+    inviteData?.seller?.name === '';
+
+  console.log('requiresGetInviteDetails: ', requiresGetInviteDetails);
+
+  useEffect(() => {
+    if (requiresGetInviteDetails) {
+      const baseUrl = getConfigValue('API_ENDPOINT');
+      console.log('baseUrl: ', baseUrl);
+      const url = `${baseUrl}hub/orgs/api/customer/details`;
+      console.log('url: ', url);
+      axios
+        .get(url, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          params: {
+            inviteId: inviteId,
+            sellerWorkspaceId: sellerWorkspaceId,
+            customerId: inviteId,
+            includeInactive: false,
+            includeCFA: false,
+          },
+        })
+        .then((response) => {
+          // Log the response data
+          // Store the response data in a variable or wherever you need
+          // For example, you can assign it to a variable
+          const responseData = response?.data as CustomerInviteDetailsResponse;
+          const storeData: CustomerInviteResponse = {
+            inviteId: responseData?.inviteId,
+            seller: {
+              name: responseData?.workspace?.spaceName,
+              phone: '',
+              workspaceId: sellerWorkspaceId,
+              profileImg: responseData?.sellerWorkspaceImage,
+            },
+            buyer: {
+              name: responseData?.companyName,
+              phone: responseData?.telephone,
+              workspaceId: '',
+              inviteType: responseData?.invite?.inviteType,
+            },
+          };
+          if (responseData?.waConfig) {
+            storeData.waConfig = {
+              ...(responseData?.waConfig || {}),
+              wabaId: responseData?.waConfig?.wabaId,
+              whatsappPhoneNo: responseData?.waConfig?.whatsappPhoneNo,
+            };
+          }
+          if (responseData.workspace) {
+            storeData.workspaceConfig = {
+              currency: responseData.workspace
+                .defaultCurrencyCode as SupportedCurrency,
+              timezone: responseData.workspace.timezone,
+            };
+          }
+          dispatch(onSuccess(storeData));
+          dispatch(OnGuestUserAuthenticated(token));
+          setIsLoading(false);
+        })
+        .catch((err) => setIsLoading(false));
+    } else {
+      setIsLoading(false);
+    }
+  }, [token, storeToken, inviteData, inviteId, sellerWorkspaceId]);
 
   useEffect(() => {
     if (workspaceDefaults) {
@@ -37,8 +140,20 @@ export const AppNavigator: React.FC = () => {
     }
   }, [workspaceDefaults]);
 
+  useEffect(() => {
+    dispatch(updateAppType(APP_TYPE.ZONO_MONEY));
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="invite-loading-screen">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
   return (
-    <BrowserRouter>
+    <>
       <Routes>
         <Route path="*" element={<UnauthorizedScreen />} />
         <Route path={WEBROUTES.ES_SCREEN} element={<EmbeddedSignupScreen />} />
@@ -73,6 +188,18 @@ export const AppNavigator: React.FC = () => {
         <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreenV2 />}>
           <Route path=":orderId" element={<OrderDetailsScreenV2 />} />
         </Route>
+        <Route path={WEBROUTES.PAYMENTS} element={<PaymentScreen />}>
+          <Route path=":paymentId" element={<PaymentScreen />} />
+        </Route>
+        <Route path={WEBROUTES.PAYMENT} element={<PaymentDetailsScreen />}>
+          <Route path=":paymentId" element={<PaymentDetailsScreen />} />
+        </Route>
+        <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />}>
+          <Route path=":invoiceId" element={<InvoiceScreen />} />
+        </Route>
+        <Route path={WEBROUTES.INVOICE} element={<InvoicePreviewScreen />}>
+          <Route path=":invoiceId" element={<InvoicePreviewScreen />} />
+        </Route>
         <Route path={WEBROUTES.CART} element={<OrderDetailsScreenV2 />} />
 
         <Route path={WEBROUTES.CAMPAIGN} element={<CatalogScreen />}>
@@ -88,6 +215,12 @@ export const AppNavigator: React.FC = () => {
         <Route path={WEBROUTES.SURVEY_FORM} element={<SurveyFormScreen />}>
           <Route path=":formId" element={<SurveyFormScreen />} />
         </Route>
+        <Route path={WEBROUTES.PAYMENT_ADVICE} element={<PaymentAdvice />}>
+          <Route path=":orderId" element={<PaymentAdvice />} />
+        </Route>
+        <Route path={WEBROUTES.CATALOG_TOOL} element={<GalleryViewScreen />}>
+          <Route path=":folderId" element={<GalleryViewScreen />} />
+        </Route>
 
         <Route
           path={WEBROUTES.UNAUTHORIZED_SCREEN}
@@ -97,6 +230,7 @@ export const AppNavigator: React.FC = () => {
       </Routes>
 
       {isTourActive && <TourController />}
-    </BrowserRouter>
+      {isSideDrawerOpen && <SideDrawer />}
+    </>
   );
 };

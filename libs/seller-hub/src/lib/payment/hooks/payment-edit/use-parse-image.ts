@@ -71,7 +71,7 @@ export const useParseImageFile = ({
           (key) => key === data.paymentMode.toUpperCase()
         ) as keyof typeof PaymentModeType;
 
-        const mode = PaymentModeType[modeKey];
+        const mode = PaymentModeType[modeKey] || data?.paymentMode;
 
         setPaymentState((prev) => ({
           ...prev,

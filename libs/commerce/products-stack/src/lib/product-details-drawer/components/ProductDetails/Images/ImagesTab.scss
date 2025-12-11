@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 // Variables
 // Variables
 $primary-blue: #0066ff;
@@ -82,7 +84,8 @@ $white: #ffffff;
   right: 0;
   background-color: $white;
   border-radius: 0.375rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
   border: 1px solid $border-color;
   overflow: hidden;
@@ -118,9 +121,11 @@ $white: #ffffff;
 
 .image-list-header {
   h3 {
-    font-size: 0.875rem;
-    color: $text-secondary;
+    font-size: 0.75rem;
+    color: $text-primary;
     font-weight: normal;
+    margin: 0 0 8px;
+    padding: 0;
   }
 }
 
@@ -133,6 +138,7 @@ $white: #ffffff;
   display: flex;
   flex-direction: column;
   gap: 12px;
+
   .custom-hr {
     display: flex;
     align-items: center;
@@ -153,6 +159,7 @@ $white: #ffffff;
     background-color: #d9d9d9;
     transform: rotate(45deg);
   }
+
   &-footer {
     margin-inline: 16px;
     margin-bottom: 11px;
@@ -290,7 +297,8 @@ $white: #ffffff;
   top: 100%;
   background: $white;
   border-radius: 0.375rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
   border: 1px solid $border-color;
   z-index: 10;
@@ -357,7 +365,7 @@ $white: #ffffff;
   cursor: pointer;
 
   &:hover {
-    background-color: darken($primary-blue, 5%);
+    background-color: color.adjust($primary-blue, $lightness: -5%);
   }
 }
 
@@ -367,7 +375,8 @@ $white: #ffffff;
   right: 0;
   background: $white;
   border-radius: 0.375rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
   border: 1px solid $border-color;
   z-index: 10;

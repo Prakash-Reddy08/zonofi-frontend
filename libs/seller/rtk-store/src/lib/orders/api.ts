@@ -59,26 +59,31 @@ import {
   CreateOrderNoteRequest,
 } from './model';
 import {
-  addListInputItems,
-  createListFiltersData,
-  getMobileAppliedFilterByScreen,
-  getStatusFilters,
   InputItem,
   ListFilterKeys,
   ListInputItemOptions,
-  mapDataToInputItems,
-  mapDataToInputItemsFromAppliedFilter,
   Mappings,
   MobileSiftScreen,
+} from '../filter/model';
+import {
+  createListFiltersData,
+  getStatusFilters,
+  mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
+} from '../filter/helpers';
+import {
+  addListInputItems,
+  getAppliedFilters,
+  getMobileAppliedFilterByScreen,
   updateMobileFiltersByScreen,
-} from '../filter';
+} from '../filter/slice';
 import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _, { camelCase, startCase } from 'lodash';
-import { store } from '../root/store';
 import { Platform } from 'react-native';
 import { isWeb } from '@zonofi/common';
 import { getOrderStatus } from './helper';
+import { RootState } from '../root/root-types';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -125,7 +130,7 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args,
       }),
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         dispatch(
           updateMobileFiltersByScreen({
             screen: MobileSiftScreen.ORDERS,
@@ -137,10 +142,9 @@ export const ordersApi = Api.injectEndpoints({
           .then((response) => {
             const { data } = response;
             if (isWeb()) {
-              const appliedFilters =
-                store.getState()?.filtersData?.appliedFilters;
-
+              const appliedFilters = getAppliedFilters(getState() as RootState);
               const cfaInputItems = mapDataToInputItemsFromAppliedFilter(
+                appliedFilters,
                 response?.data?.fulfillments,
                 'cfaIds',
                 'cfaName',
@@ -201,22 +205,8 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
-              // dispatch(
-              //   addListInputItems({
-              //     key: ListInputItemOptions.userType,
-              //     inputItems: [
-              //       {
-              //         id: 'Agent',
-              //         value: 'Agent',
-              //         selected: false,
-              //         eitherOr: true,
-              //       },
-
-              //     ],
-              //   })
-              // );
-
               const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
+                appliedFilters,
                 response?.data?.divisions,
                 'divisionId',
                 'divisionName',
@@ -231,6 +221,7 @@ export const ordersApi = Api.injectEndpoints({
 
               const headDivisionInputItems =
                 mapDataToInputItemsFromAppliedFilter(
+                  appliedFilters,
                   response?.data?.headDivisions,
                   'headDivisionId',
                   'headDivisionName',
@@ -244,6 +235,7 @@ export const ordersApi = Api.injectEndpoints({
               );
 
               const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+                appliedFilters,
                 response?.data?.customers,
                 'customerId',
                 'customerName',
@@ -323,7 +315,7 @@ export const ordersApi = Api.injectEndpoints({
               const listFilter = createListFiltersData(data, mapping) || {};
               const appliedList = getMobileAppliedFilterByScreen(
                 MobileSiftScreen.ORDERS
-              )(store.getState())?.listFilter;
+              )(getState() as any)?.listFilter;
 
               const orderStatuses = data.status
                 .filter(
@@ -340,8 +332,8 @@ export const ordersApi = Api.injectEndpoints({
                 selected: false,
               }));
 
-              const notifyOrderStatus =
-                store.getState()?.Orders?.notifyOrderStatus;
+              const notifyOrderStatus = (getState() as any)?.Orders
+                ?.notifyOrderStatus;
               const updatedStatus = orderStatus.map((x) => ({
                 ...x,
                 selected: x.id === notifyOrderStatus,

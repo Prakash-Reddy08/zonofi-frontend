@@ -64,7 +64,6 @@ export interface CommsState {
   groupThreads: Record<string, ChannelDetails>;
   threadTabNavigationValue: ChannelTypeEnum;
   whatsappTemplateData: WhatsappTemplateData[];
-  logInTracked: boolean;
   isSessionStarted: boolean;
   zoai: Record<string, ChannelDetails>;
   commonThreads: ChannelThread[];
@@ -104,7 +103,6 @@ export const initialCommsState: CommsState = {
   groupThreads: {},
   threadTabNavigationValue: ChannelTypeEnum.CUSTOMERTHREAD,
   whatsappTemplateData: [],
-  logInTracked: false,
   isSessionStarted: false,
   zoai: {},
   commonThreads: [],
@@ -174,8 +172,8 @@ export const commsSlice = createSlice({
           channel.channelSubType === 'WA'
             ? state.waChannels
             : channel.type === 'app'
-            ? state.appChannels
-            : state.channels;
+              ? state.appChannels
+              : state.channels;
 
         if (targetState[channel.id]) {
           targetState[channel.id] = {
@@ -271,8 +269,8 @@ export const commsSlice = createSlice({
           type === ChannelTypeEnum.CUSTOMERTHREAD
             ? state.customerThreads
             : type === ChannelTypeEnum.ISSUETHREAD
-            ? state.issueThreads
-            : state.channels;
+              ? state.issueThreads
+              : state.channels;
 
         if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
           targetState[cId] = updatedData as ChannelDetails;
@@ -355,9 +353,6 @@ export const commsSlice = createSlice({
       state.customerThreads = {};
       state.issueThreads = {};
       state.groupThreads = {};
-    },
-    updateLogInTracked(state, action: PayloadAction<boolean>) {
-      state.logInTracked = action.payload;
     },
     allCommonTheads(state, action: PayloadAction<ChannelThread[]>) {
       state.commonThreads = action.payload;
@@ -452,7 +447,6 @@ export const {
   updateChannelMemberRoleLoader,
   removeChannel,
   updateThreadTabNavigationValue,
-  updateLogInTracked,
   updateIsSessionStarted,
   allCommonTheads,
   updateWaConfigId,
@@ -611,11 +605,6 @@ export const getWhatsappTemplateData = createSelector(
   (state) => state.whatsappTemplateData
 );
 
-export const getLogInTracked = createSelector(
-  getCommsSliceState,
-  (state) => state.logInTracked
-);
-
 export const getIsSessionStarted = createSelector(
   getCommsSliceState,
   (state) => state.isSessionStarted
@@ -657,5 +646,5 @@ export const getChannelById = (channelId: string) =>
         ...state.customerThreads,
         ...state.issueThreads,
         ...state.groupThreads,
-      }?.[channelId])
+      })?.[channelId]
   );

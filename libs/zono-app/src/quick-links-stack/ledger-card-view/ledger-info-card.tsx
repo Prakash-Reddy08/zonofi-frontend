@@ -150,7 +150,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
               { color: formattedTransaction.textColor },
             ]}
           >
-            {getFormattedAmount(formattedTransaction.amount)}
+            {getFormattedAmount(formattedTransaction.amount, true)}
           </Text>
         </View>
       </View>
@@ -173,14 +173,14 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
             { color: colors['lightTheme'].textSecondary },
           ]}
         >
-          {Strings.BAL} {getFormattedAmount(item?.balance)}
+          {Strings.BAL} {getFormattedAmount(item?.balance, true)}
         </Text>
       </View>
 
       {item?.transactionType === TransactionTypes.PAYMENT && (
         <TouchableOpacity
           style={[globalStyles.alignSelfFlexEnd]}
-          onPress={() => onPress(item?.paymentId, item?.docNumber)}
+          onPress={() => onPress(item?.paymentId || '', item?.docNumber)}
         >
           <Text
             style={[

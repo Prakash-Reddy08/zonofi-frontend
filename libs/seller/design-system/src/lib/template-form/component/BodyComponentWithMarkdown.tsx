@@ -28,6 +28,14 @@ const variableOptions = [
   { name: 'Custom', value: 'custom' },
 ];
 
+const productVariableOptions = [
+  { name: 'Product Name', value: 'name' },
+  { name: 'SKU Name', value: 'sku' },
+  { name: 'Price', value: 'price' },
+  // { name: 'Pack Size', value: 'pack_size' },
+  // { name: 'Tax Category Code', value: 'tax_category_code' },
+];
+
 export const BodyComponentWithMarkdown: React.FC<{
   componentIndex?: number;
   isComponentDisabled: boolean;
@@ -37,6 +45,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   addBodyExample: (value: string) => void;
   removeBodyExample: (exampleIndex: number) => void;
   screen?: 'edit' | 'view' | 'add';
+  activeTab?: number;
 }> = ({
   isComponentDisabled,
   handleTextChange,
@@ -44,6 +53,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   addBodyExample,
   removeBodyExample,
   screen,
+  activeTab,
 }) => {
   const templateLanguage = useAppSelector(getTemplateLanguage);
   const components = useAppSelector(getTemplateComponents);
@@ -299,10 +309,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     variableValue: string
   ) => {
     if (cursorPosition) {
-      const variableText = `{{${variableName
-        ?.split(' ')
-        .join('_')
-        .toLowerCase()}}}`;
+      const variableText = `{{${variableName?.split(' ').join('_').toLowerCase()}}}`;
 
       const newValue =
         markdownValue?.slice(0, cursorPosition?.start) +
@@ -376,7 +383,6 @@ export const BodyComponentWithMarkdown: React.FC<{
         hideToolbar={true}
         style={{
           width: '100%',
-          height: '100%',
           border: 'none',
         }}
         textareaProps={{
@@ -385,8 +391,8 @@ export const BodyComponentWithMarkdown: React.FC<{
             templateLanguage === 'en'
               ? 'in english'
               : templateLanguage === 'hi'
-              ? 'in hindi'
-              : ''
+                ? 'in hindi'
+                : ''
           }`,
           style: {
             fontFamily:
@@ -416,11 +422,6 @@ export const BodyComponentWithMarkdown: React.FC<{
         flexDirection: 'column',
         gap: '24px',
         alignItems: 'flex-start',
-        background: 'white',
-        padding: '16px',
-        boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
-        borderRadius: '8px',
-        boxSizing: 'border-box',
         width: '100%',
       }}
     >
@@ -489,11 +490,10 @@ export const BodyComponentWithMarkdown: React.FC<{
                 position: 'relative',
                 width: '100%',
                 borderRadius: '8px',
-                maxHeight: '400px',
                 maxWidth: '748px',
                 overflow: 'auto',
                 scrollbarWidth: 'none',
-                height: 'auto',
+                height: '100px',
                 justifyContent: 'center',
                 alignItems: 'flex-start',
                 border: isFocused ? '1px solid #32A7E8' : '1px solid #8C8C8C',
@@ -667,9 +667,16 @@ export const BodyComponentWithMarkdown: React.FC<{
             }}
             className="primary-font-regular"
           >
-            {(variableOptions || [])?.length} Variables
+            {
+              (activeTab === 0 ? variableOptions : productVariableOptions || [])
+                ?.length
+            }{' '}
+            Variables
           </ListItem>
-          {variableOptions?.map((option) => (
+          {(activeTab === 0
+            ? variableOptions
+            : productVariableOptions || []
+          )?.map((option) => (
             <ListItem
               component="button"
               key={option?.value}

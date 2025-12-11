@@ -173,9 +173,7 @@ export const TallyAPIProductsCustomers = async ({
             .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
             ?.trim();
           if (dataContent && dataContent.length > 0) {
-            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-              index + 1
-            }>`;
+            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
           }
         }
       });
@@ -426,32 +424,32 @@ const getTallyFinancialYearRange = async (
     startDate = preferences?.settings?.productStartDate
       ? parseDate(preferences?.settings?.productStartDate)
       : today.getMonth() < 3
-      ? new Date(currentYear - 1, 3, 1)
-      : new Date(currentYear, 3, 1);
+        ? new Date(currentYear - 1, 3, 1)
+        : new Date(currentYear, 3, 1);
   } else if (type === 'CUSTOMER') {
     startDate = preferences?.settings?.customerStartDate
       ? parseDate(preferences?.settings?.customerStartDate)
       : today.getMonth() < 3
-      ? new Date(currentYear - 1, 3, 1)
-      : new Date(currentYear, 3, 1);
+        ? new Date(currentYear - 1, 3, 1)
+        : new Date(currentYear, 3, 1);
   } else if (type === 'VOUCHERCUSTOMERS') {
     startDate = preferences?.settings?.voucherCustomerStartDate
       ? parseDate(preferences?.settings?.voucherCustomerStartDate)
       : today.getMonth() < 3
-      ? new Date(currentYear - 1, 3, 1)
-      : new Date(currentYear, 3, 1);
+        ? new Date(currentYear - 1, 3, 1)
+        : new Date(currentYear, 3, 1);
   } else if (type === 'VOUCHERPRODUCTS') {
     startDate = preferences?.settings?.voucherProductStartDate
       ? parseDate(preferences?.settings?.voucherProductStartDate)
       : today.getMonth() < 3
-      ? new Date(currentYear - 1, 3, 1)
-      : new Date(currentYear, 3, 1);
+        ? new Date(currentYear - 1, 3, 1)
+        : new Date(currentYear, 3, 1);
   } else {
     startDate = preferences?.settings?.voucherStartDate
       ? parseDate(preferences?.settings?.voucherStartDate)
       : today.getMonth() < 3
-      ? new Date(currentYear - 1, 3, 1)
-      : new Date(currentYear, 3, 1);
+        ? new Date(currentYear - 1, 3, 1)
+        : new Date(currentYear, 3, 1);
   }
 
   const formatDate = (d: Date) =>

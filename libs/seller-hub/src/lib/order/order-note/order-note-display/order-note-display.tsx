@@ -4,7 +4,6 @@ import { isEmpty } from 'lodash';
 import { convertSchemaToFields, SchemaFields } from '@zonofi/zono-money-store';
 import { useOrderNote } from '../use-order-note';
 import { getShippingAddress } from '../helpers';
-import { Text, View } from '../../../common';
 
 interface OrderNoteDisplayProps {
   orderNoteData: Record<string, any>;
@@ -42,54 +41,54 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   );
 
   return !isEmpty(orderNotes) ? (
-    <View className="order-note-display">
+    <div className="order-note-display">
       {Object.entries(orderNotes)?.map(([key, value], idx) => {
         console.log('key : value', { key, value });
         const required =
           convertSchemaToFields(orderNoteFromEditor)[key as keyof SchemaFields]
             ?.required || false;
         return (
-          <View className="order-note-display-item" key={idx}>
-            <Text className="order-note-display-item-key font-semibold">
+          <div className="order-note-display-item" key={idx}>
+            <span className="order-note-display-item-key font-semibold">
               {key}
-              {/* {required && <Text className="required font-regular">*</Text>} : */}
-            </Text>{' '}
-            <Text className="order-note-display-item-value font-regular">
+              {/* {required && <span className="required font-regular">*</span>} : */}
+            </span>{' '}
+            <span className="order-note-display-item-value font-regular">
               {typeof value === 'object' ? '-' : value}
-            </Text>
-          </View>
+            </span>
+          </div>
         );
       })}
-      <View className="order-note-display-address">
-        <Text className="order-note-display-address-key font-semibold seller-font-size-medium">
+      <div className="order-note-display-address">
+        <span className="order-note-display-address-key font-semibold seller-font-size-medium">
           Address
-        </Text>
-        <Text className="order-note-display-address-string font-regular seller-font-size-regular">
+        </span>
+        <span className="order-note-display-address-string font-regular seller-font-size-regular">
           {!isEmpty(shippingAddress) ? (
             <>
               {getShippingAddress(shippingAddress)?.length > 0 && (
-                <Text className="font-regular">
+                <span className="font-regular">
                   {getShippingAddress(shippingAddress)}
-                </Text>
+                </span>
               )}
-              <Text className="font-regular">
+              <span className="font-regular">
                 Latitude: {shippingAddress?.latitude || '-'}
-              </Text>
-              <Text className="font-regular">
+              </span>
+              <span className="font-regular">
                 Longitude: {shippingAddress?.longitude || '-'}
-              </Text>
+              </span>
             </>
           ) : (
             '-'
           )}
-        </Text>
-      </View>
-    </View>
+        </span>
+      </div>
+    </div>
   ) : (
-    <View className="order-note-display">
-      <Text className="order-note-display-empty font-regular">
+    <div className="order-note-display">
+      <span className="order-note-display-empty font-regular">
         No order notes found
-      </Text>
-    </View>
+      </span>
+    </div>
   );
 };

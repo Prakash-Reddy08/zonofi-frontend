@@ -15,6 +15,10 @@ const defaultConfig = {
     launcherLogo:
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
   },
+  botName: {
+    isEnabled: false,
+    name: 'Chat Bot',
+  },
   launcher: {
     position: 'right',
     sideSpacing: 20,

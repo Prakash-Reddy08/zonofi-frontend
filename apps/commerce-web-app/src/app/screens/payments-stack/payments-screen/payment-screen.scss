@@ -1,0 +1,52 @@
+.extra-jsx-download-text {
+  cursor: pointer;
+
+  &:hover {
+    background-color: #ebf6fd;
+    cursor: pointer;
+  }
+}
+
+.payment-screen-customer-footer {
+  &-left {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    font-size: 14px;
+
+    &-close {
+      background: none;
+      color: #dd360c;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0;
+      border: none;
+    }
+  }
+}
+
+button.close-btn.btn {
+  background-color: rgba(0, 0, 0, 0);
+  border: 0px;
+  color: #fff;
+  border-radius: 4px;
+  padding: 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+
+  &:hover {
+    background-color: #ebf6fd !important;
+  }
+}
+
+img.arrow-rotate-icon {
+  transition: transform 0.3s ease;
+}
+
+.rotate-arrow {
+  transform: rotate(180deg);
+}

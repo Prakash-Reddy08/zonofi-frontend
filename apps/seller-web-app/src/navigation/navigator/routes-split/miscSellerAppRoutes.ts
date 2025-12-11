@@ -2,16 +2,24 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import { lazy } from 'react';
 
 const HomeLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.HomeLayout }))
+  import('../../../screens/Home/home-layout').then((m) => ({
+    default: m.HomeLayout,
+  }))
 );
 const JTBDScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.JTBDScreen }))
+  import('../../../screens/jtbd-screen/jtbd-screen').then((m) => ({
+    default: m.JTBDScreen,
+  }))
 );
 const GrowDashboard = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.GrowDashboard }))
+  import('../../../screens/grow-dashboard/grow-dashboard').then((m) => ({
+    default: m.GrowDashboard,
+  }))
 );
 const GrowCustomerDetailsScreen = lazy(() =>
-  import('../../../screens').then((m) => ({
+  import(
+    '../../../screens/grow-customer-details-screen/grow-customer-details-screen'
+  ).then((m) => ({
     default: m.GrowCustomerDetailsScreen,
   }))
 );

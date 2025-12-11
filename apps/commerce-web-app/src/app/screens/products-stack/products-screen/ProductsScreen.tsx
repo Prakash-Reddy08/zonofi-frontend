@@ -1,7 +1,6 @@
 import {
   Button,
   colors,
-  LinearGradientCard,
   ThemeContext,
   TableSkeleton,
   highlight,
@@ -15,7 +14,6 @@ import React, { useContext, useEffect } from 'react';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
   getSearchActive,
-  getShowChecklistSidebar,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
@@ -29,6 +27,8 @@ import {
   getCurrentTooltipIndex,
   getCurrentTooltipId,
   getIsJTBDTourActive,
+  updateTourItemsThroughNormalFlow,
+  DeleteStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -36,6 +36,7 @@ import {
   AppliedSmartFilterView,
   BulkUploadSuccessModal,
   CustomHeader,
+  IndividualProductCustomerDeletionFooter,
   SegmentActionsFooter,
 } from '@zonofi/seller-design-system';
 import {
@@ -57,10 +58,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
 import { ZoButton, ZoToast } from '@zonofi/zo-components';
-import LinearGradient from 'react-native-linear-gradient';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
-import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -164,6 +162,9 @@ export const ProductsScreen: React.FC = () => {
     isGenerationFailed,
     setIsGenerationFailed,
     setIsGenerationSuccess,
+    onDeleteProducts,
+    deleteProducts,
+    setDeleteProducts,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -252,8 +253,8 @@ export const ProductsScreen: React.FC = () => {
               getProductStatus && getProductStatus.length > 0
                 ? ''
                 : searchActive
-                ? 'products-screen-header-padded'
-                : ''
+                  ? 'products-screen-header-padded'
+                  : ''
             } `}
           >
             <CustomHeader
@@ -334,16 +335,11 @@ export const ProductsScreen: React.FC = () => {
               // }}
               // editEnable={categoryEdit}
               search={{
-                searchData:
-                  selectedTab === 0
-                    ? productSearchResponse?.data?.products
-                    : [],
-                handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => {},
-                renderSearchCard: renderSearchCard,
-                showSearchCard: selectedTab === 0 ? showSearchCard : false,
+                handleKeyEnter: handleKeyEnter,
+                showSearchCard: false,
                 isLoading: productSearchResponse?.isLoading,
                 placeholderText: 'Search by Product Name, SKU Code',
-                searchKeyboardHandler: true,
+                showEnterIcon: true,
               }}
               iconViewColor={theme.table.linearGradient.primary}
               subHeading={{ text: '' }}
@@ -363,6 +359,7 @@ export const ProductsScreen: React.FC = () => {
                         setCategoryActionType={setCategoryActionType}
                         downloadProductList={downloadProductList}
                         setEnableProducts={setEnableProducts}
+                        setDeleteProducts={setDeleteProducts}
                         setDisableProducts={setDisableProducts}
                         goToUploadProductHistory={goToUploadProductHistory}
                         setIsOpenDownloads={setIsOpenDownloads}
@@ -405,6 +402,7 @@ export const ProductsScreen: React.FC = () => {
             <ProductsList
               data={productsData ?? []}
               onOpenDrawer={onOpenDrawer}
+              deleteProducts={deleteProducts}
               categoryEdit={categoryEdit}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
@@ -532,6 +530,23 @@ export const ProductsScreen: React.FC = () => {
             bgColor="#132C45"
             selectedSegments={selectedIds.length}
           />
+        ) : deleteProducts ? (
+          selectedIds?.length > 0 && (
+            <IndividualProductCustomerDeletionFooter
+              selectedIds={selectedIds ?? []}
+              setSelectedIds={() => setSelectedIds([])}
+              updatePreview={() => {}}
+              type={DeleteStatusEnum.PREVIEWPRODUCT}
+              deleteCustomers={() => {
+                onDeleteProducts();
+              }}
+              close={true}
+              closeAction={() => {
+                setDeleteProducts(false);
+                setSelectedIds([]);
+              }}
+            />
+          )
         ) : shareCatalogueOpen ? (
           <CustomFooter
             bgColor={'#132C45'}
@@ -570,14 +585,14 @@ export const ProductsScreen: React.FC = () => {
           toast && (
             <CustomFooter
               left={
-                <Text
+                <span
                   style={{
                     color: theme.text.primary,
                     fontFamily: theme.fontConfig.bold.fontFamily,
                   }}
                 >
                   {`${selectedIds.length} Products Selected`}{' '}
-                </Text>
+                </span>
               }
               right={
                 <Button
@@ -608,6 +623,7 @@ export const ProductsScreen: React.FC = () => {
           )
         )}
       </div>
+
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}
@@ -657,6 +673,7 @@ export const ProductsScreen: React.FC = () => {
         type="success"
         startAdornment={<SVGS.TickDoneCheck />}
       />
+
       {showBulkUploadSuccessModal && (
         <BulkUploadSuccessModal
           entityType="products"

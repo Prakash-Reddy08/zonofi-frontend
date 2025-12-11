@@ -1,6 +1,6 @@
 import {
   ChatActionType,
-  ImageFileExtentions,
+  ImageFileExtensions,
   isWeb,
   MessageActionValue,
   WidgetMessageEnvelope,
@@ -121,8 +121,8 @@ export const useGetMessageActionsMap = (envelope: WidgetMessageEnvelope) => {
     ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
-      ? 'application/pdf'
-      : `image/${media[0]?.cntType}`
+        ? 'application/pdf'
+        : `image/${media[0]?.cntType}`
     : '';
 
   const onParseFileSuccess = (text: string) => {
@@ -223,7 +223,7 @@ export const useGetMessageActionsMap = (envelope: WidgetMessageEnvelope) => {
           (x) =>
             x.cntType?.includes('image') ||
             x.cntType?.includes('pdf') ||
-            ImageFileExtentions.includes(x.cntType)
+            ImageFileExtensions.includes(x.cntType)
         ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
     },

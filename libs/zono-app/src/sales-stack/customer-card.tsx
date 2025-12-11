@@ -28,6 +28,7 @@ import { SVGS } from '../assets';
 import { formatAddress, getFormattedName } from '../helpers';
 import { InviteUserType } from '../types';
 import { Strings } from '../locales';
+import { getCurrencySign } from '@zonofi/common';
 
 interface Props {
   index?: number;
@@ -276,10 +277,9 @@ export const CustomerCard: React.FC<Props> = ({
                     globalStyles.ttHovesMedium12,
                     { color: colors['lightTheme'].textPrimaryGrey },
                   ]}
-                >{`${Strings.RUPEE_X.replace(
-                  'X',
-                  data?.DueAmount.toLocaleString()
-                )} Outstanding`}</Text>
+                >
+                  {`${getCurrencySign()} ${data?.DueAmount.toLocaleString()} ${Strings.OUTSTANDING}`}
+                </Text>
               )}
               {data?.latestOrderDate && (
                 <Text

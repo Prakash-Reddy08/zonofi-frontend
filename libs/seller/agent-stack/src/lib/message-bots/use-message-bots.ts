@@ -20,7 +20,11 @@ export const useMessageBots = () => {
   const searchText = useAppSelector(getSearchKey);
   const token = useAppSelector(getToken);
   const refreshToken = useAppSelector(getRefreshToken);
-  const tabs = ['Default', 'Custom Flows'];
+  // const tabs = ['Default', 'Custom Flows'];
+  const tabs = [
+    { tabName: 'Default', tabWidth: 100 },
+    { tabName: 'Custom Flows', tabWidth: 130 },
+  ];
   const queryTab = params.get('tab');
   const [selectedTab, setSelectedTab] = useState(0);
 

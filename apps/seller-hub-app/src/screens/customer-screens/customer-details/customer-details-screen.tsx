@@ -9,7 +9,7 @@ import {
   useExcludeCustomers,
   useCustomerDetails,
 } from '@zonofi/seller-hub';
-import { ScreenWrapper } from '../../../layout';
+import { ScreenWrapper } from '../../layout';
 
 export const CustomerDetailsScreen: React.FC = () => {
   const {

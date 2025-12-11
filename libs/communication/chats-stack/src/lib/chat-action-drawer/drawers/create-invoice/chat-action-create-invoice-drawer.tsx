@@ -32,7 +32,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
 import { ChatActionCardSkeleton } from '../../cards';
-import { ChatActionCreateInvoiceForm } from './chat-action-create-invoice-form';
+import {
+  ChatActionCreateInvoiceForm,
+  threadUploadInvoiceintitalProps,
+} from './chat-action-create-invoice-form';
 import { ChatActionCreateInvoiceEdit } from './chat-action-create-invoice-edit';
 import { COMMS_SVGS } from '../../../assets';
 import './chat-action-create-invoice-drawer.scss';
@@ -59,32 +62,6 @@ interface InvoiceLine extends LineData {
   editedQty?: number;
   editedAmt?: number;
 }
-
-export const threadUploadInvoiceintitalProps = {
-  orderNumbers: [],
-  invoiceNumber: '',
-  invoiceAmount: '',
-  invoiceDate: new Date()?.toISOString(),
-  dueDate: '',
-  disableAmount: false,
-  note: '',
-  SenderPhoneNumber: '',
-  ShipToPhoneNumber: '',
-  SenderGstin: '',
-  buyersOrderNo: '',
-  deliveryNote: '',
-  deliveryNoteDate: '',
-  destination: '',
-  dispatchDocNo: '',
-  dispatchedThrough: '',
-  eWayBillNumber: '',
-  irn: '',
-  motorVehicleNo: '',
-  otherReferences: '',
-  paymentStatus: '',
-  termsOfDelivery: '',
-  totalAmount: '',
-};
 
 const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
@@ -536,6 +513,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             docNumber: invoiceDetails?.invoiceNumber,
             inviteId: actionDrawer?.customerId,
             description: invoiceDetails?.note,
+            channelId: currentChannel?.id,
             orderIds: [fetchOrderDetailsResponse?.data?.id],
             itemList: itemList,
             isVersionTwo: true,
@@ -568,6 +546,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             invoiceAmount: Number(
               invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
             ),
+            channelId: currentChannel?.id,
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -591,6 +570,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             invoiceAmount: Number(
               invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
             ),
+            channelId: currentChannel?.id,
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -630,6 +610,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             invoiceAmount: Number(
               invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
             ),
+            channelId: currentChannel?.id,
             invoiceDate: invoiceDetails?.invoiceDate,
             dueDate: invoiceDetails?.dueDate,
             docNumber: invoiceDetails?.invoiceNumber,
@@ -690,6 +671,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         invoiceAmount: Number(
           invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
         ),
+        channelId: currentChannel?.id,
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,
@@ -708,6 +690,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         invoiceAmount: Number(
           invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
         ),
+        channelId: currentChannel?.id,
         invoiceDate: invoiceDetails?.invoiceDate,
         dueDate: invoiceDetails?.dueDate,
         docNumber: invoiceDetails?.invoiceNumber,

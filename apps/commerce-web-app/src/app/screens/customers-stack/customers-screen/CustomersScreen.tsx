@@ -16,8 +16,10 @@ import {
   CustomerSegmentDrawer,
   CustomHeader,
   HeaderFeatures,
+  IndividualProductCustomerDeletionFooter,
   MultiToast,
   Toast,
+  triggerToastMessage,
 } from '@zonofi/seller-design-system';
 import { ToastType } from '@zonofi/commerce-design-system';
 import {
@@ -65,10 +67,13 @@ import {
   ColumnKey,
   updateMultipleColumnsState,
   getTourDataFromFirbase,
+  updateTourItemsThroughNormalFlow,
+  useGetIsUserPermitted,
+  DeleteStatusEnum,
+  useLazyDataFlushQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
-  Avatar,
   CFA_COMMERCE_APP_ROUTES,
   EmptyViewNew,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -84,14 +89,10 @@ import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import { CfaSelectionModal, getSelectedPaths } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
-import {
-  useGetIsUserPermitted,
-  useUserViewPreferenceUtils,
-} from '@zonofi/seller-utilities';
+import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
-import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
   sortBy: string;
@@ -172,6 +173,7 @@ const Customers: React.FC = () => {
   const [bulkInvite, setBulkInvite] = useState(false);
   const [assignSegments, setAssignSegments] = useState(false);
   const [removeSegments, setRemoveSegments] = useState(false);
+  const [removeCustomers, setRemoveCustomers] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
   const [segmentDrawerType, setSegmentDrawerType] = useState<
@@ -185,6 +187,8 @@ const Customers: React.FC = () => {
   const cfaSelectCustomerConfig = useAppSelector(
     getConfigByTableKey('cfaSelectCustomer')
   );
+  const [deleteSelectedCustomer, deleteSelectedCustomerResponse] =
+    useLazyDataFlushQuery();
 
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
@@ -371,13 +375,19 @@ const Customers: React.FC = () => {
   React.useEffect(() => {
     if (
       searchText.length === 0 &&
-      !getUserViewPreferenceResponse?.isUninitialized &&
-      !getUserViewPreferenceResponse?.isFetching
+      // !getUserViewPreferenceResponse?.isUninitialized &&
+      // !getUserViewPreferenceResponse?.isFetching &&
+      response?.data?.totalCount !== totalCount
     ) {
       setIsSearchShow(false);
       buildData();
     }
-  }, [searchText, getUserViewPreferenceResponse]);
+  }, [
+    searchText,
+    // getUserViewPreferenceResponse,
+    response?.data?.totalCount,
+    totalCount,
+  ]);
 
   React.useEffect(() => {
     updatePreferences({
@@ -415,6 +425,22 @@ const Customers: React.FC = () => {
       dispatch(updateSearchActive(false));
     };
   }, []);
+  React.useEffect(() => {
+    if (deleteSelectedCustomerResponse?.isSuccess) {
+      triggerToastMessage({
+        message: `${selectedRows?.length} Customers deleted scuccessfully`,
+        type: 'success',
+      });
+      setSelectedRows([]);
+    } else if (deleteSelectedCustomerResponse?.isError) {
+      triggerToastMessage({
+        message: `Customers deletion failed`,
+        type: 'error',
+      });
+      setSelectedAction('');
+      setRemoveCustomers(false);
+    }
+  }, [deleteSelectedCustomerResponse]);
 
   const onboardingStatus =
     appliedFilters?.listInputItem &&
@@ -597,6 +623,20 @@ const Customers: React.FC = () => {
     }
   };
 
+  const onDeleteCustomers = async () => {
+    const paramsPayload = {
+      type: 'SELECTIVECUSTOMERS',
+      sellerWorkspaceId: workspaceId,
+    };
+    deleteSelectedCustomer({
+      body: {
+        inviteIds: selectedRows.map((item) => item.id) ?? [] ?? [],
+      },
+      params: paramsPayload,
+    });
+    dispatch(updateSearchKey(''));
+  };
+
   const getCustomerSearchList = async (eventType) => {
     setIsLoading(true);
     const payloadObj = {
@@ -740,12 +780,13 @@ const Customers: React.FC = () => {
         ...selectedConfig,
         checkBox: {
           ...selectedConfig?.checkBox,
-          isCheckboxField: bulkInvite || assignSegments || removeSegments,
+          isCheckboxField:
+            bulkInvite || assignSegments || removeSegments || removeCustomers,
         },
       };
       setUpdatedColumnConfig(updatedConfig);
     }
-  }, [bulkInvite, assignSegments, removeSegments]);
+  }, [bulkInvite, assignSegments, removeSegments, removeCustomers]);
 
   const goToUploadOrder = () => {
     setPopup(false);
@@ -1138,10 +1179,10 @@ const Customers: React.FC = () => {
               isLedgerFlow)
               ? 'cfaSelectCustomer'
               : cfaView
-              ? 'cfaCustomers'
-              : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
-              ? 'cfaSelectCustomer'
-              : 'customers',
+                ? 'cfaCustomers'
+                : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
+                  ? 'cfaSelectCustomer'
+                  : 'customers',
           toggleColumns: columnsData,
         })
       );
@@ -1159,20 +1200,18 @@ const Customers: React.FC = () => {
   }, [currentTourStepIndex, isTourActive]);
 
   useEffect(() => {
-    if (
-      (response?.isSuccess && response?.data?.customers) ||
-      (isSearchShow &&
-        customerSearchEnterListRes?.isSuccess &&
-        customerSearchEnterListRes?.data?.customers)
-    ) {
-      console.log('calling getCustomerOutstanding');
+    const shouldCall =
+      response?.isSuccess ||
+      (isSearchShow && customerSearchEnterListRes?.isSuccess);
+
+    if (shouldCall) {
       getCustomerOutstanding();
     }
-  }, [response, customerSearchEnterListRes, isSearchShow]);
-
-  useEffect(() => {
-    console.log('customerOutstandingResponse', customerOutstandingResponse);
-  }, [customerOutstandingResponse]);
+  }, [
+    response?.isSuccess,
+    customerSearchEnterListRes?.isSuccess,
+    isSearchShow,
+  ]);
 
   useEffect(() => {
     if (!isTourActive)
@@ -1238,10 +1277,10 @@ const Customers: React.FC = () => {
                 (isCfaReturnsToManualOrUploadReturnFlow
                   ? 'Find customer & create return'
                   : isCfaOrdersToManualOrderFlow
-                  ? 'Find Customer & add to cart'
-                  : isLedgerFlow
-                  ? 'Select Customer & Go to Ledger'
-                  : ''),
+                    ? 'Find Customer & add to cart'
+                    : isLedgerFlow
+                      ? 'Select Customer & Go to Ledger'
+                      : ''),
             }}
             tabs={{
               setSelectedTab: (e) => {
@@ -1336,6 +1375,7 @@ const Customers: React.FC = () => {
                       setAssignSegments={setAssignSegments}
                       setBulkInvite={setBulkInvite}
                       setRemoveSegments={setRemoveSegments}
+                      setRemoveCustomers={setRemoveCustomers}
                       isOpenDrawer={isOpenDrawer}
                       onClickDownloadHistory={() => {
                         setIsOpenDownloads(true);
@@ -1344,8 +1384,8 @@ const Customers: React.FC = () => {
                     />,
                   ]
                 : loggedInUser !== 'distributor'
-                ? []
-                : []
+                  ? []
+                  : []
             }
           />
           <AppliedSmartFilterView
@@ -1452,6 +1492,8 @@ const Customers: React.FC = () => {
               setBulkInvite={setBulkInvite}
               setAssignSegments={setAssignSegments}
               setRemoveSegments={setRemoveSegments}
+              setRemoveCustomers={setRemoveCustomers}
+              removeCustomers={removeCustomers}
               assignSegments={assignSegments}
               removeSegments={removeSegments}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
@@ -1470,6 +1512,7 @@ const Customers: React.FC = () => {
                 setSelectedAction('');
                 setAssignSegments(false);
                 setRemoveSegments(false);
+                setRemoveCustomers(false);
               }}
               setSelectedAction={setSelectedAction}
               selectedRows={selectedRows}
@@ -1593,6 +1636,21 @@ const Customers: React.FC = () => {
               showButton: false,
             },
           ]}
+        />
+      )}
+      {removeCustomers && selectedRows?.length > 0 && (
+        <IndividualProductCustomerDeletionFooter
+          selectedIds={selectedRows ?? []}
+          setSelectedIds={() => setSelectedRows([])}
+          updatePreview={() => {}}
+          type={DeleteStatusEnum.PREVIEWCUSTOMER}
+          deleteCustomers={() => {
+            onDeleteCustomers();
+          }}
+          close={true}
+          closeAction={() => {
+            setSelectedRows([]);
+          }}
         />
       )}
       {showBulkUploadSuccessModal && (

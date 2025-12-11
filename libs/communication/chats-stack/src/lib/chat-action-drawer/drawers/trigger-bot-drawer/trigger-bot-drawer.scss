@@ -1,0 +1,196 @@
+.message-bots-default-setting {
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  flex: 1;
+  overflow: hidden;
+  margin: 8px;
+
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid #d9d9d9;
+
+    &-title {
+      display: flex;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    &-btns {
+      display: flex;
+      gap: 12px;
+    }
+  }
+
+  &-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    overflow: auto;
+    margin: 25px 0;
+
+    &-container {
+      width: 50%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .settings-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    &-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+
+      &-item {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+
+        &-delete {
+          cursor: pointer;
+        }
+
+        &-inputs {
+          display: flex;
+          flex: 1;
+          gap: 6px;
+        }
+
+        &-drag {
+          cursor: grab;
+        }
+        .dragging {
+          cursor: grabbing;
+        }
+      }
+    }
+    &-add-condition-btn {
+      width: max-content;
+    }
+    &-schedule {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    &-recurrence {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 24px;
+      &-start-date,
+      &-repeat-every {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-end;
+        gap: 16px;
+      }
+    }
+    &-audience-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    &-audience-tag {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background-color: #ebf6fd;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+
+      img {
+        cursor: pointer;
+      }
+    }
+    &-audience-contents {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+  }
+
+  &-options-menu {
+    padding: 8px 0;
+    border-radius: 8px;
+    min-width: 300px;
+    box-shadow: 0px 1px 16px #00000029;
+
+    .item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 8px 12px;
+      cursor: pointer;
+
+      &:hover {
+        background: #e0f2ff;
+      }
+    }
+  }
+}
+
+.custom-bot-setting-divider {
+  height: 1px;
+  background-color: #d9d9d9;
+}
+
+.empty-audience-state {
+  color: #595959;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.operator-section {
+  display: flex;
+  align-items: center;
+  .divider {
+    height: 1px;
+    background-color: #d9d9d9;
+    flex: 1;
+  }
+}
+
+.message-bot-custom-setting-toast {
+  position: fixed;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  top: 8%;
+  border-radius: 4px;
+  padding: 16px 32px;
+  gap: 4px;
+  display: flex;
+  align-items: center;
+  background-color: #1f1f1f;
+  box-shadow: 0px 0px 12px 0px #00000040;
+  span {
+    color: #fff;
+    font-size: 16px;
+  }
+}
+
+.message-bots {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-radius: 4px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.message-bots-header {
+  padding: 0 16px;
+}

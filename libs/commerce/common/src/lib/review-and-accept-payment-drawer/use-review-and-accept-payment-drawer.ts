@@ -7,6 +7,7 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   getUserData,
   getWorkspace,
   getWorkspaceId,
@@ -27,7 +28,6 @@ import {
 } from '@zonofi/chats-common';
 import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { isEmpty } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
 import axios from 'axios';
 import dayjs from 'dayjs';
@@ -158,6 +158,9 @@ export const useReviewAndAcceptPaymentDrawer = ({
     onUpdateValue('paymentRefCode', `${timestamp}`);
   };
 
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const selectedCustomerId = selectedCustomerDetails?.id || customerId;
+
   const onUploadPayment = () => {
     let isCreationAllowed = true;
     if (formData?.paymentRefCode === '') {
@@ -190,7 +193,8 @@ export const useReviewAndAcceptPaymentDrawer = ({
     const payloadObject = {
       sellerWorkspaceId: workspaceId,
       buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
-      inviteId: String(customerId),
+      inviteId: String(selectedCustomerId),
+      channelId: currentChannel?.id || '',
       createdBy: userId,
       paymentDate: convertToUTC(formData?.paymentDate),
       amountPaid: Number(formData?.amountPaid),

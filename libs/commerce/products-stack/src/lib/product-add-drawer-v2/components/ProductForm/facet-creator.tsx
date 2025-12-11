@@ -264,37 +264,39 @@ export const FacetCreator: React.FC<FacetCreatorProps> = ({
                   backgroundColor: '#fff',
                 }}
               />
-              {focusedField.index === index && focusedField.type === 'value' && (
-                <div className="facets-dropdown-options">
-                  {getFilteredOptions('value', facet.value).map((opt) => (
-                    <div
-                      key={opt}
-                      className="facets-dropdown-item primary-font-regular"
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        handleSelect(index, 'value', opt);
-                      }}
-                    >
-                      {opt}
-                    </div>
-                  ))}
-                  {!optionExists('value', facet.value) && facet.value.trim() && (
-                    <div
-                      className="facets-dropdown-item create-option primary-font-regular"
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        handleSelect(index, 'value', facet.value);
-                      }}
-                    >
-                      + Create{' '}
-                      <span className="primary-font-semibold">
-                        "{facet.value}"
-                      </span>{' '}
-                      as facet value
-                    </div>
-                  )}
-                </div>
-              )}
+              {focusedField.index === index &&
+                focusedField.type === 'value' && (
+                  <div className="facets-dropdown-options">
+                    {getFilteredOptions('value', facet.value).map((opt) => (
+                      <div
+                        key={opt}
+                        className="facets-dropdown-item primary-font-regular"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          handleSelect(index, 'value', opt);
+                        }}
+                      >
+                        {opt}
+                      </div>
+                    ))}
+                    {!optionExists('value', facet.value) &&
+                      facet.value.trim() && (
+                        <div
+                          className="facets-dropdown-item create-option primary-font-regular"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            handleSelect(index, 'value', facet.value);
+                          }}
+                        >
+                          + Create{' '}
+                          <span className="primary-font-semibold">
+                            "{facet.value}"
+                          </span>{' '}
+                          as facet value
+                        </div>
+                      )}
+                  </div>
+                )}
             </div>
 
             {canDelete && (

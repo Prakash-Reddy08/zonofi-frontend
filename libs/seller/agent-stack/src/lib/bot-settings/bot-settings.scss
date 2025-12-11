@@ -7,7 +7,8 @@
 .bot-settings {
   @include flexGap(row, 12px);
   overflow: hidden;
-
+  margin: 8px;
+  justify-content: center;
   &-container {
     @include flexGap(column, 8px);
     overflow: auto;
@@ -27,6 +28,11 @@
     &-header {
       @include flexGap(row, 12px);
       align-items: center;
+
+      &.vertical-header {
+        @include flexGap(column, 2px);
+        align-items: flex-start;
+      }
 
       &-text {
         @include flexGap(column, 2px);
@@ -93,6 +99,27 @@
 
         img {
           border-radius: 50px;
+        }
+
+        .upload-logo-btn {
+          width: fit-content;
+          padding: 4px 8px;
+          border-radius: 50px;
+          border: 1px solid #32a7e8;
+          background-color: #ceeaf9;
+          color: #000000;
+        }
+
+        .upload-btn {
+          width: 48px;
+          height: 48px;
+          border-radius: 50px;
+          border: 1px solid #32a7e8;
+          background-color: #ceeaf9;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
         }
       }
 
@@ -166,10 +193,132 @@
       }
     }
 
+    &-horizontal {
+      @include flexGap(row, 12px);
+      align-items: flex-start;
+
+      &-item {
+        @include flexGap(column, 16px);
+        flex: 1;
+
+        &-logo {
+          border-radius: 50px;
+
+          img {
+            border-radius: 50px;
+          }
+
+          .upload-logo-btn {
+            width: fit-content;
+            padding: 4px 8px;
+            border-radius: 50px;
+            border: 1px solid #32a7e8;
+            background-color: #ceeaf9;
+            color: #000000;
+          }
+
+          .upload-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50px;
+            border: 1px solid #32a7e8;
+            background-color: #ceeaf9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+          }
+        }
+
+        &-text {
+          @include flexGap(column, 2px);
+
+          &-heading {
+            color: #000000;
+            font-size: 14px;
+            line-height: 20px;
+          }
+
+          &-description {
+            color: #1f1f1f;
+            font-size: 12px;
+            line-height: 16px;
+          }
+        }
+      }
+
+      &-seperator {
+        width: 1px;
+        height: 100%;
+        background-color: #d9d9d9;
+      }
+    }
+
     &-seperator {
       width: 100%;
       height: 1px;
       background-color: #d9d9d9;
+    }
+
+    &-block {
+      @include flexGap(column, 12px);
+      border-radius: 8px;
+      background-color: #f8f6f7;
+      padding: 12px;
+
+      &-header {
+        @include flexGap(row, 8px);
+        justify-content: space-between;
+        align-items: center;
+
+        &-left {
+          @include flexGap(row, 8px);
+          align-items: center;
+
+          &-circle {
+            width: 18px;
+            height: 18px;
+            border-radius: 50px;
+
+            &.red-circle {
+              background-color: #e44646;
+            }
+
+            &.yellow-circle {
+              background-color: #e49e46;
+            }
+
+            &.green-circle {
+              background-color: #2ed63a;
+            }
+          }
+        }
+
+        &-right {
+          .copy-btn {
+            width: fit-content;
+            color: #262626;
+            background-color: #fdfdff;
+            border-radius: 50px;
+            height: fit-content;
+            padding: 4px 12px;
+
+            &:hover {
+              background-color: #fcfcff;
+            }
+          }
+        }
+      }
+
+      &-script {
+        background-color: #fafbfc;
+        border-radius: 8px;
+        padding: 12px;
+
+        .copy-script {
+          font-size: 14px;
+        }
+      }
     }
   }
 
@@ -207,7 +356,8 @@
         @include flexGap(column, 0px);
         border-radius: 10px;
         border: 0.765px solid #d9d9d9;
-        box-shadow: 0 3.061px 6.123px 2.296px rgba(0, 0, 0, 0.15),
+        box-shadow:
+          0 3.061px 6.123px 2.296px rgba(0, 0, 0, 0.15),
           0 0.765px 2.296px 0 rgba(0, 0, 0, 0.3);
         width: 300px;
         height: 519px;
@@ -290,5 +440,93 @@
         }
       }
     }
+  }
+}
+
+.code-snippet-container {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+
+  font-family: 'Source Code Pro', monospace;
+
+  .code-snippet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #475569;
+  }
+
+  .copy-btn {
+    background: none;
+    border: none;
+    color: #94a3b8; // default (muted gray like ChatGPT)
+    cursor: pointer;
+    gap: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #94a3b8; // bright blue like ChatGPT hover
+    }
+
+    &.copied {
+      color: #94a3b8; // green success color
+      animation: pop 0.2s ease;
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .code-snippet-body {
+    margin: 0;
+    color: #1e293b;
+    white-space: pre-wrap;
+    word-break: break-all;
+
+    code {
+      display: block;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-family: 'Fira Code', 'Source Code Pro', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #334155;
+      overflow-x: auto;
+    }
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.logo-tooltip {
+  @include flexGap(row, 12px);
+
+  &-icon {
+    padding: 2px;
+    border-radius: 2px;
+    cursor: pointer;
   }
 }

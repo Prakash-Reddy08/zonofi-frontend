@@ -1,43 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './accept-payment-screen.scss';
 import {
-  ChipFilters,
+  AcceptPaymentScreenContent,
   DateRangeFilter,
-  EmptyStateView,
-  EndListView,
   FilterButton,
   FilterModal,
-  ListSkeleton,
-  PaymentCard,
-  SpinnerLoader,
-  SVGS,
   useCustomDateRange,
-  usePaymentList,
-  View,
+  useUrlDateRange,
 } from '@zonofi/seller-hub';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { DateRangeState, FilterRoute } from '@zonofi/zono-money-store';
-import { isEmpty } from 'lodash';
 
 export const AcceptPaymentsScreen: React.FC = () => {
-  const {
-    showFilter,
-    showSearch,
-    filterPage,
-    setFilterPage,
-    setShowFilter,
-    setShowSearch,
-    appliedDateRange,
-    chips,
-    paymentsData,
-    onScroll,
-    lastItemRef,
-    isLoading,
-    onPaymentCardPress,
-    isEndOfList,
-  } = usePaymentList();
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
+
+  const [showSearch, setShowSearch] = useState<boolean>(false);
+  const [filterPage, setFilterPage] = useState<string>();
+  const [showFilter, setShowFilter] = useState<boolean>(false);
 
   return (
     <>
@@ -80,36 +61,9 @@ export const AcceptPaymentsScreen: React.FC = () => {
             },
           },
         }}
-        screenProps={{ onScroll }}
+        screenProps={{ disableScroll: true }}
       >
-        {isLoading ? (
-          <ListSkeleton />
-        ) : (
-          <>
-            <ChipFilters sections={chips} />
-            {isEmpty(paymentsData) ? (
-              <EmptyStateView
-                imageSrc={SVGS.NoPaymentIcon}
-                message={'No Payments Found'}
-              />
-            ) : (
-              <>
-                <View className="payment-view-content">
-                  {paymentsData?.map((payment) => (
-                    <PaymentCard
-                      key={payment.id}
-                      item={payment}
-                      onCardPress={onPaymentCardPress}
-                    />
-                  ))}
-                </View>
-                <div ref={lastItemRef} />
-                {!isEndOfList && <SpinnerLoader />}
-                {isEndOfList && <EndListView />}
-              </>
-            )}
-          </>
-        )}
+        <AcceptPaymentScreenContent />
       </BaseLayout>
       <FilterModal
         route={FilterRoute.Payment}

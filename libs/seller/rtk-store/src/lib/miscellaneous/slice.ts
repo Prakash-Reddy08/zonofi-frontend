@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import {
   AppParams,
   Miscellaneous,
@@ -10,8 +10,8 @@ import {
 } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
-import { OrderImportSourceEnum } from '../helpers';
 import { isArray } from 'lodash';
+import { OrderImportSourceEnum } from '../utils/helpers/enum';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 

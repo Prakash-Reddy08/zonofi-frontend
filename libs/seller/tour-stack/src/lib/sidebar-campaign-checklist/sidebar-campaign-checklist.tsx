@@ -97,8 +97,8 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                     isChecklistCompleted(3)
                       ? ' - COMPLETED'
                       : activeTourModuleIndex === 3
-                      ? ' - IN PROGRESS'
-                      : ''
+                        ? ' - IN PROGRESS'
+                        : ''
                   }`}
                 </span>
               )}
@@ -135,8 +135,8 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                           fill: item?.isCompleted
                             ? 'var(--secondary-green-p-g6)'
                             : activeChecklistItemIndex === item?.order
-                            ? '#32A7E8'
-                            : '#8C8C8C',
+                              ? '#32A7E8'
+                              : '#8C8C8C',
                         }}
                         svg={
                           item?.isCompleted

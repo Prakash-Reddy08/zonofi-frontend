@@ -25,7 +25,6 @@ import { cloneDeep, groupBy, isEmpty } from 'lodash';
 import React from 'react';
 import { FlatList, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Checkbox } from './check-box';
 import { isIos } from '@zonofi/common';
 
@@ -49,8 +48,6 @@ export const HeadDivisionSelectionModal = React.forwardRef<
   const searchKey = useAppSelector(getSearchKey);
   const [tempSelectedDiv, setTempSelectedDiv] =
     React.useState<Division>(selectedDivision);
-
-  const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
 
   const isLoading = React.useMemo(() => {
     const res = searchKey ? divisionSearchApiRes : divisionApiRes;
@@ -210,7 +207,6 @@ export const HeadDivisionSelectionModal = React.forwardRef<
       snapPoints={snapPoints}
       enableOverDrag={false}
       enableContentPanningGesture={false}
-      topInset={topInset}
       handleIndicatorStyle={[
         globalStyles.mB12,
         {

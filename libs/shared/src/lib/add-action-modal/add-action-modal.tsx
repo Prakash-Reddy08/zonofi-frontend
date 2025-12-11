@@ -18,7 +18,6 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
   subHeader,
   children,
 }) => {
-  const { theme } = React.useContext(ThemeContext);
   return (
     <Drawer
       open={isOpen}

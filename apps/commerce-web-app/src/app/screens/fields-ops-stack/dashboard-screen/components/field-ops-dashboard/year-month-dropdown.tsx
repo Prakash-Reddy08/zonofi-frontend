@@ -60,7 +60,7 @@ export const YearMonthDropdown: React.FC<YearMonthDropdownProps> = ({
   return (
     <div className="year-month-dropdown-wrapper">
       <div
-        className="year-month-dropdown-button primary-font-regular"
+        className={`year-month-dropdown-button primary-font-regular ${isOpen ? 'open' : ''}`}
         onClick={toggleDropdown}
         ref={calendarRef}
       >
@@ -71,10 +71,10 @@ export const YearMonthDropdown: React.FC<YearMonthDropdownProps> = ({
         />
         {months[selectedMonth]} {selectedYear}
         <img
-          src={isOpen ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
+          src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
           className="icon arrow-icon"
-          width={16}
-          height={16}
+          width={20}
+          height={20}
           alt=""
         />
       </div>

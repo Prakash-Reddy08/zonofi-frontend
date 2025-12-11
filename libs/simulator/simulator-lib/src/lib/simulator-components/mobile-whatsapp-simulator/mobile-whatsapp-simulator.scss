@@ -37,19 +37,15 @@
       border-radius: 50px;
     }
 
-    &-details {
-      @include flexGap(column, 0px);
-
-      .details-heading {
-        font-size: 20px;
-        color: #ffffff;
-        letter-spacing: 0.3px;
-        text-overflow: ellipsis;
-        overflow: hidden;
-        white-space: nowrap;
-        width: 140px;
-        line-height: 22px;
-      }
+    .profile-details-heading {
+      flex: 1;
+      font-size: 20px;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      line-height: 22px;
     }
 
     &-data {

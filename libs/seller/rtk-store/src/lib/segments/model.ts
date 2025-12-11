@@ -1,4 +1,4 @@
-import { SiftScreenEnum } from '../filter';
+import { SiftScreenEnum } from '../filter/model';
 
 export interface GetSegmentListRequest {
   sellerWorkspaceId: string;

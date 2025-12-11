@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getCurrentChannelId,
@@ -12,6 +12,8 @@ import {
   IssueTransactionType,
   ThreadTagListItem,
   getChannelUnreadMesssageCount,
+  GroupSubTypeEnum,
+  GroupTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
@@ -21,22 +23,29 @@ import Popup from 'reactjs-popup';
 interface IThreadsTab {
   tab: ChannelDetails;
   fromActivites?: boolean;
-  size?: number;
-  start?: number;
-  dataChannelId?: string;
 }
 
+/* ------------------ Tag Components ------------------ */
 const ThreadTag: React.FC<ThreadTagListItem> = ({
   text,
   backgroundColor,
   color,
   icon,
+  isMarginTop = false,
+  isMarginBottom = false,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   return (
     <div
-      style={{ backgroundColor, color, ...theme.fontConfig.semiBold }}
-      className="comms-font-size-mini thread-tag"
+      style={{
+        backgroundColor,
+        color,
+        lineHeight: '16px',
+        fontSize: '12px',
+        marginTop: isMarginTop ? '2px' : '0',
+        marginBottom: isMarginBottom ? '2px' : '0',
+      }}
+      className="thread-tag primary-font-regular"
     >
       {icon && <img src={icon} alt="tag-icon" />}
       {text}
@@ -48,17 +57,17 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   tags = [],
 }) => {
   const { theme } = React.useContext(ThemeContext);
-
   if (tags.length === 0) return null;
+
   return (
     <Popup
       trigger={
-        <div
+        <span
           className="more-threads-tags-count comms-font-size-mini"
           style={{ ...theme.fontConfig.semiBold, color: theme.text.primary }}
         >
           {`+ ${tags.length}`}
-        </div>
+        </span>
       }
       on={['hover']}
       closeOnEscape
@@ -75,13 +84,19 @@ const MoreThreadsTags: React.FC<{ tags: ThreadTagListItem[] }> = ({
   );
 };
 
-const ThreadTagsList: React.FC<{ tags: ThreadTagListItem[] }> = ({ tags }) => {
-  const moreTags = useMemo(() => (tags || [])?.slice(2), [tags]);
-
+const ThreadTagsList: React.FC<{
+  conversationTags: ThreadTagListItem[];
+  tags: ThreadTagListItem[];
+}> = ({ conversationTags, tags }) => {
+  let tagsToRender = tags;
+  if (conversationTags && conversationTags.length > 0) {
+    tagsToRender = conversationTags;
+  }
+  const moreTags = useMemo(() => (tagsToRender || []).slice(2), [tagsToRender]);
   return (
     <div className="tags-list">
-      {(tags || []).slice(0, 2).map((item, index) => (
-        <ThreadTag {...item} key={index} />
+      {(tagsToRender || []).slice(0, 2).map((item, index) => (
+        <ThreadTag {...item} key={index} isMarginTop={true} />
       ))}
       {moreTags?.length > 0 && <MoreThreadsTags tags={moreTags} />}
     </div>
@@ -106,10 +121,33 @@ const UnreadMessageCount: React.FC<{ unreadCount: number }> = ({
   );
 };
 
-const TabContents: React.FC<{
-  tab: ChannelDetails;
-  activeTheadTab: ChannelTypeEnum;
-}> = ({ tab }) => {
+/* ------------------ Utility ------------------ */
+const getSubtypeTag = (
+  channelSubType?: string | null
+): ThreadTagListItem | null => {
+  if (!channelSubType) return null;
+  const subtypeMap: Record<string, ThreadTagListItem> = {
+    [GroupSubTypeEnum.CUST]: {
+      text: 'Customer',
+      color: '#00398c',
+      backgroundColor: '#E6F0FF',
+    },
+    [GroupSubTypeEnum.INT]: {
+      text: 'Internal',
+      color: '#1D8459',
+      backgroundColor: '#CCEFE0',
+    },
+    [GroupSubTypeEnum.MKTG]: {
+      text: 'Marketing',
+      color: '#370085',
+      backgroundColor: '#E3D0FF',
+    },
+  };
+  return subtypeMap[channelSubType] || null;
+};
+
+/* ------------------ Thread Row ------------------ */
+const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
   const { theme } = React.useContext(ThemeContext);
   const {
     channelName,
@@ -120,14 +158,59 @@ const TabContents: React.FC<{
     latestMessage = 'No message available',
     latestMessageTimeToken = '0',
     threadTags = [],
+    channelSubType,
+    customerName,
+    customerId,
+    id: threadId,
+    conversationTags,
   } = tab || {};
+
+  console.log(conversationTags, tab, 'conversationTags i am the key');
+
   const unreadMessages = useAppSelector(getChannelUnreadMesssageCount(tab?.id));
   const dateTime = useMemo(
     () => displayDateTime(latestMessageTimeToken, 'short'),
     [latestMessageTimeToken]
   );
+
+  let message, userName;
+  try {
+    const parsedMessage = JSON.parse(latestMessage);
+    if (parsedMessage?.text) {
+      message = parsedMessage.text;
+      userName = parsedMessage.username;
+    }
+  } catch {
+    message = latestMessage;
+    userName = null;
+  }
+
+  const subtypeTag = useMemo(
+    () =>
+      type === ChannelTypeEnum.GROUPTHREAD && channelSubType !== 'CUST'
+        ? getSubtypeTag(channelSubType)
+        : null,
+    [type, channelSubType]
+  );
+
   return (
     <div className="contents-column">
+      {subtypeTag && (
+        <div className="tags-list">
+          <ThreadTag {...subtypeTag} isMarginBottom={true} />
+        </div>
+      )}
+      {channelSubType === GroupSubTypeEnum.CUST && customerName && (
+        <div className="thread-customer-name text-ellipsis primary-font-regular">
+          <Avatar
+            title={customerName || channelName || '#'}
+            id={customerId ?? threadId}
+            size={'2x_mini'}
+            isSquare={true}
+          />
+          {customerName}
+        </div>
+      )}
       <div className="contents-row">
         <div className="contents-column">
           <div
@@ -136,8 +219,9 @@ const TabContents: React.FC<{
                 ? theme.fontConfig.semiBoldRegFW
                 : theme.fontConfig.regular),
               color: theme.text.primary,
+              fontSize: 16,
             }}
-            className="comms-font-size-regular thread-title text-ellipsis"
+            className="thread-title text-ellipsis"
           >
             {channelName || description || '-'}
             {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
@@ -160,11 +244,12 @@ const TabContents: React.FC<{
         <div
           style={{
             ...theme.fontConfig.regular,
-            color: theme.text.tertiary,
+            fontSize: 14,
+            lineHeight: '20px',
           }}
-          className="comms-font-size-small thread-description text-ellipsis"
+          className="thread-description text-ellipsis"
         >
-          {latestMessage}
+          {userName ? `${userName}: ${message}` : message}
         </div>
         <div
           style={{
@@ -176,32 +261,32 @@ const TabContents: React.FC<{
           {dateTime}
         </div>
       </div>
-      {threadTags?.length > 0 && <ThreadTagsList tags={threadTags} />}
+      {((threadTags?.length ?? 0) > 0 ||
+        (conversationTags?.length ?? 0) > 0) && (
+        <ThreadTagsList
+          conversationTags={conversationTags || []}
+          tags={threadTags}
+        />
+      )}
     </div>
   );
 };
 
-const ThreadsTabView: React.FC<IThreadsTab> = ({
-  tab,
-  fromActivites = false,
-  size,
-  start,
-  dataChannelId,
-}) => {
+/* ------------------ Main Item ------------------ */
+export const ThreadsTab: React.FC<IThreadsTab> = React.memo(({ tab }) => {
   const {
     id: threadId,
     channelName,
     description,
     transactionType = IssueTransactionType.UNKNOWN,
     type,
+    channelType,
+    channelSubType,
   } = tab;
-  const currentThread = useAppSelector(getCurrentChannelId);
-  const { getChannelDetails } = useGetChannelDetails({});
 
-  const threadTab = useAppSelector(getThreadTabNavigationValue);
-  const activeTheadTab = fromActivites
-    ? ChannelTypeEnum.ISSUETHREAD
-    : threadTab;
+  const currentThread = useAppSelector(getCurrentChannelId);
+
+  const { getChannelDetails } = useGetChannelDetails({});
 
   const onPress = () => {
     dispatch(closeChatActionDrawer());
@@ -211,34 +296,83 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
 
   return (
     <div
+      data-id={threadId}
       onClick={onPress}
       className={`threads-list-item threads-tab-list-item ${
         threadId === currentThread ? 'selected' : ''
       }`}
-      style={{
-        height: size ? `${size}px` : undefined,
-        transform: start ? `translateY(${start}px)` : undefined,
-      }}
-      data-channel-id={threadId}
     >
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (
-          <Avatar
-            title={channelName || description || threadId || '#'}
-            id={threadId}
-            size={'small'}
-          />
+          <div
+            className="avatar-with-icon"
+            style={{
+              ...(channelSubType === GroupSubTypeEnum.CUST
+                ? { marginRight: '10px' }
+                : {}),
+            }}
+          >
+            <Avatar
+              title={channelName || description || threadId || '#'}
+              id={threadId}
+              size={'small'}
+              isChannel={true}
+              className={
+                channelSubType === GroupSubTypeEnum.CUST ||
+                channelType === 'THG' ||
+                channelType === 'INT' ||
+                channelType === GroupTypeEnum.WAHA ||
+                channelType === GroupTypeEnum.WAGR
+                  ? 'group-thread-avatar'
+                  : 'customer-thread-avatar'
+              }
+              variant={
+                channelSubType === GroupSubTypeEnum.CUST ||
+                channelType === 'THG' ||
+                channelType === 'INT' ||
+                channelType === GroupTypeEnum.WAHA ||
+                channelType === GroupTypeEnum.WAGR
+                  ? 'group'
+                  : 'user'
+              }
+            />
+
+            {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
+              <div className="avatar-icon-badge">
+                <img
+                  src={
+                    channelSubType === 'THG' || channelSubType === 'BROD'
+                      ? SHARED_SVGS.ZotokCircle
+                      : ChatSVGS.WhatsappIcon
+                  }
+                  alt="status"
+                />
+              </div>
+            )}
+
+            {channelType === GroupTypeEnum.WAHA &&
+              channelSubType === GroupSubTypeEnum.CUST && (
+                <div className={`avatar-icon-badge waha`}>
+                  <img
+                    src={ChatSVGS.WhatsappWhiteBorder}
+                    alt="status"
+                    className="waha-icon"
+                  />
+                </div>
+              )}
+          </div>
         ) : (
           <img
-            src={IssueAvatarMap?.[transactionType]}
+            src={
+              IssueAvatarMap?.[transactionType || IssueTransactionType.UNKNOWN]
+            }
             alt={`${transactionType} avatar`}
             className="threads-tab-issue-thread-avatar"
           />
         )}
-        <TabContents tab={tab} activeTheadTab={activeTheadTab} />
+
+        <TabContents tab={tab} />
       </div>
     </div>
   );
-};
-
-export const ThreadsTab = React.memo(ThreadsTabView);
+});

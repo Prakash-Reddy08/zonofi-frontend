@@ -555,24 +555,24 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
               : 'DD-MM-YY'
           ).format('DD/MM/YYYY')
         : reformedItem?.manufacturingDate?.includes('/')
-        ? dayjs(
-            reformedItem?.manufacturingDate,
-            reformedItem?.manufacturingDate?.length > 8
-              ? 'DD/MM/YYYY'
-              : 'DD/MM/YY'
-          ).format('DD/MM/YYYY')
-        : reformedItem?.manufacturingDate;
+          ? dayjs(
+              reformedItem?.manufacturingDate,
+              reformedItem?.manufacturingDate?.length > 8
+                ? 'DD/MM/YYYY'
+                : 'DD/MM/YY'
+            ).format('DD/MM/YYYY')
+          : reformedItem?.manufacturingDate;
       const expDate = reformedItem?.expiryDate?.includes('-')
         ? dayjs(
             reformedItem?.expiryDate,
             reformedItem?.expiryDate?.length > 8 ? 'DD-MM-YYYY' : 'DD-MM-YY'
           ).format('DD/MM/YYYY')
         : reformedItem?.expiryDate?.includes('/')
-        ? dayjs(
-            reformedItem?.expiryDate,
-            reformedItem?.expiryDate?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
-          ).format('DD/MM/YYYY')
-        : reformedItem?.expiryDate;
+          ? dayjs(
+              reformedItem?.expiryDate,
+              reformedItem?.expiryDate?.length > 8 ? 'DD/MM/YYYY' : 'DD/MM/YY'
+            ).format('DD/MM/YYYY')
+          : reformedItem?.expiryDate;
       const cfaMOQs = isString(reformedItem?.minOrderQuantity)
         ? reformedItem?.minOrderQuantity
             ?.split(',')

@@ -1,13 +1,11 @@
 import React, { Ref, forwardRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import BottomSheet, {
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import {
   getBottomTabBarHeight,
   useAppSelector,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { BlurBackground, Text } from '../common';
@@ -15,7 +13,6 @@ import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { InviteUserType } from '../types';
 import { Strings } from '../locales';
-import { useGetIsUserPermitted } from '../hooks';
 
 interface MoreOptionBottomSheetModalProps {
   onChange: (index: number) => void;
@@ -33,6 +30,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
       () => bottomTabBarHeight,
       [bottomTabBarHeight]
     );
+
     const {
       onChange,
       navigation,
@@ -40,13 +38,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
       onBackDropClick,
       onAddCustomerModal,
     } = props;
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const Blur = React.useCallback(() => {
       return backdrop && <BlurBackground onPress={onBackDropClick} />;
@@ -125,10 +116,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
       <BottomSheet
         ref={ref}
         index={-1}
-        //@ts-ignore
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         style={[globalStyles.shadowEffect]}
         bottomInset={bottomInsets}
         onChange={onChange}
@@ -139,7 +126,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
         backgroundStyle={{ backgroundColor: colors['lightTheme'].transparent }}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
           style={[globalStyles.mB100, globalStyles.alignItemsCenter]}
         >
           <View
@@ -148,7 +134,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
                 globalStyles.flex1,
                 globalStyles.flexColAlFlexStartJcCenter,
                 globalStyles.borderRd6,
-                globalStyles.mB30,
+                globalStyles.mB36,
                 globalStyles.pV8,
                 {
                   backgroundColor: colors['lightTheme'].white,

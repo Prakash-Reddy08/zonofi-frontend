@@ -1,0 +1,60 @@
+.bot-avtar-font {
+  font-size: 10px !important;
+}
+
+.trigger-bot-header {
+  .header-section {
+    margin-block: 4px;
+    padding-left: 18px;
+    padding-right: 24px;
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    width: -webkit-fill-available;
+    .header-content {
+      display: flex;
+      flex-direction: column;
+      .title {
+        font-size: 12px;
+        line-height: 20px;
+        letter-spacing: -0.12px;
+        color: #676769;
+        display: flex;
+        align-items: center;
+      }
+      .customer {
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+      }
+    }
+    .bot-header-right {
+      display: flex;
+      align-items: center;
+      .trigger-bot-button {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        border-width: 1px;
+        border-radius: 4px;
+        border-style: solid;
+        width: 80px;
+        background-color: #32a7e8;
+        border-color: transparent;
+        margin-right: 12px;
+        cursor: pointer;
+        .edit-bot-text {
+          color: #fff;
+          font-size: 16px;
+          margin-bottom: 3px;
+        }
+      }
+      .header-close {
+        display: flex;
+        gap: 12px;
+      }
+    }
+  }
+}

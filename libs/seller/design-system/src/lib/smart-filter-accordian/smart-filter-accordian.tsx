@@ -22,10 +22,10 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
   return (
     <View style={{ flexDirection: 'column', height: 'auto' }}>
       <View
-        style={{
-          flexDirection: 'column',
-          flexWrap: 'wrap',
-        }}
+      // style={{
+      //   flexDirection: 'column',
+      //   flexWrap: 'wrap',
+      // }}
       >
         {list?.map((item, index) => (
           <>
@@ -57,6 +57,7 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                       ? 'rgb(52, 53, 62)'
                       : theme.primary,
                     padding: 0,
+                    paddingRight: 8,
                   }}
                   // right={() => (
                   //   <Icon
@@ -108,8 +109,8 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                         {item.title === 'status '
                           ? 'Status'
                           : item?.title === 'CFAs'
-                          ? item?.title
-                          : startCase(lowerCase(item.title))}
+                            ? item?.title
+                            : startCase(lowerCase(item.title))}
                       </View>
                     }
                     titleStyle={[
@@ -131,6 +132,7 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                             : theme.primary
                           : theme.filter.header,
                       padding: 0,
+                      paddingRight: 8,
                     }}
                     right={() => (
                       <Icon
@@ -172,9 +174,10 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
+    width: '96%',
     flexDirection: 'row',
     flexWrap: 'wrap',
+    margin: 'auto',
   },
   titleStyle: {
     fontSize: 14,

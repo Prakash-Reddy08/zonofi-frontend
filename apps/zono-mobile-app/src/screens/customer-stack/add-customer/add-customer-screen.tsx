@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   CustomerStackNavProps,
@@ -22,17 +22,28 @@ import {
 import {
   isIos,
   emailValidate,
-  mobileNumberValidate,
   nameLenValidation,
   valueRequired,
+  mobileWithCodeValidate,
+  onlyDigits,
+  getPhoneMaxLength,
 } from '@zonofi/common';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { CountryObject } from '@zonofi/i18n';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
 > = ({ navigation, route }) => {
   const { subHeaderText } = useGetHeaderText();
   const inputRef = useRef<AnimatedTextInputRef>(null);
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
+    name: 'India',
+    flag: '🇮🇳',
+    code: 'IN',
+    dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
+  });
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -58,10 +69,9 @@ export const AddCustomerScreen: React.FC<
         key: 'mobile',
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
-        prefix: '+91',
-        validationRules: [valueRequired, mobileNumberValidate],
-        maxLength: 10,
+        validationRules: [valueRequired, mobileWithCodeValidate],
         placeholder: Strings.ENTER_MOBILE_NUMBER,
+        validateInput: onlyDigits,
       },
       {
         key: 'customerCode',
@@ -75,13 +85,13 @@ export const AddCustomerScreen: React.FC<
         label: `${Strings.EMAIL_ID}`,
         keyboardType: InputKeyboardType.EMAIL,
         validationRules: [emailValidate],
-        placeholder: 'Enter Email Id',
+        placeholder: Strings.ENTER_EMAIL_ID,
       },
       {
         key: 'address',
         label: `${Strings.ADDRESS}`,
         keyboardType: InputKeyboardType.TEXT,
-        placeholder: 'Enter Address',
+        placeholder: Strings.ENTER_ADDRESS,
         requireCount: true,
         maxLength: 255,
         multiline: true,
@@ -102,6 +112,7 @@ export const AddCustomerScreen: React.FC<
 
   const validateCustomerForm = (): boolean => {
     const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
+    const maxMobileDigits = getPhoneMaxLength();
 
     return (
       !contactName ||
@@ -109,7 +120,7 @@ export const AddCustomerScreen: React.FC<
       !companyName ||
       companyName.length < 3 ||
       !mobile ||
-      mobile.length < 10 ||
+      mobile.length < maxMobileDigits ||
       !customerCode
     );
   };
@@ -145,7 +156,6 @@ export const AddCustomerScreen: React.FC<
           extraScrollHeight={20}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          // contentContainerStyle={[globalStyles.flexGrow1, globalStyles.p16]}
         >
           <View
             style={[
@@ -173,9 +183,10 @@ export const AddCustomerScreen: React.FC<
                     onValidateError(isValid, item.key);
                   }
                 }}
+                needCountryCode={item.key === 'mobile'}
                 placeholder={item?.placeholder}
                 placeholderTextColor={colors['lightTheme'].ashGray}
-                textInputheight={isIos() ? 28 : 50}
+                textInputheight={isIos() ? 28 : 47}
                 maxLength={item?.maxLength}
                 containerStyle={[
                   globalStyles.width100,
@@ -186,7 +197,6 @@ export const AddCustomerScreen: React.FC<
                 ]}
                 keyboardType={item.keyboardType}
                 displayError={true}
-                prefix={item?.prefix || ''}
                 prefixTextStyle={[
                   globalStyles.ttHovesMedium16,
                   { color: colors['lightTheme'].textPrimary },
@@ -205,6 +215,11 @@ export const AddCustomerScreen: React.FC<
                 needErrorIcon
                 requireCount={item.requireCount}
                 multiline={item.multiline}
+                validateInput={
+                  item.key === 'mobile' ? item.validateInput : undefined
+                }
+                selectedCountry={selectedCountry}
+                setSelectedCountry={setSelectedCountry}
               />
             ))}
             <TouchableEvent

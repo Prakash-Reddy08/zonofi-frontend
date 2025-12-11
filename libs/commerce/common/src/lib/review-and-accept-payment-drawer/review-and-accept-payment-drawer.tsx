@@ -15,6 +15,7 @@ import { useReviewAndAcceptPaymentDrawer } from './use-review-and-accept-payment
 import {
   getChatActionDrawer,
   getCurrentChannel,
+  InvoiceStatusEnum,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
@@ -119,6 +120,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
               uploadError={uploadError}
               selectedUploadedFileDetails={selectedUploadedFileDetails}
               onPaymentProofClose={onPaymentProofClose}
+              type={formData?.status as InvoiceStatusEnum}
             />
           )}
           <div className="review-and-accept-payment-drawer-body">
@@ -133,19 +135,23 @@ export const ReviewAcceptPaymentDrawer: React.FC<
             ) : (
               <div className="review-and-accept-payment-drawer-body-section">
                 <div className="review-and-accept-payment-drawer-body-section-container">
-                  <PaymentProofUpload
-                    onUploadClick={onUpload}
-                    uploadedFileDetails={uploadedFileDetails}
-                    parseFile={parseFile}
-                    setSelectedUploadedFileDetails={
-                      setSelectedUploadedFileDetails
-                    }
-                    selectedUploadedFileDetails={selectedUploadedFileDetails}
-                    onPaymentProofClick={onPaymentProofClick}
-                    deleteFile={deleteFile}
-                    parsedFile={parsedFile}
-                    files={files}
-                  />
+                  {(formData?.status !== InvoiceStatusEnum.PAYMENT_PENDING ||
+                    files?.length > 0) && (
+                    <PaymentProofUpload
+                      onUploadClick={onUpload}
+                      uploadedFileDetails={uploadedFileDetails}
+                      parseFile={parseFile}
+                      setSelectedUploadedFileDetails={
+                        setSelectedUploadedFileDetails
+                      }
+                      selectedUploadedFileDetails={selectedUploadedFileDetails}
+                      onPaymentProofClick={onPaymentProofClick}
+                      deleteFile={deleteFile}
+                      parsedFile={parsedFile}
+                      files={files}
+                      type={formData?.status as InvoiceStatusEnum}
+                    />
+                  )}
                   <PaymentDetails
                     formData={formData}
                     onUpdateValue={onUpdateValue}
@@ -169,6 +175,9 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                     isConfirming={isConfirming}
                     isCreate={isCreate}
                     onUploadPayment={onUploadPayment}
+                    isDisable={
+                      formData?.status === InvoiceStatusEnum.PAYMENT_PENDING
+                    }
                   />
                 )}
               </div>

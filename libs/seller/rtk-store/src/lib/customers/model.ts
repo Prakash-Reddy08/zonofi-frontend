@@ -369,6 +369,7 @@ export enum CustomerActions {
   BeatPlans = `Beat Plans`,
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
+  RemoveCustomers = 'Remove Customers',
   SyncFromWhatApp = 'Sync from WhatsApp',
 }
 
@@ -398,7 +399,7 @@ export interface CustomerData {
   businessPAN?: string;
   distributorCode: string;
   postalCode?: string;
-  physicalAddress?: string;
+  physicalAddress?: any;
   companyName: string;
   stateId?: string;
   countryId?: string;

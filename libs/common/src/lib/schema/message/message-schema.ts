@@ -5,10 +5,10 @@ import { orderSchema } from './order-message';
 import {
   messageTemplateSchema,
   noIntentTemplateSchema,
+  sendMsgTemplateSchema,
 } from './template-schema';
 import { invoiceSchema } from './invoice-message';
 import { paymentSchema } from './payment-schema';
-import { pngcmSchema } from './pngcm-schema';
 import { invoiceListItemSchema } from './list-message-schema';
 import { campaignSchema } from './campaign-schema';
 import { interactiveSchema } from './interactive-template-schema';
@@ -76,6 +76,18 @@ export const mediaSchema = z.object({
   waConfigId: z.string().optional(),
 });
 
+export const contactSchema = z.object({
+  displayName: z.string().optional(),
+  vcard: z.string().optional(),
+  phoneNumber: z.string().optional(),
+});
+
+export const locationSchema = z.object({
+  thumbnail: z.string().optional(),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+});
+
 export const textSchema = z.string();
 
 export const msgReferenceSchema = z.object({
@@ -116,7 +128,6 @@ const messagePayloadSchema = (
     fileUrl: z.string().optional(),
     rFor: z.string().optional(),
     isZoey: z.boolean().optional(),
-    pn_gcm: pngcmSchema.optional(),
     sType: messageTypeSchema.optional(),
     inviteId: z.string().optional(),
     conversation: z.object({ id: z.string() }).optional(),
@@ -156,6 +167,8 @@ const messagePayloadSchema = (
     formAnswerId: z.string().optional(),
     formId: z.string().optional(),
     actionBy: userSchema.optional(),
+    contact: contactSchema.optional(),
+    location: locationSchema.optional(),
   });
 
 export const messagePayload = z.union([
@@ -209,6 +222,10 @@ export const messagePayload = z.union([
   }),
   messagePayloadSchema(z.undefined(), contactTemplateSchema).extend({
     type: z.literal(MessageType.CONTACTS),
+    intent: messageTypeSchema.optional(),
+  }),
+  messagePayloadSchema(z.undefined(), sendMsgTemplateSchema).extend({
+    type: z.literal(MessageType.WHATSAPP_TEMPLATE),
     intent: messageTypeSchema.optional(),
   }),
   messagePayloadSchema(z.undefined()).extend({

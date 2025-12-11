@@ -1,7 +1,17 @@
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 import { NavigationService } from './navigation-service';
 import { ZONOAPPROUTES } from '../constants';
-import messaging from '@react-native-firebase/messaging';
+
+import { getApp } from '@react-native-firebase/app';
+import {
+  getMessaging,
+  onMessage,
+  getInitialNotification,
+  onNotificationOpenedApp,
+  registerDeviceForRemoteMessages,
+  isDeviceRegisteredForRemoteMessages,
+} from '@react-native-firebase/messaging';
+
 import { ImportSourceEnum } from '../types';
 import {
   dispatch,
@@ -10,6 +20,10 @@ import {
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import { InteractionManager } from 'react-native';
+
+// ⚡ create app + messaging instances
+const app = getApp();
+const messaging = getMessaging(app);
 
 export const useNotificationServices = () => {
   // Create a notification channel
@@ -24,7 +38,7 @@ export const useNotificationServices = () => {
     });
   };
 
-  // Display a notification to the user
+  // Display a notification
   const displayNotification = async (
     title: string,
     body: string,
@@ -52,7 +66,7 @@ export const useNotificationServices = () => {
     }
   };
 
-  // Navigate to the order detail screen
+  // Navigate to order detail
   const navigateToOrderDetailScreen = (
     workspaceId?: string | number | object,
     orderId?: string | number | object,
@@ -84,10 +98,20 @@ export const useNotificationServices = () => {
     });
   };
 
-  // Handle the action when a notification is pressed
+  // Handle press action
   const handleNotificationPress = (data: any) => {
     if (data?.status) {
       navigateToOrdersList(data.status);
+    }
+
+    if (data?.conversationId) {
+      NavigationService.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
+        params: {
+          conversationId: data?.conversationId,
+          isNotification: true,
+        },
+      });
     }
 
     if (typeof data?.id === 'string' || typeof data?.orderId === 'string') {
@@ -114,7 +138,7 @@ export const useNotificationServices = () => {
     }
   };
 
-  // Set up an event listener for foreground notifications
+  // Foreground Notifee events
   const foregroundEventListener = () => {
     return notifee.onForegroundEvent(({ type, detail }) => {
       if (type === EventType.PRESS) {
@@ -123,9 +147,9 @@ export const useNotificationServices = () => {
     });
   };
 
-  // Handle incoming messages when the app is in the foreground
+  // Foreground FCM listener
   const onNotificationListener = () => {
-    return messaging().onMessage(async (remoteMessage) => {
+    return onMessage(messaging, async (remoteMessage) => {
       await displayNotification(
         remoteMessage.notification?.title || '',
         remoteMessage.notification?.body || '',
@@ -134,14 +158,16 @@ export const useNotificationServices = () => {
     });
   };
 
-  // Register the device for remote messages
+  // Register device
   const onAppBootstrap = async () => {
-    await messaging().registerDeviceForRemoteMessages();
+    if (!isDeviceRegisteredForRemoteMessages(messaging)) {
+      await registerDeviceForRemoteMessages(messaging);
+    }
   };
 
-  //Handle initial Firebase notification when the app is opened from a quit state
+  // Initial notification from quit state
   const onMessagingInitialNotification = async () => {
-    const notification = await messaging().getInitialNotification();
+    const notification = await getInitialNotification(messaging);
     if (notification?.data) {
       InteractionManager.runAfterInteractions(() => {
         handleNotificationPress(notification.data);
@@ -149,13 +175,14 @@ export const useNotificationServices = () => {
     }
   };
 
-  // Handle notifications when the app is in the background
+  // Background notification
   const onBackgroundNotification = () => {
-    return messaging().onNotificationOpenedApp(async (remoteMessage) => {
+    return onNotificationOpenedApp(messaging, async (remoteMessage) => {
       handleNotificationPress(remoteMessage.data);
     });
   };
 
+  // Background Notifee events
   const backgroundEventListener = () => {
     return notifee.onBackgroundEvent(async ({ type, detail }) => {
       if (type === EventType.PRESS) {
@@ -164,17 +191,6 @@ export const useNotificationServices = () => {
     });
   };
 
-  // const onBackgroundDisplayNotification = () => {
-  //   return messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-  //     await displayNotification(
-  //       remoteMessage.notification.title,
-  //       remoteMessage.notification.body,
-  //       { ...remoteMessage.data }
-  //     );
-  //     handleNotificationPress(remoteMessage.data);
-  //   });
-  // };
-
   return {
     foregroundEventListener,
     onNotificationListener,
@@ -182,6 +198,5 @@ export const useNotificationServices = () => {
     onMessagingInitialNotification,
     onBackgroundNotification,
     backgroundEventListener,
-    // onBackgroundDisplayNotification,
   };
 };

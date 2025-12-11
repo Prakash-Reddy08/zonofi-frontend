@@ -1,29 +1,301 @@
 .zoho-install-view {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   flex: 1;
   height: 100%;
+  &-auth-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 20px;
+    background-color: #ffffff;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    flex: 1;
+    &-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    &-authorized {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      &-card {
+        flex: 1;
+        border: 1px solid #d9d9d9;
+        background-color: #fcfcfc;
+        border-radius: 8px;
+        display: flex;
+        gap: 12px;
+        padding: 16px;
+        height: -webkit-fill-available;
+
+        .zo-button__label {
+          width: max-content;
+        }
+
+        &.org-id-container {
+          flex-direction: column;
+          gap: 4px;
+
+          .org-connected-text {
+            color: #008069;
+          }
+        }
+        &-logo {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background-color: #0067ff;
+          padding: 8px;
+          border-radius: 6px;
+          height: max-content;
+        }
+
+        &-info {
+          flex: 1;
+
+          &-subtext {
+            color: #8c8c8c;
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            span {
+              border: 0.5px solid #2abb7f;
+              display: flex;
+              align-items: center;
+              gap: 2px;
+              padding: 2px 4px;
+              border-radius: 4px;
+              background-color: #eaf8f2;
+              color: #262626;
+            }
+          }
+        }
+      }
+    }
+  }
   &-credentials-container {
-    flex: 0.5;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 24px 20px;
+    gap: 4px;
+    padding: 0 0 12px;
     background-color: #ffffff;
     border: 1px solid #d9d9d9;
     border-radius: 8px;
-    overflow: auto;
+    overflow: hidden;
+    min-height: 30%;
+    max-height: 40%;
+
+    &-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0;
+      padding: 12px 20px 8px;
+    }
+
+    .empty-view-new {
+      gap: 4px;
+    }
+
+    .empty-view-new-image {
+      width: 95px;
+    }
   }
+
   &-webhook-container {
-    flex: 0.5;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 24px 20px;
+    gap: 0px;
+    padding: 0px 0 8px;
     background-color: #ffffff;
     border: 1px solid #d9d9d9;
     border-radius: 8px;
-    overflow: auto;
+
+    &-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+
+      .zoho-webhook-instruction-btn {
+        cursor: pointer;
+        text-decoration: none;
+        color: #32a7e8;
+        padding: 12px 16px;
+        border: 1px solid #32a7e8;
+        border-radius: 4px;
+        font-size: 14px !important;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+      }
+    }
+
+    &-url-wrapper {
+      display: flex;
+      border-bottom: 1px solid #eee;
+
+      &-header {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid #d9d9d9;
+        border-bottom: 1px solid #d9d9d9;
+
+        &-label {
+          color: rgb(146, 149, 165);
+          padding: 14px 20px;
+          min-width: 150px;
+        }
+
+        &-url {
+          color: rgb(146, 149, 165);
+          padding: 14px 20px;
+        }
+      }
+
+      &-bodyContent {
+        overflow: auto;
+        width: 100%;
+        height: auto;
+        max-height: 220px;
+
+        .zoho-install-view-webhook-container-url-wrapper:hover {
+          background-color: #ebf6fd;
+        }
+
+        .zoho-install-view-webhook-container-url-wrapper:last-child {
+          border-bottom: 1px solid transparent;
+        }
+      }
+
+      &-label {
+        // background-color: #fcfcfc;
+        // border-top-left-radius: 6px;
+        // border-bottom-left-radius: 6px;
+        // border: 1px solid #d9d9d9;
+        padding: 12px 20px;
+        min-width: 150px;
+        display: flex;
+        align-items: center;
+      }
+
+      &-url {
+        flex: 1;
+        padding: 12px 20px;
+        // background-color: #f0f0f0;
+        color: #454545;
+        // border-top: 1px solid #d9d9d9;
+        // border-bottom: 1px solid #d9d9d9;
+        display: flex;
+        align-items: center;
+      }
+
+      &-copy-btn {
+        // background: #f0f0f0;
+        border: none;
+        color: #0078d7;
+        font-weight: 500;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        padding: 12px 20px;
+        // border-top: 1px solid #d9d9d9;
+        // border-bottom: 1px solid #d9d9d9;
+        // border-top-right-radius: 6px;
+        // border-bottom-right-radius: 6px;
+        // border-right: 1px solid #d9d9d9;
+      }
+    }
   }
+}
+
+.org-id-verified {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  &-left {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 2px;
+
+    &-label {
+      color: #8c8c8c;
+    }
+
+    &-value {
+      color: #262626;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      span {
+        border: 0.5px solid #2abb7f;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px 4px;
+        border-radius: 4px;
+        background-color: #eaf8f2;
+      }
+    }
+  }
+}
+
+.fixActionColumn.zoho-install-view-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.fixActionColumn.zoho-install-view-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.fixActionColumn.zoho-install-view-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.fixActionColumn.zoho-install-view-table
+  .generic-table.table
+  tr
+  th:first-child {
+  padding-left: 20px !important;
+  min-width: 40px !important;
+}
+
+.fixActionColumn.zoho-install-view-table
+  .generic-table.table
+  tr
+  td:first-child {
+  padding-left: 20px !important;
+  background-color: #fff !important;
+}
+
+.fixActionColumn.zoho-install-view-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
+  background-color: #ebf6fd !important;
+}
+
+.fixActionColumn.zoho-install-view-table .generic-table.table tr td:last-child {
+  background-color: #fff !important;
+}
+
+.fixActionColumn.zoho-install-view-table
+  .generic-table.table
+  tr:hover
+  td:last-child {
+  background-color: #ebf6fd !important;
+}
+
+.fixActionColumn.zoho-install-view-table .generic-table.table tr:last-child td {
+  border-bottom: 1px solid transparent !important;
 }

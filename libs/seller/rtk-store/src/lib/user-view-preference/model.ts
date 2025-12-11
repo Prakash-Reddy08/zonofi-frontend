@@ -21,6 +21,7 @@ export enum ScreenNameEnums {
   PRICE_LIST_CRITERIA_LIST = 'PRICE_LIST_CRITERIA_LIST',
   GROW_CONVERSATION_LIST = 'GROW_CONVERSATION_LIST',
   DRAFT_LIST = 'DRAFT_LIST',
+  GROW_DASHBOARD_FUNNELS = 'GROW',
 }
 
 export interface ISort {
@@ -51,6 +52,7 @@ export interface UserPreferenceDetail {
   selectedTab?: string;
   additionalColumns?: ColumnKey[];
   lastVisitedPath?: string;
+  pinnedFunnel?: string;
 }
 
 type ScreenPreference = {

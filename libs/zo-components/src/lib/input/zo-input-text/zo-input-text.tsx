@@ -16,8 +16,14 @@ import React, {
 import './zo-input-text.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
-import { getCurrencySign, splitPhoneNumber } from '@zonofi/common';
+import {
+  getCurrencySign,
+  getPhoneMaxLength,
+  getPhoneMinLength,
+  splitPhoneNumber,
+} from '@zonofi/common';
 import { CountryCodeSelector } from './country-code-selector';
+import { i18nService } from '@zonofi/i18n';
 
 type InputVariants = 'default' | 'currency' | 'phone';
 
@@ -178,7 +184,6 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   children,
   textDirection,
   error = false,
-  textFeildStyleProps,
   inputFieldProps,
   key,
   ref: externalRef,
@@ -211,6 +216,14 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   const [currentCountryCode, setCurrentCountryCode] = useState<
     string | undefined
   >();
+  const [phoneError, setPhoneError] = useState<string>('');
+
+  const effectiveMaxLength = useMemo(() => {
+    if (inputVariant === 'phone') {
+      return getPhoneMaxLength();
+    }
+    return maxLength;
+  }, [inputVariant, maxLength]);
 
   useEffect(() => {
     setVal(inputType === 'number' && value ? Number(value) : value || '');
@@ -235,8 +248,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
 
       // Store country code separately
       const dialCode = phoneData.dialCode || '';
-      if (dialCode !== currentCountryCode) {
+      if (dialCode && dialCode !== currentCountryCode) {
         setCurrentCountryCode(dialCode);
+      } else {
+        setCurrentCountryCode(i18nService.getCurrentDialCode());
       }
 
       // Store only phone number in val
@@ -252,6 +267,11 @@ export const ZoInputText: React.FC<InputTextProps> = ({
       const inputValue = e.target.value;
       isInternalChange.current = true;
 
+      // Clear phone error when user starts typing
+      if (inputVariant === 'phone' && phoneError) {
+        setPhoneError('');
+      }
+
       if (inputType === 'number') {
         if (inputValue === '') {
           setVal('');
@@ -260,7 +280,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
 
         if (!/^\d+$/.test(inputValue)) return;
 
-        if (!_.isUndefined(maxLength) && inputValue.length > maxLength) return;
+        const maxLen =
+          inputVariant === 'phone' ? getPhoneMaxLength() : effectiveMaxLength;
+
+        if (!_.isUndefined(maxLen) && inputValue.length > maxLen) return;
 
         const numericValue = Number(inputValue);
 
@@ -279,15 +302,43 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         setVal(inputValue);
       }
     },
-    [inputType, max, maxLength, min]
+    [inputVariant, phoneError, inputType, effectiveMaxLength, min, max]
   );
 
   const handleBlur = useCallback(
     (e: React.FocusEvent<HTMLInputElement>) => {
       setIsFocused(false);
+
       if (inputVariant === 'phone') {
-        const codeWithoutPlus = currentCountryCode?.replace(/^\+/, '');
-        onBlur(`${codeWithoutPlus}${String(val)}`);
+        const phoneNumber = String(val).trim();
+
+        // Validate phone number length using country-specific limits
+        if (phoneNumber) {
+          const minLength = getPhoneMinLength();
+          const maxLength = getPhoneMaxLength();
+
+          if (phoneNumber.length < minLength) {
+            setPhoneError(`Phone number must be at least ${minLength} digits`);
+            // Don't update the parent with incomplete number
+            return;
+          }
+
+          if (phoneNumber.length > maxLength) {
+            setPhoneError(`Phone number cannot exceed ${maxLength} digits`);
+            return;
+          }
+        }
+
+        // Clear any previous error
+        setPhoneError('');
+
+        // Only send to parent if valid
+        if (phoneNumber) {
+          const codeWithoutPlus = currentCountryCode?.replace(/^\+/, '');
+          onBlur(`${codeWithoutPlus}${phoneNumber}`);
+        } else {
+          onBlur('');
+        }
         isInternalChange.current = false;
       } else {
         onBlur(e?.target?.value);
@@ -295,12 +346,17 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     },
     [onBlur, inputVariant, currentCountryCode, val]
   );
+
   const handleFocus = useCallback(
     (e: React.FocusEvent<HTMLInputElement>) => {
       setIsFocused(true);
+      // Clear phone error when focusing
+      if (inputVariant === 'phone' && phoneError) {
+        setPhoneError('');
+      }
       onFocus?.(e);
     },
-    [onFocus]
+    [onFocus, inputVariant, phoneError]
   );
 
   const handleKeyDown = useCallback(
@@ -313,11 +369,12 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   const handleCountryCodeChange = useCallback(
     (code: string) => {
       setCurrentCountryCode(code);
+      setPhoneError(''); // Clear error when country code changes
       // Always pass full phone number with country code
-      onBlur(`${code}${String(val)}`);
-      // isInternalChange.current = true;
+      setVal('');
+      onBlur('');
     },
-    [val, onBlur]
+    [onBlur]
   );
 
   // Memoize merged input styles
@@ -374,27 +431,22 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         ...(inputStyles || {}),
       },
       startAdornment: getPrefix(),
-      endAdornment: endAdornment || undefined,
+      endAdornment:
+        inputVariant === 'phone' ? (
+          <span className="phone-number primary-font-regular">
+            {String(val).length}/{getPhoneMaxLength()}
+          </span>
+        ) : (
+          endAdornment || undefined
+        ),
+      maxLength,
     }),
-    [endAdornment, inputStyles, getPrefix]
+    [inputStyles, getPrefix, inputVariant, val, endAdornment, maxLength]
   );
 
-  // Helper: Get prefix based on variant
-
-  // Memoize title classes
-  const titleClassName = useMemo(() => {
-    const classes = ['input_text__title'];
-    if (error) classes.push('input_text__error');
-    else if (isFocused) classes.push('input_text__focused');
-    return classes.join(' ');
-  }, [error, isFocused]);
-
-  // Memoize helper text classes
-  const helperClassName = useMemo(() => {
-    const classes = ['input_text__helper'];
-    if (error) classes.push('input_text__helper--error');
-    return classes.join(' ');
-  }, [error]);
+  // Determine effective error state and helper text
+  const hasError = error || !!phoneError;
+  const effectiveHelperText = phoneError || helperText;
 
   return (
     <div
@@ -405,11 +457,11 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         {title && (
           <span
             className={`input_text__title ${
-              error
+              hasError
                 ? 'input_text__error'
                 : isFocused
-                ? 'input_text__focused'
-                : ''
+                  ? 'input_text__focused'
+                  : ''
             }`}
             style={{
               ...customZoInputContainerTitle,
@@ -429,7 +481,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         inputRef={ref}
         defaultValue={defaultValue}
         name={name}
-        error={error}
+        error={hasError}
         placeholder={placeholder}
         variant={varient}
         onChange={handleInputChange}
@@ -441,11 +493,11 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         className="input_text__textfield"
         FormHelperTextProps={{
           className: `input_text__helper ${
-            error ? 'input_text__helper--error' : ''
+            hasError ? 'input_text__helper--error' : ''
           }`,
         }}
         helperText={
-          helperText && (
+          effectiveHelperText && (
             <span
               className="input_text__helper-text"
               style={helperTextProps?.style}
@@ -454,13 +506,15 @@ export const ZoInputText: React.FC<InputTextProps> = ({
                 <span className="input_text__helper-icon">
                   <img
                     src={
-                      error ? SHARED_SVGS.InputInfoError : SHARED_SVGS.InputInfo
+                      hasError
+                        ? SHARED_SVGS.InputInfoError
+                        : SHARED_SVGS.InputInfo
                     }
-                    alt={error ? 'Error Icon' : 'Info Icon'}
+                    alt={hasError ? 'Error Icon' : 'Info Icon'}
                   />
                 </span>
               )}
-              {helperText}
+              {effectiveHelperText}
             </span>
           )
         }
@@ -473,6 +527,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
           type: inputType,
           onKeyDown: handleKeyDown,
           dir: textDirection,
+          maxLength: effectiveMaxLength,
           ...inputFieldProps,
           style: mergedStyles,
         }}

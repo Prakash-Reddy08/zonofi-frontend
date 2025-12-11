@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { ScrollView } from 'react-native';
 import { SVGS } from '../../assets';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { formatToIndianCurrency } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -12,8 +12,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useChannelDetails } from '../useChannelDetails';
 import moment from 'moment';
-import { ScrollView } from 'react-native';
 import { Strings } from '../../locales';
+import { getCurrencySign, getFormattedAmount } from '@zonofi/common';
 
 export const CustomerActionsInfoScroll: React.FC = () => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
@@ -108,9 +108,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
       startDate: `${moment(defaultDateRange?.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
-      endDate: `${moment(defaultDateRange?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
+      endDate: `${moment(defaultDateRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`,
       pageNo: 1,
       pageSize: 1,
       sellerWorkspaceId:
@@ -134,8 +132,9 @@ export const CustomerActionsInfoScroll: React.FC = () => {
     fetchAllData();
   }, []);
 
-  const lastOrderValue = String(
-    parseInt(fetchLastOrdersValueResponse?.data?.order[0]?.total ?? '0', 10)
+  const lastOrderValue = parseInt(
+    fetchLastOrdersValueResponse?.data?.order[0]?.total ?? '0',
+    10
   );
   const submittedOrders = fetchSubmittedOrdersResponse?.data?.totalRecords ?? 0;
   const paymentDone =
@@ -144,9 +143,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
   const customerInfoArray = [
     {
       icon: <SVGS.IconRupee />,
-      text: `Last order value ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
-        lastOrderValue
-      )}`,
+      text: `Last order value ${getFormattedAmount(lastOrderValue)}`,
     },
     {
       icon: <SVGS.IconProduct />,
@@ -154,7 +151,7 @@ export const CustomerActionsInfoScroll: React.FC = () => {
     },
     {
       icon: <SVGS.IconCash />,
-      text: `Payment received ${Strings.RUPEE_SIGN}${paymentDone}`,
+      text: `Payment received ${getCurrencySign()}${paymentDone}`,
     },
   ];
 

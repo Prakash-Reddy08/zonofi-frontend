@@ -1,0 +1,70 @@
+@mixin flexGap($direction, $gap) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.group-member {
+  @include flexGap(row, 4px);
+  padding: 12px;
+  padding-bottom: 8px;
+  align-items: center;
+  border-bottom: 1px solid #d9d9d9;
+  width: 100%;
+  justify-content: space-between;
+  box-sizing: border-box;
+
+  &.no-border {
+    border-bottom: none;
+  }
+
+  &-info {
+    @include flexGap(row, 8px);
+    align-items: center;
+    flex: 1;
+
+    &-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+
+    &-details {
+      @include flexGap(column, 0px);
+      align-items: flex-start;
+
+      &-name {
+        @include flexGap(row, 4px);
+        align-items: center;
+
+        .group-name {
+          font-size: 14px;
+          line-height: 20px;
+          color: #000000;
+        }
+      }
+
+      &-mobile {
+        font-size: 12px;
+        line-height: 16px;
+        color: #8c8c8c;
+      }
+
+      &-role {
+        font-size: 12px;
+        line-height: 16px;
+        color: #606770;
+      }
+    }
+  }
+
+  &-options {
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 2px;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+  }
+}

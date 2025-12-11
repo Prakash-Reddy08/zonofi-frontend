@@ -4,7 +4,6 @@ import React from 'react';
 import {
   LoginScreen,
   OnboardingScreen,
-  OtpVerifyScreen,
   PrincipleInviteScreen,
 } from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
@@ -24,10 +23,6 @@ export const AuthStack: React.FC = () => {
         <Stack.Screen
           name={ZONOAPPROUTES.LOGIN_SCREEN}
           component={LoginScreen}
-        />
-        <Stack.Screen
-          name={ZONOAPPROUTES.OTP_SCREEN}
-          component={OtpVerifyScreen}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.PRINCIPLE_INVITE_SCREEN}

@@ -40,18 +40,6 @@ const checkVersionMiddleware: Middleware = (store) => (next) => (action) => {
 // ✅ Middleware Setup
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 
-// Add Redux Flipper for debugging in development
-if (__DEV__) {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const createDebugger = require('redux-flipper').default;
-    middlewares.push(createDebugger());
-  } catch (e) {
-    // Redux Flipper not available, continue without it
-    console.log('Redux Flipper not available');
-  }
-}
-
 // ✅ Configure Redux Store
 const reduxStore = configureStore({
   reducer: pReducer,
@@ -76,8 +64,3 @@ const reduxStore = configureStore({
 export const store = reduxStore;
 export const persistor = persistStore(reduxStore);
 export const dispatch = reduxStore?.dispatch;
-
-// ✅ Typed Selector Hook
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
-export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

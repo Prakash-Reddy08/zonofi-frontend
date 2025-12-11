@@ -46,12 +46,14 @@ import {
   InputItem,
   ListFilterInput,
   ListFilterKeys,
-  mapDataToInputItems,
   MobileSiftScreen,
   SiftScreenEnum,
+} from '../filter/model';
+import {
   updateMobileFiltersByScreen,
   updateSiftByScreen,
-} from '../filter';
+} from '../filter/slice';
+import { mapDataToInputItems } from '../filter/helpers';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -299,9 +301,7 @@ export const paymentApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}api/reports/get-daily-transanctions-by-customer`,
+          url: `${getConfigValue('API_ENDPOINT')}api/reports/get-daily-transanctions-by-customer`,
           method: 'GET',
           params: params,
         };
@@ -404,6 +404,17 @@ export const paymentApi = Api.injectEndpoints({
                   selected: false,
                 })
               );
+              const paymentCustomersArray = data?.inviteIds?.map(
+                (customersDetails) => ({
+                  id: customersDetails?.id,
+                  name: customersDetails?.name
+                    .toLowerCase()
+                    .replace(/[-_]/g, ' ')
+                    .replace(/\b\w/g, (c) => c.toUpperCase()),
+                  eitherOr: true,
+                  selected: false,
+                })
+              );
               const statusList = mapDataToInputItems(
                 statusArray,
                 'id',
@@ -422,6 +433,13 @@ export const paymentApi = Api.injectEndpoints({
                 'name',
                 'false'
               )?.filter((x: any) => x?.value);
+              const paymentCustomerList = mapDataToInputItems(
+                paymentCustomersArray,
+                'id',
+                'name',
+                'false'
+              )?.filter((x: any) => x?.value);
+
               dispatch(
                 updateSiftByScreen({
                   screen: SiftScreenEnum.PAYMENTS_SCREEN,
@@ -429,6 +447,7 @@ export const paymentApi = Api.injectEndpoints({
                     paymentStatus: statusList,
                     paymentMode: paymentModeList,
                     paymentType: typeList,
+                    customers: paymentCustomerList,
                   },
                 })
               );

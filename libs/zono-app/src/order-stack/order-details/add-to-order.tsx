@@ -19,7 +19,7 @@ import {
 import { Strings } from '../../locales';
 import { InputKeyboardType, OrderEditActionType } from '../../types';
 import { isUndefined } from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, onlyDigits } from '@zonofi/common';
 import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../../assets';
 
@@ -117,6 +117,7 @@ export const AddToOrder = React.forwardRef(
         </TouchableOpacity>
       );
     };
+
     return data?.quantity ? (
       <View style={[globalStyles.alignSelfFlexEnd, { gap: 6.5 }]}>
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
@@ -164,6 +165,7 @@ export const AddToOrder = React.forwardRef(
                   onHandleFocus && onHandleFocus?.(false);
                 }}
                 keyboardType={InputKeyboardType.NUMBER}
+                validateInput={onlyDigits}
               />
               {isLoading && (
                 <ActivityIndicator

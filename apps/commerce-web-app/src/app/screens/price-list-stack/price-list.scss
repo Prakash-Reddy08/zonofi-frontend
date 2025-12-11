@@ -82,7 +82,7 @@
   border: 1px solid transparent;
   background-color: #e8f4fb;
   height: 38px;
-  padding: 5px 15px;
+  padding: 0;
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -90,7 +90,16 @@
 
   &:hover {
     border-radius: 4px;
-    border: 1px solid #2c9ad9;
+    border: 1px solid #33a7e8;
+  }
+
+  .dropDownBox {
+    height: 38px;
+    width: 100%;
+    padding: 5px 15px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
   }
 }
 
@@ -125,7 +134,10 @@
   background-color: #fff !important;
 }
 
-.fixActionColumn.priceList-data-table .generic-table.table tr:hover td:first-child {
+.fixActionColumn.priceList-data-table
+  .generic-table.table
+  tr:hover
+  td:first-child {
   background-color: #ebf6fd !important;
 }
 
@@ -133,6 +145,9 @@
   background-color: #fff !important;
 }
 
-.fixActionColumn.priceList-data-table .generic-table.table tr:hover td:last-child {
+.fixActionColumn.priceList-data-table
+  .generic-table.table
+  tr:hover
+  td:last-child {
   background-color: #ebf6fd !important;
 }

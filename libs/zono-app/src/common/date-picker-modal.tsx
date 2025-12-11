@@ -28,5 +28,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
     [onConfirm, trackEventAPI]
   );
 
-  return <RNDatePickerModal {...props} onConfirm={handleConfirm} />;
+  return (
+    <RNDatePickerModal {...props} onConfirm={handleConfirm} saveLabel="Apply" />
+  );
 };

@@ -42,9 +42,7 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = () => {
     )[0];
     const requestObj = {
       endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
-      startDate: `${moment(dateRange?.startDate).format(
-        'YYYY-MM-DD'
-      )} 00:00:00`,
+      startDate: `${moment(dateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
 
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       ...(status ? { status } : {}),

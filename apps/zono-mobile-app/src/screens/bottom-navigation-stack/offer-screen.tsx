@@ -6,7 +6,6 @@ import {
   colors,
   globalStyles,
   Strings,
-  FeedsModal,
   ZONOAPPROUTES,
   Text,
   BottomNavigationStackNavProps,
@@ -30,10 +29,6 @@ export const OffersScreen: React.FC<
   const layout = useWindowDimensions();
   const [offersCount, setOffersCount] = React.useState(0);
   const campaigns = getCampaigns(store.getState());
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
 
   const updateOffersCount = (count: number) => {
     setOffersCount(count);
@@ -59,9 +54,7 @@ export const OffersScreen: React.FC<
     <ScreenWrapper>
       <TopHeader
         headerText={Strings.OFFERS}
-        subHeaderText={`${
-          campaigns?.length || 0
-        } promotions  · ${offersCount} offers`}
+        subHeaderText={`${campaigns?.length || 0} promotions  · ${offersCount} offers`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
@@ -92,11 +85,6 @@ export const OffersScreen: React.FC<
           style={[{ backgroundColor: colors['lightTheme'].background }]}
         />
       </View>
-      <FeedsModal
-        ref={bottomSheetModalRef}
-        entityTypes={[EntityType.Order, EntityType.Claim]}
-        navigation={navigation}
-      />
     </ScreenWrapper>
   );
 };

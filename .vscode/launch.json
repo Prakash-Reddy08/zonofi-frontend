@@ -24,6 +24,20 @@
       "webRoot": "${workspaceFolder}",
       "timeout": 30000,
       "sourceMaps": true
+    },
+    {
+      "name": "Debug seller web app",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/apps/seller-web-app"
+    },
+    {
+      "name": "Debug seller hub app",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/apps/seller-hub-app"
     }
   ]
 }

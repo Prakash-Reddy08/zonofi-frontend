@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   AddItemToActiveOrderRequest,
   AddItemToActiveOrderResponse,
@@ -225,7 +225,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       query: (args) => ({
         url: `hub/commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'POST',
-        body: args,
+        body: { ...args, random: Math.random() },
       }),
     }),
     deletePoFile: builder.mutation<DeletePoFileResponse, DeletePoFileRequest>({

@@ -1,0 +1,70 @@
+.checkin-modal__container {
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  padding: 24px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.checkin-modal__info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+
+.checkin-modal__info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkin-modal__info-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkin-modal__info-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.checkin-modal__info-heading {
+  font-size: 12px;
+  color: #758195;
+}
+
+.checkin-modal__info-desc {
+  display: flex;
+  flex-direction: column;
+  padding-left: 26px;
+}
+
+.checkin-modal__info-text {
+  font-size: 14px;
+  color: #000;
+}
+
+.checkin-modal__confirm-btn {
+  width: 100%;
+  height: 52px;
+  background-color: #000 !important;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+}
+
+.checkin-modal__cancel-btn {
+  margin-top: 10px;
+  padding: 16px 0;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+}

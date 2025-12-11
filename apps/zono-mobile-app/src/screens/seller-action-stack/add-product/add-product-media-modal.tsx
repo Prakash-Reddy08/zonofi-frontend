@@ -1,8 +1,6 @@
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useGetMediaActions } from '@zonofi/chats-native';
 import {
   ACTUAL_WIDTH,
@@ -16,8 +14,6 @@ import {
   Text,
   UploadFile,
 } from '@zonofi/zono-app';
-import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
 import { DocumentPickerResponse } from 'react-native-document-picker';
 import Icon from 'react-native-easy-icon';
 import { Image as CropRectImage } from 'react-native-image-crop-picker';
@@ -38,14 +34,8 @@ interface Props {
 
 export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const { galleryImgs, onMediaUpload } = props;
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+
     const [isLoading, setIsLoading] = React.useState(false);
     const [galleryPhotos, setGalleryPhotos] = React.useState<PhotoProps[]>([
       {
@@ -174,9 +164,6 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         enableOverDrag={false}
         enableContentPanningGesture={false}
         enableDynamicSizing
@@ -190,11 +177,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
         ]}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[
-            globalStyles.flex1,
-            { backgroundColor: colors['lightTheme'].cloudedPearl },
-          ]}
+          style={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
         >
           <BottomSheetModalHeader
             onClose={onClose}

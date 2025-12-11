@@ -7,7 +7,7 @@ import { TemplateButtonTypeEnum } from '@zonofi/simulator-common/schema/message/
 import { theme } from '@zonofi/simulator-common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/simulator-common/hooks/render-template-ui';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
@@ -33,6 +33,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     changeToZonoMoneySimulator,
     closeCountriesDrawer,
     countryDrawerOpen,
+    customBotName,
     onMenuClick,
     openCountriesDrawer,
     publishChatMessage,
@@ -43,7 +44,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     variant,
     buttons,
     template,
-    userName,
     msgId,
     bannerData,
     msgType,
@@ -160,9 +160,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               }
         }
       >
-        {variant === 'sender' && (
+        {variant === 'sender' && customBotName?.isEnabled && (
           <span className="whatsapp-chat-item-name tertiary-font-semibold">
-            {userName}
+            {customBotName.name}
           </span>
         )}
         {renderedComponents}
@@ -176,16 +176,18 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 <div key={index} className="input-item tertiary-font-regular">
                   <CustomInputTextArea
                     minRows={1}
-                    maxRows={4}
+                    maxRows={isPhoneNumber ? 1 : 4}
                     adornmentPosition="bottom"
                     onChange={() => {}}
                     value={
-                      inputValues[index]?.slice(
-                        0,
-                        mobileNumberDigitsLimits[
-                          selectedCountry?.code || 'IN'
-                        ][1]
-                      ) || ''
+                      isPhoneNumber
+                        ? inputValues[index]?.slice(
+                            0,
+                            mobileNumberDigitsLimits[
+                              selectedCountry?.code || 'IN'
+                            ][1]
+                          ) || ''
+                        : inputValues[index] || ''
                     }
                     {...(isPhoneNumber
                       ? {
@@ -364,6 +366,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     ref={(el) => {
                       inputRefs.current[index] = el;
                     }}
+                    inputTextAreaStyle={{ resize: 'none' }}
                     focusInput={
                       index === inputs.findIndex((inp) => !inp.hideInput)
                     }

@@ -49,8 +49,8 @@ export const useDynamicSegmentsReportDetails = () => {
       type === 'search'
         ? getDynamicSegmentsDetailsSearchReq
         : type === 'enter'
-        ? getDynamicSegmentsDetailsEnterReq
-        : getDynamicSegmentsDetailsReq;
+          ? getDynamicSegmentsDetailsEnterReq
+          : getDynamicSegmentsDetailsReq;
 
     const payload: GetDynamicSegmentsDetailsRequest = {
       params: {

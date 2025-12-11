@@ -411,8 +411,8 @@ export const AssignCustomerToTeamMember: React.FC<
                     selectedTab === 0 && isCustomerAdded
                       ? SHARED_SVGS.ChechBoxGreySVG
                       : selectedIds?.includes(item?.id)
-                      ? SHARED_SVGS.CheckBoxBlueSVG
-                      : SHARED_SVGS.CheckBoxDefault,
+                        ? SHARED_SVGS.CheckBoxBlueSVG
+                        : SHARED_SVGS.CheckBoxDefault,
                 }}
                 style={[
                   {
@@ -430,7 +430,7 @@ export const AssignCustomerToTeamMember: React.FC<
         },
 
         customerId: item?.customerCode ?? item?.distributorCode ?? '',
-        phone: item?.phone ? item.phone.slice(1) : '',
+        phone: item?.phone ? `+${item.phone}` : '',
         // @ts-ignore
         state: item?.stateName ?? item?.state ?? '',
       };
@@ -541,11 +541,12 @@ export const AssignCustomerToTeamMember: React.FC<
             pageNo: selectedTab === 0 ? pageNo : assignedCustomerPageNo,
             lastPage:
               selectedTab === 0
-                ? Math.ceil(customersResponse?.data?.totalCount / pageSize) ?? 0
-                : Math.ceil(
+                ? (Math.ceil(customersResponse?.data?.totalCount / pageSize) ??
+                  0)
+                : (Math.ceil(
                     fetchAssignedCustomerResponse?.data?.pagination
                       ?.totalCount / pageSize
-                  ) ?? 0,
+                  ) ?? 0),
             pageSize: selectedTab === 0 ? pageSize : assignedCustomerPageSize,
             setPageSize: onSelectPage,
           }}

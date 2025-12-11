@@ -259,7 +259,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
           }}
         >
           <Avatar
-            id={channel.id}
+            id={channel?.id ?? ''}
             size="mini"
             title={selectedMember.firstMember}
           />

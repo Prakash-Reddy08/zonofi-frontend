@@ -33,6 +33,7 @@ import {
   updateQuickUserActions,
   updateShowGetOnWhatsappStrip,
   getQuickUserActions,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -76,6 +77,8 @@ export const useMobileWhatsappSimulator = ({
     useLazySearchCustomerQuery();
   const [createTrialCampaignReq, createTrialCampaignRes] =
     useCreateTrialCampaignMutation();
+  const [getAllCustomersReq, getAllCustomersRes] =
+    useLazyGetCustomerListQuery();
   const { publishWhatsappMessage } = usePublishMessage();
 
   useMessageListCore({ channelId });
@@ -195,7 +198,7 @@ export const useMobileWhatsappSimulator = ({
   const onSendMenuClick = () => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       text: quickReply,
       contextId: msgId,
     });
@@ -207,13 +210,13 @@ export const useMobileWhatsappSimulator = ({
   const onSendWelcomeMenuOption = () => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       text: quickReply,
       intent: 'trial',
     });
     finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_MENU_OPTION, {
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       sentMenuItem: quickReply,
       intent: 'trial',
     });
@@ -224,7 +227,7 @@ export const useMobileWhatsappSimulator = ({
   const publishQuickReply = (contextId: string, text: string) => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       text: text,
       contextId: contextId,
     });
@@ -242,7 +245,7 @@ export const useMobileWhatsappSimulator = ({
     }
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
+      customerPhone: customer?.telephone || '',
       type: 'reaction',
       intent: 'trial',
       contextId: contextId,
@@ -310,7 +313,7 @@ export const useMobileWhatsappSimulator = ({
       }
       publishWhatsappMessage({
         name: customer?.name || '',
-        customerPhone: customer?.telephone?.slice(1) || '',
+        customerPhone: customer?.telephone || '',
         text: msgText.trim(),
         intent: 'trial',
         _id: msgUUID,
@@ -423,8 +426,28 @@ export const useMobileWhatsappSimulator = ({
       createTrialCampaignRes?.data?.statusCode === 201
     ) {
       getCampaignCustomers(createTrialCampaignRes?.data?.id);
+    } else if (createTrialCampaignRes?.data?.statusCode === 500) {
+      getAllCustomersReq({
+        workspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 10,
+      });
     }
   }, [createTrialCampaignRes]);
+
+  useEffect(() => {
+    if (getAllCustomersRes?.isSuccess && getAllCustomersRes?.data) {
+      const customers = getAllCustomersRes?.data?.customers || [];
+      if (customers.length > 0) {
+        getCustomerDetailsReq({
+          workspaceId: workspaceId,
+          inviteId: customers[0]?.id || '',
+          includeCFA: false,
+          includeInactive: false,
+        });
+      }
+    }
+  }, [getAllCustomersRes]);
 
   useEffect(() => {
     scrollToBottom();

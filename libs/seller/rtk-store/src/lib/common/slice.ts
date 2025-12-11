@@ -4,7 +4,7 @@ import { RootState } from '../root';
 export const COMMON_FEATURE_KEY = 'commonData';
 
 export interface CommonDataState {
-  selectedItemIds: string[];
+  selectedItemIds: (string | number)[];
   selectedItemsMap: Record<any, any>;
   isSelectedAll: boolean;
 }
@@ -19,7 +19,7 @@ export const commonDataSlice = createSlice({
   name: COMMON_FEATURE_KEY,
   initialState: initialCommonDataState,
   reducers: {
-    updateSelectedItemIds: (state, action: PayloadAction<string>) => {
+    updateSelectedItemIds: (state, action: PayloadAction<string | number>) => {
       const id = action.payload;
       const index = state.selectedItemIds.indexOf(id);
 

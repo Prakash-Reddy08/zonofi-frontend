@@ -141,7 +141,7 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
               title={companyName}
               cfa={true}
               profileUrl={profilePic}
-              size={32}
+              size={28}
             />
           </span>
           <div

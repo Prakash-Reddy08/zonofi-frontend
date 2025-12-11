@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, forwardRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import './custom-input-textarea.scss';
 
 interface InputTextAreaProps {
@@ -32,7 +32,7 @@ interface InputTextAreaProps {
 const TextareaContainer = styled('div')`
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   border: 1px solid #d9d9d9;
   border-radius: 21px;
   background: #fff;
@@ -59,7 +59,7 @@ const Textarea = styled(BaseTextareaAutosize)`
 
   &::placeholder {
     color: #bfc0c2;
-    opacity: 1;
+    opacity: 1;isPhoneNumber
     font-size: 14px;
     font-family: SF-Pro-Display-Regular;
     font-weight: 400;
@@ -74,8 +74,8 @@ const AdornmentWrapper = styled('div')<{
     props.position === 'top'
       ? 'flex-start'
       : props.position === 'center'
-      ? 'center'
-      : 'flex-end'};
+        ? 'center'
+        : 'flex-end'};
   padding: 8px;
   flex-shrink: 0;
 `;

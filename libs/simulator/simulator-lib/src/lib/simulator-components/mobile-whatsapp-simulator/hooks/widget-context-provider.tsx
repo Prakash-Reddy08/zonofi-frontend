@@ -37,6 +37,8 @@ import {
   RegisteredCustomer,
   getTypebotCustomerId,
   getTypebotId,
+  getCustomBotName,
+  updateCustomBotName,
 } from '@zonofi/simulator-store';
 import axios from 'axios';
 import { isEmpty } from 'lodash';
@@ -51,6 +53,7 @@ interface WidgetContextType {
   closeCountriesDrawer: () => void;
   containerRef: MutableRefObject<HTMLDivElement | null>;
   countryDrawerOpen: boolean;
+  customBotName: { isEnabled: boolean; name: string } | undefined;
   firmName: string;
   groupedMessages: (string | WidgetMessageEnvelope)[];
   handleKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
@@ -93,6 +96,10 @@ interface ConfigData {
     position: string;
     sideSpacing: number;
     bottomSpacing: number;
+  };
+  botName?: {
+    isEnabled: boolean;
+    name: string;
   };
   workspaceDetails: {
     id: string;
@@ -161,6 +168,7 @@ export const WidgetContextProvider = ({
   const [isUrlLoading, setIsUrlLoading] = useState<boolean>(false);
   const [simulatorUrlDomain, setSimulatorUrlDomain] = useState<string>('');
   const chatId = useAppSelector(getChatId);
+  const customBotName = useAppSelector(getCustomBotName);
   const typebotCustomerId = useAppSelector(getTypebotCustomerId);
   const typebotId = useAppSelector(getTypebotId);
   const messages = useAppSelector(getAllMessages) as WidgetMessageEnvelope[];
@@ -394,8 +402,8 @@ export const WidgetContextProvider = ({
     typebotCustomerId
       ? previewApiCall(message)
       : gotCustomerDetails
-      ? chatApiCall(message, contextId)
-      : initChatApiCall(message);
+        ? chatApiCall(message, contextId)
+        : initChatApiCall(message);
   };
 
   const groupedMessages: (string | WidgetMessageEnvelope)[] = useMemo(() => {
@@ -577,6 +585,11 @@ export const WidgetContextProvider = ({
 
         dispatch(updateTheme({ branding: receivedConfig.branding }));
         setWorkspaceDetails(receivedConfig?.workspaceDetails ?? null);
+        dispatch(
+          updateCustomBotName(
+            receivedConfig?.botName ?? { isEnabled: false, name: '' }
+          )
+        );
       }
     };
 
@@ -595,6 +608,7 @@ export const WidgetContextProvider = ({
         closeCountriesDrawer,
         containerRef,
         countryDrawerOpen,
+        customBotName,
         firmName: workspaceDetails?.spaceName || 'Zotok',
         groupedMessages,
         handleKeyDown,

@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 $primary-color: #0284c7;
 $error-color: #ef4444;
 $border-color: #e5e7eb;
@@ -204,7 +206,7 @@ $font-family: 'Segoe-UI-VF';
       font-family: $font-family;
 
       &:hover {
-        border-color: darken($border-color, 10%);
+        border-color: color.adjust($border-color, $lightness: -10%);
       }
 
       &.open {
@@ -353,7 +355,7 @@ $font-family: 'Segoe-UI-VF';
       margin-right: 24px;
 
       &:hover {
-        background-color: darken($primary-color, 5%);
+        background-color: color.adjust($primary-color, $lightness: -5%);
       }
     }
   }
@@ -386,7 +388,7 @@ $font-family: 'Segoe-UI-VF';
 
   &:hover {
     background-color: $background-color;
-    border-color: darken($border-color, 10%);
+    border-color: color.adjust($border-color, $lightness: -10%);
   }
 
   div {

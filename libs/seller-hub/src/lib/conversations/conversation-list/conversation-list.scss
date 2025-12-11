@@ -1,7 +1,10 @@
 .conversation-list {
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
   gap: 8px;
-  margin: 8px 0;
   flex: 1;
+  padding-top: 12px;
+  box-sizing: border-box;
 }

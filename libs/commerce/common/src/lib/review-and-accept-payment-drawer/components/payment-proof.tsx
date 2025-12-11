@@ -4,6 +4,7 @@ import { GetString } from '@zonofi/zo-components';
 import { colors, SHARED_SVGS } from '@zonofi/shared';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { FileUploadOutput } from '@zonofi/common';
+import { InvoiceStatusEnum } from '@zonofi/seller-rtk-store';
 
 interface PaymentProofProps {
   formData: ReviewAcceptFormData;
@@ -11,6 +12,7 @@ interface PaymentProofProps {
   parseFile: (file: File) => void;
   selectedUploadedFileDetails: File;
   onPaymentProofClose: () => void;
+  type: InvoiceStatusEnum | null;
 }
 
 export const PaymentProof: React.FC<PaymentProofProps> = ({
@@ -19,6 +21,7 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
   parseFile,
   selectedUploadedFileDetails,
   onPaymentProofClose,
+  type,
 }) => {
   return (
     <div className="payment-proof">
@@ -32,12 +35,14 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
           </span>
         </div>
         <div className="payment-proof-header-right">
-          <span
-            className="payment-proof-header-upload"
-            onClick={() => parseFile(selectedUploadedFileDetails)}
-          >
-            <img src={SHARED_SVGS.ResendBlueIcon} alt="" /> Re-parse
-          </span>
+          {type !== InvoiceStatusEnum.PAYMENT_PENDING && (
+            <span
+              className="payment-proof-header-upload"
+              onClick={() => parseFile(selectedUploadedFileDetails)}
+            >
+              <img src={SHARED_SVGS.ResendBlueIcon} alt="" /> Re-parse
+            </span>
+          )}
           <img
             src={SHARED_SVGS.CloseCrossIcon}
             alt=""

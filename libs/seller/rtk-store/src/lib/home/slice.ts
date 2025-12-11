@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { CumulativeCampaignDetails } from './model';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 
 export const HOME_KEY = 'homeData';
 

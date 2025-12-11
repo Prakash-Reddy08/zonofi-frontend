@@ -1,5 +1,6 @@
 import {
   DataFlushEnum,
+  DeleteStatusEnum,
   dispatch,
   getWorkspace,
   getWorkspaceId,
@@ -29,6 +30,9 @@ export const useManageAccount = () => {
     endDate: null,
   });
   const [selectedSection, setSelectedSection] = useState<DataFlushEnum>(null);
+  const [deletionStatus, setDeletionStatus] = useState<DeleteStatusEnum>(
+    DeleteStatusEnum.INDIVIDUALCUSTOMER
+  );
   const [selectedSubType, setSelectedSubType] = useState<DataFlushEnum>(null);
   const [openDeleteModal, setDeleteModal] = useState<boolean>(false);
   const [toastObj, setToastObj] = useState<{
@@ -69,6 +73,10 @@ export const useManageAccount = () => {
   const onSubTypeClick = (type: DataFlushEnum) => {
     setSelectedSubType(type);
   };
+  const [drawerOpen, setDrawerOpen] = useState({
+    action: false,
+    status: null,
+  });
 
   const onDeleteClick = () => {
     if (selectedSection !== DataFlushEnum.CHANNELDATA) {
@@ -178,5 +186,9 @@ export const useManageAccount = () => {
     setThreadsDateRange,
     toastObj,
     isDataBeingFlushed: dataFlushApiRes?.isLoading,
+    drawerOpen,
+    setDrawerOpen,
+    deletionStatus,
+    setDeletionStatus,
   };
 };

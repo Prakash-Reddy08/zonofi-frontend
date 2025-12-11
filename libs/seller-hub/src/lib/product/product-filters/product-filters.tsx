@@ -1,16 +1,19 @@
-import { CategoryTreeItem } from '@zonofi/zono-money-store';
+import { APP_TYPE, CategoryTreeItem } from '@zonofi/zono-money-store';
 import React, { useCallback, useMemo, useState } from 'react';
-import { ChipFilters } from '../../components';
+import { ChipFilters, SearchComponent } from '../../components';
 import { ChipFilterSection } from '../../types';
 import { NestedCategories } from '../nested-categories/nested-categories';
 import './product-filters.scss';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 
-interface ProductFiltersProps {
+export interface ProductFiltersProps {
   segments: ChipFilterSection[];
   categories: CategoryTreeItem;
   updateSelectedSegments: (val: string) => void;
   updateSelectedCategories: (val: CategoryTreeItem[]) => void;
+  setShowSearch?: (val: boolean) => void;
+  search?: SearchComponent;
+  styles?: React.CSSProperties;
 }
 
 type ProductFilterType = '' | 'segments' | 'categories';
@@ -20,7 +23,11 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
   categories,
   updateSelectedCategories,
   updateSelectedSegments,
+  setShowSearch,
+  search,
+  styles = {} as React.CSSProperties,
 }) => {
+  console.log('searchProp', search);
   const [selectedFilterType, setSelectedFilterType] =
     useState<ProductFilterType>('');
   const [showBack, setShowBack] = useState(false);
@@ -96,8 +103,8 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
     return selectedFilterType === 'segments'
       ? segmentSections
       : selectedFilterType === 'categories'
-      ? categoriesSection
-      : initialProductFilters;
+        ? categoriesSection
+        : initialProductFilters;
   }, [
     categoriesSection,
     initialProductFilters,
@@ -125,5 +132,20 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
 
   if (segments.length === 0 && categories === undefined) return null;
 
-  return <ChipFilters sections={filterData} startElement={renderBackBtn()} />;
+  return (
+    <ChipFilters
+      sections={filterData}
+      startElement={renderBackBtn()}
+      chipFilterStyles={{
+        alignSelf: 'flex-start',
+        width: '100%',
+        position: 'sticky',
+        top: 0,
+        left: 0,
+        ...styles,
+      }}
+      setShowSearch={setShowSearch}
+      search={search}
+    />
+  );
 };

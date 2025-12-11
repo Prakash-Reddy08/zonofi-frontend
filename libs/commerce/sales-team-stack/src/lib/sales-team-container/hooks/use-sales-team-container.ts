@@ -58,6 +58,7 @@ export const useSalesTeamContainer = () => {
       email: '',
       code: '',
       role: '',
+      type: '',
     });
   const [popup, setPopup] = useState(false);
   const [warningModal, setWarningModal] = useState({
@@ -224,8 +225,8 @@ export const useSalesTeamContainer = () => {
             selectedFilter === 'Last 7 Days'
               ? '7'
               : selectedFilter === 'Last 15 Days'
-              ? '15'
-              : '30',
+                ? '15'
+                : '30',
         },
       });
     }

@@ -77,7 +77,8 @@
           #000000 103.37%
         );
         border-radius: 10px;
-        mask: linear-gradient(#fff 0 0) content-box,
+        mask:
+          linear-gradient(#fff 0 0) content-box,
           linear-gradient(#ebf6fd 0 0);
         mask-composite: xor;
         -webkit-mask-composite: xor;

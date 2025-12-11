@@ -1,12 +1,15 @@
 import React from 'react';
 import './bot-settings.scss';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { Copy, Check } from 'lucide-react';
 import {
   ZoButton,
   ZoInputText,
   ZoInputTextArea,
   ZoSelect,
   ZoSwitch,
+  ZoToast,
+  ZoTooltip,
 } from '@zonofi/zo-components';
 import { useBotSettings } from './hooks/use-bot-settings';
 import Menu from '@mui/material/Menu';
@@ -17,6 +20,10 @@ export const BotSettings: React.FC = () => {
     chatWidgetSettings,
     closePrimaryColorPicker,
     colors,
+    copied,
+    copyTheScript,
+    deleteHomeScreenLogo,
+    deleteLauncherLogo,
     handleHomeScreenLogoSelect,
     handleHomeScreenLogoUpload,
     handleLauncherLogoSelect,
@@ -29,7 +36,9 @@ export const BotSettings: React.FC = () => {
     positions,
     primaryColorPickerOpen,
     primaryColorRef,
+    updateBotName,
     updateChatWidgetSettings,
+    updateIsCustomBotName,
     updateLauncherBottomSpacing,
     updateLancherPosition,
     updateLauncherSideSpacing,
@@ -37,7 +46,8 @@ export const BotSettings: React.FC = () => {
     updateLanuchMessageEnabled,
     updatePrimaryColor,
     updatePrimaryColorPalette,
-    updateWelcomeMessage,
+    widgetScript,
+    zoToastObj,
   } = useBotSettings();
 
   return (
@@ -144,65 +154,138 @@ export const BotSettings: React.FC = () => {
             </Menu>
           </div>
           <div className="bot-settings-section-seperator" />
-          <div className="bot-settings-section-item">
-            <div className="bot-settings-section-item-text">
-              <span className="bot-settings-section-item-text-heading primary-font-semibold">
-                Home Screen Logo
-              </span>
-              <span className="bot-settings-section-item-text-description primary-font-regular">
-                Add PNG, JPG, or GIF. Your logo may be resized to fit the
-                header.
-              </span>
-            </div>
-            <div
-              className="bot-settings-section-item-logo"
-              onClick={handleHomeScreenLogoSelect}
-            >
-              <img
-                src={chatWidgetSettings?.branding?.homeScreenLogo}
-                alt=""
-                width={48}
-                height={48}
+          <div className="bot-settings-section-horizontal">
+            <div className="bot-settings-section-horizontal-item">
+              <div className="bot-settings-section-horizontal-item-text">
+                <span className="bot-settings-section-horizontal-item-text-heading primary-font-semibold">
+                  Launcher Logo
+                </span>
+                <span className="bot-settings-section-horizontal-item-text-description primary-font-regular">
+                  Show your logo on your Messenger's launcher. Square images
+                  (PNG, JPG, or GIF 72×72px) with transparent backgrounds work
+                  best.
+                </span>
+              </div>
+              <div className="bot-settings-section-horizontal-item-logo">
+                {chatWidgetSettings?.branding?.launcherLogo ? (
+                  <ZoTooltip
+                    title={
+                      <div className="logo-tooltip">
+                        <img
+                          src={SHARED_SVGS.CloudUploadIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="logo-tooltip-icon"
+                          onClick={handleLauncherLogoSelect}
+                        />
+                        <img
+                          src={SHARED_SVGS.DeleteWhiteIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="logo-tooltip-icon"
+                          onClick={deleteLauncherLogo}
+                        />
+                      </div>
+                    }
+                    hideIcon={true}
+                  >
+                    <img
+                      src={chatWidgetSettings?.branding?.launcherLogo}
+                      alt=""
+                      width={48}
+                      height={48}
+                    />
+                  </ZoTooltip>
+                ) : (
+                  <div
+                    className="upload-btn"
+                    onClick={handleLauncherLogoSelect}
+                  >
+                    <img
+                      src={SHARED_SVGS.CloudUploadBlue}
+                      alt=""
+                      className="upload-btn-icon"
+                    />
+                  </div>
+                )}
+              </div>
+              <input
+                type="file"
+                ref={launcherLogoRef}
+                onChange={handleLauncherLogoUpload}
+                accept=".jpg,.png,.jpeg"
+                style={{ display: 'none' }}
               />
             </div>
-            <input
-              type="file"
-              ref={homeScreenLogoRef}
-              onChange={handleHomeScreenLogoUpload}
-              accept=".jpg,.png,.jpeg"
-              style={{ display: 'none' }}
-            />
-          </div>
-          <div className="bot-settings-section-seperator" />
-          <div className="bot-settings-section-item">
-            <div className="bot-settings-section-item-text">
-              <span className="bot-settings-section-item-text-heading primary-font-semibold">
-                Launcher Logo
-              </span>
-              <span className="bot-settings-section-item-text-description primary-font-regular">
-                Show your logo on your Messenger's launcher. Square images (PNG,
-                JPG, or GIF 72×72px) with transparent backgrounds work best.
-              </span>
-            </div>
-            <div
-              className="bot-settings-section-item-logo"
-              onClick={handleLauncherLogoSelect}
-            >
-              <img
-                src={chatWidgetSettings?.branding?.launcherLogo}
-                alt=""
-                width={48}
-                height={48}
+
+            <div className="bot-settings-section-horizontal-seperator" />
+            <div className="bot-settings-section-horizontal-item">
+              <div className="bot-settings-section-horizontal-item-text">
+                <span className="bot-settings-section-horizontal-item-text-heading primary-font-semibold">
+                  Chat Header Logo
+                </span>
+                <span className="bot-settings-section-horizontal-item-text-description primary-font-regular">
+                  Add PNG, JPG, or GIF. Your logo may be resized to fit the
+                  header.
+                </span>
+              </div>
+              <div className="bot-settings-section-horizontal-item-logo">
+                {chatWidgetSettings?.branding?.homeScreenLogo ? (
+                  <ZoTooltip
+                    title={
+                      <div className="logo-tooltip">
+                        <img
+                          src={SHARED_SVGS.CloudUploadIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="logo-tooltip-icon"
+                          onClick={handleHomeScreenLogoSelect}
+                        />
+                        <img
+                          src={SHARED_SVGS.DeleteWhiteIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="logo-tooltip-icon"
+                          onClick={deleteHomeScreenLogo}
+                        />
+                      </div>
+                    }
+                    hideIcon={true}
+                  >
+                    <img
+                      src={chatWidgetSettings?.branding?.homeScreenLogo}
+                      alt=""
+                      width={48}
+                      height={48}
+                    />
+                  </ZoTooltip>
+                ) : (
+                  <div
+                    className="upload-btn"
+                    onClick={handleHomeScreenLogoSelect}
+                  >
+                    <img
+                      src={SHARED_SVGS.CloudUploadBlue}
+                      alt=""
+                      className="upload-btn-icon"
+                    />
+                  </div>
+                )}
+              </div>
+              <input
+                type="file"
+                ref={homeScreenLogoRef}
+                onChange={handleHomeScreenLogoUpload}
+                accept=".jpg,.png,.jpeg"
+                style={{ display: 'none' }}
               />
             </div>
-            <input
-              type="file"
-              ref={launcherLogoRef}
-              onChange={handleLauncherLogoUpload}
-              accept=".jpg,.png,.jpeg"
-              style={{ display: 'none' }}
-            />
           </div>
+
           {/* <div className="bot-settings-section-seperator" />
           <div className="bot-settings-section-item">
             <div className="bot-settings-section-item-text">
@@ -252,6 +335,44 @@ export const BotSettings: React.FC = () => {
           <div className="bot-settings-section-header">
             <div className="bot-settings-section-header-text">
               <span className="bot-settings-section-header-text-title primary-font-semibold">
+                Bot Name
+              </span>
+              <span className="bot-settings-section-header-text-description primary-font-regular">
+                Turn this on to display bot name for the response messages.
+              </span>
+            </div>
+            <div className="bot-settings-section-header-switch">
+              <ZoSwitch
+                checked={chatWidgetSettings?.botName?.isCustom ?? false}
+                onClick={updateIsCustomBotName}
+              />
+            </div>
+          </div>
+          <div className="bot-settings-section-body">
+            <ZoInputText
+              onBlur={() => {}}
+              name=""
+              customZoInputContainerStyle={{
+                width: '250px',
+                ...(!chatWidgetSettings?.botName?.isCustom && {
+                  backgroundColor: '#F5F5F5',
+                  cursor: 'not-allowed',
+                }),
+              }}
+              value={chatWidgetSettings?.botName?.name}
+              inputFieldProps={{
+                onChange: (e) => {
+                  updateBotName(e.target.value);
+                },
+                disabled: !chatWidgetSettings?.botName?.isCustom,
+              }}
+            />
+          </div>
+        </div>
+        <div className="bot-settings-section">
+          <div className="bot-settings-section-header">
+            <div className="bot-settings-section-header-text">
+              <span className="bot-settings-section-header-text-title primary-font-semibold">
                 Show dynamic welcome message by default
               </span>
               <span className="bot-settings-section-header-text-description primary-font-regular">
@@ -269,32 +390,20 @@ export const BotSettings: React.FC = () => {
           <div className="bot-settings-section-body">
             <ZoInputTextArea
               onChange={(e) => {
-                if (chatWidgetSettings?.launchMessage?.enabled) {
-                  updateLaunchMessageContent(e.target.value);
-                } else {
-                  updateWelcomeMessage(e.target.value);
-                }
+                updateLaunchMessageContent(e.target.value);
               }}
-              value={
-                chatWidgetSettings?.launchMessage?.enabled
-                  ? chatWidgetSettings?.launchMessage?.content
-                  : chatWidgetSettings?.welcomeMessage
-              }
+              value={chatWidgetSettings?.launchMessage?.content}
               placeholder="Type Message here..."
               inputTextAreaStyle={{
                 fontSize: '14px',
                 height: '80px',
                 transition: 'all 0.3s ease-in-out',
-                ...(chatWidgetSettings?.launchMessage?.enabled
-                  ? { backgroundColor: '#F5F5F5' }
-                  : {}),
               }}
-              disabled={chatWidgetSettings?.launchMessage?.enabled}
             />
           </div>
         </div>
         <div className="bot-settings-section">
-          <div className="bot-settings-section-header">
+          <div className="bot-settings-section-header vertical-header">
             <span className="bot-settings-section-header-title primary-font-semibold">
               Launcher Position
             </span>
@@ -379,6 +488,37 @@ export const BotSettings: React.FC = () => {
             </div>
           </div>
         </div>
+        <div className="bot-settings-section">
+          <div className="bot-settings-section-header vertical-header">
+            <span className="bot-settings-section-header-title primary-font-semibold">
+              Embed Chat Widget
+            </span>
+            <span className="bot-settings-section-header-description primary-font-regular">
+              Add the following script to your website to enable the chat
+              launcher. <b>Where to place it?:</b> Paste the code{' '}
+              <b>just before the closing</b> <b>&lt;body/&gt;</b> tag on your
+              website
+            </span>
+          </div>
+          <div className="code-snippet-container">
+            <div className="code-snippet-header">
+              <span></span>
+              <button
+                className="copy-btn"
+                onClick={copyTheScript}
+                title="Copy to clipboard"
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                <span className="copy-text">
+                  {copied ? 'Copied' : 'Copy code'}
+                </span>
+              </button>
+            </div>
+            <pre className="code-snippet-body">
+              <code>{widgetScript}</code>
+            </pre>
+          </div>
+        </div>
       </div>
       <div className="bot-settings-preview">
         <div className="bot-settings-preview-container">
@@ -423,11 +563,6 @@ export const BotSettings: React.FC = () => {
                 }}
               />
               <div className="bot-settings-preview-body-mobile-footer">
-                <img
-                  src={SHARED_SVGS.AddGreenIcon}
-                  alt=""
-                  className="add-icon"
-                />
                 <div className="chat-input">
                   <span className="chat-input-text tertiary-font-regular">
                     Ask me anything
@@ -468,6 +603,11 @@ export const BotSettings: React.FC = () => {
           />
         )}
       </div>
+      <ZoToast
+        displayToast={zoToastObj.displayToast}
+        toastMessage={zoToastObj.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

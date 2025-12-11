@@ -76,6 +76,7 @@ export interface AgentSettingsResponse extends Partial<AgentSettings> {
 
 export interface AgentSettings {
   isBotEnabled: boolean;
+  muteOutOfScopeResponse: boolean;
   tasks: AgentTasks[];
   guidance: AgentGuidance;
 }

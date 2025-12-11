@@ -122,8 +122,8 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
           editDetails?.id
             ? 'Save Changes'
             : addBankAccountDrawerOpen
-            ? 'Add Account'
-            : 'Add UPI'
+              ? 'Add Account'
+              : 'Add UPI'
         }`}
       />
       <Toast

@@ -42,11 +42,15 @@ export const getButtonsFromTemplate = (
     ({ text, url }, index) => {
       const btnParameters = btnParams?.[index];
       const btnType =
-        btnParameters?.sub_type === 'URL'
+        btnParameters?.sub_type?.toLowerCase() === 'url'
           ? TemplateButtonTypeEnum.URL
           : TemplateButtonTypeEnum.QUICK_REPLY;
       const navigateTo = url
-        ? replacePlaceholders(url, [btnParameters?.parameters?.[0]?.text || ''])
+        ? replacePlaceholders(url, [
+            btnParameters?.parameters?.[0]?.text ||
+              btnParameters?.parameters?.[0]?.payload ||
+              '',
+          ])
         : undefined;
       return {
         text: text,

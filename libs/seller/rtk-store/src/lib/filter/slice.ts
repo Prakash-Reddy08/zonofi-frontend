@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import {
   ArithmeticOperatorInputOptions,
   BooleanInputItem,
@@ -134,6 +134,7 @@ const initialState: FiltersState = {
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
     [SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS]: undefined,
+    [SiftScreenEnum.SEARCH_SELECT_PRODCUTS]: undefined,
     [SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS]: undefined,
     [SiftScreenEnum.INVOICE_REPORTS]: undefined,
     [SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT]: undefined,
@@ -186,6 +187,7 @@ const initialState: FiltersState = {
       Dispatch: [],
       Whatsapp: [],
     },
+    channelType: [],
     routes: [],
     customerSegment: [],
     teamMember: [],
@@ -429,7 +431,7 @@ export const filtersSlice = createSlice({
         undefined;
 
       const setSelectedToFalse = (obj: any) => {
-        for (let key in obj) {
+        for (const key in obj) {
           if (typeof obj[key] === 'object' && obj[key] !== null) {
             setSelectedToFalse(obj[key]);
           } else if (key === 'selected' && obj[key] === true) {
@@ -630,7 +632,10 @@ export const filtersSlice = createSlice({
       if (state.filters.arithmeticOperatorInputItem) {
         state.filters.arithmeticOperatorInputItem[
           key as ArithmeticOperatorInputOptions
-        ] = { operator, value };
+        ] = {
+          operator,
+          value,
+        };
       }
     },
     updateEpochTimeWithScreen(

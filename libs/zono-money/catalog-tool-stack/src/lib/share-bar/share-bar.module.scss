@@ -1,0 +1,159 @@
+:global(.catalog-tool) {
+  .shareBar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: -webkit-fill-available;
+    background: #32a7e8;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    padding: 12px 16px;
+    font-weight: 600;
+    border-radius: 16px 16px 0 0;
+    font-family: 'Segoe-UI-VF';
+    z-index: 3;
+  }
+
+  .shareCta {
+    background: transparent;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-family: 'Segoe-UI-VF';
+  }
+
+  .shareIcon {
+    color: #2b5cff;
+  }
+
+  .sheet {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .sheetContent {
+    width: 100%;
+    background: #1e1e1e;
+    color: #fff;
+    border-radius: 12px 12px 0 0;
+    padding: 16px;
+  }
+
+  .sheetHeader {
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .sheetError {
+    background: rgba(255, 61, 87, 0.2);
+    border: 1px solid rgba(255, 61, 87, 0.4);
+    color: #ff6f61;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+
+  .sheetInfo {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.72);
+    margin-bottom: 12px;
+  }
+
+  .sheetDownload {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    cursor: pointer;
+    transition:
+      background 0.2s ease,
+      transform 0.2s ease;
+    margin-bottom: 16px;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+  }
+
+  .sheetPreview {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+
+    img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  .sheetButtons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .sheetButton {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      filter 0.2s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+  }
+
+  .sheetButtonWhatsapp {
+    background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  }
+
+  .sheetButtonInstagram {
+    background: linear-gradient(135deg, #f58529 0%, #dd2a7b 50%, #515bd4 100%);
+  }
+
+  .sheetButtonFacebook {
+    background: linear-gradient(135deg, #1877f2 0%, #0f5bb5 100%);
+  }
+
+  .sheetButtonTwitter {
+    background: linear-gradient(135deg, #1d9bf0 0%, #198cd8 100%);
+  }
+
+  .cancelBtn {
+    background: #ffffff33;
+    color: #fff;
+  }
+}

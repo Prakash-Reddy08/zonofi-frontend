@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import './collect-payment-screen.scss';
-import { BaseLayout } from '../../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
   clearCollectPaymentSuccess,
