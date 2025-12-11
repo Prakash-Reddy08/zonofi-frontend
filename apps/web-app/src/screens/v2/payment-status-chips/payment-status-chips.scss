@@ -28,6 +28,6 @@
 }
 .chips-vertical-divider {
   width: 1px;
-  height: -webkit-fill-available;
+  align-self: stretch;
   background-color: #8c8c8c;
 }

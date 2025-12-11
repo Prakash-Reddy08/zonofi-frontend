@@ -428,6 +428,7 @@ export enum PaymentStatusEnum {
   PAID = 'P',
   SENT = 'SNT',
   CONFIRM = 'CNF',
+  DEFAULT = '',
 }
 
 export const PaymentStatusNames = {

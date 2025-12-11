@@ -129,7 +129,7 @@ export const PaymentHeader: React.FC<PaymentHeaderProps> = ({
               applyNewDateRange(datesRange);
             }}
             handleCustomRange={() => {
-              openFiltersDrawer('dateRange');
+              openFiltersDrawer('DateRange');
             }}
           />
         </div>
