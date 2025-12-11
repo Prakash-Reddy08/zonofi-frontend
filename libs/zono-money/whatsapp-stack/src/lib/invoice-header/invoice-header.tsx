@@ -123,11 +123,11 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
             alt="search"
             onClick={() => setShowSearch(true)}
           />
-          {/* <img
+          <img
             src={SVGS.FiltersIcon}
             alt="filters"
             onClick={() => openFiltersDrawer('filters')}
-          /> */}
+          />
           <DateRangeFilter
             dateRange={appliedDateRange}
             setDateRange={(datesRange) => {
