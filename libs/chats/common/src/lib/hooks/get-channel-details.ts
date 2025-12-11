@@ -13,7 +13,7 @@ import {
   useLazyGetChannelDetailsQuery,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useUpdateLastVisitedTime } from './update-last-visited-time';
 
 interface GetChannelDetailsProps {
@@ -21,119 +21,155 @@ interface GetChannelDetailsProps {
   onError?: () => void;
 }
 
-export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
-  const { onSuccess, onError } = props;
+export const useGetChannelDetails = ({
+  onSuccess,
+  onError,
+}: GetChannelDetailsProps) => {
   const workspaceId = getWorkspaceId(store.getState());
-  const [fetch, response] = useLazyGetChannelDetailsQuery();
-  const [fetchCustomer, customerResponse] = useLazySearchCustomerQuery();
   const allChannels = getAllChannelsAndThreads(store.getState());
-  const currentChannelId = useAppSelector(getCurrentChannelId);
+
   const { updateLastVisit } = useUpdateLastVisitedTime();
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [channelId, setChannelId] = useState('');
+  const [triggerGetChannelDetails, channelDetailsResponse] =
+    useLazyGetChannelDetailsQuery();
+  const [triggerCustomerSearch, customerResponse] =
+    useLazySearchCustomerQuery();
 
-  const getChannelDetails = (channelId: string, isSubChannel?: boolean) => {
-    setChannelId(channelId);
-    const sellerWorkspaceId =
-      allChannels?.[channelId]?.sellerWorkspaceId || workspaceId;
-    try {
-      setIsLoading(true);
-      if (!isSubChannel) {
-        dispatch(updateCurrentChannel(channelId));
+  const [isLocalLoading, setIsLocalLoading] = useState(false);
+  const [activeChannelId, setActiveChannelId] = useState('');
+
+  /** ---------------------------
+   * Handle errors
+   ---------------------------- */
+  const handleError = useCallback(() => {
+    onError?.();
+    setIsLocalLoading(false);
+  }, [onError]);
+
+  /** ---------------------------
+   * Get Channel Details by channelId
+   ---------------------------- */
+  const getChannelDetails = useCallback(
+    async (channelId: string, isSubChannel?: boolean) => {
+      setActiveChannelId(channelId);
+      setIsLocalLoading(true);
+
+      try {
+        const sellerWorkspaceId =
+          allChannels?.[channelId]?.sellerWorkspaceId || workspaceId;
+
+        if (!isSubChannel) {
+          dispatch(updateCurrentChannel(channelId));
+        }
+
+        dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+
+        const data = await triggerGetChannelDetails({
+          channelId,
+          workspaceId,
+          sellerWorkspaceId,
+        }).unwrap();
+
+        const previousChannelId = getCurrentChannelId(store.getState());
+        const isCustomerThread =
+          data.channelType === 'C' ||
+          data.type === ChannelTypeEnum.CUSTOMERTHREAD;
+
+        // Update last visit times
+        if (previousChannelId && previousChannelId !== channelId) {
+          updateLastVisit({ channelId: previousChannelId, isCustomerThread });
+        }
+        updateLastVisit({ channelId, isCustomerThread });
+
+        // Fetch customer details if available
+        if (data?.customerId) {
+          triggerCustomerSearch({
+            workspaceId,
+            inviteId: data.customerId,
+            includeInactive: true,
+            includeCFA: false,
+          });
+        }
+
+        onSuccess?.(data);
+      } catch {
+        handleError();
+      } finally {
+        setIsLocalLoading(false);
       }
-      dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+    },
+    [
+      allChannels,
+      workspaceId,
+      triggerGetChannelDetails,
+      triggerCustomerSearch,
+      handleError,
+      onSuccess,
+      updateLastVisit,
+    ]
+  );
 
-      fetch({
-        channelId,
-        workspaceId,
-        sellerWorkspaceId,
-      })
-        .unwrap()
-        .then((data) => {
-          const isCustomerThread =
-            data.channelType === 'C' ||
-            data.type === ChannelTypeEnum.CUSTOMERTHREAD;
-          if (currentChannelId !== channelId)
-            updateLastVisit({ channelId: currentChannelId, isCustomerThread });
-          updateLastVisit({ channelId, isCustomerThread });
+  /** ---------------------------
+   * Get Channel Details by customerId + channelType
+   ---------------------------- */
+  const getChannelDetailsByCustomer = useCallback(
+    async (customerId: string, channelType: string) => {
+      setIsLocalLoading(true);
 
-          if (data?.customerId) {
-            fetchCustomer({
-              workspaceId,
-              inviteId: data?.customerId,
-              includeInactive: true,
-              includeCFA: false,
-            });
-          }
-          onSuccess && onSuccess(data);
-        })
-        .catch((error) => {
-          onError && onError();
-        });
-    } catch (error) {
-      onError && onError();
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      try {
+        const data = await triggerGetChannelDetails({
+          customerId,
+          workspaceId,
+          sellerWorkspaceId: workspaceId,
+          channelType,
+        }).unwrap();
 
-  const getChannelDetailsByCustomer = (
-    customerId: string,
-    channelType: string
-  ) => {
-    try {
-      setIsLoading(true);
-      fetch({
-        customerId,
-        workspaceId,
-        sellerWorkspaceId: workspaceId,
-        channelType,
-      })
-        .unwrap()
-        .then((data) => {
-          dispatch(updateCurrentChannel(data?.id));
-          onSuccess && onSuccess(data);
-        })
-        .catch((error) => {
-          onError && onError();
-        });
-    } catch (error) {
-      onError && onError();
-    } finally {
-      setIsLoading(false);
-    }
-  };
+        dispatch(updateCurrentChannel(data?.id));
+        onSuccess?.(data);
+      } catch {
+        handleError();
+      } finally {
+        setIsLocalLoading(false);
+      }
+    },
+    [workspaceId, triggerGetChannelDetails, onSuccess, handleError]
+  );
 
+  /** ---------------------------
+   * Handle customer search results
+   ---------------------------- */
   useEffect(() => {
-    if (customerResponse?.isSuccess && customerResponse?.data) {
-      const customer = customerResponse?.data;
-      const isLockedCustomer = customer?.isActive === 0;
+    if (!activeChannelId) return;
 
+    const { isLoading, isSuccess, data: customer } = customerResponse;
+
+    // Always update loading state for customer info
+    dispatch(
+      upsertChannel({
+        [activeChannelId]: { customerIsLoading: isLoading },
+      })
+    );
+
+    if (isSuccess && customer) {
       dispatch(
         upsertChannel({
-          [channelId]: {
-            isLockedCustomer,
+          [activeChannelId]: {
+            isLockedCustomer: customer?.isActive === 0,
             customerInfo: customer,
           },
         })
       );
     }
-    dispatch(
-      upsertChannel({
-        [channelId]: {
-          customerIsLoading: customerResponse?.isLoading,
-        },
-      })
-    );
-  }, [channelId, customerResponse]);
+  }, [activeChannelId, customerResponse]);
 
   return {
     getChannelDetails,
     getChannelDetailsByCustomer,
-    channelDetails: response.data,
+    channelDetails: channelDetailsResponse.data,
     channelDetailsIsLoading:
-      response?.isLoading || response?.isFetching || isLoading,
-    channelDetailsArgs: response?.originalArgs,
+      channelDetailsResponse.isLoading ||
+      channelDetailsResponse.isFetching ||
+      isLocalLoading,
+    channelDetailsArgs: channelDetailsResponse.originalArgs,
   };
 };
