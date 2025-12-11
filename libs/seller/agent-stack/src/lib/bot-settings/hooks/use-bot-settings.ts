@@ -20,7 +20,7 @@ interface ChatWidgetSettings {
     headerBackground: string;
   };
   botName: {
-    isCustom: boolean;
+    isEnabled: boolean;
     name: string;
   };
   launcher: {
@@ -45,7 +45,7 @@ const chatWidgetSettingsInitialState: ChatWidgetSettings = {
     bottomSpacing: 20,
   },
   botName: {
-    isCustom: false,
+    isEnabled: false,
     name: 'ZoAI • AI Agent',
   },
   launchMessage: {
@@ -248,7 +248,7 @@ export const useBotSettings = () => {
       ...prev,
       botName: {
         ...prev?.botName,
-        isCustom: !prev?.botName?.isCustom,
+        isEnabled: !prev?.botName?.isEnabled,
       },
     }));
   };
