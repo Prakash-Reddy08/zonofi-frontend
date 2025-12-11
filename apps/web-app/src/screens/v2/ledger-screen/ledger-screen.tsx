@@ -61,11 +61,6 @@ export const LedgerScreen: React.FC = () => {
               getLedgerSummaryAPIResponse?.isFetching
             }
           />
-          {ledgerListAPIResponse?.isLoading && pageNo !== 1 && (
-            <div className="ledger-screen-list-loading font-primary">
-              <LoadingSpinner size={'small'} />
-            </div>
-          )}
         </>
       ) : (
         !error?.show && (
