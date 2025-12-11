@@ -34,6 +34,7 @@ export const formatChannelMetaData = (
     issueStatus,
     cSubType,
     cType,
+    conversationTags,
     ...restMetaData
   } = channelMetaData || {};
 
@@ -81,6 +82,9 @@ export const formatChannelMetaData = (
     channelSubType: cSubType,
     channelType: cType,
     customerCode: customer_code,
+    conversationTags: convertConversationTagsToThreadTagList(
+      conversationTags || []
+    ),
   };
 
   const cleanedChannelData = omitBy(channelData, isNil);
