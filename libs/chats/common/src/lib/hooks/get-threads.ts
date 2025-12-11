@@ -218,10 +218,15 @@ export const useGetThreads = () => {
         nextPageTokenRef.current[type] = newNextPageToken;
 
         // Prepare final list (sorted)
-        const threadsData =
-          (selectorFn?.(store.getState()) as ChannelDetails[]) ?? [];
-        const finalThreads = sortThreads(threadsData);
+        let finalThreads: ChannelDetails[];
 
+        if (filterApplied) {
+          finalThreads = sortThreads(responseData);
+        } else {
+          const storeData =
+            (selectorFn?.(store.getState()) as ChannelDetails[]) ?? [];
+          finalThreads = sortThreads(storeData);
+        }
         return {
           data: finalThreads,
           hasMore:

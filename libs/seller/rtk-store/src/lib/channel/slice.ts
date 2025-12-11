@@ -135,7 +135,7 @@ export const commsSlice = createSlice({
 
         const targetState = getTargetState(type, channelSubType);
 
-        if (oldData && oldData.type !== newData?.type) {
+        if (oldData && oldData.type !== updatedData?.type) {
           const oldTarget = getTargetState(
             oldData.type,
             oldData.channelSubType
@@ -145,8 +145,7 @@ export const commsSlice = createSlice({
           }
         }
 
-        if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
-          targetState[cId] = updatedData as ChannelDetails;
+        targetState[cId] = updatedData as ChannelDetails;
 
         if (type === ChannelTypeEnum.ISSUETHREAD && customerId) {
           const existingThreads =
