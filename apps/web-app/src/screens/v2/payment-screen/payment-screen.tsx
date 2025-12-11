@@ -33,6 +33,7 @@ export const PaymentScreen: React.FC = () => {
     paymentsData,
     isEndOfList,
     pageNo,
+    getPaymentsListAPIResponse,
   } = usePaymentScreen();
 
   return (
@@ -70,7 +71,7 @@ export const PaymentScreen: React.FC = () => {
           message="No Payments Found"
           description=""
           contentStyle={{
-            justifyContent: 'flex-start',
+            justifyContent: 'center',
           }}
         />
       ) : paymentsData?.length > 0 ? (
@@ -83,11 +84,13 @@ export const PaymentScreen: React.FC = () => {
               style={{ backgroundColor: 'transparent' }}
             />
           </div>
-          {!isEndOfList && pageNo !== 1 && (
-            <div className="payment-screen-list-loading font-primary">
-              <LoadingSpinner size={'small'} />
-            </div>
-          )}
+          {!isEndOfList &&
+            pageNo !== 1 &&
+            getPaymentsListAPIResponse?.isFetching && (
+              <div className="payment-screen-list-loading font-primary">
+                <LoadingSpinner size={'small'} />
+              </div>
+            )}
         </>
       ) : (
         !error?.show && (

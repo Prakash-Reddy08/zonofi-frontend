@@ -207,6 +207,7 @@ export const usePaymentScreen = () => {
       pageNo === 1 &&
       (getPaymentsListAPIResponse?.isUninitialized ||
         getPaymentsListAPIResponse?.isFetching),
+    getPaymentsListAPIResponse,
     isEndOfList,
   };
 };
