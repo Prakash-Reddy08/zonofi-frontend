@@ -384,7 +384,7 @@ export const useBotSettings = () => {
     closeHeaderBackgroundPicker,
     closePrimaryColorPicker,
     colors,
-    companyName: workspace?.businessDetails?.companyName || '',
+    companyName: workspace?.spaceName || '',
     copied,
     copyTheScript,
     deleteHomeScreenLogo,

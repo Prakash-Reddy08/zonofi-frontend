@@ -163,9 +163,8 @@ export const BotSettings: React.FC = () => {
                   Launcher Logo
                 </span>
                 <span className="bot-settings-section-horizontal-item-text-description primary-font-regular">
-                  Show your logo on your Messenger's launcher. Square images
-                  (PNG, JPG, or GIF 72×72px) with transparent backgrounds work
-                  best.
+                  Square images (PNG, JPG, or GIF 72×72px) with solid
+                  backgrounds work best.
                 </span>
               </div>
               <div className="bot-settings-section-horizontal-item-logo">
