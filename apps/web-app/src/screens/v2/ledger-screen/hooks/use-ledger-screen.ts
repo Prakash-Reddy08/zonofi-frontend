@@ -40,22 +40,33 @@ export const useLedgerScreen = () => {
 
   const isEndOfList = useMemo(() => {
     return (
-      ledgerListAPIResponse?.data?.endRecord ===
-      ledgerListAPIResponse?.data?.totalPartyAccountBook
+      ledgerListAPIResponse?.data?.endRecord !==
+        ledgerListAPIResponse?.data?.totalPartyAccountBook &&
+      isPageLoading &&
+      pageNo !== 1
     );
-  }, [ledgerListAPIResponse]);
+  }, [
+    ledgerListAPIResponse?.data?.endRecord,
+    ledgerListAPIResponse?.data?.totalPartyAccountBook,
+    isPageLoading,
+    pageNo,
+  ]);
+
   const openFiltersDrawer = (filterPage: string) => {
     setFilterPage(filterPage);
   };
+
   const onScroll = useCallback(() => {
+    console.log('running onScroll...');
     if (lastItemRef && lastItemRef?.current) {
-      const elementInViewport = (element) => {
+      const elementInViewport = (element: HTMLDivElement | null) => {
         if (!element) return false;
         const rect = element.getBoundingClientRect();
 
-        return rect.bottom - 10 <= window.innerHeight;
+        return rect.bottom - 20 <= window.innerHeight;
       };
       const reachedBottom = elementInViewport(lastItemRef?.current);
+      console.log('reached bottom', reachedBottom);
       if (
         reachedBottom &&
         !ledgerListAPIResponse?.isLoading &&

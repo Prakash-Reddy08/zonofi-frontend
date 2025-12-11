@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import {
   useListOrdersMutation,
@@ -34,6 +34,8 @@ import { debounce } from 'lodash';
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
 
   const appState = useAppSelector(getAppState);
   const searchKey = useAppSelector(getSearchKey);
@@ -179,7 +181,9 @@ export const useOrderList = () => {
           customerId:
             parameterId === 'customerId' && updateSearchValue
               ? (updateSearchValue as string)
-              : '',
+              : customerId
+                ? customerId
+                : '',
           skip: pageNo,
           sortBy: appliedFilters?.sortOptions?.field ?? 'orderPlacedAt',
           sortDirection:
@@ -213,7 +217,7 @@ export const useOrderList = () => {
         },
       });
     },
-    [appliedDateRange, statusFilter, searchParameter]
+    [appliedDateRange, statusFilter, searchParameter, customerId]
   );
 
   const {

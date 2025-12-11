@@ -4,6 +4,7 @@ import compression from 'vite-plugin-compression';
 import path from 'path';
 import { analyzer } from 'vite-bundle-analyzer';
 import { createViteConfig } from '../../tools/vite/vite.common';
+import { replaceCodePlugin } from 'vite-plugin-replace';
 
 const VitePWAPluginOptions: Partial<VitePWAOptions> = {
   strategies: 'injectManifest',
@@ -76,6 +77,12 @@ export default createViteConfig({
     include: ['**/svg-kit/src/icons/**/*.svg'],
   },
   plugins: [
+    replaceCodePlugin({
+      replacements: [
+        { from: '$NX_APP_ENV$', to: process.env.NX_APP_ENV },
+        { from: '$NX_APP_VERSION_URL$', to: process.env.NX_APP_VERSION_URL },
+      ],
+    }),
     ViteImageOptimizer({
       png: { quality: 80 },
       jpeg: { quality: 80 },
@@ -109,5 +116,9 @@ export default createViteConfig({
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
+  },
+  define: {
+    _NX_APP_ENV_: JSON.stringify(process.env.NX_APP_ENV),
+    _NX_APP_VERSION_URL_: JSON.stringify(process.env.NX_APP_VERSION_URL),
   },
 });
