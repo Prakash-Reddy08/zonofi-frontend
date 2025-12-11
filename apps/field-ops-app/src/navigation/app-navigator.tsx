@@ -18,7 +18,6 @@ import { isEmpty } from 'lodash';
 import { useAppInitialization } from './app-initialization';
 import { FieldOpsUploadSummaryScreen } from '../screens/upload-summary/upload-summary';
 import { FieldOpsCustomerListScreen } from '../screens/field-ops-customer-list';
-import { CustomerProfileScreen } from '../screens/customer-profile-screen/customer-profile-screen';
 import {
   DaybookOrderDetailsScreen,
   DaybookScreen,
@@ -40,7 +39,11 @@ import { OfflineCartScreen } from '../screens/cart-screens';
 import { FieldOpsProductsScreen } from '../screens/products-screen/products-screen';
 import { FieldOpsCart } from '../screens/field-ops-cart/field-ops-cart';
 import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
-import { CustomerCheckInScreen } from '../screens/customer-profile-screen/check-in';
+import {
+  AddCustomerScreen,
+  CustomerCheckInScreen,
+  CustomerProfileScreen,
+} from '../screens/customer-screen';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -138,6 +141,10 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE}`}
               element={<CustomerProfileScreen />}
+            />
+            <Route
+              path={`${FIELD_OPS_ROUTES.ADD_CUSTOMER}`}
+              element={<AddCustomerScreen />}
             />
             <Route
               path={`${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN}`}

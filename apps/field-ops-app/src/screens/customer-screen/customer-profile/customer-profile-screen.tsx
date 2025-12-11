@@ -7,9 +7,9 @@ import {
   useCustomerProfileScreen,
 } from '@zonofi/seller-hub';
 import { getFormattedAmount } from '@zonofi/common';
-import { PNGS } from '../../assets/pngs';
-import { SVGS } from '../../assets/svgs';
-import { ScreenWrapper } from '../layout';
+import { PNGS } from '../../../assets/pngs';
+import { SVGS } from '../../../assets/svgs';
+import { ScreenWrapper } from '../../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as CheckinIcon } from '@zonofi/svg-icons/check-in.svg';
@@ -25,7 +25,7 @@ import {
   dispatch,
   updateCustomerInfo,
 } from '@zonofi/zono-money-store';
-import { tripModalGroupRef } from '../../global-modal-ref';
+import { tripModalGroupRef } from '../../../global-modal-ref';
 
 export const CustomerProfileScreen: React.FC = () => {
   const { customerId } = useParams();

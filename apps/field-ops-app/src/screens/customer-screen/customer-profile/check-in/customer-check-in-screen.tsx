@@ -5,7 +5,7 @@ import {
   SVGS,
   useCurrentLocation,
 } from '@zonofi/seller-hub';
-import { ScreenWrapper } from '../../layout';
+import { ScreenWrapper } from '../../../layout';
 import './customer-check-in-screen.scss';
 import {
   addOfflineEvents,

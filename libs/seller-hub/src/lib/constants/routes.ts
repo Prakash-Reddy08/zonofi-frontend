@@ -81,4 +81,5 @@ export const FIELD_OPS_ROUTES = {
   LEDGER_LIST: '/customers/:customerId/ledger',
   SEND_LEDGER: '/customers/send-ledger',
   CUSTOMER_CHECK_IN: '/customers/check-in/:customerId',
+  ADD_CUSTOMER: '/customer/add',
 };
