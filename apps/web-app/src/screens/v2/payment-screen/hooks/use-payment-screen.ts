@@ -1,6 +1,9 @@
 import {
+  FilterRoute,
+  getAppliedFilters,
   getCustomerInvite,
   getWorkspace,
+  ListFilterKey,
   Payment,
   PaymentsRequest,
   PaymentStatusEnum,
@@ -19,6 +22,7 @@ import {
   isYesterday,
   usePaginatedList,
 } from '@zonofi/zono-money-whatsapp-stack';
+import { shallowEqual } from 'react-redux';
 
 export const usePaymentScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
@@ -39,27 +43,13 @@ export const usePaymentScreen = () => {
     useLazyGetPaymentListQuery();
   const [getPaymentFilterApi, getPaymentFilterApiResponse] =
     useGetPaymentFilterMutation();
-  const statusChips = useMemo(() => {
-    return [
-      {
-        label: 'All',
-        value: '',
-        onClick: () => {
-          setAppliedStatusFilter('');
-        },
-      },
-      ...Object.entries(PaymentStatusNames).map(([key, value]) => ({
-        label: startCase(value),
-        value: key,
-        onClick: () => {
-          setAppliedStatusFilter(key);
-        },
-      })),
-    ];
-  }, []);
   const openFiltersDrawer = (filterPage: string) => {
     setFilterPage(filterPage);
   };
+  const rootFilters = useAppSelector(
+    getAppliedFilters(FilterRoute.Payment),
+    shallowEqual
+  );
   const memoizedRange = useMemo(
     () => ({
       startDate: appliedDateRange?.startDate,
@@ -121,22 +111,35 @@ export const usePaymentScreen = () => {
 
     return filters;
   }, [getPaymentFilterApiResponse?.data?.status, appliedStatusFilter]);
-
+  const statusChips = useMemo(() => {
+    return (
+      statusFilters?.map(({ id, value }) => ({
+        label: startCase(value),
+        value: id,
+        onClick: () => {
+          setAppliedStatusFilter(id);
+        },
+      })) || []
+    );
+  }, [statusFilters]);
   const fetchPaymentList = useCallback(
     (params: { pageNo: number; pageSize: number }) => {
+      const doctype = rootFilters.listFilter?.[ListFilterKey.PaymentType];
+      const paymentMode = rootFilters.listFilter?.[ListFilterKey.PaymentMode];
+
       getPaymentsListAPI({
         endDate: `${moment(appliedDateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
         startDate: `${moment(appliedDateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
         sellerWorkspaceId: inviteData?.seller?.workspaceId,
         includeSettlement: true,
         ...(appliedStatusFilter ? { status: appliedStatusFilter } : {}),
-        // ...(doctype?.length ? { docType: doctype.join(',') } : {}),
-        // ...(paymentMode?.length ? { paymentMode: paymentMode.join(',') } : {}),
+        ...(doctype?.length ? { docType: doctype.join(',') } : {}),
+        ...(paymentMode?.length ? { paymentMode: paymentMode.join(',') } : {}),
         ...(debouncedSearchKey ? { searchKey: debouncedSearchKey } : {}),
         ...params,
       });
     },
-    [appliedDateRange, appliedStatusFilter, debouncedSearchKey]
+    [appliedDateRange, appliedStatusFilter, debouncedSearchKey, rootFilters]
   );
 
   const memoizedPaymentData = useMemo(() => {
@@ -160,6 +163,7 @@ export const usePaymentScreen = () => {
       appliedDateRange?.endDate.toString(),
       appliedStatusFilter,
       debouncedSearchKey,
+      rootFilters,
     ],
     isError: getPaymentsListAPIResponse.isError,
     paginationMeta: {
