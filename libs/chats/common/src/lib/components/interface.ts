@@ -54,6 +54,14 @@ export interface MessageListProps {
   listRef?: React.MutableRefObject<HTMLDivElement | null>;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
+export interface KeyboardShortcutProps {
+  focusedMessageIndex: number;
+  focusedButtonIndex: number;
+  registerButtonRef: (key: string, element: HTMLButtonElement | null) => void;
+  currentMessageIndex: number;
+  activateKeyboardMode: (messageIndex: number, buttonIndex: number) => void; // NEW
+  isKeyboardModeActive: boolean; // NEW
+}
 
 // MESSAGE ITEM
 export interface MessageItemProps {
@@ -74,6 +82,7 @@ export interface MessageItemProps {
     React.SetStateAction<string | number | null>
   >;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
+  keyboardShortcuts?: KeyboardShortcutProps;
 }
 
 // MESSAGE TEMPLATE
@@ -88,6 +97,8 @@ export interface Reactions {
   uuid: string;
   actionTimetoken: number | string;
 }
+
+// Update MessageTemplateProps to include keyboard shortcuts
 
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
@@ -174,4 +185,8 @@ export interface MessageModeIterface {
   key: MessageInputModes;
   icon: JSX.Element;
   title: string;
+}
+
+export interface MessageTemplatePropsExtended extends MessageTemplateProps {
+  keyboardShortcuts?: KeyboardShortcutProps;
 }

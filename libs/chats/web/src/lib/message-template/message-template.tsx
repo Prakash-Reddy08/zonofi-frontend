@@ -17,6 +17,7 @@ import {
   isSupportSubTag,
   getMessageTagColor,
   useGetTagActions,
+  MessageTemplatePropsExtended,
 } from '@zonofi/chats-common';
 import { Button } from '@mui/material';
 import './message-template.scss';
@@ -46,7 +47,7 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import { InternalNoteLabel } from './internal-note-label';
 
 const MessageTemplateView = forwardRef(
-  (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
+  (props: MessageTemplatePropsExtended, ref: Ref<HTMLDivElement>) => {
     const {
       envelope,
       scrollToItem = () => {},
@@ -54,6 +55,7 @@ const MessageTemplateView = forwardRef(
       key = '',
       showGroupMessages = false,
       scrollToItemGroupMessage = () => {},
+      keyboardShortcuts,
     } = props;
     const {
       chat: { message: msgTheme },
@@ -365,19 +367,63 @@ const MessageTemplateView = forwardRef(
               },
               index
             ) => {
+              const isFocused =
+                keyboardShortcuts?.currentMessageIndex ===
+                  keyboardShortcuts?.focusedMessageIndex &&
+                keyboardShortcuts?.focusedButtonIndex === index;
               return (
                 <Button
                   variant="text"
                   key={index}
+                  ref={(el) => {
+                    if (keyboardShortcuts && el) {
+                      const buttonKey = `${timetoken}-${index}`;
+                      keyboardShortcuts.registerButtonRef(
+                        buttonKey,
+                        el as HTMLButtonElement
+                      );
+                    }
+                  }}
+                  onClick={(e) => {
+                    // ACTIVATE keyboard mode on click
+                    if (
+                      keyboardShortcuts &&
+                      keyboardShortcuts.currentMessageIndex >= 0
+                    ) {
+                      keyboardShortcuts.activateKeyboardMode(
+                        keyboardShortcuts.currentMessageIndex,
+                        index
+                      );
+                    }
+
+                    // Original handler
+                    if (navigateTo) window.open(navigateTo, '_target');
+                  }}
+                  onFocus={(e) => {
+                    // ACTIVATE keyboard mode on focus (via Tab)
+                    if (
+                      keyboardShortcuts &&
+                      keyboardShortcuts.currentMessageIndex >= 0
+                    ) {
+                      keyboardShortcuts.activateKeyboardMode(
+                        keyboardShortcuts.currentMessageIndex,
+                        index
+                      );
+                    }
+                  }}
+                  // Check isKeyboardModeActive for focus styling
                   style={{
                     color: disabled ? theme.text.secondary : color,
-                  }}
-                  onClick={() => {
-                    if (navigateTo) window.open(navigateTo, '_target');
+                    ...(keyboardShortcuts?.isKeyboardModeActive &&
+                      isFocused && {
+                        outline: '2px solid #FFD700',
+                        outlineOffset: '2px',
+                        boxShadow: '0 0 0 4px rgba(255, 215, 0, 0.2)',
+                      }),
                   }}
                   className={`template-button comms-font-size-regular primary-font-semibold ${
                     disabled ? 'disabled' : ''
-                  }`}
+                  } ${isFocused ? 'keyboard-focused' : ''}`}
                   disabled={disabled}
                   startIcon={
                     type === TemplateButtonTypeEnum.QUICK_REPLY ? (
@@ -598,6 +644,7 @@ const ActionButtonOnMessage: React.FC<{
   icon: JSX.Element;
 }> = ({ text, onPress, icon }) => {
   const { theme } = React.useContext(ThemeContext);
+
   return (
     <span
       className="action-button-message"

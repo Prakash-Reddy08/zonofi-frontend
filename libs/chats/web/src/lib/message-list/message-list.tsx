@@ -1,3 +1,4 @@
+// message-list.tsx - Updated with keyboard shortcuts
 import React, {
   useCallback,
   useEffect,
@@ -30,6 +31,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { useKeyboardShortcuts } from '../shortCut-keyword/use-keyword-shortcuts';
 
 export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,
@@ -74,6 +76,7 @@ export const MessageList: React.FC<MessageListProps> = ({
 
   const chatActionDrawer = useAppSelector(getChatActionDrawer);
   const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
+
   const allMessages: (string | MessageEnvelope)[] = useMemo(() => {
     if (showGroupMessages) {
       const gMsgs = groupMessagesByDay(messages);
@@ -92,8 +95,6 @@ export const MessageList: React.FC<MessageListProps> = ({
     } else return groupedMessages;
   }, [messages, showGroupMessages, groupedMessages]);
 
-  showGroupMessages && console.log(allMessages);
-
   const lastItemRef = useRef<HTMLDivElement>(null);
   const lastGroupMessageItemRef = useRef<HTMLDivElement>(null);
   const firstGroupMessageItemRef = useRef<HTMLDivElement>(null);
@@ -104,6 +105,26 @@ export const MessageList: React.FC<MessageListProps> = ({
     null
   );
   const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
+  const [isChatFocused, setIsChatFocused] = useState(false);
+
+  // Initialize keyboard shortcuts hook
+  const {
+    focusedMessageIndex,
+    focusedButtonIndex,
+    registerButtonRef,
+    activateKeyboardMode, // NEW
+    deactivateKeyboardMode, // NEW
+    isKeyboardModeActive,
+  } = useKeyboardShortcuts({
+    messages: allMessages,
+    listRef: showGroupMessages ? (listRefGroupMessages as any) : listRef,
+    isActive: isChatFocused, // Only active when chat is focused
+    onCreateOrder: () => {
+      // Handle Ctrl+F2 - Create Order navigation
+      console.log('Navigate to Create Order (Ctrl+F2)');
+      // Add your create order logic here
+    },
+  });
 
   const scrollToItem = useCallback(
     (key: string) => {
@@ -124,7 +145,6 @@ export const MessageList: React.FC<MessageListProps> = ({
 
       if (item && ref?.current) {
         const parent = ref.current;
-
         // New behavior: Scroll item to center
         const parentHeight = parent.clientHeight;
         const itemTop = item.offsetTop;
@@ -136,6 +156,7 @@ export const MessageList: React.FC<MessageListProps> = ({
           behavior: 'smooth',
         });
         // Original behavior: Just bring item into view
+
         item.scrollIntoView({ behavior: 'smooth' });
       } else {
         console.warn('Message element not found in DOM, skipping scroll');
@@ -157,7 +178,6 @@ export const MessageList: React.FC<MessageListProps> = ({
       );
       if (messageElement) {
         const parent = listRefGroupMessages.current;
-
         // New behavior: Scroll messageElement to center
         const parentHeight = parent.clientHeight;
         const messageElementTop = messageElement.offsetTop;
@@ -203,7 +223,6 @@ export const MessageList: React.FC<MessageListProps> = ({
       const { scrollTop, scrollHeight, clientHeight } =
         listRefGroupMessages.current;
       const distanceToBottom = scrollHeight - (scrollTop + clientHeight);
-
       // If user is within 10px of bottom, consider them "at bottom"
       setIsAtBottom(distanceToBottom < 30);
     }
@@ -266,7 +285,6 @@ export const MessageList: React.FC<MessageListProps> = ({
       })();
     }
   }, [loadMoreGroupMessages, fetchingGroupMessages]);
-
   // Only trigger auto-load if handleScroll cannot trigger (i.e., no scroll possible)
   useEffect(() => {
     if (
@@ -289,12 +307,38 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   }, [messages, showGroupMessages, fetchingMessages, loadMore]);
 
+  // Handle focus management
+  const handleChatFocus = useCallback(() => {
+    setIsChatFocused(true);
+  }, []);
+  const handleChatBlur = useCallback(
+    (e: React.FocusEvent) => {
+      const ref = showGroupMessages ? listRefGroupMessages : listRef;
+      if (ref?.current && !ref.current.contains(e.relatedTarget as Node)) {
+        setIsChatFocused(false);
+        deactivateKeyboardMode(); // NEW - deactivate when chat loses focus
+      }
+    },
+    [showGroupMessages, listRefGroupMessages, listRef, deactivateKeyboardMode]
+  );
+
   return (
     <div className="pn-msg-list">
       <UnreadCountBubble
         unreadMessages={unreadMessages}
         scrollToBottom={!showGroupMessages ? scrollToBottom : () => {}}
       />
+
+      <div
+        className="keyboard-mode-indicator"
+        onClick={() => {
+          activateKeyboardMode(0, 0);
+        }}
+      >
+        <span>🎹 Keyboard Navigation Active</span>
+        <span className="keyboard-hint">Press ESC to exit</span>
+      </div>
+
       {!fetchingMessages && isEmpty(groupedMessages) ? (
         <EmptyConversationView />
       ) : fetchingMessages && isEmpty(groupedMessages) ? (
@@ -308,13 +352,15 @@ export const MessageList: React.FC<MessageListProps> = ({
           ref={
             showGroupMessages ? listRefGroupMessages || null : listRef || null
           }
-          className="pn-msg-list-scroller"
+          className={`pn-msg-list-scroller 
+    ${isChatFocused ? 'chat-focused' : ''} 
+    ${isKeyboardModeActive ? 'keyboard-mode-active' : ''}`}
           onScroll={
             showGroupMessages ? handleScrollGroupMessages : handleScroll
           }
-          onClick={() => {
-            console.log('ListRef onclick group messages : ', listRef);
-          }}
+          onFocus={handleChatFocus}
+          onBlur={handleChatBlur}
+          tabIndex={0} // Make div focusable
           style={{
             overflow:
               chatActionDrawer?.open &&
@@ -322,6 +368,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                 chatActionDrawer?.type === ChatActionType?.ADD_TAGS)
                 ? 'unset'
                 : 'scroll',
+            outline: isChatFocused ? '2px solid #32A7E8' : 'none', // Visual feedback
           }}
         >
           {showGroupMessages && (
@@ -331,7 +378,7 @@ export const MessageList: React.FC<MessageListProps> = ({
               ref={firstGroupMessageItemRef}
             />
           )}
-          {allMessages.map((item) => {
+          {allMessages.map((item, index) => {
             if (typeof item === 'string') {
               return (
                 <div
@@ -346,6 +393,17 @@ export const MessageList: React.FC<MessageListProps> = ({
                 </div>
               );
             } else {
+              // Find message index in filtered messages with buttons
+              const messagesWithButtons = allMessages.filter(
+                (msg): msg is MessageEnvelope =>
+                  typeof msg !== 'string' &&
+                  msg?.message?.template?.buttons &&
+                  msg.message.template.buttons.length > 0
+              );
+              const messageIndexInFiltered = messagesWithButtons.findIndex(
+                (msg) => msg.timetoken === item.timetoken
+              );
+
               return (
                 <MessageItem
                   key={item.timetoken}
@@ -362,6 +420,15 @@ export const MessageList: React.FC<MessageListProps> = ({
                   focusedMessage={focusedMessage}
                   setFocusedMessage={setFocusedMessage}
                   listRefGroupMessages={listRefGroupMessages}
+                  // Pass keyboard shortcut props
+                  keyboardShortcuts={{
+                    focusedMessageIndex,
+                    focusedButtonIndex,
+                    registerButtonRef,
+                    currentMessageIndex: messageIndexInFiltered,
+                    activateKeyboardMode, // NEW
+                    isKeyboardModeActive, // NEW
+                  }}
                 />
               );
             }

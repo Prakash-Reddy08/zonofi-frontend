@@ -75,3 +75,71 @@
     font-style: italic;
   }
 }
+
+// /* Add to message-list.scss */
+
+// .pn-msg-list-scroller {
+//   position: relative;
+//   transition: outline 0.2s ease;
+// }
+
+// .pn-msg-list-scroller:focus {
+//   outline: none;
+// }
+
+// .pn-msg-list-scroller.chat-focused {
+//   outline: 2px solid #32A7E8;
+//   outline-offset: -2px;
+// }
+
+// /* Keyboard focus styles for buttons */
+// .template-button.keyboard-focused,
+// .system-button.keyboard-focused {
+//   outline: 2px solid #FFD700 !important;
+//   outline-offset: 2px;
+//   box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.2);
+//   transition: all 0.2s ease;
+// }
+
+// /* Animation for focus ring */
+// // @keyframes focusPulse {
+// //   0%, 100% {
+// //     box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.2);
+// //   }
+// //   50% {
+// //     box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.3);
+// //   }
+// // }
+
+// .keyboard-focused {
+//   animation: focusPulse 2s ease-in-out infinite;
+// }
+
+// /* Prevent focus ring from affecting layout */
+// .button-container,
+// .system-button-container {
+//   position: relative;
+// }
+
+// /* Visual indicator for keyboard navigation mode */
+// .pn-msg-list-scroller.chat-focused::before {
+//   content: '';
+//   position: absolute;
+//   top: 0;
+//   left: 0;
+//   right: 0;
+//   height: 3px;
+//   background: linear-gradient(90deg, #32A7E8 0%, #6BBE4E 100%);
+//   z-index: 1000;
+//   opacity: 0.8;
+// }
+
+// /* Message template focus state */
+// // .message-template {
+// //   transition: transform 0.2s ease, box-shadow 0.2s ease;
+// // }
+
+// // .message-template:has(.keyboard-focused) {
+// //   transform: scale(1.02);
+// //   box-shadow: 0 4px 12px rgba(50, 167, 232, 0.15);
+// // }

@@ -39,6 +39,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   scrollToItemGroupMessage = () => {},
   focusedMessage = null,
   setFocusedMessage,
+  keyboardShortcuts,
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -167,6 +168,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               setFocusedMessage={setFocusedMessage}
               timetoken={timetoken}
               listRefGroupMessages={listRefGroupMessages}
+              keyboardShortcuts={keyboardShortcuts}
             />
             <div className="system-button-container">
               {systemButtons.map(
@@ -174,18 +176,60 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                   { text, onPress, isLoading = false, disabled = false },
                   index
                 ) => {
+                  const isFocused =
+                    keyboardShortcuts?.currentMessageIndex ===
+                      keyboardShortcuts?.focusedMessageIndex &&
+                    keyboardShortcuts?.focusedButtonIndex === index;
                   return (
                     <Button
                       variant="text"
                       key={index}
+                      ref={(el) => {
+                        if (keyboardShortcuts && el) {
+                          const buttonKey = `${timetoken}-${index}`;
+                          keyboardShortcuts.registerButtonRef(
+                            buttonKey,
+                            el as HTMLButtonElement
+                          );
+                        }
+                      }}
+                      onClick={(e) => {
+                        // ACTIVATE keyboard mode on click
+                        if (
+                          keyboardShortcuts &&
+                          keyboardShortcuts.currentMessageIndex >= 0
+                        ) {
+                          keyboardShortcuts.activateKeyboardMode(
+                            keyboardShortcuts.currentMessageIndex,
+                            index
+                          );
+                        }
+
+                        // Original handler
+                        onPress();
+                      }}
+                      onFocus={(e) => {
+                        // ACTIVATE keyboard mode on focus
+                        if (
+                          keyboardShortcuts &&
+                          keyboardShortcuts.currentMessageIndex >= 0
+                        ) {
+                          keyboardShortcuts.activateKeyboardMode(
+                            keyboardShortcuts.currentMessageIndex,
+                            index
+                          );
+                        }
+                      }}
                       style={{
                         color: disabled ? theme.text.secondary : colors.white,
                         cursor: disabled ? 'not-allowed' : 'pointer',
+                        ...(isFocused && {
+                          outlineOffset: '2px',
+                        }),
                       }}
-                      onClick={onPress}
                       className={`system-button comms-font-size-regular primary-font-semibold ${
                         disabled ? 'disabled' : ''
-                      }`}
+                      } ${isFocused ? 'keyboard-focused' : ''}`}
                       disabled={disabled}
                     >
                       {isLoading ? 'Please Wait...' : text}
