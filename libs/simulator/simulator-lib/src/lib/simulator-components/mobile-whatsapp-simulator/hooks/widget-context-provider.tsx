@@ -53,7 +53,7 @@ interface WidgetContextType {
   closeCountriesDrawer: () => void;
   containerRef: MutableRefObject<HTMLDivElement | null>;
   countryDrawerOpen: boolean;
-  customBotName: { isCustom: boolean; name: string } | undefined;
+  customBotName: { isEnabled: boolean; name: string } | undefined;
   firmName: string;
   groupedMessages: (string | WidgetMessageEnvelope)[];
   handleKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
@@ -98,7 +98,7 @@ interface ConfigData {
     bottomSpacing: number;
   };
   botName?: {
-    isCustom: boolean;
+    isEnabled: boolean;
     name: string;
   };
   workspaceDetails: {
@@ -587,7 +587,7 @@ export const WidgetContextProvider = ({
         setWorkspaceDetails(receivedConfig?.workspaceDetails ?? null);
         dispatch(
           updateCustomBotName(
-            receivedConfig?.botName ?? { isCustom: false, name: '' }
+            receivedConfig?.botName ?? { isEnabled: false, name: '' }
           )
         );
       }
