@@ -8,12 +8,9 @@ import {
   GetLedgerTrailBalanceSummaryResponse,
   PartyAccountBook,
 } from '@zonofi/zono-money-store';
-import {
-  EndListView,
-  ListSkeleton,
-  SpinnerLoader,
-  useScroll,
-} from '@zonofi/seller-hub';
+import { SpinnerLoader } from '@zonofi/seller-hub/components/spinner/spinner-loader';
+import { ListSkeleton } from '@zonofi/seller-hub/components/list-skeleton';
+import { useScroll } from '@zonofi/seller-hub/hooks/use-scroll';
 import './ledger-view.scss';
 import moment from 'moment';
 
