@@ -750,3 +750,13 @@ export interface CfaData {
   };
   isActive: boolean;
 }
+
+export interface State {
+  id?: string;
+  name: string;
+  stateCode: null | string;
+  isoCode?: null | string;
+  gstStatecode: string;
+  createdDate?: string | null;
+  updatedDate?: string;
+}

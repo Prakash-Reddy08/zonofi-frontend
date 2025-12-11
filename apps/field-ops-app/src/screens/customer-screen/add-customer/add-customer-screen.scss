@@ -1,0 +1,20 @@
+.add-customer-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: hidden;
+  gap: 16px;
+
+  &__heading {
+    font-size: 10px;
+    color: #091e42;
+  }
+}
+
+.add-customer-details-container {
+  padding: 16px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  gap: 16px;
+  margin-top: 16px;
+}

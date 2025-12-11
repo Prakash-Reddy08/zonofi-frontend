@@ -11,6 +11,7 @@ import {
   ExludeActiveCustomerRequest,
   GetActiveCustomersRequest,
   GetActiveCustomersResponse,
+  State,
   TeamSearchRequest,
   TeamSearchResponse,
 } from './customer-model';
@@ -139,6 +140,11 @@ export const customerApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getAllStates: builder.query<State[], void>({
+      query() {
+        return { url: 'states', method: 'GET' };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -152,4 +158,5 @@ export const {
   useLazyGetCustomerListSearchQuery,
   useLazyGetTeamSearchQuery,
   useLazyGetCfaListQuery,
+  useLazyGetAllStatesQuery,
 } = customerApi;
