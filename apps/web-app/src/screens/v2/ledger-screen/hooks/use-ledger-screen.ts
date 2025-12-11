@@ -7,6 +7,8 @@ import {
   useLazyGetLedgerTrailBalanceSummaryQuery,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useUrlDateRange } from '@zonofi/seller-hub/hooks/use-url-date-range';
+import moment from 'moment';
 
 export const useLedgerScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
@@ -24,6 +26,8 @@ export const useLedgerScreen = () => {
     show: false,
     message: '',
   });
+  const [filterPage, setFilterPage] = useState<string>('');
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
   const [ledgerListAPI, ledgerListAPIResponse] =
     useLazyGetCustomerLedgerQuery();
@@ -40,7 +44,9 @@ export const useLedgerScreen = () => {
       ledgerListAPIResponse?.data?.totalPartyAccountBook
     );
   }, [ledgerListAPIResponse]);
-
+  const openFiltersDrawer = (filterPage: string) => {
+    setFilterPage(filterPage);
+  };
   const onScroll = useCallback(() => {
     if (lastItemRef && lastItemRef?.current) {
       const elementInViewport = (element) => {
@@ -86,8 +92,12 @@ export const useLedgerScreen = () => {
     ledgerListAPI({
       sellerWorkspaceId: inviteData?.seller?.workspaceId,
       inviteId: inviteData?.inviteId,
-      startDate: '2025-11-10',
-      endDate: '2025-12-10',
+      startDate: `${moment(appliedDateRange?.startDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+      endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
       pageSize: 20,
       pageNo: pageNo,
       sortDirection: SortDirection.Descending,
@@ -95,8 +105,12 @@ export const useLedgerScreen = () => {
     getLedgerSummaryAPI({
       sellerWorkspaceId: inviteData?.seller?.workspaceId,
       inviteId: inviteData?.inviteId,
-      startDate: '2025-11-10',
-      endDate: '2025-12-10',
+      startDate: `${moment(appliedDateRange?.startDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )}`,
+      endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )}`,
     });
   };
 
@@ -105,7 +119,10 @@ export const useLedgerScreen = () => {
     setIsEmpty(false);
     setLedgerList([]);
     getLedgerList();
-  }, []);
+  }, [
+    appliedDateRange.startDate.toString(),
+    appliedDateRange.endDate.toString(),
+  ]);
 
   useEffect(() => {
     getLedgerList(true);
@@ -160,5 +177,8 @@ export const useLedgerScreen = () => {
     isEndOfList,
     ledgerListAPIResponse,
     getLedgerSummaryAPIResponse,
+    filterPage,
+    openFiltersDrawer,
+    setFilterPage,
   };
 };

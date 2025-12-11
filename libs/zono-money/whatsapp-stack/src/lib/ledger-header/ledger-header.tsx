@@ -8,7 +8,12 @@ import {
 } from '@zonofi/zono-money-store';
 import { SVGS } from '@zonofi/zono-money-design-system';
 
-export const LedgerHeader: React.FC = () => {
+export interface LedgerHeaderProps {
+  openFiltersDrawer: (val: string) => void;
+}
+export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
+  openFiltersDrawer,
+}) => {
   const inviteData = useAppSelector(getCustomerInvite);
   const openDrawer = () => {
     dispatch(updateIsSideDrawerOpen(true));
@@ -37,6 +42,15 @@ export const LedgerHeader: React.FC = () => {
             Ledger
           </span>
         </div>
+      </div>
+      <div className="ledger-screen-header-right">
+        <img
+          src={SVGS.CalenderIconNew}
+          alt=""
+          onClick={() => {
+            openFiltersDrawer('DateRange');
+          }}
+        />
       </div>
     </div>
   );
