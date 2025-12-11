@@ -225,6 +225,7 @@ const MessageTemplateView = forwardRef(
             ? {
                 border: '1px solid #132C45',
                 padding: 0,
+                maxWidth: '320px',
                 borderRadius: '6px 6px 6px 6px',
               }
             : {}),
