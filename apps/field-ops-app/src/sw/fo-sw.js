@@ -3,17 +3,113 @@ import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheFirst } from 'workbox-strategies';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { APP_VERSION } from '../app-version';
-// import { offlineFallback } from 'workbox-recipes';
 
-/* ------------------------------------------
- * 0. RUNTIME CACHES
- * ------------------------------------------ */
+const REMOTE_VERSION_URL = 'http://localhost:4201/app-version.json';
+const VERSION_CHECK_INTERVAL = 60 * 1000;
+
+self.__CURRENT_APP_VERSION__ = null; // Set after first fetch
+self.__LATEST_DEPLOYED_VERSION__ = null; // Polled from remote
+
+/* ---------------------------------------------------------
+ * 1. Poll remote app-version.json (always bypass cache)
+ * --------------------------------------------------------- */
+async function pollVersion() {
+  try {
+    const res = await fetch(REMOTE_VERSION_URL, {
+      cache: 'no-store',
+      headers: { 'cache-control': 'no-cache' },
+    });
+
+    if (!res.ok) return;
+
+    const { version: latestVersion } = await res.json();
+    console.log('version ', latestVersion);
+    self.__LATEST_DEPLOYED_VERSION__ = latestVersion;
+
+    // Initialize version on first run
+    if (!self.__CURRENT_APP_VERSION__) {
+      self.__CURRENT_APP_VERSION__ = latestVersion;
+      return;
+    }
+
+    // If new deployment detected → trigger SW replacement
+    if (latestVersion !== self.__CURRENT_APP_VERSION__) {
+      console.log('[SW] New version detected:', latestVersion);
+      self.skipWaiting();
+    }
+  } catch (err) {
+    console.warn('[SW] Version polling failed:', err);
+  }
+}
+
+// Poll version continuously
+setInterval(pollVersion, VERSION_CHECK_INTERVAL);
+
+/* ---------------------------------------------------------
+ * 2. INSTALL → immediately activate new SW
+ * --------------------------------------------------------- */
+self.addEventListener('install', () => {
+  console.log('[SW] Installed');
+});
+
+/* ---------------------------------------------------------
+ * 3. ACTIVATE → claim control + cleanup old caches
+ * --------------------------------------------------------- */
+self.addEventListener('activate', (event) => {
+  console.log(
+    '[SW] Activating new service worker with version =',
+    self.__LATEST_DEPLOYED_VERSION__
+  );
+
+  event.waitUntil(
+    (async () => {
+      if (!self.__LATEST_DEPLOYED_VERSION__) {
+        console.warn('[SW] Activation aborted — version not yet fetched');
+        return;
+      }
+
+      console.log(
+        '[SW] Activating new service worker with version =',
+        self.__LATEST_DEPLOYED_VERSION__
+      );
+
+      await self.clients.claim();
+
+      self.__CURRENT_APP_VERSION__ = self.__LATEST_DEPLOYED_VERSION__;
+
+      const cacheKeys = await caches.keys();
+      for (const key of cacheKeys) {
+        await caches.delete(key);
+      }
+
+      if (self.__CURRENT_APP_VERSION__) {
+        const clients = await self.clients.matchAll({ type: 'window' });
+        for (const client of clients) {
+          client.postMessage({
+            type: 'NEW_VERSION_AVAILABLE',
+            version: self.__CURRENT_APP_VERSION__,
+          });
+        }
+        console.log('[SW] Activated & claimed clients.');
+      }
+    })()
+  );
+});
+
+/* ---------------------------------------------------------
+ * 4. PRECACHE BUILD ASSETS
+ * --------------------------------------------------------- */
+self.__WB_DISABLE_NAVIGATION_PRELOAD__ = true;
+precacheAndRoute(self.__WB_MANIFEST);
+
+/* ---------------------------------------------------------
+ * 5. RUNTIME CACHE NAMES (static namespace)
+ * --------------------------------------------------------- */
 const RUNTIME_CACHES = {
   CDN_IMAGES: 'cdn-image-cache',
   FONTS: 'font-cache',
   CUSTOMER_LIST: 'customer-list-cache',
-  CUSTOMER_PROFILE: 'customer-profile-summary-cache',
+  CUSTOMER_PROFILE: 'customer-profile-cache',
   CUSTOMER_ROUTE_LIST: 'customer-route-list-cache',
   CUSTOMER_ROUTE_GROUP_MEMBERS: 'customer-route-group-members-cache',
   CATALOGUE: 'catalogue-cache',
@@ -21,65 +117,9 @@ const RUNTIME_CACHES = {
   INVOICE_DETAILS_CACHE: 'invoice-details-cache',
 };
 
-/* ------------------------------------------
- * 1. INSTALL
- * ------------------------------------------ */
-self.addEventListener('install', () => {
-  self.skipWaiting();
-});
-
-/* ------------------------------------------
- * 2. ALLOW CLIENT TO TRIGGER SKIP_WAITING
- * ------------------------------------------ */
-self.addEventListener('message', async (event) => {
-  if (event.data?.type === 'REQUEST_VERSION') {
-    console.log(
-      '[Fo-SW] : app_version from current active service worker : ',
-      APP_VERSION
-    );
-    event.waitUntil(
-      (async () => {
-        const clients = await self.clients.matchAll({ type: 'window' });
-        for (const client of clients) {
-          client.postMessage({
-            type: 'NEW_VERSION_READY',
-            version: APP_VERSION,
-          });
-        }
-      })()
-    );
-  }
-});
-
-/* ------------------------------------------
- * 3. ACTIVATE — claim clients + notify version
- * ------------------------------------------ */
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    (async () => {
-      await self.clients.claim();
-
-      // Notify all controlled windows that a new version is ready
-      const clients = await self.clients.matchAll({ type: 'window' });
-      clients.forEach((client) => {
-        console.log('[Fo-SW] : app_version from fo-sw.js : ', APP_VERSION);
-        client.postMessage({
-          type: 'NEW_VERSION_READY',
-          version: APP_VERSION,
-        });
-      });
-    })()
-  );
-});
-/* ------------------------------------------
- * 4. PRECACHE BUILD FILES
- * ------------------------------------------ */
-self.__WB_DISABLE_NAVIGATION_PRELOAD__ = true;
-precacheAndRoute(self.__WB_MANIFEST);
-
-/* ------------------------------------------
- * 5. CDN IMAGE CACHE
- * ------------------------------------------ */
+/* ---------------------------------------------------------
+ * 6. CDN IMAGE CACHE
+ * --------------------------------------------------------- */
 registerRoute(
   ({ url }) => url.origin === 'https://images-qa.zotok.ai',
   new CacheFirst({
@@ -88,25 +128,20 @@ registerRoute(
   })
 );
 
-/* ------------------------------------------
- * 6. FONT CACHE
- * ------------------------------------------ */
+/* ---------------------------------------------------------
+ * 7. FONT CACHE
+ * --------------------------------------------------------- */
 registerRoute(
-  ({ url, request }) => url.pathname.match(/\.(woff2?|ttf|otf|eot)$/i),
+  ({ url }) => /\.(woff2?|ttf|otf|eot)$/i.test(url.pathname),
   new CacheFirst({
     cacheName: RUNTIME_CACHES.FONTS,
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 50,
-        maxAgeSeconds: 60 * 60 * 24 * 60,
-      }),
-    ],
+    plugins: [new ExpirationPlugin({ maxEntries: 50 })],
   })
 );
 
-/* ------------------------------------------
- * 7. API CONSTANTS (NO TRAILING SLASHES)
- * ------------------------------------------ */
+/* ---------------------------------------------------------
+ * 8. API HANDLER
+ * --------------------------------------------------------- */
 const API_ORIGIN = 'https://api-qa.zotok.ai';
 
 const CUSTOMER_LIST_PATH = '/hub/orgs/api/beat-plan/team/customers';
@@ -115,16 +150,12 @@ const CATALOGUE_PATH = '/hub/commerce-v2/products/search/customer';
 const CUSTOMER_ROUTE_LIST_PATH = '/hub/orgs/api/beat-plan/team/routes';
 const CUSTOMER_ROUTE_GROUP_MEMBERS_PATH = '/hub/orgs/api/customer-group';
 const INVOICE_LIST_PATH = '/invoiceservice/invoices';
-const INVOICE_DETAILS_PATH = '/invoiceservice/invoice/';
+const INVOICE_DETAILS_PATH = '/invoiceservice/invoice';
 
-/* ------------------------------------------
- * 8. API CacheFirst Handler
- * ------------------------------------------ */
 const cacheFirstApiHandler =
   (cacheName) =>
   async ({ request }) => {
     const cache = await caches.open(cacheName);
-
     const cached = await cache.match(request);
     if (cached) return cached;
 
@@ -133,19 +164,14 @@ const cacheFirstApiHandler =
       if (res.ok) cache.put(request, res.clone());
       return res;
     } catch {
-      return new Response(
-        JSON.stringify({
-          error: 'offline',
-          message: 'No cached API response.',
-        }),
-        { status: 503, headers: { 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ error: 'offline' }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
   };
 
-/* ------------------------------------------
- * 9. GET API ROUTES
- * ------------------------------------------ */
+/* GET API Routes */
 registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
@@ -191,13 +217,12 @@ registerRoute(
     request.method === 'GET' &&
     url.origin === API_ORIGIN &&
     url.pathname.startsWith(INVOICE_DETAILS_PATH) &&
-    url.searchParams?.length > 0,
+    url.searchParams.get('includePayment') === 'true' &&
+    !!url.searchParams.get('workspaceId'),
   cacheFirstApiHandler(RUNTIME_CACHES.INVOICE_DETAILS_CACHE)
 );
 
-/* ------------------------------------------
- * 10. POST Catalogue API Cache
- * ------------------------------------------ */
+/* POST Catalogue API */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
@@ -216,19 +241,19 @@ self.addEventListener('fetch', (event) => {
 
       let stable = bodyText;
       try {
-        const obj = JSON.parse(bodyText);
-        stable = JSON.stringify(obj, Object.keys(obj).sort());
+        const parsed = JSON.parse(bodyText);
+        stable = JSON.stringify(parsed, Object.keys(parsed).sort());
       } catch {}
 
-      const hash = await crypto.subtle.digest(
+      const hashBuffer = await crypto.subtle.digest(
         'SHA-256',
         new TextEncoder().encode(stable)
       );
-      const hex = Array.from(new Uint8Array(hash))
+      const hashHex = Array.from(new Uint8Array(hashBuffer))
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
 
-      const cacheKey = new Request(url.toString() + '|body=' + hex);
+      const cacheKey = new Request(url.toString() + '|body=' + hashHex);
 
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
@@ -246,12 +271,9 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-/* ------------------------------------------
- * 11. Navigation Route (NO reload loop)
- * ------------------------------------------ */
-// offlineFallback({
-//   pageFallback: '/index.html',
-// });
+/* ---------------------------------------------------------
+ * Navigation Fallback (index.html)
+ * --------------------------------------------------------- */
 const handler = createHandlerBoundToURL('/index.html');
 
 registerRoute(
