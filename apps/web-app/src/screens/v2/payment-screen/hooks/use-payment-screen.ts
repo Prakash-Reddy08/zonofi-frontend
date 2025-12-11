@@ -1,70 +1,55 @@
 import {
+  FilterRoute,
+  getAppliedFilters,
   getCustomerInvite,
+  getWorkspace,
+  ListFilterKey,
   Payment,
   PaymentsRequest,
+  PaymentStatusEnum,
   PaymentStatusNames,
   useAppSelector,
+  useGetPaymentFilterMutation,
   useLazyGetPaymentListQuery,
 } from '@zonofi/zono-money-store';
-import { startCase } from 'lodash';
+import { camelCase, debounce, startCase } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useUrlDateRange } from '@zonofi/seller-hub/hooks/use-url-date-range';
 import { useCustomDateRange } from '@zonofi/seller-hub/hooks/use-custom-date-range';
 import moment from 'moment';
-import { isToday, isYesterday } from '@zonofi/zono-money-whatsapp-stack';
-const PAGE_SIZE = 10;
+import {
+  isToday,
+  isYesterday,
+  usePaginatedList,
+} from '@zonofi/zono-money-whatsapp-stack';
+import { shallowEqual } from 'react-redux';
 
 export const usePaymentScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
-
-  const lastItemRef = useRef<null | HTMLDivElement>(null);
-  const debounceTimerRef = useRef<any>(null);
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
-  const [pageNo, setPageNo] = useState(1);
   const [searchKey, setSearchKey] = useState('');
   const [debouncedSearchKey, setDebouncedSearchKey] = useState('');
-  const [isEmpty, setIsEmpty] = useState<boolean>(false);
-  const [isPageLoading, setIsPageLoading] = useState(false);
-  const [paymentList, setPaymentList] = useState<Payment[]>([]);
-  const [selectedFilters, setSelectedFilters] = useState<any[]>([]);
   const [showSearch, setShowSearch] = useState(false);
   const [appliedStatusFilter, setAppliedStatusFilter] = useState<string>('');
+  const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState({
     show: false,
     code: null,
     message: null,
   });
-  const [showToastError, setShowToastError] = useState({
-    show: false,
-    message: '',
-  });
   const [filterPage, setFilterPage] = useState<string>('');
   const [getPaymentsListAPI, getPaymentsListAPIResponse] =
     useLazyGetPaymentListQuery();
-
-  const isLoading = getPaymentsListAPIResponse?.isFetching && pageNo === 1;
-  const statusChips = useMemo(() => {
-    return [
-      {
-        label: 'All',
-        value: '',
-        onClick: () => {
-          setAppliedStatusFilter('');
-        },
-      },
-      ...Object.entries(PaymentStatusNames).map(([key, value]) => ({
-        label: startCase(value),
-        value: key,
-        onClick: () => {
-          setAppliedStatusFilter(key);
-        },
-      })),
-    ];
-  }, []);
+  const [getPaymentFilterApi, getPaymentFilterApiResponse] =
+    useGetPaymentFilterMutation();
   const openFiltersDrawer = (filterPage: string) => {
     setFilterPage(filterPage);
   };
+  const rootFilters = useAppSelector(
+    getAppliedFilters(FilterRoute.Payment),
+    shallowEqual
+  );
   const memoizedRange = useMemo(
     () => ({
       startDate: appliedDateRange?.startDate,
@@ -90,161 +75,126 @@ export const usePaymentScreen = () => {
     return [dateFilter];
   }, [memoizedRange]);
   useEffect(() => {
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
+    getPaymentFilterApi({ sellerWorkspaceId: inviteData?.seller?.workspaceId });
+  }, []);
 
-    debounceTimerRef.current = setTimeout(() => {
-      setDebouncedSearchKey(searchKey);
-    }, 500);
-
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
-  }, [searchKey]);
+  const debouncedFunction = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearchKey(value);
+      }, 500),
+    []
+  );
 
   useEffect(() => {
-    if (pageNo !== 1) {
-      setPageNo(1);
-      setPaymentList([]);
-      setIsEmpty(false);
+    if (searchKey) {
+      setIsSearching(true);
     }
-  }, [debouncedSearchKey, appliedStatusFilter]);
+    debouncedFunction(searchKey);
+  }, [searchKey, debouncedFunction]);
 
-  useEffect(() => {
-    setError({
-      show: false,
-      code: null,
-      message: '',
+  const statusFilters = useMemo(() => {
+    const statusList = getPaymentFilterApiResponse?.data?.status ?? [];
+    const filters = statusList.map((status) => ({
+      id: PaymentStatusEnum[status as keyof typeof PaymentStatusEnum],
+      value: startCase(camelCase(status)),
+      selected: appliedStatusFilter.includes(
+        PaymentStatusEnum[status as keyof typeof PaymentStatusEnum]
+      ),
+    }));
+
+    filters.unshift({
+      id: PaymentStatusEnum.DEFAULT,
+      value: 'All',
+      selected: appliedStatusFilter.length === 0,
     });
 
-    const params: PaymentsRequest = {
-      sellerWorkspaceId: inviteData?.seller?.workspaceId,
-      inviteIds: inviteData?.inviteId,
-      pageNo: pageNo,
-      pageSize: PAGE_SIZE,
-      ...(appliedStatusFilter ? { status: appliedStatusFilter } : {}),
-      startDate: moment(memoizedRange?.startDate)
-        .startOf('day')
-        .format('YYYY-MM-DD HH:mm:ss'),
-      endDate: moment(memoizedRange?.endDate)
-        .endOf('day')
-        .format('YYYY-MM-DD HH:mm:ss'),
-    };
+    return filters;
+  }, [getPaymentFilterApiResponse?.data?.status, appliedStatusFilter]);
+  const statusChips = useMemo(() => {
+    return (
+      statusFilters?.map(({ id, value }) => ({
+        label: startCase(value),
+        value: id,
+        onClick: () => {
+          setAppliedStatusFilter(id);
+        },
+      })) || []
+    );
+  }, [statusFilters]);
+  const fetchPaymentList = useCallback(
+    (params: { pageNo: number; pageSize: number }) => {
+      const doctype = rootFilters.listFilter?.[ListFilterKey.PaymentType];
+      const paymentMode = rootFilters.listFilter?.[ListFilterKey.PaymentMode];
 
-    if (debouncedSearchKey) {
-      params.searchKey = debouncedSearchKey;
-    }
+      getPaymentsListAPI({
+        endDate: `${moment(appliedDateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
+        startDate: `${moment(appliedDateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
+        sellerWorkspaceId: inviteData?.seller?.workspaceId,
+        includeSettlement: true,
+        ...(appliedStatusFilter ? { status: appliedStatusFilter } : {}),
+        ...(doctype?.length ? { docType: doctype.join(',') } : {}),
+        ...(paymentMode?.length ? { paymentMode: paymentMode.join(',') } : {}),
+        ...(debouncedSearchKey ? { searchKey: debouncedSearchKey } : {}),
+        ...params,
+      });
+    },
+    [appliedDateRange, appliedStatusFilter, debouncedSearchKey, rootFilters]
+  );
 
-    getPaymentsListAPI(params);
-  }, [
+  const memoizedPaymentData = useMemo(() => {
+    return getPaymentsListAPIResponse?.data?.payments ?? [];
+  }, [getPaymentsListAPIResponse?.data?.payments]);
+
+  const {
+    data: paymentsData,
     pageNo,
-    debouncedSearchKey,
-    appliedStatusFilter,
-    inviteData,
-    getPaymentsListAPI,
-    memoizedRange?.startDate?.getTime(),
-    memoizedRange?.endDate?.getTime(),
-  ]);
-
-  useEffect(() => {
-    if (getPaymentsListAPIResponse?.isSuccess) {
-      const responseData = getPaymentsListAPIResponse.data;
-      const newInvoices = responseData?.payments || [];
-      const page = getPaymentsListAPIResponse.originalArgs.pageNo || 1;
-
-      if (newInvoices.length === 0) {
-        if (page === 1) {
-          setIsEmpty(true);
-          setPaymentList([]);
-        }
-        setIsPageLoading(false);
-        return;
-      }
-
-      setPaymentList((prevList) => {
-        // Page 1: Replace list
-        if (page === 1) {
-          return newInvoices;
-        }
-
-        // Page 2+: Append only if not already present
-        const existingIds = new Set(prevList.map((inv) => inv.id));
-        const uniqueNewInvoices = newInvoices.filter(
-          (inv) => !existingIds.has(inv.id)
-        );
-
-        return [...prevList, ...uniqueNewInvoices];
-      });
-
-      setIsEmpty(false);
-      setIsPageLoading(false);
-    }
-
-    if (getPaymentsListAPIResponse?.isError) {
-      setIsPageLoading(false);
-      const errorData = getPaymentsListAPIResponse.error as any;
-      setError({
-        show: true,
-        code: errorData?.status || null,
-        message: errorData?.data?.message || 'An error occurred',
-      });
-    }
-  }, [getPaymentsListAPIResponse]);
-
-  const onScroll = useCallback(() => {
-    if (!lastItemRef?.current) return;
-
-    const elementInViewport = (element: HTMLDivElement) => {
-      const rect = element.getBoundingClientRect();
-      return rect.bottom - 10 <= window.innerHeight;
-    };
-
-    const reachedBottom = elementInViewport(lastItemRef.current);
-
-    if (
-      reachedBottom &&
-      !getPaymentsListAPIResponse?.isLoading &&
-      !isPageLoading
-    ) {
-      // Check if we've reached the end
-      const hasMoreData =
-        getPaymentsListAPIResponse?.data?.endRecord <
-        getPaymentsListAPIResponse?.data?.total;
-
-      if (hasMoreData) {
-        setIsPageLoading(true);
-        setPageNo((prev) => prev + 1);
-      }
-    }
-  }, [
-    getPaymentsListAPIResponse?.isLoading,
-    getPaymentsListAPIResponse?.data?.endRecord,
-    getPaymentsListAPIResponse?.data?.total,
+    lastItemRef,
     isPageLoading,
-  ]);
-
+    onScroll,
+    isEndOfList,
+  } = usePaginatedList<any>({
+    fetchDataApiCall: fetchPaymentList,
+    apiResponseData: memoizedPaymentData,
+    isLoading: getPaymentsListAPIResponse.isLoading,
+    uniqueKey: 'id',
+    dependencies: [
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
+      appliedStatusFilter,
+      debouncedSearchKey,
+      rootFilters,
+    ],
+    isError: getPaymentsListAPIResponse.isError,
+    paginationMeta: {
+      startRecord: getPaymentsListAPIResponse?.data?.startRecord || 0,
+      endRecord: getPaymentsListAPIResponse?.data?.endRecord || 0,
+      totalCount: getPaymentsListAPIResponse?.data?.total || 0,
+    },
+  });
+  console.log(
+    'paymentsData: ',
+    paymentsData,
+    'isEndOfList: ',
+    isEndOfList,
+    'pageNo: ',
+    pageNo,
+    'isLoading',
+    pageNo === 1 &&
+      (getPaymentsListAPIResponse?.isUninitialized ||
+        getPaymentsListAPIResponse?.isFetching ||
+        isSearching)
+  );
   return {
     showSearch,
     setShowSearch,
     searchKey,
     setSearchKey,
-    filters: [],
-    selectedFilters,
-    setSelectedFilters,
-    paymentList,
-    isEmpty,
-    setIsEmpty,
     error,
     setError,
-    isLoading,
     pageNo,
-    setPageNo,
     onScroll,
     lastItemRef,
-    getPaymentsListAPIResponse,
     isPageLoading,
     statusChips,
     appliedStatusFilter,
@@ -254,5 +204,11 @@ export const usePaymentScreen = () => {
     appliedDateRange,
     applyNewDateRange,
     appliedFilters,
+    paymentsData,
+    isLoading:
+      pageNo === 1 &&
+      (getPaymentsListAPIResponse?.isUninitialized ||
+        getPaymentsListAPIResponse?.isFetching),
+    isEndOfList,
   };
 };

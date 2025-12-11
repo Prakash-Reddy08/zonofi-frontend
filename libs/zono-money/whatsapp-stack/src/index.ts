@@ -30,3 +30,4 @@ export * from './lib/payment-list/helper';
 export * from './lib/ledger-header/ledger-header';
 export * from './lib/ledger-list/ledger-list';
 export * from './lib/utilities/index';
+export * from './lib/hooks/use-pagination';
