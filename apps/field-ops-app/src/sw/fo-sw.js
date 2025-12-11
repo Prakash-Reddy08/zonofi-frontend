@@ -4,7 +4,11 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheFirst } from 'workbox-strategies';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 
-const REMOTE_VERSION_URL = 'http://localhost:4201/app-version.json';
+const REMOTE_VERSION_URL =
+  import.meta.env.NX_APP_ENV === 'QA'
+    ? 'https://fieldops-qa.zotok.ai/app-version.json'
+    : 'https://field-ops-prod.d1z4iif0ldawcr.amplifyapp.com/app-version.json';
+console.log('[SW] using remote version url : ', REMOTE_VERSION_URL);
 const VERSION_CHECK_INTERVAL = 60 * 1000;
 
 self.__CURRENT_APP_VERSION__ = null; // Set after first fetch
