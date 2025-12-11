@@ -1,377 +1,176 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useRef, useCallback, useEffect } from 'react';
+import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
+import { MessageItem } from '../message-item';
+import { UnreadCountBubble } from './unread-count-bubble';
 import { EmptyConversationView } from './empty-conversation-view';
-import './message-list.scss';
-import { isEmpty } from 'lodash';
 import {
-  MessageListProps,
   chatStyles,
-  groupMessagesByDay,
+  MessageListProps,
   useMessageListCore,
 } from '@zonofi/chats-common';
-import { UnreadCountBubble } from './unread-count-bubble';
+import { colors, displayDateTime, MessageEnvelope } from '@zonofi/common';
 import {
-  displayDateTime,
-  colors,
-  elementInViewport,
-  MessageEnvelope,
-  ChatActionType,
-} from '@zonofi/common';
-import { MessageItem } from '../message-item';
-import {
-  getChatActionDrawer,
+  ChannelTypeEnum,
   getCurrentChannel,
-  getIsJTBDTourActive,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import './message-list.scss';
 
-export const MessageList: React.FC<MessageListProps> = ({
-  isAppChannel,
-  navigateToIssueThread,
+interface MessageListWebProps extends MessageListProps {
+  footerRef?: React.RefObject<HTMLDivElement | null>;
+}
+
+export const MessageList: React.FC<MessageListWebProps> = ({
   channelId: subChannelId,
   footerRef,
-  messages = [],
-  showGroupMessages,
-  listRefGroupMessages,
-  listRef,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const channelId = subChannelId || channel?.id || '';
   const customerId = subChannelId ? undefined : channel?.customerId;
   const loggedInUserType = useGetLoggedInUserType();
-  const includeInternalNotes = loggedInUserType !== 'distributor';
+  const includeInternalNotes =
+    loggedInUserType !== 'distributor' &&
+    channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
 
   const {
-    prevChannelId,
-    scrolledBottom,
-    setScrolledBottom,
-    setScrolledBottomGroup,
-    unreadMessages,
     groupedMessages,
-    initMessagesLoaded,
-    fetchHistory,
-    fetchGroupMessagesHistory,
-    fetchingGroupMessages,
-    setScrolledTop,
+    fetchCombinedHistory,
     fetchingMessages,
-    hasNewMessages,
+    unreadMessages,
     goToBottom,
-    getWaGroupMessages,
-    getWaGroupMessagesResponse,
     toBottom,
   } = useMessageListCore({
     channelId,
     customerId,
     includeInternalNotes,
-    listRefGroupMessages,
   });
 
-  const chatActionDrawer = useAppSelector(getChatActionDrawer);
-  const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
-  const allMessages: (string | MessageEnvelope)[] = useMemo(() => {
-    if (showGroupMessages) {
-      const gMsgs = groupMessagesByDay(messages);
-      const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
-        .filter(([_, msgList]) =>
-          (msgList as MessageEnvelope[]).some(({ actions }) =>
-            isEmpty(Object.keys(actions?.['deleted'] || {}))
-          )
-        )
-        .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-          acc.push(...(v as MessageEnvelope[]));
-          acc.push(k);
-          return acc;
-        }, []);
-      return msgs;
-    } else return groupedMessages;
-  }, [messages, showGroupMessages, groupedMessages]);
+  const virtuosoRef = useRef<VirtuosoHandle>(null);
+  const isInitialLoadRef = useRef(true);
 
-  showGroupMessages && console.log(allMessages);
-
-  const lastItemRef = useRef<HTMLDivElement>(null);
-  const lastGroupMessageItemRef = useRef<HTMLDivElement>(null);
-  const firstGroupMessageItemRef = useRef<HTMLDivElement>(null);
-
-  const [loadMore, setLoadMore] = useState(false);
-  const [loadMoreGroupMessages, setLoadMoreGroupMessages] = useState(false);
-  const [focusedMessage, setFocusedMessage] = useState<string | number | null>(
-    null
-  );
-  const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
-
-  const scrollToItem = useCallback(
-    (key: string) => {
-      // Check if the message exists in allMessages
-      if (
-        !allMessages.some(
-          (msg) => typeof msg === 'object' && msg?.message?._id === key
-        )
-      ) {
-        console.warn('Message not found in allMessages, skipping scroll');
-        return;
-      }
-
-      const ref = showGroupMessages ? listRefGroupMessages : listRef;
-      const item = ref?.current?.querySelector(
-        `[data-key="${key}"]`
-      ) as HTMLElement | null;
-
-      if (item && ref?.current) {
-        const parent = ref.current;
-
-        // New behavior: Scroll item to center
-        const parentHeight = parent.clientHeight;
-        const itemTop = item.offsetTop;
-        const itemHeight = item.clientHeight;
-
-        const scrollPosition = itemTop - parentHeight / 2 + itemHeight / 2;
-        parent.scrollTo({
-          top: scrollPosition,
-          behavior: 'smooth',
-        });
-        // Original behavior: Just bring item into view
-        item.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        console.warn('Message element not found in DOM, skipping scroll');
-      }
-    },
-    [showGroupMessages, allMessages]
-  );
-
-  const scrollToItemGroupMessage = useCallback((dataKey: string | null) => {
-    if (listRefGroupMessages && listRefGroupMessages?.current) {
-      const messageElement = listRefGroupMessages?.current?.querySelector(
-        `[data-key="${dataKey}"]`
-      ) as HTMLElement | null;
-      console.log(
-        'MessageElementInGroup : ',
-        messageElement,
-        ' dataKey : ',
-        dataKey
-      );
-      if (messageElement) {
-        const parent = listRefGroupMessages.current;
-
-        // New behavior: Scroll messageElement to center
-        const parentHeight = parent.clientHeight;
-        const messageElementTop = messageElement.offsetTop;
-        const messageElementHeight = messageElement.clientHeight;
-
-        const scrollPosition =
-          messageElementTop - parentHeight / 2 + messageElementHeight / 2;
-        parent.scrollTo({
-          top: scrollPosition,
-          behavior: 'smooth',
-        });
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    const fetchMoreHistory = async () => {
-      if (loadMore && !fetchingMessages) {
-        await fetchHistory();
-        setLoadMore(false);
-      }
-    };
-
-    if (loadMore && !initMessagesLoaded[channelId]) return;
-    fetchMoreHistory();
-  }, [initMessagesLoaded, channelId, loadMore, fetchingMessages, fetchHistory]);
-
-  const handleScroll = () => {
-    setScrolledBottom(false);
-    if (lastItemRef && lastItemRef?.current) {
-      const endReached = elementInViewport(lastItemRef?.current);
-      if (endReached) {
-        setLoadMore(true);
-      }
-    }
-  };
-
-  const handleScrollGroupMessages = () => {
-    setScrolledBottomGroup(false);
-    setScrolledTop(false);
-
-    if (listRefGroupMessages?.current) {
-      const { scrollTop, scrollHeight, clientHeight } =
-        listRefGroupMessages.current;
-      const distanceToBottom = scrollHeight - (scrollTop + clientHeight);
-
-      // If user is within 10px of bottom, consider them "at bottom"
-      setIsAtBottom(distanceToBottom < 30);
-    }
-
-    if (
-      (lastGroupMessageItemRef && lastGroupMessageItemRef?.current) ||
-      (firstGroupMessageItemRef && firstGroupMessageItemRef?.current)
-    ) {
-      const topEndReached = elementInViewport(
-        firstGroupMessageItemRef?.current
-      );
-      const bottomEndReached = elementInViewport(
-        lastGroupMessageItemRef?.current
-      );
-      if (topEndReached) {
-        setScrolledBottomGroup(true);
-        setLoadMoreGroupMessages(true);
-      } else if (isAtBottom || bottomEndReached) {
-        setScrolledTop(true);
-        setLoadMoreGroupMessages(true);
-      } else {
-        setLoadMoreGroupMessages(false);
-      }
-    }
-  };
-
+  /** Scroll to bottom (for unread bubble or local message send) */
   const scrollToBottom = useCallback(() => {
-    const ref = listRef;
-    if (ref?.current && !showGroupMessages) {
-      const { scrollHeight } = ref.current;
-      ref.current?.scrollTo({
-        top: scrollHeight,
+    if (groupedMessages.length > 0) {
+      virtuosoRef.current?.scrollToIndex({
+        index: groupedMessages.length - 1,
+        align: 'end',
         behavior: 'smooth',
       });
       toBottom();
     }
-  }, [toBottom]);
+  }, [groupedMessages.length, toBottom]);
 
+  /** Scroll to specific message (reply navigation) */
+  const scrollToItem = useCallback(
+    (messageId: string) => {
+      const index = groupedMessages.findIndex(
+        (m) =>
+          typeof m === 'object' &&
+          (m as MessageEnvelope)?.message?._id === messageId
+      );
+      if (index >= 0) {
+        virtuosoRef.current?.scrollToIndex({
+          index,
+          align: 'center',
+          behavior: 'smooth',
+        });
+      }
+    },
+    [groupedMessages]
+  );
+
+  /** Auto-scroll when "goToBottom" flag is true */
   useEffect(() => {
     if (goToBottom) scrollToBottom();
-    if (prevChannelId !== channelId) scrollToBottom();
-    if (isJtbdTourActive) scrollToBottom();
-    if (!scrolledBottom) return;
-    if (hasNewMessages) scrollToBottom();
-  }, [
-    channelId,
-    goToBottom,
-    hasNewMessages,
-    prevChannelId,
-    scrollToBottom,
-    scrolledBottom,
-    isJtbdTourActive,
-  ]);
+  }, [goToBottom, scrollToBottom]);
 
+  /** Initial data fetch */
   useEffect(() => {
-    if (loadMoreGroupMessages && !fetchingGroupMessages) {
-      (async () => {
-        fetchGroupMessagesHistory();
-        setLoadMoreGroupMessages(false);
-      })();
+    if (groupedMessages.length === 0) {
+      fetchCombinedHistory();
     }
-  }, [loadMoreGroupMessages, fetchingGroupMessages]);
+  }, [fetchCombinedHistory, groupedMessages.length]);
 
-  // Only trigger auto-load if handleScroll cannot trigger (i.e., no scroll possible)
+  /** Scroll to bottom on initial load after messages are fetched */
   useEffect(() => {
     if (
-      !showGroupMessages &&
-      listRef?.current &&
-      !fetchingMessages &&
-      !loadMore
+      isInitialLoadRef.current &&
+      groupedMessages.length > 0 &&
+      !fetchingMessages
     ) {
-      const { scrollHeight, clientHeight } = listRef.current;
-      // If not scrollable, and the lastItemRef is also in view (handleScroll cannot trigger)
-      const lastItemVisible =
-        lastItemRef?.current && elementInViewport(lastItemRef.current);
-      if (
-        scrollHeight <= clientHeight &&
-        allMessages.length > 0 &&
-        lastItemVisible
-      ) {
-        setLoadMore(true);
-      }
+      // Small delay to ensure DOM is ready
+      setTimeout(() => {
+        scrollToBottom();
+        isInitialLoadRef.current = false;
+      }, 100);
     }
-  }, [messages, showGroupMessages, fetchingMessages, loadMore]);
+  }, [groupedMessages.length, fetchingMessages, scrollToBottom]);
 
   return (
     <div className="pn-msg-list">
       <UnreadCountBubble
         unreadMessages={unreadMessages}
-        scrollToBottom={!showGroupMessages ? scrollToBottom : () => {}}
+        scrollToBottom={scrollToBottom}
       />
-      {!fetchingMessages && isEmpty(groupedMessages) ? (
-        <EmptyConversationView />
-      ) : fetchingMessages && isEmpty(groupedMessages) ? (
-        <div className="pn-msg-list-loading">
-          <p style={chatStyles.fontSemiBold16Secondary}>
-            {'Loading messages...'}
-          </p>
-        </div>
-      ) : (
-        <div
-          ref={
-            showGroupMessages ? listRefGroupMessages || null : listRef || null
-          }
-          className="pn-msg-list-scroller"
-          onScroll={
-            showGroupMessages ? handleScrollGroupMessages : handleScroll
-          }
-          onClick={() => {
-            console.log('ListRef onclick group messages : ', listRef);
-          }}
-          style={{
-            overflow:
-              chatActionDrawer?.open &&
-              (chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT ||
-                chatActionDrawer?.type === ChatActionType?.ADD_TAGS)
-                ? 'unset'
-                : 'scroll',
-          }}
-        >
-          {showGroupMessages && (
+
+      <Virtuoso
+        ref={virtuosoRef}
+        data={groupedMessages}
+        className="pn-msg-list-scroller"
+        style={{ height: '100%' }}
+        // KEY FIXES:
+        initialTopMostItemIndex={groupedMessages.length - 1} // Start at bottom
+        followOutput={(isAtBottom) => {
+          // Auto-scroll to new messages only if user is near bottom
+          return isAtBottom ? 'smooth' : false;
+        }}
+        increaseViewportBy={{ top: 300, bottom: 300 }}
+        startReached={fetchCombinedHistory} // Fetch older messages when scrolled to top
+        // REMOVED: alignToBottom - this was causing reversed order
+        itemContent={(_, item) =>
+          typeof item === 'string' ? (
             <div
-              id="firstGroupMessageItemRef"
-              className="png-msg-list-placeholder"
-              ref={firstGroupMessageItemRef}
+              key={item}
+              className="dateSeparator comms-font-size-regular"
+              style={{
+                ...chatStyles.fontSemiBold12Secondary,
+                borderColor: colors.gainsboro,
+              }}
+            >
+              {displayDateTime(item, 'date')}
+            </div>
+          ) : (
+            <MessageItem
+              key={(item as MessageEnvelope).timetoken}
+              envelope={item as MessageEnvelope}
+              scrollToItem={scrollToItem}
+              footerRef={footerRef}
             />
-          )}
-          {allMessages.map((item) => {
-            if (typeof item === 'string') {
-              return (
-                <div
-                  key={item}
-                  className="dateSeparator comms-font-size-regular"
-                  style={{
-                    ...chatStyles.fontSemiBold12Secondary,
-                    borderColor: colors.gainsboro,
-                  }}
-                >
-                  {displayDateTime(item, 'date')}
-                </div>
-              );
-            } else {
-              return (
-                <MessageItem
-                  key={item.timetoken}
-                  envelope={item}
-                  isAppChannel={isAppChannel}
-                  navigateToIssueThread={navigateToIssueThread}
-                  scrollToItem={scrollToItem}
-                  scrollToItemGroupMessage={scrollToItemGroupMessage}
-                  channelId={channelId}
-                  footerRef={footerRef}
-                  getWaGroupMessages={getWaGroupMessages}
-                  getWaGroupMessagesResponse={getWaGroupMessagesResponse}
-                  showGroupMessages={showGroupMessages}
-                  focusedMessage={focusedMessage}
-                  setFocusedMessage={setFocusedMessage}
-                  listRefGroupMessages={listRefGroupMessages}
-                />
-              );
-            }
-          })}
-          {showGroupMessages && (
-            <div id="lastGroupMessageItemRef" ref={lastGroupMessageItemRef} />
-          )}
-          {!showGroupMessages && <div ref={lastItemRef} />}
-        </div>
-      )}
+          )
+        }
+        components={{
+          Header: () =>
+            fetchingMessages && groupedMessages.length > 0 ? (
+              <div className="pn-msg-list-loading">
+                <p style={chatStyles.fontSemiBold16Secondary}>
+                  {'Loading older messages...'}
+                </p>
+              </div>
+            ) : null,
+          EmptyPlaceholder: () => (
+            <div className="pn-msg-list-loading">
+              {fetchingMessages ? (
+                <p style={chatStyles.fontSemiBold16Secondary}>
+                  {'Loading messages...'}
+                </p>
+              ) : (
+                <EmptyConversationView />
+              )}
+            </div>
+          ),
+        }}
+      />
     </div>
   );
 };
