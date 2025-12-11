@@ -28,13 +28,13 @@ export const LedgerScreen: React.FC = () => {
         <LedgerHeader />
       </div>
       {error?.show && (
-        <div className="ledger-screen-v2-error-section font-primary">
+        <div className="ledger-screen-error-section font-primary">
           <h2 className=" font-primary">{error?.code}</h2>
           <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
       {isLedgerLoading ? (
-        <div className="ledger-screen-v2-loading">
+        <div className="ledger-screen-loading">
           <LoadingSpinner />
         </div>
       ) : isEmpty ? (
@@ -62,14 +62,14 @@ export const LedgerScreen: React.FC = () => {
             }
           />
           {ledgerListAPIResponse?.isLoading && pageNo !== 1 && (
-            <div className="ledger-screen-v2-list-loading font-primary">
+            <div className="ledger-screen-list-loading font-primary">
               <LoadingSpinner size={'small'} />
             </div>
           )}
         </>
       ) : (
         !error?.show && (
-          <div className="ledger-screen-v2-loading">
+          <div className="ledger-screen-loading">
             <LoadingSpinner />
           </div>
         )
