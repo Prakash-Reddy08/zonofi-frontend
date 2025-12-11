@@ -160,7 +160,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               }
         }
       >
-        {variant === 'sender' && customBotName?.isCustom && (
+        {variant === 'sender' && customBotName?.isEnabled && (
           <span className="whatsapp-chat-item-name tertiary-font-semibold">
             {customBotName.name}
           </span>
