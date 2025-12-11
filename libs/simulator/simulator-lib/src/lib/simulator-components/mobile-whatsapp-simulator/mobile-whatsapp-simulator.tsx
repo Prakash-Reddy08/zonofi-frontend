@@ -62,16 +62,23 @@ export const MobileWhatsappSimulator: React.FC = () => {
             className="profile-bar-icon"
           />
         </ZoTooltip>
-        <span
-          className="profile-details-heading tertiary-font-bold"
-          style={{
-            color: isColorDark(chatWidgetTheme?.branding?.primaryColor)
-              ? '#fff'
-              : '#000',
-          }}
+        <ZoTooltip
+          title={firmName}
+          arrowDirection="bottom"
+          theme="dark"
+          hideIcon={true}
         >
-          {firmName}
-        </span>
+          <span
+            className="profile-details-heading tertiary-font-bold"
+            style={{
+              color: isColorDark(chatWidgetTheme?.branding?.primaryColor)
+                ? '#fff'
+                : '#000',
+            }}
+          >
+            {firmName}
+          </span>
+        </ZoTooltip>
       </div>
       <div
         className="mobile-whatsapp-simulator-body"
