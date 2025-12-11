@@ -176,6 +176,7 @@ import PaymentEmptyState from './pngs/payments-empty-state.png';
 import InvoiceEmptyState from './pngs/invoice-empty-state.png';
 import EyeIcon from './svgs/eye-icon.svg';
 import CalenderIconNew from './svgs/calender-icon.svg';
+import CalenderIconWithNew from './svgs/calendar-white.svg';
 import FiltersIcon from './svgs/filters-icon.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -340,6 +341,7 @@ export const SVGS = {
   EyeIcon,
   CalenderIconNew,
   FiltersIcon,
+  CalenderIconWithNew,
 };
 
 export const PNGS = {
