@@ -22,9 +22,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(async () => {
-    await self.clients.claim();
-  });
+  event.waitUntil(self.clients.claim());
 });
 
 /* ---------------------------------------------------------
