@@ -27,6 +27,7 @@ import {
   PaymentScreen,
   PaymentDetailsScreen,
   SideDrawer,
+  LedgerScreen,
 } from '../../screens';
 import {
   APP_TYPE,
@@ -179,6 +180,7 @@ export const AppNavigator: React.FC = () => {
           path={WEBROUTES.CATALOGUE_IMAGE_SEARCH}
           element={<CatalogImageSearchScreen />}
         />
+        <Route path={WEBROUTES.LEDGER} element={<LedgerScreen />} />
         <Route
           path={WEBROUTES.PRODUCT_DETAILS}
           element={<ProductDetailsScreen />}

@@ -63,7 +63,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
         {isLedgerListLoading ? (
           <ListSkeleton />
         ) : (
-          <div className="ledger-view-content font-semibold">
+          <div className="ledger-view-content font-semibold font-primary-semibold">
             {ledgerListData?.map((ledger) => (
               <LedgerRowContent
                 date={moment(ledger?.transactionDate)?.format('Do MMM')}
