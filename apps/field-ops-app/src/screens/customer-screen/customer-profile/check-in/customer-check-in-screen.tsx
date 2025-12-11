@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import {
   CheckInInfoView,
+  MapComponent,
   NetworkStatus,
-  SVGS,
   useCurrentLocation,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
@@ -22,7 +22,6 @@ import {
   useAppSelector,
   useTripCheckinMutation,
 } from '@zonofi/zono-money-store';
-import { GoogleMap, MarkerF, CircleF } from '@react-google-maps/api';
 import { useNavigate, useParams } from 'react-router-dom';
 
 export const CustomerCheckInScreen: React.FC = () => {
@@ -136,39 +135,11 @@ export const CustomerCheckInScreen: React.FC = () => {
       }}
     >
       <div className="check-in__container">
-        <div className="check-in__map-view">
-          {isLoaded && center && (
-            <GoogleMap
-              mapContainerStyle={{ width: '100%', height: '100%' }}
-              zoom={18}
-              center={center}
-              options={{
-                streetViewControl: false,
-                mapTypeControl: false,
-                fullscreenControl: false,
-                zoomControl: false,
-              }}
-            >
-              <MarkerF
-                position={center}
-                icon={{
-                  url: SVGS.GpsLocation,
-                  scaledSize: new window.google.maps.Size(40, 40),
-                }}
-              />
-
-              <CircleF
-                center={center}
-                radius={radius}
-                options={{
-                  fillColor: '#2ABB7F80',
-                  strokeColor: '#2ABB7F',
-                  strokeWeight: 2,
-                }}
-              />
-            </GoogleMap>
-          )}
-        </div>
+        <MapComponent
+          isAvailable={isLoaded && !!center?.lat && !!center?.lng}
+          center={center}
+          radius={radius}
+        />
       </div>
 
       <CheckInInfoView

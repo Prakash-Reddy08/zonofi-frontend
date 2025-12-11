@@ -127,8 +127,10 @@ import NoInternet from './no-internet.svg';
 import NoClockInIcon from './no-clock-in.svg';
 import GpsLocation from './gps-location.svg';
 import ConfirmCheckOut from './confirm-check-out.svg';
+import CurrentLocation from './current-location.svg';
 
 export const SVGS = {
+  CurrentLocation,
   ConfirmCheckOut,
   GpsLocation,
   NoClockInIcon,

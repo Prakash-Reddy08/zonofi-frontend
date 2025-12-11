@@ -17,4 +17,42 @@
   background-color: #ffffff;
   gap: 16px;
   margin-top: 16px;
+
+  &__bottom-view {
+    margin-top: 4px;
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  &__bottom-text {
+    font-size: 14px;
+    color: #454545;
+  }
+
+  &__location-view {
+    display: flex;
+    flex-direction: row;
+    margin-top: 16px;
+    gap: 4px;
+  }
+
+  &__location-text {
+    font-size: 12px;
+    color: #0067ff;
+  }
+}
+
+.add-customer-container {
+  padding-bottom: 60px;
+}
+
+.add-customer-button-view {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px;
 }

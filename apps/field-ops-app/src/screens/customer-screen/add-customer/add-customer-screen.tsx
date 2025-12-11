@@ -5,7 +5,14 @@ import {
   useLazyGetAllStatesQuery,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../layout';
-import { NetworkStatus } from '@zonofi/seller-hub';
+import {
+  CommonButton,
+  CustomerLocationModal,
+  NetworkStatus,
+  SVGS,
+  Switcher,
+  TouchableOpacity,
+} from '@zonofi/seller-hub';
 import './add-customer-screen.scss';
 import TextField from '@mui/material/TextField';
 import { useEffect, useState } from 'react';
@@ -129,12 +136,14 @@ const addressDetails = [
 ];
 
 export const AddCustomerScreen: React.FC = () => {
-  const workspace = useAppSelector(getWorkspace);
   const [formData, setFormData] = useState<Record<string, string>>({});
-  const [getStates] = useLazyGetAllStatesQuery();
+  const [enabled, setEnabled] = useState(true);
   const [statesList, setStatesList] = useState<
     { label: string; value: string }[]
   >([]);
+  const [showMap, setShowMap] = useState<boolean>(false);
+  const workspace = useAppSelector(getWorkspace);
+  const [getStates] = useLazyGetAllStatesQuery();
 
   useEffect(() => {
     (async () => {
@@ -162,102 +171,148 @@ export const AddCustomerScreen: React.FC = () => {
   };
 
   return (
-    <BaseLayout
-      headerProps={{
-        title: 'Add New Customer',
-        subtitle: `Create Customer • ${workspace?.user?.firstName || '-'}`,
-        rightIcons: [
-          {
-            icon: <NetworkStatus />,
-            allowCustomStyle: true,
-          },
-        ],
-      }}
-      screenProps={{ disableScroll: false }}
-    >
-      <div className="add-customer-container">
-        <div>
-          <span className="add-customer-container__heading font-semibold">
-            {'CUSTOMER DETAILS'}
-          </span>
+    <>
+      <BaseLayout
+        headerProps={{
+          title: 'Add New Customer',
+          subtitle: `Create Customer • ${workspace?.user?.firstName || '-'}`,
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+          ],
+        }}
+        screenProps={{
+          disableScroll: false,
+          childrenClassName: 'container-bottom-padding',
+        }}
+      >
+        <div className="add-customer-container">
+          <div>
+            <span className="add-customer-container__heading font-semibold">
+              {'CUSTOMER DETAILS'}
+            </span>
 
-          <div className="add-customer-details-container">
-            {customerDetails?.map((field, index) => (
-              <TextField
-                key={`${field.key}-${index}`}
-                label={`${field.label}${field.required ? '*' : ''}`}
-                value={formData[field.label] ?? ''}
-                onChange={(e) => handleChange(field.label, e.target.value)}
-                fullWidth
-                margin="normal"
-                variant="outlined"
-                sx={commonSx}
-                placeholder={field.placeholder}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                inputProps={{
-                  inputMode: field.keyboard ? 'numeric' : undefined,
-                }}
-              />
-            ))}
+            <div className="add-customer-details-container">
+              {customerDetails?.map((field, index) => (
+                <TextField
+                  key={`${field.key}-${index}`}
+                  label={`${field.label}${field.required ? '*' : ''}`}
+                  value={formData[field.label] ?? ''}
+                  onChange={(e) => handleChange(field.label, e.target.value)}
+                  fullWidth
+                  margin="normal"
+                  variant="outlined"
+                  sx={commonSx}
+                  placeholder={field.placeholder}
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  inputProps={{
+                    inputMode: field.keyboard ? 'numeric' : undefined,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <span className="add-customer-container__heading font-semibold">
+              {'ADDRESS DETAILS'}
+            </span>
+
+            <div className="add-customer-details-container">
+              {addressDetails?.map((field, index) => {
+                if (field.type === 'dropdown') {
+                  return (
+                    <TextField
+                      key={`${field.key}-${index}`}
+                      select
+                      label={field.label}
+                      value={formData[field.label] ?? ''}
+                      onChange={(e) =>
+                        handleChange(field.label, e.target.value)
+                      }
+                      fullWidth
+                      margin="normal"
+                      variant="outlined"
+                      sx={commonSx}
+                      placeholder={field.placeholder}
+                      InputLabelProps={{
+                        shrink: true,
+                      }}
+                    >
+                      {statesList.map((opt) => (
+                        <MenuItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  );
+                } else {
+                  return (
+                    <TextField
+                      key={`${field.key}-${index}`}
+                      label={`${field.label}${field.required ? '*' : ''}`}
+                      value={formData[field.label] ?? ''}
+                      onChange={(e) =>
+                        handleChange(field.label, e.target.value)
+                      }
+                      fullWidth
+                      margin="normal"
+                      variant="outlined"
+                      sx={commonSx}
+                      placeholder={field.placeholder}
+                      InputLabelProps={{
+                        shrink: true,
+                      }}
+                      disabled={field?.isDisable}
+                    />
+                  );
+                }
+              })}
+
+              <div className="add-customer-details-container__bottom-view">
+                <Switcher
+                  checked={enabled}
+                  onChange={() => setEnabled((prev) => !prev)}
+                  switcherStyles={{
+                    switchSize: { width: 36, height: 20 },
+                    thumbSize: { width: 14, height: 14 },
+                    checkedTransform: 'translateX(16px)',
+                  }}
+                />
+                <span
+                  className="add-customer-details-container__bottom-text font-regular"
+                  onClick={() => setEnabled((prev) => !prev)}
+                >
+                  {'Shipping address same as physical address'}
+                </span>
+              </div>
+
+              <TouchableOpacity
+                className="add-customer-details-container__location-view"
+                onPress={() => setShowMap(true)}
+              >
+                <img src={SVGS.CurrentLocation} />
+                <span className="add-customer-details-container__location-text font-semibold">
+                  {'Use my current Location'}
+                </span>
+              </TouchableOpacity>
+            </div>
           </div>
         </div>
+      </BaseLayout>
 
-        <div>
-          <span className="add-customer-container__heading font-semibold">
-            {'ADDRESS DETAILS'}
-          </span>
-
-          <div className="add-customer-details-container">
-            {addressDetails?.map((field, index) => {
-              if (field.type === 'dropdown') {
-                return (
-                  <TextField
-                    key={`${field.key}-${index}`}
-                    select
-                    label={field.label}
-                    value={formData[field.label] ?? ''}
-                    onChange={(e) => handleChange(field.label, e.target.value)}
-                    fullWidth
-                    margin="normal"
-                    variant="outlined"
-                    sx={commonSx}
-                    placeholder={field.placeholder}
-                    InputLabelProps={{
-                      shrink: true,
-                    }}
-                  >
-                    {statesList.map((opt) => (
-                      <MenuItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                );
-              } else {
-                return (
-                  <TextField
-                    key={`${field.key}-${index}`}
-                    label={`${field.label}${field.required ? '*' : ''}`}
-                    value={formData[field.label] ?? ''}
-                    onChange={(e) => handleChange(field.label, e.target.value)}
-                    fullWidth
-                    margin="normal"
-                    variant="outlined"
-                    sx={commonSx}
-                    placeholder={field.placeholder}
-                    InputLabelProps={{
-                      shrink: true,
-                    }}
-                    disabled={field?.isDisable}
-                  />
-                );
-              }
-            })}
-          </div>
-        </div>
+      <div className="add-customer-button-view">
+        <CommonButton
+          text="Add Customer"
+          onPress={() => {}}
+          spinnerColor={'white'}
+        />
       </div>
-    </BaseLayout>
+      <CustomerLocationModal open={showMap} onClose={() => setShowMap(false)} />
+    </>
   );
 };
