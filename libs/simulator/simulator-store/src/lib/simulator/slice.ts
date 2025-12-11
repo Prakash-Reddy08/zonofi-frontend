@@ -12,7 +12,7 @@ interface SimulatorState {
   typebotId?: string;
   typebotCustomerId?: string;
   botName?: {
-    isCustom: boolean;
+    isEnabled: boolean;
     name: string;
   };
 }
@@ -31,12 +31,12 @@ export const simulatorSlice = createSlice({
     },
     updateCustomBotName(
       state,
-      action: PayloadAction<{ isCustom: boolean; name: string }>
+      action: PayloadAction<{ isEnabled: boolean; name: string }>
     ) {
       if (!state.botName) {
-        state.botName = { isCustom: false, name: '' };
+        state.botName = { isEnabled: false, name: '' };
       }
-      state.botName.isCustom = action.payload.isCustom;
+      state.botName.isEnabled = action.payload.isEnabled;
       state.botName.name = action.payload.name;
     },
     updateChatId(state, action: PayloadAction<string>) {
