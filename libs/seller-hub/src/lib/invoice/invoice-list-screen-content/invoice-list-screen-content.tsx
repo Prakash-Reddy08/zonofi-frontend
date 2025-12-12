@@ -63,6 +63,7 @@ export const InvoiceListScreenContent: React.FC<
     isEndOfList,
     onScroll,
     chips,
+    handleShareInvoice,
   } = useInvoiceList({ selectInvoice, setSelectInvoice });
 
   const appState = useAppSelector(getAppState);
@@ -163,6 +164,7 @@ export const InvoiceListScreenContent: React.FC<
               showSelection={sendInvoicesType?.length !== 0}
               setSelectInvoice={setSelectInvoice}
               selectionModeEnabled={sendInvoicesType?.length !== 0}
+              onShareInvoice={(id: string) => handleShareInvoice(id)}
             />
           ))
         )}

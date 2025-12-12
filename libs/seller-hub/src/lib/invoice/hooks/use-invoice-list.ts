@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import {
   useAppSelector,
   getWorkspaceId,
@@ -11,6 +16,7 @@ import {
   updateSearchKey,
   APP_TYPE,
   getAppState,
+  getExtraDetails,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -23,9 +29,11 @@ import moment from 'moment';
 import {
   getInvoiceStatus,
   getTextFromRange,
+  handleShare,
   invoiceStatusList,
 } from '../../helper';
 import { debounce } from 'lodash';
+import { useInvoiceDownload } from './use-invoice-download';
 
 export const useInvoiceList = ({
   selectInvoice = false,
@@ -36,18 +44,22 @@ export const useInvoiceList = ({
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { customerId: customerIdParam } = useParams();
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
   const appState = useAppSelector(getAppState);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
-  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+  const customerDetails = useAppSelector(getExtraDetails);
 
   const [fetchInvoicesApi, invoicesApiResponse] = useLazyGetInvoiceListQuery();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
+  const { updateBlobStateAndGetInvoiceBlob } = useInvoiceDownload();
+
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
@@ -106,8 +118,18 @@ export const useInvoiceList = ({
           appState === APP_TYPE.FIELDS_OPS
             ? FIELD_OPS_ROUTES
             : SELLER_WEBAPP_ROUTES;
-        pathname === baseRouteToNavigate.INVOICES_LIST &&
+        if (pathname === baseRouteToNavigate.INVOICES_LIST) {
           navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
+        }
+        if (
+          pathname ===
+          FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(
+            ':customerId',
+            customerIdParam ?? ''
+          )
+        ) {
+          navigate(`${invoice.id}`);
+        }
       })();
   };
 
@@ -176,6 +198,20 @@ export const useInvoiceList = ({
     dispatch(updateSearchKey(''));
   };
 
+  const handleShareInvoice = async (id: string) => {
+    console.log('Sharing invoice:', id);
+    const blob = await updateBlobStateAndGetInvoiceBlob(id);
+
+    if (blob) {
+      handleShare(
+        blob,
+        `invoice_${customerDetails?.customerName ? `${customerDetails.customerName}_` : ''}${id}_${Date.now().toString()}.pdf`
+      );
+    } else {
+      console.error('Failed to generate invoice blob');
+    }
+  };
+
   return {
     invoiceData,
     pageNo,
@@ -193,5 +229,6 @@ export const useInvoiceList = ({
     onSearchCancel,
     isEndOfList,
     chips,
+    handleShareInvoice,
   };
 };

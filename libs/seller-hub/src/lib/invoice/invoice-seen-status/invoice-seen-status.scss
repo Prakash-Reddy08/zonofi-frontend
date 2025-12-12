@@ -1,14 +1,12 @@
 .invoice-seen-status {
   display: flex;
   flex-direction: row;
-  gap: 4px;
-  padding: 6px 0;
+  gap: 2px;
   align-items: center;
+  font-size: 12px;
+  line-height: 16px;
 
   &-text {
-    font-size: 14px;
-    line-height: 20px;
-
     &-seen {
       color: #0067ff;
     }

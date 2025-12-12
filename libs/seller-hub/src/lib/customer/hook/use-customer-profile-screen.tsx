@@ -113,7 +113,13 @@ export const useCustomerProfileScreen = () => {
               FIELD_OPS_ROUTES.PRODUCTS_LIST?.replace(
                 ':customerId',
                 customerId ?? ''
-              )
+              ),
+              {
+                state: {
+                  title: 'Transactions',
+                  subTitle: customerDetails?.customerName ?? '',
+                },
+              }
             );
           } else {
             displayNotification({
@@ -129,7 +135,13 @@ export const useCustomerProfileScreen = () => {
         icon: SVGS.OrderIcon,
         onClick: () => {
           navigate(
-            `${FIELD_OPS_ROUTES.ORDERS_LIST}?customerId=${customerId ?? ''}`
+            `${FIELD_OPS_ROUTES.ORDERS_LIST}?customerId=${customerId ?? ''}`,
+            {
+              state: {
+                title: 'Transactions',
+                subTitle: customerDetails?.customerName ?? '',
+              },
+            }
           );
         },
       },
@@ -143,7 +155,7 @@ export const useCustomerProfileScreen = () => {
         icon: SVGS.OrderIcon,
         onClick: () => {
           navigate(
-            `${FIELD_OPS_ROUTES.INVOICES_LIST}?customerId=${customerId ?? ''}`
+            `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(':customerId', customerId ?? '')}`
           );
         },
       },
@@ -155,7 +167,12 @@ export const useCustomerProfileScreen = () => {
             ':customerId',
             customerId!
           );
-          navigate(routeToNavigate);
+          navigate(routeToNavigate, {
+            state: {
+              title: 'Transactions',
+              subTitle: customerDetails?.customerName ?? '',
+            },
+          });
         },
       },
       // {
@@ -164,7 +181,7 @@ export const useCustomerProfileScreen = () => {
       //   onClick: () => {},
       // },
     ],
-    [catalogDownloaded, customerId]
+    [catalogDownloaded, customerId, customerDetails]
   );
 
   const onBack = () => navigate(-1);

@@ -308,14 +308,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(({ tab }) => {
     >
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (
-          <div
-            className="avatar-with-icon"
-            style={{
-              ...(channelSubType === GroupSubTypeEnum.CUST
-                ? { marginRight: '10px' }
-                : {}),
-            }}
-          >
+          <div className="avatar-with-icon">
             <Avatar
               title={channelName || description || threadId || '#'}
               id={threadId}
@@ -342,28 +335,30 @@ export const ThreadsTab: React.FC<IThreadsTab> = React.memo(({ tab }) => {
             />
 
             {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
-              <div className="avatar-icon-badge">
+              <div className="avatar-icon-badge waha">
                 <img
                   src={
-                    channelSubType === 'THG' || channelSubType === 'BROD'
-                      ? SHARED_SVGS.ZotokCircle
-                      : ChatSVGS.WhatsappIcon
+                    channelSubType === 'THG'
+                      ? ChatSVGS.ZotokWhiteBorder
+                      : channelType === 'WAGR' && channelSubType === 'BROD'
+                        ? ChatSVGS.BroadcastWhiteBorder
+                        : ChatSVGS.WhatsappWhiteBorder
                   }
-                  alt="status"
+                  alt="waha-icon"
+                  className="waha-icon"
                 />
               </div>
             )}
 
-            {channelType === GroupTypeEnum.WAHA &&
-              channelSubType === GroupSubTypeEnum.CUST && (
-                <div className={`avatar-icon-badge waha`}>
-                  <img
-                    src={ChatSVGS.WhatsappWhiteBorder}
-                    alt="status"
-                    className="waha-icon"
-                  />
-                </div>
-              )}
+            {channelType === GroupTypeEnum.WAHA && (
+              <div className={`avatar-icon-badge waha`}>
+                <img
+                  src={ChatSVGS.WhatsappWhiteBorder}
+                  alt="status"
+                  className="waha-icon"
+                />
+              </div>
+            )}
           </div>
         ) : (
           <img

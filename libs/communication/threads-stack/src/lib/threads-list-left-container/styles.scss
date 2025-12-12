@@ -251,7 +251,7 @@
     .avatar-with-icon {
       position: relative;
       display: inline-block;
-      margin-right: 6px;
+      margin-right: 12px;
     }
 
     .avatar-icon-badge {
@@ -282,12 +282,6 @@
           width: 24px;
           height: 24px;
         }
-      }
-
-      img {
-        width: 12px;
-        height: 12px;
-        object-fit: contain;
       }
     }
 

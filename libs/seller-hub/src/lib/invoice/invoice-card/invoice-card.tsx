@@ -21,6 +21,7 @@ import { InvoiceSeenStatus } from '../invoice-seen-status';
 import { getInvoiceStatus, getInvoiceStatusStyle } from '../../helper';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
+import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/forward-icon.svg';
 import { useLocation } from 'react-router-dom';
 
 interface InvoiceCardProps {
@@ -32,6 +33,7 @@ interface InvoiceCardProps {
   onDeletePress?: (invoiceItem: Invoice) => void;
   setSelectInvoice?: (val: boolean) => void;
   selectionModeEnabled?: boolean;
+  onShareInvoice?: (id: string) => void;
 }
 
 export const InvoiceCard: React.FC<InvoiceCardProps> = ({
@@ -41,6 +43,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   isDisable = false,
   onInvoiceItemPress = () => {},
   onDeletePress = () => {},
+  onShareInvoice = () => {},
 }) => {
   const location = useLocation();
   const path = location.pathname;
@@ -101,77 +104,81 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                     }}
                   />
                 ))}
-              <img
-                src={
-                  invoiceItem?.invoiceStatus === InvoiceStatusEnum.PAID
-                    ? SVGS.InvoicePaid
-                    : SVGS.InvoicePending
-                }
-                alt="invoice pending"
-                width={36}
-                height={36}
-              />
               <div className="invoice-card-content-header-top-left-info">
-                <span className="invoice-card-content-header-top-left-info-number font-semibold">
-                  {invoiceItem?.docNumber}
-                </span>
-                <span className="invoice-card-content-header-top-left-info-issue font-regular">
+                <span className="invoice-card-content-header-top-left-info-issue font-semibold">
                   {invoiceItem?.customerName}
+                </span>
+                <span className="invoice-card-content-header-top-left-info-details font-regular">
+                  {moment(invoiceItem?.invoiceDate).format('DD mmm, YY')} •{' '}
+                  {invoiceItem?.docNumber}
                 </span>
               </div>
             </div>
             <div className="invoice-card-content-header-top-right">
-              <StatusBadge
-                status={getInvoiceStatus(invoiceItem?.invoiceStatus ?? '')}
-                style={getInvoiceStatusStyle(invoiceItem?.invoiceStatus ?? '')}
-              />
-              {showDeletion && (
-                <TouchableOpacity
-                  className="invoice-card-content-header-top-right-img"
-                  onPress={() => onDeletePress?.(invoiceItem)}
-                >
-                  <img
-                    src={SVGS.DeleteIcon}
-                    alt="remove invoice from selection"
+              <div className="invoice-card-content-header-top-right-left">
+                <StatusBadge
+                  status={getInvoiceStatus(invoiceItem?.invoiceStatus ?? '')}
+                  style={getInvoiceStatusStyle(
+                    invoiceItem?.invoiceStatus ?? ''
+                  )}
+                />
+                <div className="invoice-card-content-header-top-right-left-status">
+                  <InvoiceSeenStatus
+                    messageStatus={messageStatus}
+                    key={invoiceItem?.id}
                   />
-                </TouchableOpacity>
-              )}
-            </div>
-          </div>
-          <div className="invoice-card-content-header-bottom">
-            <div className="invoice-card-content-header-bottom-status">
-              <InvoiceSeenStatus
-                messageStatus={messageStatus}
-                key={invoiceItem?.id}
-              />
+                </div>
+              </div>
+              <div className="invoice-card-content-header-top-right-right">
+                {showDeletion && (
+                  <TouchableOpacity
+                    className="invoice-card-content-header-top-right-img"
+                    onPress={() => onDeletePress?.(invoiceItem)}
+                  >
+                    <img
+                      src={SVGS.DeleteIcon}
+                      alt="remove invoice from selection"
+                    />
+                  </TouchableOpacity>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        <Divider
-          className="invoice-card-content-divider"
-          colorVariant={DividerColorVariant.PRIMARY}
-        />
-
-        <div className="invoice-card-content-data">
-          <span className="invoice-card-content-data-key font-semibold">
-            Date:{' '}
-            <span className="invoice-card-content-data-key-value font-regular">
-              {moment(invoiceItem?.invoiceDate).format('Do MMM, YYYY')}
-            </span>
-          </span>
-          <span className="invoice-card-content-data-key font-semibold">
-            Amt:{' '}
-            <span className="invoice-card-content-data-key-value font-regular">
+        <div className="invoice-card-content__extra-details font-semibold">
+          <div className="invoice-card-content__extra-details-item">
+            <div className="invoice-card-content__extra-details-item-heading font-regular">
+              Amount
+            </div>
+            <div className="invoice-card-content__extra-details-item-value">
               {getFormattedAmount(invoiceItem?.invoiceAmount, true)}
-            </span>
-          </span>
-          <span className="invoice-card-content-data-key font-semibold">
-            Due:{' '}
-            <span className="invoice-card-content-data-key-value font-regular">
-              {moment(invoiceItem?.dueDate).format('Do MMM, YYYY')}
-            </span>
-          </span>
+            </div>
+          </div>
+          <div className="invoice-card-content__extra-details-item">
+            <div className="invoice-card-content__extra-details-item-heading font-regular">
+              Date
+            </div>
+            <div className="invoice-card-content__extra-details-item-value">
+              {moment(invoiceItem?.invoiceDate).format('Do MMM, YYYY')}
+            </div>
+          </div>
+          <div className="invoice-card-content__extra-details-item">
+            <div className="invoice-card-content__extra-details-item-heading font-regular">
+              Outstanding
+            </div>
+            <div className="invoice-card-content__extra-details-item-value">
+              {getFormattedAmount(invoiceItem?.outStandingAmount, true)}
+            </div>
+          </div>
+          <div className="invoice-card-content__extra-details-item">
+            <ShareIcon
+              color="#000000"
+              onClick={() => onShareInvoice(invoiceItem.id)}
+              width={24}
+              height={24}
+            />
+          </div>
         </div>
       </div>
     </TouchableOpacity>
