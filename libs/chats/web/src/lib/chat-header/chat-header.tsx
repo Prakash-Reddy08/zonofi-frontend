@@ -147,6 +147,20 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
         {!isApp && (
           <div className="pn-header__right">
             {rightSection}
+            {/* <span
+              className="pn-header__right__button"
+              onClick={() => dispatch(updateShortCut(true))}
+            >
+              <Tooltip title="Keyboard">
+                <ChatSVGS.ShortCutKeyWord
+                  style={{ transform: 'translateY(2px)' }}
+                  color="#ffffff"
+                  height={32}
+                  width={32}
+                />
+              </Tooltip>
+            </span> */}
+
             <span onClick={onOpenDetails} className="pn-header__right__button">
               <Tooltip title="Info">
                 <ChatSVGS.InfoIcon
