@@ -69,7 +69,7 @@ export const CreateOrderImageUploadHeader: React.FC<
         {fileDetails && fileDetails?.name.length > 0 && (
           <div className="create-order-image-upload-header-left-btns">
             <ZoButton
-              onClick={onUploadSelectedFile}
+              onClick={() => onUploadSelectedFile()}
               label="Upload"
               size="small"
               isLoading={isUploadingFile}
