@@ -69,6 +69,7 @@ interface TemplateFormProps {
   setActiveTab: (arg: number) => void;
   numberOfCards: string;
   setNumberOfCards: (arg: string) => void;
+  isTemplateLoading: boolean;
 }
 
 enum ComponentTypeEnum {
@@ -155,6 +156,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   setActiveTab,
   numberOfCards,
   setNumberOfCards,
+  isTemplateLoading,
 }) => {
   const [toastMsg, setToastMsg] = useState<ToastMsgTemplateForm>({
     toast: false,
@@ -176,6 +178,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const templateLanguage = useAppSelector(getTemplateLanguage);
   const templateCategory = useAppSelector(getTemplateCategory);
   const components = useAppSelector(getTemplateComponents);
+
+  console.log('components', components);
 
   const isViewMode = screen === 'view';
   const isEditMode = screen === 'edit';
@@ -491,6 +495,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     field: string,
     value: any
   ) => {
+    console.log('triggered', components, field, value);
     const cardComponents = components?.find(
       (component) => component?.type === 'CAROUSEL'
     ) as CarouselComponent;
@@ -2012,13 +2017,15 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           >
             {activeTab === 1 && (
               <>
-                <CarouselComponentWithMarkdown
+                <BodyComponentWithMarkdown
                   isComponentDisabled={isComponentDisabled}
                   handleTextChange={handleTextChange}
-                  handleCarouselExampleChange={handleBodyExampleChange}
-                  addCarouselExample={addBodyExample}
-                  removeCarouselExample={removeBodyExample}
+                  handleBodyExampleChange={handleBodyExampleChange}
+                  addBodyExample={addBodyExample}
+                  removeBodyExample={removeBodyExample}
                   screen={screen}
+                  activeTab={activeTab}
+                  isCard={false}
                 />
                 <div
                   style={{ width: '100%', height: 1, background: '#D9D9D9' }}
@@ -2240,9 +2247,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     }}
                     screen={screen}
                     activeTab={activeTab}
+                    isCard={true}
                   />
                 </div>
-                <div
+                {/* <div
                   style={{ width: '100%', height: 1, background: '#D9D9D9' }}
                 />
                 <div style={{ padding: '16px' }}>
@@ -2259,7 +2267,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     }}
                     components={cardComponents}
                   />
-                </div>
+                </div> */}
                 <div
                   style={{ width: '100%', height: 1, background: '#D9D9D9' }}
                 />
