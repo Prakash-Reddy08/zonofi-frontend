@@ -168,6 +168,7 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
                     invoiceItem={invoiceItem}
                     onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
                     showSelection
+                    showShare={false}
                   />
                 ))}
                 <div ref={lastItemRef} />
