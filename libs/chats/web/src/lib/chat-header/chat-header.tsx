@@ -95,14 +95,17 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
                   }
                 />
                 {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
-                  <div className="avatar-icon-badge">
+                  <div className="avatar-icon-badge waha">
                     <img
                       src={
-                        channelSubType === 'THG' || channelSubType === 'BROD'
-                          ? SHARED_SVGS.ZotokCircle
-                          : ChatSVGS.WhatsappIcon
+                        channelSubType === 'THG'
+                          ? ChatSVGS.ZotokWhiteBorder
+                          : channelType === 'WAGR' && channelSubType === 'BROD'
+                            ? ChatSVGS.BroadcastWhiteBorder
+                            : ChatSVGS.WhatsappWhiteBorder
                       }
-                      alt="status"
+                      alt="waha-icon"
+                      className="waha-icon"
                     />
                   </div>
                 )}

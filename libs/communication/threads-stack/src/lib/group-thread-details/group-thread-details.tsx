@@ -381,30 +381,31 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                     title={groupName}
                     isChannel={true}
                   />
-                  {channelType !== ChannelTypeEnum.CUSTOMERTHREAD &&
-                    channelType !== 'CUST' && (
-                      <div className="avatar-icon-badge">
-                        <img
-                          src={
-                            channelSubtype === 'THG' ||
-                            channelSubtype === 'BROD'
-                              ? SHARED_SVGS.ZotokCircle
-                              : ChatSVGS.WhatsappIcon
-                          }
-                          alt="status"
-                        />
-                      </div>
-                    )}
-                  {channelType === GroupTypeEnum.WAHA &&
-                    channelSubtype === GroupSubTypeEnum.CUST && (
-                      <div className={`avatar-icon-badge waha`}>
-                        <img
-                          src={ChatSVGS.WhatsappWhiteBorder}
-                          alt="status"
-                          className="waha-icon"
-                        />
-                      </div>
-                    )}
+                  {channelType !== GroupTypeEnum.WAHA && (
+                    <div className="avatar-icon-badge waha">
+                      <img
+                        src={
+                          channelSubtype === 'THG'
+                            ? ChatSVGS.ZotokWhiteBorder
+                            : channelType === 'WAGR' &&
+                                channelSubtype === 'BROD'
+                              ? ChatSVGS.BroadcastWhiteBorder
+                              : ChatSVGS.WhatsappWhiteBorder
+                        }
+                        alt="waha-icon"
+                        className="waha-icon"
+                      />
+                    </div>
+                  )}
+                  {channelType === GroupTypeEnum.WAHA && (
+                    <div className={`avatar-icon-badge waha`}>
+                      <img
+                        src={ChatSVGS.WhatsappWhiteBorder}
+                        alt="status"
+                        className="waha-icon"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
               <div className="group-info-name ">
