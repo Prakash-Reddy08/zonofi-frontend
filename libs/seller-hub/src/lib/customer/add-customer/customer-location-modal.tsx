@@ -17,10 +17,12 @@ import { CommonButton } from '@zonofi/seller-hub/components';
 interface CustomerLocationModalProps {
   open: boolean;
   onClose: () => void;
+  onLocationSelect?: (location: { address: string }) => void;
 }
 export const CustomerLocationModal: React.FC<CustomerLocationModalProps> = ({
   open,
   onClose,
+  onLocationSelect,
 }) => {
   const { currentLocation, isLoaded } = useCurrentLocation(open);
   const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
@@ -79,7 +81,10 @@ export const CustomerLocationModal: React.FC<CustomerLocationModalProps> = ({
 
           <CommonButton
             text="Use Current Location"
-            onPress={() => {}}
+            onPress={() => {
+              onLocationSelect?.({ address: currentLocation?.address || '' });
+              onClose();
+            }}
             spinnerColor={'white'}
             buttonStyle="button-view"
           />
