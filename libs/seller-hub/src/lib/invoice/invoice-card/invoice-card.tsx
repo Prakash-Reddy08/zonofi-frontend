@@ -34,6 +34,7 @@ interface InvoiceCardProps {
   setSelectInvoice?: (val: boolean) => void;
   selectionModeEnabled?: boolean;
   onShareInvoice?: (id: string) => void;
+  showShare?: boolean;
 }
 
 export const InvoiceCard: React.FC<InvoiceCardProps> = ({
@@ -44,6 +45,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   onInvoiceItemPress = () => {},
   onDeletePress = () => {},
   onShareInvoice = () => {},
+  showShare = true,
 }) => {
   const location = useLocation();
   const path = location.pathname;
@@ -171,18 +173,20 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
               {getFormattedAmount(invoiceItem?.outStandingAmount, true)}
             </div>
           </div>
-          <div className="invoice-card-content__extra-details-item">
-            <ShareIcon
-              color="#000000"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                onShareInvoice(invoiceItem.id);
-              }}
-              width={24}
-              height={24}
-            />
-          </div>
+          {showShare && (
+            <div className="invoice-card-content__extra-details-item">
+              <ShareIcon
+                color="#000000"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onShareInvoice(invoiceItem.id);
+                }}
+                width={24}
+                height={24}
+              />
+            </div>
+          )}
         </div>
       </div>
     </TouchableOpacity>
