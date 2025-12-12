@@ -87,6 +87,10 @@ import DownloadIcon from './download_icon.svg';
 import BlueCheck from './blue-check.svg';
 import GroupCards from './group-cards.svg';
 import GroupUser from './group-user.svg?component';
+import ShortCutKeyWord from './shortcut-keyword.svg?component';
+import ctrlIcon from './ctrlIcon.svg?component';
+import F2Icon from './f2-icon.svg?component';
+import tabIcon from './tab-icon.svg?component';
 
 export const ChatSVGS = {
   BlueCheck,
@@ -175,4 +179,8 @@ export const ChatSVGS = {
   FileUploadComponent,
   GroupCards,
   GroupUser,
+  ShortCutKeyWord,
+  ctrlIcon,
+  F2Icon,
+  tabIcon,
 };

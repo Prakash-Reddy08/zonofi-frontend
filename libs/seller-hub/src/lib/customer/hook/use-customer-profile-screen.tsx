@@ -11,6 +11,7 @@ import {
   getCatalogDownloadStatusForCustomer,
   getCheckInInfo,
   getClockInInfo,
+  getExtraDetails,
   getOfflineEvents,
   OfflineEvent,
   useAppSelector,
@@ -43,6 +44,8 @@ export const useCustomerProfileScreen = () => {
   const checkInInfo = useAppSelector(getCheckInInfo);
   const { networkStatus: isOnline } = useNetworkContext();
   const offlineEvents = useAppSelector(getOfflineEvents);
+  const customerDetails = useAppSelector(getExtraDetails);
+
   const currentlyCheckedInCustomerIds =
     getCurrentlyCheckedInCustomerIds(offlineEvents);
 
@@ -169,7 +172,10 @@ export const useCustomerProfileScreen = () => {
   return {
     address: customerProfileData?.data?.[0]?.physicalAddress || '',
     creditLimit: customerProfileData?.data?.[0]?.creditLimit || '',
-    customerName: customerProfileData?.data?.[0]?.customerName || '',
+    customerName:
+      customerProfileData?.data?.[0]?.customerName?.length > 0
+        ? customerProfileData?.data?.[0]?.customerName
+        : (customerDetails?.customerName ?? customerDetails?.companyName ?? ''),
     lastCheckin: customerProfileData?.data?.[0]?.latestCheckInDate || '',
     latestInvoice: {
       date: customerProfileData?.data?.[0]?.latestInvoice?.invoiceDate || '',
@@ -185,7 +191,9 @@ export const useCustomerProfileScreen = () => {
       paymentValue:
         customerProfileData?.data?.[0]?.latestPayment?.totalValue || 0,
     },
-    mobileNumber: `+${customerProfileData?.data?.[0]?.phone}` || '',
+    mobileNumber:
+      `+${customerProfileData?.data?.[0]?.phone?.length > 0 ? customerProfileData?.data?.[0]?.phone : customerDetails?.mobile}` ||
+      '',
     modules,
     outStandingAmount: customerProfileData?.data?.[0]?.outstandingAmount || 0,
     onBack,
