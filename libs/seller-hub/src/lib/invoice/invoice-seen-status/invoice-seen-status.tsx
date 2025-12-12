@@ -45,7 +45,12 @@ export const InvoiceSeenStatus: React.FC<{
   return (
     <div className="invoice-seen-status">
       {statusDetails?.img && (
-        <img src={statusDetails.img} alt={statusDetails.text} />
+        <img
+          src={statusDetails.img}
+          alt={statusDetails.text}
+          width={'16px'}
+          height={'16px'}
+        />
       )}
       <span
         className={`invoice-seen-status-text-${statusDetails.classSuffix} font-semibold`}
