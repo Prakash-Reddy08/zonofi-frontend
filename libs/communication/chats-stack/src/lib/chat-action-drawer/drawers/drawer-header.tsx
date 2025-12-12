@@ -5,7 +5,7 @@ import {
   getSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { colors, ThemeContext } from '@zonofi/shared';
+import { colors, ThemeContext, Tooltip } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 
 interface DrawerHeaderProps {
@@ -60,11 +60,15 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           {` ${channelTitle}`}
         </span>
       </div>
-      <COMMS_SVGS.CloseCross
-        color={colors.gray.primary}
-        onClick={onCloseActionDrawer}
-        style={{ cursor: 'pointer' }}
-      />
+      <Tooltip title="Close">
+        <div className="close" onClick={onCloseActionDrawer}>
+          <COMMS_SVGS.CloseCross
+            // color={colors.gray.primary}
+            // onClick={onCloseActionDrawer}
+            style={{ cursor: 'pointer' }}
+          />
+        </div>
+      </Tooltip>
     </div>
   );
 };
