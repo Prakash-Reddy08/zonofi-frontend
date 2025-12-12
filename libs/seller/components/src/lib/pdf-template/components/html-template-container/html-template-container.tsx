@@ -58,8 +58,6 @@ export const HtmlTemplateContainer: React.FC<HtmlTemplateContainerProps> = ({
           </div>
           <ZoButton
             onClick={() => {
-              if (activeTemplate?.isDefault) {
-              }
               if (!isEdit) {
                 setIsEdit(true);
                 setActiveTab('editor');
@@ -69,7 +67,13 @@ export const HtmlTemplateContainer: React.FC<HtmlTemplateContainerProps> = ({
             }}
             label={`${activeTemplate?.isDefault ? 'Clone Template' : isEdit ? 'Save Changes' : 'Edit Change'}`}
             className="html-template-details-header-right-clone"
-            startIcon={<SHARED_SVGS.EditIcon />}
+            startIcon={
+              activeTemplate?.isDefault ? (
+                <SHARED_SVGS.CloneIconComponent />
+              ) : (
+                <SHARED_SVGS.EditIcon />
+              )
+            }
           />
         </div>
       </div>

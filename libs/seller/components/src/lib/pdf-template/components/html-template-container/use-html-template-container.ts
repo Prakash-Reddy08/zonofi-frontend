@@ -23,6 +23,9 @@ export const useHtmlTemplateContainer = ({
   const handleSave = async () => {
     try {
       const file = new File([content], 'index.html', { type: 'text/html' });
+      const updateFileName = activeTemplate?.isDefault
+        ? `${activeTemplate?.id || 'file'}-${Math.random().toString(36).slice(2, 8)}`
+        : (activeTemplate?.id ?? '');
 
       // Step 1: request a presigned URL
       const response = await createZoFileObjects({
@@ -30,9 +33,9 @@ export const useHtmlTemplateContainer = ({
         body: {
           uploadReq: [
             {
-              name: activeTemplate?.id || '',
+              name: updateFileName || '',
               suffix: activeTemplate?.id || '',
-              documentType: 'template',
+              documentType: 'templates',
               type: 'file',
             },
           ],
