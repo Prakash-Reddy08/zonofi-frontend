@@ -28,7 +28,7 @@ import './add-customer-screen.scss';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import { camelCase, startCase } from 'lodash';
-import { CountryObject } from '@zonofi/i18n';
+import { CountryObject, i18nService } from '@zonofi/i18n';
 import { appendCountryCode } from '@zonofi/common/functions/format-phone';
 
 const commonSx = {
@@ -454,6 +454,12 @@ export const AddCustomerScreen: React.FC = () => {
       <CountryListModal
         open={showCountryListModal}
         onClose={() => setShowCountryListModal(false)}
+        onCountrySelect={(item) => {
+          setSelectedCountry?.(item);
+          i18nService.setCurrentCountryCode(item.code);
+          setShowCountryListModal(false);
+        }}
+        currentCountry={selectedCountry}
       />
     </>
   );

@@ -1,6 +1,4 @@
 .country-list-modal__drawer {
-  height: 100vh !important;
-  max-height: 100vh !important;
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
   margin: 0 auto;
@@ -8,16 +6,42 @@
 }
 
 .country-list__container {
-  height: 100%;
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
+  height: 90vh;
 }
 
-.country-list__view {
-  flex: 1;
-  width: 100%;
-  overflow: hidden;
+.search-view {
+  padding: 2px 16px 8px 16px;
+
+  &-search {
+    margin-right: 8px;
+  }
+}
+
+.country-list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 10px 0;
+
+  &__view {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+
+    &--selected {
+      background-color: #e6f0ff;
+    }
+
+    &--text {
+      font-size: 14px;
+      color: #000000;
+    }
+  }
 }
