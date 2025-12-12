@@ -180,7 +180,7 @@ export const CustomerProfileScreen: React.FC = () => {
                   />
                 </div>
                 <span className="data-card-value font-bold">
-                  {getFormattedAmount(Number(creditLimit))}
+                  {getFormattedAmount(Number(creditLimit), true)}
                 </span>
               </div>
               <div className="data-card">
@@ -198,7 +198,7 @@ export const CustomerProfileScreen: React.FC = () => {
                   />
                 </div>
                 <span className="data-card-value font-bold outstanding-value">
-                  {getFormattedAmount(outStandingAmount)}
+                  {getFormattedAmount(outStandingAmount, true)}
                 </span>
               </div>
             </div>
@@ -278,7 +278,7 @@ export const CustomerProfileScreen: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className="customer-details-firm">
+            {/*<div className="customer-details-firm">
               <img
                 src={SVGS.FirmDetailsIcon}
                 alt=""
@@ -288,7 +288,7 @@ export const CustomerProfileScreen: React.FC = () => {
                 Firm Details
               </span>
               <img src={SVGS.ArrowRight} alt="" className="firm-details-next" />
-            </div>
+            </div>*/}
             <div className="customer-details-modules">
               {modules.map((module, index) => (
                 <div
