@@ -174,7 +174,11 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
           <div className="invoice-card-content__extra-details-item">
             <ShareIcon
               color="#000000"
-              onClick={() => onShareInvoice(invoiceItem.id)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onShareInvoice(invoiceItem.id);
+              }}
               width={24}
               height={24}
             />
