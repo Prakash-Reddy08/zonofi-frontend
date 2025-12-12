@@ -77,7 +77,7 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
   return (
     <ScreenWrapper
       headerProps={{
-        title: 'Transaction',
+        title: 'Invoices',
         subtitle: customerDetails?.customerName ?? '',
         leftIcon: {
           onPress: () => {
