@@ -18,7 +18,7 @@ const OrderTagActions: TagsActionsProps[] = [
   { icon: 'Edit', chatActionId: 'createOrder' },
   {
     title: 'CREATE_DISPATCH',
-    icon: 'Dispatch',
+    icon: 'FileUploadComponent',
     chatActionId: 'dispatch',
     getTitle: true,
   },

@@ -18,7 +18,7 @@ export const LedgerRowContent: React.FC<LedgerRowProps> = ({
   <div className="ledger-grid ledger-view-content-row">
     <div className="ledger-view-content-row-ledger">
       <span className="ledger-view-content-row-ledger-date">{date}</span>
-      <div className="ledger-view-content-row-ledger-info font-regular">
+      <div className="ledger-view-content-row-ledger-info font-regular  font-primary-regular">
         {paymentId && (
           <span className="ledger-view-content-row-ledger-info-text">
             {paymentId} •

@@ -36,12 +36,13 @@ export const InvoiceList: React.FC<{
         }}
       >
         <div className="invoice-list-item-top">
-          <img src={icon} alt="" />
+          {/* <img src={icon} alt="" /> */}
           <div className="invoice-list-item-top-details">
             <div className="invoice-list-item-top-details-doc-number font-primary-semibold">
               {invoice.docNumber}
             </div>
             <div className="invoice-list-item-top-details-customer font-primary">
+              {moment(invoice.invoiceDate).format('MMM DD, YY')} •{' '}
               {invoice.customerName}
             </div>
           </div>
@@ -55,18 +56,9 @@ export const InvoiceList: React.FC<{
             }
           </div>
         </div>
-        <div className="horizontal-divider"></div>
         <div className="invoice-list-item-bottom">
           <div className="invoice-list-item-bottom-details">
-            <div className="invoice-list-item-bottom-details-label font-primary-semibold">
-              Invoice Date
-            </div>
-            <div className="invoice-list-item-bottom-details-value font-primary-semibold">
-              {moment(invoice.invoiceDate).format('MMM DD, YYYY')}
-            </div>
-          </div>
-          <div className="invoice-list-item-bottom-details">
-            <div className="invoice-list-item-bottom-details-label font-primary-semibold">
+            <div className="invoice-list-item-bottom-details-label font-primary">
               Amount
             </div>
             <div className="invoice-list-item-bottom-details-value font-primary-semibold">
@@ -74,11 +66,22 @@ export const InvoiceList: React.FC<{
             </div>
           </div>
           <div className="invoice-list-item-bottom-details">
-            <div className="invoice-list-item-bottom-details-label font-primary-semibold">
+            <div className="invoice-list-item-bottom-details-label font-primary">
               Due Date
             </div>
             <div className="invoice-list-item-bottom-details-value font-primary-semibold">
-              {moment(invoice.dueDate).format('MMM DD, YYYY')}
+              {moment(invoice.dueDate).format('MMM DD, YY')}
+            </div>
+          </div>
+          <div className="invoice-list-item-bottom-details">
+            <div className="invoice-list-item-bottom-details-label font-primary">
+              Outstanding
+            </div>
+            <div className="invoice-list-item-bottom-details-value font-primary-semibold">
+              {getFormattedAmount(
+                invoice.invoiceAmount - invoice.paidAmount,
+                true
+              )}
             </div>
           </div>
         </div>

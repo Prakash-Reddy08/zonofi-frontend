@@ -3,10 +3,12 @@ import { SVGS } from '@zonofi/zono-money-design-system';
 import './invoice-header.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import {
+  DateRangeState,
   dispatch,
   getCustomerInvite,
   updateIsSideDrawerOpen,
 } from '@zonofi/zono-money-store';
+import { DateRangeFilter } from '../date-range-filter/date-range-filter';
 
 interface InvoiceHeaderProps {
   showSearch: boolean;
@@ -14,6 +16,9 @@ interface InvoiceHeaderProps {
   searchKey: string;
   setSearchKey: (val: string) => any;
   showCategory: boolean;
+  appliedDateRange: DateRangeState;
+  applyNewDateRange: (dateRange?: DateRangeState) => void;
+  openFiltersDrawer: (filterPage: string) => void;
 }
 
 export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
@@ -22,6 +27,9 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
   searchKey,
   setSearchKey,
   showCategory,
+  appliedDateRange,
+  applyNewDateRange,
+  openFiltersDrawer,
 }) => {
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const inviteData = useAppSelector(getCustomerInvite);
@@ -115,7 +123,20 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
             alt="search"
             onClick={() => setShowSearch(true)}
           />
-          {/* <img src={SVGS.GridView} alt="list-view" onClick={() => {}} /> */}
+          <img
+            src={SVGS.FiltersIcon}
+            alt="filters"
+            onClick={() => openFiltersDrawer('filters')}
+          />
+          <DateRangeFilter
+            dateRange={appliedDateRange}
+            setDateRange={(datesRange) => {
+              applyNewDateRange(datesRange);
+            }}
+            handleCustomRange={() => {
+              openFiltersDrawer('DateRange');
+            }}
+          />
         </div>
       </div>
     </div>

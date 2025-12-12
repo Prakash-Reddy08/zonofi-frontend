@@ -450,6 +450,7 @@ export const useWabaTemplateDetails = ({
       ...cleanedJson,
       id: !createNew ? templateDetails?.id : '',
     });
+    console.log('Template Content', templateContent);
     templateCustom({
       payload: {
         wabaId: wabaId,

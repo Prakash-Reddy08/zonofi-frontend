@@ -8,6 +8,7 @@ import { CommonButton } from '../../components';
 import { TouchableOpacity } from '../../common';
 import { useClockInLogic } from '../../hooks';
 import { ClockInSkeleton } from './clock-in-skeleton';
+import { NoInternetView } from './no-internet-view';
 import './clock-in-modal.scss';
 
 interface ClockInModalProps {
@@ -152,19 +153,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
             </TouchableOpacity>
           </>
         ) : (
-          <div className="clockIn-no-internet">
-            <img src={SVGS.NoInternet} className="clockIn-no-internet__image" />
-            <div className="clockIn-no-internet__content">
-              <span className="clockIn-no-internet__content-title font-semibold">
-                {'No Internet'}
-              </span>
-              <span className="clockIn-no-internet__content-sub-title font-regular">
-                {`In order to ${clockInInfo?.tripId ? 'Clock out' : 'Clock in'} you need to be connected`}
-                <br />
-                {`to an active internet connection.`}
-              </span>
-            </div>
-          </div>
+          <NoInternetView />
         )}
       </Box>
     </SwipeableDrawer>
