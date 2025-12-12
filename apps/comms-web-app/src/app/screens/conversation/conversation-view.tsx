@@ -32,6 +32,7 @@ import {
   updateChatActionDrawerOpen,
   GroupTypeEnum,
   updateSelectedCustomerDetails,
+  getShortCutsKeyBoards,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -67,6 +68,7 @@ import { ConversationHeaderRightSection } from './conversation-header-right-sect
 import { IdentifyCustomerBanner } from '@zonofi/comms-threads-stack/identify-customer';
 import {
   AddMemberToGroupDrawer,
+  ShortCutKeyBoardBanner,
   SubtypeClassificationStrip,
 } from '@zonofi/comms-threads-stack';
 
@@ -102,7 +104,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const [fetchOrderAPI, fetchOrderAPIResponse] = useGetOrderDetailsMutation();
   const [fetchPOFileAPI, fetchPOFileAPIResponse] =
     useGetTrackPODetailsMutation();
+
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const getShortcutsKeyBoard = useAppSelector(getShortCutsKeyBoards);
   const [showOptInModal, setShowOptInModal] = useState(false);
 
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
@@ -465,7 +469,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
         belowHeaderBanner={
-          showIdentify ? (
+          getShortcutsKeyBoard ? (
+            <ShortCutKeyBoardBanner />
+          ) : showIdentify ? (
             <IdentifyCustomerBanner onIdentify={onIdentifyPress} />
           ) : showClassificationStrip ? (
             <SubtypeClassificationStrip

@@ -16,6 +16,7 @@ import {
   IssueTransactionType,
   GroupSubTypeEnum,
   GroupTypeEnum,
+  updateShortCut,
 } from '@zonofi/seller-rtk-store';
 import { IssueAvatarMap } from '../helpers';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -147,6 +148,20 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
         {!isApp && (
           <div className="pn-header__right">
             {rightSection}
+            <span
+              className="pn-header__right__button"
+              onClick={() => dispatch(updateShortCut(true))}
+            >
+              <Tooltip title="keyword">
+                <ChatSVGS.ShortCutKeyWord
+                  style={{ transform: 'translateY(2px)' }}
+                  color="#ffffff"
+                  height={22}
+                  width={22}
+                />
+              </Tooltip>
+            </span>
+
             <span onClick={onOpenDetails} className="pn-header__right__button">
               <Tooltip title="Info">
                 <ChatSVGS.InfoIcon
