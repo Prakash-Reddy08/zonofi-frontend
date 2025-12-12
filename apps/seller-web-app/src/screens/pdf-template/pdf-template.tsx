@@ -46,6 +46,7 @@ export const PdfTemplate: React.FC = () => {
               onClick={() => {
                 navigate(ALL_ROUTES.FILE_MANAGER.path);
               }}
+              width={24}
             />
             <span className="pdf-template-container-left-container-arrow-text primary-font-semibold">
               PDF Templates
@@ -57,8 +58,9 @@ export const PdfTemplate: React.FC = () => {
                 setIsDropdownOpen(!isDropdownOpen);
               }}
               className="upload-file-container"
-              label="upload"
+              label="Upload"
               size="small"
+              shape="rounded"
               startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} alt="" />}
             />
           </span>
