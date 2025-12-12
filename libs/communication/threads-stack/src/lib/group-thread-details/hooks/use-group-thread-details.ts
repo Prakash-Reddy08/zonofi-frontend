@@ -191,12 +191,6 @@ export const useGroupThreadDetails = ({
   }, []);
 
   useEffect(() => {
-    if (selectedTab === SelectedTabEnum.DETAILS) {
-      setSelectedDetailsTab(1);
-    }
-  }, [selectedTab]);
-
-  useEffect(() => {
     if (updateGroupMembersRes.isSuccess) {
       setTagCustomerWarningData?.({
         open: false,
