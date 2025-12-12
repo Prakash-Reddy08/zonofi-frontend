@@ -259,7 +259,9 @@ export const useThreadsFilter = () => {
     text: string
   ) => {
     setLocalAppliedFilters((prevState) => {
-      let selectedTransactionStatuses: string[] = [...prevState?.[text]?.[key]];
+      let selectedTransactionStatuses: string[] = [
+        ...(prevState?.[text]?.[key] ?? []),
+      ];
       if (selectedTransactionStatuses?.find((i) => i === item)) {
         selectedTransactionStatuses = selectedTransactionStatuses?.filter(
           (i) => i !== item

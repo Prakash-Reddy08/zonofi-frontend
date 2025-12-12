@@ -11,21 +11,17 @@ import {
 import { PaymentStatusChips } from '../payment-status-chips/payment-status-chips';
 import { FilterModal } from '@zonofi/seller-hub/components/filter/filter-modal';
 import { FilterRoute } from '@zonofi/zono-money-store';
+import { isEmpty } from 'lodash';
 export const PaymentScreen: React.FC = () => {
   const {
     showSearch,
     setShowSearch,
     searchKey,
     setSearchKey,
-    filters,
-    selectedFilters,
-    paymentList,
-    isEmpty,
     error,
     isLoading,
     lastItemRef,
     onScroll,
-    isPageLoading,
     statusChips,
     appliedStatusFilter,
     filterPage,
@@ -34,6 +30,10 @@ export const PaymentScreen: React.FC = () => {
     appliedDateRange,
     applyNewDateRange,
     appliedFilters,
+    paymentsData,
+    isEndOfList,
+    pageNo,
+    getPaymentsListAPIResponse,
   } = usePaymentScreen();
 
   return (
@@ -49,23 +49,6 @@ export const PaymentScreen: React.FC = () => {
           applyNewDateRange={applyNewDateRange}
           openFiltersDrawer={openFiltersDrawer}
         />
-        {filters &&
-          searchKey?.length <= 0 &&
-          filters?.map((i, id) => {
-            return (
-              <CategoryButton
-                key={id}
-                item={filters}
-                className={`category-button ${
-                  selectedFilters?.some((c) => c?.id === i?.id)
-                    ? 'selected'
-                    : ''
-                }`}
-                onClick={(val) => {}}
-                buttonName={i?.name || ''}
-              />
-            );
-          })}
       </div>
       {error?.show && (
         <div className="payment-screen-error-section font-primary">
@@ -82,30 +65,32 @@ export const PaymentScreen: React.FC = () => {
         <div className="payment-screen-loading">
           <LoadingSpinner />
         </div>
-      ) : isEmpty ? (
+      ) : isEmpty(paymentsData) ? (
         <FallBackScreen
           image={SVGS.PaymentEmptyState}
           message="No Payments Found"
           description=""
           contentStyle={{
-            justifyContent: 'flex-start',
+            justifyContent: 'center',
           }}
         />
-      ) : paymentList?.length > 0 ? (
+      ) : paymentsData?.length > 0 ? (
         <>
           <div className="payment-list" onTouchMove={onScroll}>
-            <PaymentList paymentList={paymentList} />
+            <PaymentList paymentList={paymentsData} />
             <div
               ref={lastItemRef}
               className="lastItemRef"
               style={{ backgroundColor: 'transparent' }}
             />
           </div>
-          {isPageLoading && (
-            <div className="payment-screen-list-loading font-primary">
-              <LoadingSpinner size={'small'} />
-            </div>
-          )}
+          {!isEndOfList &&
+            pageNo !== 1 &&
+            getPaymentsListAPIResponse?.isFetching && (
+              <div className="payment-screen-list-loading font-primary">
+                <LoadingSpinner size={'small'} />
+              </div>
+            )}
         </>
       ) : (
         !error?.show && (

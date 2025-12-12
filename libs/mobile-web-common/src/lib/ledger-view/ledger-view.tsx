@@ -8,12 +8,9 @@ import {
   GetLedgerTrailBalanceSummaryResponse,
   PartyAccountBook,
 } from '@zonofi/zono-money-store';
-import {
-  EndListView,
-  ListSkeleton,
-  SpinnerLoader,
-  useScroll,
-} from '@zonofi/seller-hub';
+import { SpinnerLoader } from '@zonofi/seller-hub/components/spinner/spinner-loader';
+import { ListSkeleton } from '@zonofi/seller-hub/components/list-skeleton';
+import { useScroll } from '@zonofi/seller-hub/hooks/use-scroll';
 import './ledger-view.scss';
 import moment from 'moment';
 
@@ -40,6 +37,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 }) => {
   const { handleTouchEnd, handleTouchMove, handleTouchStart, scrollRef } =
     useScroll();
+
+  console.log('isEndOflist : ', isEndOfList);
   return (
     <div className="ledger-view-container">
       <LedgerRowHeader rows={['Ledger', 'Debit', 'Credit']} />
@@ -52,18 +51,18 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
         }
         isTrialBalanceLoading={isTrialBalanceSummaryLoading}
       />
-      <div
-        className="ledger-view-content-wrapper"
-        onScroll={onScroll}
-        ref={scrollRef}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-      >
+      <div className="ledger-view-content-wrapper">
         {isLedgerListLoading ? (
           <ListSkeleton />
         ) : (
-          <div className="ledger-view-content font-semibold">
+          <div
+            className="ledger-view-content font-semibold font-primary-semibold"
+            onScroll={onScroll}
+            ref={scrollRef}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
             {ledgerListData?.map((ledger) => (
               <LedgerRowContent
                 date={moment(ledger?.transactionDate)?.format('Do MMM')}
@@ -76,7 +75,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
           </div>
         )}
         <div ref={lastItemRef} className="ledger-view-content-last-item" />
-        {!isEndOfList && <SpinnerLoader />}
+        {isEndOfList && <SpinnerLoader />}
       </div>
       <LedgerRowClosing
         closingBalance={

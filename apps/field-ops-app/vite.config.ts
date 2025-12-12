@@ -1,7 +1,10 @@
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
+import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
+import compression from 'vite-plugin-compression';
 import path from 'path';
 import { analyzer } from 'vite-bundle-analyzer';
 import { createViteConfig } from '../../tools/vite/vite.common';
+import { replaceCodePlugin } from 'vite-plugin-replace';
 
 const VitePWAPluginOptions: Partial<VitePWAOptions> = {
   strategies: 'injectManifest',
@@ -12,6 +15,7 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
   injectManifest: {
     swSrc: 'src/sw/fo-sw.js',
     globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    globIgnores: ['**/*.br', '**/*.gz', 'app-version.json'],
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   },
   includeAssets: [
@@ -73,6 +77,26 @@ export default createViteConfig({
     include: ['**/svg-kit/src/icons/**/*.svg'],
   },
   plugins: [
+    replaceCodePlugin({
+      replacements: [
+        { from: '$NX_APP_ENV$', to: process.env.NX_APP_ENV },
+        { from: '$NX_APP_VERSION_URL$', to: process.env.NX_APP_VERSION_URL },
+      ],
+    }),
+    ViteImageOptimizer({
+      png: { quality: 80 },
+      jpeg: { quality: 80 },
+      webp: { quality: 80 },
+      svg: { multipass: true },
+    }),
+    compression({
+      algorithm: 'brotliCompress',
+      ext: '.br',
+    }),
+    compression({
+      algorithm: 'gzip',
+      ext: '.gz',
+    }),
     VitePWA(VitePWAPluginOptions),
     analyzer({
       analyzerMode: 'json',
@@ -92,5 +116,9 @@ export default createViteConfig({
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
+  },
+  define: {
+    _NX_APP_ENV_: JSON.stringify(process.env.NX_APP_ENV),
+    _NX_APP_VERSION_URL_: JSON.stringify(process.env.NX_APP_VERSION_URL),
   },
 });

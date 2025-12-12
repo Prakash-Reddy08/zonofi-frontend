@@ -13,10 +13,10 @@ export const LedgerRowOpening: React.FC<LedgerRowOpeningProps> = ({
   isTrialBalanceLoading = false,
 }) => {
   return (
-    <div className="ledger-grid ledger-view-opening font-semibold">
+    <div className="ledger-grid ledger-view-opening font-semibold font-primary-semibold">
       <div className="ledger-view-opening-ledger">
         <span className="ledger-view-opening-ledger-date">{date}</span>
-        <span className="ledger-view-opening-ledger-info font-regular">
+        <span className="ledger-view-opening-ledger-info font-regular font-primary-regular">
           Opening Balance
         </span>
       </div>

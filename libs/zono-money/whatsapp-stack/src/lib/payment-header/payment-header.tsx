@@ -123,13 +123,18 @@ export const PaymentHeader: React.FC<PaymentHeaderProps> = ({
             alt="search"
             onClick={() => setShowSearch(true)}
           />
+          <img
+            src={SVGS.FiltersIcon}
+            alt="filters"
+            onClick={() => openFiltersDrawer('filters')}
+          />
           <DateRangeFilter
             dateRange={appliedDateRange}
             setDateRange={(datesRange) => {
               applyNewDateRange(datesRange);
             }}
             handleCustomRange={() => {
-              openFiltersDrawer('dateRange');
+              openFiltersDrawer('DateRange');
             }}
           />
         </div>

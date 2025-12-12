@@ -163,9 +163,8 @@ export const BotSettings: React.FC = () => {
                   Launcher Logo
                 </span>
                 <span className="bot-settings-section-horizontal-item-text-description primary-font-regular">
-                  Show your logo on your Messenger's launcher. Square images
-                  (PNG, JPG, or GIF 72×72px) with transparent backgrounds work
-                  best.
+                  Square images (PNG, JPG, or GIF 72×72px) with solid
+                  backgrounds work best.
                 </span>
               </div>
               <div className="bot-settings-section-horizontal-item-logo">
@@ -345,7 +344,7 @@ export const BotSettings: React.FC = () => {
             </div>
             <div className="bot-settings-section-header-switch">
               <ZoSwitch
-                checked={chatWidgetSettings?.botName?.isCustom ?? false}
+                checked={chatWidgetSettings?.botName?.isEnabled ?? false}
                 onClick={updateIsCustomBotName}
               />
             </div>
@@ -356,7 +355,7 @@ export const BotSettings: React.FC = () => {
               name=""
               customZoInputContainerStyle={{
                 width: '250px',
-                ...(!chatWidgetSettings?.botName?.isCustom && {
+                ...(!chatWidgetSettings?.botName?.isEnabled && {
                   backgroundColor: '#F5F5F5',
                   cursor: 'not-allowed',
                 }),
@@ -366,7 +365,7 @@ export const BotSettings: React.FC = () => {
                 onChange: (e) => {
                   updateBotName(e.target.value);
                 },
-                disabled: !chatWidgetSettings?.botName?.isCustom,
+                disabled: !chatWidgetSettings?.botName?.isEnabled,
               }}
             />
           </div>
