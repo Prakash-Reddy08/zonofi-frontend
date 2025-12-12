@@ -420,9 +420,9 @@ export default class App {
                   filteredAlterIds
                 );
 
-                minAlterId = Math.min(...filteredAlterIds);
+                minAlterId = Math.min(...allAlterIds);
                 maxAlterId = Math.max(...allAlterIds);
-                console.log('Minimum ALTERID from selected date:', minAlterId);
+                console.log('Minimum ALTERID from all vouchers:', minAlterId);
                 console.log('Highest ALTERID from all vouchers:', maxAlterId);
               } else {
                 console.log(
@@ -1915,16 +1915,22 @@ export default class App {
         }
       }
 
-      updatedPreferences = {
-        ...updatedPreferences,
-        settings: {
-          ...(updatedPreferences.settings || {}),
-          isCustomerMaster: true,
-          isVoucherCustomerMaster: false,
-          isProductMaster: false,
-          isVoucherProductMaster: true,
-        },
-      };
+      const masterFlagsInitialized =
+        preferences?.settings?.masterFlagsInitialized;
+      if (!masterFlagsInitialized) {
+        updatedPreferences = {
+          ...updatedPreferences,
+          settings: {
+            ...(updatedPreferences.settings || {}),
+            isCustomerMaster: true,
+            isVoucherCustomerMaster: false,
+            isProductMaster: false,
+            isVoucherProductMaster: true,
+            masterFlagsInitialized: true,
+          },
+        };
+        preferencesChanged = true;
+      }
 
       const { startDate, voucherStartDate, voucherCustomerStartDate } =
         updatedPreferences.settings;
