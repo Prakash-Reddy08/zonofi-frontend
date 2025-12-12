@@ -1,13 +1,23 @@
+import { useEffect, useState, useMemo } from 'react';
 import {
+  dispatch,
   FormattedLocation,
+  getHasDefaultCfas,
+  getHasDefaultDivision,
   getWorkspace,
   State,
+  updateHasDefaultCfas,
+  updateHasDefaultDivisions,
   useAppSelector,
+  useCreateNewCustomerMutation,
   useLazyGetAllStatesQuery,
+  useLazyGetCfaListQuery,
+  useLazyGetDivisionsQuery,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../layout';
 import {
   CommonButton,
+  CountryListModal,
   CustomerLocationModal,
   NetworkStatus,
   SVGS,
@@ -16,9 +26,10 @@ import {
 } from '@zonofi/seller-hub';
 import './add-customer-screen.scss';
 import TextField from '@mui/material/TextField';
-import { useEffect, useState } from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import { camelCase, startCase } from 'lodash';
+import { CountryObject } from '@zonofi/i18n';
+import { appendCountryCode } from '@zonofi/common/functions/format-phone';
 
 const commonSx = {
   '& label:not(.MuiInputLabel-shrink)': {
@@ -69,32 +80,33 @@ const commonSx = {
 
 const customerDetails = [
   {
-    key: 0,
+    key: 'firmName',
     label: 'Firm Name',
     placeholder: 'Enter Firm Name',
     required: true,
   },
   {
-    key: 1,
+    key: 'customerName',
     label: 'Customer Name',
     placeholder: 'Enter Customer Name',
     required: true,
   },
   {
-    key: 2,
+    key: 'mobileNumber',
     label: 'Mobile Number',
     placeholder: 'Enter Mobile Number',
     required: true,
     keyboard: 'number',
+    maxLength: 10,
   },
   {
-    key: 3,
+    key: 'customerCode',
     label: 'Customer Code',
     placeholder: 'Enter Customer Code',
     required: true,
   },
   {
-    key: 4,
+    key: 'emailId',
     label: 'Email ID',
     placeholder: 'Enter Email ID',
     required: false,
@@ -103,32 +115,32 @@ const customerDetails = [
 
 const addressDetails = [
   {
-    key: 0,
+    key: 'address',
     label: 'Address',
     placeholder: 'Enter Address',
     required: true,
   },
   {
-    key: 1,
+    key: 'pincode',
     label: 'Pincode',
     placeholder: 'Enter Pincode',
     required: false,
   },
   {
-    key: 2,
+    key: 'city',
     label: 'City',
     placeholder: 'Enter City',
     required: false,
   },
   {
-    key: 3,
+    key: 'state',
     label: 'State',
     placeholder: 'Select State',
     required: false,
     type: 'dropdown',
   },
   {
-    key: 4,
+    key: 'country',
     label: 'Country',
     placeholder: '',
     required: false,
@@ -143,8 +155,45 @@ export const AddCustomerScreen: React.FC = () => {
     { label: string; value: string }[]
   >([]);
   const [showMap, setShowMap] = useState<boolean>(false);
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
+    name: 'India',
+    flag: '🇮🇳',
+    code: 'IN',
+    dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
+  });
+  const [showCountryListModal, setShowCountryListModal] = useState(false);
+
   const workspace = useAppSelector(getWorkspace);
+
   const [getStates] = useLazyGetAllStatesQuery();
+  const [createCustomersAPI, createCustomersAPIResponse] =
+    useCreateNewCustomerMutation();
+  const [fetchCFAsList] = useLazyGetCfaListQuery();
+  const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
+  const hasDefaultCfas = useAppSelector(getHasDefaultCfas);
+  const hasDefaultDivision = useAppSelector(getHasDefaultDivision);
+
+  useEffect(() => {
+    if (workspace?.id) {
+      const fetchCfas = fetchCFAsList({ workspaceId: workspace.id }).unwrap();
+      const fetchDivisions = fetchDivisionsAPI({
+        workspaceId: workspace.id,
+      }).unwrap();
+
+      Promise.all([fetchCfas, fetchDivisions]).then(
+        ([cfasData, divisionsData]) => {
+          const isDefaultCfa = cfasData.cfas.some((item) => item.isDefault);
+          const isDefaultDivision = divisionsData.divisions.some(
+            (item) => item.isDefault
+          );
+          dispatch(updateHasDefaultCfas(isDefaultCfa));
+          dispatch(updateHasDefaultDivisions(isDefaultDivision));
+        }
+      );
+    }
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -160,8 +209,15 @@ export const AddCustomerScreen: React.FC = () => {
   useEffect(() => {
     setFormData((prev) => ({
       ...prev,
-      Country: 'IN',
+      country: 'IN',
     }));
+  }, []);
+
+  const requiredFields = useMemo(() => {
+    return [
+      ...customerDetails.filter((f) => f.required).map((f) => f.label),
+      ...addressDetails.filter((f) => f.required).map((f) => f.label),
+    ];
   }, []);
 
   const handleChange = (label: string, value: string) => {
@@ -175,7 +231,7 @@ export const AddCustomerScreen: React.FC = () => {
     setFormData((prev) => {
       const updated = { ...prev };
       addressDetails.forEach((field) => {
-        const key = field.label;
+        const key = field.key;
         const lower = key.toLowerCase();
         if (location[lower] !== undefined) {
           updated[key] = location[lower];
@@ -185,6 +241,52 @@ export const AddCustomerScreen: React.FC = () => {
       return updated;
     });
   };
+
+  const isFormValid = requiredFields.every((field) => {
+    const value = formData[field];
+    return (
+      value !== undefined && value !== null && value.toString().trim() !== ''
+    );
+  });
+
+  const onAddCustomerPress = () => {
+    if (hasDefaultCfas && hasDefaultDivision) {
+      const fullAddress = [
+        formData?.address,
+        formData?.city,
+        formData?.pincode,
+        formData?.state,
+      ]
+        .filter(Boolean)
+        .join(', ');
+
+      const newCustomer = {
+        senderWorkspaceId: workspace.id,
+        phone: appendCountryCode(formData?.mobileNumber),
+        customerDetails: {
+          name: formData?.customerName,
+          companyName: formData?.firmName,
+          telephone: appendCountryCode(formData?.mobileNumber),
+          customerCode: formData?.customerCode,
+          importSource: 'manual',
+          ...(formData?.emailId ? { email: formData?.email } : {}),
+          ...(fullAddress
+            ? { physicalAddress: { address1: fullAddress } }
+            : {}),
+        },
+      };
+
+      // createCustomersAPI(newCustomer);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      createCustomersAPIResponse.isSuccess &&
+      createCustomersAPIResponse.data
+    ) {
+    }
+  }, [createCustomersAPIResponse]);
 
   return (
     <>
@@ -215,8 +317,8 @@ export const AddCustomerScreen: React.FC = () => {
                 <TextField
                   key={`${field.key}-${index}`}
                   label={`${field.label}${field.required ? '*' : ''}`}
-                  value={formData[field.label] ?? ''}
-                  onChange={(e) => handleChange(field.label, e.target.value)}
+                  value={formData[field.key] ?? ''}
+                  onChange={(e) => handleChange(field.key, e.target.value)}
                   fullWidth
                   margin="normal"
                   variant="outlined"
@@ -227,6 +329,24 @@ export const AddCustomerScreen: React.FC = () => {
                   }}
                   inputProps={{
                     inputMode: field.keyboard ? 'numeric' : undefined,
+                  }}
+                  InputProps={{
+                    startAdornment:
+                      field.key === 'mobileNumber' ? (
+                        <TouchableOpacity
+                          className="country-selector"
+                          onPress={() => setShowCountryListModal(true)}
+                        >
+                          <span className="country-selector__text font-regular">
+                            {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}
+                          </span>
+                          <img
+                            src={SVGS.ArrowDownBlack}
+                            className="country-selector__image"
+                          />
+                          <span className="country-selector__divider" />
+                        </TouchableOpacity>
+                      ) : null,
                   }}
                 />
               ))}
@@ -246,10 +366,8 @@ export const AddCustomerScreen: React.FC = () => {
                       key={`${field.key}-${index}`}
                       select
                       label={field.label}
-                      value={formData[field.label] ?? ''}
-                      onChange={(e) =>
-                        handleChange(field.label, e.target.value)
-                      }
+                      value={formData[field.key] ?? ''}
+                      onChange={(e) => handleChange(field.key, e.target.value)}
                       fullWidth
                       margin="normal"
                       variant="outlined"
@@ -271,10 +389,8 @@ export const AddCustomerScreen: React.FC = () => {
                     <TextField
                       key={`${field.key}-${index}`}
                       label={`${field.label}${field.required ? '*' : ''}`}
-                      value={formData[field.label] ?? ''}
-                      onChange={(e) =>
-                        handleChange(field.label, e.target.value)
-                      }
+                      value={formData[field.key] ?? ''}
+                      onChange={(e) => handleChange(field.key, e.target.value)}
                       fullWidth
                       margin="normal"
                       variant="outlined"
@@ -324,14 +440,20 @@ export const AddCustomerScreen: React.FC = () => {
       <div className="add-customer-button-view">
         <CommonButton
           text="Add Customer"
-          onPress={() => {}}
+          onPress={onAddCustomerPress}
           spinnerColor={'white'}
+          disabled={!isFormValid}
+          loading={createCustomersAPIResponse?.isLoading}
         />
       </div>
       <CustomerLocationModal
         open={showMap}
         onClose={() => setShowMap(false)}
         onLocationSelect={onLocationSelect}
+      />
+      <CountryListModal
+        open={showCountryListModal}
+        onClose={() => setShowCountryListModal(false)}
       />
     </>
   );

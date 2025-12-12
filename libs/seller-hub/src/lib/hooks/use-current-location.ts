@@ -24,7 +24,7 @@ const extractAddressFields = (result: any) => {
     city: find('locality') || find('administrative_area_level_2') || '',
     state: find('administrative_area_level_1') || '',
     pincode: find('postal_code') || '',
-    country: find('country') || '',
+    // country: find('country') || '',
   };
 };
 

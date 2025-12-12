@@ -1,0 +1,23 @@
+.country-list-modal__drawer {
+  height: 100vh !important;
+  max-height: 100vh !important;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.country-list__container {
+  height: 100%;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.country-list__view {
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+}

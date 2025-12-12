@@ -760,3 +760,197 @@ export interface State {
   createdDate?: string | null;
   updatedDate?: string;
 }
+
+interface StateDetails {
+  id: string;
+  createdDate: string | null;
+  updatedDate: string;
+  name: string;
+  stateCode: string;
+  isoCode: string | null;
+  gstStateCode: string;
+}
+
+export interface CreateCustomerShippingAddress {
+  shippingAddress1?: string;
+  shippingAddress2?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  countryCode: string;
+}
+
+export interface CreateCustomerPhysicalAddress {
+  address1?: string;
+  address2?: string;
+}
+
+export interface CreateCustomerDetails {
+  name?: string;
+  companyName?: string;
+  telephone?: string;
+  email?: string;
+  inviteId?: string;
+  CSTNumber?: string;
+  gstin?: string;
+  dlNumber?: string;
+  dlExpiry?: string;
+  distributorChannel?: string;
+  grossCreditLimit?: number;
+  creditLimitPeriod?: number;
+  shippingAddress?: CreateCustomerShippingAddress;
+  physicalAddress?: CreateCustomerPhysicalAddress;
+  postalCode?: string;
+  stateDetails?: StateDetails;
+  stateCode?: string;
+  countryCode?: string;
+  countryId?: string;
+  cityName?: string;
+  city?: string;
+  customerCode?: string;
+  distributorCode?: string;
+  id?: string;
+  priceListCriteria?: string;
+  languageCode?: string;
+  importSource?: string;
+}
+
+export interface CreateCustomerCfa {
+  cfaCode?: string;
+  salesOrg?: string;
+  divisionCodes?: CreateCustomerDivisionCode[];
+}
+
+export interface CreateCustomerDivisionCode {
+  code?: string;
+  isActive?: boolean;
+}
+
+export interface CreateCustomerRequest {
+  phone: string;
+  customerDetails: CreateCustomerDetails;
+  senderWorkspaceId?: string;
+  inviteId?: string;
+  phone2?: string;
+  companyCode?: string;
+  priceListCriteria?: string;
+  isActive?: string;
+  cfa?: CreateCustomerCfa[];
+  location?: number[];
+  priceListCode?: string;
+  customAttributes?: Record<string, string | string[] | number>;
+  isArchive?: boolean;
+}
+
+interface CFARecord {
+  divisionId: string;
+  fulfillmentLocationId: string;
+  isActive: boolean;
+}
+
+export interface NewCustomerDetails {
+  name: string;
+  companyName: string;
+  telephone: string;
+  customerCode: string;
+
+  email?: string;
+  CSTNumber?: string;
+  gstin?: string;
+  physicalAddress?: {
+    address1: string;
+  };
+  postalCode?: string;
+  languageCode?: string;
+  countryCode?: string;
+  cityName?: string;
+  grossCreditLimit?: number;
+  creditLimitPeriod?: number;
+}
+
+export interface CreateCustomerResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    senderWorkspaceId: string;
+    phone: string;
+    customerDetails: NewCustomerDetails;
+    senderUserId: string;
+    cfaWithId: CFARecord[];
+    distributorCode: string;
+    email: string;
+    inviteId: string;
+  };
+}
+
+export interface DivisionRequest {
+  workspaceId: string;
+  id?: string;
+  searchKey?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortDirection?: string;
+  sortBy?: string;
+  headDivisionCode?: string;
+  includeHeadDivision?: boolean;
+}
+
+export interface DivisionResponse {
+  divisions: Division[];
+  status: string;
+  statusCode: number;
+  startRecord?: number;
+  endRecord?: number;
+  totalRecords?: number;
+}
+
+export interface Division {
+  isActive?: boolean;
+  id: string;
+  name: string;
+  code: string;
+  workspaceId?: string;
+  isDefault?: boolean;
+  createdDate?: string | null;
+  updatedDate?: string | null;
+  headDivisionId?: any;
+  stateId?: any;
+  division?: DivisionDetail;
+  numberOfCustomer?: number;
+  state?: DivisionState;
+  headDivision?: HeadDivisionItem;
+}
+
+export interface DivisionDetail {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  code: string;
+  workspaceId: string;
+  isDefault: boolean;
+  isActive: boolean;
+  headDivisionId: string;
+  stateId: any;
+}
+
+export interface DivisionState {
+  id: string;
+  name: string;
+  stateCode: null | string;
+  isoCode: null | string;
+  gstStatecode: string;
+  createdDate?: string | null;
+  updatedDate?: string;
+}
+
+interface HeadDivisionItem {
+  code: string;
+  createdDate: Date | null;
+  id: string;
+  isActive: boolean;
+  isDefault: boolean;
+  name: string;
+  updatedDate: string; // Assuming this is a date string
+  workspaceId: string;
+}

@@ -2,11 +2,15 @@ import { zonoApi } from '../api/zonoApi';
 import {
   CfaRequest,
   CfaResponse,
+  CreateCustomerRequest,
+  CreateCustomerResponse,
   CustomerDetailRequest,
   CustomerDetailResponse,
   CustomerListRequest,
   CustomerListResponse,
   CustomerSearchListRequest,
+  DivisionRequest,
+  DivisionResponse,
   DocumentRequestHub,
   ExludeActiveCustomerRequest,
   GetActiveCustomersRequest,
@@ -36,7 +40,6 @@ export const customerApi = zonoApi.injectEndpoints({
         };
       },
     }),
-
     exludeActiveCustomer: builder.mutation<
       { status: string; statusCode: number },
       ExludeActiveCustomerRequest
@@ -48,7 +51,6 @@ export const customerApi = zonoApi.injectEndpoints({
         body: { inviteIds },
       }),
     }),
-
     getCustomerDetails: builder.query<
       CustomerDetailResponse,
       CustomerDetailRequest
@@ -129,7 +131,6 @@ export const customerApi = zonoApi.injectEndpoints({
         method: 'GET',
       }),
     }),
-
     getCfaList: builder.query<CfaResponse, CfaRequest>({
       query: (args) => {
         const { workspaceId, ...params } = args;
@@ -143,6 +144,30 @@ export const customerApi = zonoApi.injectEndpoints({
     getAllStates: builder.query<State[], void>({
       query() {
         return { url: 'states', method: 'GET' };
+      },
+    }),
+    createNewCustomer: builder.mutation<
+      CreateCustomerResponse,
+      CreateCustomerRequest
+    >({
+      query: (body) => ({
+        url: `hub/orgs/api/customers/create?sellerWorkspaceId=${body.senderWorkspaceId}`,
+        method: 'POST',
+        body,
+      }),
+    }),
+    getDivisions: builder.query<DivisionResponse, DivisionRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        const queryParams = getQueryParams({
+          ...params,
+          sellerWorkspaceId: workspaceId,
+          includeHeadDivision: true,
+        });
+        return {
+          url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
+          method: 'GET',
+        };
       },
     }),
   }),
@@ -159,4 +184,6 @@ export const {
   useLazyGetTeamSearchQuery,
   useLazyGetCfaListQuery,
   useLazyGetAllStatesQuery,
+  useCreateNewCustomerMutation,
+  useLazyGetDivisionsQuery,
 } = customerApi;
