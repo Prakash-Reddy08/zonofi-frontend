@@ -175,7 +175,13 @@ export const useOrderList = () => {
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
       const { parameterId, updateSearchValue = '' } = searchParameter!;
       fetchOrdersApi({
-        params: { workspaceId: sellerWorkspaceId },
+        params: {
+          workspaceId: sellerWorkspaceId,
+          customerId: customerId ?? undefined,
+          searchKey: searchKey ?? undefined,
+          startDate: appliedDateRange?.startDate?.toString() ?? undefined,
+          endDate: appliedDateRange?.endDate.toString() ?? undefined,
+        },
         body: {
           workspaceId: sellerWorkspaceId,
           customerId:

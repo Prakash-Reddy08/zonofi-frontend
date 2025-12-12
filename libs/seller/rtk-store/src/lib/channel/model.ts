@@ -786,7 +786,7 @@ export interface UpdateMessageBotSettingRequest {
   body: {
     name?: string;
     intent?: string;
-    botCode?: string;
+    code?: string;
     settings?: {
       whatsApp?: {
         isEnabled?: boolean;

@@ -263,16 +263,16 @@ export const useTemplateCreateOrUpdate = () => {
 
   //   Handlers
   const handleGetTemplateById = async (templateId: string) => {
-    await getTemplateListData({
-      sellerWorkspaceId: workspaceId,
-      payload: {
-        wabaId: wabaId,
-        platformFlag: platformFlag === '1' ? true : false,
-        sellerWorkSpaceId: workspaceId,
-        pageNo: Number(pageNo),
-        pageSize: Number(pageSize),
-      },
-    });
+    // await getTemplateListData({
+    //   sellerWorkspaceId: workspaceId,
+    //   payload: {
+    //     wabaId: wabaId,
+    //     platformFlag: platformFlag === '1' ? true : false,
+    //     sellerWorkSpaceId: workspaceId,
+    //     pageNo: Number(pageNo),
+    //     pageSize: Number(pageSize),
+    //   },
+    // });
     await getTemplateWithId({
       sellerWorkspaceId: workspaceId,
       templateId: templateId,
@@ -298,57 +298,50 @@ export const useTemplateCreateOrUpdate = () => {
   }, [templateId]);
 
   useEffect(() => {
-    if (getTemplateListDataResponse && getTemplateListDataResponse?.isSuccess) {
-      if (
-        getTemplateListDataResponse?.data &&
-        getTemplateListDataResponse?.data?.wabaTemplates
-      ) {
-        const templateFound =
-          getTemplateListDataResponse?.data?.wabaTemplates?.find(
-            (template) => template?.id === templateId
-          );
-        setWabaTemplateDetails(getTemplateListDataResponse?.data);
-      }
+    if (getTemplateWithIdResponse && getTemplateWithIdResponse?.isSuccess) {
+      console.log('templateFound : ', getTemplateWithIdResponse?.data);
+      setTemplateDetails(getTemplateWithIdResponse?.data);
+      setUpdatedDate(getTemplateWithIdResponse?.data?.updatedDate);
+      dispatch(
+        updateTemplateName(
+          getTemplateWithIdResponse?.data?.templateName ||
+            getTemplateWithIdResponse?.data?.templateDetails?.name ||
+            getTemplateWithIdResponse?.data?.templateBody?.name
+        )
+      );
+      dispatch(
+        updateTemplateLanguage(
+          getTemplateWithIdResponse?.data?.language ||
+            getTemplateWithIdResponse?.data?.templateDetails?.language ||
+            getTemplateWithIdResponse?.data?.templateBody?.language
+        )
+      );
+      dispatch(
+        updateTemplateCategory(
+          getTemplateWithIdResponse?.data?.category ||
+            getTemplateWithIdResponse?.data?.templateDetails?.category ||
+            getTemplateWithIdResponse?.data?.templateBody?.category
+        )
+      );
 
-      if (getTemplateWithIdResponse && getTemplateWithIdResponse?.isSuccess) {
-        console.log('templateFound : ', getTemplateWithIdResponse?.data);
-        setTemplateDetails(getTemplateWithIdResponse?.data);
-        setUpdatedDate(getTemplateWithIdResponse?.data?.updatedDate);
-        dispatch(
-          updateTemplateName(
-            getTemplateWithIdResponse?.data?.templateName ||
-              getTemplateWithIdResponse?.data?.templateDetails?.name ||
-              getTemplateWithIdResponse?.data?.templateBody?.name
-          )
+      const isCarouselCampaign =
+        getTemplateWithIdResponse?.data?.templateData?.components?.some(
+          (component: any) => component?.type === ComponentTypeEnum.CAROUSEL
         );
-        dispatch(
-          updateTemplateLanguage(
-            getTemplateWithIdResponse?.data?.language ||
-              getTemplateWithIdResponse?.data?.templateDetails?.language ||
-              getTemplateWithIdResponse?.data?.templateBody?.language
-          )
-        );
-        dispatch(
-          updateTemplateCategory(
-            getTemplateWithIdResponse?.data?.category ||
-              getTemplateWithIdResponse?.data?.templateDetails?.category ||
-              getTemplateWithIdResponse?.data?.templateBody?.category
-          )
-        );
-
-        const isCarouselCampaign =
-          getTemplateWithIdResponse?.data?.templateData?.components?.some(
-            (component: any) => component?.type === ComponentTypeEnum.CAROUSEL
-          );
-        setIsCarouselCampaign(isCarouselCampaign);
-        dispatch(
-          updateTemplateComponents(
-            getTemplateWithIdResponse?.data?.templateData?.components
-          )
-        );
-      }
+      setIsCarouselCampaign(isCarouselCampaign);
+      dispatch(
+        updateTemplateComponents(
+          getTemplateWithIdResponse?.data?.templateData?.components
+        )
+      );
     }
-  }, [getTemplateListDataResponse, getTemplateWithIdResponse]);
+  }, [getTemplateWithIdResponse]);
+
+  useEffect(() => {
+    if (getTemplateListDataResponse?.isSuccess) {
+      setWabaTemplateDetails(getTemplateListDataResponse?.data);
+    }
+  }, [getTemplateListDataResponse]);
 
   useEffect(() => {
     if (

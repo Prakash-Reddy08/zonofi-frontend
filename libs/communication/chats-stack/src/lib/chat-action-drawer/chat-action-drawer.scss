@@ -55,6 +55,26 @@
         }
       }
     }
+
+    .close {
+      cursor: pointer;
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      align-items: center;
+      justify-content: center;
+      display: flex;
+    }
+
+    .close:hover {
+      background: #ebf6fd;
+      color: #32a7e8;
+    }
+
+    .close:focus {
+      background: #ebf6fd;
+      color: #32a7e8;
+    }
   }
 
   .divider {
@@ -203,6 +223,7 @@
         border: none;
         cursor: pointer;
       }
+
       .action-button-reject {
         background-color: #dd360c;
       }
@@ -237,12 +258,14 @@
         border: none;
         cursor: pointer;
       }
+
       .button-outline {
         background: #fff;
         color: var(--chat--light__hover--1);
         border: 1px soild var(--chat--light__hover--1);
         border-style: solid !important;
       }
+
       .button-outline-reject {
         background: #fff;
         color: #dd360c;
@@ -280,6 +303,7 @@
           cursor: pointer;
         }
       }
+
       .custom-note {
         border-radius: 8px;
         border: 1px solid var(--chat--light__border--1);

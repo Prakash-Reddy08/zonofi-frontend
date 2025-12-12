@@ -264,6 +264,7 @@ import KebabMenuComp from './svgs/kebab-menu.svg?component';
 import ShareIcon from './svgs/share.svg';
 import ShareIconComp from './svgs/share.svg?component';
 import CloneIcon from './svgs/clone.svg';
+import CloneIconComponent from './svgs/clone-blue.svg?component';
 import CloneWhiteIcon from './svgs/copy-new.svg';
 import Copy from './svgs/copy-icon.svg';
 import copySvg from './svgs/copy-icon.svg?component';
@@ -1186,6 +1187,7 @@ export const SHARED_SVGS = {
   ArrowRightWhite,
   copySvg,
   CloneIcon: CloneIcon,
+  CloneIconComponent: CloneIconComponent,
   CloneWhiteIcon: CloneWhiteIcon,
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,
