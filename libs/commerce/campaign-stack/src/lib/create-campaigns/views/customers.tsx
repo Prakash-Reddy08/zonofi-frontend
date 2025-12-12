@@ -286,7 +286,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           <div style={{ ...globalStyles.mR16 }}>
             <CreateCampaignDropdown
               setOpenUploadDrawer={setOpenCustomerUploadDrawer}
-              selectAndSearchClick={setOpenCustomersDrawer}
+              selectAndSearchClick={() => {
+                setOpenCustomersDrawer(true);
+                onChange('assignedParsedCustomerIds', []);
+              }}
               type={'Customer'}
             />
           </div>,

@@ -44,7 +44,6 @@ export const CustomerProfileScreen: React.FC = () => {
     latestPayment,
     salesRepName,
     isClockedIn,
-    isOnline,
     isCustomerCheckedIn,
     setShowCheckOutModal,
     showCheckOutModal,
@@ -54,7 +53,7 @@ export const CustomerProfileScreen: React.FC = () => {
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   const onCheckInPress = () => {
-    if (isClockedIn && isOnline) {
+    if (isClockedIn) {
       if (alreadyCheckedInCustomerExist && !isCustomerCheckedIn) {
         tripModalGroupRef?.current?.openTripInfoModal(
           TripInfoTaskType.ALREADY_CHECKED_IN

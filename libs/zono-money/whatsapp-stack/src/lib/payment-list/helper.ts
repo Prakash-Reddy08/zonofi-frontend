@@ -6,7 +6,7 @@ export const getInvoiceIcon = (status: PaymentStatusEnum): string => {
     case PaymentStatusEnum.PAID:
     case PaymentStatusEnum.SENT:
       return SVGS.Payment;
-    case PaymentStatusEnum.CONFIRM:
+    case PaymentStatusEnum.CONFIRMED:
       return SVGS.PaymentConfirmed;
     default:
       return SVGS.Payment;

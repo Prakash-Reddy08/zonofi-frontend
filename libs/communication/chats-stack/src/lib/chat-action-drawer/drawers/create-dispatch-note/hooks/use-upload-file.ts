@@ -8,14 +8,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import { getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DispatchNoteState } from '../create-dispatch-note';
-import {
-  isS3Media,
-  MediaAction,
-  useHandleMediaDownload,
-} from '@zonofi/chats-common';
-import { ImageFileExtensions } from '@zonofi/common';
+import { getFileFromMessage } from '@zonofi/chats-common';
 
 interface UploadFileSetupProps {
   dispatchNoteData: DispatchNoteState;
@@ -69,59 +64,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const { generateFileUrlPayload } = actionDrawer;
-
-  const fallbackMimetype = useMemo(() => {
-    if (generateFileUrlPayload && isS3Media(generateFileUrlPayload)) {
-      const ext = generateFileUrlPayload?.cntType?.toLowerCase() || '';
-      if (ImageFileExtensions.includes(ext)) {
-        if (['whatsapp-image', 'sendPaymentRequestQR'].includes(ext))
-          return ext;
-        if (ext === 'svg') return 'image/svg+xml';
-        return 'image/' + (ext === 'jpg' ? 'jpeg' : ext);
-      }
-    }
-
-    return 'application/octet-stream';
-  }, [generateFileUrlPayload]);
-
-  const { getMedia } = useHandleMediaDownload({
-    onSuccess: async (url: string, action: MediaAction) => {
-      if (action === 'download') {
-        try {
-          const response = await fetch(url);
-          const blob = await response.blob();
-
-          const urlParts = url.split('/');
-          const filename = 'cached-dispatch-note';
-
-          const mimeType =
-            blob.type || fallbackMimetype || 'application/octet-stream';
-
-          const file = new File([blob], filename, { type: mimeType });
-
-          console.log('File created successfully:', {
-            name: file.name,
-            type: file.type,
-            size: file.size,
-            uri: file.arrayBuffer(),
-          });
-
-          setUploadedFile(file);
-          onChange('uri', file.arrayBuffer().toString());
-          setIsFileUploaded(true);
-          onChange('isFileUploaded', true);
-        } catch (error) {
-          console.error('Error creating file from URL:', error);
-          setFileError('Failed to process downloaded file');
-        }
-      }
-    },
-    onError: (error) => {
-      console.error('Media download error:', error);
-      setFileError('Failed to download file');
-    },
-  });
+  const { file, error } = getFileFromMessage();
 
   const fileOption = [
     'Courier Receipt',
@@ -300,8 +243,16 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   }, [invoiceParsedDataResponse]);
 
   useEffect(() => {
-    if (generateFileUrlPayload) getMedia(generateFileUrlPayload, 'download');
-  }, [generateFileUrlPayload]);
+    if (error) {
+      setFileError(error);
+      return;
+    }
+    if (file) {
+      setUploadedFile(file);
+      setIsFileUploaded(true);
+      onChange('uri', file?.arrayBuffer().toString());
+    }
+  }, [file, error]);
 
   return {
     selectedType,

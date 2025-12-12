@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   useAppSelector,
   getWorkspaceId,
@@ -36,6 +36,8 @@ export const useInvoiceList = ({
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
 
   const appState = useAppSelector(getAppState);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -137,9 +139,10 @@ export const useInvoiceList = ({
         dispatchFilter: true,
         ...(searchKey &&
           searchKey?.length && { searchKey: debouncedSearchValue }),
+        ...(customerId && { inviteId: customerId }),
       });
     },
-    [appliedDateRange, appliedStatus, debouncedSearchValue]
+    [appliedDateRange, appliedStatus, debouncedSearchValue, customerId]
   );
 
   const {

@@ -8,6 +8,7 @@ import {
 import { ScreenWrapper } from '../../layout';
 import './customer-check-in-screen.scss';
 import {
+  addOfflineEvents,
   dispatch,
   ErrorVariants,
   getBeatPlanScheduleIds,
@@ -29,7 +30,7 @@ export const CustomerCheckInScreen: React.FC = () => {
   const navigate = useNavigate();
   const customerInfo = useAppSelector(getCustomerInfo);
   const clockInInfo = useAppSelector(getClockInInfo);
-  const { currentLocation, isLoaded } = useCurrentLocation(true);
+  const { currentLocation, isLoaded, isOnline } = useCurrentLocation(true);
   const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
   const beatPlanScheduleIds = useAppSelector(getBeatPlanScheduleIds);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -89,18 +90,37 @@ export const CustomerCheckInScreen: React.FC = () => {
         );
       }, 100);
     } else if (checkinApiResponse.isError) {
+      const err = checkinApiResponse?.error as unknown;
+
+      const errorMessage =
+        (typeof err === 'object' &&
+          err !== null &&
+          'data' in err &&
+          typeof (err as any).data?.message?.message === 'string' &&
+          (err as any).data.message.message) ||
+        'Check-In Failed';
       dispatch(
         showToast({
           canDisplay: true,
-          message:
-            checkinApiResponse?.error?.data?.message?.message ||
-            'Check-In Failed',
-          responseStatus: '',
+          message: errorMessage || 'Check-In Failed',
+          responseStatus: 'error',
           type: ErrorVariants.DANGER,
         })
       );
     }
   }, [checkinApiResponse]);
+
+  const offlineCheckInPress = () => {
+    dispatch(
+      addOfflineEvents({
+        type: 'checkin',
+        customer_Id: customerId,
+        checkInLocation: currentLocation,
+        timestamp: Date.now(),
+      })
+    );
+    navigate(-1);
+  };
 
   return (
     <ScreenWrapper
@@ -151,7 +171,10 @@ export const CustomerCheckInScreen: React.FC = () => {
         </div>
       </div>
 
-      <CheckInInfoView onCheckInPress={onCheckInPress} />
+      <CheckInInfoView
+        onCheckInPress={isOnline ? onCheckInPress : offlineCheckInPress}
+        isLoading={checkinApiResponse?.isLoading}
+      />
     </ScreenWrapper>
   );
 };

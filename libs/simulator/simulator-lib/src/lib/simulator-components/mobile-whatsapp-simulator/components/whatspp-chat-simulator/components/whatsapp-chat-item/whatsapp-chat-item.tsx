@@ -7,7 +7,7 @@ import { TemplateButtonTypeEnum } from '@zonofi/simulator-common/schema/message/
 import { theme } from '@zonofi/simulator-common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/simulator-common/hooks/render-template-ui';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
@@ -20,6 +20,7 @@ import { useWidgetContext } from '../../../../hooks/widget-context-provider';
 import { isPhoneNumberValid } from '@zonofi/common/functions/format-phone';
 import { isColorDark } from '@zonofi/simulator-common';
 import { mobileNumberDigitsLimits } from '@zonofi/i18n';
+import { CustomInputTextArea } from '../../../custom-input-textarea/custom-input-textarea';
 
 interface WhatsappChatItemProps {
   envelope: WidgetMessageEnvelope;
@@ -32,6 +33,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     changeToZonoMoneySimulator,
     closeCountriesDrawer,
     countryDrawerOpen,
+    customBotName,
     onMenuClick,
     openCountriesDrawer,
     publishChatMessage,
@@ -66,7 +68,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     }[]
   >([]);
 
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const inputRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
+
+  const senderName = useMemo(() => {
+    if (customBotName?.isCustom) {
+      return customBotName.name;
+    }
+    return userName;
+  }, [customBotName, userName]);
 
   useEffect(() => {
     if (inputs && inputs.length > 0) {
@@ -161,7 +170,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       >
         {variant === 'sender' && (
           <span className="whatsapp-chat-item-name tertiary-font-semibold">
-            {userName}
+            {senderName}
           </span>
         )}
         {renderedComponents}
@@ -173,8 +182,11 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
               const isPhoneNumber = input?.type === 'phone number input';
               return (
                 <div key={index} className="input-item tertiary-font-regular">
-                  <CustomInputText
-                    name={`input-${index}`}
+                  <CustomInputTextArea
+                    minRows={1}
+                    maxRows={4}
+                    adornmentPosition="bottom"
+                    onChange={() => {}}
                     value={
                       inputValues[index]?.slice(
                         0,
@@ -202,12 +214,16 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                         }
                       : {})}
                     onBlur={(val) => {
+                      const value = val.target.value;
                       const regex = input?.options?.maskValue
                         ? new RegExp(input.options.maskValue)
                         : null;
                       if (
                         isPhoneNumber &&
-                        !isPhoneNumberValid(val, selectedCountry?.code || 'IN')
+                        !isPhoneNumberValid(
+                          value,
+                          selectedCountry?.code || 'IN'
+                        )
                       ) {
                         setInputErrors((prev) => {
                           const newErrors = [...prev];
@@ -217,7 +233,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                           };
                           return newErrors;
                         });
-                      } else if (regex && val !== '' && !regex.test(val)) {
+                      } else if (regex && value !== '' && !regex.test(value)) {
                         setInputErrors((prev) => {
                           const newErrors = [...prev];
                           newErrors[index] = {
@@ -291,7 +307,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                         }
                       },
                       onKeyDown: (e) => {
-                        if (e.key === 'Enter') {
+                        if (e.key === 'Enter' && !e.shiftKey) {
                           const value = inputValues[index];
                           const regex = input?.options?.maskValue
                             ? new RegExp(input.options.maskValue)
@@ -362,8 +378,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     placeholder={
                       input.options?.labels?.placeholder || 'Enter value'
                     }
-                    error={inputErrors[index]?.isError}
-                    helperText={inputErrors[index]?.errorMsg}
+                    // error={inputErrors[index]?.isError}
+                    // helperText={inputErrors[index]?.errorMsg}
                   />
                   <div
                     className="input-item-send"

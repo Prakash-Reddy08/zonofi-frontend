@@ -11,11 +11,25 @@ import {
   getCatalogDownloadStatusForCustomer,
   getCheckInInfo,
   getClockInInfo,
+  getOfflineEvents,
+  OfflineEvent,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
+
+const getCurrentlyCheckedInCustomerIds = (offlineEvents: OfflineEvent[]) => {
+  const checkedInIds = new Set<string>();
+  offlineEvents.forEach((e) => {
+    if (e.type === 'checkin') {
+      checkedInIds.add(e.customer_Id);
+    } else if (e.type === 'checkout') {
+      checkedInIds.delete(e.customer_Id);
+    }
+  });
+  return Array.from(checkedInIds);
+};
 
 export const useCustomerProfileScreen = () => {
   const navigate = useNavigate();
@@ -28,6 +42,9 @@ export const useCustomerProfileScreen = () => {
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
   const { networkStatus: isOnline } = useNetworkContext();
+  const offlineEvents = useAppSelector(getOfflineEvents);
+  const currentlyCheckedInCustomerIds =
+    getCurrentlyCheckedInCustomerIds(offlineEvents);
 
   const catalogDownloaded = catalogDownloadData(customerId ?? '');
   // NEW: priority-based API fetcher
@@ -107,17 +124,25 @@ export const useCustomerProfileScreen = () => {
       {
         moduleName: 'Orders',
         icon: SVGS.OrderIcon,
-        onClick: () => {},
+        onClick: () => {
+          navigate(
+            `${FIELD_OPS_ROUTES.ORDERS_LIST}?customerId=${customerId ?? ''}`
+          );
+        },
       },
-      {
-        moduleName: 'Payments',
-        icon: SVGS.ProductsIcon,
-        onClick: () => {},
-      },
+      // {
+      //   moduleName: 'Payments',
+      //   icon: SVGS.ProductsIcon,
+      //   onClick: () => {},
+      // },
       {
         moduleName: 'Invoices',
         icon: SVGS.OrderIcon,
-        onClick: () => {},
+        onClick: () => {
+          navigate(
+            `${FIELD_OPS_ROUTES.INVOICES_LIST}?customerId=${customerId ?? ''}`
+          );
+        },
       },
       {
         moduleName: 'Ledger',
@@ -130,13 +155,13 @@ export const useCustomerProfileScreen = () => {
           navigate(routeToNavigate);
         },
       },
-      {
-        moduleName: 'Check-in List',
-        icon: SVGS.OrderIcon,
-        onClick: () => {},
-      },
+      // {
+      //   moduleName: 'Check-in List',
+      //   icon: SVGS.OrderIcon,
+      //   onClick: () => {},
+      // },
     ],
-    [catalogDownloaded]
+    [catalogDownloaded, customerId]
   );
 
   const onBack = () => navigate(-1);
@@ -168,9 +193,13 @@ export const useCustomerProfileScreen = () => {
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
     isClockedIn: clockInInfo?.tripId,
     isOnline,
-    isCustomerCheckedIn: checkInInfo?.customerId === customerId,
+    isCustomerCheckedIn: isOnline
+      ? checkInInfo?.customerId === customerId
+      : currentlyCheckedInCustomerIds.includes(customerId ?? ''),
     setShowCheckOutModal,
     showCheckOutModal,
-    alreadyCheckedInCustomerExist: checkInInfo?.checkInId,
+    alreadyCheckedInCustomerExist: isOnline
+      ? Boolean(checkInInfo?.checkInId?.trim?.())
+      : Boolean(currentlyCheckedInCustomerIds.length),
   };
 };

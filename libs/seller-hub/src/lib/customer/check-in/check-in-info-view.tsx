@@ -1,10 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import './check-in-info-view.scss';
-import {
-  Address,
-  getCustomerInfo,
-  useAppSelector,
-} from '@zonofi/zono-money-store';
+import { getCustomerInfo, useAppSelector } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
 import { useCurrentLocation } from '../../hooks';
 import moment from 'moment';
@@ -12,39 +8,46 @@ import { CommonButton } from '../../components';
 
 interface CheckInInfoViewProps {
   onCheckInPress: () => void;
+  isLoading?: boolean;
 }
 
 export const CheckInInfoView: React.FC<CheckInInfoViewProps> = ({
   onCheckInPress,
+  isLoading = false,
 }) => {
   const { currentLocation } = useCurrentLocation(true);
   const customerInfo = useAppSelector(getCustomerInfo);
 
-  const checkInInfo = [
-    {
-      key: 0,
-      icon: SVGS.ZotokLoc,
-      heading: 'Buyer Location',
-      lines: [
-        Object.values(customerInfo?.customerAddress as Address)?.join(', '),
-      ],
-    },
-    {
-      key: 1,
-      icon: SVGS.GpsLocation,
-      heading: 'Your Location',
-      lines: [
-        currentLocation?.address || '',
-        `Lat & Lon: ${currentLocation?.lat} & ${currentLocation?.lng}`,
-      ],
-    },
-    {
-      key: 2,
-      icon: SVGS.CalendarSchedule,
-      heading: 'Date & Time',
-      lines: [moment().format('dddd, DD MMM YYYY - hh : mm : ss A')],
-    },
-  ];
+  const checkInInfo = useMemo(
+    () => [
+      {
+        key: 0,
+        icon: SVGS.ZotokLoc,
+        heading: 'Buyer Location',
+        lines: [
+          customerInfo?.customerAddress
+            ? Object.values(customerInfo.customerAddress)?.join(', ')
+            : '-',
+        ],
+      },
+      {
+        key: 1,
+        icon: SVGS.GpsLocation,
+        heading: 'Your Location',
+        lines: [
+          currentLocation?.address || '-',
+          `Lat & Lon: ${currentLocation?.lat || '-'} & ${currentLocation?.lng || '-'}`,
+        ],
+      },
+      {
+        key: 2,
+        icon: SVGS.CalendarSchedule,
+        heading: 'Date & Time',
+        lines: [moment().format('dddd, DD MMM YYYY - hh : mm : ss A')],
+      },
+    ],
+    [customerInfo, currentLocation]
+  );
 
   return (
     <div className="checkin-modal__container">
@@ -76,8 +79,8 @@ export const CheckInInfoView: React.FC<CheckInInfoViewProps> = ({
         text={'Yes, Check-in'}
         onPress={onCheckInPress}
         buttonStyle="checkin-modal__confirm-btn"
+        loading={isLoading}
         spinnerColor="white"
-        spinnerStyle="checkin-modal__btn-spinner"
       />
     </div>
   );

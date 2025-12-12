@@ -71,7 +71,7 @@ export const ActionsOptionsPopover: React.FC<ActionsOptionsPopoverProps> = ({
         }
         style={{
           minWidth: 'unset',
-          padding: '4px 8px',
+          padding: '2px',
           border: '1px solid #32A7E8',
           borderRadius: 4,
           color: '#000000',
