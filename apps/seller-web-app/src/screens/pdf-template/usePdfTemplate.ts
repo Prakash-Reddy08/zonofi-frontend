@@ -68,6 +68,7 @@ export const usePdfTemplate = () => {
   }>(dropdownOptions[0]);
   const [activeTemplate, setActiveTemplate] = useState<ListZoFileResponse>();
   const [renameModal, setRenameModal] = useState<boolean>(false);
+  const [openMenuId, setOpenMenuId] = useState(null);
 
   const [fetchTemplateFolder, fetchTEmplateFolderRes] =
     useListZoFilePrefixesMutation();
@@ -103,6 +104,52 @@ export const usePdfTemplate = () => {
         documentType: 'templates',
       },
     });
+  };
+  const handleSave = async () => {
+    try {
+      const file = new File([content], 'index.html', { type: 'text/html' });
+      const updateFileName = activeTemplate?.isDefault
+        ? `${activeTemplate?.id || 'file'}-${Math.random().toString(36).slice(2, 8)}`
+        : (activeTemplate?.id ?? '');
+      // Step 1: request a presigned URL
+      const response = await createZoFileObjects({
+        params: { sellerWorkspaceId: workspaceId },
+        body: {
+          uploadReq: [
+            {
+              name: updateFileName || '',
+              suffix: activeTemplate?.id || '',
+              documentType: 'templates',
+              type: 'file',
+            },
+          ],
+        },
+      }).unwrap();
+
+      const presigned = response.data?.[0];
+      if (!presigned?.presignedUrl) {
+        throw new Error('Failed to get presigned URL');
+      }
+
+      // Step 2: upload HTML content to S3
+      const uploadResponse = await fetch(presigned.presignedUrl, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': 'text/html',
+        },
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error('Upload failed');
+      }
+
+      toast.success('HTML saved successfully');
+      console.log('Upload success');
+    } catch (error) {
+      console.error('Save failed', error);
+      toast.error('Save failed');
+    }
   };
   const handleUploadFile = async () => {
     const input = document.createElement('input');
@@ -255,5 +302,8 @@ export const usePdfTemplate = () => {
     handleRenameFileName,
     fetchTEmplateFolderRes,
     uploadRef,
+    openMenuId,
+    setOpenMenuId,
+    handleSave,
   };
 };

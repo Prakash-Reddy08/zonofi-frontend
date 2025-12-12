@@ -32,6 +32,9 @@ export const PdfTemplate: React.FC = () => {
     handleRenameFileName,
     fetchTEmplateFolderRes,
     uploadRef,
+    openMenuId,
+    setOpenMenuId,
+    handleSave,
   } = usePdfTemplate();
   const navigate = useNavigate();
   return (
@@ -116,13 +119,22 @@ export const PdfTemplate: React.FC = () => {
                     {each?.name}
                   </span>
                 </div>
-                <div className="default-template-container-list-each-icon">
+                <div
+                  className={`default-template-container-list-each-icon ${openMenuId === each?.id ? 'active-id' : ''}`}
+                >
                   <KebabMenu
                     options={[
                       {
                         icon: SHARED_SVGS.CloneIcon,
                         text: 'Clone',
-                        onClick: () => {},
+                        onClick: () => {
+                          console.log('actvateClone');
+                          setActiveTemplate((prev) => ({
+                            ...each,
+                            isDefault: true,
+                          }));
+                          handleSave();
+                        },
                         fontColor: 'black',
                       },
                     ]}
@@ -134,6 +146,8 @@ export const PdfTemplate: React.FC = () => {
                       vertical: 'top',
                       horizontal: 'right',
                     }}
+                    onOpen={() => setOpenMenuId(each.id)}
+                    onClose={() => setOpenMenuId(null)}
                   />
                 </div>
               </div>
@@ -218,6 +232,7 @@ export const PdfTemplate: React.FC = () => {
             activeTemplate={activeTemplate}
             content={content}
             setContent={setContent}
+            handleSave={handleSave}
           />
         ) : (
           <div
