@@ -148,7 +148,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
         {!isApp && (
           <div className="pn-header__right">
             {rightSection}
-            <span
+            {/* <span
               className="pn-header__right__button"
               onClick={() => dispatch(updateShortCut(true))}
             >
@@ -160,7 +160,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
                   width={32}
                 />
               </Tooltip>
-            </span>
+            </span> */}
 
             <span onClick={onOpenDetails} className="pn-header__right__button">
               <Tooltip title="Info">
