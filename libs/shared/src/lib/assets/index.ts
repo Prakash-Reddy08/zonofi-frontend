@@ -918,6 +918,8 @@ import customerThreadIcon from './svgs/customerThread.svg';
 import searchThreadCUST from './svgs/search-thread-cust.svg';
 import EditBlackIcon from './svgs/editPencilIconBlack.svg';
 import CalendarNew from './pngs/calendar-new.png';
+import ParsingLoaderLottie from './lotties/parsing-loader.json';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -928,6 +930,7 @@ export const SHARED_LOTTIES = {
   WelcomeSplashLottie,
   DocumentScannLottie,
   GrowSetupLoaderLottie,
+  ParsingLoaderLottie,
 };
 
 export const SHARED_GIFS = {
