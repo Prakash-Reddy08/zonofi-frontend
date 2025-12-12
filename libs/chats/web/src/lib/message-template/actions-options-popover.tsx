@@ -77,7 +77,7 @@ export const ActionsOptionsPopover: React.FC<ActionsOptionsPopoverProps> = ({
           color: '#000000',
           textTransform: 'none',
           fontSize: 10,
-          height: 32,
+          height: 24,
         }}
       >
         <CustomSvg
