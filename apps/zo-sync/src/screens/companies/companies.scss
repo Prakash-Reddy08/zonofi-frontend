@@ -494,6 +494,39 @@
             }
           }
         }
+        .company-dropdown {
+          margin-left: auto;
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          label {
+            font-size: 14px;
+            color: #454545;
+            font-weight: 600;
+          }
+          select {
+            min-width: 190px;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
+            background: #fff;
+            font-size: 14px;
+            color: #333;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+            &:hover {
+              border-color: #2abb7f;
+              box-shadow: 0 3px 10px rgba(42, 187, 127, 0.15);
+            }
+
+            &:focus {
+              outline: none;
+              border-color: #2abb7f;
+              box-shadow: 0 0 0 3px rgba(42, 187, 127, 0.15);
+            }
+          }
+        }
         .progress-container {
           margin-top: 8px;
           width: 200px;
