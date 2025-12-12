@@ -10,14 +10,16 @@ interface HtmlTemplateContainerProps {
   activeTemplate: ListZoFileResponse;
   content: string;
   setContent: (content: string) => void;
+  handleSave: () => void;
 }
 
 export const HtmlTemplateContainer: React.FC<HtmlTemplateContainerProps> = ({
   activeTemplate,
   content,
   setContent,
+  handleSave,
 }) => {
-  const { activeTab, setActiveTab, isEdit, setIsEdit, handleSave } =
+  const { activeTab, setActiveTab, isEdit, setIsEdit } =
     useHtmlTemplateContainer({ content, activeTemplate });
 
   return (
@@ -57,12 +59,13 @@ export const HtmlTemplateContainer: React.FC<HtmlTemplateContainerProps> = ({
             />
           </div>
           <ZoButton
-            onClick={() => {
+            onClick={async () => {
               if (!isEdit) {
                 setIsEdit(true);
                 setActiveTab('editor');
               } else {
-                handleSave();
+                await handleSave();
+                setIsEdit(false);
               }
             }}
             label={`${activeTemplate?.isDefault ? 'Clone Template' : isEdit ? 'Save Changes' : 'Edit Change'}`}
