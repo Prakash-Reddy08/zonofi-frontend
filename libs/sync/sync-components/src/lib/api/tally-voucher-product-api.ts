@@ -127,7 +127,8 @@ export const TallyAPIVoucherProducts = async ({
     voucherProductsResponse = await replaceXmlSpecialCharacters(
       voucherProductsResponse
     );
-    voucherProductsResponse = addStockItemTags(voucherProductsResponse);
+    const cfa = pref?.settings?.selectedCompanies?.[resolvedCompanyName];
+    voucherProductsResponse = addStockItemTags(voucherProductsResponse, cfa);
   }
   return { voucherProductsResponse };
 };

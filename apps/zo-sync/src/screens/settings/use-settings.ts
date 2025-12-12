@@ -362,6 +362,7 @@ export const useSettings = () => {
 
       //@ts-ignore
       const savedPref = await window.electron?.getPreferences();
+      console.log('savedPref', savedPref);
       const savedStartDate = savedPref?.settings?.startDate;
 
       if (
@@ -594,8 +595,7 @@ export const useSettings = () => {
   }, [erpFileUploadAPIResponse]);
 
   useEffect(() => {
-    console.log('config', config);
-    if (config.isSyncVoucher && !config?.isCustomerMaster) {
+    if (config.isSyncVoucher && !config.isCustomerMaster) {
       setConfig((prev) => ({
         ...prev,
         isCustomerMaster: true,
@@ -752,23 +752,23 @@ export const useSettings = () => {
     getDataFromPrefAndUpdateStore();
   }, [workspaceId, location?.pathname]);
 
-  useEffect(() => {
-    if (!config.isCustomerMaster) {
-      setConfig((prev) => ({
-        ...prev,
-        isVoucherCustomerMaster: false,
-      }));
-    }
-  }, [config?.isCustomerMaster]);
+  // useEffect(() => {
+  //   if (!config.isCustomerMaster) {
+  //     setConfig((prev) => ({
+  //       ...prev,
+  //       isVoucherCustomerMaster: false,
+  //     }));
+  //   }
+  // }, [config?.isCustomerMaster]);
 
-  useEffect(() => {
-    if (!config.isProductMaster) {
-      setConfig((prev) => ({
-        ...prev,
-        isVoucherProductMaster: false,
-      }));
-    }
-  }, [config?.isProductMaster]);
+  // useEffect(() => {
+  //   if (!config.isProductMaster) {
+  //     setConfig((prev) => ({
+  //       ...prev,
+  //       isVoucherProductMaster: false,
+  //     }));
+  //   }
+  // }, [config?.isProductMaster]);
 
   useEffect(() => {
     if (!config?.isSyncVoucher) {

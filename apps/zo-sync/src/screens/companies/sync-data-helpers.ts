@@ -213,6 +213,8 @@ export const uploadErpFile = async (
   sellerWorkspaceId: string
 ): Promise<void> => {
   const formData = createFormData(xmlData);
+  const companyLabel =
+    pref?.settings?.companyNamePrev || pref?.settings?.companyName || 'Company';
 
   await erpFileUploadAPI({
     params: {
@@ -226,7 +228,7 @@ export const uploadErpFile = async (
     ?.unwrap()
     ?.then(async (res) => {
       console.log('ERP file upload response:', res);
-      toast.success(successMessage);
+      toast.success(`${successMessage} (${companyLabel})`);
 
       // @ts-ignore
       const latestPref = await window.electron.getPreferences();
@@ -252,6 +254,8 @@ export const uploadTrialBalance = async (
   }
 
   const formData = createFormData(xmlData);
+  const companyLabel =
+    pref?.settings?.companyNamePrev || pref?.settings?.companyName || 'Company';
 
   await erpFileUploadAPI({
     params: {
@@ -265,7 +269,7 @@ export const uploadTrialBalance = async (
     ?.unwrap()
     ?.then(async (res) => {
       console.log('Trial balance upload response:', res);
-      toast.success('Successfully synced Trial Balance');
+      toast.success(`Successfully synced Trial Balance (${companyLabel})`);
 
       // @ts-ignore
       const latestPref = await window.electron.getPreferences();
@@ -286,6 +290,10 @@ export const createVoucherUploadCallback = (
 ) => {
   return async (data: string): Promise<void> => {
     const formData = createFormData(data);
+    const companyLabel =
+      pref?.settings?.companyNamePrev ||
+      pref?.settings?.companyName ||
+      'Company';
 
     // Only show toast for voucher data, not trial balance data
     if (hasVoucherInCombinedData(data)) {
@@ -305,7 +313,7 @@ export const createVoucherUploadCallback = (
       ?.then(async (res) => {
         console.log('Voucher upload response:', res);
         if (hasVoucherInCombinedData(data)) {
-          toast.success('Successfully synced Invoices');
+          toast.success(`Successfully synced Invoices (${companyLabel})`);
         }
 
         // @ts-ignore
@@ -461,12 +469,17 @@ export const handleVouchersWithProductsCustomers = async (
       (pref?.settings?.isVoucherProductMaster && validDataMaps?.voucherProduct))
   ) {
     let successMessage = '';
+    const companyLabel =
+      pref?.settings?.companyNamePrev ||
+      pref?.settings?.companyName ||
+      selectedCompany?.name ||
+      'Company';
     if (validDataMaps?.voucherCustomer && validDataMaps?.voucherProduct) {
-      successMessage = 'Successfully synced Vouchers Customers and products';
+      successMessage = `Successfully synced Vouchers Customers and products (${companyLabel})`;
     } else if (validDataMaps?.voucherProduct) {
-      successMessage = 'Successfully synced Vouchers Products';
+      successMessage = `Successfully synced Vouchers Products (${companyLabel})`;
     } else if (validDataMaps?.voucherCustomer) {
-      successMessage = 'Successfully synced Vouchers Customers';
+      successMessage = `Successfully synced Vouchers Customers (${companyLabel})`;
     }
 
     const formData = createFormData(combinedXmlDataVouchersProductsCustomers);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import './companies.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { useCompanies } from './useCompanies';
@@ -6,6 +6,11 @@ import { WarningModal } from '@zonofi/sync-components';
 import { useSyncData } from './sync-data-tally';
 import { LinearProgressWithLabel } from '../helper/statusBar';
 import { ToolTip } from '../helper/toolTip';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useGetAllLocationsQuery,
+} from '@zonofi/sync-store';
 
 export const Companies: React.FC = () => {
   const {
@@ -28,7 +33,7 @@ export const Companies: React.FC = () => {
     Syncing,
     showSyncConfirmation,
     setShowSyncConfirmation,
-    confirmCompany,
+    // confirmCompany,
     checkCompanyGUID,
     checkCompanyName,
     orderLoading,
@@ -51,6 +56,65 @@ export const Companies: React.FC = () => {
     guid: string;
     name: string;
   } | null>(null);
+  const [selectedCompanies, setSelectedCompanies] = useState<
+    Record<string, boolean>
+  >({});
+  const [companyDropdownSelection, setCompanyDropdownSelection] = useState<
+    Record<string, string>
+  >({});
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const { data: cfaData, isFetching: isFetchingCfas } = useGetAllLocationsQuery(
+    {
+      workspaceId,
+      isNoCache: true,
+    },
+    { skip: !workspaceId }
+  );
+  const cfaOptions = useMemo(() => cfaData?.cfas ?? [], [cfaData]);
+
+  const loadSelectedCompanies = useCallback(async () => {
+    try {
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+      const stored =
+        (preferences?.settings?.selectedCompanies as Record<string, string>) ||
+        {};
+      setCompanyDropdownSelection(stored);
+      setSelectedCompanies(
+        Object.keys(stored).reduce<Record<string, boolean>>((acc, key) => {
+          acc[key] = true;
+          return acc;
+        }, {})
+      );
+    } catch (error) {
+      console.error('Error loading selected companies:', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSelectedCompanies();
+  }, [loadSelectedCompanies]);
+
+  useEffect(() => {
+    loadSelectedCompanies();
+  }, [companiesList.length, loadSelectedCompanies]);
+
+  const persistSelections = async (nextSelection: Record<string, string>) => {
+    try {
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...preferences,
+        settings: {
+          ...preferences?.settings,
+          selectedCompanies: nextSelection,
+        },
+      });
+    } catch (error) {
+      console.error('Error saving selected companies:', error);
+    }
+  };
 
   useEffect(() => {
     const updateBatchCounts = async () => {
@@ -78,7 +142,7 @@ export const Companies: React.FC = () => {
 
   return (
     <div className="companies">
-      {showSyncConfirmation.open && (
+      {/* {showSyncConfirmation.open && ( 
         <WarningModal
           message={`You're switching from ${companyNamePrev} to ${companyName}. Would you like to continue with the sync?`}
           onConfirm={() =>
@@ -87,7 +151,7 @@ export const Companies: React.FC = () => {
           onCancel={handleCancelSync}
           hideWarning={false}
         />
-      )}
+      )} */}
       {showCompanyGuidDialog && (
         <WarningModal
           message={`Do you wish to proceed with syncing the active company ${companyNameFromPref} from Tally?`}
@@ -228,6 +292,10 @@ export const Companies: React.FC = () => {
               .map((company, index) => {
                 const isActive = company.status === 'Connected';
                 const isMatch = company.guid === previousGuid;
+                const companyId =
+                  company.guid ?? `${company.id ?? 'company'}-${index}`;
+                const companyKey = company.name || companyId;
+                const checkboxId = `company-checkbox-${companyId}`;
 
                 return (
                   <li
@@ -237,6 +305,29 @@ export const Companies: React.FC = () => {
                     }`}
                   >
                     <div className="item_left_sec">
+                      <div className="company-checkbox">
+                        <input
+                          id={checkboxId}
+                          type="checkbox"
+                          checked={!!selectedCompanies[companyKey]}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setSelectedCompanies((prev) => ({
+                              ...prev,
+                              [companyKey]: checked,
+                            }));
+                            if (!checked) {
+                              setCompanyDropdownSelection((prev) => {
+                                const next = { ...prev };
+                                delete next[companyKey];
+                                persistSelections(next);
+                                return next;
+                              });
+                            }
+                          }}
+                          aria-label={`Select ${company.name ?? 'company'}`}
+                        />
+                      </div>
                       <div className="name">
                         <span>
                           {typeof company.name === 'string' &&
@@ -302,6 +393,55 @@ export const Companies: React.FC = () => {
                           )}
                         </h3> */}
                       </div>
+                      {selectedCompanies[companyKey] && (
+                        <div className="company-dropdown">
+                          <label
+                            htmlFor={`${checkboxId}-dropdown`}
+                            className="sr-only"
+                          >
+                            CFA
+                          </label>
+                          <select
+                            id={`${checkboxId}-dropdown`}
+                            value={companyDropdownSelection[companyKey] || ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setCompanyDropdownSelection((prev) => {
+                                const next = { ...prev, [companyKey]: value };
+                                persistSelections(next);
+                                return next;
+                              });
+                            }}
+                          >
+                            <option
+                              value=""
+                              disabled
+                              style={{ fontWeight: 600 }}
+                            >
+                              Select a CFA
+                            </option>
+                            {isFetchingCfas && (
+                              <option value="" disabled>
+                                Loading CFAs...
+                              </option>
+                            )}
+                            {!isFetchingCfas &&
+                              cfaOptions.map((cfa) => (
+                                <option
+                                  key={cfa.id}
+                                  value={cfa.supplierName || ''}
+                                >
+                                  {cfa.supplierName || 'Unnamed CFA'}
+                                </option>
+                              ))}
+                            {!isFetchingCfas && cfaOptions.length === 0 && (
+                              <option value="" disabled>
+                                No CFAs available
+                              </option>
+                            )}
+                          </select>
+                        </div>
+                      )}
                     </div>
 
                     {isActive && uploadedBatches < totalBatches && (
@@ -328,8 +468,8 @@ export const Companies: React.FC = () => {
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
                             : Syncing || orderLoading
-                            ? 'Sync operation in progress, please wait...'
-                            : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
+                              ? 'Sync operation in progress, please wait...'
+                              : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                         }
                       >
                         <span
@@ -384,8 +524,8 @@ export const Companies: React.FC = () => {
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
                             : Syncing || orderLoading
-                            ? 'Sync operation in progress, please wait...'
-                            : 'Click to Export Sales Orders'
+                              ? 'Sync operation in progress, please wait...'
+                              : 'Click to Export Sales Orders'
                         }
                       >
                         <span
@@ -441,10 +581,10 @@ export const Companies: React.FC = () => {
                         company.status === 'Connected'
                           ? 'connected'
                           : company.status === 'Active'
-                          ? 'active'
-                          : company.status === 'Inactive'
-                          ? 'inactive'
-                          : 'disconnected'
+                            ? 'active'
+                            : company.status === 'Inactive'
+                              ? 'inactive'
+                              : 'disconnected'
                       }`}
                     >
                       <span className="statusicon">.</span>
@@ -452,10 +592,10 @@ export const Companies: React.FC = () => {
                         {company.status === 'Connected'
                           ? 'Connected'
                           : company.status === 'Active'
-                          ? 'Active in Tally'
-                          : company.status === 'Inactive'
-                          ? 'Inactive'
-                          : 'Disconnected'}
+                            ? 'Active in Tally'
+                            : company.status === 'Inactive'
+                              ? 'Inactive'
+                              : 'Disconnected'}
                       </span>
                     </div>
                     <button
