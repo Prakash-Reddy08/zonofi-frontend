@@ -208,6 +208,12 @@ export const useCustomerProfileScreen = () => {
       paymentValue:
         customerProfileData?.data?.[0]?.latestPayment?.totalValue || 0,
     },
+    latestOrder: {
+      date: customerProfileData?.data?.[0]?.latestOrder?.orderDate ?? '',
+      refOrderNumber:
+        customerProfileData?.data?.[0]?.latestOrder?.refOrderNumber ?? '',
+      totalValue: customerProfileData?.data?.[0]?.latestOrder?.totalValue ?? 0,
+    },
     mobileNumber:
       `+${customerProfileData?.data?.[0]?.phone?.length > 0 ? customerProfileData?.data?.[0]?.phone : customerDetails?.mobile}` ||
       '',
