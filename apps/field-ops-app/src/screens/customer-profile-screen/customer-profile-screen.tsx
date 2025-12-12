@@ -299,8 +299,8 @@ export const CustomerProfileScreen: React.FC = () => {
                 </div>
                 <div className="latest-details-card-separator" />
                 <div className="latest-details-card-body">
-                  <img src={PNGS.LatestOrder} alt="Latest Order Icon" />
                   <div className="latest-details-card-body-left">
+                    <img src={PNGS.LatestOrder} alt="Latest Order Icon" />
                     <div className="latest-details-card-body-left-text">
                       <span className="heading font-semibold">
                         {latestOrder.refOrderNumber}
