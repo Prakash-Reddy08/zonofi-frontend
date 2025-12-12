@@ -152,12 +152,12 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
               className="pn-header__right__button"
               onClick={() => dispatch(updateShortCut(true))}
             >
-              <Tooltip title="keyword">
+              <Tooltip title="Keyboard">
                 <ChatSVGS.ShortCutKeyWord
                   style={{ transform: 'translateY(2px)' }}
                   color="#ffffff"
-                  height={22}
-                  width={22}
+                  height={32}
+                  width={32}
                 />
               </Tooltip>
             </span>
