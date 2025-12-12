@@ -60,14 +60,40 @@ export const CountryListModal: React.FC<CountryListModalProps> = ({
   onCountrySelect,
   currentCountry,
 }) => {
+  const [searchText, setSearchText] = useState('');
   const [countryData, setCountryData] =
     useState<CountryObject[]>(COUNTRIES_DATA);
+
+  const handleSearch = (value: string) => {
+    setSearchText(value);
+
+    const query = value.toLowerCase();
+    if (!query) {
+      setCountryData(COUNTRIES_DATA);
+      return;
+    }
+
+    const filtered = COUNTRIES_DATA.filter((c) => {
+      return (
+        c.name.toLowerCase().includes(query) ||
+        c.code.toLowerCase().includes(query) ||
+        c.dial_code.includes(query)
+      );
+    });
+    setCountryData(filtered);
+  };
+
+  const handleClose = () => {
+    setSearchText('');
+    setCountryData(COUNTRIES_DATA);
+    onClose?.();
+  };
 
   return (
     <SwipeableDrawer
       anchor="bottom"
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       onOpen={() => {}}
       PaperProps={{
         className: 'country-list__drawer',
@@ -77,8 +103,8 @@ export const CountryListModal: React.FC<CountryListModalProps> = ({
       <Box className="country-list__container">
         <div className="search-view">
           <TextField
-            value={''}
-            onChange={(e) => {}}
+            value={searchText}
+            onChange={(e) => handleSearch(e.target.value)}
             fullWidth
             margin="normal"
             variant="outlined"
@@ -94,6 +120,7 @@ export const CountryListModal: React.FC<CountryListModalProps> = ({
                 />
               ),
             }}
+            autoFocus
           />
         </div>
 
@@ -109,7 +136,10 @@ export const CountryListModal: React.FC<CountryListModalProps> = ({
                     ? 'country-list__view--selected'
                     : ''
                 }`}
-                onPress={() => onCountrySelect?.(item)}
+                onPress={() => {
+                  onCountrySelect?.(item);
+                  handleClose();
+                }}
               >
                 <div className="country-list__view--text font-regular">
                   {`${item?.flag} ${item?.name} (${item.dial_code})`}
