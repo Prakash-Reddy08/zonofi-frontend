@@ -79,6 +79,7 @@ export const FIELD_OPS_ROUTES = {
   OFFLINE_CART: '/cart/:customerId',
   OFFLINE_CART_LIST: '/cart',
   LEDGER_LIST: '/customers/:customerId/ledger',
+  PREVIEW_LEDGER_PDF: '/customers/:customerId/ledger/pdf',
   SEND_LEDGER: '/customers/send-ledger',
   CUSTOMER_CHECK_IN: '/customers/check-in/:customerId',
   CUSTOMER_PROFILE_INVOICE: '/customers/profile/:customerId/invoice',

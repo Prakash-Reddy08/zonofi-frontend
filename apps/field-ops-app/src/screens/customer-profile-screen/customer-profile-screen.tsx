@@ -203,7 +203,12 @@ export const CustomerProfileScreen: React.FC = () => {
               </div>
             </div>
             <div className="customer-details-latest">
-              <div className="latest-details-card">
+              <div
+                className="latest-details-card"
+                onClick={() => {
+                  // navigate(`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE_DETAILS.replace(":customerId", customerId).replace(":invoiceId", )}`)
+                }}
+              >
                 <div className="latest-details-card-header">
                   <span className="latest-details-card-header-text font-semibold">
                     Latest Invoice
