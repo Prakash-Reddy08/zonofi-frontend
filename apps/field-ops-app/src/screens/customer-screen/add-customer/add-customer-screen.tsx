@@ -1,4 +1,5 @@
 import {
+  FormattedLocation,
   getWorkspace,
   State,
   useAppSelector,
@@ -170,6 +171,21 @@ export const AddCustomerScreen: React.FC = () => {
     }));
   };
 
+  const onLocationSelect = (location: FormattedLocation) => {
+    setFormData((prev) => {
+      const updated = { ...prev };
+      addressDetails.forEach((field) => {
+        const key = field.label;
+        const lower = key.toLowerCase();
+        if (location[lower] !== undefined) {
+          updated[key] = location[lower];
+        }
+      });
+
+      return updated;
+    });
+  };
+
   return (
     <>
       <BaseLayout
@@ -312,7 +328,11 @@ export const AddCustomerScreen: React.FC = () => {
           spinnerColor={'white'}
         />
       </div>
-      <CustomerLocationModal open={showMap} onClose={() => setShowMap(false)} />
+      <CustomerLocationModal
+        open={showMap}
+        onClose={() => setShowMap(false)}
+        onLocationSelect={onLocationSelect}
+      />
     </>
   );
 };

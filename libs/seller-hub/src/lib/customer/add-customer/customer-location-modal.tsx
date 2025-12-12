@@ -3,6 +3,7 @@ import Box from '@mui/system/Box';
 import React from 'react';
 import './customer-location-modal.scss';
 import {
+  FormattedLocation,
   getFieldAutomationConfig,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -17,7 +18,7 @@ import { CommonButton } from '@zonofi/seller-hub/components';
 interface CustomerLocationModalProps {
   open: boolean;
   onClose: () => void;
-  onLocationSelect?: (location: { address: string }) => void;
+  onLocationSelect?: (location: FormattedLocation) => void;
 }
 export const CustomerLocationModal: React.FC<CustomerLocationModalProps> = ({
   open,
@@ -75,14 +76,14 @@ export const CustomerLocationModal: React.FC<CustomerLocationModalProps> = ({
             </div>
           </div>
           <div className="location-info__description font-regular">
-            <div>{currentLocation?.address}</div>
+            <div>{currentLocation?.formatted_address}</div>
             <div>{`Lat & Lng: ${currentLocation?.lat} & ${currentLocation?.lng}`}</div>
           </div>
 
           <CommonButton
             text="Use Current Location"
             onPress={() => {
-              onLocationSelect?.({ address: currentLocation?.address || '' });
+              onLocationSelect?.(currentLocation as FormattedLocation);
               onClose();
             }}
             spinnerColor={'white'}

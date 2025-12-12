@@ -55,7 +55,7 @@ export const CustomerCheckInScreen: React.FC = () => {
         checkInLocation: {
           lat: currentLocation?.lat.toString(),
           lng: currentLocation?.lng.toString(),
-          address: currentLocation.address,
+          address: currentLocation?.formatted_address,
         },
         tripId: clockInInfo?.tripId || '',
         beatPlanScheduleCustomerId:
@@ -114,7 +114,11 @@ export const CustomerCheckInScreen: React.FC = () => {
       addOfflineEvents({
         type: 'checkin',
         customer_Id: customerId,
-        checkInLocation: currentLocation,
+        checkInLocation: {
+          lat: currentLocation?.lat,
+          lng: currentLocation?.lng,
+          address: currentLocation?.formatted_address,
+        },
         timestamp: Date.now(),
       })
     );
