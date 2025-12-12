@@ -59,6 +59,7 @@ export interface MsgState {
   isNewMessage?: boolean;
   nonPlatformCustomerData: NonPlatformCustomerData;
   nonPlatformTeamMemberData: NonPlatformTeamMemberData;
+  shortcutsKeyBoard: boolean;
 }
 
 export const initialMsgState: MsgState = {
@@ -91,6 +92,7 @@ export const initialMsgState: MsgState = {
   isWaGroupMessagesLoading: false,
   nonPlatformCustomerData: {},
   nonPlatformTeamMemberData: {},
+  shortcutsKeyBoard: false,
 };
 
 export const msgSlice = createSlice({
@@ -236,6 +238,9 @@ export const msgSlice = createSlice({
     updateScrollToBottom(state, action: PayloadAction<boolean>) {
       state.scrollToBottom = action.payload;
     },
+    updateShortCut(state, action: PayloadAction<boolean>) {
+      state.shortcutsKeyBoard = action.payload;
+    },
     updateScrollToTop(state, action: PayloadAction<boolean>) {
       state.scrollToTop = action.payload;
     },
@@ -245,6 +250,7 @@ export const msgSlice = createSlice({
     updateShowLoader(state, action: PayloadAction<boolean>) {
       state.showLoader = action.payload;
     },
+
     updateWaGroupMessagesInfo(
       state,
       action: PayloadAction<GetWaGroupMessagesResponseWithNewMessageStatus>
@@ -331,6 +337,7 @@ export const {
   updateChatActionCustomerId,
   updateChatActionDrawerOpen,
   updateScrollToBottom,
+  updateShortCut,
   updateScrollToTop,
   closeChatActionDrawer,
   updateSelectedMessage,
@@ -463,4 +470,9 @@ export const getNonPlatformCustomerData = createSelector(
 export const getNonPlatformTeamMemberData = createSelector(
   getMsgSliceState,
   (state) => state.nonPlatformTeamMemberData
+);
+
+export const getShortCutsKeyBoards = createSelector(
+  getMsgSliceState,
+  (state) => state.shortcutsKeyBoard
 );
