@@ -63,7 +63,6 @@ export interface FetchCustomerProfileResponse {
       address2: string;
     };
     phone: string;
-    latestOrder: string;
     latestInvoice: {
       invoiceNumber: string;
       totalValue: number;
@@ -73,6 +72,11 @@ export interface FetchCustomerProfileResponse {
       paymentCode: string;
       totalValue: number;
       paymentDate: string;
+    };
+    latestOrder: {
+      orderDate: string;
+      refOrderNumber: string;
+      totalValue: number;
     };
     creditLimit: string;
     outstandingAmount: number;

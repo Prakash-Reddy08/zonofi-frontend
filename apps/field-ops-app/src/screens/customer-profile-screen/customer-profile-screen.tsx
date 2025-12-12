@@ -37,6 +37,7 @@ export const CustomerProfileScreen: React.FC = () => {
     customerName,
     lastCheckin,
     latestInvoice,
+    latestOrder,
     mobileNumber,
     modules,
     outStandingAmount,
@@ -203,7 +204,12 @@ export const CustomerProfileScreen: React.FC = () => {
               </div>
             </div>
             <div className="customer-details-latest">
-              <div className="latest-details-card">
+              <div
+                className="latest-details-card"
+                onClick={() => {
+                  // navigate(`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE_DETAILS.replace(":customerId", customerId).replace(":invoiceId", )}`)
+                }}
+              >
                 <div className="latest-details-card-header">
                   <span className="latest-details-card-header-text font-semibold">
                     Latest Invoice
@@ -233,7 +239,7 @@ export const CustomerProfileScreen: React.FC = () => {
                         Invoice Value
                       </span>
                       <span className="description font-semibold">
-                        {getFormattedAmount(latestInvoice.invoiceValue)}
+                        {getFormattedAmount(latestInvoice.invoiceValue, true)}
                       </span>
                     </div>
                     <img src={SVGS.ArrowRight} alt="" />
@@ -270,7 +276,42 @@ export const CustomerProfileScreen: React.FC = () => {
                         Invoice Value
                       </span>
                       <span className="description font-semibold">
-                        {getFormattedAmount(latestPayment.paymentValue)}
+                        {getFormattedAmount(latestPayment.paymentValue, true)}
+                      </span>
+                    </div>
+                    <img src={SVGS.ArrowRight} alt="" />
+                  </div>
+                </div>
+              </div>
+              <div className="latest-details-card">
+                <div className="latest-details-card-header">
+                  <span className="latest-details-card-header-text font-semibold">
+                    Latest Order
+                  </span>
+                  <span className="latest-details-card-header-date font-semibold">
+                    <img
+                      src={SVGS.CalendarIcon}
+                      alt=""
+                      className="calendar-icon"
+                    />
+                    {moment(latestOrder?.date).format('DD/MM/YY')}
+                  </span>
+                </div>
+                <div className="latest-details-card-separator" />
+                <div className="latest-details-card-body">
+                  <img src={PNGS.LatestOrder} alt="Latest Order Icon" />
+                  <div className="latest-details-card-body-left">
+                    <div className="latest-details-card-body-left-text">
+                      <span className="heading font-semibold">
+                        {latestOrder.refOrderNumber}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="latest-details-card-body-right">
+                    <div className="latest-details-card-body-right-text">
+                      <span className="heading font-semibold">Order Value</span>
+                      <span className="description font-semibold">
+                        {getFormattedAmount(latestOrder.totalValue, true)}
                       </span>
                     </div>
                     <img src={SVGS.ArrowRight} alt="" />
@@ -278,6 +319,7 @@ export const CustomerProfileScreen: React.FC = () => {
                 </div>
               </div>
             </div>
+
             {/*<div className="customer-details-firm">
               <img
                 src={SVGS.FirmDetailsIcon}

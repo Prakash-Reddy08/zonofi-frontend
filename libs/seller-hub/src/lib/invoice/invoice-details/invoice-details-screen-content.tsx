@@ -25,7 +25,7 @@ export const InvoiceDetailsScreenContent: React.FC<
   ) : (
     <div className="invoice-details-screen">
       {invoiceDetailsRes?.isSuccess && (
-        <InvoiceCard invoiceItem={invoiceDetailsRes?.data} />
+        <InvoiceCard invoiceItem={invoiceDetailsRes?.data} showShare={false} />
       )}
       {invoiceDetails && <InvoiceDetails invoiceDetails={invoiceDetails} />}
     </div>
