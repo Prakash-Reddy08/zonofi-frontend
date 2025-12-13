@@ -277,9 +277,13 @@ const conversationTagsColorMap: Record<
 };
 
 export const convertConversationTagsToThreadTagList = (
-  conversationTags: string[]
+  conversationTags: string | string[]
 ): ThreadTagListItem[] => {
-  return conversationTags.map((tag) => {
+  const cTags =
+    typeof conversationTags === 'string'
+      ? conversationTags.split(',')
+      : conversationTags;
+  return cTags.map((tag) => {
     // Convert snake_case to Start Case (e.g., "create_order" -> "Create Order")
     const formattedText = startCase(tag.replace(/_/g, ' '));
 
