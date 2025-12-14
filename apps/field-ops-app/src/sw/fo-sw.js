@@ -40,6 +40,7 @@ const RUNTIME_CACHES = {
   INVOICE_DETAILS_CACHE: 'invoice-details-cache',
   ORDER_LIST_CACHE: 'order-list-cache',
   ORDER_DETAILS_CACHE: 'order-details-cache',
+  DISPATCH_NOTE_LIST_CACHE: 'dispatch-note-list-cache',
 };
 
 /* ---------------------------------------------------------
@@ -79,6 +80,7 @@ const INVOICE_LIST_PATH = '/invoiceservice/invoices';
 const INVOICE_DETAILS_PATH = '/invoiceservice/invoice';
 const ORDER_LIST_PATH = '/hub/commerce-v2/orders';
 const ORDER_DETAILS_PATH = '/hub/commerce-v2/pofiles/details';
+const DISPATCH_NOTE_LIST_PATH = '/invoiceservice/dispatch';
 
 /**
  * networkFirstApiHandler(cacheName):
@@ -187,6 +189,14 @@ registerRoute(
     url.searchParams.get('includePayment') === 'true' &&
     !!url.searchParams.get('workspaceId'),
   networkFirstApiHandler(RUNTIME_CACHES.INVOICE_DETAILS_CACHE)
+);
+
+registerRoute(
+  ({ url, request }) =>
+    request.method === 'GET' &&
+    url.origin === API_ORIGIN &&
+    url.pathname.startsWith(DISPATCH_NOTE_LIST_PATH),
+  networkFirstApiHandler(RUNTIME_CACHES.DISPATCH_NOTE_LIST_CACHE)
 );
 
 /* ---------------------------------------------------------

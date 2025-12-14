@@ -19,6 +19,7 @@ import {
   getAllCustomersCart,
   getWorkspaceId,
   showToast,
+  updateExtraDetails,
   useAddItemToActiveOrderMutation,
   useAppSelector,
   useCheckoutOrdersMutation,
@@ -38,7 +39,13 @@ export const FieldOpsCart: React.FC = () => {
   const [cartCheckoutAPI, cartCheckoutAPIResponse] =
     useCheckoutOrdersMutation();
 
-  const onCardClick = (customerId: string) => {
+  const onCardClick = (customerId: string, customerName: string) => {
+    dispatch(
+      updateExtraDetails({
+        customerId,
+        customerName,
+      })
+    );
     navigate(FIELD_OPS_ROUTES.OFFLINE_CART.replace(':customerId', customerId));
   };
 
@@ -192,7 +199,9 @@ export const FieldOpsCart: React.FC = () => {
             return (
               <div
                 className="field-ops-cart-customer-card"
-                onClick={() => onCardClick(customerId)}
+                onClick={() =>
+                  onCardClick(customerId, details?.customerName ?? '')
+                }
               >
                 <div className="field-ops-cart-customer-card-section-1">
                   <Avatar

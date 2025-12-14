@@ -6,10 +6,13 @@ import {
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import { useNavigate, useParams } from 'react-router-dom';
+import { getExtraDetails, useAppSelector } from '@zonofi/zono-money-store';
 
 export const OfflineCartScreen: React.FC = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
+
+  const customerDetails = useAppSelector(getExtraDetails);
 
   const { networkStatus } = useNetworkContext();
 
@@ -32,6 +35,7 @@ export const OfflineCartScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Cart',
+        subtitle: customerDetails?.customerName,
         rightIcons: [
           {
             icon: <NetworkStatus />,
