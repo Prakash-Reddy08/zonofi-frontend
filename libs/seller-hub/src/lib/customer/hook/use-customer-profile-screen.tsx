@@ -108,7 +108,7 @@ export const useCustomerProfileScreen = () => {
           extraIcon: <DownloadIcon color="#D9D9D9" width={16} />,
         }),
         onClick: () => {
-          if (catalogDownloaded) {
+          if (catalogDownloaded || isOnline) {
             navigate(
               FIELD_OPS_ROUTES.PRODUCTS_LIST?.replace(
                 ':customerId',
@@ -128,20 +128,17 @@ export const useCustomerProfileScreen = () => {
             });
           }
         },
-        disabled: !catalogDownloaded,
+        disabled: !catalogDownloaded && !isOnline,
       },
       {
         moduleName: 'Orders',
         icon: SVGS.OrderIcon,
         onClick: () => {
           navigate(
-            `${FIELD_OPS_ROUTES.ORDERS_LIST}?customerId=${customerId ?? ''}`,
-            {
-              state: {
-                title: 'Transactions',
-                subTitle: customerDetails?.customerName ?? '',
-              },
-            }
+            FIELD_OPS_ROUTES.CUSTOMER_PROFILE_ORDER.replace(
+              ':customerId',
+              customerId ?? ''
+            )
           );
         },
       },
@@ -155,7 +152,10 @@ export const useCustomerProfileScreen = () => {
         icon: SVGS.OrderIcon,
         onClick: () => {
           navigate(
-            `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(':customerId', customerId ?? '')}`
+            FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(
+              ':customerId',
+              customerId ?? ''
+            )
           );
         },
       },
@@ -181,7 +181,7 @@ export const useCustomerProfileScreen = () => {
       //   onClick: () => {},
       // },
     ],
-    [catalogDownloaded, customerId, customerDetails]
+    [catalogDownloaded, customerId, customerDetails, isOnline]
   );
 
   const onBack = () => navigate(-1);
@@ -200,6 +200,7 @@ export const useCustomerProfileScreen = () => {
         customerProfileData?.data?.[0]?.latestInvoice?.invoiceNumber || '',
       invoiceValue:
         customerProfileData?.data?.[0]?.latestInvoice?.totalValue || 0,
+      invoiceId: customerProfileData?.data?.[0]?.latestInvoice?.invoiceId ?? '',
     },
     latestPayment: {
       date: customerProfileData?.data?.[0]?.latestPayment?.paymentDate || '',
@@ -207,12 +208,14 @@ export const useCustomerProfileScreen = () => {
         customerProfileData?.data?.[0]?.latestPayment?.paymentCode || '',
       paymentValue:
         customerProfileData?.data?.[0]?.latestPayment?.totalValue || 0,
+      paymentId: customerProfileData?.data?.[0]?.latestPayment?.paymentId ?? '',
     },
     latestOrder: {
       date: customerProfileData?.data?.[0]?.latestOrder?.orderDate ?? '',
       refOrderNumber:
         customerProfileData?.data?.[0]?.latestOrder?.refOrderNumber ?? '',
       totalValue: customerProfileData?.data?.[0]?.latestOrder?.totalValue ?? 0,
+      orderId: customerProfileData?.data?.[0]?.latestOrder?.orderId ?? '',
     },
     mobileNumber:
       `+${customerProfileData?.data?.[0]?.phone?.length > 0 ? customerProfileData?.data?.[0]?.phone : customerDetails?.mobile}` ||

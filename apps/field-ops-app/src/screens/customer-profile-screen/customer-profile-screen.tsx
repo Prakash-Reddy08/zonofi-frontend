@@ -205,9 +205,15 @@ export const CustomerProfileScreen: React.FC = () => {
             </div>
             <div className="customer-details-latest">
               <div
-                className="latest-details-card"
+                className={`latest-details-card ${latestInvoice?.invoiceId && latestInvoice?.invoiceId?.length > 0 ? 'active' : ''}`}
                 onClick={() => {
-                  // navigate(`${FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE_DETAILS.replace(":customerId", customerId).replace(":invoiceId", )}`)
+                  if (
+                    latestInvoice?.invoiceId &&
+                    latestInvoice?.invoiceId?.length > 0
+                  )
+                    navigate(
+                      `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE_DETAILS.replace(':customerId', customerId).replace(':invoiceId', latestInvoice.invoiceId ?? '')}`
+                    );
                 }}
               >
                 <div className="latest-details-card-header">
@@ -246,7 +252,19 @@ export const CustomerProfileScreen: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="latest-details-card">
+              <div
+                className={`latest-details-card ${latestPayment?.paymentId && latestPayment?.paymentId?.length > 0 ? 'active' : ''}`}
+                onClick={() => {
+                  if (
+                    latestPayment?.paymentId &&
+                    latestPayment?.paymentId?.length > 0
+                  ) {
+                    navigate(
+                      `${FIELD_OPS_ROUTES.PAYMENT_DETAILS}/${latestPayment.paymentId}`
+                    );
+                  }
+                }}
+              >
                 <div className="latest-details-card-header">
                   <span className="latest-details-card-header-text font-semibold">
                     Latest Payment
@@ -283,7 +301,19 @@ export const CustomerProfileScreen: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="latest-details-card">
+              <div
+                className={`latest-details-card ${latestOrder?.orderId && latestOrder?.orderId?.length > 0 ? 'active' : ''}`}
+                onClick={() => {
+                  if (
+                    latestOrder?.orderId &&
+                    latestOrder?.orderId?.length > 0
+                  ) {
+                    navigate(
+                      `${FIELD_OPS_ROUTES.ORDER_DETAILS}/${latestOrder.orderId}`
+                    );
+                  }
+                }}
+              >
                 <div className="latest-details-card-header">
                   <span className="latest-details-card-header-text font-semibold">
                     Latest Order

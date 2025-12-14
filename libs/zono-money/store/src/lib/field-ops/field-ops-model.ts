@@ -67,16 +67,19 @@ export interface FetchCustomerProfileResponse {
       invoiceNumber: string;
       totalValue: number;
       invoiceDate: string;
+      invoiceId?: string;
     };
     latestPayment: {
       paymentCode: string;
       totalValue: number;
       paymentDate: string;
+      paymentId?: string;
     };
     latestOrder: {
       orderDate: string;
       refOrderNumber: string;
       totalValue: number;
+      orderId?: string;
     };
     creditLimit: string;
     outstandingAmount: number;
