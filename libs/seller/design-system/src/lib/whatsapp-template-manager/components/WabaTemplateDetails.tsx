@@ -394,6 +394,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                     setActiveTab={setActiveTab}
                     numberOfCards={numberOfCards}
                     setNumberOfCards={setNumberOfCards}
+                    isTemplateLoading={getTemplateWithIdResponse?.isLoading}
                   />
                 ) : (
                   // </div>

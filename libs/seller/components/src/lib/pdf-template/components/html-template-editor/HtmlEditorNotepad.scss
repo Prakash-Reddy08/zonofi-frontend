@@ -66,7 +66,7 @@
     }
 
     textarea {
-      width: 97%;
+      width: 100%;
       padding: 12px 14px;
       resize: none;
       font-family: Consolas, 'Courier New', monospace;
@@ -76,6 +76,7 @@
       background: #fff;
       color: #000;
       tab-size: 2;
+      box-sizing: border-box;
     }
 
     iframe {

@@ -104,6 +104,8 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
     (component) => component.type === 'BUTTONS'
   ) as ButtonsComponent;
 
+  console.log('carouselCardComponents', carouselCardComponents, bodyComponent);
+
   const shouldHaveMinPadding = () => {
     const hasNonEmptyNonTextHeader =
       headerComponent?.format &&
@@ -401,7 +403,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
                 />
               )}
 
-              {cardFooterComponent?.text?.length > 0 ? (
+              {/* {cardFooterComponent?.text?.length > 0 ? (
                 <div className="template-preview-container-body-template-carousel-card-footer">
                   {parseBodyText(cardFooterComponent?.text)}
                 </div>
@@ -412,7 +414,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
                   fontStyle="regular"
                   fontColor="#000"
                 />
-              )}
+              )} */}
 
               {cardButtonsComponent?.buttons?.length > 0 ? (
                 <>
