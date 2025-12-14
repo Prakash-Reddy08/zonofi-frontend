@@ -131,7 +131,7 @@ export const CustomerProfileScreen: React.FC = () => {
               <div className="customer-card-details-info">
                 <div className="customer-card-details-info-text">
                   <div className="customer-card-details-info-text-name">
-                    <span className="details-heading font-bold">
+                    <span className="details-heading font-semibold">
                       {customerName}
                     </span>
                     <div className="details-tag">
@@ -147,7 +147,6 @@ export const CustomerProfileScreen: React.FC = () => {
                     </div>
                   </div>
                   <span className="customer-details-info-text-more font-regular">
-                    <PhoneIcon color="#8C8C8C" width={16} height={16} />
                     {mobileNumber +
                       ' • ' +
                       Object.entries(address)

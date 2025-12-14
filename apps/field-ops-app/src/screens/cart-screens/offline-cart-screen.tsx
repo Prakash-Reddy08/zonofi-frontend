@@ -36,6 +36,11 @@ export const OfflineCartScreen: React.FC = () => {
       headerProps={{
         title: 'Cart',
         subtitle: customerDetails?.customerName,
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
         rightIcons: [
           {
             icon: <NetworkStatus />,

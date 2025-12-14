@@ -15,8 +15,10 @@ import {
   FIELD_OPS_ROUTES,
   VirtualizedList,
   ChipFilters,
+  useNetworkContext,
 } from '@zonofi/seller-hub';
 import {
+  allCustomerCatalogDownloadStatus,
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
@@ -40,11 +42,16 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const [_, setSearchParams] = useSearchParams();
   const path = useLocation().pathname;
 
+  const { networkStatus } = useNetworkContext();
+
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const workspace = useAppSelector(getWorkspace);
   const cartData = useAppSelector(getAllCustomersCart);
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
+  );
+  const allCatalogsDownloaded = useAppSelector(
+    allCustomerCatalogDownloadStatus
   );
 
   const {
@@ -88,7 +95,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isPageLoadingRoute,
   ]);
 
-  console.log('isEmpty : ', isEmptyData, ' routesData : ', routeData);
+  console.log('allCatalogsDownloaded : ', allCatalogsDownloaded);
 
   return (
     <>
@@ -118,10 +125,16 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
               allowCustomStyle: true,
             },
             {
-              icon: <DownloadIcon color="#ffffff" />,
+              icon: (
+                <DownloadIcon
+                  color={`${networkStatus && !allCatalogsDownloaded ? '#ffffff' : '#f0f0f0'}`}
+                />
+              ),
               onPress: () => {
-                setShowCheckboxes(!showCheckboxes);
-                dispatch(clearSelectedItemIds());
+                if (networkStatus && !allCatalogsDownloaded) {
+                  setShowCheckboxes(!showCheckboxes);
+                  dispatch(clearSelectedItemIds());
+                }
               },
             },
           ],
@@ -225,6 +238,18 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             )}
           />
         )}
+        {cartData && Object?.keys(cartData)?.length !== 0 ? (
+          <div
+            className="field-ops-customers-list-cart-button font-semibold"
+            onClick={onCartClick}
+          >
+            <div className="field-ops-customers-list-cart-button-main">
+              <CartIcon />
+              <span>{Object.keys(cartData)?.length} Pending Cart(s)</span>
+              <ArrowRightIcon width={13} />
+            </div>
+          </div>
+        ) : null}
         {selectedCustomerIds?.length > 0 && (
           <div className="field-ops-customers-button">
             <CommonButton
@@ -240,22 +265,11 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
               spinnerStyle="field-ops-customers-button-view-spinner"
               loading={false}
               spinnerColor={'white'}
+              disabled={!networkStatus}
             />
           </div>
         )}
       </BaseLayout>
-      {cartData && Object?.keys(cartData)?.length !== 0 ? (
-        <div
-          className="field-ops-customers-list-cart-button font-semibold"
-          onClick={onCartClick}
-        >
-          <div className="field-ops-customers-list-cart-button-main">
-            <CartIcon />
-            <span>{Object.keys(cartData)?.length} Pending Cart(s)</span>
-            <ArrowRightIcon width={13} />
-          </div>
-        </div>
-      ) : null}
     </>
   );
 };

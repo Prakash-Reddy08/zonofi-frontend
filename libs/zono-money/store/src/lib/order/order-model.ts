@@ -1204,6 +1204,7 @@ export interface CustomerCart {
   customerCode?: string;
   poFileId?: string;
   orderAmount?: number;
+  orderId?: number;
   tax?: number;
   lines: ActiveOrderLine[];
 }

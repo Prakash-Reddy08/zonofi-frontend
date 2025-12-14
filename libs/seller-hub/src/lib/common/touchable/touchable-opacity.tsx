@@ -63,7 +63,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   return (
     <div
       ref={rippleRef}
-      className={`touchable-opacity ${className}`}
+      className={`touchable-opacity ${className} ${disabled ? 'disabled' : ''}`}
       onClick={handleClick}
       tabIndex={disabled ? -1 : 0}
       style={style}
