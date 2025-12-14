@@ -281,7 +281,11 @@ export const addTrialBalanceTags = (
   }
 };
 
-export const addStockItemTags = (xmlResponse: string, cfa?: string): string => {
+export const addStockItemTags = (
+  xmlResponse: string,
+  cfa?: string,
+  cfaCode?: string
+): string => {
   try {
     const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
     const match = dataCollectionRegex.exec(xmlResponse);
@@ -292,7 +296,8 @@ export const addStockItemTags = (xmlResponse: string, cfa?: string): string => {
       const afterData = xmlResponse.substring(dataTagEnd);
 
       const tagsToInsert = `<TYPE>STOCK_ITEMS</TYPE>
-        <CFA>${cfa || ''}</CFA>`;
+        <CFA>${cfa || ''}</CFA>
+        <CFACODE>${cfaCode || ''}</CFACODE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {
@@ -311,7 +316,8 @@ export const addLedgerTags = (
   xmlResponse: string,
   fromDate?: string,
   toDate?: string,
-  cfa?: string
+  cfa?: string,
+  cfaCode?: string
 ): string => {
   try {
     const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
@@ -341,7 +347,8 @@ export const addLedgerTags = (
       const tagsToInsert = `<TYPE>LEDGERS</TYPE>
         <FROMDATE>${formattedFromDate}</FROMDATE>
         <TODATE>${toDate}</TODATE>
-        <CFA>${cfa || ''}</CFA>`;
+        <CFA>${cfa || ''}</CFA>
+        <CFACODE>${cfaCode || ''}</CFACODE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {
@@ -356,7 +363,11 @@ export const addLedgerTags = (
   }
 };
 
-export const addVoucherTags = (xmlResponse: string, cfa?: string): string => {
+export const addVoucherTags = (
+  xmlResponse: string,
+  cfa?: string,
+  cfaCode?: string
+): string => {
   try {
     const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
     const match = dataCollectionRegex.exec(xmlResponse);
@@ -367,7 +378,8 @@ export const addVoucherTags = (xmlResponse: string, cfa?: string): string => {
       const afterData = xmlResponse.substring(dataTagEnd);
 
       const tagsToInsert = `<TYPE>VOUCHERS</TYPE>
-      <CFA>${cfa || ''}</CFA>`;
+      <CFA>${cfa || ''}</CFA>
+      <CFACODE>${cfaCode || ''}</CFACODE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {
