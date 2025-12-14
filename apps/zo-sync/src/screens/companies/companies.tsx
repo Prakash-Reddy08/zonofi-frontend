@@ -60,7 +60,7 @@ export const Companies: React.FC = () => {
     Record<string, boolean>
   >({});
   const [companyDropdownSelection, setCompanyDropdownSelection] = useState<
-    Record<string, string>
+    Record<string, { cfa: string; cfaCode: string }>
   >({});
   const workspaceId = useAppSelector(getWorkspaceId);
   const { data: cfaData, isFetching: isFetchingCfas } = useGetAllLocationsQuery(
@@ -71,25 +71,55 @@ export const Companies: React.FC = () => {
     { skip: !workspaceId }
   );
   const cfaOptions = useMemo(() => cfaData?.cfas ?? [], [cfaData]);
+  const fulfillmentLocationCodes = useMemo(
+    () => cfaData?.cfas?.map((cfa) => cfa.fulfillmentLocationCode) ?? [],
+    [cfaData]
+  );
 
   const loadSelectedCompanies = useCallback(async () => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
       const stored =
-        (preferences?.settings?.selectedCompanies as Record<string, string>) ||
-        {};
-      setCompanyDropdownSelection(stored);
+        (preferences?.settings?.selectedCompanies as
+          | Record<string, string>
+          | Record<string, { cfa: string; cfaCode: string }>) || {};
+
+      // Handle backward compatibility: convert old format (string) to new format (object)
+      const normalizedSelection: Record<
+        string,
+        { cfa: string; cfaCode: string }
+      > = {};
+      Object.keys(stored).forEach((companyName) => {
+        const value = stored[companyName];
+        if (typeof value === 'string') {
+          // Old format: just the CFA supplier name
+          // Find the CFA to get the fulfillmentLocationCode
+          const cfa = cfaOptions.find((c) => c.supplierName === value);
+          normalizedSelection[companyName] = {
+            cfa: value,
+            cfaCode: cfa?.fulfillmentLocationCode || '',
+          };
+        } else {
+          // New format: object with cfa and cfaCode
+          normalizedSelection[companyName] = value;
+        }
+      });
+
+      setCompanyDropdownSelection(normalizedSelection);
       setSelectedCompanies(
-        Object.keys(stored).reduce<Record<string, boolean>>((acc, key) => {
-          acc[key] = true;
-          return acc;
-        }, {})
+        Object.keys(normalizedSelection).reduce<Record<string, boolean>>(
+          (acc, key) => {
+            acc[key] = true;
+            return acc;
+          },
+          {}
+        )
       );
     } catch (error) {
       console.error('Error loading selected companies:', error);
     }
-  }, []);
+  }, [cfaOptions]);
 
   useEffect(() => {
     loadSelectedCompanies();
@@ -99,7 +129,9 @@ export const Companies: React.FC = () => {
     loadSelectedCompanies();
   }, [companiesList.length, loadSelectedCompanies]);
 
-  const persistSelections = async (nextSelection: Record<string, string>) => {
+  const persistSelections = async (
+    nextSelection: Record<string, { cfa: string; cfaCode: string }>
+  ) => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
@@ -403,14 +435,29 @@ export const Companies: React.FC = () => {
                           </label>
                           <select
                             id={`${checkboxId}-dropdown`}
-                            value={companyDropdownSelection[companyKey] || ''}
+                            value={
+                              companyDropdownSelection[companyKey]?.cfa || ''
+                            }
                             onChange={(e) => {
-                              const value = e.target.value;
-                              setCompanyDropdownSelection((prev) => {
-                                const next = { ...prev, [companyKey]: value };
-                                persistSelections(next);
-                                return next;
-                              });
+                              const selectedSupplierName = e.target.value;
+                              const selectedCfa = cfaOptions.find(
+                                (c) => c.supplierName === selectedSupplierName
+                              );
+                              if (selectedCfa) {
+                                setCompanyDropdownSelection((prev) => {
+                                  const next = {
+                                    ...prev,
+                                    [companyKey]: {
+                                      cfa: selectedCfa.supplierName || '',
+                                      cfaCode:
+                                        selectedCfa.fulfillmentLocationCode ||
+                                        '',
+                                    },
+                                  };
+                                  persistSelections(next);
+                                  return next;
+                                });
+                              }
                             }}
                           >
                             <option

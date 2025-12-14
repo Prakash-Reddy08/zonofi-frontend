@@ -122,12 +122,15 @@ export const TallyCustomerAPI = async ({
   // Process XML responses
   if (customersResponse) {
     customersResponse = replaceSpecialCharsForNameTags(customersResponse);
-    const cfa = pref?.settings?.selectedCompanies?.[resolvedCompanyName];
+    const cfa = pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfa;
+    const cfaCode =
+      pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfaCode;
     customersResponse = addLedgerTags(
       customersResponse,
       fiscalStartDate,
       newFromDate,
-      cfa
+      cfa,
+      cfaCode
     );
   }
 

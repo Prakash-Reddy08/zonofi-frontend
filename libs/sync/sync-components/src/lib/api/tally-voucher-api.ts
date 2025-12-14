@@ -186,16 +186,16 @@ export const TallyVoucherAPI = async ({
               vouchersResponse = await replaceXmlSpecialCharacters(
                 vouchersResponse
               );
-              const companyKey =
-                preferences?.settings?.companyNamePrev || replacedCompanyName;
               const cfaName =
-                (
-                  preferences?.settings?.selectedCompanies as Record<
-                    string,
-                    string
-                  >
-                )?.[companyKey] || '';
-              vouchersResponse = addVoucherTags(vouchersResponse, cfaName);
+                pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfa;
+              const cfaCode =
+                pref?.settings?.selectedCompanies?.[resolvedCompanyName]
+                  ?.cfaCode;
+              vouchersResponse = addVoucherTags(
+                vouchersResponse,
+                cfaName,
+                cfaCode
+              );
             }
             console.log('vouchersResponse: ', vouchersResponse);
 
@@ -454,10 +454,11 @@ export const TallyVoucherAPI = async ({
 
     if (vouchersResponse) {
       vouchersResponse = await replaceXmlSpecialCharacters(vouchersResponse);
-      const companyKey =
-        preferences?.settings?.companyNamePrev || replacedCompanyName;
-      const cfaName = pref?.settings?.selectedCompanies?.[resolvedCompanyName];
-      vouchersResponse = addVoucherTags(vouchersResponse, cfaName);
+      const cfaName =
+        pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfa;
+      const cfaCode =
+        pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfaCode;
+      vouchersResponse = addVoucherTags(vouchersResponse, cfaName, cfaCode);
       console.log('vouchersResponseAfterReplacement', vouchersResponse);
     }
 
