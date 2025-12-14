@@ -49,8 +49,13 @@
       @include flexGap(column, 12px);
       border-radius: 20px;
       padding: 16px;
-      padding-top: 12px;
-      background-color: #ffffff;
+      box-sizing: border-box;
+      background-color: #f0f0f0;
+      box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.122);
+
+      &.active {
+        background-color: #ffffff;
+      }
 
       &-details {
         @include flexGap(column, 16px);

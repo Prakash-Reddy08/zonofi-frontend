@@ -161,7 +161,9 @@ export const useInvoiceList = ({
         dispatchFilter: true,
         ...(searchKey &&
           searchKey?.length && { searchKey: debouncedSearchValue }),
-        ...(customerId && { inviteId: customerId }),
+        ...((customerId || customerIdParam) && {
+          inviteId: customerId ?? customerIdParam,
+        }),
       });
     },
     [appliedDateRange, appliedStatus, debouncedSearchValue, customerId]

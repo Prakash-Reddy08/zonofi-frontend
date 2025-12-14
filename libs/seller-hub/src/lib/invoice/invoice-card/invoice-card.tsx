@@ -10,6 +10,7 @@ import {
 } from '../../constants';
 import {
   dispatch,
+  getExtraDetails,
   getSelectedItems,
   Invoice,
   updateSelectedItemsMap,
@@ -22,7 +23,7 @@ import { getInvoiceStatus, getInvoiceStatusStyle } from '../../helper';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/forward-icon.svg';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 
 interface InvoiceCardProps {
   invoiceItem: Invoice;
@@ -49,8 +50,9 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
 }) => {
   const location = useLocation();
   const path = location.pathname;
-  console.log('path : ', path);
+  const { customerId: customerIdFromParam } = useParams();
 
+  const customerDetails = useAppSelector(getExtraDetails);
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
   const isSelected = selctedInvoiceItems.some(
     (selected) => selected.id === invoiceItem.id
@@ -108,10 +110,12 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                 ))}
               <div className="invoice-card-content-header-top-left-info">
                 <span className="invoice-card-content-header-top-left-info-issue font-semibold">
-                  {invoiceItem?.customerName}
+                  {customerIdFromParam
+                    ? invoiceItem?.docNumber
+                    : invoiceItem?.customerName}
                 </span>
                 <span className="invoice-card-content-header-top-left-info-details font-regular">
-                  {moment(invoiceItem?.invoiceDate).format('DD mmm, YY')} •{' '}
+                  {moment(invoiceItem?.invoiceDate).format('DD MMM, YY')} •{' '}
                   {invoiceItem?.docNumber}
                 </span>
               </div>
@@ -170,7 +174,13 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
               Outstanding
             </div>
             <div className="invoice-card-content__extra-details-item-value">
-              {getFormattedAmount(invoiceItem?.outStandingAmount, true)}
+              {!invoiceItem?.outStandingAmount
+                ? getFormattedAmount(
+                    (invoiceItem?.invoiceAmount ?? 0) -
+                      (invoiceItem?.paidAmount ?? 0),
+                    true
+                  )
+                : getFormattedAmount(invoiceItem?.outStandingAmount, true)}
             </div>
           </div>
           {showShare && (
