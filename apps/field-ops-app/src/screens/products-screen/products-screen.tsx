@@ -86,6 +86,11 @@ export const FieldOpsProductsScreen: React.FC = () => {
       headerProps={{
         title: 'Products',
         subtitle: orderInfo?.customerName,
+        leftIcon: {
+          onPress: () => {
+            navigate(-1);
+          },
+        },
         rightIcons: [
           {
             icon: <NetworkStatus />,
