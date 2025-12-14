@@ -14,6 +14,7 @@ import {
   SelectAllToggleInHeader,
   FIELD_OPS_ROUTES,
   VirtualizedList,
+  ChipFilters,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -63,6 +64,10 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     onCartClick,
     handleToggleSelectAll,
     handleClearSelection,
+    handleSearchCustomers,
+    showSearch,
+    setShowSearch,
+    searchProp,
   } = useFieldOpsCustomers();
 
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
@@ -136,24 +141,19 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             }),
         }}
       >
-        <div className="field-ops-customer-tabs">
-          {tabs?.map((i, idx) => {
-            return (
-              <ChipFilterItem
-                key={idx}
-                id={i.name}
-                onPress={() => {
-                  setSearchParams({ tab: i?.id.toString() });
-                  setSelectedTab(i?.id);
-                  setShowCheckboxes(false);
-                  dispatch(clearSelectedItemIds());
-                }}
-                selected={selectedTab === i?.id}
-                value={i?.name}
-              />
-            );
-          })}
-        </div>
+        {tabs && (
+          <ChipFilters
+            sections={tabs}
+            chipFilterStyles={{
+              alignSelf: 'flex-start',
+              position: 'sticky',
+              width: '100%',
+              boxSizing: 'border-box',
+              ...(showSearch && { padding: 0 }),
+            }}
+            {...(searchProp && searchProp)}
+          />
+        )}
         {isEmptyData ? (
           <EmptyStateView
             key={`${selectedTab}`}
