@@ -20,7 +20,6 @@ import { setChonkyDefaults } from 'chonky';
 import { ChonkyIconFA } from 'chonky-icon-fontawesome';
 import { i18nService } from '@zonofi/i18n';
 import { Controller } from './controller';
-import 'firebase/firestore';
 import { initializeFirestore } from 'firebase/firestore';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
