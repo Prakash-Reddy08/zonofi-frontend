@@ -167,6 +167,12 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
             },
             quantity: line?.quantity || 0,
             sequence: line?.sequence ?? 0,
+            facets:
+              line?.productVariant?.facetValues?.map((facet) => ({
+                facetName: facet?.facet?.name,
+                facetValue: facet?.code,
+                facetValueCode: facet?.code,
+              })) || [],
           });
         });
         return lines?.sort((a, b) => a?.sequence - b?.sequence);
@@ -260,6 +266,12 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
             },
             quantity: line.quantity || 0,
             sequence: line.sequence ?? 0,
+            facets:
+              line?.productVariant?.facetValues?.map((facet) => ({
+                facetName: facet?.facet?.name,
+                facetValue: facet?.code,
+                facetValueCode: facet?.code,
+              })) || [],
           });
         });
         return lines?.sort((a, b) => a?.sequence - b?.sequence);
