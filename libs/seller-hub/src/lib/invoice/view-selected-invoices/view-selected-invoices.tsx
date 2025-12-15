@@ -67,6 +67,7 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
                     dispatch(updateSelectedItemsMap(invoice));
                   }}
                   isDisable={isDisable}
+                  showShare={false}
                 />
               );
             })}

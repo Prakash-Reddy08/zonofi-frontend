@@ -114,18 +114,18 @@ export const OfflineCartScreenContent: React.FC = () => {
           quantity: i?.quantity || 1,
         };
       }) || [];
-    console.log('lines: ', lines);
-    lines &&
+    if (lines && networkStatus) {
       lines?.length > 0 &&
-      addItemToActiveOrderAPI({
-        customerId: customerId || '',
-        sellerWorkspaceId: sellerWorkspaceId,
-        lines: lines,
-      });
+        addItemToActiveOrderAPI({
+          customerId: customerId || '',
+          sellerWorkspaceId: sellerWorkspaceId,
+          lines: lines,
+        });
+    }
   };
 
   const onClickCheckout = () => {
-    if (cartData?.poFileId) {
+    if (cartData?.poFileId && networkStatus) {
       cartCheckoutAPI({
         customerId: customerId || '',
         sellerWorkspaceId: sellerWorkspaceId,
@@ -144,6 +144,7 @@ export const OfflineCartScreenContent: React.FC = () => {
           tax: Number(orderInfo?.taxAmount),
           poFileId: orderInfo?.pofileId,
           lines: orderInfo?.orderLine || [],
+          ...(orderInfo?.id && { orderId: orderInfo?.id }),
         })
       );
       dispatch(
@@ -171,13 +172,6 @@ export const OfflineCartScreenContent: React.FC = () => {
       navigate(`/customers/profile/${customerId}`);
     }
   }, [cartCheckoutAPIResponse]);
-
-  console.log(
-    'addItemToActiveOrderAPIResponse?.data: ',
-    addItemToActiveOrderAPIResponse?.data,
-    ' networkStatus : ',
-    networkStatus
-  );
 
   return (
     <div className="offline-cart-content">

@@ -38,6 +38,9 @@ const RUNTIME_CACHES = {
   CATALOGUE: 'catalogue-cache',
   INVOICE_LIST_CACHE: 'invoice-list-cache',
   INVOICE_DETAILS_CACHE: 'invoice-details-cache',
+  ORDER_LIST_CACHE: 'order-list-cache',
+  ORDER_DETAILS_CACHE: 'order-details-cache',
+  DISPATCH_NOTE_LIST_CACHE: 'dispatch-note-list-cache',
 };
 
 /* ---------------------------------------------------------
@@ -75,6 +78,9 @@ const CUSTOMER_ROUTE_LIST_PATH = '/hub/orgs/api/beat-plan/team/routes';
 const CUSTOMER_ROUTE_GROUP_MEMBERS_PATH = '/hub/orgs/api/customer-group';
 const INVOICE_LIST_PATH = '/invoiceservice/invoices';
 const INVOICE_DETAILS_PATH = '/invoiceservice/invoice';
+const ORDER_LIST_PATH = '/hub/commerce-v2/orders';
+const ORDER_DETAILS_PATH = '/hub/commerce-v2/pofiles/details';
+const DISPATCH_NOTE_LIST_PATH = '/invoiceservice/dispatch';
 
 /**
  * networkFirstApiHandler(cacheName):
@@ -185,55 +191,115 @@ registerRoute(
   networkFirstApiHandler(RUNTIME_CACHES.INVOICE_DETAILS_CACHE)
 );
 
+registerRoute(
+  ({ url, request }) =>
+    request.method === 'GET' &&
+    url.origin === API_ORIGIN &&
+    url.pathname.startsWith(DISPATCH_NOTE_LIST_PATH),
+  networkFirstApiHandler(RUNTIME_CACHES.DISPATCH_NOTE_LIST_CACHE)
+);
+
 /* ---------------------------------------------------------
- * 6. POST Catalogue API (KEEP AS-IS)
+ * 6. POST Request Runtime Caching (Generic + Scalable)
+ * --------------------------------------------------------- */
+
+/**
+ * Map of POST endpoints → cache names.
+ * Add new POST endpoints here, no logic changes needed below.
+ */
+const POST_CACHE_ROUTES = [
+  { path: CATALOGUE_PATH, cache: RUNTIME_CACHES.CATALOGUE },
+  { path: ORDER_LIST_PATH, cache: RUNTIME_CACHES.ORDER_LIST_CACHE },
+  { path: ORDER_DETAILS_PATH, cache: RUNTIME_CACHES.ORDER_DETAILS_CACHE },
+];
+
+/**
+ * Utility: Determine which POST cache route matches this request.
+ */
+function getPostCacheFor(url) {
+  for (const route of POST_CACHE_ROUTES) {
+    console.log('[SW] : Checking route with path : ', route.path, url.pathname);
+    if (url.pathname.startsWith(route.path)) {
+      console.log('[SW] : Match found for route : ', route.path, url.pathname);
+      return route.cache;
+    }
+  }
+  return null;
+}
+
+/**
+ * Utility: Generate a stable JSON hash for POST bodies.
+ */
+async function hashRequestBody(req) {
+  const bodyText = await req.clone().text();
+
+  let stable = bodyText;
+  try {
+    const json = JSON.parse(bodyText);
+    stable = JSON.stringify(json, Object.keys(json).sort());
+  } catch {
+    // Non-JSON bodies stay as-is
+  }
+
+  const buffer = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(stable)
+  );
+
+  return Array.from(new Uint8Array(buffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/**
+ * Core handler for POST caching.
+ * Behavior: NetworkFirst with hash-based cache key
+ */
+async function postCacheHandler(event, cacheName) {
+  const req = event.request;
+  const url = new URL(req.url);
+  const cache = await caches.open(cacheName);
+
+  // Create a deterministic cache key (URL + hash of sorted JSON body)
+  const hash = await hashRequestBody(req);
+  const cacheKey = new Request(url.toString() + `|body=${hash}`);
+
+  // Attempt cache fallback (NetworkFirst style)
+  try {
+    const netRes = await fetch(req);
+    if (netRes.ok) cache.put(cacheKey, netRes.clone());
+    return netRes;
+  } catch {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+    return new Response(JSON.stringify({ error: 'offline' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+}
+
+/* ---------------------------------------------------------
+ * Fetch Listener for POST Routes
  * --------------------------------------------------------- */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+
+  if (req.method !== 'POST') return;
+
   const url = new URL(req.url);
 
-  if (
-    req.method !== 'POST' ||
-    url.origin !== API_ORIGIN ||
-    !url.pathname.startsWith(CATALOGUE_PATH)
-  )
-    return;
+  console.log('[SW] : POST request receieved for route : ', url);
+  if (url.origin !== API_ORIGIN) return;
 
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(RUNTIME_CACHES.CATALOGUE);
-      const bodyText = await req.clone().text();
+  const cacheName = getPostCacheFor(url);
+  console.log('[SW] : cache extracted from request url : ', {
+    url: url,
+    cacheName,
+  });
+  if (!cacheName) return; // Not a POST route we care about
 
-      let stable = bodyText;
-      try {
-        const parsed = JSON.parse(bodyText);
-        stable = JSON.stringify(parsed, Object.keys(parsed).sort());
-      } catch {}
-
-      const hashBuffer = await crypto.subtle.digest(
-        'SHA-256',
-        new TextEncoder().encode(stable)
-      );
-      const hashHex = Array.from(new Uint8Array(hashBuffer))
-        .map((b) => b.toString(16).padStart(2, '0'))
-        .join('');
-
-      const cacheKey = new Request(url.toString() + '|body=' + hashHex);
-
-      const cached = await cache.match(cacheKey);
-      if (cached) return cached;
-
-      try {
-        const res = await fetch(req);
-        if (res.ok) cache.put(cacheKey, res.clone());
-        return res;
-      } catch {
-        return new Response(JSON.stringify({ error: 'offline' }), {
-          status: 503,
-        });
-      }
-    })()
-  );
+  event.respondWith(postCacheHandler(event, cacheName));
 });
 
 /* ---------------------------------------------------------

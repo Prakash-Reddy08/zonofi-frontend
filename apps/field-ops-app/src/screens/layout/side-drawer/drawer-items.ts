@@ -19,11 +19,11 @@ export interface DrawerItems {
 }
 
 export const FIELD_OPS_DRAWER_ITEMS: DrawerItems[] = [
-  {
-    label: 'Upload Summary',
-    icon: UploadSummaryIcon,
-    route: FIELD_OPS_ROUTES.UPLOAD,
-  },
+  // {
+  //   label: 'Upload Summary',
+  //   icon: UploadSummaryIcon,
+  //   route: FIELD_OPS_ROUTES.UPLOAD,
+  // },
   {
     label: 'Beat Plan',
     icon: CustomersIcon,

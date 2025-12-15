@@ -125,6 +125,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
+        params: { orderId: args.orderId },
       }),
     }),
     listCart: builder.query<
@@ -145,6 +146,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         url: `hub/commerce-v2/pofiles/details/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
+        params: { orderId: args.orderId },
       }),
     }),
     getOrdersLogs: builder.mutation<

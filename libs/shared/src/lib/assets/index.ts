@@ -264,6 +264,7 @@ import KebabMenuComp from './svgs/kebab-menu.svg?component';
 import ShareIcon from './svgs/share.svg';
 import ShareIconComp from './svgs/share.svg?component';
 import CloneIcon from './svgs/clone.svg';
+import CloneIconComponent from './svgs/clone-blue.svg?component';
 import CloneWhiteIcon from './svgs/copy-new.svg';
 import Copy from './svgs/copy-icon.svg';
 import copySvg from './svgs/copy-icon.svg?component';
@@ -917,6 +918,8 @@ import customerThreadIcon from './svgs/customerThread.svg';
 import searchThreadCUST from './svgs/search-thread-cust.svg';
 import EditBlackIcon from './svgs/editPencilIconBlack.svg';
 import CalendarNew from './pngs/calendar-new.png';
+import ParsingLoaderLottie from './lotties/parsing-loader.json';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -927,6 +930,7 @@ export const SHARED_LOTTIES = {
   WelcomeSplashLottie,
   DocumentScannLottie,
   GrowSetupLoaderLottie,
+  ParsingLoaderLottie,
 };
 
 export const SHARED_GIFS = {
@@ -1186,6 +1190,7 @@ export const SHARED_SVGS = {
   ArrowRightWhite,
   copySvg,
   CloneIcon: CloneIcon,
+  CloneIconComponent: CloneIconComponent,
   CloneWhiteIcon: CloneWhiteIcon,
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,

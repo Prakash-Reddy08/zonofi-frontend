@@ -64,6 +64,8 @@ export const useZoFileManager = () => {
   const [subType, setSubType] = useState<string>('');
   const [fetchKnowledgeFolder, fetchKnowledgFoldereRes] =
     useListZoFilePrefixesMutation();
+  const [fetchTemplateFolder, fetchTemplateFolderRes] =
+    useListZoFilePrefixesMutation();
   const [fetchZoFilePrefixesReq, fetchZoFilePrefixesRes] =
     useListZoFilePrefixesMutation();
   const [loadNextFilesReq, loadNextFilesRes] = useListZoFilePrefixesMutation();
@@ -93,29 +95,7 @@ export const useZoFileManager = () => {
         icon: SHARED_SVGS.LayoutTemplateIcon,
         title: 'PDF Templates',
         total: 5,
-        list: [
-          {
-            icon: SHARED_SVGS.htmlIcon,
-            title: 'dispatch_note_pdf.html',
-            onClick: () => {
-              navigate(`/admin/pdf-templates`);
-            },
-          },
-          {
-            icon: SHARED_SVGS.htmlIcon,
-            title: 'invoice_generate_pdf.html',
-            onClick: () => {
-              navigate(`/admin/pdf-templates`);
-            },
-          },
-          {
-            icon: SHARED_SVGS.htmlIcon,
-            title: 'credit_note_pdf.html',
-            onClick: () => {
-              navigate(`/admin/pdf-templates`);
-            },
-          },
-        ],
+        list: [],
         moreText: {
           text: 'Manage All Templates',
           onClick: () => {
@@ -224,6 +204,27 @@ export const useZoFileManager = () => {
       });
     }
   }, [fetchKnowledgFoldereRes]);
+
+  useEffect(() => {
+    if (fetchTemplateFolderRes?.isSuccess) {
+      const fetchTemplateFolderResList =
+        fetchTemplateFolderRes?.data?.data?.files?.slice(0, 3)?.map((each) => {
+          return {
+            icon: SHARED_SVGS.htmlIcon,
+            title: each?.name,
+            onClick: () => {
+              navigate(`/admin/pdf-templates`);
+            },
+          };
+        });
+      setFileManagerCards((prev) => {
+        const updated = [...prev];
+        updated[1].list = fetchTemplateFolderResList;
+        updated[1].total = fetchTemplateFolderRes?.data?.data?.files?.length;
+        return updated;
+      });
+    }
+  }, [fetchTemplateFolderRes]);
 
   const AddTagsAction = defineFileAction({
     id: 'add_tags',
@@ -334,6 +335,14 @@ export const useZoFileManager = () => {
       },
       body: {
         documentType: 'knowledge',
+      },
+    });
+    fetchTemplateFolder({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        documentType: 'templates',
       },
     });
   }, []);

@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { handleDownload } from '../../helper';
+import { createBlobObj, handleDownload } from '../../helper';
 import {
   ErrorVariants,
   Invoice,
@@ -9,9 +9,10 @@ import {
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useLazyGetInvoiceDetailsQuery,
   usePublishMessageMutation,
 } from '@zonofi/zono-money-store';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { MessageType } from '@zonofi/common';
 
@@ -21,9 +22,14 @@ export const useInvoiceDownload = (id?: string) => {
 
   const [sendInvoiceApi, sendInvoiceApiResponse] = usePublishMessageMutation();
 
-  const [invoiceDocBlob, setInvoiceDocBlob] = useState<Blob | null>(null);
+  const [invoiceDocBlob, setInvoiceDocBlob] = useState<Blob | null | undefined>(
+    null
+  );
   const [showSendInvoiceSuccessModal, setShowSendInvoiceSuccessModal] =
     useState<boolean>(false);
+
+  const [fetchInvoiceApi, fetchInvoiceApiResponse] =
+    useLazyGetInvoiceDetailsQuery();
 
   const handleInvoiceDownload = () => {
     if (!invoiceDocBlob) return;
@@ -92,13 +98,59 @@ export const useInvoiceDownload = (id?: string) => {
     }
   };
 
+  const updateBlobStateAndGetInvoiceBlob = useCallback(
+    async (id: string) => {
+      try {
+        const invoice = await fetchInvoiceApi({
+          invoiceId: id,
+          workspaceId: sellerWorkspaceId,
+        })?.unwrap();
+
+        let documentUrl;
+
+        if (
+          invoice?.docs &&
+          Array.isArray(invoice.docs) &&
+          invoice.docs.length > 0
+        ) {
+          const selectedDoc =
+            invoice.docs.length > 1
+              ? invoice.docs.find((doc) => doc?.subtype === 'official')
+              : invoice.docs[0];
+
+          if (selectedDoc?.url) {
+            documentUrl = selectedDoc.url;
+          }
+        }
+
+        if (!documentUrl) {
+          return undefined;
+        }
+
+        const blob = await createBlobObj(documentUrl);
+        setInvoiceDocBlob(blob);
+        return blob;
+      } catch (error) {
+        console.error('Failed to fetch invoice or create blob:', error);
+        return undefined;
+      }
+    },
+    [sellerWorkspaceId]
+  );
+
+  useEffect(() => {
+    if (id) {
+      updateBlobStateAndGetInvoiceBlob(id);
+    }
+  }, [id, sellerWorkspaceId]);
+
   return {
     invoiceDocBlob,
-    setInvoiceDocBlob,
     handleInvoiceDownload,
     sendInvoiceLoading: sendInvoiceApiResponse?.isLoading,
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
     handleSendBulkInvoice,
+    updateBlobStateAndGetInvoiceBlob,
   };
 };

@@ -79,7 +79,14 @@ export const FIELD_OPS_ROUTES = {
   OFFLINE_CART: '/cart/:customerId',
   OFFLINE_CART_LIST: '/cart',
   LEDGER_LIST: '/customers/:customerId/ledger',
+  PREVIEW_LEDGER_PDF: '/customers/:customerId/ledger/pdf',
   SEND_LEDGER: '/customers/send-ledger',
   CUSTOMER_CHECK_IN: '/customers/check-in/:customerId',
   ADD_CUSTOMER: '/customer/add',
+  CUSTOMER_PROFILE_INVOICE: '/customers/profile/:customerId/invoice',
+  CUSTOMER_PROFILE_INVOICE_DETAILS:
+    '/customers/profile/:customerId/invoice/:invoiceId',
+  CUSTOMER_PROFILE_ORDER: '/customers/profile/:customerId/order',
+  CUSTOMER_PROFILE_ORDER_DETAILS:
+    '/customers/profile/:customerId/order/:orderId',
 };

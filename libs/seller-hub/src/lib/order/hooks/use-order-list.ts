@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import moment from 'moment';
 import {
   useListOrdersMutation,
@@ -34,6 +39,7 @@ import { debounce } from 'lodash';
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { customerId: customerIdFromParam } = useParams();
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
@@ -95,9 +101,10 @@ export const useOrderList = () => {
       appState === APP_TYPE.FIELDS_OPS
         ? FIELD_OPS_ROUTES
         : SELLER_WEBAPP_ROUTES;
-    navigate(
-      `${baseRouteToNavigate.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`
-    );
+    const routeToNavigate = customerIdFromParam
+      ? `${order.poFile.id}`
+      : `${baseRouteToNavigate.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`;
+    navigate(routeToNavigate);
   };
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {
@@ -175,7 +182,13 @@ export const useOrderList = () => {
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
       const { parameterId, updateSearchValue = '' } = searchParameter!;
       fetchOrdersApi({
-        params: { workspaceId: sellerWorkspaceId },
+        params: {
+          workspaceId: sellerWorkspaceId,
+          customerId: customerId ?? undefined,
+          searchKey: searchKey ?? undefined,
+          startDate: appliedDateRange?.startDate?.toString() ?? undefined,
+          endDate: appliedDateRange?.endDate.toString() ?? undefined,
+        },
         body: {
           workspaceId: sellerWorkspaceId,
           customerId:
@@ -183,7 +196,7 @@ export const useOrderList = () => {
               ? (updateSearchValue as string)
               : customerId
                 ? customerId
-                : '',
+                : (customerIdFromParam ?? ''),
           skip: pageNo,
           sortBy: appliedFilters?.sortOptions?.field ?? 'orderPlacedAt',
           sortDirection:
@@ -217,7 +230,13 @@ export const useOrderList = () => {
         },
       });
     },
-    [appliedDateRange, statusFilter, searchParameter, customerId]
+    [
+      appliedDateRange,
+      statusFilter,
+      searchParameter,
+      customerId,
+      customerIdFromParam,
+    ]
   );
 
   const {
