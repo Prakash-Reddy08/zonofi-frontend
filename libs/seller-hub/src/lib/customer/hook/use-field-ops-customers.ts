@@ -385,12 +385,6 @@ export const useFieldOpsCustomers = () => {
     completed,
   ]);
 
-  useEffect(() => {
-    if (showSearch) {
-      handleSearchCustomers();
-    }
-  }, [showSearch, searchKey]);
-
   return {
     showCalender,
     setShowCalender,
