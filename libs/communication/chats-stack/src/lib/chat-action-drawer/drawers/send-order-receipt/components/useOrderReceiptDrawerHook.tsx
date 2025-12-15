@@ -138,7 +138,8 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
     },
     customerName: {
       name: 'Customer Name',
-      field: 'avatarNameStatus',
+      // field: 'avatarNameStatus',
+      isComponent: true,
     },
     orderedValue: {
       name: 'Net Order Value',

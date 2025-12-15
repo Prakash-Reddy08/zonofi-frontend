@@ -1,6 +1,10 @@
 import React, { useContext } from 'react';
 import { SHARED_SVGS, colors, globalStyles } from '@zonofi/shared';
-import { useAppSelector, getCurrentChannel } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getCurrentChannel,
+  getSelectedCustomerDetails,
+} from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../assets';
 import { Avatar } from '@zonofi/chats-web';
 import './trigger-bot-header.scss';
@@ -24,6 +28,13 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   onSaveChanges,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
+  const senderName =
+    selectedCustomer?.name ||
+    currentChannel?.customerName ||
+    currentChannel?.channelName ||
+    '';
 
   return (
     <div className="trigger-bot-header">
@@ -59,7 +70,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
               <GetString text={title} fontStyle="semibold" fontSize="12px" />
             ) : (
               <GetString
-                text={'trigger Bot to'}
+                text={'Trigger Bot to'}
                 fontStyle="regular"
                 fontSize="12px"
               />
@@ -68,11 +79,11 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
             {subTitle ? (
               <div className="title primary-font-regular">{subTitle}</div>
             ) : (
-              currentChannel?.channelName && (
+              senderName && (
                 <div className="customer">
                   <Avatar
                     size="mini"
-                    title={currentChannel?.channelName}
+                    title={senderName}
                     id={currentChannel?.id}
                     variant={'user'}
                   />
@@ -82,7 +93,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
                       marginLeft: -4,
                     }}
                   >
-                    {currentChannel?.channelName}
+                    {senderName}
                   </span>
                 </div>
               )

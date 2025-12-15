@@ -30,8 +30,8 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
     if (pathName.includes('/thread/groups')) {
       return selectedCustomer?.name || '';
     }
-    return channelName || '';
-  }, [currentChannel, selectedCustomer]);
+    return customerName || channelName || '';
+  }, [currentChannel, customerName, selectedCustomer]);
 
   return (
     <div className="header">

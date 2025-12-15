@@ -333,3 +333,18 @@
     background-color: rgba(0, 0, 0, 0.05) !important;
   }
 }
+
+.create-order-workbook-product-title-renderer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  &-facets {
+    font-size: 12px;
+    color: #8c8c8c;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 14px;
+    min-width: 0;
+  }
+}

@@ -96,3 +96,8 @@ export interface TripModalGroupRef {
   openClockInModal: () => void;
   openTripInfoModal: (type: TripInfoTaskType) => void;
 }
+
+export enum AppTypesEnum {
+  FIELDS_OPS = 'FIELDS_OPS',
+  SELLER_HUB = 'SELLER_HUB',
+}
