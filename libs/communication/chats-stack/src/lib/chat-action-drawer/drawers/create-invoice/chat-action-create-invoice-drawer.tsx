@@ -29,6 +29,8 @@ import {
   useLazyGetInvoiceParsedDataQuery,
   getSelectedPrincipalAccount,
   openZoeyDrawer,
+  getSelectedCustomerDetails,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { Drawer, Skeleton } from '@mui/material';
 import { ChatActionCardSkeleton } from '../../cards';
@@ -78,7 +80,8 @@ const checkIfValidFile = (file: File) => {
 
 export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
-  const { channelName, id, emojiId } = useAppSelector(getCurrentChannel) || {};
+  const { channelName, customerName, id, emojiId } =
+    useAppSelector(getCurrentChannel) || {};
   const [activeSelectOption, setActiveSelectionOption] = useState('invoice');
 
   const [view, setView] = useState<'default' | 'editLines'>('default');
@@ -115,6 +118,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
     totalAmount: string;
   }>(threadUploadInvoiceintitalProps);
 
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
@@ -135,6 +139,10 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   });
 
   const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
+
+  const senderName = useMemo(() => {
+    return selectedCustomer?.name || customerName || channelName || '';
+  }, [channelName, customerName, selectedCustomer]);
 
   const goToZoeyChat = () => {
     dispatch(closeChatActionDrawer());
@@ -381,6 +389,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
 
   const onClosePriceDrawer = () => {
     dispatch(closeChatActionDrawer());
+    dispatch(updateSelectedCustomerDetails({ id: '', name: '' }));
     setInvoiceDetails({
       ...invoiceDetails,
       orderNumbers: [],
@@ -841,12 +850,12 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                   >
                     <Avatar
                       size="mini"
-                      title={channelName}
+                      title={senderName}
                       id={id}
                       emojiId={emojiId}
                     />
                     <span style={{ fontSize: 16, color: '#1D1D22' }}>
-                      {channelName}
+                      {senderName}
                     </span>
                   </span>
                 </span>
@@ -877,7 +886,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                     </span>
                     <Avatar
                       size="x_mini"
-                      title={currentChannel?.channelName}
+                      title={senderName}
                       id={currentChannel?.id}
                       emojiId={currentChannel?.emojiId}
                       variant="user"
@@ -886,7 +895,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                       className="comms-font-size-medium sub-heading-truncate"
                       style={theme.fontConfig.semiBold}
                     >
-                      {currentChannel?.channelName}
+                      {senderName}
                     </span>
                   </div>
                 </>
