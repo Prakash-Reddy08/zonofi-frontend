@@ -100,26 +100,15 @@ export const ChatActionCreateOrderHeader: React.FC<
   };
 
   const channelTitle = useMemo(() => {
-    if (
-      currentPage === CurrentPage.THREADS &&
-      isEmpty(currentChannel?.channelName)
-    ) {
-      return currentChannel?.companyName;
-    } else if (currentPage === CurrentPage.GROUP_THREADS) {
-      return selectedCustomer?.name || '';
-    }
-    return currentPage === CurrentPage.THREADS
-      ? currentChannel?.channelName
-      : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
-          currentChannel?.customerId
-          ? currentChannel?.customerId
-          : selectedCustomer?.name || ''
-        : '';
-  }, [currentChannel, currentPage, selectedCustomer]);
+    return (
+      selectedCustomer?.name ||
+      currentChannel?.customerName ||
+      currentChannel?.channelName ||
+      currentChannel?.companyName ||
+      ''
+    );
+  }, [currentChannel, selectedCustomer]);
+
   return (
     <div className="chat-action-create-order-header">
       {imageUploadOpen ? (
