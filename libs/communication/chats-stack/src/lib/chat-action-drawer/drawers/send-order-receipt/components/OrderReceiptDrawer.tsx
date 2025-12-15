@@ -50,14 +50,14 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({
   const { theme } = React.useContext(ThemeContext);
   const renderOrderReceiptFooter = () => {
     return (
-      <div className="action-footer">
+      <div className="action-footer widthFull">
         <div className="action-bar">
-          <span className="selected-text" style={theme.fontConfig.semiBold}>
+          <span className="selected-text" style={theme.fontConfig.regular}>
             {' '}
             {`${selectedOrderIds.length} Order Selected`}
           </span>
           <button
-            style={theme.fontConfig.semiBold}
+            style={theme.fontConfig.regular}
             onClick={() => sendOrderRecipt()}
           >
             Send Order Reciept
@@ -72,9 +72,9 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({
     <div
       className="contents"
       style={{
-        padding: '16px 24px 0px 24px',
+        padding: '20px 24px',
         margin: '0px',
-        background: 'white',
+        // background: 'white',
       }}
     >
       <div
@@ -83,11 +83,15 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({
           flexDirection: 'column',
           flex: 1,
           overflow: 'hidden',
+          padding: '0',
+          background: 'white',
+          borderRadius: '12px',
+          border: '1px solid #d9d9d9',
         }}
       >
         <div
           style={{
-            padding: '0px 16px',
+            padding: '0px 0px',
             display: 'flex',
             flexDirection: 'column',
             flex: 1,
@@ -114,6 +118,7 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({
               stringInputItemOptions: [],
             }}
             heading={{ text: 'Order Receipt' }}
+            headingStyle={{ paddingLeft: '16px' }}
             pagination={{
               pageNo: pageNo,
               setPageNo: setPageNo,
