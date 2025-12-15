@@ -180,7 +180,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
           onFocus={handleGridWrapperFocus}
         >
           <AgGridReact
-            rowHeight={40}
+            rowHeight={50}
             headerHeight={40}
             ref={gridRef}
             theme={themeQuartz.withParams({
