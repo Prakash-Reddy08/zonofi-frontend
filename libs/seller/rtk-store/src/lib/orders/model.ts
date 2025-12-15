@@ -1122,6 +1122,11 @@ export interface InvoiceData {
   totalItems: number;
 }
 
+export interface OrderLineFacet {
+  facetName: string;
+  facetValue: string;
+  facetValueCode: string;
+}
 export interface POLineData {
   id: string;
   divisionName: string;
@@ -1157,6 +1162,7 @@ export interface POLineData {
   assetUrl?: string;
   assetUrls?: { redirectUrl: string; filename: string }[];
   sequence?: number;
+  facets?: OrderLineFacet[];
 }
 
 export interface PoProduct {

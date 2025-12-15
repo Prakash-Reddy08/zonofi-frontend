@@ -43,6 +43,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { QtyEditor } from '../components/qty-editor';
 import { TypeOptions } from 'react-toastify';
 import { ProductTitleEditorAutoComplete } from '../components/title-editor-autocomplete';
+import { ProductTitleRenderer } from '../components/product-title-renderer';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -591,6 +592,7 @@ export const useCreateOrderWorkbook = ({
         oldQty: 0,
         isUnmappedProduct: false,
         newPrice: 0,
+        facets: [],
       };
     });
     setDataRows(emptyLines);
@@ -672,6 +674,7 @@ export const useCreateOrderWorkbook = ({
         additionalUOM: line?.product?.additionalUOM || undefined,
         baseUOM: line?.product?.baseUOM || 'PCS',
         packSize: line?.product?.packSize || 1,
+        facets: line?.facets || [],
       };
     });
     let emptyLines: RowItem[] = Array.from(
@@ -692,6 +695,7 @@ export const useCreateOrderWorkbook = ({
         discountType: undefined,
         oldQty: 0,
         newPrice: 0,
+        facets: [],
         isUnmappedProduct: false,
       };
     });
@@ -878,6 +882,7 @@ export const useCreateOrderWorkbook = ({
           }
           return false;
         },
+        cellRenderer: ProductTitleRenderer,
         headerStyle: {
           borderRight: '1px solid #e4e8f0',
         },
