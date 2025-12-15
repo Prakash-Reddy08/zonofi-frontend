@@ -23,6 +23,7 @@ import {
   updateIsSelectedAll,
   clearSelectedItemIds,
   getSearchKey,
+  getAvailableCustomersCount,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -56,6 +57,7 @@ export const useFieldOpsCustomers = () => {
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
   const allCustomerProfilesSynced = useAppSelector(getAllCustomerProfileSynced);
+  const availableCustomersCount = useAppSelector(getAvailableCustomersCount);
   const searchKey = useAppSelector(getSearchKey);
 
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
@@ -72,6 +74,12 @@ export const useFieldOpsCustomers = () => {
   };
 
   const onClickRoute = (route: Route) => {
+    dispatch(
+      updateExtraDetails({
+        routeName: route.name,
+        routeId: route.id,
+      })
+    );
     navigate(
       `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}?tab=${1}`
     );
@@ -295,7 +303,13 @@ export const useFieldOpsCustomers = () => {
   };
 
   useEffect(() => {
-    if (selectedTab === 0 && completed && !allCustomerProfilesSynced) {
+    if (
+      selectedTab === 0 &&
+      completed &&
+      (!allCustomerProfilesSynced ||
+        (allCustomerProfilesSynced &&
+          fieldOpsCustomer?.length > availableCustomersCount))
+    ) {
       dispatch(
         addCatalogDownloadItems(
           fieldOpsCustomer?.map((customer) => customer?.id) || []
@@ -308,6 +322,7 @@ export const useFieldOpsCustomers = () => {
     allCustomerProfilesSynced,
     fieldOpsCustomer,
     isSelectedAll,
+    availableCustomersCount,
   ]);
 
   useEffect(() => {
@@ -315,7 +330,9 @@ export const useFieldOpsCustomers = () => {
       selectedTab === 0 &&
       !isPageLoading &&
       completed &&
-      !allCustomerProfilesSynced
+      (!allCustomerProfilesSynced ||
+        (allCustomerProfilesSynced &&
+          fieldOpsCustomer?.length > availableCustomersCount))
     ) {
       let fieldOpsCustomerListForProfileDownload =
         Object.entries(catalogDownloadStatusMap)
@@ -383,6 +400,7 @@ export const useFieldOpsCustomers = () => {
     allCustomerProfilesSynced,
     isPageLoading,
     completed,
+    availableCustomersCount,
   ]);
 
   return {

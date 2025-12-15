@@ -29,6 +29,7 @@ import {
   getWorkspace,
   RouteScheduleResponse,
   updateBeatPlanScheduleIds,
+  updateIsSelectedAll,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
@@ -108,6 +109,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 setShowCheckboxes(false);
                 dispatch(clearSelectedItemIds());
                 dispatch(clearSelectedItemsMap());
+                dispatch(updateIsSelectedAll(false));
               },
             },
             layout: {

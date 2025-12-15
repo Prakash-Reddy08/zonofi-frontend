@@ -6,6 +6,7 @@ import {
   TripInfoTaskType,
   useCustomerProfileScreen,
   CartIconButton,
+  useNetworkContext,
 } from '@zonofi/seller-hub';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../assets/pngs';
@@ -33,6 +34,7 @@ import { tripModalGroupRef } from '../../global-modal-ref';
 export const CustomerProfileScreen: React.FC = () => {
   const { customerId } = useParams();
   const navigate = useNavigate();
+  const { networkStatus } = useNetworkContext();
 
   const {
     address,
@@ -108,9 +110,15 @@ export const CustomerProfileScreen: React.FC = () => {
               : () => onCheckInPress?.(),
           },
           {
-            icon: <DownloadIcon color="#ffffff" />,
+            icon: (
+              <DownloadIcon
+                color={`${networkStatus ? '#ffffff' : '#f0f0f0'}`}
+              />
+            ),
             onPress: () => {
-              downloadCatalogForCustomers({ customerIds: [customerId] });
+              if (networkStatus) {
+                downloadCatalogForCustomers({ customerIds: [customerId] });
+              }
             },
           },
           {
@@ -306,7 +314,7 @@ export const CustomerProfileScreen: React.FC = () => {
                   <div className="latest-details-card-body-right">
                     <div className="latest-details-card-body-right-text">
                       <span className="heading font-semibold">
-                        Invoice Value
+                        Amount Value
                       </span>
                       <span className="description font-semibold">
                         {getFormattedAmount(latestPayment.paymentValue, true)}

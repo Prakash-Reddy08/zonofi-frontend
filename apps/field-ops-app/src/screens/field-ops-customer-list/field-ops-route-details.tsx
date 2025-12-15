@@ -17,9 +17,11 @@ import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CustomerGroupMember,
+  clearExtraDetails,
   clearSelectedItemIds,
   dispatch,
   getCustomerProfileSyncStatusForCustomer,
+  getExtraDetails,
   getSelectedItemIds,
   getWorkspace,
   useAppSelector,
@@ -30,6 +32,7 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTab = searchParams.get('selectedTab');
 
+  const customerData = useAppSelector(getExtraDetails);
   const workspace = useAppSelector(getWorkspace);
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const customerProfileDownloadStatus = useAppSelector(
@@ -48,13 +51,14 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
   return (
     <ScreenWrapper
       headerProps={{
-        title: 'Beat Plan',
-        subtitle: workspace?.user?.firstName || '',
+        title: 'Route',
+        subtitle: customerData?.routeName || '',
         leftIcon: {
           icon: SVGS.BackIcon,
           onPress: () => {
             setShowCheckboxes(false);
             dispatch(clearSelectedItemIds());
+            dispatch(clearExtraDetails());
             navigate(`${FIELD_OPS_ROUTES.CUSTOMER_LIST}?tab=1`);
             // navigate(FIELD_OPS_ROUTES.CUSTOMER_LIST);
           },

@@ -16,6 +16,8 @@ import {
   clearSelectedItemsMap,
   dispatch,
   getExtraDetails,
+  getSelectedItems,
+  updateIsSelectedAll,
   updateSelectedItemsMap,
   updateSendInvoiceType,
   useAppSelector,
@@ -25,6 +27,8 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
   const navigate = useNavigate();
 
   const { invoiceId } = useParams();
+
+  const selectedItemsMap = useAppSelector(getSelectedItems);
 
   const customerDetails = useAppSelector(getExtraDetails);
 
@@ -37,21 +41,18 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
   const [invoiceDetails, setInvoiceDetails] = useState<Invoice>();
 
   const onInvoicePress = useCallback(() => {
-    console.log(
-      'updating redux state with current invoiceDetails : ',
-      invoiceDetails
-    );
-    invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
-    updateRange(appliedDateRange);
-    navigate(FIELD_OPS_ROUTES.SEND_INVOICES);
-  }, [invoiceDetails]);
+    if (selectedItemsMap) {
+      updateRange(appliedDateRange);
+      navigate(FIELD_OPS_ROUTES.SEND_INVOICES);
+    }
+  }, [selectedItemsMap]);
 
   const onPaymentRequest = useCallback(() => {
     console.log(
       'updating redux state with current invoiceDetails : ',
       invoiceDetails
     );
-    invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
+    dispatch(updateSelectedItemsMap(invoiceDetails));
     updateRange(appliedDateRange);
     navigate(FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST);
   }, [invoiceDetails]);
