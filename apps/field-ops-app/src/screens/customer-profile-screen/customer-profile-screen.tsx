@@ -6,7 +6,7 @@ import {
   TripInfoTaskType,
   useCustomerProfileScreen,
 } from '@zonofi/seller-hub';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../assets/pngs';
 import { SVGS } from '../../assets/svgs';
 import { ScreenWrapper } from '../layout';
@@ -124,7 +124,7 @@ export const CustomerProfileScreen: React.FC = () => {
                     <span className="details-heading font-semibold">
                       {customerName}
                     </span>
-                    <div className="details-tag">
+                    {/*<div className="details-tag">
                       <img
                         src={SVGS.VisitedGreenIcon}
                         alt=""
@@ -134,7 +134,7 @@ export const CustomerProfileScreen: React.FC = () => {
                       <span className="details-tag-text font-regular">
                         Verified
                       </span>
-                    </div>
+                    </div>*/}
                   </div>
                   <span className="customer-details-info-text-more font-regular">
                     {mobileNumber +
@@ -169,8 +169,14 @@ export const CustomerProfileScreen: React.FC = () => {
                     className="data-card-header-icon"
                   />
                 </div>
-                <span className="data-card-value font-bold">
-                  {getFormattedAmount(Number(creditLimit), true)}
+                <span
+                  className={`data-card-value ${Number(creditLimit) < 0 ? 'debit' : 'credit'} font-bold`}
+                >
+                  {Number(creditLimit) < 0 ? 'DR' : 'CR'}{' '}
+                  {getCalculatedAmount(
+                    Math.abs(Number(creditLimit)).toString(),
+                    true
+                  )}
                 </span>
               </div>
               <div className="data-card">
@@ -187,8 +193,14 @@ export const CustomerProfileScreen: React.FC = () => {
                     className="data-card-header-icon"
                   />
                 </div>
-                <span className="data-card-value font-bold outstanding-value">
-                  {getFormattedAmount(outStandingAmount, true)}
+                <span
+                  className={`data-card-value ${Number(outStandingAmount) < 0 ? 'debit' : 'credit'} font-bold outstanding-value`}
+                >
+                  {Number(outStandingAmount) < 0 ? 'DR' : 'CR'}{' '}
+                  {getCalculatedAmount(
+                    Math.abs(Number(outStandingAmount)).toString(),
+                    true
+                  )}
                 </span>
               </div>
             </div>

@@ -14,6 +14,7 @@ import moment from 'moment';
 import { ReactComponent as CalendarIcon } from '@zonofi/svg-icons/calendar-icon.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
+import './field-ops-ledger-screen.scss';
 
 export const FieldOpsLedgerScreen = () => {
   const customerDetails = useAppSelector(getExtraDetails);

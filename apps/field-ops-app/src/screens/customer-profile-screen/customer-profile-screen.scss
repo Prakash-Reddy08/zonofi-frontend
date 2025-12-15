@@ -157,6 +157,14 @@
             font-size: 20px;
             color: #000000;
 
+            &.credit {
+              color: #1e855a !important;
+            }
+
+            &.debit {
+              color: #de350b !important;
+            }
+
             &.outstanding-value {
               color: #de350b;
             }
