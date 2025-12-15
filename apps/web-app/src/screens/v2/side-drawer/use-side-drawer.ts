@@ -37,17 +37,17 @@ export const useSideDrawer = () => {
         icon: SVGS.InvoiceIconOutlineBlack,
       },
       {
-        label: 'Payments',
-        onClick: () => {
-          navigate(addRequiredParams(WEBROUTES.PAYMENTS));
-          dispatch(updateIsSideDrawerOpen(false));
-        },
-        icon: SVGS.PaymentOutlineBlack,
-      },
-      {
         label: 'Ledger',
         onClick: () => {
           navigate(addRequiredParams(WEBROUTES.LEDGER));
+          dispatch(updateIsSideDrawerOpen(false));
+        },
+        icon: SVGS.LedgerOutlineBlack,
+      },
+      {
+        label: 'Payments',
+        onClick: () => {
+          navigate(addRequiredParams(WEBROUTES.PAYMENTS));
           dispatch(updateIsSideDrawerOpen(false));
         },
         icon: SVGS.PaymentOutlineBlack,

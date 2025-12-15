@@ -373,7 +373,9 @@ export const CarouselComponentWithMarkdown: React.FC<{
         hideToolbar={true}
         style={{
           width: '100%',
+          height: '100px',
           border: 'none',
+          maxHeight: '100px',
         }}
         textareaProps={{
           className: 'primary-font-regular',
@@ -391,8 +393,8 @@ export const CarouselComponentWithMarkdown: React.FC<{
             lineHeight: '20px',
             color: 'black',
             width: '100%',
-            // maxHeight: '250px',
-            height: '100%',
+            height: '100px',
+            maxHeight: '100px',
           },
           onKeyDown: (e) => handleTextAreaKeyDown(e),
           onBlur: (e) => {

@@ -15,6 +15,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ReactComponent as EmptyProduct } from '@zonofi/svg-icons/empty-product.svg';
 import { ReactComponent as OtherDetailsIcon } from '@zonofi/svg-icons/reports.svg';
+import './daybook-screen-order-details.scss';
 
 interface Tabs {
   title: string;

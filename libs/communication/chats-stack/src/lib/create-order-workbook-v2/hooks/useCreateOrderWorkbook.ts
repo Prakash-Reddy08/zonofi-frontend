@@ -43,6 +43,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { QtyEditor } from '../components/qty-editor';
 import { TypeOptions } from 'react-toastify';
 import { ProductTitleEditorAutoComplete } from '../components/title-editor-autocomplete';
+import { ProductTitleRenderer } from '../components/product-title-renderer';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -591,6 +592,7 @@ export const useCreateOrderWorkbook = ({
         oldQty: 0,
         isUnmappedProduct: false,
         newPrice: 0,
+        facets: [],
       };
     });
     setDataRows(emptyLines);
@@ -672,6 +674,7 @@ export const useCreateOrderWorkbook = ({
         additionalUOM: line?.product?.additionalUOM || undefined,
         baseUOM: line?.product?.baseUOM || 'PCS',
         packSize: line?.product?.packSize || 1,
+        facets: line?.facets || [],
       };
     });
     let emptyLines: RowItem[] = Array.from(
@@ -692,6 +695,7 @@ export const useCreateOrderWorkbook = ({
         discountType: undefined,
         oldQty: 0,
         newPrice: 0,
+        facets: [],
         isUnmappedProduct: false,
       };
     });
@@ -822,7 +826,7 @@ export const useCreateOrderWorkbook = ({
       {
         headerName: '#',
         field: 'index',
-        maxWidth: 60,
+        maxWidth: 50,
         cellRenderer: (params: ICellRendererParams<any>) =>
           (params.node.rowIndex || 0) + 1,
         cellClass: 'create-order-workbook-table-grey-text primary-font-regular',
@@ -839,6 +843,7 @@ export const useCreateOrderWorkbook = ({
           alignItems: 'center',
         },
         suppressNavigable: true,
+        resizable: false,
       },
       {
         headerName: 'Product Title',
@@ -877,6 +882,10 @@ export const useCreateOrderWorkbook = ({
           }
           return false;
         },
+        cellRenderer: ProductTitleRenderer,
+        headerStyle: {
+          borderRight: '1px solid #e4e8f0',
+        },
       },
       {
         headerName: 'Price',
@@ -900,6 +909,9 @@ export const useCreateOrderWorkbook = ({
 
           return false;
         },
+        headerStyle: {
+          borderRight: '1px solid #e4e8f0',
+        },
       },
       {
         headerName: 'Discount',
@@ -908,13 +920,16 @@ export const useCreateOrderWorkbook = ({
         cellRenderer: 'discountRenderer',
         cellStyle: { ...defaultCellStyles },
         suppressNavigable: false,
+        headerStyle: {
+          borderRight: '1px solid #e4e8f0',
+        },
       },
       {
         headerName: 'Qty',
         field: 'qty',
         editable: true,
         cellEditor: QtyEditor,
-
+        width: 120,
         cellRenderer: 'qtyDisplay',
         cellClass: 'create-order-workbook-table-input primary-font-regular',
         cellStyle: { ...defaultCellStyles },
@@ -945,11 +960,14 @@ export const useCreateOrderWorkbook = ({
 
           return false;
         },
+        headerStyle: {
+          borderRight: '1px solid #e4e8f0',
+        },
       },
       {
         headerName: 'Total',
         field: 'total',
-        flex: 1,
+        width: 120,
         valueFormatter: (params) => {
           const row = params.data;
           if (isUndefined(row?.total)) {
@@ -963,14 +981,18 @@ export const useCreateOrderWorkbook = ({
         cellClass: 'create-order-workbook-table-grey-text primary-font-regular',
         cellStyle: { ...defaultCellStyles },
         suppressNavigable: true,
+        headerStyle: {
+          borderRight: '1px solid #e4e8f0',
+        },
       },
       {
         headerName: 'Action',
         field: 'action',
-        width: 80,
+        width: 60,
         cellRenderer: 'deleteRenderer',
         cellClass: 'create-order-workbook-table-delete primary-font-regular',
         cellStyle: { ...defaultCellStyles },
+        resizable: false,
       },
     ];
   }, [isUserAllowedToEditPrice, defaultCellStyles]);

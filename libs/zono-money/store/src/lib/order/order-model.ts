@@ -402,6 +402,7 @@ export interface TrackPODetailsRequest {
     customerId?: string;
   };
   dispatchFilters?: boolean;
+  orderId?: string | number;
 }
 
 export interface OrderLogsRequest {
@@ -918,6 +919,10 @@ export interface ListOrderRequest {
   params: {
     workspaceId: string;
     customerWorkspaceId?: string;
+    customerId?: string;
+    startDate?: string;
+    endDate?: string;
+    searchKey?: string;
   };
   body: {
     workspaceId: string;
@@ -1199,6 +1204,7 @@ export interface CustomerCart {
   customerCode?: string;
   poFileId?: string;
   orderAmount?: number;
+  orderId?: number;
   tax?: number;
   lines: ActiveOrderLine[];
 }

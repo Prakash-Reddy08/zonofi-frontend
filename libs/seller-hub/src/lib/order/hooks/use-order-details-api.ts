@@ -29,11 +29,14 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
+import { AppTypesEnum } from '../../types';
 
 export const useOrderDetailsApi = ({
   orderId,
+  appType,
 }: {
   orderId: string | number | undefined;
+  appType?: AppTypesEnum;
 }) => {
   const navigate = useNavigate();
   const [lineActionType, setLineActionType] =
@@ -63,6 +66,7 @@ export const useOrderDetailsApi = ({
         sortDirection: SortDirection.ASCENDING,
         includePromotionData: true,
       },
+      orderId: (orderId as string) ?? undefined,
     });
   };
   useEffect(() => {
@@ -301,7 +305,9 @@ export const useOrderDetailsApi = ({
         orderLineId: lineItem?.orderLineId,
       })
     );
-    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
+    if (appType === AppTypesEnum.SELLER_HUB) {
+      navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
+    }
   };
 
   return {

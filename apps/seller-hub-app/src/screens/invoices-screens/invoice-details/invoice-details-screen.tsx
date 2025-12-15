@@ -68,11 +68,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
         ],
       }}
     >
-      <InvoiceDetailsScreenContent
-        updateInvoiceDetails={setInvoiceDetails}
-        invoiceDocBlob={invoiceDocBlob}
-        setInvoiceDocBlob={setInvoiceDocBlob}
-      />
+      <InvoiceDetailsScreenContent updateInvoiceDetails={setInvoiceDetails} />
       <BottomModal
         children={<SendInvoiceSuccessDrawer />}
         isVisible={showSendInvoiceSuccessModal}

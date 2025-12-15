@@ -328,7 +328,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
         selectedIntent && selectedIntent !== 'no intent'
           ? selectedIntent
           : null,
-      botCode: botCode,
+      code: botCode,
       settings: {
         whatsApp: {
           ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp ??

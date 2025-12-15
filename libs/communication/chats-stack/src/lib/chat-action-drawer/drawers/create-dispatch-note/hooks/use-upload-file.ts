@@ -250,6 +250,9 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
     if (file) {
       setUploadedFile(file);
       setIsFileUploaded(true);
+      onChange('uploadedFile', file);
+      onChange('isFileUploaded', true);
+      onChange('selectedDocType', 'Invoice');
       onChange('uri', file?.arrayBuffer().toString());
     }
   }, [file, error]);

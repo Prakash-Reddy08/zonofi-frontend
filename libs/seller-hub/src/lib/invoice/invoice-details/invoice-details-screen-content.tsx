@@ -7,21 +7,12 @@ import { InvoiceDetails } from './invoice-details';
 import { Invoice } from '@zonofi/zono-money-store';
 
 export interface InvoiceDetailsScreenContentProps {
-  invoiceDocBlob: Blob | null;
-  setInvoiceDocBlob: (blob: Blob) => void;
   updateInvoiceDetails?: (invoice: Invoice) => void;
 }
 export const InvoiceDetailsScreenContent: React.FC<
   InvoiceDetailsScreenContentProps
-> = ({
-  invoiceDocBlob,
-  setInvoiceDocBlob,
-  updateInvoiceDetails = () => {},
-}) => {
-  const { invoiceDetails, invoiceDetailsRes } = useInvoiceDetails({
-    invoiceDocBlob,
-    setInvoiceDocBlob,
-  });
+> = ({ updateInvoiceDetails = () => {} }) => {
+  const { invoiceDetails, invoiceDetailsRes } = useInvoiceDetails();
 
   useEffect(() => {
     if (invoiceDetails && updateInvoiceDetails) {
@@ -34,7 +25,7 @@ export const InvoiceDetailsScreenContent: React.FC<
   ) : (
     <div className="invoice-details-screen">
       {invoiceDetailsRes?.isSuccess && (
-        <InvoiceCard invoiceItem={invoiceDetailsRes?.data} />
+        <InvoiceCard invoiceItem={invoiceDetailsRes?.data} showShare={false} />
       )}
       {invoiceDetails && <InvoiceDetails invoiceDetails={invoiceDetails} />}
     </div>

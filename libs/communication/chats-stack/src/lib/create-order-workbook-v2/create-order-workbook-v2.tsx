@@ -11,7 +11,6 @@ import {
 import { OrderNoteDisplay } from '@zonofi/seller-design-system';
 
 import { AgGridReact } from 'ag-grid-react';
-import { QtyEditor } from './components/qty-editor';
 import { DiscountRenderer } from './components/discount-rendered';
 import { DeleteRenderer } from './components/delete-rendered';
 import { CreateOrderContext, CreateOrderWorkbookProps } from './model';
@@ -19,7 +18,7 @@ import { WorkbookHeader } from './components/workbook-header';
 import { GridReadyEvent, themeQuartz } from 'ag-grid-community';
 import { QtyDisplay } from './components/qty-display';
 import { PriceRenderer } from './components/price-renderer';
-import { ProductTitleEditorAutoComplete } from './components/title-editor-autocomplete';
+import { ParsingLoader } from './components/parsing-loader/parsing-loader';
 
 export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   callCartAPI,
@@ -156,10 +155,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
       params.api.setFocusedCell(rowIndex, 'productTitle');
     }, 150);
   }, []);
+
   if (
-    (cartAPIResponse?.isLoading &&
-      cartAPIResponse?.originalArgs?.isFirstCall) ||
-    publishToBotAPIResponse?.isLoading
+    cartAPIResponse?.isLoading &&
+    cartAPIResponse?.originalArgs?.isFirstCall
   ) {
     return <TableSkeleton columnCount={3} />;
   }
@@ -181,7 +180,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
           onFocus={handleGridWrapperFocus}
         >
           <AgGridReact
-            rowHeight={40}
+            rowHeight={50}
             headerHeight={40}
             ref={gridRef}
             theme={themeQuartz.withParams({
@@ -194,8 +193,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             context={context}
             suppressHeaderFocus={true}
             components={{
-              productTitleEditor: ProductTitleEditorAutoComplete,
-              qtyEditor: QtyEditor,
               priceEditor: PriceEditor,
               discountRenderer: DiscountRenderer,
               deleteRenderer: DeleteRenderer,
@@ -211,7 +208,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
             defaultColDef={{
               sortable: false,
               filter: false,
-              resizable: false,
+              resizable: true,
               suppressMovable: true,
             }}
           />
@@ -235,6 +232,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
           shippingAddress={shippingAddress}
         />
       )}
+      {publishToBotAPIResponse?.isLoading && <ParsingLoader />}
     </div>
   );
 };

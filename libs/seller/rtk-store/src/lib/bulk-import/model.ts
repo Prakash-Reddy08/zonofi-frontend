@@ -1326,6 +1326,7 @@ export interface GetColumnMappingStatusResponse {
     master: MasterEnum;
     isMapped: boolean;
     lastUpdatedAt?: string | null;
+    type?: string;
   }[];
 }
 

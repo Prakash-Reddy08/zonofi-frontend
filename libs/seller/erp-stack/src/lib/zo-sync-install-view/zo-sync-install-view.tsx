@@ -191,20 +191,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
       getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats
         ?.filter((item) => item.isMapped)
         ?.map((item) => {
-          let type = '';
-          switch (item.master) {
-            case MasterEnum.INVOICE_INBOUND:
-              type = 'Invoice';
-              break;
-            case MasterEnum.DISPATCH_INBOUND:
-              type = 'Dispatch';
-              break;
-            case MasterEnum.LEDGER_DETAILS:
-              type = 'payment';
-              break;
-            default:
-              break;
-          }
+          let type = item?.type;
           return {
             masterName: masterToName(item.master),
             lastUpdatedAt: item?.lastUpdatedAt
@@ -216,7 +203,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
                 style={{ width: 'max-content', border: 'none' }}
                 label={'View Mapping'}
                 onClick={() => {
-                  onOpenPdfPreview(type?.toLowerCase());
+                  onOpenPdfPreview(type || '');
                 }}
                 size="small"
                 variant="secondary"

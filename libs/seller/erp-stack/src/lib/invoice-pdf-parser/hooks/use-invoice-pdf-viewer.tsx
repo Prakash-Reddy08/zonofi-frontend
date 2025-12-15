@@ -22,7 +22,7 @@ import { zoomPlugin } from '@react-pdf-viewer/zoom';
 import { pageNavigationPlugin } from '@react-pdf-viewer/page-navigation';
 import { rotatePlugin } from '@react-pdf-viewer/rotate';
 import { useSearchParams } from 'react-router-dom';
-import { capitalize } from 'lodash';
+import { camelCase, capitalize, startCase } from 'lodash';
 
 export interface PdfDetailsOptions {
   label: string;
@@ -112,16 +112,7 @@ export const useInvoicePDFViewer = () => {
   const pageNavigationPluginInstance = pageNavigationPlugin();
   const rotatePluginInstance = rotatePlugin();
   const label = useMemo(() => {
-    switch (pdfType) {
-      case 'invoice':
-        return 'Invoice';
-      case 'dispatch':
-        return 'Dispatch Note';
-      case 'payment':
-        return 'Payment Receipt';
-      default:
-        return 'Invoice';
-    }
+    return startCase(camelCase(pdfType));
   }, [pdfType]);
   const extractTextAndHighlight = async () => {
     const newHighlights: ExtendedHighlightArea[] = highlightAreas.filter(
@@ -469,7 +460,7 @@ export const useInvoicePDFViewer = () => {
       updatePdfMappingAPIResponse?.isSuccess
     ) {
       setToastMessage({
-        message: `${capitalize(pdfType)} Field Mappings Updated Successfully`,
+        message: `${label} Field Mappings Updated Successfully`,
         type: 'success',
       });
     }

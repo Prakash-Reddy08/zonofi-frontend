@@ -95,14 +95,17 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
                   }
                 />
                 {type !== ChannelTypeEnum.CUSTOMERTHREAD && type !== 'CUST' && (
-                  <div className="avatar-icon-badge">
+                  <div className="avatar-icon-badge waha">
                     <img
                       src={
-                        channelSubType === 'THG' || channelSubType === 'BROD'
-                          ? SHARED_SVGS.ZotokCircle
-                          : ChatSVGS.WhatsappIcon
+                        channelSubType === 'THG'
+                          ? ChatSVGS.ZotokWhiteBorder
+                          : channelType === 'WAGR' && channelSubType === 'BROD'
+                            ? ChatSVGS.BroadcastWhiteBorder
+                            : ChatSVGS.WhatsappWhiteBorder
                       }
-                      alt="status"
+                      alt="waha-icon"
+                      className="waha-icon"
                     />
                   </div>
                 )}
@@ -148,7 +151,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
         {!isApp && (
           <div className="pn-header__right">
             {rightSection}
-            <span
+            {/* <span
               className="pn-header__right__button"
               onClick={() => dispatch(updateShortCut(true))}
             >
@@ -160,7 +163,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
                   width={32}
                 />
               </Tooltip>
-            </span>
+            </span> */}
 
             <span onClick={onOpenDetails} className="pn-header__right__button">
               <Tooltip title="Info">

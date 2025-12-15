@@ -61,7 +61,7 @@ export const DispatchDetails = (props: DispatchDetailsProps) => {
         </div>
       </div>
       <div className="dispatch-note-detail-box-content">
-        <CalendarIcon />
+        <CalendarIcon color="#ffffff" />
         <div className="dispatch-note-detail-box-content-text">
           <span className="dispatch-note-detail-box-content-text-label">
             Dispatch Date:{' '}
@@ -72,7 +72,7 @@ export const DispatchDetails = (props: DispatchDetailsProps) => {
         </div>
       </div>
       <div className="dispatch-note-detail-box-content">
-        <CalendarIcon />
+        <CalendarIcon color="#ffffff" />
         <div className="dispatch-note-detail-box-content-text">
           <span className="dispatch-note-detail-box-content-text-label">
             Delivery Date:{' '}
