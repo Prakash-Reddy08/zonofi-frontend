@@ -67,7 +67,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                 date={moment(ledger?.transactionDate)?.format('Do MMM')}
                 credit={ledger.creditAmount}
                 debit={ledger.debitAmount}
-                paymentId={ledger.paymentId ?? ledger?.docNumber ?? ''}
+                paymentId={ledger?.docNumber ?? ledger?.paymentId ?? ''}
                 status={ledger.transactionType}
               />
             ))}

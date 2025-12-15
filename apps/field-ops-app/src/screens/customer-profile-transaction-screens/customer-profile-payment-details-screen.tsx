@@ -1,0 +1,122 @@
+import {
+  FIELD_OPS_ROUTES,
+  NetworkStatus,
+  PaymentDetailsScreenContent,
+  PaymentStatusEnum,
+  TouchableOpacity,
+} from '@zonofi/seller-hub';
+import { ScreenWrapper } from '../layout';
+import {
+  dispatch,
+  getExtraDetails,
+  getPaymentCustomerInfo,
+  PaymentDetailsByiIdResponse,
+  PaymentDetailsState,
+  updateEditPaymentDetails,
+  updatePaymentCustomerInfo,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
+import Popup from 'reactjs-popup';
+import { useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { SVGS } from '../../assets';
+
+export const CustomerProfilePaymentDetailsScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const { paymentId } = useParams();
+
+  const customerDetails = useAppSelector(getExtraDetails);
+  const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
+
+  const [paymentInfo, setPaymentInfo] = useState<PaymentDetailsState>();
+  const [response, setResponse] = useState<PaymentDetailsByiIdResponse>();
+
+  const paymentCustInfo = useMemo(() => {
+    return {
+      paymentRefCode: String(paymentCustomerInfo?.paymentRefCode),
+      customerName: String(paymentCustomerInfo?.customerName),
+      status: String(paymentCustomerInfo?.status),
+    };
+  }, [paymentCustomerInfo]);
+
+  const toolTipAction = useMemo(
+    () => [
+      {
+        icon: SVGS.PencilIcon,
+        text: 'Edit',
+        onPress: () => {
+          dispatch(updateEditPaymentDetails(paymentInfo!));
+          dispatch(
+            updatePaymentCustomerInfo({
+              paymentRefCode: paymentCustInfo?.paymentRefCode,
+              customerName: paymentCustInfo?.customerName,
+              status: paymentCustInfo?.status,
+              createdBy: response?.createdBy,
+              inviteId: response?.inviteId,
+            })
+          );
+          navigate(`${FIELD_OPS_ROUTES.EDIT_PAYMENT}/${paymentId}`);
+        },
+      },
+    ],
+    [paymentInfo, response, paymentCustInfo]
+  );
+
+  const isPermittedToAcceptReject = useMemo(() => {
+    return response && response?.status === PaymentStatusEnum.SENT;
+  }, [response]);
+
+  return (
+    <ScreenWrapper
+      headerProps={{
+        title: 'Payment Details',
+        subtitle: customerDetails?.customerName ?? '',
+        ...(isPermittedToAcceptReject && {
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+            {
+              icon: (
+                <Popup
+                  trigger={
+                    <div className="popup-trigger">
+                      <ThreeDot color="#ffffff" />
+                    </div>
+                  }
+                  position="bottom right"
+                  closeOnDocumentClick
+                  nested
+                  arrow={false}
+                >
+                  <div className="tool-tip-view">
+                    {toolTipAction.map((item, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        className="tool-tip-view--content"
+                        onPress={item.onPress}
+                      >
+                        <img src={item.icon} alt="" />
+                        <span className="tool-tip-view--text font-semiBold">
+                          {item.text}
+                        </span>
+                      </TouchableOpacity>
+                    ))}
+                  </div>
+                </Popup>
+              ),
+            },
+          ],
+        }),
+      }}
+      disableScroll
+    >
+      <PaymentDetailsScreenContent
+        setPaymentInfo={setPaymentInfo}
+        setResponse={setResponse}
+      />
+    </ScreenWrapper>
+  );
+};
