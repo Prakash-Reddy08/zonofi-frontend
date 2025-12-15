@@ -91,11 +91,9 @@ export function applyCommonConfig(
   if (customOptions.enableBundleAnalyzer) {
     config.plugins.push(
       new BundleAnalyzerPlugin({
-        analyzerMode: customOptions.openAnalyzer ? 'server' : 'disabled', // don't open browser
-        generateStatsFile: true, // write stats.json
-        statsFilename: 'stats.json',
-        openAnalyzer: Boolean(customOptions.openAnalyzer),
-        reportFilename: `report-${appName.replace(/\s+/g, '_')}.html`,
+        analyzerMode: 'static', // Generates a static HTML file for the report
+        reportFilename: 'report.html', // Name of the report file
+        openAnalyzer: true, // Don't open the report automatically in the browser
       })
     );
   }

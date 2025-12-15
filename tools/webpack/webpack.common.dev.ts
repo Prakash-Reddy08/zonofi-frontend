@@ -24,6 +24,18 @@ export function applyDevConfig(
       )
   );
 
+  // Development specific configurations
+  config.mode = 'development';
+  config.devtool = 'eval-cheap-module-source-map';
+  config.optimization = {
+    minimize: false,
+    concatenateModules: false,
+    moduleIds: 'named',
+    runtimeChunk: false,
+    splitChunks: false,
+    emitOnErrors: true,
+  };
+
   // NOW apply base common configuration (which adds custom SVG, fonts, and babel rules)
   config = applyCommonConfig(config, `dev - ${appName}`, true, customOptions);
 

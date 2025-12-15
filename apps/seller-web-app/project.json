@@ -8,7 +8,6 @@
     "build": {
       "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/seller-web-app",
@@ -29,7 +28,7 @@
           "extractLicenses": false,
           "optimization": false,
           "sourceMap": true,
-          "vendorChunk": true,
+          "vendorChunk": false,
           "outputHashing": "none",
           "webpackConfig": "apps/seller-web-app/webpack.config.dev.ts"
         },
@@ -45,7 +44,7 @@
           "sourceMap": false,
           "namedChunks": false,
           "extractLicenses": true,
-          "vendorChunk": false,
+          "vendorChunk": true,
           "webpackConfig": "apps/seller-web-app/webpack.config.prod.ts"
         }
       }
@@ -72,7 +71,6 @@
     },
     "serve-static": {
       "executor": "@nx/react:module-federation-static-server",
-      "defaultConfiguration": "production",
       "options": {
         "serveTarget": "seller-web-app:serve"
       },
