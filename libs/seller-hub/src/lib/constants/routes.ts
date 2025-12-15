@@ -88,4 +88,6 @@ export const FIELD_OPS_ROUTES = {
   CUSTOMER_PROFILE_ORDER: '/customers/profile/:customerId/order',
   CUSTOMER_PROFILE_ORDER_DETAILS:
     '/customers/profile/:customerId/order/:orderId',
+  CUSTOMER_PROFILE_PAYMENT_DETAILS:
+    '/customers/profile/:customerId/payment/:paymentId',
 };

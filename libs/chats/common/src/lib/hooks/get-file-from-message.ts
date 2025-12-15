@@ -18,7 +18,7 @@ export const getFileFromMessage = () => {
           const response = await fetch(url);
           const blob = await response.blob();
 
-          const filename = 'cached-dispatch-note';
+          const filename = 'cached-message-file';
 
           const mimeType =
             blob.type || fallbackMimetype || 'application/octet-stream';

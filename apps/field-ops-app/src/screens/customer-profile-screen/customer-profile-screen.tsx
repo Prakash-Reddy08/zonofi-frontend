@@ -24,6 +24,7 @@ import {
   Address,
   dispatch,
   updateCustomerInfo,
+  updatePaymentCustomerInfo,
 } from '@zonofi/zono-money-store';
 import { tripModalGroupRef } from '../../global-modal-ref';
 
@@ -172,7 +173,6 @@ export const CustomerProfileScreen: React.FC = () => {
                 <span
                   className={`data-card-value ${Number(creditLimit) < 0 ? 'debit' : 'credit'} font-bold`}
                 >
-                  {Number(creditLimit) < 0 ? 'DR' : 'CR'}{' '}
                   {getCalculatedAmount(
                     Math.abs(Number(creditLimit)).toString(),
                     true
@@ -260,8 +260,16 @@ export const CustomerProfileScreen: React.FC = () => {
                     latestPayment?.paymentId &&
                     latestPayment?.paymentId?.length > 0
                   ) {
+                    dispatch(
+                      updatePaymentCustomerInfo({
+                        customerName: customerName,
+                      })
+                    );
                     navigate(
-                      `${FIELD_OPS_ROUTES.PAYMENT_DETAILS}/${latestPayment.paymentId}`
+                      FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT_DETAILS.replace(
+                        ':customerId',
+                        customerId ?? ''
+                      ).replace(':paymentId', latestPayment.paymentId ?? '')
                     );
                   }
                 }}
@@ -342,7 +350,7 @@ export const CustomerProfileScreen: React.FC = () => {
                     <div className="latest-details-card-body-right-text">
                       <span className="heading font-semibold">Order Value</span>
                       <span className="description font-semibold">
-                        {getFormattedAmount(latestOrder.totalValue, true)}
+                        {getFormattedAmount(latestOrder.totalValue)}
                       </span>
                     </div>
                     <img src={SVGS.ArrowRight} alt="" />
