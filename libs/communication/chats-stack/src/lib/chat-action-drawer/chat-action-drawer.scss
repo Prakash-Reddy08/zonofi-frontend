@@ -28,7 +28,7 @@
       flex-direction: column;
       align-items: stretch;
       width: 90%;
-      gap: 6px;
+      gap: 4px;
 
       .heading {
         font-size: 12px;
@@ -40,6 +40,7 @@
         flex-direction: row;
         align-items: center;
         color: var(--chat--light__color--1);
+        gap: 6px;
 
         .sub-heading-order-number {
           text-wrap: nowrap;
@@ -108,6 +109,7 @@
         padding: 10px;
         align-items: center;
         background-color: #fff;
+        border: 1px solid #d9d9d9;
 
         .icon {
           margin-right: 10px;

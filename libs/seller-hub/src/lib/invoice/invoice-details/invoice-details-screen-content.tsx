@@ -4,7 +4,11 @@ import { useInvoiceDetails } from '../hooks';
 import { ListSkeleton } from '../../components';
 import { InvoiceCard } from '../invoice-card';
 import { InvoiceDetails } from './invoice-details';
-import { Invoice } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  Invoice,
+  updateSelectedItemsMap,
+} from '@zonofi/zono-money-store';
 
 export interface InvoiceDetailsScreenContentProps {
   updateInvoiceDetails?: (invoice: Invoice) => void;
@@ -15,10 +19,11 @@ export const InvoiceDetailsScreenContent: React.FC<
   const { invoiceDetails, invoiceDetailsRes } = useInvoiceDetails();
 
   useEffect(() => {
-    if (invoiceDetails && updateInvoiceDetails) {
-      updateInvoiceDetails(invoiceDetails);
+    if (invoiceDetailsRes?.isSuccess && invoiceDetailsRes?.data) {
+      updateInvoiceDetails(invoiceDetailsRes?.data);
+      dispatch(updateSelectedItemsMap(invoiceDetailsRes?.data));
     }
-  }, [invoiceDetails]);
+  }, [invoiceDetailsRes]);
 
   return invoiceDetailsRes?.isLoading ? (
     <ListSkeleton />
@@ -27,7 +32,9 @@ export const InvoiceDetailsScreenContent: React.FC<
       {invoiceDetailsRes?.isSuccess && (
         <InvoiceCard invoiceItem={invoiceDetailsRes?.data} showShare={false} />
       )}
-      {invoiceDetails && <InvoiceDetails invoiceDetails={invoiceDetails} />}
+      {invoiceDetailsRes?.data && (
+        <InvoiceDetails invoiceDetails={invoiceDetailsRes?.data} />
+      )}
     </div>
   );
 };

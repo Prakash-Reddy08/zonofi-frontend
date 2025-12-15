@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './field-ops-customer-list.scss';
 import {
   SVGS,
@@ -29,6 +29,7 @@ import {
   getWorkspace,
   RouteScheduleResponse,
   updateBeatPlanScheduleIds,
+  updateIsSelectedAll,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
@@ -36,7 +37,7 @@ import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 import { ReactComponent as ArrowRightIcon } from '@zonofi/svg-icons/arrow_right.svg';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 export const FieldOpsCustomerListScreen: React.FC = () => {
   const path = useLocation().pathname;
@@ -70,7 +71,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     onCartClick,
     handleToggleSelectAll,
     handleClearSelection,
-    handleSearchCustomers,
     showSearch,
     setShowSearch,
     searchProp,
@@ -94,8 +94,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isPageLoadingRoute,
   ]);
 
-  console.log('allCatalogsDownloaded : ', allCatalogsDownloaded);
-
   return (
     <>
       <BaseLayout
@@ -111,6 +109,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 setShowCheckboxes(false);
                 dispatch(clearSelectedItemIds());
                 dispatch(clearSelectedItemsMap());
+                dispatch(updateIsSelectedAll(false));
               },
             },
             layout: {
@@ -142,15 +141,15 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           childrenClassName: `field-ops-customers-list  ${path.includes(FIELD_OPS_ROUTES.ROUTE_DETAILS.replace(':routeId', '')) ? 'normal-padding' : 'bottom-padding'}`,
         }}
         filterProps={{
-          ...(selectedTab === 0 &&
-            showCheckboxes && {
-              selectCheckbox: (
-                <SelectAllToggleInHeader
-                  handleToggleSelectAll={handleToggleSelectAll}
-                  handleClearSelection={handleClearSelection}
-                />
-              ),
-            }),
+          ...(showCheckboxes && {
+            selectCheckbox: (
+              <SelectAllToggleInHeader
+                handleToggleSelectAll={handleToggleSelectAll}
+                handleClearSelection={handleClearSelection}
+                selectedTab={selectedTab}
+              />
+            ),
+          }),
         }}
       >
         {tabs && (

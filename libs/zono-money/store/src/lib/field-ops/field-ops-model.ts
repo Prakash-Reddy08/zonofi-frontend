@@ -79,7 +79,7 @@ export interface FetchCustomerProfileResponse {
       orderDate: string;
       refOrderNumber: string;
       totalValue: number;
-      pofileId?: string;
+      pofileid?: string;
     };
     creditLimit: string;
     outstandingAmount: number;

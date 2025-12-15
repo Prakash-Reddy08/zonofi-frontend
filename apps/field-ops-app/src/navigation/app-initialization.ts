@@ -85,8 +85,6 @@ export const useAppInitialization = () => {
     customerId: searchParams.get('customerId'),
   };
 
-  console.log('rerendering app useAppInitialization: ');
-
   const handleUserAuthentication = useCallback(async () => {
     try {
       const workspaces = await fetchWorkspaces().unwrap();

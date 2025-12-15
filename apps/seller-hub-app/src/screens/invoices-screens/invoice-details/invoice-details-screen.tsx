@@ -17,6 +17,7 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
+  updateSelectedItemsMap,
   updateSendInvoiceType,
 } from '@zonofi/zono-money-store';
 
@@ -25,8 +26,6 @@ export const InvoiceDetailsScreen: React.FC = () => {
   const { invoiceId } = useParams();
 
   const {
-    invoiceDocBlob,
-    setInvoiceDocBlob,
     handleInvoiceDownload,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
@@ -39,6 +38,9 @@ export const InvoiceDetailsScreen: React.FC = () => {
 
   const onInvoicePress = useCallback(() => {
     updateRange(appliedDateRange);
+    if (invoiceDetails) {
+      dispatch(updateSelectedItemsMap(invoiceDetails));
+    }
     handleSendBulkInvoice();
   }, [invoiceDetails]);
 
