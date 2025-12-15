@@ -47,7 +47,10 @@ export const FieldOpsLedgerScreen = () => {
         title: 'Ledger',
         subtitle: customerDetails?.customerName ?? '',
         rightIcons: [
-          { icon: <CalendarIcon />, onPress: () => setShowCalendar(true) },
+          {
+            icon: <CalendarIcon color="#ffffff" />,
+            onPress: () => setShowCalendar(true),
+          },
           {
             icon: <DownloadIcon color="#ffffff" />,
             onPress: () => {
