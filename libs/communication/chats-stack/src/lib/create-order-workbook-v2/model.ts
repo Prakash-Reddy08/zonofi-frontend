@@ -1,5 +1,6 @@
 import {
   DiscountType,
+  OrderLineFacet,
   OtherAdditionState,
   POLineData,
   SelectedLine,
@@ -30,6 +31,7 @@ export interface RowItem {
   baseUOM?: string;
   additionalUOM?: string;
   packSize?: number;
+  facets?: OrderLineFacet[];
 }
 
 export interface CreateOrderWorkbookProps {
