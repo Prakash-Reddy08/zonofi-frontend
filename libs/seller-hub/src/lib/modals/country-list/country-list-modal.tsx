@@ -1,12 +1,12 @@
-import SwipeableDrawer from '@mui/material/SwipeableDrawer';
+import { useState } from 'react';
 import Box from '@mui/system/Box';
-import './country-list-modal.scss';
 import TextField from '@mui/material/TextField';
 import { SVGS } from '@zonofi/seller-hub/assets';
-import { useState } from 'react';
 import { COUNTRIES_DATA, CountryObject } from '@zonofi/i18n';
 import { Divider } from '@zonofi/seller-hub/components';
 import { TouchableOpacity } from '@zonofi/seller-hub/common';
+import SwipeableDrawer from '@mui/material/SwipeableDrawer';
+import './country-list-modal.scss';
 
 interface CountryListModalProps {
   open: boolean;
@@ -23,7 +23,6 @@ const commonSx = {
     fontWeight: 500,
     zIndex: 0,
   },
-
   '& .MuiOutlinedInput-root': {
     height: '40px',
     alignItems: 'center',
