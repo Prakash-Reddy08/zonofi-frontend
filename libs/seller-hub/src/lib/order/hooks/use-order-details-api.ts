@@ -29,7 +29,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
-import { AppTypesEnum } from '@zonofi/seller-hub/types';
+import { AppTypesEnum } from '../../types';
 
 export const useOrderDetailsApi = ({
   orderId,

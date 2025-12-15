@@ -28,7 +28,7 @@ import { TouchableOpacity } from '../../common';
 import { DiscountModal } from '../discount-modal';
 import { useScroll } from '../../hooks';
 import './order-details-screen-content.scss';
-import { AppTypesEnum } from '@zonofi/seller-hub/types';
+import { AppTypesEnum } from '../../types';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
