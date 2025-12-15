@@ -21,7 +21,7 @@ export const ShortCutKeyBoardBanner: FC = () => {
         </span>
 
         {/* CTRL + F2 */}
-        <span className="shortcut-keyboard-banner-f2-action primary-font-regular">
+        {/* <span className="shortcut-keyboard-banner-f2-action primary-font-regular">
           <ChatSVGS.ctrlIcon />
           <b>CTRL +</b>
           <span style={{ display: 'flex', alignContent: 'center' }}>
@@ -31,7 +31,7 @@ export const ShortCutKeyBoardBanner: FC = () => {
           <span className="primary-font-regular">
             To <b>Create Order</b>
           </span>
-        </span>
+        </span> */}
 
         {/* Tab */}
         <span className="shortcut-keyboard-banner-each">
