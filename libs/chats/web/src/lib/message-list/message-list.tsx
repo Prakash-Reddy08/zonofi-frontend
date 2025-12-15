@@ -74,6 +74,21 @@ export const MessageList: React.FC<MessageListProps> = ({
 
   const chatActionDrawer = useAppSelector(getChatActionDrawer);
   const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
+
+  // State declarations
+  const [focusedMessage, setFocusedMessage] = useState<string | number | null>(
+    null
+  );
+  const [loadMore, setLoadMore] = useState(false);
+  const [loadMoreGroupMessages, setLoadMoreGroupMessages] = useState(false);
+  const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
+
+  // Refs
+  const lastItemRef = useRef<HTMLDivElement>(null);
+  const lastGroupMessageItemRef = useRef<HTMLDivElement>(null);
+  const firstGroupMessageItemRef = useRef<HTMLDivElement>(null);
+
+  // Compute allMessages - MUST BE BEFORE scrollToItem
   const allMessages: (string | MessageEnvelope)[] = useMemo(() => {
     if (showGroupMessages) {
       const gMsgs = groupMessagesByDay(messages);
@@ -93,17 +108,6 @@ export const MessageList: React.FC<MessageListProps> = ({
   }, [messages, showGroupMessages, groupedMessages]);
 
   showGroupMessages && console.log(allMessages);
-
-  const lastItemRef = useRef<HTMLDivElement>(null);
-  const lastGroupMessageItemRef = useRef<HTMLDivElement>(null);
-  const firstGroupMessageItemRef = useRef<HTMLDivElement>(null);
-
-  const [loadMore, setLoadMore] = useState(false);
-  const [loadMoreGroupMessages, setLoadMoreGroupMessages] = useState(false);
-  const [focusedMessage, setFocusedMessage] = useState<string | number | null>(
-    null
-  );
-  const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
 
   const scrollToItem = useCallback(
     (key: string) => {
@@ -141,37 +145,257 @@ export const MessageList: React.FC<MessageListProps> = ({
         console.warn('Message element not found in DOM, skipping scroll');
       }
     },
-    [showGroupMessages, allMessages]
+    [showGroupMessages, allMessages, listRefGroupMessages, listRef]
   );
 
-  const scrollToItemGroupMessage = useCallback((dataKey: string | null) => {
-    if (listRefGroupMessages && listRefGroupMessages?.current) {
-      const messageElement = listRefGroupMessages?.current?.querySelector(
-        `[data-key="${dataKey}"]`
-      ) as HTMLElement | null;
-      console.log(
-        'MessageElementInGroup : ',
-        messageElement,
-        ' dataKey : ',
-        dataKey
-      );
-      if (messageElement) {
-        const parent = listRefGroupMessages.current;
+  const scrollToItemGroupMessage = useCallback(
+    (dataKey: string | null) => {
+      if (listRefGroupMessages && listRefGroupMessages?.current) {
+        const messageElement = listRefGroupMessages?.current?.querySelector(
+          `[data-key="${dataKey}"]`
+        ) as HTMLElement | null;
+        console.log(
+          'MessageElementInGroup : ',
+          messageElement,
+          ' dataKey : ',
+          dataKey
+        );
+        if (messageElement) {
+          const parent = listRefGroupMessages.current;
 
-        // New behavior: Scroll messageElement to center
-        const parentHeight = parent.clientHeight;
-        const messageElementTop = messageElement.offsetTop;
-        const messageElementHeight = messageElement.clientHeight;
+          // New behavior: Scroll messageElement to center
+          const parentHeight = parent.clientHeight;
+          const messageElementTop = messageElement.offsetTop;
+          const messageElementHeight = messageElement.clientHeight;
 
-        const scrollPosition =
-          messageElementTop - parentHeight / 2 + messageElementHeight / 2;
-        parent.scrollTo({
-          top: scrollPosition,
-          behavior: 'smooth',
-        });
+          const scrollPosition =
+            messageElementTop - parentHeight / 2 + messageElementHeight / 2;
+          parent.scrollTo({
+            top: scrollPosition,
+            behavior: 'smooth',
+          });
+        }
       }
+    },
+    [listRefGroupMessages]
+  );
+
+  const scrollToBottom = useCallback(() => {
+    const ref = listRef;
+    if (ref?.current && !showGroupMessages) {
+      const { scrollHeight } = ref.current;
+      ref.current?.scrollTo({
+        top: scrollHeight,
+        behavior: 'smooth',
+      });
+      toBottom();
     }
-  }, []);
+  }, [toBottom, listRef, showGroupMessages]);
+
+  // Keyboard navigation - MUST BE AFTER allMessages, scrollToItem, and focusedMessage
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Check if we're in the message list area
+      const messageListElement = showGroupMessages
+        ? listRefGroupMessages?.current
+        : listRef?.current;
+
+      if (!messageListElement) return;
+
+      // Only handle if focus is within the message list or if no input is focused
+      const activeElement = document.activeElement;
+      const isInputFocused =
+        activeElement?.tagName === 'INPUT' ||
+        activeElement?.tagName === 'TEXTAREA';
+
+      if (isInputFocused) return; // Don't interfere with input fields
+
+      // Handle Arrow Down - Navigate to next message
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        navigateToPreviousMessage();
+      }
+
+      // Handle Arrow Up - Navigate to previous message
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        navigateToNextMessage();
+      }
+
+      // Handle Tab navigation for template buttons
+      if (e.key === 'Tab' && focusedMessage) {
+        e.preventDefault(); // Prevent default Tab behavior
+
+        const ref = showGroupMessages ? listRefGroupMessages : listRef;
+        const focusedElement = ref?.current?.querySelector(
+          `[data-key="${focusedMessage}"]`
+        ) as HTMLElement | null;
+
+        if (focusedElement) {
+          // Get all clickable buttons in the message
+          const buttons = Array.from(
+            focusedElement.querySelectorAll('button.system-button, button')
+          ).filter(
+            (btn) => !btn.hasAttribute('disabled')
+          ) as HTMLButtonElement[];
+
+          if (buttons.length > 0) {
+            if (e.shiftKey) {
+              // Shift+Tab - Navigate to top (first) template button
+              console.log('Navigating to top template button');
+              buttons[0].click();
+            } else {
+              // Tab - Navigate to bottom (last) template button
+              console.log('Navigating to bottom template button');
+              buttons[buttons.length - 1].click();
+            }
+          } else {
+            console.log('No clickable buttons found in focused message');
+          }
+        }
+      }
+
+      // Handle Enter key to click first template button
+      if (e.key === 'Enter' && focusedMessage) {
+        e.preventDefault();
+        const ref = showGroupMessages ? listRefGroupMessages : listRef;
+        const focusedElement = ref?.current?.querySelector(
+          `[data-key="${focusedMessage}"]`
+        ) as HTMLElement | null;
+
+        if (focusedElement) {
+          // Find the first clickable button in the message (system button or template button)
+          const button = focusedElement.querySelector(
+            'button.system-button, button'
+          ) as HTMLButtonElement | null;
+
+          if (button && !button.disabled) {
+            console.log('Clicking button for message:', focusedMessage);
+            button.click();
+          } else {
+            console.log('No clickable button found in focused message');
+          }
+        }
+      }
+    };
+
+    const getFirstVisibleMessage = () => {
+      const ref = showGroupMessages ? listRefGroupMessages : listRef;
+      if (!ref?.current) return null;
+
+      const container = ref.current;
+      const containerRect = container.getBoundingClientRect();
+
+      // Find first message that's at least 50% visible
+      for (let i = 0; i < allMessages.length; i++) {
+        const msg = allMessages[i];
+        if (typeof msg === 'object') {
+          const msgElement = container.querySelector(
+            `[data-key="${msg?.message?._id}"]`
+          ) as HTMLElement;
+
+          if (msgElement) {
+            const msgRect = msgElement.getBoundingClientRect();
+            const visibleHeight =
+              Math.min(msgRect.bottom, containerRect.bottom) -
+              Math.max(msgRect.top, containerRect.top);
+            const msgHeight = msgRect.height;
+
+            // If at least 50% visible
+            if (visibleHeight > msgHeight * 0.5) {
+              return msg?.message?._id || null;
+            }
+          }
+        }
+      }
+      return null;
+    };
+
+    const navigateToNextMessage = () => {
+      let currentIndex = -1;
+
+      // If no message is focused, start from first visible message
+      if (!focusedMessage) {
+        const firstVisible = getFirstVisibleMessage();
+        if (firstVisible) {
+          currentIndex = allMessages.findIndex(
+            (msg) =>
+              typeof msg === 'object' && msg?.message?._id === firstVisible
+          );
+        } else {
+          // If can't find visible, start from first message
+          currentIndex = -1;
+        }
+      } else {
+        currentIndex = allMessages.findIndex(
+          (msg) =>
+            typeof msg === 'object' && msg?.message?._id === focusedMessage
+        );
+      }
+
+      // Find next non-string message
+      for (let i = currentIndex + 1; i < allMessages.length; i++) {
+        const nextMsg = allMessages[i];
+        if (typeof nextMsg === 'object') {
+          setFocusedMessage(nextMsg?.message?._id || null);
+          scrollToItem(nextMsg?.message?._id || '');
+          return;
+        }
+      }
+
+      // If reached end, do nothing or loop to beginning
+      console.log('Reached last message');
+    };
+
+    const navigateToPreviousMessage = () => {
+      let currentIndex = -1;
+
+      // If no message is focused, start from first visible message
+      if (!focusedMessage) {
+        const firstVisible = getFirstVisibleMessage();
+        if (firstVisible) {
+          currentIndex = allMessages.findIndex(
+            (msg) =>
+              typeof msg === 'object' && msg?.message?._id === firstVisible
+          );
+        } else {
+          // If can't find visible, start from last message
+          currentIndex = allMessages.length;
+        }
+      } else {
+        currentIndex = allMessages.findIndex(
+          (msg) =>
+            typeof msg === 'object' && msg?.message?._id === focusedMessage
+        );
+      }
+
+      // Find previous non-string message
+      for (let i = currentIndex - 1; i >= 0; i--) {
+        const prevMsg = allMessages[i];
+        if (typeof prevMsg === 'object') {
+          setFocusedMessage(prevMsg?.message?._id || null);
+          scrollToItem(prevMsg?.message?._id || '');
+          return;
+        }
+      }
+
+      // If reached beginning, do nothing or loop to end
+      console.log('Reached first message');
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [
+    allMessages,
+    focusedMessage,
+    showGroupMessages,
+    scrollToItem,
+    listRef,
+    listRefGroupMessages,
+  ]);
 
   useEffect(() => {
     const fetchMoreHistory = async () => {
@@ -230,18 +454,6 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   };
 
-  const scrollToBottom = useCallback(() => {
-    const ref = listRef;
-    if (ref?.current && !showGroupMessages) {
-      const { scrollHeight } = ref.current;
-      ref.current?.scrollTo({
-        top: scrollHeight,
-        behavior: 'smooth',
-      });
-      toBottom();
-    }
-  }, [toBottom]);
-
   useEffect(() => {
     if (goToBottom) scrollToBottom();
     if (prevChannelId !== channelId) scrollToBottom();
@@ -265,7 +477,7 @@ export const MessageList: React.FC<MessageListProps> = ({
         setLoadMoreGroupMessages(false);
       })();
     }
-  }, [loadMoreGroupMessages, fetchingGroupMessages]);
+  }, [loadMoreGroupMessages, fetchingGroupMessages, fetchGroupMessagesHistory]);
 
   // Only trigger auto-load if handleScroll cannot trigger (i.e., no scroll possible)
   useEffect(() => {
@@ -287,7 +499,7 @@ export const MessageList: React.FC<MessageListProps> = ({
         setLoadMore(true);
       }
     }
-  }, [messages, showGroupMessages, fetchingMessages, loadMore]);
+  }, [messages, showGroupMessages, fetchingMessages, loadMore, allMessages]);
 
   return (
     <div className="pn-msg-list">
