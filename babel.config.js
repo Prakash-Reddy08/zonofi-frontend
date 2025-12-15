@@ -8,20 +8,8 @@ module.exports = function (api) {
         {
           runtime: 'automatic',
           loose: true,
-          useBuiltIns: 'usage',
         },
       ],
-      [
-        '@babel/preset-env',
-        {
-          useBuiltIns: 'entry',
-          loose: true,
-          shippedProposals: true,
-          corejs: 3,
-        },
-      ],
-      // Remove this line - it conflicts with @nx/react/babel
-      // '@babel/preset-react',
       '@babel/preset-flow',
     ],
     plugins: [
@@ -37,13 +25,11 @@ module.exports = function (api) {
           },
         },
       ],
+
       ['@babel/plugin-proposal-private-methods', { loose: true }],
-      ['@babel/plugin-transform-private-methods', { loose: true }],
       ['@babel/plugin-proposal-private-property-in-object', { loose: true }],
       ['@babel/plugin-proposal-class-properties', { loose: true }],
-      // Remove this line - it conflicts with the automatic runtime
-      // ['@babel/plugin-transform-react-jsx', { loose: true }],
-      ['@babel/plugin-proposal-export-default-from', { loose: true }],
+      ['@babel/plugin-proposal-export-default-from'],
       ['@babel/plugin-proposal-object-rest-spread'],
     ],
   };
