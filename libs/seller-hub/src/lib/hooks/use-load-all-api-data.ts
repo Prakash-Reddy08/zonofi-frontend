@@ -4,6 +4,7 @@ import { PaginationMeta } from '../types';
 import { uniqBy } from 'lodash';
 import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
+import { SearchPath, useDebouncedOfflineSearch } from '../hooks';
 
 interface UseLoadAllApiDataProps<T> {
   fetchDataApiCall: (params: { pageNo: number; maxPageSize: number }) => void;
@@ -14,6 +15,8 @@ interface UseLoadAllApiDataProps<T> {
   maxPageSize: number;
   dependencies?: any[];
   paginationMeta?: PaginationMeta;
+  searchText?: string;
+  searchPaths?: SearchPath<T>[];
 }
 
 export const useLoadAllApiData = <T>({
@@ -25,6 +28,8 @@ export const useLoadAllApiData = <T>({
   maxPageSize,
   dependencies = [],
   paginationMeta,
+  searchText,
+  searchPaths,
 }: UseLoadAllApiDataProps<T>) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [data, setData] = useState<T[]>([]);
@@ -82,8 +87,15 @@ export const useLoadAllApiData = <T>({
     setIsPageLoading(false);
   };
 
-  return {
+  const searchedData = useDebouncedOfflineSearch<T>({
     data,
+    search: searchText ?? '',
+    paths: searchPaths ?? [],
+  });
+
+  return {
+    data: searchedData,
+    raw: data,
     isPageLoading,
     resetAll,
     completed,
