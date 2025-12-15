@@ -5,6 +5,7 @@ import {
   TripCheckOutModal,
   TripInfoTaskType,
   useCustomerProfileScreen,
+  CartIconButton,
 } from '@zonofi/seller-hub';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../assets/pngs';
@@ -24,6 +25,7 @@ import {
   Address,
   dispatch,
   updateCustomerInfo,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { tripModalGroupRef } from '../../global-modal-ref';
 
@@ -109,6 +111,10 @@ export const CustomerProfileScreen: React.FC = () => {
             onPress: () => {
               downloadCatalogForCustomers({ customerIds: [customerId] });
             },
+          },
+          {
+            icon: <CartIconButton customerId={customerId} />,
+            allowCustomStyle: true,
           },
         ],
       }}
