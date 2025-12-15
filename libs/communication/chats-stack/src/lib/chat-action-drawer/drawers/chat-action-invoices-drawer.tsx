@@ -291,6 +291,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
               <AllInclusiveTable
                 columns={columns}
                 data={getRowCellDataMap(listOptions ?? [])}
+                wrapperClassName="fixActionColumn order-data-table orderReceipt"
               />
             )}
           </>
@@ -300,6 +301,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(selectedOptions ?? [])}
+            wrapperClassName="fixActionColumn order-data-table orderReceipt"
           />
         );
       default:
@@ -311,13 +313,13 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     switch (view) {
       case 'search':
         return (
-          <div className="action-footer">
+          <div className="action-footer widthFull">
             <div className="action-bar">
-              <span className="selected-text" style={theme.fontConfig.semiBold}>
+              <span className="selected-text" style={theme.fontConfig.regular}>
                 {`${selectedOptions.length} Invoices Selected`}
               </span>
               <button
-                style={theme.fontConfig.semiBold}
+                style={theme.fontConfig.regular}
                 onClick={() => updateView('review')}
               >
                 Review and Send
@@ -328,13 +330,13 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         );
       case 'review':
         return (
-          <div className="action-footer">
+          <div className="action-footer widthFull">
             <div className="action-bar">
-              <span className="selected-text" style={theme.fontConfig.semiBold}>
+              <span className="selected-text" style={theme.fontConfig.regular}>
                 {`${selectedOptions.length} Selected`}
               </span>
               <button
-                style={theme.fontConfig.semiBold}
+                style={theme.fontConfig.regular}
                 onClick={() => {
                   if (!isLockedCustomer) {
                     publishMessage(MessageType.INVOICE_LIST, messageData);
@@ -524,9 +526,11 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           }}
         />
         <div className="divider" />
-        <div className="contents">
+        <div className="contents" style={{ padding: '0 24px 20px', margin: 0 }}>
           {renderTopSection()}
-          <div className="list-container">{renderTable()}</div>
+          <div className="list-container" style={{ marginBottom: 0 }}>
+            {renderTable()}
+          </div>
           {selectedOptions.length > 0 && renderFooter()}
         </div>
       </div>
