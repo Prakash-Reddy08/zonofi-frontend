@@ -20,8 +20,8 @@ import {
   updateItemInCart,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
-import { useLoadAllApiData } from '../../hooks';
-import { debounce, isEmpty } from 'lodash';
+import { FilterConfig, useLoadAllApiData } from '../../hooks';
+import { isEmpty, isNil } from 'lodash';
 import { useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
 import {
@@ -170,6 +170,32 @@ export const useCustomerProductListForCart = () => {
     );
   }, [getProductsListApiResponse?.data?.products]);
 
+  const categoryCodes = useMemo(
+    () => selectedCategories?.map((i) => i?.categoryCode).filter(Boolean),
+    [selectedCategories]
+  );
+
+  const filterParams: FilterConfig<ProductVariant>[] = useMemo(
+    () => [
+      {
+        type: 'array-object',
+        field: 'segments',
+        matchOn: 'segmentId',
+        values:
+          isNil(selectedSegment) || isEmpty(selectedSegment)
+            ? []
+            : [selectedSegment],
+      },
+      {
+        type: 'array-object',
+        field: 'categories',
+        matchOn: 'categoryCode',
+        values: categoryCodes,
+      },
+    ],
+    [selectedSegment, categoryCodes]
+  );
+
   const {
     data: productsData,
     resetAll,
@@ -180,7 +206,7 @@ export const useCustomerProductListForCart = () => {
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
     maxPageSize: 200,
-    dependencies: [selectedCategories, appliedFilters, selectedSegment],
+    dependencies: [appliedFilters],
     isError: getProductsListApiResponse.isError,
     paginationMeta: {
       startRecord: getProductsListApiResponse?.data?.startRecord || 0,
@@ -189,6 +215,7 @@ export const useCustomerProductListForCart = () => {
     },
     searchText: searchKey,
     searchPaths: ['name'],
+    filters: filterParams,
   });
 
   const onAddProductToCart = (product: ProductVariant) => {

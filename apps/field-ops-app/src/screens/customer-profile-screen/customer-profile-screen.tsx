@@ -134,7 +134,7 @@ export const CustomerProfileScreen: React.FC = () => {
                     <span className="details-heading font-semibold">
                       {customerName}
                     </span>
-                    <div className="details-tag">
+                    {/*<div className="details-tag">
                       <img
                         src={SVGS.VisitedGreenIcon}
                         alt=""
@@ -144,7 +144,7 @@ export const CustomerProfileScreen: React.FC = () => {
                       <span className="details-tag-text font-regular">
                         Verified
                       </span>
-                    </div>
+                    </div>*/}
                   </div>
                   <span className="customer-details-info-text-more font-regular">
                     {mobileNumber +

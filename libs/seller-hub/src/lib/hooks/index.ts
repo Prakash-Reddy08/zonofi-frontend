@@ -14,3 +14,4 @@ export * from './use-clock-in';
 export * from './use-current-location';
 export * from './use-sync-offline-check-events';
 export * from './use-debounced-offline-search';
+export * from './use-offline-filter';
