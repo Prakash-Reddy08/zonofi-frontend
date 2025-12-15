@@ -59,12 +59,10 @@ export const formatChannelMetaData = (
   const customerName = customer_name;
   const companyName = getCompanyName(customer_companyName, seller);
   const threadTags =
-    type === 'customerthread'
-      ? tags
+    type === 'issuethread'
+      ? getIssueTagList(issueStatus)
+      : tags
         ? getCustomerTagList(tags)
-        : []
-      : type === 'issuethread'
-        ? getIssueTagList(issueStatus)
         : [];
 
   const channelData = {
