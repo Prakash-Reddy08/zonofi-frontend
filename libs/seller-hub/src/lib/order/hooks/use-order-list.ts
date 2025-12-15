@@ -79,6 +79,7 @@ export const useOrderList = () => {
       ![
         SELLER_WEBAPP_ROUTES.ORDERS_LIST,
         FIELD_OPS_ROUTES.ORDERS_LIST,
+        FIELD_OPS_ROUTES.CUSTOMER_PROFILE_ORDER,
       ].includes(pathname) &&
       status !== statusMap[lastPath as string]?.[0]
     ) {
@@ -86,7 +87,10 @@ export const useOrderList = () => {
         appState === APP_TYPE.FIELDS_OPS
           ? FIELD_OPS_ROUTES
           : SELLER_WEBAPP_ROUTES;
-      navigate(baseRouteToNavigateTo.ORDERS_LIST);
+      const fullRouteToNavigateTo = customerIdFromParam
+        ? undefined
+        : baseRouteToNavigateTo.ORDERS_LIST;
+      fullRouteToNavigateTo && navigate(fullRouteToNavigateTo);
     }
   };
 
