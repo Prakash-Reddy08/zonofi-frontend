@@ -28,6 +28,7 @@ import { TouchableOpacity } from '../../common';
 import { DiscountModal } from '../discount-modal';
 import { useScroll } from '../../hooks';
 import './order-details-screen-content.scss';
+import { AppTypesEnum } from '@zonofi/seller-hub/types';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
@@ -58,7 +59,10 @@ export const OrderDetailsScreenContent: React.FC<
     onApplyDiscount,
     onReplacePress,
     isLoading,
-  } = useOrderDetailsApi({ orderId: orderId });
+  } = useOrderDetailsApi({
+    orderId: orderId,
+    appType: AppTypesEnum.FIELDS_OPS,
+  });
 
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showOrderSummary, setShowOrderSummary] = useState(false);

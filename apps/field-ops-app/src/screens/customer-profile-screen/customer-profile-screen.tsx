@@ -118,16 +118,6 @@ export const CustomerProfileScreen: React.FC = () => {
         <div className="customer-profile-screen-body">
           <div className="customer-card">
             <div className="customer-card-details">
-              <div className="customer-card-details-more">
-                <img
-                  src={SVGS.TopRated}
-                  alt=""
-                  className="customer-card-details-more-icon"
-                />
-                <span className="customer-card-details-more-text font-semibold">
-                  Top order valued customer
-                </span>
-              </div>
               <div className="customer-card-details-info">
                 <div className="customer-card-details-info-text">
                   <div className="customer-card-details-info-text-name">
