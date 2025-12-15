@@ -93,43 +93,46 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     switch (status) {
       case PaymentCodes.All_Payments:
         return getTag(
-          'All PAYMENTS',
+          'All Payments',
           theme.orderStatusTags.submitted.backgroundColor,
           theme.orderStatusTags.submitted.text
         );
       case PaymentCodes.Cancelled:
         return getTag(
-          'CANCELLED',
+          'Cancelled',
           theme.orderStatusTags.cancelled.backgroundColor,
           theme.orderStatusTags.cancelled.text
         );
       case PaymentCodes.PartiallyPaid:
         return getTag(
-          'PARTIALLY PAID',
+          'Partially Paid',
           theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
+          // theme.orderStatusTags.waiting.text
+          '#734D00'
         );
       case PaymentCodes.OverDue:
         return getTag(
-          'OVER DUE',
+          'Over Due',
           theme.orderStatusTags.cancelled.backgroundColor,
           theme.orderStatusTags.cancelled.text
         );
       case PaymentCodes.Paid:
         return getTag(
-          'PAID',
+          'Paid',
           theme.orderStatusTags.submitted.backgroundColor,
           theme.orderStatusTags.submitted.text
         );
       case PaymentCodes.Pending:
         return getTag(
-          'PENDING',
-          theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
+          'Pending',
+          // theme.orderStatusTags.waiting.backgroundColor,
+          '#FCEBE7',
+          // theme.orderStatusTags.waiting.text
+          '#631805'
         );
       case PaymentCodes.UnPaid:
         return getTag(
-          'UN PAID',
+          'Un Paid',
           theme.orderStatusTags.waiting.backgroundColor,
           theme.orderStatusTags.waiting.text
         );
@@ -143,10 +146,10 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
       style={{
         backgroundColor: background,
         borderColor: 'transparent',
-        borderRadius: 5,
+        borderRadius: 4,
         color: color,
-        fontSize: 11,
-        padding: '3px 6px',
+        fontSize: 12,
+        padding: '4px 8px',
         ...theme.fontConfig.regular,
       }}
     >
