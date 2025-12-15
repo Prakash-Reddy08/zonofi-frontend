@@ -117,7 +117,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
               usingBaseLayout: selectedCustomerIds?.length === 0,
             },
           }),
-          subtitle: workspace?.user?.firstName || '',
+          subtitle: 'Today',
           rightIcons: [
             {
               icon: <NetworkStatus />,
