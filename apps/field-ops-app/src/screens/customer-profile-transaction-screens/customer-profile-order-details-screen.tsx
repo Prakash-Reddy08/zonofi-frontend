@@ -15,6 +15,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
+import './customer-profile-order-details-screen.scss';
 
 interface Tabs {
   title: string;
@@ -76,10 +77,10 @@ export const CustomerProfileOrderDetailsScreen: React.FC = () => {
   ];
 
   const renderTabs = (tabs?: Tabs[]) => (
-    <div className="order-details-tabs">
+    <div className="customer-profile-order-details-tabs">
       {tabs?.map((tab, idx) => (
         <div
-          className={`order-details-tabs-tab ${
+          className={`customer-profile-order-details-tabs-tab ${
             selectedTab === idx ? 'active' : ''
           }`}
           onClick={() => setSelectedTab(idx)}
@@ -87,7 +88,7 @@ export const CustomerProfileOrderDetailsScreen: React.FC = () => {
         >
           {tab.icon}
           <span
-            className={`order-details-tabs-tab-text font-semibold ${
+            className={`customer-profile-order-details-tabs-tab-text font-semibold ${
               selectedTab === idx ? 'active' : ''
             }`}
           >
@@ -119,6 +120,7 @@ export const CustomerProfileOrderDetailsScreen: React.FC = () => {
         ],
       }}
       disableScroll
+      tabs={renderTabs(tabs)}
     >
       <OrderDetailsScreenContent
         selectedTab={selectedTab}

@@ -42,7 +42,10 @@ export const paymentSlice = createSlice({
   initialState: initialPaymentDataState,
   reducers: {
     updatePaymentCustomerInfo: (state, action: PayloadAction<any>) => {
-      state.paymentCustomerInfo = action.payload;
+      state.paymentCustomerInfo = {
+        ...state.paymentCustomerInfo,
+        ...action.payload,
+      };
     },
     updateEditPaymentDetails: (
       state,
