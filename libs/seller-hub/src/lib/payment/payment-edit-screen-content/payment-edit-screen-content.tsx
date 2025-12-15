@@ -194,6 +194,7 @@ export const PaymentEditScreenContent: React.FC<
                     dispatch(updateSelectedItemsMap(item))
                   }
                   isDisable
+                  showShare={false}
                 />
               ))}
             </div>

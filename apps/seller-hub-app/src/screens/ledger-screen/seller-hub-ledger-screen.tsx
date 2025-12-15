@@ -38,13 +38,10 @@ export const SellerHubLedgerViewScreen = () => {
     applyNewDateRange,
     onDownloadLedger,
     chips,
-    pdfBlob,
     pdfFile,
   } = useLedgerList();
 
   const { resetRange } = useUrlDateRange();
-
-  console.log('pdfBlob, pdfFile : ', pdfBlob, pdfFile);
 
   return (
     <ScreenWrapper

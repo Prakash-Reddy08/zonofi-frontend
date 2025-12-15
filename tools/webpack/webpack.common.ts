@@ -180,17 +180,6 @@ export function createBabelRule(
       !/\/@react-native\/assets-registry\//.test(content),
     use: [
       {
-        loader: 'thread-loader',
-        options: {
-          workers: os.cpus().length - 1, // Leave one CPU free, max 4 workers
-          workerParallelJobs: 2000, // Reduce parallel jobs
-          poolTimeout: 10000, // Increase timeout
-          poolParallelJobs: 300, // Reduce parallel jobs
-          poolRespawn: false,
-          workerNodeArgs: ['--max-old-space-size=16384'],
-        },
-      },
-      {
         loader: 'babel-loader',
         options: {
           cacheDirectory: true,

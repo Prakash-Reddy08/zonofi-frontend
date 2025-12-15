@@ -22,7 +22,6 @@ import {
   getPaymentTemplateParams,
 } from './generate-tempate';
 import { isEmpty } from 'lodash';
-import { TemplateComponentsMap } from '../constants';
 
 const extractSubtype = (url: any): string => {
   if (typeof url === 'object') url = url?.[0]?.url;
@@ -201,21 +200,6 @@ export const handleDataBasedTemplates = (
 
   if (templateName === 'unknown' && !isEmpty(text)) {
     return { template: getUnknownTemplate(text) };
-  }
-
-  if (templateName) {
-    const TemplateParamsMap = createTemplateParamsMap(
-      data,
-      sellerName,
-      channelName,
-      media
-    );
-    const params = TemplateParamsMap[templateName];
-    const components = TemplateComponentsMap[templateName];
-
-    return {
-      template: { [templateName]: { params, components } },
-    };
   }
 
   return null;

@@ -14,6 +14,7 @@ import { ZoInputText } from '@zonofi/zo-components';
 import { useOuterClick } from '@zonofi/shared';
 import { CustomToolbar } from './custom-toolbar';
 import { debounce } from 'lodash';
+import _ from 'lodash';
 
 const variableOptions = [
   { name: 'Customer Contact Name', value: 'customer_contact_name' },
@@ -46,6 +47,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   removeBodyExample: (exampleIndex: number) => void;
   screen?: 'edit' | 'view' | 'add';
   activeTab?: number;
+  isCard?: boolean;
 }> = ({
   isComponentDisabled,
   handleTextChange,
@@ -54,6 +56,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   removeBodyExample,
   screen,
   activeTab,
+  isCard = false,
 }) => {
   const templateLanguage = useAppSelector(getTemplateLanguage);
   const components = useAppSelector(getTemplateComponents);
@@ -323,34 +326,48 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   };
 
+  // Keep the latest handleTextChange without forcing re-runs of the debounced effect.
+  const handleTextChangeRef = React.useRef(handleTextChange);
   useEffect(() => {
-    if (
-      markdownValue !==
-      (foundComponentBody && 'text' in foundComponentBody
-        ? foundComponentBody?.text
-        : '')
-    ) {
-      const debounceTextChange = debounce((value: string) => {
-        handleTextChange(ComponentTypeEnum.BODY, value);
-      }, 600);
+    handleTextChangeRef.current = handleTextChange;
+  }, [handleTextChange]);
 
-      debounceTextChange(markdownValue);
-    }
+  // Debounce template body updates after the initial hydration to avoid
+  // redundant re-renders caused by upstream component changes.
+  useEffect(() => {
+    console.log('markdownValue', isInitialMount.current, markdownValue);
+    if (isInitialMount.current) return undefined;
+    const debounceTextChange = debounce((value: string) => {
+      handleTextChangeRef.current(ComponentTypeEnum.BODY, value);
+    }, 600);
+    console.log('markdownValue', markdownValue);
+    debounceTextChange(markdownValue);
+    return () => debounceTextChange.cancel?.();
   }, [markdownValue]);
 
+  // Hydrate the markdown value once from the fetched template body.
   useEffect(() => {
-    if (
-      (screen === 'edit' || screen === 'view') &&
+    const shouldHydrate =
+      (screen === 'edit' || screen === 'view' || screen === 'add') &&
       markdownValue?.length === 0 &&
       foundComponentBody &&
       'text' in foundComponentBody &&
-      foundComponentBody.text.length &&
-      isInitialMount.current
-    ) {
+      isInitialMount.current;
+
+    if (shouldHydrate) {
       setMarkdownValue(foundComponentBody.text);
       isInitialMount.current = false;
     }
-  }, [foundComponentBody]);
+
+    console.log(
+      'shouldHydrate',
+      shouldHydrate,
+      screen,
+      markdownValue?.length === 0,
+      foundComponentBody,
+      isInitialMount.current
+    );
+  }, [screen, foundComponentBody?.text]);
 
   useEffect(() => {
     const variables = examples.map((ex) => {
@@ -371,6 +388,8 @@ export const BodyComponentWithMarkdown: React.FC<{
   font-family: 'Segoe-UI-VF', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji', system-ui, -apple-system, sans-serif;
 `;
 
+  console.log('activeTab', activeTab, isCard);
+
   const renderMDEditor = () => {
     return (
       <MDEditor
@@ -384,6 +403,7 @@ export const BodyComponentWithMarkdown: React.FC<{
         style={{
           width: '100%',
           border: 'none',
+          maxHeight: '100px',
         }}
         textareaProps={{
           className: 'primary-font-regular',
@@ -436,27 +456,52 @@ export const BodyComponentWithMarkdown: React.FC<{
           lineHeight: '22px',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '2px',
-            alignItems: 'flex-start',
-          }}
-        >
-          <span
-            className="primary-font-semibold"
-            style={{ fontSize: '16px', lineHeight: '22px' }}
+        {activeTab === 0 || isCard ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '2px',
+              alignItems: 'flex-start',
+            }}
           >
-            Body
-          </span>
-          <span
-            style={{ fontSize: '14px', lineHeight: '20px', color: '#8c8c8c' }}
+            <span
+              className="primary-font-semibold"
+              style={{ fontSize: '16px', lineHeight: '22px' }}
+            >
+              Body
+            </span>
+            <span
+              style={{ fontSize: '14px', lineHeight: '20px', color: '#8c8c8c' }}
+            >
+              Enter the text for your message in the language that you've
+              selected. Use markdown formatting and variables as needed.
+            </span>
+          </div>
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '2px',
+              alignItems: 'flex-start',
+            }}
           >
-            Enter the text for your message in the language that you've
-            selected. Use markdown formatting and variables as needed.
-          </span>
-        </div>
+            <span
+              className="primary-font-semibold"
+              style={{ fontSize: '16px', lineHeight: '22px' }}
+            >
+              Main Message
+            </span>
+            <span
+              style={{ fontSize: '14px', lineHeight: '20px', color: '#8c8c8c' }}
+            >
+              Set the context for your carousel — highlight offers, products, or
+              updates.
+            </span>
+          </div>
+        )}
+
         <div
           style={{
             display: 'flex',
@@ -668,12 +713,14 @@ export const BodyComponentWithMarkdown: React.FC<{
             className="primary-font-regular"
           >
             {
-              (activeTab === 0 ? variableOptions : productVariableOptions || [])
-                ?.length
+              (activeTab === 0 || !isCard
+                ? variableOptions
+                : productVariableOptions || []
+              )?.length
             }{' '}
             Variables
           </ListItem>
-          {(activeTab === 0
+          {(activeTab === 0 || !isCard
             ? variableOptions
             : productVariableOptions || []
           )?.map((option) => (

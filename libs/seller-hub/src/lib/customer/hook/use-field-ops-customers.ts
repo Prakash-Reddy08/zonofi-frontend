@@ -22,24 +22,32 @@ import {
   getIsSelectedAll,
   updateIsSelectedAll,
   clearSelectedItemIds,
+  getSearchKey,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../../constants';
 import { useNotificationToast } from '../../notification';
-import { DisplayNotificationObject } from '../../types';
+import { ChipFilterSection, DisplayNotificationObject } from '../../types';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 import { customApiQueue } from '../../helper/request-queue';
+import { debounce } from 'lodash';
+import { searchComponents } from '@zonofi/seller-hub/components/search/search';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const paramTab = Number(searchParams?.get('tab'));
-  const [showCalender, setShowCalender] = useState(false);
-  const [showCheckboxes, setShowCheckboxes] = useState(false);
+
+  const [showCalender, setShowCalender] = useState<boolean>(false);
+  const [showCheckboxes, setShowCheckboxes] = useState<boolean>(false);
   const [selectedTab, setSelectedTab] = useState<number>(paramTab || 0);
+  const [showSearch, setShowSearch] = useState<boolean>(false);
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
+  const [searchResults, setSearchResults] = useState<
+    FieldOpsCustomerListData[] | RouteScheduleResponse[]
+  >([]);
 
   const { onShowToast, onCloseToast } = useNotificationToast();
 
@@ -48,6 +56,7 @@ export const useFieldOpsCustomers = () => {
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
   const allCustomerProfilesSynced = useAppSelector(getAllCustomerProfileSynced);
+  const searchKey = useAppSelector(getSearchKey);
 
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
     useLazyGetBeatPlanCustomerListQuery();
@@ -173,23 +182,46 @@ export const useFieldOpsCustomers = () => {
     [getFieldOpsCustomerListResponse?.data?.data]
   );
 
+  const searchConfig = useMemo(
+    () => ({
+      enabled: showSearch,
+      onSearchAction: () => {
+        setShowSearch(false);
+      },
+    }),
+    [showSearch]
+  );
+
+  const searchProp = {
+    search: searchComponents({ searchConfig, setShowSearch }),
+  };
+
   const memoizedRouteList = useMemo(
     () => getFieldOpsRouteListAPIResponse?.data ?? [],
     [getFieldOpsRouteListAPIResponse?.data]
   );
 
-  const tabs: { id: number; name: string }[] = useMemo(
+  const tabs: ChipFilterSection[] = useMemo(
     () => [
       {
-        id: 0,
-        name: 'All Customers',
-      },
-      {
-        id: 1,
-        name: 'Sort By Route',
+        items: [
+          {
+            id: '0',
+            value: 'All Customers',
+            selected: selectedTab === 0,
+          },
+          {
+            id: '1',
+            value: 'Sort By Route',
+            selected: selectedTab === 1,
+          },
+        ],
+        onItemPress: ({ id }: { id: string }) => {
+          setSelectedTab(Number(id));
+        },
       },
     ],
-    []
+    [selectedTab]
   );
 
   const {
@@ -258,6 +290,67 @@ export const useFieldOpsCustomers = () => {
     dispatch(clearSelectedItemIds());
     setShowCheckboxes(false);
   };
+
+  function normalize(str = '') {
+    return str.toLowerCase().trim();
+  }
+
+  function seqMatch(text: string, pattern: string): boolean {
+    text = normalize(text);
+    pattern = normalize(pattern);
+
+    let ti = 0;
+    let pi = 0;
+
+    while (ti < text.length && pi < pattern.length) {
+      if (text[ti] === pattern[pi]) {
+        pi++;
+      }
+      ti++;
+    }
+    return pi === pattern.length; // all pattern chars found in order
+  }
+
+  function matchText(text = '', query = '') {
+    const t = normalize(text);
+    const q = normalize(query);
+
+    if (!t || !q) return false;
+
+    // Split into words: allow search like "ram kum"
+    const parts = q.split(/\s+/);
+
+    console.log('parts : ', parts, t, q);
+
+    // Every part must have its sequence inside the text
+    return parts.every((p) => seqMatch(t, p));
+  }
+
+  const handleSearchCustomers = useCallback(
+    debounce(() => {
+      if (!showSearch || !searchKey) return;
+
+      const q = searchKey;
+
+      if (selectedTab === 0) {
+        setSearchResults(
+          (fieldOpsCustomer || []).filter((c) =>
+            matchText(c?.name?.toString() ?? '', q)
+          )
+        );
+      }
+
+      if (selectedTab === 1) {
+        console.log('setting route date : ', q);
+        setSearchResults(
+          (routeData || []).filter((r) =>
+            matchText(r?.route?.name?.toString() ?? '', q)
+          )
+        );
+      }
+    }, 300),
+    [searchKey, showSearch, fieldOpsCustomer, routeData, selectedTab]
+  );
 
   useEffect(() => {
     if (selectedTab === 0 && completed && !allCustomerProfilesSynced) {
@@ -350,12 +443,21 @@ export const useFieldOpsCustomers = () => {
     completed,
   ]);
 
+  useEffect(() => {
+    if (showSearch) {
+      handleSearchCustomers();
+    }
+  }, [showSearch, searchKey]);
+
   return {
     showCalender,
     setShowCalender,
     handleSelect,
     applyNewDateRange,
-    fieldOpsCustomer,
+    fieldOpsCustomer:
+      showSearch && selectedTab === 0 && searchKey?.length > 0
+        ? (searchResults as FieldOpsCustomerListData[])
+        : fieldOpsCustomer,
     isPageLoading,
     fetchFieldOpsCustomerList,
     setDateRangeSelection,
@@ -372,12 +474,19 @@ export const useFieldOpsCustomers = () => {
     tabs,
     onClickCustomer,
     onSelectItem,
-    routeData,
+    routeData:
+      showSearch && selectedTab === 1 && searchKey?.length > 0
+        ? (searchResults as RouteScheduleResponse[])
+        : routeData,
     isPageLoadingRoute,
     onClickRoute,
     onCartClick,
     displayNotification,
     handleToggleSelectAll,
     handleClearSelection,
+    showSearch,
+    setShowSearch,
+    handleSearchCustomers,
+    searchProp,
   };
 };

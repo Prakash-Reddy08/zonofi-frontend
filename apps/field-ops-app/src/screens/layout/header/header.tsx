@@ -9,6 +9,7 @@ import {
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
+import { ReactComponent as HamburgerMenu } from '@zonofi/svg-icons/hamburger-menu.svg';
 import {
   clearExtraDetails,
   dispatch,
@@ -91,12 +92,13 @@ export const Header: React.FC<HeaderProps> = ({
   const renderLeftIcon = () => {
     if (usingBaseLayout && workspaceInfo) {
       return (
-        <Avatar
-          profileUrl={workspaceInfo.profilePic}
-          id={workspaceInfo.id}
-          title={workspaceInfo.spaceName}
-          size={36}
-        />
+        // <Avatar
+        //   profileUrl={workspaceInfo.profilePic}
+        //   id={workspaceInfo.id}
+        //   title={workspaceInfo.spaceName}
+        //   size={36}
+        // />
+        <HamburgerMenu width={24} height={24} />
       );
     }
 

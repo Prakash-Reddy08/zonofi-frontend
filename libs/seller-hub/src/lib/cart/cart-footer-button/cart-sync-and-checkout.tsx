@@ -23,8 +23,11 @@ export const CartSyncAndCheckout: React.FC<CartSyncAndCheckoutProps> = ({
     <div className="offline-cart-button-section">
       <div className="offline-cart-button-section-checkout">
         <button
-          className="offline-cart-button-section-checkout-button font-bold"
+          className={`offline-cart-button-section-checkout-button ${
+            !networkStatus ? 'disabled' : ''
+          } font-bold`}
           onClick={onClickCheckout}
+          disabled={!networkStatus}
         >
           {cartCheckoutAPIResponse?.isLoading ? (
             <CircularProgress size={20} style={{ color: '#fff' }} />
@@ -47,10 +50,9 @@ export const CartSyncAndCheckout: React.FC<CartSyncAndCheckoutProps> = ({
         aria-disabled={addItemToActiveOrderAPIResponse?.isLoading}
       >
         <button
-          className={`offline-cart-button-section-sync-button ${
-            !isSynced && networkStatus ? '' : 'disabled'
-          } font-bold`}
+          className={`offline-cart-button-section-sync-button ${!networkStatus ? 'disabled' : ''} font-bold`}
           onClick={onClickSync}
+          disabled={!networkStatus}
         >
           {addItemToActiveOrderAPIResponse?.isLoading ? (
             <CircularProgress size={20} style={{ color: '#fff' }} />

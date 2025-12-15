@@ -1,5 +1,6 @@
 import {
   FIELD_OPS_ROUTES,
+  handleShare,
   InvoiceActions,
   InvoiceDetailsScreenContent,
   NetworkStatus,
@@ -11,8 +12,13 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ScreenWrapper } from '../layout';
 import {
   Invoice,
+  clearSelectedItemIds,
+  clearSelectedItemsMap,
   dispatch,
+  getExtraDetails,
   updateSelectedItemsMap,
+  updateSendInvoiceType,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 export const DaybookScreenInvoiceDetails: React.FC = () => {
@@ -20,8 +26,11 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
 
   const { invoiceId } = useParams();
 
-  const { invoiceDocBlob, setInvoiceDocBlob, handleInvoiceDownload } =
-    useInvoiceDownload(invoiceId!);
+  const customerDetails = useAppSelector(getExtraDetails);
+
+  const { invoiceDocBlob, handleInvoiceDownload } = useInvoiceDownload(
+    invoiceId!
+  );
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
@@ -51,7 +60,14 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Invoice Details',
-
+        leftIcon: {
+          onPress: () => {
+            dispatch(clearSelectedItemsMap());
+            dispatch(clearSelectedItemIds());
+            dispatch(updateSendInvoiceType(''));
+            navigate(-1);
+          },
+        },
         rightIcons: [
           {
             icon: <NetworkStatus />,
@@ -66,6 +82,14 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
               <InvoiceActions
                 onInvoicePress={onInvoicePress}
                 onPaymentRequest={onPaymentRequest}
+                onShareInvoice={() => {
+                  if (invoiceDocBlob) {
+                    handleShare(
+                      invoiceDocBlob,
+                      `invoice_${customerDetails?.customerName ? `${customerDetails.customerName}_` : ''}${invoiceId}_${Date.now().toString()}.pdf`
+                    );
+                  }
+                }}
               />
             ),
           },
@@ -73,11 +97,7 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
       }}
       disableScroll={true}
     >
-      <InvoiceDetailsScreenContent
-        invoiceDocBlob={invoiceDocBlob}
-        setInvoiceDocBlob={setInvoiceDocBlob}
-        updateInvoiceDetails={setInvoiceDetails}
-      />
+      <InvoiceDetailsScreenContent updateInvoiceDetails={setInvoiceDetails} />
     </ScreenWrapper>
   );
 };

@@ -63,6 +63,7 @@ export const useOrderDetailsApi = ({
         sortDirection: SortDirection.ASCENDING,
         includePromotionData: true,
       },
+      orderId: (orderId as string) ?? undefined,
     });
   };
   useEffect(() => {
