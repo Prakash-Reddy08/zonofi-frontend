@@ -9,11 +9,12 @@ import {
   NetworkStatus,
   useCustomerRouteDetails,
   VirtualizedList,
+  FIELD_OPS_ROUTES,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import { SVGS } from '../../assets';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CustomerGroupMember,
   clearSelectedItemIds,
@@ -26,6 +27,8 @@ import {
 
 export const FieldOpsRouteDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedTab = searchParams.get('selectedTab');
 
   const workspace = useAppSelector(getWorkspace);
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
@@ -42,8 +45,6 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
     onClickCustomer,
   } = useCustomerRouteDetails();
 
-  console.log('fieldOpsCustomerGroup : ', fieldOpsCustomer);
-
   return (
     <ScreenWrapper
       headerProps={{
@@ -54,7 +55,7 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
           onPress: () => {
             setShowCheckboxes(false);
             dispatch(clearSelectedItemIds());
-            navigate(-1);
+            navigate(`${FIELD_OPS_ROUTES.CUSTOMER_LIST}?tab=1`);
             // navigate(FIELD_OPS_ROUTES.CUSTOMER_LIST);
           },
         },

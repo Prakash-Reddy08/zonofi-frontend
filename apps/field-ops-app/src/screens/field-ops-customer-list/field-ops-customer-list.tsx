@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './field-ops-customer-list.scss';
 import {
   SVGS,
@@ -36,7 +36,7 @@ import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 import { ReactComponent as ArrowRightIcon } from '@zonofi/svg-icons/arrow_right.svg';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 export const FieldOpsCustomerListScreen: React.FC = () => {
   const path = useLocation().pathname;
@@ -70,7 +70,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     onCartClick,
     handleToggleSelectAll,
     handleClearSelection,
-    handleSearchCustomers,
     showSearch,
     setShowSearch,
     searchProp,
@@ -93,8 +92,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isPageLoading,
     isPageLoadingRoute,
   ]);
-
-  console.log('allCatalogsDownloaded : ', allCatalogsDownloaded);
 
   return (
     <>
