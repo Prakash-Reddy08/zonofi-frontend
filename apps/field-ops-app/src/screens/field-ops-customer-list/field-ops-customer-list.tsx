@@ -142,15 +142,15 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           childrenClassName: `field-ops-customers-list  ${path.includes(FIELD_OPS_ROUTES.ROUTE_DETAILS.replace(':routeId', '')) ? 'normal-padding' : 'bottom-padding'}`,
         }}
         filterProps={{
-          ...(selectedTab === 0 &&
-            showCheckboxes && {
-              selectCheckbox: (
-                <SelectAllToggleInHeader
-                  handleToggleSelectAll={handleToggleSelectAll}
-                  handleClearSelection={handleClearSelection}
-                />
-              ),
-            }),
+          ...(showCheckboxes && {
+            selectCheckbox: (
+              <SelectAllToggleInHeader
+                handleToggleSelectAll={handleToggleSelectAll}
+                handleClearSelection={handleClearSelection}
+                selectedTab={selectedTab}
+              />
+            ),
+          }),
         }}
       >
         {tabs && (
