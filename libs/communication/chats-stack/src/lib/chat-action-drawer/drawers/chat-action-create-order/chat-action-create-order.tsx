@@ -13,6 +13,7 @@ import { UploadedMediaDrawerToggle } from './components/uploaded-media-drawer-to
 import { WarningModal } from '@zonofi/shared';
 import { DualDrawer } from '@zonofi/seller-design-system';
 import { triggerToastMessage } from './utils/utils';
+import { ParsingLoader } from './components/parsing-loader/parsing-loader';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -129,6 +130,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     shippingAddress,
     otherDetails,
     updateDetails,
+    isPublishingToBot,
   } = useChatActionCreateOrder();
 
   return (
@@ -240,6 +242,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                   isCancellingOrder={isCancellingOrder}
                 />
               </div>
+              {isPublishingToBot && <ParsingLoader />}
             </div>
           )
         }
