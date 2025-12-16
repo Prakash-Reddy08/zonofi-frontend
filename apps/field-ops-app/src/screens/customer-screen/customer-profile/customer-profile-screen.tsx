@@ -94,9 +94,7 @@ export const CustomerProfileScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Customer Profile',
-        subtitle: `Last Updated : ${moment(lastUpdateAt).format(
-          'MMM DD, YYYY, hh:mm A'
-        )}`,
+        subtitle: `Updated on ${moment(lastUpdateAt).format('DD MMM - HH:MMa')}`,
         rightIcons: [
           {
             icon: <NetworkStatus />,
@@ -168,8 +166,10 @@ export const CustomerProfileScreen: React.FC = () => {
             <div className="customer-card-more">
               <img src={SVGS.CheckinIcon} alt="" />
               <span className="customer-card-more-text font-regular">
-                Last Check-in by {salesRepName} on{' '}
-                {moment(lastCheckin).format('DD/MM/YY')}
+                {!lastCheckin
+                  ? 'No check-in yet'
+                  : `Last Check-in by ${salesRepName} on
+              ${moment(lastCheckin).format('DD/MM/YY')}`}
               </span>
             </div>
           </div>
