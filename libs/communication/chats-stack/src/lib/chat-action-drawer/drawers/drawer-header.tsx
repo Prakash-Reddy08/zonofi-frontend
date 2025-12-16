@@ -7,6 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, ThemeContext, Tooltip } from '@zonofi/shared';
 import React, { useMemo } from 'react';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 interface DrawerHeaderProps {
   onCloseActionDrawer: () => void;
@@ -50,13 +51,14 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           {action + ` to`}
         </span>
         <span className="sub-heading" style={theme.fontConfig.semiBold}>
-          <Avatar
+          {/* <Avatar
             size="mini"
             title={channelTitle}
             id={id || ''}
             emojiId={emojiId}
             variant={'user'}
-          />
+          /> */}
+          <ZoAvatar title={channelTitle} />
           {` ${channelTitle}`}
         </span>
       </div>
