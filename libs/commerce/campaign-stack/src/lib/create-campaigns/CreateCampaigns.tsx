@@ -134,6 +134,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     selectedDraftCampaign,
   });
 
+  console.log('CHECK481', actionType);
+
   return (
     <>
       <div className="create-campaign">
