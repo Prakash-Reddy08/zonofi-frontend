@@ -110,7 +110,7 @@ export const CustomerProfileInvoiceDetails: React.FC = () => {
       <BottomModal
         children={
           <SendInvoiceSuccessDrawer
-            btnText="Close"
+            btnText="Done"
             btnAction={onCloseSuccessDrawer}
           />
         }

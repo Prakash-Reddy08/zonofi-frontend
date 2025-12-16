@@ -1,6 +1,5 @@
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
-import compression from 'vite-plugin-compression';
 import path from 'path';
 import { analyzer } from 'vite-bundle-analyzer';
 import { createViteConfig } from '../../tools/vite/vite.common';
@@ -13,8 +12,8 @@ const VitePWAPluginOptions: Partial<VitePWAOptions> = {
   scope: '/',
   injectManifest: {
     swSrc: 'src/sw/fo-sw.js',
-    globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
-    globIgnores: ['**/*.br', '**/*.gz', 'app-version.json'],
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+    globIgnores: ['**/*.br', '**/*.gz', 'app-version.json', '**/*.ttf'],
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   },
   includeAssets: [
