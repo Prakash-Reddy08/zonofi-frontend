@@ -17,6 +17,7 @@ import {
   updateExtraDetails,
   ProductCardVariant,
   updateOrderStatus,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -29,14 +30,13 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
-import { AppTypesEnum } from '../../types';
 
 export const useOrderDetailsApi = ({
   orderId,
   appType,
 }: {
   orderId: string | number | undefined;
-  appType?: AppTypesEnum;
+  appType?: APP_TYPE;
 }) => {
   const navigate = useNavigate();
   const [lineActionType, setLineActionType] =
@@ -305,7 +305,7 @@ export const useOrderDetailsApi = ({
         orderLineId: lineItem?.orderLineId,
       })
     );
-    if (appType === AppTypesEnum.SELLER_HUB) {
+    if (appType === APP_TYPE.SELLER_HUB) {
       navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
     }
   };

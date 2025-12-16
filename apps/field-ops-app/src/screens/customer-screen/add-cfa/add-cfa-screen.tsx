@@ -14,9 +14,7 @@ export const AddCfaScreen: React.FC = () => {
         title: 'Add Cfa',
         subtitle: '',
         leftIcon: {
-          onPress: () => {
-            navigate(-1);
-          },
+          onPress: () => navigate(-1),
         },
         rightIcons: [
           {
