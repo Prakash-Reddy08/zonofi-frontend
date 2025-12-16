@@ -1,0 +1,280 @@
+import { createRef, RefObject, useEffect, useMemo, useState } from 'react';
+import { CountryObject, i18nService } from '@zonofi/i18n';
+import {
+  dispatch,
+  ErrorVariants,
+  FormattedLocation,
+  getHasDefaultCfas,
+  getHasDefaultDivision,
+  getWorkspace,
+  showToast,
+  updateHasDefaultCfas,
+  updateHasDefaultDivisions,
+  useAppSelector,
+  useCreateNewCustomerMutation,
+  useLazyGetAllStatesQuery,
+  useLazyGetCfaListQuery,
+  useLazyGetDivisionsQuery,
+} from '@zonofi/zono-money-store';
+import { useNavigate } from 'react-router-dom';
+import { camelCase, startCase } from 'lodash';
+import { FIELD_OPS_ROUTES } from '../../../constants';
+import { appendCountryCode } from '@zonofi/common/functions';
+import { AddCustomerModalGroupRef } from '../../../types';
+
+const DEFAULT_FORM_DATA = {
+  country: 'IN',
+};
+
+const customerDetails = [
+  {
+    key: 'firmName',
+    label: 'Firm Name',
+    placeholder: 'Enter Firm Name',
+    required: true,
+  },
+  {
+    key: 'customerName',
+    label: 'Customer Name',
+    placeholder: 'Enter Customer Name',
+    required: true,
+  },
+  {
+    key: 'mobileNumber',
+    label: 'Mobile Number',
+    placeholder: 'Enter Mobile Number',
+    required: true,
+    keyboard: 'number',
+  },
+  {
+    key: 'customerCode',
+    label: 'Customer Code',
+    placeholder: 'Enter Customer Code',
+    required: true,
+  },
+  {
+    key: 'emailId',
+    label: 'Email ID',
+    placeholder: 'Enter Email ID',
+    required: false,
+  },
+];
+
+const addressDetails = [
+  {
+    key: 'address',
+    label: 'Address',
+    placeholder: 'Enter Address',
+    required: true,
+  },
+  {
+    key: 'pincode',
+    label: 'Pincode',
+    placeholder: 'Enter Pincode',
+    required: false,
+    keyboard: 'number',
+  },
+  {
+    key: 'city',
+    label: 'City',
+    placeholder: 'Enter City',
+    required: false,
+  },
+  {
+    key: 'state',
+    label: 'State',
+    placeholder: 'Select State',
+    required: false,
+    type: 'dropdown',
+  },
+  {
+    key: 'country',
+    label: 'Country',
+    placeholder: '',
+    required: false,
+    isDisable: true,
+  },
+];
+
+export const useAddCustomer = (
+  addCustomerModalGroupRef: RefObject<AddCustomerModalGroupRef>
+) => {
+  const navigate = useNavigate();
+  const workspace = useAppSelector(getWorkspace);
+  const hasDefaultCfas = useAppSelector(getHasDefaultCfas);
+  const hasDefaultDivision = useAppSelector(getHasDefaultDivision);
+
+  const [formData, setFormData] =
+    useState<Record<string, string>>(DEFAULT_FORM_DATA);
+  const [isSameAddress, setIsSameAddress] = useState(true);
+  const [statesList, setStatesList] = useState<
+    { label: string; value: string }[]
+  >([]);
+  const [showCountryListModal, setShowCountryListModal] = useState(false);
+  const [customerSuccessDetails, setCustomerSuccessDetails] = useState<
+    Record<string, string>
+  >({});
+  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
+    name: 'India',
+    flag: '🇮🇳',
+    code: 'IN',
+    dial_code: '+91',
+    currency_code: 'INR',
+    time_zones: ['Asia/Kolkata'],
+  });
+
+  const [getStates] = useLazyGetAllStatesQuery();
+  const [fetchCFAsList] = useLazyGetCfaListQuery();
+  const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
+  const [createCustomer, createCustomerResponse] =
+    useCreateNewCustomerMutation();
+
+  const requiredFields = useMemo(
+    () => [
+      ...customerDetails.filter((f) => f.required).map((f) => f.key),
+      ...addressDetails.filter((f) => f.required).map((f) => f.key),
+    ],
+    [customerDetails, addressDetails]
+  );
+
+  const isFormValid = useMemo(
+    () =>
+      requiredFields.every(
+        (key) => formData[key]?.toString().trim().length > 0
+      ),
+    [formData, requiredFields]
+  );
+
+  useEffect(() => {
+    if (!workspace?.id) return;
+
+    Promise.all([
+      fetchCFAsList({ workspaceId: workspace.id }).unwrap(),
+      fetchDivisionsAPI({ workspaceId: workspace.id }).unwrap(),
+    ]).then(([cfasData, divisionsData]) => {
+      dispatch(updateHasDefaultCfas(cfasData.cfas.some((c) => c.isDefault)));
+      dispatch(
+        updateHasDefaultDivisions(
+          divisionsData.divisions.some((d) => d.isDefault)
+        )
+      );
+    });
+  }, [workspace?.id]);
+
+  useEffect(() => {
+    (async () => {
+      const res = await getStates();
+      const data =
+        res?.data?.map((state: any) => ({
+          label: startCase(camelCase(state.name)),
+          value: startCase(camelCase(state.name)),
+        })) ?? [];
+      setStatesList(data);
+    })();
+  }, []);
+
+  const onAddCustomerPress = () => {
+    if (!hasDefaultCfas || !hasDefaultDivision) {
+      navigate(FIELD_OPS_ROUTES.ADD_CFA);
+      return;
+    }
+
+    const fullAddress = [
+      formData.address,
+      formData.city,
+      formData.pincode,
+      formData.state,
+    ]
+      .filter(Boolean)
+      .join(', ');
+
+    createCustomer({
+      senderWorkspaceId: workspace?.id,
+      phone: appendCountryCode(formData.mobileNumber),
+      customerDetails: {
+        name: formData.customerName,
+        companyName: formData.firmName,
+        telephone: appendCountryCode(formData.mobileNumber),
+        customerCode: formData.customerCode,
+        importSource: 'manual',
+        ...(formData.emailId && { email: formData.emailId }),
+        ...(fullAddress && {
+          physicalAddress: { address1: fullAddress },
+        }),
+        ...(isSameAddress && {
+          shippingAddress: {
+            shippingAddress1: fullAddress,
+            countryCode: 'IN',
+          },
+        }),
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (createCustomerResponse.isSuccess) {
+      const data = createCustomerResponse.data?.data?.customerDetails;
+
+      addCustomerModalGroupRef?.current?.openSuccessModal();
+      setCustomerSuccessDetails({
+        firmName: data?.companyName,
+        customerName: data?.name,
+        mobile: data?.telephone,
+        address: data?.physicalAddress?.address1 as string,
+      });
+
+      setFormData(DEFAULT_FORM_DATA);
+    }
+
+    if (createCustomerResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Failed to create new customer',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [createCustomerResponse]);
+
+  const handleChange = (key: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const onLocationSelect = (location: FormattedLocation) => {
+    setFormData((prev) => {
+      const updated = { ...prev };
+      addressDetails.forEach(({ key }) => {
+        const value = location?.[key.toLowerCase()];
+        if (value !== undefined) updated[key] = value;
+      });
+      return updated;
+    });
+  };
+
+  const onCountrySelect = (item: CountryObject) => {
+    setSelectedCountry(item);
+    i18nService.setCurrentCountryCode(item.code);
+    setShowCountryListModal(false);
+  };
+
+  return {
+    formData,
+    handleChange,
+    isSameAddress,
+    setIsSameAddress,
+    statesList,
+    selectedCountry,
+    showCountryListModal,
+    setShowCountryListModal,
+    onCountrySelect,
+    onLocationSelect,
+    onAddCustomerPress,
+    isFormValid,
+    customerSuccessDetails,
+    loading: createCustomerResponse.isLoading,
+    addressDetails,
+    customerDetails,
+  };
+};
