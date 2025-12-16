@@ -200,10 +200,6 @@ export const useFieldOpsCustomers = () => {
     [showSearch]
   );
 
-  const searchProp = {
-    search: searchComponents({ searchConfig, setShowSearch }),
-  };
-
   const memoizedRouteList = useMemo(
     () => getFieldOpsRouteListAPIResponse?.data ?? [],
     [getFieldOpsRouteListAPIResponse?.data]
@@ -257,6 +253,10 @@ export const useFieldOpsCustomers = () => {
     searchText: searchKey,
     searchPaths: ['name'],
   });
+
+  const searchProp = {
+    search: searchComponents({ searchConfig, setShowSearch, resetAll }),
+  };
 
   const {
     data: routeData,
@@ -408,10 +408,7 @@ export const useFieldOpsCustomers = () => {
     setShowCalender,
     handleSelect,
     applyNewDateRange,
-    fieldOpsCustomer:
-      showSearch && selectedTab === 0 && searchKey?.length > 0
-        ? (searchResults as FieldOpsCustomerListData[])
-        : fieldOpsCustomer,
+    fieldOpsCustomer,
     isPageLoading,
     fetchFieldOpsCustomerList,
     setDateRangeSelection,
