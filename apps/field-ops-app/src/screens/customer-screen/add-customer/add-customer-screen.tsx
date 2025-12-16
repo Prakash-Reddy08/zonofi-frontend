@@ -18,12 +18,10 @@ import {
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../layout';
 import {
+  AddCustomerModalGroup,
   CommonButton,
   CountryListModal,
-  CustomerLocationModal,
-  CustomerSuccessModal,
   FIELD_OPS_ROUTES,
-  handleTextShare,
   NetworkStatus,
   SVGS,
   Switcher,
@@ -37,6 +35,7 @@ import { CountryObject, digitCounts, i18nService } from '@zonofi/i18n';
 import { appendCountryCode } from '@zonofi/common/functions/format-phone';
 import { useNavigate } from 'react-router-dom';
 import { ReactComponent as CloseIcon } from '@zonofi/svg-icons/close.svg';
+import { addCustomerModalGroupRef } from '../../../global-modal-ref';
 
 const DEFAULT_FORM_DATA = {
   country: 'IN',
@@ -175,10 +174,7 @@ export const AddCustomerScreen: React.FC = () => {
     time_zones: ['Asia/Kolkata'],
   });
 
-  const [showMapModal, setShowMapModal] = useState<boolean>(false);
   const [showCountryListModal, setShowCountryListModal] = useState(false);
-  const [showCustomerSuccessModal, setShowCustomerSuccessModal] =
-    useState(false);
   const [customerSuccessDetails, setCustomerSuccessDetails] = useState<
     Record<string, string>
   >({});
@@ -297,15 +293,7 @@ export const AddCustomerScreen: React.FC = () => {
       };
       createCustomersAPI(newCustomer);
     } else {
-      dispatch(
-        showToast({
-          message: "You don't have default cfas and divisions",
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-      // navigate(FIELD_OPS_ROUTES.ADD_CFA);
+      navigate(FIELD_OPS_ROUTES.ADD_CFA);
     }
   };
 
@@ -315,7 +303,7 @@ export const AddCustomerScreen: React.FC = () => {
       createCustomersAPIResponse.data
     ) {
       const data = createCustomersAPIResponse.data?.data?.customerDetails;
-      setShowCustomerSuccessModal(true);
+      addCustomerModalGroupRef?.current?.openSuccessModal();
       setCustomerSuccessDetails({
         firmName: data?.companyName,
         customerName: data?.name,
@@ -324,6 +312,15 @@ export const AddCustomerScreen: React.FC = () => {
       });
 
       setFormData(DEFAULT_FORM_DATA);
+    } else if (createCustomersAPIResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Failed to create new customer',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [createCustomersAPIResponse]);
 
@@ -470,7 +467,9 @@ export const AddCustomerScreen: React.FC = () => {
 
               <TouchableOpacity
                 className="add-customer-details-container__location-view"
-                onPress={() => setShowMapModal(true)}
+                onPress={() =>
+                  addCustomerModalGroupRef?.current?.openLocationModal()
+                }
               >
                 <img src={SVGS.CurrentLocation} />
                 <span className="add-customer-details-container__location-text font-semibold">
@@ -492,25 +491,9 @@ export const AddCustomerScreen: React.FC = () => {
           spinnerSize={20}
         />
       </div>
-      <CustomerLocationModal
-        open={showMapModal}
-        onClose={() => setShowMapModal(false)}
+      <AddCustomerModalGroup
+        customerData={customerSuccessDetails}
         onLocationSelect={onLocationSelect}
-      />
-      <CustomerSuccessModal
-        open={showCustomerSuccessModal}
-        onClose={() => setShowCustomerSuccessModal(false)}
-        data={{
-          firmName: customerSuccessDetails?.firmName,
-          address: customerSuccessDetails?.address,
-        }}
-        onSharePress={() => {
-          handleTextShare({
-            customerName: customerSuccessDetails?.customerName,
-            firmName: customerSuccessDetails?.firmName,
-            address: customerSuccessDetails?.address,
-          });
-        }}
       />
       <CountryListModal
         open={showCountryListModal}
