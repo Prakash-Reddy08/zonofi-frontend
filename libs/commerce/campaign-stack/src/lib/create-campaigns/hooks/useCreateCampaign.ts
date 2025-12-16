@@ -136,6 +136,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     getTemplates,
   } = useTemplates(actionType);
 
+  console.log('CHECK478', campaignData);
+
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
     setFileUploaded(false);

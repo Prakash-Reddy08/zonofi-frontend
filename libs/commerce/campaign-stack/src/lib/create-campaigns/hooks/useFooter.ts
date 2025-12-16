@@ -39,7 +39,7 @@ export const useFooter = (props: FooterProps) => {
           (((!_.isEmpty(fileData?.uri) || !_.isEmpty(campaignData.imageUri)) &&
             campaignData?.productView === 'LIST') ||
             campaignData?.productView === 'GALLERY' ||
-            (!_.isEmpty(fileData?.uri) &&
+            ((!_.isEmpty(fileData?.uri) || !_.isEmpty(campaignData.imageUri)) &&
               campaignData.productView === 'CUSTOM' &&
               (campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
                 campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||

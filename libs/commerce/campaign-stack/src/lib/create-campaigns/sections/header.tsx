@@ -153,9 +153,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   width={'20px'}
                   onClick={() => {
                     if (!isSendCampaignLoading) {
-                      if (currentStep !== 'Details') {
-                        onClick && onClick();
-                      } else {
+                      onClick && onClick();
+                      if (currentStep === 'Details') {
                         setActionType &&
                           setActionType(CampaignActionType.TEMPLATE_VIEW);
                       }
@@ -178,14 +177,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               activeStep={currentStep ?? ''}
               setCurrentStep={(val: string) => {
                 if (!isSendCampaignLoading) {
-                  if (!(val === 'Template' && isDraft)) {
-                    setCurrentStep?.(val);
-                  }
+                  setCurrentStep?.(val);
                   if (val === 'Template') {
-                    if (!isDraft) {
-                      setActionType &&
-                        setActionType(CampaignActionType.TEMPLATE_VIEW);
-                    }
+                    setActionType &&
+                      setActionType(CampaignActionType.TEMPLATE_VIEW);
                   }
                 }
               }}
