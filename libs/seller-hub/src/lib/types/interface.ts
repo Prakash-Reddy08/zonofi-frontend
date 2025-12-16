@@ -101,3 +101,8 @@ export enum AppTypesEnum {
   FIELDS_OPS = 'FIELDS_OPS',
   SELLER_HUB = 'SELLER_HUB',
 }
+
+export interface AddCustomerModalGroupRef {
+  openLocationModal: () => void;
+  openSuccessModal: () => void;
+}
