@@ -38,8 +38,32 @@ export const AccordionNonExpandDefault: React.FC<
       <Accordion
         expanded={item?.id === selectedTemplate}
         onClick={() => setSelectedTemplate(item?.id ?? '')}
+        disableGutters
+        square={false}
+        sx={{
+          boxShadow: 'none',
+          border: '1px solid #d9d9d9',
+          borderRadius: '8px',
+          overflow: 'hidden',
+          '&.MuiAccordion-root:first-of-type': {
+            borderTopLeftRadius: '8px',
+            borderTopRightRadius: '8px',
+          },
+          '&.MuiAccordion-root:last-of-type': {
+            borderBottomLeftRadius: '8px',
+            borderBottomRightRadius: '8px',
+          },
+          '&::before': {
+            display: 'none',
+          },
+        }}
       >
         <AccordionSummary
+          sx={{
+            '& .MuiAccordionSummary-content': {
+              margin: '0 !important',
+            },
+          }}
           expandIcon={
             <Icon
               type="ionicon"
