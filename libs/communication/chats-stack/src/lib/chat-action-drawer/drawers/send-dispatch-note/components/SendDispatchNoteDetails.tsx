@@ -62,7 +62,7 @@ export const SendDispatchNoteDetails: React.FC<SendDispatchDetailsProps> = ({
         }}
         columns={columns}
         data={getColumnData() || []}
-        wrapperClassName={'fixActionColumn'}
+        wrapperClassName={'fixActionColumn order-data-table orderReceipt'}
       />
     );
   };
@@ -73,6 +73,9 @@ export const SendDispatchNoteDetails: React.FC<SendDispatchDetailsProps> = ({
         flexDirection: 'column',
         flex: 1,
         overflow: 'hidden',
+        backgroundColor: '#fff',
+        borderRadius: '12px',
+        border: '1px solid #d9d9d9',
       }}
     >
       <div style={{ padding: '0px 16px' }}>

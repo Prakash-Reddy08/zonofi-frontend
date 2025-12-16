@@ -12,6 +12,7 @@ import {
   getWorkspace,
   getWorkspaceId,
   store,
+  updateSelectedCustomerDetails,
   useAppSelector,
   useConfirmPaymentTransactionMutation,
   useCreatePaymentTransactionMutation,
@@ -139,6 +140,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
+    dispatch(updateSelectedCustomerDetails({ id: '', name: '' }));
     onClose && onClose();
   };
 

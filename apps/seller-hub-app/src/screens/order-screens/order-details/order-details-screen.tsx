@@ -19,6 +19,7 @@ import {
   getOrderStatusStyle,
   getOrderStatusText,
   OrderNoteDisplay,
+  AppTypesEnum,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -66,7 +67,7 @@ export const OrderDetailsScreen: React.FC = () => {
     currentOrderId,
     onApplyDiscount,
     onReplacePress,
-  } = useOrderDetailsApi({ orderId });
+  } = useOrderDetailsApi({ orderId, appType: AppTypesEnum.SELLER_HUB });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse

@@ -23,6 +23,7 @@ import { useLocation } from 'react-router-dom';
 import { CheckboxNavigate, SHARED_SVGS } from '@zonofi/shared';
 import { MessageType } from '@zonofi/common';
 import { PaymentStatusTags } from '@zonofi/seller-design-system';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -93,7 +94,8 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     },
     customerName: {
       name: 'Customer Name',
-      field: 'avatarNameStatus',
+      // field: 'avatarNameStatus',
+      isComponent: true,
     },
     // typeOfPayment: {
     //   name: 'Type Of Payment',
@@ -270,14 +272,26 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
         // //   ),
         docType: item?.doctype ?? '-',
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
-        customerName: {
-          companyName: item?.customerName ? item.customerName : '-',
-          profilePic: '',
-          status: '',
-          isHyperLink: false,
-          onClick: () => {},
-          textOverflowLimit: 25,
-        },
+        // customerName: {
+        //   companyName: item?.customerName ? item.customerName : '-',
+        //   profilePic: '',
+        //   status: '',
+        //   isHyperLink: false,
+        //   onClick: () => {},
+        //   textOverflowLimit: 25,
+        // },
+        customerName: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ZoAvatar title={item?.customerName || ''} />
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}
+            >
+              <div style={{ fontSize: '14px' }}>
+                {item?.customerName || '-'}
+              </div>
+            </div>
+          </div>
+        ),
         typeOfPayment: item?.paymentType ?? '-',
         modeOfPayment: item?.paymentMode ?? '-',
         amount: item?.amountPaid,

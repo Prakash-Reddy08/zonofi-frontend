@@ -79,7 +79,7 @@ export interface FetchCustomerProfileResponse {
       orderDate: string;
       refOrderNumber: string;
       totalValue: number;
-      orderId?: string;
+      pofileId?: string;
     };
     creditLimit: string;
     outstandingAmount: number;
@@ -159,6 +159,7 @@ interface Route {
   customerGroupType: string;
   parentId: string;
   emojiId: string;
+  customerCount?: number;
 }
 
 export interface GetGroupMembersRequest {

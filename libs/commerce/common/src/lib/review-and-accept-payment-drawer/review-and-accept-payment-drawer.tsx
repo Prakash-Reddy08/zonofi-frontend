@@ -15,6 +15,7 @@ import { useReviewAndAcceptPaymentDrawer } from './use-review-and-accept-payment
 import {
   getChatActionDrawer,
   getCurrentChannel,
+  getSelectedCustomerDetails,
   InvoiceStatusEnum,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -34,7 +35,15 @@ export const ReviewAcceptPaymentDrawer: React.FC<
   ReviewAcceptPaymentDrawerProps
 > = ({ isOpen, paymentId, selectedCustomerName, onClose }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const { open } = useAppSelector(getChatActionDrawer);
+
+  const senderName =
+    selectedCustomer?.name ||
+    currentChannel?.customerName ||
+    currentChannel?.channelName ||
+    '';
+
   const {
     formData,
     isLoading,
@@ -91,14 +100,14 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                 id=""
                 size="mini"
                 title={
-                  currentChannel?.channelName ||
+                  senderName ||
                   currentChannel?.description ||
                   selectedCustomerName ||
                   ''
                 }
               />
               <span>
-                {currentChannel?.channelName ||
+                {senderName ||
                   currentChannel?.description ||
                   selectedCustomerName ||
                   ''}

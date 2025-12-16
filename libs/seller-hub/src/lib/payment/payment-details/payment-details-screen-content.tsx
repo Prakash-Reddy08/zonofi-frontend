@@ -56,8 +56,6 @@ export const PaymentDetailsScreenContent: React.FC<
     }
   }, [response]);
 
-  console.log('invoice card error : ', mappedPaymentDetails.paymentInvoice);
-
   return (
     <>
       <div className="payment-details-scrollable">

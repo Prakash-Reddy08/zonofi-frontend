@@ -43,6 +43,8 @@ export const getOrderStatusText = (
     case OrderStatusEnum.TEMPLATE_NOT_AVAILABLE:
     case OrderStatusEnum.PARSING_FAILED:
       return 'Template Not Found';
+    case OrderStatusEnum.CANCELLED:
+      return 'Cancelled';
     case OrderStatusEnum.WAITING_FOR_CONFIRMATION_:
       return 'Waiting For Confirmation';
     case OrderStatusEnum.WAITING_FOR_CONFIRMATION:
@@ -86,6 +88,8 @@ export const getOrderStatusTagStyle = (
     case OrderStatusEnum.REJECTED_BY_CFA:
     case OrderStatusEnum.PRODUCT_NOT_FOUND:
     case OrderStatusEnum.PARSING_FAILED:
+      return theme.orderStatusTags.cancelled;
+    case OrderStatusEnum.CANCELLED:
       return theme.orderStatusTags.cancelled;
     case OrderStatusEnum.BILLED:
     case OrderStatusEnum.DISPATCHED:

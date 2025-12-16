@@ -9,6 +9,8 @@ import { getFormattedAmount } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { OrderStatusTags } from '@zonofi/seller-design-system';
+import { ZoAvatar } from '@zonofi/zo-components';
+import './OrdersListReceipt.scss';
 
 export interface OrdersListProps {
   data: OrderData[];
@@ -46,6 +48,7 @@ export const OrderListReceipt: React.FC<OrdersListProps> = ({
           : SHARED_SVGS?.NeutralCheckboxNew
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
+      console.log(selectedIds, 'return the selectedIds');
       if (selectedIds?.length === data?.length) {
         setSelectedIds?.([]);
       } else {
@@ -154,21 +157,39 @@ export const OrderListReceipt: React.FC<OrdersListProps> = ({
         bouncedAmt: '-',
 
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
-        customerName: {
-          companyName: item?.customerFirmName || item?.customerName || '-',
-          profilePic: '',
-          name: item?.customerName || '-',
-          status: '',
-          onClick: () => {},
-          textOverflowLimit: 100,
-        },
+        // customerName: {
+        //   companyName: item?.customerFirmName || item?.customerName || '-',
+        //   profilePic: '',
+        //   name: item?.customerName || '-',
+        //   status: '',
+        //   onClick: () => { },
+        //   textOverflowLimit: 100,
+        // },
+        customerName: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ZoAvatar
+              title={item?.customerFirmName || item?.customerName || ''}
+            />
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}
+            >
+              <div style={{ fontSize: '14px' }}>
+                {item?.customerFirmName || '-'}
+              </div>
+              <div style={{ fontSize: '12px', color: 'rgb(140, 140, 140)' }}>
+                {item?.customerName || '-'}
+              </div>
+            </div>
+          </div>
+        ),
+
         customerId: item?.customerId,
       };
     });
   };
   return (
     <AllInclusiveTable
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn order-data-table orderReceipt"
       columns={columns}
       data={getRowCellDataMap(data ?? [])}
       minHeight={'76vh'}
