@@ -213,7 +213,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
           className="contents"
           style={{
             padding: '0px',
-            margin: '20px 24px',
+            margin: '16px',
             background: 'white',
             borderRadius: '12px',
             border: '1px solid #d9d9d9',

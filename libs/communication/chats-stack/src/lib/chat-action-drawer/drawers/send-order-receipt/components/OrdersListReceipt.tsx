@@ -69,6 +69,7 @@ export const OrderListReceipt: React.FC<OrdersListProps> = ({
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
+    () => {},
     checkboxData
   );
   const getStatus = (status: string) => {
