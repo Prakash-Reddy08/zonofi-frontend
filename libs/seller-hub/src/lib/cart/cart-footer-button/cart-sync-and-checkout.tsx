@@ -2,6 +2,7 @@
 import { CircularProgress } from '@mui/material';
 import { useNetworkContext } from '../../network';
 import './cart-sync-and-checkout.scss';
+import { getAllCustomersCart, useAppSelector } from '@zonofi/zono-money-store';
 
 interface CartSyncAndCheckoutProps {
   isSynced: boolean;
@@ -19,6 +20,7 @@ export const CartSyncAndCheckout: React.FC<CartSyncAndCheckoutProps> = ({
   onClickCheckout,
 }) => {
   const { networkStatus } = useNetworkContext();
+  const carts = useAppSelector(getAllCustomersCart);
   return isSynced ? (
     <div className="offline-cart-button-section">
       <div className="offline-cart-button-section-checkout">
@@ -31,8 +33,10 @@ export const CartSyncAndCheckout: React.FC<CartSyncAndCheckoutProps> = ({
         >
           {cartCheckoutAPIResponse?.isLoading ? (
             <CircularProgress size={20} style={{ color: '#fff' }} />
+          ) : carts && Object.keys(carts)?.length > 1 ? (
+            'Checkout All Carts'
           ) : (
-            <>Checkout</>
+            'Checkout'
           )}
         </button>
       </div>
@@ -56,8 +60,10 @@ export const CartSyncAndCheckout: React.FC<CartSyncAndCheckoutProps> = ({
         >
           {addItemToActiveOrderAPIResponse?.isLoading ? (
             <CircularProgress size={20} style={{ color: '#fff' }} />
+          ) : carts && Object.entries(carts).length > 1 ? (
+            'Sync All Carts'
           ) : (
-            <>Sync Cart</>
+            'Sync Cart'
           )}
         </button>
       </div>

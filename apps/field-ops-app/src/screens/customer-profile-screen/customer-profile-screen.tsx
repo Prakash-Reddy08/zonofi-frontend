@@ -5,6 +5,8 @@ import {
   TripCheckOutModal,
   TripInfoTaskType,
   useCustomerProfileScreen,
+  CartIconButton,
+  useNetworkContext,
 } from '@zonofi/seller-hub';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../assets/pngs';
@@ -25,12 +27,14 @@ import {
   dispatch,
   updateCustomerInfo,
   updatePaymentCustomerInfo,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { tripModalGroupRef } from '../../global-modal-ref';
 
 export const CustomerProfileScreen: React.FC = () => {
   const { customerId } = useParams();
   const navigate = useNavigate();
+  const { networkStatus } = useNetworkContext();
 
   const {
     address,
@@ -109,10 +113,20 @@ export const CustomerProfileScreen: React.FC = () => {
               : () => onCheckInPress?.(),
           },
           {
-            icon: <DownloadIcon color="#ffffff" />,
+            icon: (
+              <DownloadIcon
+                color={`${networkStatus ? '#ffffff' : '#f0f0f0'}`}
+              />
+            ),
             onPress: () => {
-              downloadCatalogForCustomers({ customerIds: [customerId] });
+              if (networkStatus) {
+                downloadCatalogForCustomers({ customerIds: [customerId] });
+              }
             },
+          },
+          {
+            icon: <CartIconButton customerId={customerId} />,
+            allowCustomStyle: true,
           },
         ],
       }}
