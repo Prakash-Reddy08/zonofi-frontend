@@ -22,12 +22,12 @@ export const LedgerRowContent: React.FC<LedgerRowProps> = ({
       <div className="ledger-view-content-row-ledger-info font-regular  font-primary-regular">
         {paymentId && (
           <span className="ledger-view-content-row-ledger-info-text">
-            {paymentId} •
+            {paymentId} •{' '}
+            <span className="ledger-view-content-row-ledger-info-text">
+              {TransactionTypes[status as keyof typeof TransactionTypes]}
+            </span>
           </span>
         )}
-        <span className="ledger-view-content-row-ledger-info-text">
-          {TransactionTypes[status as keyof typeof TransactionTypes]}
-        </span>
       </div>
     </div>
     <span className="ledger-view-content-row-text debit">

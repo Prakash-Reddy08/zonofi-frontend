@@ -150,7 +150,7 @@ export const useInvoiceList = ({
         pageSize,
         startDate: `${moment(appliedDateRange?.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
-        )} 23:59:59`,
+        )} 00:00:00`,
         endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 23:59:59`,

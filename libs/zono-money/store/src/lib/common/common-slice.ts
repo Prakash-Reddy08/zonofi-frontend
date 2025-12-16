@@ -12,9 +12,9 @@ export interface CommonDataState {
   selectedItemsMap: Record<any, any>;
   isSimulation: boolean;
   extraDetails: {
-    customerName: string;
+    customerName?: string;
     companyName?: string;
-    customerId: string;
+    customerId?: string;
     mobile?: string;
     orderRefCode?: string;
     variantType?: ProductCardVariant;
@@ -22,6 +22,8 @@ export interface CommonDataState {
     poFileId?: string;
     poFileLineId?: string;
     orderLineId?: number;
+    routeName?: string;
+    routeId?: string;
   };
   sendInvoiceType: string;
   isSelectedAll: boolean;

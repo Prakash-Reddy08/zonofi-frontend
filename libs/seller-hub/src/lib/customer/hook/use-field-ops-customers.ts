@@ -23,6 +23,7 @@ import {
   updateIsSelectedAll,
   clearSelectedItemIds,
   getSearchKey,
+  getAvailableCustomersCount,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -36,7 +37,7 @@ import { searchComponents } from '@zonofi/seller-hub/components/search/search';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const paramTab = Number(searchParams?.get('tab'));
 
   const [showCalender, setShowCalender] = useState<boolean>(false);
@@ -56,6 +57,7 @@ export const useFieldOpsCustomers = () => {
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
   const allCustomerProfilesSynced = useAppSelector(getAllCustomerProfileSynced);
+  const availableCustomersCount = useAppSelector(getAvailableCustomersCount);
   const searchKey = useAppSelector(getSearchKey);
 
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
@@ -72,8 +74,14 @@ export const useFieldOpsCustomers = () => {
   };
 
   const onClickRoute = (route: Route) => {
+    dispatch(
+      updateExtraDetails({
+        routeName: route.name,
+        routeId: route.id,
+      })
+    );
     navigate(
-      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}`
+      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}?tab=${1}`
     );
   };
 
@@ -218,6 +226,7 @@ export const useFieldOpsCustomers = () => {
         ],
         onItemPress: ({ id }: { id: string }) => {
           setSelectedTab(Number(id));
+          setSearchParams(`?tab=${id}`);
         },
       },
     ],
@@ -245,6 +254,8 @@ export const useFieldOpsCustomers = () => {
       totalCount:
         getFieldOpsCustomerListResponse?.data?.pagination?.totalItems || 0,
     },
+    searchText: searchKey,
+    searchPaths: ['name'],
   });
 
   const {
@@ -291,69 +302,14 @@ export const useFieldOpsCustomers = () => {
     setShowCheckboxes(false);
   };
 
-  function normalize(str = '') {
-    return str.toLowerCase().trim();
-  }
-
-  function seqMatch(text: string, pattern: string): boolean {
-    text = normalize(text);
-    pattern = normalize(pattern);
-
-    let ti = 0;
-    let pi = 0;
-
-    while (ti < text.length && pi < pattern.length) {
-      if (text[ti] === pattern[pi]) {
-        pi++;
-      }
-      ti++;
-    }
-    return pi === pattern.length; // all pattern chars found in order
-  }
-
-  function matchText(text = '', query = '') {
-    const t = normalize(text);
-    const q = normalize(query);
-
-    if (!t || !q) return false;
-
-    // Split into words: allow search like "ram kum"
-    const parts = q.split(/\s+/);
-
-    console.log('parts : ', parts, t, q);
-
-    // Every part must have its sequence inside the text
-    return parts.every((p) => seqMatch(t, p));
-  }
-
-  const handleSearchCustomers = useCallback(
-    debounce(() => {
-      if (!showSearch || !searchKey) return;
-
-      const q = searchKey;
-
-      if (selectedTab === 0) {
-        setSearchResults(
-          (fieldOpsCustomer || []).filter((c) =>
-            matchText(c?.name?.toString() ?? '', q)
-          )
-        );
-      }
-
-      if (selectedTab === 1) {
-        console.log('setting route date : ', q);
-        setSearchResults(
-          (routeData || []).filter((r) =>
-            matchText(r?.route?.name?.toString() ?? '', q)
-          )
-        );
-      }
-    }, 300),
-    [searchKey, showSearch, fieldOpsCustomer, routeData, selectedTab]
-  );
-
   useEffect(() => {
-    if (selectedTab === 0 && completed && !allCustomerProfilesSynced) {
+    if (
+      selectedTab === 0 &&
+      completed &&
+      (!allCustomerProfilesSynced ||
+        (allCustomerProfilesSynced &&
+          fieldOpsCustomer?.length > availableCustomersCount))
+    ) {
       dispatch(
         addCatalogDownloadItems(
           fieldOpsCustomer?.map((customer) => customer?.id) || []
@@ -366,6 +322,7 @@ export const useFieldOpsCustomers = () => {
     allCustomerProfilesSynced,
     fieldOpsCustomer,
     isSelectedAll,
+    availableCustomersCount,
   ]);
 
   useEffect(() => {
@@ -373,7 +330,9 @@ export const useFieldOpsCustomers = () => {
       selectedTab === 0 &&
       !isPageLoading &&
       completed &&
-      !allCustomerProfilesSynced
+      (!allCustomerProfilesSynced ||
+        (allCustomerProfilesSynced &&
+          fieldOpsCustomer?.length > availableCustomersCount))
     ) {
       let fieldOpsCustomerListForProfileDownload =
         Object.entries(catalogDownloadStatusMap)
@@ -441,13 +400,8 @@ export const useFieldOpsCustomers = () => {
     allCustomerProfilesSynced,
     isPageLoading,
     completed,
+    availableCustomersCount,
   ]);
-
-  useEffect(() => {
-    if (showSearch) {
-      handleSearchCustomers();
-    }
-  }, [showSearch, searchKey]);
 
   return {
     showCalender,
@@ -486,7 +440,6 @@ export const useFieldOpsCustomers = () => {
     handleClearSelection,
     showSearch,
     setShowSearch,
-    handleSearchCustomers,
     searchProp,
   };
 };

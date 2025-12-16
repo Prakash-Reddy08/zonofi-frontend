@@ -45,12 +45,15 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
       {!generatePdfApiResponse?.isLoading && generatePdfApiResponse?.error && (
         <View className="generate-pdf-content-loading-container">
           <View className="generate-pdf-content-loading-container-image">
-            <img
-              src={PNGS.Failed}
-              alt="failed to generate pdf icon"
-              width={200}
-              height={200}
-            />
+            <picture>
+              <source srcSet={PNGS.Failed} type="image/webp" />
+              <img
+                src={PNGS.Failed}
+                alt="failed to generate pdf icon"
+                width={200}
+                height={200}
+              />
+            </picture>
           </View>
           <View className="generate-pdf-content-loading-container-info">
             <Text className="generate-pdf-content-loading-container-info-title font-semibold">

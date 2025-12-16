@@ -6,17 +6,20 @@ import {
   clearSelectedItemsMap,
   dispatch,
   getExtraDetails,
+  getSelectedItems,
   Invoice,
   updateSelectedItemsMap,
   updateSendInvoiceType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
+  BottomModal,
   FIELD_OPS_ROUTES,
   handleShare,
   InvoiceActions,
   InvoiceDetailsScreenContent,
   NetworkStatus,
+  SendInvoiceSuccessDrawer,
   useInvoiceDownload,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
@@ -27,26 +30,40 @@ export const CustomerProfileInvoiceDetails: React.FC = () => {
   const { invoiceId } = useParams();
 
   const customerDetails = useAppSelector(getExtraDetails);
+  const selectedItemsMap = useAppSelector(getSelectedItems);
 
-  const { invoiceDocBlob, handleInvoiceDownload } = useInvoiceDownload(
-    invoiceId!
-  );
+  const {
+    invoiceDocBlob,
+    handleInvoiceDownload,
+    handleSendBulkInvoice,
+    showSendInvoiceSuccessModal,
+    setShowSendInvoiceSuccessModal,
+  } = useInvoiceDownload(invoiceId!);
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
   const [invoiceDetails, setInvoiceDetails] = useState<Invoice>();
 
   const onInvoicePress = useCallback(() => {
-    invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
-    updateRange(appliedDateRange);
-    navigate(FIELD_OPS_ROUTES.SEND_INVOICES);
-  }, [invoiceDetails]);
+    if (selectedItemsMap?.length > 0) {
+      updateRange(appliedDateRange);
+      handleSendBulkInvoice();
+    }
+  }, [selectedItemsMap]);
 
   const onPaymentRequest = useCallback(() => {
     invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
     updateRange(appliedDateRange);
     navigate(FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST);
   }, [invoiceDetails]);
+
+  const onCloseSuccessDrawer = () => {
+    setShowSendInvoiceSuccessModal(false);
+    dispatch(updateSendInvoiceType(''));
+    dispatch(clearSelectedItemsMap());
+    dispatch(clearSelectedItemIds());
+    navigate(-1);
+  };
 
   return (
     <ScreenWrapper
@@ -90,6 +107,18 @@ export const CustomerProfileInvoiceDetails: React.FC = () => {
       }}
     >
       <InvoiceDetailsScreenContent updateInvoiceDetails={setInvoiceDetails} />
+      <BottomModal
+        children={
+          <SendInvoiceSuccessDrawer
+            btnText="Close"
+            btnAction={onCloseSuccessDrawer}
+          />
+        }
+        isVisible={showSendInvoiceSuccessModal}
+        onLeftAction={onCloseSuccessDrawer}
+        showHeader={false}
+        showDivider={false}
+      />
     </ScreenWrapper>
   );
 };
