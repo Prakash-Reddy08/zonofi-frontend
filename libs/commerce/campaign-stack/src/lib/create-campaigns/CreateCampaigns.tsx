@@ -116,6 +116,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     isSendCampaignLoading,
     teamMembers,
     setTeamMembers,
+    selectedTemplate,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -174,6 +175,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
         {actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <Templates
             setSelectedTemplate_={setSelectedTemplate}
+            selectedTemplate_={selectedTemplate}
             goBack={() => {
               setActionType &&
                 setActionType(CampaignActionType.CREATE_CAMPAIGN);

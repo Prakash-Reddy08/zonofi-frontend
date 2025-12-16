@@ -21,6 +21,7 @@ import {
   campaignInitialState,
   AdSource,
   CampaignItem,
+  CampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -117,7 +118,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     actionType === CampaignActionType.CREATE_CAMPAIGN
       ? selectedDraftCampaign
         ? selectedDraftCampaign.id
-        : ''
+        : location?.pathname?.split('/')?.at(-1) || ''
       : location?.pathname?.split('/')?.at(-1) || '';
 
   const {
@@ -132,6 +133,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setSelectedLanguage,
     handleKeyEnter,
     isNoRecords,
+    getTemplates,
   } = useTemplates(actionType);
 
   const cancelUpload = () => {
@@ -180,12 +182,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (selectedDraftCampaign && selectedDraftCampaign.id) {
-      console.log('CHECK47', selectedDraftCampaign.id);
       onChange('selectedCampaignId', selectedDraftCampaign.id);
     }
   }, [selectedDraftCampaign]);
-
-  console.log('CHECK47', campaignData?.selectedCampaignId);
 
   const getAllowedMemeTypes = () => {
     if (campaignData?.productView === 'CUSTOM') {
@@ -272,12 +271,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       if (selectedDraftCampaign) {
         setCurrentStep('Audience');
-      } else {
+      } else if (!campaignId) {
+        setCurrentStep(steps[1]);
+      } else if (campaignId) {
+        getCampaignDetails();
+        getTemplates();
         setCurrentStep(steps[1]);
       }
-    } else if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
-      getCampaignDetails();
-      setCurrentStep(steps[1]);
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
       getCampaignDetails();
       setCurrentStep(steps[3]);
@@ -297,7 +297,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (data_?.source && !_.isEmpty(data_?.source)) {
         setFileUploaded(true);
       }
-      const campaign = data_?.template;
+      const campaign = data_?.template as any;
       const campaignBody = campaign?.components?.find(
         (x) => x?.type === 'BODY'
       );
@@ -406,6 +406,21 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
       const teamMemberRes = data_?.teamMembers?.map((each) => {
         return { id: each?.memberId, name: each?.memberName };
+      });
+
+      setSelectedTemplate({
+        ...selectedTemplate,
+        campaignName: data_?.campaignName ?? '',
+        campaignDescription: campaignDescription ?? '',
+        productView: productView,
+        templateDescription: campaignBody?.text ?? '',
+        headerDetails,
+        productList: productList ?? [],
+        buttons,
+        footerText,
+        isfooterIncludes,
+        messages,
+        template: campaign,
       });
 
       setCampaignData({
@@ -562,30 +577,44 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (selectedTemplate) {
-      setCampaignData({
-        ...campaignData,
-        campaignName: selectedTemplate?.campaignName ?? '',
-        campaignDescription: selectedTemplate?.campaignDescription ?? '',
-        productView: selectedTemplate?.productView ?? '',
-        template: selectedTemplate?.template,
-        messages: selectedTemplate?.messages,
-        productList: selectedTemplate?.productList,
-        templateDescription: selectedTemplate?.templateDescription,
-        buttons: selectedTemplate?.buttons,
-        headerDetails: selectedTemplate?.headerDetails,
-        isfooterIncludes: selectedTemplate?.isfooterIncludes,
-        footerText: selectedTemplate?.footerText,
-        postId: '',
-        AddId: '',
-        scheduleId: '',
-        whatsAddEnabled: false,
-        scheduleEnable: false,
-        startDate: '',
-        endDate: '',
-        startTime: '',
-        endTime: '',
-        selectedCampaignId: '',
-      });
+      if (campaignId) {
+        setCampaignData((prevState) => ({
+          ...prevState,
+          template: selectedTemplate?.template,
+          messages: selectedTemplate?.messages,
+          productList: selectedTemplate?.productList,
+          templateDescription: selectedTemplate?.templateDescription,
+          buttons: selectedTemplate?.buttons,
+          headerDetails: selectedTemplate?.headerDetails,
+          isfooterIncludes: selectedTemplate?.isfooterIncludes,
+          footerText: selectedTemplate?.footerText,
+        }));
+      } else {
+        setCampaignData({
+          ...campaignData,
+          campaignName: selectedTemplate?.campaignName ?? '',
+          campaignDescription: selectedTemplate?.campaignDescription ?? '',
+          productView: selectedTemplate?.productView ?? '',
+          template: selectedTemplate?.template,
+          messages: selectedTemplate?.messages,
+          productList: selectedTemplate?.productList,
+          templateDescription: selectedTemplate?.templateDescription,
+          buttons: selectedTemplate?.buttons,
+          headerDetails: selectedTemplate?.headerDetails,
+          isfooterIncludes: selectedTemplate?.isfooterIncludes,
+          footerText: selectedTemplate?.footerText,
+          postId: '',
+          AddId: '',
+          scheduleId: '',
+          whatsAddEnabled: false,
+          scheduleEnable: false,
+          startDate: '',
+          endDate: '',
+          startTime: '',
+          endTime: '',
+          selectedCampaignId: '',
+        });
+      }
     }
   }, [selectedTemplate]);
 
@@ -631,7 +660,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
       const campaignDescription =
-        campaignBody?.text.replace(
+        campaignBody?.text?.replace(
           /\*?\{\{(\d)\}\}\*?/g,
           (_, index) => bodyTextValues[index - 1]
         ) ?? '';

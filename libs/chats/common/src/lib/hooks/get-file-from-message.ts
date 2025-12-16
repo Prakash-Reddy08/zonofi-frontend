@@ -9,6 +9,7 @@ export const getFileFromMessage = () => {
   const { generateFileUrlPayload } = actionDrawer;
 
   const [file, setFile] = useState<File | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
   const { getMedia } = useHandleMediaDownload({
@@ -30,6 +31,8 @@ export const getFileFromMessage = () => {
         } catch (error) {
           console.error('Error creating file from URL:', error);
           setError('Failed to process downloaded file');
+        } finally {
+          setIsLoading(false);
         }
       }
     },
@@ -54,11 +57,15 @@ export const getFileFromMessage = () => {
   }, [generateFileUrlPayload]);
 
   useEffect(() => {
-    if (generateFileUrlPayload) getMedia(generateFileUrlPayload, 'download');
+    if (generateFileUrlPayload) {
+      setIsLoading(true);
+      getMedia(generateFileUrlPayload, 'download');
+    }
   }, [generateFileUrlPayload]);
 
   return {
     error,
     file,
+    loading: isLoading,
   };
 };
