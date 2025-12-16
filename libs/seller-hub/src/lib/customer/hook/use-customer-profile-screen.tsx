@@ -19,6 +19,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
+import { isEmpty } from 'lodash';
 
 const getCurrentlyCheckedInCustomerIds = (offlineEvents: OfflineEvent[]) => {
   const checkedInIds = new Set<string>();
@@ -194,6 +195,7 @@ export const useCustomerProfileScreen = () => {
         ? customerProfileData?.data?.[0]?.customerName
         : (customerDetails?.customerName ?? customerDetails?.companyName ?? ''),
     lastCheckin: customerProfileData?.data?.[0]?.latestCheckInDate || '',
+    hasLatestInvoice: !isEmpty(customerProfileData?.data?.[0]?.latestInvoice),
     latestInvoice: {
       date: customerProfileData?.data?.[0]?.latestInvoice?.invoiceDate || '',
       invoiceName:
@@ -202,6 +204,7 @@ export const useCustomerProfileScreen = () => {
         customerProfileData?.data?.[0]?.latestInvoice?.totalValue || 0,
       invoiceId: customerProfileData?.data?.[0]?.latestInvoice?.invoiceId ?? '',
     },
+    hasLatestPayment: !isEmpty(customerProfileData?.data?.[0]?.latestPayment),
     latestPayment: {
       date: customerProfileData?.data?.[0]?.latestPayment?.paymentDate || '',
       paymentName:
@@ -210,6 +213,7 @@ export const useCustomerProfileScreen = () => {
         customerProfileData?.data?.[0]?.latestPayment?.totalValue || 0,
       paymentId: customerProfileData?.data?.[0]?.latestPayment?.paymentId ?? '',
     },
+    hasLatestOrder: !isEmpty(customerProfileData?.data?.[0]?.latestOrder),
     latestOrder: {
       date: customerProfileData?.data?.[0]?.latestOrder?.orderDate ?? '',
       refOrderNumber:
