@@ -1,9 +1,9 @@
 import Box from '@mui/material/Box';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
-import { SVGS } from '../../../assets';
+import { SVGS } from '../../../../assets';
 import './customer-success-modal.scss';
-import { CommonButton, Divider } from '../../../components';
-import { TouchableOpacity } from '../../../common';
+import { CommonButton, Divider } from '../../../../components';
+import { TouchableOpacity } from '../../../../common';
 
 interface CustomerSuccessModalProps {
   open: boolean;

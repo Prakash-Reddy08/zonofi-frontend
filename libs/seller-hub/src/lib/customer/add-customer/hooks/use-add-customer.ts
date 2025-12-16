@@ -1,4 +1,4 @@
-import { createRef, RefObject, useEffect, useMemo, useState } from 'react';
+import { RefObject, useEffect, useMemo, useState } from 'react';
 import { CountryObject, i18nService } from '@zonofi/i18n';
 import {
   dispatch,
@@ -276,5 +276,6 @@ export const useAddCustomer = (
     loading: createCustomerResponse.isLoading,
     addressDetails,
     customerDetails,
+    customerName: workspace?.spaceName,
   };
 };
