@@ -30,6 +30,7 @@ import { useFooter } from '../hooks/useFooter';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
+import { useLocation } from 'react-router-dom';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -82,6 +83,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   isSendCampaignLoading,
   isDraft,
 }) => {
+  const location = useLocation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
@@ -140,8 +143,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <>
             <div className="create-campaign-header-back-icon-header">
-              {currentStep === 'Template' ||
-              (currentStep === 'Details' && isDraft) ? (
+              {currentStep === 'Template' ? (
                 renderColseIcon()
               ) : (
                 <img
@@ -166,7 +168,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               )}
 
               <GetString
-                text="Create Campaign"
+                text={campaignId ? 'Edit Campaign' : 'Create Campaign'}
                 fontSize="16px"
                 fontStyle="semibold"
               />
@@ -328,6 +330,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         setShowTemplateSelectWarning(true);
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
+
+                      // actionType === CampaignActionType.TEMPLATE_VIEW
                     } else if (currentStep === 'Audience') {
                       onClickPublish(false);
                     } else {

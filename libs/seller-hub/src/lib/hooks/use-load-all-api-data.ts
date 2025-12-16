@@ -38,7 +38,7 @@ export const useLoadAllApiData = <T>({
   filters,
 }: UseLoadAllApiDataProps<T>) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const [data, setData] = useState<T[]>([]);
+  const [data, setData] = useState<T[]>([] as T[]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [versionNo, setVersionNo] = useState<string | undefined>(uuidv4());
@@ -85,6 +85,12 @@ export const useLoadAllApiData = <T>({
     }
   }, [apiResponseData, isLoading, isError, versionNo]);
 
+  useEffect(() => {
+    if (searchText && searchedData) {
+      setCompleted(true);
+    }
+  }, [searchText]);
+
   const resetAll = () => {
     setVersionNo(uuidv4());
     setPageNo(1);
@@ -94,7 +100,7 @@ export const useLoadAllApiData = <T>({
   };
 
   const searchedData = useDebouncedOfflineSearch<T>({
-    data,
+    data: data as T[],
     search: searchText ?? '',
     paths: searchPaths ?? [],
   });

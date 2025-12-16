@@ -135,7 +135,11 @@ export const commsSlice = createSlice({
 
         const targetState = getTargetState(type, channelSubType);
 
-        if (oldData && oldData.type !== updatedData?.type) {
+        if (
+          oldData &&
+          (oldData.type !== updatedData?.type ||
+            oldData.channelSubType !== updatedData?.channelSubType)
+        ) {
           const oldTarget = getTargetState(
             oldData.type,
             oldData.channelSubType
