@@ -896,7 +896,7 @@ export interface DivisionRequest {
 }
 
 export interface DivisionResponse {
-  divisions: Division[];
+  divisions: Divisions[];
   status: string;
   statusCode: number;
   startRecord?: number;
@@ -904,7 +904,7 @@ export interface DivisionResponse {
   totalRecords?: number;
 }
 
-export interface Division {
+export interface Divisions {
   isActive?: boolean;
   id: string;
   name: string;
