@@ -67,7 +67,11 @@ export const useClockInLogic = (props: ClockInModalProps) => {
         params,
         body: {
           tripId: clockInInfo.tripId,
-          clockOutLocation: currentLocation as TripLocation,
+          clockOutLocation: {
+            lat: currentLocation?.lat || '',
+            lng: currentLocation?.lng || '',
+            address: currentLocation?.formatted_address,
+          },
         },
       });
       return;
@@ -77,7 +81,11 @@ export const useClockInLogic = (props: ClockInModalProps) => {
         params,
         body: {
           teamMemberId: userData?.inviteId ?? '',
-          clockInLocation: currentLocation as TripLocation,
+          clockInLocation: {
+            lat: currentLocation?.lat || '',
+            lng: currentLocation?.lng || '',
+            address: currentLocation?.formatted_address,
+          },
         },
       });
     }

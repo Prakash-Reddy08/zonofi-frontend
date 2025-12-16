@@ -223,3 +223,14 @@ export interface OfflineCheckOutEvent {
 }
 
 export type OfflineEvent = OfflineCheckInEvent | OfflineCheckOutEvent;
+
+export interface FormattedLocation {
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  country?: string;
+  lat?: string;
+  lng?: string;
+  formatted_address?: string;
+}

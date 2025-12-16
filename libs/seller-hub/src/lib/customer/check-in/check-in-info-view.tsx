@@ -35,7 +35,7 @@ export const CheckInInfoView: React.FC<CheckInInfoViewProps> = ({
         icon: SVGS.GpsLocation,
         heading: 'Your Location',
         lines: [
-          currentLocation?.address || '-',
+          currentLocation?.formatted_address || '-',
           `Lat & Lon: ${currentLocation?.lat || '-'} & ${currentLocation?.lng || '-'}`,
         ],
       },
