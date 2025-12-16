@@ -247,7 +247,10 @@ export const CustomerProfileScreen: React.FC = () => {
                 <div className="latest-details-card-separator" />
                 <div className="latest-details-card-body">
                   <div className="latest-details-card-body-left">
-                    <img src={PNGS.PendingInvoice} alt="" />
+                    <picture>
+                      <source srcSet={PNGS.PendingInvoice} type="image/webp" />
+                      <img src={PNGS.PendingInvoice} alt="" />
+                    </picture>
                     <div className="latest-details-card-body-left-text">
                       <span className="heading font-semibold">
                         {latestInvoice.invoiceName}
@@ -353,7 +356,10 @@ export const CustomerProfileScreen: React.FC = () => {
                 <div className="latest-details-card-separator" />
                 <div className="latest-details-card-body">
                   <div className="latest-details-card-body-left">
-                    <img src={PNGS.LatestOrder} alt="Latest Order Icon" />
+                    <picture>
+                      <source srcSet={PNGS.LatestOrder} type="image/webp" />
+                      <img src={PNGS.LatestOrder} alt="Latest Order Icon" />
+                    </picture>
                     <div className="latest-details-card-body-left-text">
                       <span className="heading font-semibold">
                         {latestOrder.refOrderNumber}

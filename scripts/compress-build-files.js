@@ -29,7 +29,11 @@ switch (appName) {
       `./dist/apps/seller-hub-app/*.js`,
     ];
     break;
-
+  case 'field-ops-app':
+    patterns = [
+      `./dist/apps/field-ops-app/assets/*.js`,
+      `./dist/apps/field-ops-app/*.js`,
+    ];
   default:
     patterns = [`./dist/apps/${appName}/*.js`];
     break;
