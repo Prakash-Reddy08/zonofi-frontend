@@ -10,9 +10,6 @@ import {
 } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { initializeApp } from 'firebase/app';
-import { firebaseConfig } from '../firebase.config';
-import { getMessaging, isSupported } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
@@ -20,7 +17,11 @@ import { setChonkyDefaults } from 'chonky';
 import { ChonkyIconFA } from 'chonky-icon-fontawesome';
 import { i18nService } from '@zonofi/i18n';
 import { Controller } from './controller';
-import { initializeFirestore } from 'firebase/firestore';
+
+import { firebaseConfig } from '../firebase.config';
+import { initializeApp } from 'firebase/app';
+import { getMessaging, isSupported } from 'firebase/messaging';
+import { getFirestore } from 'firebase/firestore';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
@@ -31,10 +32,7 @@ EStyleSheet.build({
 
 // Firebase setup for web
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
-globalThis.sellerFirebasedb = initializeFirestore(
-  globalThis.sellerFirebaseApp,
-  {}
-);
+globalThis.sellerFirebasedb = getFirestore(globalThis.sellerFirebaseApp);
 
 const getFirebaseMessaging = async () => {
   try {
