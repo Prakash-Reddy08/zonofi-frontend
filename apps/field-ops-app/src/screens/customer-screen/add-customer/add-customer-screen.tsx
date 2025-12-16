@@ -14,7 +14,6 @@ import './add-customer-screen.scss';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import { digitCounts } from '@zonofi/i18n';
-import { ReactComponent as CloseIcon } from '@zonofi/svg-icons/close.svg';
 import { createRef } from 'react';
 
 const commonSx = {
@@ -97,9 +96,6 @@ export const AddCustomerScreen: React.FC = () => {
               allowCustomStyle: true,
             },
           ],
-          leftIcon: {
-            icon: <CloseIcon color="#fff" />,
-          },
         }}
         screenProps={{
           disableScroll: false,
