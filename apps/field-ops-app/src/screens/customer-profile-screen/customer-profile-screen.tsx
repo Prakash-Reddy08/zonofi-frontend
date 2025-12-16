@@ -25,6 +25,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   Address,
   dispatch,
+  getCatalogDownloadStatusForCustomer,
   updateCustomerInfo,
   updatePaymentCustomerInfo,
   useAppSelector,
@@ -35,6 +36,11 @@ export const CustomerProfileScreen: React.FC = () => {
   const { customerId } = useParams();
   const navigate = useNavigate();
   const { networkStatus } = useNetworkContext();
+  const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
+
+  const customerCatalogDownloadStatus = useAppSelector(
+    getCatalogDownloadStatusForCustomer
+  );
 
   const {
     address,
@@ -59,7 +65,6 @@ export const CustomerProfileScreen: React.FC = () => {
     alreadyCheckedInCustomerExist,
     // onBack,
   } = useCustomerProfileScreen();
-  const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   const onCheckInPress = () => {
     if (isClockedIn) {
@@ -112,18 +117,23 @@ export const CustomerProfileScreen: React.FC = () => {
               ? () => onCheckOutPress?.()
               : () => onCheckInPress?.(),
           },
-          {
-            icon: (
-              <DownloadIcon
-                color={`${networkStatus ? '#ffffff' : '#f0f0f0'}`}
-              />
-            ),
-            onPress: () => {
-              if (networkStatus) {
-                downloadCatalogForCustomers({ customerIds: [customerId] });
-              }
-            },
-          },
+          ...(networkStatus && !customerCatalogDownloadStatus(customerId)
+            ? [
+                {
+                  icon: <DownloadIcon color="#ffffff" />,
+                  onPress: () => {
+                    if (
+                      networkStatus &&
+                      !customerCatalogDownloadStatus(customerId)
+                    ) {
+                      downloadCatalogForCustomers({
+                        customerIds: [customerId],
+                      });
+                    }
+                  },
+                },
+              ]
+            : []),
           {
             icon: <CartIconButton customerId={customerId} />,
             allowCustomStyle: true,
