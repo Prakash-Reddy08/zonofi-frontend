@@ -47,7 +47,7 @@ const RUNTIME_CACHES = {
  * 2. CDN IMAGE CACHE (Cache First)
  * --------------------------------------------------------- */
 registerRoute(
-  ({ url }) => url.origin === 'https://images-qa.zotok.ai',
+  ({ url }) => url.origin === 'https://images.zotok.ai',
   new CacheFirst({
     cacheName: RUNTIME_CACHES.CDN_IMAGES,
     plugins: [new ExpirationPlugin({ maxEntries: 200 })],
@@ -69,7 +69,7 @@ registerRoute(
  * 4. API HANDLERS (Network-first with cache fallback)
  *    Custom implementation (do NOT use Workbox NetworkFirst)
  * --------------------------------------------------------- */
-const API_ORIGIN = 'https://api-qa.zotok.ai';
+const API_ORIGIN = 'https://api.zotok.ai';
 
 const CUSTOMER_LIST_PATH = '/hub/orgs/api/beat-plan/team/customers';
 const CUSTOMER_PROFILE_PATH = '/hub/reports/api/v1/beat-plan-customer-summary';
