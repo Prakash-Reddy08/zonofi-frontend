@@ -805,32 +805,32 @@ export interface PublishCampaignRequest {
 }
 
 export interface CampaignTemplate {
-  campaignName: string;
-  campaignDescription: string;
-  productView: string;
-  productList: {
+  campaignName?: string;
+  campaignDescription?: string;
+  productView?: string;
+  productList?: {
     imgUrl: string;
     productDescription: string;
     carouselButtons: string[];
     messages: { id: string; value: string }[];
   }[];
-  messages: {
+  messages?: {
     id: string;
     value: string;
     msgId: string;
     isActive: boolean;
   }[];
-  footerText: string;
-  buttons: string[];
-  headerDetails: {
+  footerText?: string;
+  buttons?: string[];
+  headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
     dataUrl: any;
   };
-  isfooterIncludes: boolean;
-  template: WhatsappTemplateData;
-  templateDescription: string;
-  campaignTitle: string;
+  isfooterIncludes?: boolean;
+  template?: WhatsappTemplateData;
+  templateDescription?: string;
+  campaignTitle?: string;
   laguage?: string;
 }
 

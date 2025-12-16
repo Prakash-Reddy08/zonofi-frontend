@@ -35,9 +35,13 @@ export const useTemplates = (actionType: CampaignActionType) => {
 
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
+
+  const getTemplates = () => {
+    getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
+  };
   React.useEffect(() => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
-      getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
+      getTemplates();
     }
   }, []);
   const templates = [
@@ -229,5 +233,6 @@ export const useTemplates = (actionType: CampaignActionType) => {
     selectedLanguage,
     setSelectedLanguage,
     handleKeyEnter,
+    getTemplates,
   };
 };

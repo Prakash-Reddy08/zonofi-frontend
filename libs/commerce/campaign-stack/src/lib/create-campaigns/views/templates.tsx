@@ -22,6 +22,7 @@ interface TemplatesProps {
   setSelectedTemplate_?: React.Dispatch<CampaignTemplate>;
   goBack?: () => void;
   templateData: any;
+  selectedTemplate_?: CampaignTemplate;
   selectedTemplate: SelectedTemplate;
   setSelectedTemplate: React.Dispatch<React.SetStateAction<SelectedTemplate>>;
   templates: SelectedTemplate[];
@@ -54,6 +55,7 @@ export const Templates: React.FC<TemplatesProps> = ({
   handleKeyEnter,
   isNoRecords,
   fromThreads = false,
+  selectedTemplate_,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -125,6 +127,9 @@ export const Templates: React.FC<TemplatesProps> = ({
         className="campaign-template-list-item"
         style={{
           backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+          ...(template?.template?.id === selectedTemplate_?.template?.id
+            ? { border: '2px solid #32A7E8' }
+            : {}),
         }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
@@ -133,7 +138,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       >
         <div className="campaign-template-list-item-header-content">
           <TexWithTruncate
-            title={template?.campaignTitle}
+            title={template?.campaignTitle ?? ''}
             fontStyle={'semibold'}
             color="#fff"
             fontSize={12}
@@ -175,6 +180,9 @@ export const Templates: React.FC<TemplatesProps> = ({
         className="campaign-template-list-item"
         style={{
           backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+          ...(template?.template?.id === selectedTemplate_?.template?.id
+            ? { border: '2px solid #32A7E8' }
+            : {}),
         }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
@@ -259,7 +267,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                 </div>
                 {template?.isfooterIncludes ? (
                   <GetString
-                    text={template?.footerText}
+                    text={template?.footerText ?? ''}
                     style={{ ...globalStyles.p8, ...globalStyles.pT0 }}
                   />
                 ) : null}
@@ -273,6 +281,10 @@ export const Templates: React.FC<TemplatesProps> = ({
         className="campaign-template-list-item"
         style={{
           backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+
+          ...(template?.template?.id === selectedTemplate_?.template?.id
+            ? { border: '2px solid #32A7E8' }
+            : {}),
         }}
         // style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
         onClick={() => {

@@ -181,7 +181,7 @@ export const CampaignDetail = () => {
               });
             }}
             onEdit={() => {
-              setActionType(CampaignActionType.CAMPAIGN_EDIT);
+              setActionType(CampaignActionType.CREATE_CAMPAIGN);
               setOpenCampaignDrawer(true);
             }}
           />
