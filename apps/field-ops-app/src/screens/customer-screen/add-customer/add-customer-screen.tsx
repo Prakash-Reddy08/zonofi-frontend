@@ -23,6 +23,7 @@ import {
   CustomerLocationModal,
   CustomerSuccessModal,
   FIELD_OPS_ROUTES,
+  handleTextShare,
   NetworkStatus,
   SVGS,
   Switcher,
@@ -32,10 +33,14 @@ import './add-customer-screen.scss';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import { camelCase, startCase } from 'lodash';
-import { CountryObject, i18nService } from '@zonofi/i18n';
+import { CountryObject, digitCounts, i18nService } from '@zonofi/i18n';
 import { appendCountryCode } from '@zonofi/common/functions/format-phone';
 import { useNavigate } from 'react-router-dom';
 import { ReactComponent as CloseIcon } from '@zonofi/svg-icons/close.svg';
+
+const DEFAULT_FORM_DATA = {
+  country: 'IN',
+};
 
 const commonSx = {
   '& label:not(.MuiInputLabel-shrink)': {
@@ -103,7 +108,6 @@ const customerDetails = [
     placeholder: 'Enter Mobile Number',
     required: true,
     keyboard: 'number',
-    maxLength: 10,
   },
   {
     key: 'customerCode',
@@ -131,6 +135,7 @@ const addressDetails = [
     label: 'Pincode',
     placeholder: 'Enter Pincode',
     required: false,
+    keyboard: 'number',
   },
   {
     key: 'city',
@@ -174,6 +179,9 @@ export const AddCustomerScreen: React.FC = () => {
   const [showCountryListModal, setShowCountryListModal] = useState(false);
   const [showCustomerSuccessModal, setShowCustomerSuccessModal] =
     useState(false);
+  const [customerSuccessDetails, setCustomerSuccessDetails] = useState<
+    Record<string, string>
+  >({});
   const workspace = useAppSelector(getWorkspace);
 
   const [getStates] = useLazyGetAllStatesQuery();
@@ -216,10 +224,7 @@ export const AddCustomerScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    setFormData((prev) => ({
-      ...prev,
-      country: 'IN',
-    }));
+    setFormData(DEFAULT_FORM_DATA);
   }, []);
 
   const requiredFields = useMemo(() => {
@@ -280,6 +285,14 @@ export const AddCustomerScreen: React.FC = () => {
           ...(fullAddress
             ? { physicalAddress: { address1: fullAddress } }
             : {}),
+          ...(enabled
+            ? {
+                shippingAddress: {
+                  shippingAddress1: fullAddress,
+                  countryCode: 'IN',
+                },
+              }
+            : {}),
         },
       };
       createCustomersAPI(newCustomer);
@@ -301,7 +314,16 @@ export const AddCustomerScreen: React.FC = () => {
       createCustomersAPIResponse.isSuccess &&
       createCustomersAPIResponse.data
     ) {
+      const data = createCustomersAPIResponse.data?.data?.customerDetails;
       setShowCustomerSuccessModal(true);
+      setCustomerSuccessDetails({
+        firmName: data?.companyName,
+        customerName: data?.name,
+        mobile: data?.telephone,
+        address: data?.physicalAddress?.address1,
+      });
+
+      setFormData(DEFAULT_FORM_DATA);
     }
   }, [createCustomersAPIResponse]);
 
@@ -348,6 +370,10 @@ export const AddCustomerScreen: React.FC = () => {
                   }}
                   inputProps={{
                     inputMode: field.keyboard ? 'numeric' : undefined,
+                    maxLength:
+                      field.key === 'mobileNumber'
+                        ? digitCounts[selectedCountry.code] || 10
+                        : undefined,
                   }}
                   InputProps={{
                     startAdornment:
@@ -475,15 +501,15 @@ export const AddCustomerScreen: React.FC = () => {
         open={showCustomerSuccessModal}
         onClose={() => setShowCustomerSuccessModal(false)}
         data={{
-          firmName: formData?.firmName,
-          address: [
-            formData?.address,
-            formData?.city,
-            formData?.pincode,
-            formData?.state,
-          ]
-            .filter(Boolean)
-            .join(', '),
+          firmName: customerSuccessDetails?.firmName,
+          address: customerSuccessDetails?.address,
+        }}
+        onSharePress={() => {
+          handleTextShare({
+            customerName: customerSuccessDetails?.customerName,
+            firmName: customerSuccessDetails?.firmName,
+            address: customerSuccessDetails?.address,
+          });
         }}
       />
       <CountryListModal

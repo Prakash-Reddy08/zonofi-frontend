@@ -12,11 +12,13 @@ interface CustomerSuccessModalProps {
     firmName: string;
     address: string;
   };
+  onSharePress?: () => void;
 }
 export const CustomerSuccessModal: React.FC<CustomerSuccessModalProps> = ({
   open,
   onClose,
   data: { firmName = '', address = '' },
+  onSharePress,
 }) => {
   const successModalInfo = [
     {
@@ -78,7 +80,7 @@ export const CustomerSuccessModal: React.FC<CustomerSuccessModalProps> = ({
         <CommonButton
           startIcon={SVGS.Share}
           text={`Share Details`}
-          onPress={() => {}}
+          onPress={() => onSharePress?.()}
           buttonStyle={'success-modal__share-btn'}
           spinnerColor={'white'}
         />
