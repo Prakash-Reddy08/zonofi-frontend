@@ -40,6 +40,7 @@ import { FieldOpsProductsScreen } from '../screens/products-screen/products-scre
 import { FieldOpsCart } from '../screens/field-ops-cart/field-ops-cart';
 import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
 import {
+  AddCfaScreen,
   AddCustomerScreen,
   CustomerCheckInScreen,
   CustomerProfileScreen,
@@ -172,6 +173,10 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={`${FIELD_OPS_ROUTES.ADD_CUSTOMER}`}
               element={<AddCustomerScreen />}
+            />
+            <Route
+              path={`${FIELD_OPS_ROUTES.ADD_CFA}`}
+              element={<AddCfaScreen />}
             />
             <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT_DETAILS}

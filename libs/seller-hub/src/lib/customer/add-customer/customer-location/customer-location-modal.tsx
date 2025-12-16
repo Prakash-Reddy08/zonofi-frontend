@@ -7,8 +7,8 @@ import {
   getFieldAutomationConfig,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { useCurrentLocation } from '../../hooks/';
-import { MapComponent } from '../../map';
+import { useCurrentLocation } from '../../../hooks/';
+import { MapComponent } from '../../../map';
 import { TouchableOpacity } from '@zonofi/seller-hub/common';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { NetworkStatus } from '@zonofi/seller-hub/network';

@@ -91,4 +91,5 @@ export const FIELD_OPS_ROUTES = {
     '/customers/profile/:customerId/order/:orderId',
   CUSTOMER_PROFILE_PAYMENT_DETAILS:
     '/customers/profile/:customerId/payment/:paymentId',
+  ADD_CFA: '/customer/add/cfa',
 };

@@ -1,10 +1,12 @@
 import { useEffect, useState, useMemo } from 'react';
 import {
   dispatch,
+  ErrorVariants,
   FormattedLocation,
   getHasDefaultCfas,
   getHasDefaultDivision,
   getWorkspace,
+  showToast,
   State,
   updateHasDefaultCfas,
   updateHasDefaultDivisions,
@@ -19,6 +21,8 @@ import {
   CommonButton,
   CountryListModal,
   CustomerLocationModal,
+  CustomerSuccessModal,
+  FIELD_OPS_ROUTES,
   NetworkStatus,
   SVGS,
   Switcher,
@@ -30,6 +34,8 @@ import MenuItem from '@mui/material/MenuItem';
 import { camelCase, startCase } from 'lodash';
 import { CountryObject, i18nService } from '@zonofi/i18n';
 import { appendCountryCode } from '@zonofi/common/functions/format-phone';
+import { useNavigate } from 'react-router-dom';
+import { ReactComponent as CloseIcon } from '@zonofi/svg-icons/close.svg';
 
 const commonSx = {
   '& label:not(.MuiInputLabel-shrink)': {
@@ -149,12 +155,12 @@ const addressDetails = [
 ];
 
 export const AddCustomerScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [enabled, setEnabled] = useState(true);
   const [statesList, setStatesList] = useState<
     { label: string; value: string }[]
   >([]);
-  const [showMap, setShowMap] = useState<boolean>(false);
   const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
     name: 'India',
     flag: '🇮🇳',
@@ -163,8 +169,11 @@ export const AddCustomerScreen: React.FC = () => {
     currency_code: 'INR',
     time_zones: ['Asia/Kolkata'],
   });
-  const [showCountryListModal, setShowCountryListModal] = useState(false);
 
+  const [showMapModal, setShowMapModal] = useState<boolean>(false);
+  const [showCountryListModal, setShowCountryListModal] = useState(false);
+  const [showCustomerSuccessModal, setShowCustomerSuccessModal] =
+    useState(false);
   const workspace = useAppSelector(getWorkspace);
 
   const [getStates] = useLazyGetAllStatesQuery();
@@ -215,8 +224,8 @@ export const AddCustomerScreen: React.FC = () => {
 
   const requiredFields = useMemo(() => {
     return [
-      ...customerDetails.filter((f) => f.required).map((f) => f.label),
-      ...addressDetails.filter((f) => f.required).map((f) => f.label),
+      ...customerDetails.filter((f) => f.required).map((f) => f.key),
+      ...addressDetails.filter((f) => f.required).map((f) => f.key),
     ];
   }, []);
 
@@ -242,11 +251,9 @@ export const AddCustomerScreen: React.FC = () => {
     });
   };
 
-  const isFormValid = requiredFields.every((field) => {
-    const value = formData[field];
-    return (
-      value !== undefined && value !== null && value.toString().trim() !== ''
-    );
+  const isFormValid = requiredFields.every((key) => {
+    const value = formData[key];
+    return value?.toString().trim().length > 0;
   });
 
   const onAddCustomerPress = () => {
@@ -275,8 +282,17 @@ export const AddCustomerScreen: React.FC = () => {
             : {}),
         },
       };
-
-      // createCustomersAPI(newCustomer);
+      createCustomersAPI(newCustomer);
+    } else {
+      dispatch(
+        showToast({
+          message: "You don't have default cfas and divisions",
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+      // navigate(FIELD_OPS_ROUTES.ADD_CFA);
     }
   };
 
@@ -285,6 +301,7 @@ export const AddCustomerScreen: React.FC = () => {
       createCustomersAPIResponse.isSuccess &&
       createCustomersAPIResponse.data
     ) {
+      setShowCustomerSuccessModal(true);
     }
   }, [createCustomersAPIResponse]);
 
@@ -293,13 +310,15 @@ export const AddCustomerScreen: React.FC = () => {
       <BaseLayout
         headerProps={{
           title: 'Add New Customer',
-          subtitle: `Create Customer • ${workspace?.user?.firstName || '-'}`,
           rightIcons: [
             {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
             },
           ],
+          leftIcon: {
+            icon: <CloseIcon color="#fff" />,
+          },
         }}
         screenProps={{
           disableScroll: false,
@@ -425,7 +444,7 @@ export const AddCustomerScreen: React.FC = () => {
 
               <TouchableOpacity
                 className="add-customer-details-container__location-view"
-                onPress={() => setShowMap(true)}
+                onPress={() => setShowMapModal(true)}
               >
                 <img src={SVGS.CurrentLocation} />
                 <span className="add-customer-details-container__location-text font-semibold">
@@ -444,12 +463,28 @@ export const AddCustomerScreen: React.FC = () => {
           spinnerColor={'white'}
           disabled={!isFormValid}
           loading={createCustomersAPIResponse?.isLoading}
+          spinnerSize={20}
         />
       </div>
       <CustomerLocationModal
-        open={showMap}
-        onClose={() => setShowMap(false)}
+        open={showMapModal}
+        onClose={() => setShowMapModal(false)}
         onLocationSelect={onLocationSelect}
+      />
+      <CustomerSuccessModal
+        open={showCustomerSuccessModal}
+        onClose={() => setShowCustomerSuccessModal(false)}
+        data={{
+          firmName: formData?.firmName,
+          address: [
+            formData?.address,
+            formData?.city,
+            formData?.pincode,
+            formData?.state,
+          ]
+            .filter(Boolean)
+            .join(', '),
+        }}
       />
       <CountryListModal
         open={showCountryListModal}

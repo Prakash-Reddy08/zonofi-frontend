@@ -128,8 +128,10 @@ import NoClockInIcon from './no-clock-in.svg';
 import GpsLocation from './gps-location.svg';
 import ConfirmCheckOut from './confirm-check-out.svg';
 import CurrentLocation from './current-location.svg';
+import CustomerSuccess from './customer-success.svg';
 
 export const SVGS = {
+  CustomerSuccess,
   CurrentLocation,
   ConfirmCheckOut,
   GpsLocation,
