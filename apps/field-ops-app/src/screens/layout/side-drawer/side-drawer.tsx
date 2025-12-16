@@ -22,7 +22,11 @@ import {
   clearAllOfflineEvents,
 } from '@zonofi/zono-money-store';
 
-import { TripInfoTaskType, useInstaller } from '@zonofi/seller-hub';
+import {
+  TripInfoTaskType,
+  tripModalGroupRef,
+  useInstaller,
+} from '@zonofi/seller-hub';
 
 import './side-drawer.scss';
 import { isEmpty } from 'lodash';
@@ -32,7 +36,6 @@ import { DrawerView } from './drawer-view';
 import moment from 'moment';
 import ClockOutIcon from '../../../assets/svgs/clock-out.svg';
 import ClockInIcon from '../../../assets/svgs/clock-In.svg';
-import { tripModalGroupRef } from '../../../global-modal-ref';
 import { SideDrawerBase } from '@zonofi/mobile-web-common';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({

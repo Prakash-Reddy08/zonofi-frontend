@@ -7,6 +7,7 @@ import {
   useCustomerProfileScreen,
   CartIconButton,
   useNetworkContext,
+  tripModalGroupRef,
 } from '@zonofi/seller-hub';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../../assets/pngs';
@@ -29,7 +30,6 @@ import {
   updatePaymentCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { tripModalGroupRef } from '../../../global-modal-ref';
 
 export const CustomerProfileScreen: React.FC = () => {
   const { customerId } = useParams();

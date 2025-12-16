@@ -90,14 +90,10 @@ export enum TripInfoTaskType {
   NOT_CLOCKED_IN = 'NOT_CLOCKED_IN',
   ALREADY_CHECKED_IN = 'ALREADY_CHECKED_IN',
   NOT_CHECKED_OUT = 'NOT_CHECKED_OUT',
+  NOT_CHECKED_IN = 'NOT_CHECKED_IN',
 }
 
 export interface TripModalGroupRef {
   openClockInModal: () => void;
   openTripInfoModal: (type: TripInfoTaskType) => void;
-}
-
-export enum AppTypesEnum {
-  FIELDS_OPS = 'FIELDS_OPS',
-  SELLER_HUB = 'SELLER_HUB',
 }
