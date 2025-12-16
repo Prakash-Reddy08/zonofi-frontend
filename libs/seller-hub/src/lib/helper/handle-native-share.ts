@@ -99,3 +99,35 @@ export const handleDownload = async (
     console.error('error getting response : ', e);
   }
 };
+
+export const handleTextShare = (
+  data: Record<string, unknown> | string,
+  options?: {
+    title?: string;
+    onSuccess?: () => void;
+  }
+) => {
+  if (!navigator.share) {
+    console.error('Web Share API not supported');
+    return;
+  }
+
+  const text = typeof data === 'string' ? data : JSON.stringify(data);
+  if (!text) return;
+
+  navigator
+    .share({
+      title: options?.title ?? 'Shared Data',
+      text,
+    })
+    .then(() => {
+      options?.onSuccess?.();
+    })
+    .catch((e) => {
+      if (e.name === 'AbortError') {
+        console.log('Share cancelled by user');
+        return;
+      }
+      console.error('Share failed:', e);
+    });
+};

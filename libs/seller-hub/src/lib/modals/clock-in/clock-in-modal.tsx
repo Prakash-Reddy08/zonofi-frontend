@@ -37,7 +37,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
         icon: SVGS.ZotokLoc,
         isBold: false,
         lines: [
-          currentLocation?.address || '',
+          currentLocation?.formatted_address || '',
           `Lat&Lon: ${currentLocation?.lat}, ${currentLocation?.lng}`,
         ],
       },

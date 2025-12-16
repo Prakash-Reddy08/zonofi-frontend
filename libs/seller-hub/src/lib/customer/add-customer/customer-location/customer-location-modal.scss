@@ -1,0 +1,80 @@
+.modal__drawer {
+  height: 100vh !important;
+  max-height: 100vh !important;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.modal__container {
+  height: 100%;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.map_container {
+  flex: 1;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.modal__container-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px;
+  background-color: #000000;
+
+  &__left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__title {
+    font-size: 16px;
+    color: #fff;
+  }
+}
+
+.location-bottom-container {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #fff;
+  padding: 20px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  gap: 20px;
+}
+
+.location-info {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+
+  &__heading {
+    font-size: 12px;
+    color: #758195;
+  }
+
+  &__description {
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    color: #000000;
+    margin-left: 28px;
+    margin-bottom: 20px;
+  }
+}
+
+.button-view {
+  width: 100%;
+}
