@@ -120,68 +120,6 @@ export const CartCard: React.FC<CartCardProps> = ({
     );
   };
 
-  const renderPriceDisplay = () => {
-    if (!isProductListing) return null;
-
-    return (
-      <span className="stock-price font-semibold">
-        Price:{' '}
-        <span className="stock-price-amount">
-          {getFormattedAmount(Number(initialPrice))}
-        </span>
-      </span>
-    );
-  };
-
-  const renderVariantSpecificContent = () => {
-    switch (variant) {
-      case ProductCardVariant.EDIT_PRICE:
-        return (
-          <>
-            <div className="cart-edit-price-view--divider" />
-            <EditPriceFields
-              product={product}
-              updatedProducts={updatedProducts}
-              onUpdatePrice={onUpdatePrice}
-            />
-          </>
-        );
-
-      case ProductCardVariant.STOCK:
-        return (
-          <>
-            <div className="cart-card-stock--divider" />
-            <StockToggle
-              product={product}
-              toggleProductAvaiablity={toggleProductAvaiablity}
-            />
-          </>
-        );
-
-      case ProductCardVariant.SHARE_PRODUCT:
-        return (
-          <>
-            <div className="cart-card-stock--divider" />
-            <ShareProductCheckbox
-              product={product}
-              selectedProducts={selectedProducts!}
-              onSelectProduct={onSelectProduct!}
-            />
-          </>
-        );
-
-      case ProductCardVariant.VIEW_PRODUCT:
-        return (
-          <div className="cart-card-view-delete" onClick={handleDeleteProduct}>
-            <DeleteIcon color="#DD360C" />
-          </div>
-        );
-
-      default:
-        return null;
-    }
-  };
-
   return (
     <div
       key={product.id}
