@@ -1,6 +1,7 @@
 import { BaseLayout } from '../../layout';
 import {
   AddCustomerModalGroup,
+  AddCustomerModalGroupRef,
   CommonButton,
   CountryListModal,
   NetworkStatus,
@@ -14,7 +15,7 @@ import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import { digitCounts } from '@zonofi/i18n';
 import { ReactComponent as CloseIcon } from '@zonofi/svg-icons/close.svg';
-import { addCustomerModalGroupRef } from '../../../global-modal-ref';
+import { createRef } from 'react';
 
 const commonSx = {
   '& label:not(.MuiInputLabel-shrink)': {
@@ -64,6 +65,8 @@ const commonSx = {
 };
 
 export const AddCustomerScreen: React.FC = () => {
+  const addCustomerModalGroupRef = createRef<AddCustomerModalGroupRef>();
+
   const {
     formData,
     handleChange,
