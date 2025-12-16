@@ -40,10 +40,6 @@ export const DrawerItem: React.FC<DrawerItemProps> = ({
     <Fragment key={label}>
       <div
         className="side-drawer-list-item font-semibold"
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
-        }
-        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
         onClick={() => onPress(route as string, label, actionType)}
       >
         <div className="side-drawer-list-item-label">
