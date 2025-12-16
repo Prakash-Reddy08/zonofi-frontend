@@ -106,7 +106,7 @@ export const useChatActionCreateOrder = () => {
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
   const [showCancelPopup, setShowCancelPopup] = useState(false);
 
-  const { file, error } = getFileFromMessage();
+  const { error, file, loading } = getFileFromMessage();
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
@@ -844,6 +844,9 @@ export const useChatActionCreateOrder = () => {
     shippingAddress,
     updateDetails,
     otherDetails,
-    isPublishingToBot: publishToBotAPIResponse?.isLoading,
+    isPublishingToBot:
+      publishToBotAPIResponse?.isLoading ||
+      parseFileAPIResponse?.isLoading ||
+      loading,
   };
 };
