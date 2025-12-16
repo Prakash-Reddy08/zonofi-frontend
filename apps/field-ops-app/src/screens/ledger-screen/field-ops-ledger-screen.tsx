@@ -97,7 +97,7 @@ export const FieldOpsLedgerScreen = () => {
         <BottomModal
           isVisible={showCalendar}
           title="Date Selection"
-          leftText="Close"
+          leftText="Done"
           onLeftAction={() => setShowCalendar(false)}
           rightText="Reset"
           onRightAction={() => {
