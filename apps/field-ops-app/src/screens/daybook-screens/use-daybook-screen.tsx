@@ -176,7 +176,6 @@ export const useDaybookScreen = () => {
   );
 
   const renderTabContent = () => {
-    console.log('path : ', path);
     switch (path) {
       case FIELD_OPS_ROUTES.ORDERS_LIST:
         return (
@@ -234,6 +233,8 @@ export const useDaybookScreen = () => {
         return FilterRoute.Invoice;
       case FIELD_OPS_ROUTES.PAYMENT:
         return FilterRoute.Payment;
+      case FIELD_OPS_ROUTES.DISPATCH_NOTES:
+        return FilterRoute.Dispatch;
     }
   }, [path]);
 
