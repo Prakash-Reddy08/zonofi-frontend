@@ -18,7 +18,6 @@ import { isEmpty } from 'lodash';
 import { useAppInitialization } from './app-initialization';
 import { FieldOpsUploadSummaryScreen } from '../screens/upload-summary/upload-summary';
 import { FieldOpsCustomerListScreen } from '../screens/field-ops-customer-list';
-import { CustomerProfileScreen } from '../screens/customer-profile-screen/customer-profile-screen';
 import {
   DaybookOrderDetailsScreen,
   DaybookScreen,
@@ -40,7 +39,12 @@ import { OfflineCartScreen } from '../screens/cart-screens';
 import { FieldOpsProductsScreen } from '../screens/products-screen/products-screen';
 import { FieldOpsCart } from '../screens/field-ops-cart/field-ops-cart';
 import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
-import { CustomerCheckInScreen } from '../screens/customer-profile-screen/check-in';
+import {
+  AddCfaScreen,
+  AddCustomerScreen,
+  CustomerCheckInScreen,
+  CustomerProfileScreen,
+} from '../screens/customer-screen';
 import { CustomerProfileInvoiceScreen } from '../screens/customer-profile-transaction-screens/customer-profile-invoice-screen';
 import { CustomerProfileInvoiceDetails } from '../screens/customer-profile-transaction-screens/customer-profile-invoice-details';
 import { FieldOpsPreviewLedgerScreen } from '../screens/ledger-screen/field-ops-preview-ledger-screen';
@@ -166,6 +170,14 @@ export const AppNavigator: React.FC = () => {
               element={<CustomerProfileInvoiceDetails />}
             />
 
+            <Route
+              path={`${FIELD_OPS_ROUTES.ADD_CUSTOMER}`}
+              element={<AddCustomerScreen />}
+            />
+            <Route
+              path={`${FIELD_OPS_ROUTES.ADD_CFA}`}
+              element={<AddCfaScreen />}
+            />
             <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT_DETAILS}
               element={<CustomerProfilePaymentDetailsScreen />}

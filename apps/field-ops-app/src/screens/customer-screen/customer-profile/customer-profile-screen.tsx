@@ -9,9 +9,9 @@ import {
   useNetworkContext,
 } from '@zonofi/seller-hub';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
-import { PNGS } from '../../assets/pngs';
-import { SVGS } from '../../assets/svgs';
-import { ScreenWrapper } from '../layout';
+import { PNGS } from '../../../assets/pngs';
+import { SVGS } from '../../../assets/svgs';
+import { ScreenWrapper } from '../../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as CheckinIcon } from '@zonofi/svg-icons/check-in.svg';
@@ -29,7 +29,7 @@ import {
   updatePaymentCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { tripModalGroupRef } from '../../global-modal-ref';
+import { tripModalGroupRef } from '../../../global-modal-ref';
 
 export const CustomerProfileScreen: React.FC = () => {
   const { customerId } = useParams();
@@ -94,9 +94,7 @@ export const CustomerProfileScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Customer Profile',
-        subtitle: `Last Updated : ${moment(lastUpdateAt).format(
-          'MMM DD, YYYY, hh:mm A'
-        )}`,
+        subtitle: `Updated on ${moment(lastUpdateAt).format('DD MMM - HH:MMa')}`,
         rightIcons: [
           {
             icon: <NetworkStatus />,
@@ -168,8 +166,10 @@ export const CustomerProfileScreen: React.FC = () => {
             <div className="customer-card-more">
               <img src={SVGS.CheckinIcon} alt="" />
               <span className="customer-card-more-text font-regular">
-                Last Check-in by {salesRepName} on{' '}
-                {moment(lastCheckin).format('DD/MM/YY')}
+                {!lastCheckin
+                  ? 'No check-in yet'
+                  : `Last Check-in by ${salesRepName} on
+              ${moment(lastCheckin).format('DD/MM/YY')}`}
               </span>
             </div>
           </div>
