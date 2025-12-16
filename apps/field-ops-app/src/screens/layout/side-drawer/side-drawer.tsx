@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import Drawer from '@mui/material/Drawer';
 
 import {
   dispatch,
@@ -34,6 +33,7 @@ import moment from 'moment';
 import ClockOutIcon from '../../../assets/svgs/clock-out.svg';
 import ClockInIcon from '../../../assets/svgs/clock-In.svg';
 import { tripModalGroupRef } from '../../../global-modal-ref';
+import { SideDrawerBase } from '@zonofi/mobile-web-common';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -58,7 +58,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const [loadingWorkspaceId, setLoadingWorkspaceId] = useState('');
 
   const currentPath = location.pathname;
-  const currentPathWithParams = `${location.pathname}${location.search}`;
 
   const filteredWorkspaces = useMemo(() => {
     return workspacesList?.filter((w) => w.id !== currentWorkspace?.id);
@@ -132,23 +131,10 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   };
 
   return (
-    <Drawer
-      anchor="left"
+    <SideDrawerBase.Root
       open={open}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          width: '80vw',
-          bgcolor: '#000000ff',
-          color: '#fff',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: '16px',
-          height: '100dvh',
-          boxSizing: 'border-box',
-        },
-      }}
+      backgroundColor="#000000ff"
     >
       {switchWorkspace ? (
         <WorkspaceSwitcher
@@ -161,9 +147,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       ) : (
         <DrawerView
           drawerItems={items}
-          path={currentPath}
-          pathWithParams={currentPathWithParams}
-          workspace={currentWorkspace as Workspace}
           workspacesList={filteredWorkspaces}
           onDrawerItemPress={(route, label, actionType) => {
             if (actionType === 'CLOCK_TOGGLE') {
@@ -195,6 +178,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           onLogOutPress={handleLogout}
         />
       )}
-    </Drawer>
+    </SideDrawerBase.Root>
   );
 };
