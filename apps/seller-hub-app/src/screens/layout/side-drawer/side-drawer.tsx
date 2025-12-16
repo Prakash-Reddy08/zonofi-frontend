@@ -28,10 +28,11 @@ import { isEmpty } from 'lodash';
 import { DRAWER_ITEMS } from './drawer-items';
 import { WorkspaceSwitcher } from './workspace-switcher';
 import { DrawerView } from './drawer-view';
+import { SideDrawerBase } from '@zonofi/mobile-web-common';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
-  onClose,
+  onClose = () => {},
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -112,23 +113,10 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   };
 
   return (
-    <Drawer
-      anchor="left"
+    <SideDrawerBase.Root
       open={open}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          width: '80vw',
-          bgcolor: '#1A2B44',
-          color: '#fff',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: '16px',
-          height: '100dvh',
-          boxSizing: 'border-box',
-        },
-      }}
+      backgroundColor="#1A2B44"
     >
       {switchWorkspace ? (
         <WorkspaceSwitcher
@@ -141,8 +129,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       ) : (
         <DrawerView
           drawerItems={items}
-          path={currentPath}
-          pathWithParams={currentPathWithParams}
           workspace={currentWorkspace as Workspace}
           workspacesList={filteredWorkspaces}
           onDrawerItemPress={(route, label) => {
@@ -164,6 +150,6 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           onLogOutPress={handleLogout}
         />
       )}
-    </Drawer>
+    </SideDrawerBase.Root>
   );
 };
