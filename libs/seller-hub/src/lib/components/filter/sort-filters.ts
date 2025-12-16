@@ -48,4 +48,5 @@ export const SORT_FILTERS: Record<FilterRoute, SortOptionsMap> = {
   [FilterRoute.Invoice]: {},
   [FilterRoute.Conversation]: {},
   [FilterRoute.Ledger]: {},
+  [FilterRoute.Dispatch]: {},
 };
