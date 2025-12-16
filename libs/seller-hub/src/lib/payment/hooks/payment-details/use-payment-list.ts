@@ -9,6 +9,7 @@ import {
   getWorkspaceId,
   ListFilterKey,
   Payment,
+  updateExtraDetails,
   updatePaymentCustomerInfo,
   useAppSelector,
   useGetPaymentFilterMutation,
@@ -166,6 +167,12 @@ export const usePaymentList = () => {
         paymentRefCode: item?.paymentRefCode,
         customerName: item?.customerName,
         status: item?.status,
+      })
+    );
+    dispatch(
+      updateExtraDetails({
+        customerName: item?.customerName ?? '',
+        customerId: item?.inviteId ?? '',
       })
     );
     const routeToNavigate =

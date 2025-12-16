@@ -38,7 +38,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const { handleTouchEnd, handleTouchMove, handleTouchStart, scrollRef } =
     useScroll();
 
-  console.log('isEndOflist : ', isEndOfList);
   return (
     <div className="ledger-view-container">
       <LedgerRowHeader rows={['Ledger', 'Debit', 'Credit']} />
@@ -68,14 +67,14 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                 date={moment(ledger?.transactionDate)?.format('Do MMM')}
                 credit={ledger.creditAmount}
                 debit={ledger.debitAmount}
-                paymentId={ledger.paymentId ?? ledger?.docNumber ?? ''}
+                paymentId={ledger?.docNumber ?? ledger?.paymentId ?? ''}
                 status={ledger.transactionType}
               />
             ))}
           </div>
         )}
         <div ref={lastItemRef} className="ledger-view-content-last-item" />
-        {isEndOfList && <SpinnerLoader />}
+        {!isEndOfList && <SpinnerLoader />}
       </div>
       <LedgerRowClosing
         closingBalance={

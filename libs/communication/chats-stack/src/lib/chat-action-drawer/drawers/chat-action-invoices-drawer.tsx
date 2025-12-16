@@ -93,43 +93,46 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     switch (status) {
       case PaymentCodes.All_Payments:
         return getTag(
-          'All PAYMENTS',
+          'All Payments',
           theme.orderStatusTags.submitted.backgroundColor,
           theme.orderStatusTags.submitted.text
         );
       case PaymentCodes.Cancelled:
         return getTag(
-          'CANCELLED',
+          'Cancelled',
           theme.orderStatusTags.cancelled.backgroundColor,
           theme.orderStatusTags.cancelled.text
         );
       case PaymentCodes.PartiallyPaid:
         return getTag(
-          'PARTIALLY PAID',
+          'Partially Paid',
           theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
+          // theme.orderStatusTags.waiting.text
+          '#734D00'
         );
       case PaymentCodes.OverDue:
         return getTag(
-          'OVER DUE',
+          'Over Due',
           theme.orderStatusTags.cancelled.backgroundColor,
           theme.orderStatusTags.cancelled.text
         );
       case PaymentCodes.Paid:
         return getTag(
-          'PAID',
+          'Paid',
           theme.orderStatusTags.submitted.backgroundColor,
           theme.orderStatusTags.submitted.text
         );
       case PaymentCodes.Pending:
         return getTag(
-          'PENDING',
-          theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
+          'Pending',
+          // theme.orderStatusTags.waiting.backgroundColor,
+          '#FCEBE7',
+          // theme.orderStatusTags.waiting.text
+          '#631805'
         );
       case PaymentCodes.UnPaid:
         return getTag(
-          'UN PAID',
+          'Un Paid',
           theme.orderStatusTags.waiting.backgroundColor,
           theme.orderStatusTags.waiting.text
         );
@@ -143,10 +146,10 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
       style={{
         backgroundColor: background,
         borderColor: 'transparent',
-        borderRadius: 5,
+        borderRadius: 4,
         color: color,
-        fontSize: 11,
-        padding: '3px 6px',
+        fontSize: 12,
+        padding: '4px 8px',
         ...theme.fontConfig.regular,
       }}
     >
@@ -291,6 +294,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
               <AllInclusiveTable
                 columns={columns}
                 data={getRowCellDataMap(listOptions ?? [])}
+                wrapperClassName="fixActionColumn order-data-table orderReceipt"
               />
             )}
           </>
@@ -300,6 +304,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(selectedOptions ?? [])}
+            wrapperClassName="fixActionColumn order-data-table orderReceipt"
           />
         );
       default:
@@ -311,13 +316,13 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     switch (view) {
       case 'search':
         return (
-          <div className="action-footer">
+          <div className="action-footer widthFull">
             <div className="action-bar">
-              <span className="selected-text" style={theme.fontConfig.semiBold}>
+              <span className="selected-text" style={theme.fontConfig.regular}>
                 {`${selectedOptions.length} Invoices Selected`}
               </span>
               <button
-                style={theme.fontConfig.semiBold}
+                style={theme.fontConfig.regular}
                 onClick={() => updateView('review')}
               >
                 Review and Send
@@ -328,13 +333,13 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         );
       case 'review':
         return (
-          <div className="action-footer">
+          <div className="action-footer widthFull">
             <div className="action-bar">
-              <span className="selected-text" style={theme.fontConfig.semiBold}>
+              <span className="selected-text" style={theme.fontConfig.regular}>
                 {`${selectedOptions.length} Selected`}
               </span>
               <button
-                style={theme.fontConfig.semiBold}
+                style={theme.fontConfig.regular}
                 onClick={() => {
                   if (!isLockedCustomer) {
                     publishMessage(MessageType.INVOICE_LIST, messageData);
@@ -524,9 +529,11 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           }}
         />
         <div className="divider" />
-        <div className="contents">
+        <div className="contents" style={{ padding: '0 24px 20px', margin: 0 }}>
           {renderTopSection()}
-          <div className="list-container">{renderTable()}</div>
+          <div className="list-container" style={{ marginBottom: 0 }}>
+            {renderTable()}
+          </div>
           {selectedOptions.length > 0 && renderFooter()}
         </div>
       </div>

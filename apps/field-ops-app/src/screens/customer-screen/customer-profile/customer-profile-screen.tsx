@@ -6,7 +6,7 @@ import {
   TripInfoTaskType,
   useCustomerProfileScreen,
 } from '@zonofi/seller-hub';
-import { getFormattedAmount } from '@zonofi/common';
+import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../../assets/pngs';
 import { SVGS } from '../../../assets/svgs';
 import { ScreenWrapper } from '../../layout';
@@ -24,6 +24,7 @@ import {
   Address,
   dispatch,
   updateCustomerInfo,
+  updatePaymentCustomerInfo,
 } from '@zonofi/zono-money-store';
 import { tripModalGroupRef } from '../../../global-modal-ref';
 
@@ -118,23 +119,13 @@ export const CustomerProfileScreen: React.FC = () => {
         <div className="customer-profile-screen-body">
           <div className="customer-card">
             <div className="customer-card-details">
-              <div className="customer-card-details-more">
-                <img
-                  src={SVGS.TopRated}
-                  alt=""
-                  className="customer-card-details-more-icon"
-                />
-                <span className="customer-card-details-more-text font-semibold">
-                  Top order valued customer
-                </span>
-              </div>
               <div className="customer-card-details-info">
                 <div className="customer-card-details-info-text">
                   <div className="customer-card-details-info-text-name">
                     <span className="details-heading font-semibold">
                       {customerName}
                     </span>
-                    <div className="details-tag">
+                    {/*<div className="details-tag">
                       <img
                         src={SVGS.VisitedGreenIcon}
                         alt=""
@@ -144,7 +135,7 @@ export const CustomerProfileScreen: React.FC = () => {
                       <span className="details-tag-text font-regular">
                         Verified
                       </span>
-                    </div>
+                    </div>*/}
                   </div>
                   <span className="customer-details-info-text-more font-regular">
                     {mobileNumber +
@@ -179,8 +170,13 @@ export const CustomerProfileScreen: React.FC = () => {
                     className="data-card-header-icon"
                   />
                 </div>
-                <span className="data-card-value font-bold">
-                  {getFormattedAmount(Number(creditLimit), true)}
+                <span
+                  className={`data-card-value ${Number(creditLimit) < 0 ? 'debit' : 'credit'} font-bold`}
+                >
+                  {getCalculatedAmount(
+                    Math.abs(Number(creditLimit)).toString(),
+                    true
+                  )}
                 </span>
               </div>
               <div className="data-card">
@@ -197,8 +193,14 @@ export const CustomerProfileScreen: React.FC = () => {
                     className="data-card-header-icon"
                   />
                 </div>
-                <span className="data-card-value font-bold outstanding-value">
-                  {getFormattedAmount(outStandingAmount, true)}
+                <span
+                  className={`data-card-value ${Number(outStandingAmount) < 0 ? 'debit' : 'credit'} font-bold outstanding-value`}
+                >
+                  {Number(outStandingAmount) < 0 ? 'DR' : 'CR'}{' '}
+                  {getCalculatedAmount(
+                    Math.abs(Number(outStandingAmount)).toString(),
+                    true
+                  )}
                 </span>
               </div>
             </div>
@@ -258,8 +260,16 @@ export const CustomerProfileScreen: React.FC = () => {
                     latestPayment?.paymentId &&
                     latestPayment?.paymentId?.length > 0
                   ) {
+                    dispatch(
+                      updatePaymentCustomerInfo({
+                        customerName: customerName,
+                      })
+                    );
                     navigate(
-                      `${FIELD_OPS_ROUTES.PAYMENT_DETAILS}/${latestPayment.paymentId}`
+                      FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT_DETAILS.replace(
+                        ':customerId',
+                        customerId ?? ''
+                      ).replace(':paymentId', latestPayment.paymentId ?? '')
                     );
                   }
                 }}
@@ -340,7 +350,7 @@ export const CustomerProfileScreen: React.FC = () => {
                     <div className="latest-details-card-body-right-text">
                       <span className="heading font-semibold">Order Value</span>
                       <span className="description font-semibold">
-                        {getFormattedAmount(latestOrder.totalValue, true)}
+                        {getFormattedAmount(latestOrder.totalValue)}
                       </span>
                     </div>
                     <img src={SVGS.ArrowRight} alt="" />

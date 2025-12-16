@@ -215,7 +215,7 @@ export const useCustomerProfileScreen = () => {
       refOrderNumber:
         customerProfileData?.data?.[0]?.latestOrder?.refOrderNumber ?? '',
       totalValue: customerProfileData?.data?.[0]?.latestOrder?.totalValue ?? 0,
-      orderId: customerProfileData?.data?.[0]?.latestOrder?.orderId ?? '',
+      orderId: customerProfileData?.data?.[0]?.latestOrder?.pofileId ?? '',
     },
     mobileNumber:
       `+${customerProfileData?.data?.[0]?.phone?.length > 0 ? customerProfileData?.data?.[0]?.phone : customerDetails?.mobile}` ||

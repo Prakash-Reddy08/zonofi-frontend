@@ -1,4 +1,5 @@
 import { getFormattedAmount } from '@zonofi/common';
+import { TransactionTypes } from '@zonofi/zono-money-store';
 
 interface LedgerRowProps {
   date: string;
@@ -25,7 +26,7 @@ export const LedgerRowContent: React.FC<LedgerRowProps> = ({
           </span>
         )}
         <span className="ledger-view-content-row-ledger-info-text">
-          {status}
+          {TransactionTypes[status as keyof typeof TransactionTypes]}
         </span>
       </div>
     </div>

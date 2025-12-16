@@ -36,10 +36,9 @@ import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 import { ReactComponent as ArrowRightIcon } from '@zonofi/svg-icons/arrow_right.svg';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 export const FieldOpsCustomerListScreen: React.FC = () => {
-  const [_, setSearchParams] = useSearchParams();
   const path = useLocation().pathname;
 
   const { networkStatus } = useNetworkContext();
@@ -118,7 +117,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
               usingBaseLayout: selectedCustomerIds?.length === 0,
             },
           }),
-          subtitle: workspace?.user?.firstName || '',
+          subtitle: 'Today',
           rightIcons: [
             {
               icon: <NetworkStatus />,
@@ -227,7 +226,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 route={{
                   id: route?.routeId,
                   name: route?.route?.name,
-                  numberOfCustomers: 0,
+                  numberOfCustomers: route?.route?.customerCount ?? 0,
                 }}
                 isFirst={index === 0}
                 isLast={index === routeData?.length - 1}

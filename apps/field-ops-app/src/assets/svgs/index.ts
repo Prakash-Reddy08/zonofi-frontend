@@ -16,6 +16,7 @@ import RadioCheckboxBlackDefault from './radio-checkbox-black-default.svg';
 import ClockOutIcon from './clock-out.svg';
 import ClockInIcon from './clock-In.svg';
 import UserIcon from './user-icon.svg';
+import PencilIcon from './pencil-icon.svg';
 
 export const SVGS = {
   UserIcon,
@@ -36,4 +37,5 @@ export const SVGS = {
   RadioCheckboxBlackDefault,
   ClockOutIcon,
   ClockInIcon,
+  PencilIcon,
 };
