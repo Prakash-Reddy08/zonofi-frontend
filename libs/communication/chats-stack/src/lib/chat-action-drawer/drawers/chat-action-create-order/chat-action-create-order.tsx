@@ -265,9 +265,7 @@ export const ChatActionCreateOrder: React.FC = () => {
             ? '90%'
             : `calc(${primaryDrawerWidth} - calc(10% - 68px))`
         }
-        primaryDrawerWidth={
-          isReferenceDrawerOpen ? primaryDrawerWidth : 'fit-content'
-        }
+        primaryDrawerWidth={isReferenceDrawerOpen ? primaryDrawerWidth : '100%'}
         secondaryDrawerWidth="25%"
       />
       <WarningModal

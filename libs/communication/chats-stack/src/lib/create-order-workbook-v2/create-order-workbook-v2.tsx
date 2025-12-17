@@ -152,10 +152,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   };
 
   const handleGridReady = useCallback((params: GridReadyEvent) => {
-    setTimeout(() => {
-      const rowIndex = 0; // First empty row
-      params.api.setFocusedCell(rowIndex, 'productTitle');
-    }, 150);
+    // setTimeout(() => {
+    //   const rowIndex = 0; // First empty row
+    //   params.api.setFocusedCell(rowIndex, 'productTitle');
+    // }, 150);
   }, []);
 
   if (
