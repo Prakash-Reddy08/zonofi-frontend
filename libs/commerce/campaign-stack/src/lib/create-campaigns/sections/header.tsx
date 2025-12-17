@@ -24,6 +24,7 @@ import {
   updateShowChecklistCompletionModal,
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
+  CampaignTemplate,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useFooter } from '../hooks/useFooter';
@@ -58,6 +59,10 @@ interface CampaignHeaderProps {
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
   isSendCampaignLoading?: boolean;
   isDraft?: boolean;
+  currentCampaignTemplateId?: string;
+  selectedTemplate?: CampaignTemplate;
+  setWarningModalTemplate?: React.Dispatch<React.SetStateAction<boolean>>;
+  isCreationPage?: boolean;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -82,9 +87,16 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setPublishNow,
   isSendCampaignLoading,
   isDraft,
+  currentCampaignTemplateId,
+  selectedTemplate,
+  setWarningModalTemplate,
+  isCreationPage,
 }) => {
   const location = useLocation();
-  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
+  const campaignId =
+    location?.pathname?.split('/')?.at(-1) === 'campaigns'
+      ? campaignData?.selectedCampaignId || ''
+      : location?.pathname?.split('/')?.at(-1) || '';
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
@@ -97,6 +109,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     primaryButtonStatus,
     isSaveDisabled,
   } = useFooter({ currentStep, campaignData, fileData, error, actionType });
+
+  console.log('CHECK482', selectedTemplate, currentCampaignTemplateId);
 
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
@@ -153,9 +167,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   width={'20px'}
                   onClick={() => {
                     if (!isSendCampaignLoading) {
-                      if (currentStep !== 'Details') {
-                        onClick && onClick();
-                      } else {
+                      onClick && onClick();
+                      if (currentStep === 'Details') {
                         setActionType &&
                           setActionType(CampaignActionType.TEMPLATE_VIEW);
                       }
@@ -178,14 +191,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               activeStep={currentStep ?? ''}
               setCurrentStep={(val: string) => {
                 if (!isSendCampaignLoading) {
-                  if (!(val === 'Template' && isDraft)) {
-                    setCurrentStep?.(val);
-                  }
+                  setCurrentStep?.(val);
                   if (val === 'Template') {
-                    if (!isDraft) {
-                      setActionType &&
-                        setActionType(CampaignActionType.TEMPLATE_VIEW);
-                    }
+                    console.log('CHECK483', val, setActionType);
+                    setActionType &&
+                      setActionType(CampaignActionType.TEMPLATE_VIEW);
                   }
                 }
               }}
@@ -270,6 +280,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               }}
             >
               {(currentStep === 'Products' ||
+                (currentStep === 'Template' && selectedTemplate?.template) ||
                 (currentStep === 'Customers' &&
                   campaignData?.whatsAddEnabled)) && (
                 <DualButton
@@ -326,12 +337,24 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                           _.isEmpty(campaignData.startDate) ? true : false
                         );
                     } else if (currentStep === 'Template') {
-                      setShowTemplateSelectWarning &&
-                        setShowTemplateSelectWarning(true);
-                      dispatch(updateSearchActive(false));
-                      dispatch(updateSearchKey(''));
-
-                      // actionType === CampaignActionType.TEMPLATE_VIEW
+                      if (
+                        (campaignId &&
+                          selectedTemplate?.template?.id !==
+                            currentCampaignTemplateId) ||
+                        (campaignId && isCreationPage)
+                      ) {
+                        setWarningModalTemplate &&
+                          setWarningModalTemplate(true);
+                      } else if (campaignId || selectedTemplate?.template) {
+                        onButtonClick();
+                        setActionType &&
+                          setActionType(CampaignActionType.CREATE_CAMPAIGN);
+                      } else {
+                        setShowTemplateSelectWarning &&
+                          setShowTemplateSelectWarning(true);
+                        dispatch(updateSearchActive(false));
+                        dispatch(updateSearchKey(''));
+                      }
                     } else if (currentStep === 'Audience') {
                       onClickPublish(false);
                     } else {

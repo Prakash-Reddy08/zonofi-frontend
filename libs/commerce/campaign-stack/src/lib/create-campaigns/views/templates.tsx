@@ -61,6 +61,8 @@ export const Templates: React.FC<TemplatesProps> = ({
 
   const workspace = useAppSelector(getWorkspace);
 
+  console.log('CHECK480', templateData);
+
   const noTemplateView = () => {
     return (
       <div className="campaign-template-empty-state-wrapper">

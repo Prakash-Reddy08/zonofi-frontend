@@ -37,3 +37,35 @@
     margin-right: 16px;
   }
 }
+.vehicledetails-container {
+  display: flex;
+  padding: 10px 12px;
+  flex-direction: column;
+  align-items: center;
+  &-title {
+    color: #000;
+    font-variant-numeric: lining-nums proportional-nums;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px; /* 142.857% */
+    letter-spacing: 0;
+  }
+  &-below {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    &-vehicleno {
+      color: #8c8c8c;
+      font-variant-numeric: lining-nums proportional-nums;
+
+      /* Captions/Regular/Caption Lg */
+      font-family: Typeface/Family/Caption Lg;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 16px; /* 133.333% */
+      letter-spacing: 0;
+    }
+  }
+}

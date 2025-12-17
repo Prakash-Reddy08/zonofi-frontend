@@ -5,6 +5,7 @@ import {
   FilterButton,
   ProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
+  ShareProductAction,
   SuccessModal,
   useProductList,
   View,
@@ -53,9 +54,12 @@ export const GeneralPricingScreen: React.FC = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
+    showImage,
   } = useProductList();
 
   const navigate = useNavigate();
+
+  console.log('selectedProducts :  ', Array.from(selectedProducts));
 
   return (
     <>
@@ -144,6 +148,11 @@ export const GeneralPricingScreen: React.FC = () => {
           />
         </View>
       )}
+      <ShareProductAction
+        selectedProducts={selectedProducts}
+        productsData={productsData}
+        showImage={showImage}
+      />
       <SuccessModal
         open={successState}
         onShare={() =>
