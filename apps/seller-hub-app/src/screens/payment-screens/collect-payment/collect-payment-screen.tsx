@@ -47,7 +47,8 @@ export const CollectPaymentsScreen: React.FC = () => {
 
   const successDescription = useMemo(() => {
     return `Payment of ${getFormattedAmount(
-      collectPaymentSuccess?.amount
+      collectPaymentSuccess?.amount,
+      true
     )} via ${collectPaymentSuccess?.mode} has been collected from ${
       collectPaymentSuccess?.customerName
     }`;

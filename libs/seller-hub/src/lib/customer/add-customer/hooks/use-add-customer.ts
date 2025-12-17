@@ -246,7 +246,9 @@ export const useAddCustomer = (
     setFormData((prev) => {
       const updated = { ...prev };
       addressDetails.forEach(({ key }) => {
-        const value = location?.[key.toLowerCase()];
+        const value = (location as Record<string, string | undefined>)?.[
+          key.toLowerCase()
+        ];
         if (value !== undefined) updated[key] = value;
       });
       return updated;

@@ -38,8 +38,8 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
       buttonText: `Go to Customer`,
     },
     [TripInfoTaskType.NOT_CHECKED_OUT]: {
-      image: SVGS.NoClockInIcon,
-      heading: 'Clock Out',
+      image: SVGS.ConfirmCheckOut,
+      heading: 'Check Out',
       subHeading: `You haven't finished last trip for ${customerInfo?.customerName}.`,
       buttonText: `Go to Customer`,
     },

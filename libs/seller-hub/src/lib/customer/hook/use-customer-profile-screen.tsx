@@ -7,6 +7,8 @@ import {
   useNotificationToast,
 } from '@zonofi/seller-hub';
 import {
+  Address,
+  dispatch,
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
   getCheckInInfo,
@@ -14,6 +16,7 @@ import {
   getExtraDetails,
   getOfflineEvents,
   OfflineEvent,
+  updateCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -128,6 +131,20 @@ export const useCustomerProfileScreen = () => {
               body: 'Please download product catalog for this customer first.',
             });
           }
+          if (!checkInInfo) {
+            dispatch(
+              updateCustomerInfo({
+                customerAddress: (customerProfileData?.data?.[0]
+                  ?.physicalAddress || '') as Address,
+                customerName:
+                  customerProfileData?.data?.[0]?.customerName?.length > 0
+                    ? customerProfileData?.data?.[0]?.customerName
+                    : (customerDetails?.customerName ??
+                      customerDetails?.companyName ??
+                      ''),
+              })
+            );
+          }
         },
         disabled: !catalogDownloaded && !isOnline,
       },
@@ -182,7 +199,13 @@ export const useCustomerProfileScreen = () => {
       //   onClick: () => {},
       // },
     ],
-    [catalogDownloaded, customerId, customerDetails, isOnline]
+    [
+      catalogDownloaded,
+      customerId,
+      customerDetails,
+      isOnline,
+      customerProfileData?.data?.[0],
+    ]
   );
 
   const onBack = () => navigate(-1);

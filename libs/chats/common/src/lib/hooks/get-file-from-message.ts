@@ -39,6 +39,7 @@ export const getFileFromMessage = () => {
     onError: (error) => {
       console.error('Media download error:', error);
       setError('Failed to download file');
+      setIsLoading(false);
     },
   });
 

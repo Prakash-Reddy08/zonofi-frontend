@@ -99,8 +99,8 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   };
 
   return (
-    <View className="invoice-form-container-input-dispatch-note-form-container-main">
-      <View className="invoice-form-container-input-dispatch-note-form-container-main-switch">
+    <div className="invoice-form-container-input-dispatch-note-form-container-main">
+      <div className="invoice-form-container-input-dispatch-note-form-container-main-switch">
         <Switcher
           checked={showTransporterVehicleDetails}
           onClick={() => {
@@ -116,9 +116,9 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
           marginTop: '0px',
           marginBottom: '0px',
         })}
-      </View>
+      </div>
       {showTransporterVehicleDetails && (
-        <View className="invoice-form-container-input-dispatch-note-form-container-main-input">
+        <div className="invoice-form-container-input-dispatch-note-form-container-main-input">
           {getString({
             text: 'Can you provide the Transporter Name?',
             fontSize: '12px',
@@ -210,9 +210,9 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
               minHeight: '32px',
             }}
           />
-        </View>
+        </div>
       )}{' '}
-    </View>
+    </div>
   );
 };
 
