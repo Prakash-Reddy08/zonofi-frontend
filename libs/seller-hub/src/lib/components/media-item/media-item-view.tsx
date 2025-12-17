@@ -1,6 +1,6 @@
 import React from 'react';
 import './media-item-view.scss';
-import { View, Text, TouchableOpacity } from '../../common';
+import { TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 
@@ -28,10 +28,10 @@ export const MediaItemView: React.FC<MediaItemViewProps> = ({
       onPress={() => onMediaPress?.(media)}
       disabled={isDisable}
     >
-      <View className="media-main-view--left">
+      <div className="media-main-view--left">
         <img src={leftIcon} alt="check icon" />
-        <Text className="media-main-view--text font-regular">{media.name}</Text>
-      </View>
+        <span className="media-main-view--text font-regular">{media.name}</span>
+      </div>
       <TouchableOpacity
         className="media-main-view--dot"
         onPress={() => onThreeDotPress?.(media)}

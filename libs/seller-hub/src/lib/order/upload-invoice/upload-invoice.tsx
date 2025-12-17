@@ -1,6 +1,5 @@
 import React from 'react';
 import './upload-invoice.scss';
-import { Text, View } from '../../common';
 import { SVGS } from '../../assets';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 
@@ -14,66 +13,66 @@ export const UploadInvoice: React.FC<UploadProps> = ({
   setShowUploadInvoiceDrawer,
 }) => {
   return (
-    <View className="upload-invoice-container">
-      <View className="upload-invoice-container-header">
-        <Text className="upload-invoice-container-header-text font-semibold">
+    <div className="upload-invoice-container">
+      <div className="upload-invoice-container-header">
+        <span className="upload-invoice-container-header-text font-semibold">
           INVOICE DOCUMENT
-        </Text>
-        <Text className="upload-invoice-container-header-description font-regular">
+        </span>
+        <span className="upload-invoice-container-header-description font-regular">
           Upload your invoice receipts. We accept JPG, PDF, PNG upto 5MB{' '}
-        </Text>
-      </View>
-      <View className="upload-invoice-container-uploaded">
-        <View
+        </span>
+      </div>
+      <div className="upload-invoice-container-uploaded">
+        <div
           className="upload-invoice-container-uploaded-area"
-          onPress={async () => {
+          onClick={async () => {
             setShowUploadInvoiceDrawer(true);
           }}
         >
-          <View className="upload-invoice-container-uploaded-area-content">
-            <View className="upload-invoice-container-uploaded-area-content-icon">
+          <div className="upload-invoice-container-uploaded-area-content">
+            <div className="upload-invoice-container-uploaded-area-content-icon">
               <img
                 src={SVGS.UploadFile}
                 alt="upload-invoice-file-icon"
                 width={24}
                 height={24}
               />
-            </View>
-            <Text className="upload-invoice-container-uploaded-area-content-text font-regular">
+            </div>
+            <span className="upload-invoice-container-uploaded-area-content-text font-regular">
               Upload
-            </Text>
-          </View>
-        </View>
+            </span>
+          </div>
+        </div>
         {files && files?.length > 0 && (
-          <View className="upload-invoice-container-uploaded-files">
+          <div className="upload-invoice-container-uploaded-files">
             {files.map((file, index) => {
               return (
-                <View
+                <div
                   key={`${file?.name}-${index}`}
                   className="upload-invoice-container-uploaded-files-file"
                 >
-                  <View className="upload-invoice-container-uploaded-files-file-name">
-                    <View className="upload-invoice-container-uploaded-files-file-name-icon">
+                  <div className="upload-invoice-container-uploaded-files-file-name">
+                    <div className="upload-invoice-container-uploaded-files-file-name-icon">
                       <img
                         src={SVGS.FileUploadImg}
                         alt=""
                         width={16}
                         height={16}
                       />
-                    </View>
-                    <Text className="upload-invoice-container-uploaded-files-file-name-text font-regular">
+                    </div>
+                    <span className="upload-invoice-container-uploaded-files-file-name-text font-regular">
                       {file.name}
-                    </Text>
-                  </View>
-                  <View className="upload-invoice-container-uploaded-files-file-options">
+                    </span>
+                  </div>
+                  <div className="upload-invoice-container-uploaded-files-file-options">
                     <img src={SVGS.KebabMenu} alt="" width={16} height={16} />
-                  </View>
-                </View>
+                  </div>
+                </div>
               );
             })}
-          </View>
+          </div>
         )}
-      </View>
-    </View>
+      </div>
+    </div>
   );
 };
