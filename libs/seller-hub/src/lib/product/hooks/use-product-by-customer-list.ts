@@ -263,7 +263,7 @@ export const useProductByCustomerList = () => {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo.customerId,
+        customerId: orderInfo.customerId ?? '',
         orderId: orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
