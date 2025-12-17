@@ -1,0 +1,33 @@
+.header-steps-container {
+  display: flex;
+  flex-direction: row;
+  background-color: #fff;
+  padding: 8px 16px;
+
+  &__label {
+    font-size: 10px;
+    color: #8c8c8c;
+  }
+
+  .step-label {
+    margin-top: 10px;
+  }
+
+  &__step-circle {
+    width: 16px;
+    height: 16px;
+    text-align: center;
+    border-radius: 100px;
+    border: 1px dashed #bfbfbf;
+  }
+}
+
+.header-steps--divider {
+  border-radius: 50px;
+  width: 74px;
+  height: 2px;
+  margin-left: 24px;
+  margin-right: 6px;
+  margin-top: -10px;
+  background-color: #bfbfbf;
+}
