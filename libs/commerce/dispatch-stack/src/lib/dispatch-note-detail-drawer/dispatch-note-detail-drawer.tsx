@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Drawer } from '@mui/material';
+import { Drawer, Tab, Tabs } from '@mui/material';
 import './dispatch-note-detail.scss';
 import Header from './components/drawer-header';
 import UploadDispatchDocument from './components/section/upload-dipatch-document';
@@ -9,6 +9,7 @@ import TermsAndDelivery from './components/section/terms-of-delivery';
 import ReferenceDetails from './components/section/reference';
 import { useDispatchNoteDetails } from './hooks/useDispatchDetails';
 import { Docs } from '@zonofi/seller-rtk-store';
+import { PaymentProof } from '@zonofi/commerce-common';
 
 export interface DispatchNoteDetailState {
   dispatchId: string;
@@ -30,6 +31,8 @@ export interface DispatchNoteDetailState {
   selectedOrder: string[];
   selectedInvoice: string[];
   docs: Docs | null;
+  url: string;
+  file: File | null;
 }
 
 export const dispatchNoteInitialState: DispatchNoteDetailState = {
@@ -52,6 +55,8 @@ export const dispatchNoteInitialState: DispatchNoteDetailState = {
   selectedOrder: [],
   selectedInvoice: [],
   docs: null,
+  url: '',
+  file: null,
 };
 
 interface DispatchNoteDetailDrawerProps {
@@ -66,6 +71,7 @@ export const DispatchNoteDetailDrawer = (
   const { dispatchId, open, onClose } = props;
   const [dispatchNoteDetails, setDispatchNoteDetails] =
     useState<DispatchNoteDetailState>(dispatchNoteInitialState);
+  const [tabs, setTabs] = useState(0);
 
   const onChange = (key: string, val: any) => {
     setDispatchNoteDetails((prevState) => {
@@ -80,6 +86,10 @@ export const DispatchNoteDetailDrawer = (
     dispatchId,
     onChange,
   });
+  const handleChange = (_, value) => {
+    setTabs(value);
+  };
+
   return (
     <Drawer
       open={open}
@@ -90,7 +100,6 @@ export const DispatchNoteDetailDrawer = (
       anchor="right"
       PaperProps={{
         sx: {
-          width: '428px',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -100,14 +109,51 @@ export const DispatchNoteDetailDrawer = (
     >
       <div className="dispatch-note-detail">
         <Header dispatchNoteDetails={dispatchNoteDetails} onClose={onClose} />
-        <UploadDispatchDocument
-          getDispatchDocuments={getDispatchDocuments}
-          dispatchNoteDetails={dispatchNoteDetails}
-        />
-        <TransporterVehicleDetails dispatchNoteDetails={dispatchNoteDetails} />
-        <DestinationDetails dispatchNoteDetails={dispatchNoteDetails} />
-        <TermsAndDelivery dispatchNoteDetails={dispatchNoteDetails} />
-        <ReferenceDetails dispatchNoteDetails={dispatchNoteDetails} />
+        <Tabs
+          value={tabs}
+          onChange={handleChange}
+          sx={{
+            '& .MuiTab-root': {
+              textTransform: 'none',
+              fontWeight: 500,
+              color: '#6b7280', // inactive color
+            },
+            '& .MuiTab-root.Mui-selected': {
+              color: '#1976d2', // active color
+              fontWeight: 600,
+            },
+            '& .MuiTabs-indicator': {
+              backgroundColor: '#1976d2', // underline
+              height: 3,
+            },
+          }}
+        >
+          <Tab label="Proof" />
+          <Tab label="Details" />
+        </Tabs>
+        {tabs === 0 ? (
+          <span>
+            <PaymentProof
+              formData={dispatchNoteDetails}
+              readOnly={true}
+              selectedUploadedFileDetails={dispatchNoteDetails?.file}
+            />
+          </span>
+        ) : (
+          <>
+            <UploadDispatchDocument
+              getDispatchDocuments={getDispatchDocuments}
+              dispatchNoteDetails={dispatchNoteDetails}
+            />
+
+            <TransporterVehicleDetails
+              dispatchNoteDetails={dispatchNoteDetails}
+            />
+            <DestinationDetails dispatchNoteDetails={dispatchNoteDetails} />
+            <TermsAndDelivery dispatchNoteDetails={dispatchNoteDetails} />
+            <ReferenceDetails dispatchNoteDetails={dispatchNoteDetails} />
+          </>
+        )}
       </div>
     </Drawer>
   );
