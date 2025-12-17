@@ -47,6 +47,7 @@ interface CustomersListHookProps {
   addCustomerSuccess: (newIds: any) => void;
   openCustomerUploadDrawer: boolean;
   draftCampaignId?: string;
+  closeDetailsDrawer?: () => void;
 }
 
 export const useCustomersList = (props: CustomersListHookProps) => {
@@ -58,6 +59,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     openCustomersDrawer,
     openCustomerUploadDrawer,
     draftCampaignId,
+    closeDetailsDrawer,
   } = props;
   const {
     customersIds,
@@ -316,7 +318,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       if (campaignId || draftCampaignId) {
         addCustomerSuccess(draftCustomerIds);
       }
+      closeDetailsDrawer && closeDetailsDrawer();
     } else if (createCampaignResponse.isError) {
+      closeDetailsDrawer && closeDetailsDrawer();
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -380,6 +384,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     ) {
       const customersData = campaignCustomersResponse?.data?.data?.customers;
       setOpenCustomersDrawer(false);
+      // closeDetailsDrawer && closeDetailsDrawer();
       onChange(
         'customersIds',
         customersData?.map((x) => x?.inviteId)

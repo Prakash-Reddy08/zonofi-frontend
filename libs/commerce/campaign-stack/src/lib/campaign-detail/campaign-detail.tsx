@@ -85,6 +85,8 @@ export const CampaignDetail = () => {
     deleteCampaignItem,
     openAudienceDrawer,
     setOpenAudienceDrawer,
+    detailsDrawerData,
+    setDetailsDrawerData,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -157,7 +159,10 @@ export const CampaignDetail = () => {
           : {}),
       }}
     >
-      {!openCampaignDrawer ? (
+      {!openCampaignDrawer ||
+      detailsDrawerData?.openCustomersDrawer ||
+      detailsDrawerData?.openProductsDrawer ||
+      detailsDrawerData?.openCustomerUploadDrawer ? (
         <>
           <CampaignDetailHeader
             campaginDetails={campaginDetails}
@@ -299,6 +304,7 @@ export const CampaignDetail = () => {
                     setOpenAudienceDrawer={setOpenAudienceDrawer}
                     openAudienceDrawer={openAudienceDrawer}
                     onClickPublish={onClickPublish}
+                    setDetailsDrawerData={setDetailsDrawerData}
                   />
                 )}
                 {selectedTab === 'Customers Stats' && (
@@ -339,6 +345,7 @@ export const CampaignDetail = () => {
                       isRefreshing={isRefreshing}
                       setSelectedTab={setSelectedTab}
                       tabs={tabs}
+                      setDetailsDrawerData={setDetailsDrawerData}
                       onAddProducts={() => {
                         setActionType(CampaignActionType.PRODUCT_EDIT);
                         setOpenCampaignDrawer(true);
@@ -387,21 +394,6 @@ export const CampaignDetail = () => {
               }
               right={
                 <div className="custom-footer-container">
-                  {/* {selectedTab === 'Customers Stats' && (
-                    <button
-                      onClick={handleCustomersObj}
-                      className="custom-footer-assign-button"
-                    >
-                      <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
-                      <span
-                        className="custom-footer-button-text"
-                        style={{ fontFamily: ' Segoe-UI-VF' }}
-                      >
-                        Assign Segments/Routes
-                      </span>
-                    </button>
-                  )} */}
-
                   <DualButton
                     primary={{
                       text: `${
@@ -456,35 +448,11 @@ export const CampaignDetail = () => {
                         />
                       ),
                     }}
-                    secondary={
-                      undefined
-                      // selectedTab === 'Customers Stats' &&
-                      // campaginDetails?.data?.status !==
-                      //   PublishStatus.NOT_PUBLISHED
-                      //   ? {
-                      //       text: 'Resend Campaign',
-                      //       onClick: () => {
-                      //         // onClickPublish(false, customersData?.selectedIds);
-                      //         // customersData?.setSelectedIds([]);
-                      //       },
-                      //       disabled: false,
-                      //       backgroundColor: '#32A7E8',
-                      //       width: '183px',
-                      //       height: '44px',
-                      //       borderRadius: '4px',
-                      //       icon: (
-                      //         <img
-                      //           src={SHARED_SVGS?.VectorIcon}
-                      //           alt="vectorIcon"
-                      //           style={{ marginRight: '4px' }}
-                      //         />
-                      //       ),
-                      //     }
-                      //   : undefined
-                    }
+                    secondary={undefined}
                   />
                 </div>
               }
+              marginLeft={'0px'}
             />
           )}
         </>
@@ -508,6 +476,8 @@ export const CampaignDetail = () => {
           setIsDetailsUpdated={setIsDetailsUpdated}
           setIsScheduled={setIsScheduled}
           productsData={productsdata?.productList}
+          detailsDrawerData={detailsDrawerData}
+          setDetailsDrawerData={setDetailsDrawerData}
         />
       )}
 
