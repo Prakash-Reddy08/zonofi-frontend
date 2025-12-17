@@ -39,7 +39,6 @@
     },
     "serve": {
       "executor": "@nx/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce:build",
         "port": 4201

@@ -51,7 +51,6 @@
     },
     "serve": {
       "executor": "@nx/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "seller-web-app:build",
         "port": 4200
@@ -61,8 +60,7 @@
           "buildTarget": "seller-web-app:build:development"
         },
         "production": {
-          "buildTarget": "seller-web-app:build:production",
-          "hmr": false
+          "buildTarget": "seller-web-app:build:production"
         }
       }
     },

@@ -39,7 +39,6 @@
     },
     "serve": {
       "executor": "@nx/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super_admin:build",
         "port": 4204
