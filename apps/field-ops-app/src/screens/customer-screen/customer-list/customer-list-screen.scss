@@ -2,8 +2,8 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
-  overflow-y: hidden;
-  gap: 16px;
+  flex: 1;
+  gap: 12px;
 
   &__heading {
     font-size: 10px;
@@ -19,7 +19,7 @@
 }
 
 .customer-skeleton-view {
-  margin: 0px;
+  margin: 0;
 }
 
 .customer-list-view {
@@ -35,35 +35,20 @@
   width: 76vw;
 }
 
-.customer-bottom-view {
-  align-self: center;
-
-  .add-view {
-    padding: 12px 16px;
-    background-color: #000;
-    border-radius: 50px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    &__text {
-      color: #fff;
-      font-size: 14px;
-      line-height: 20px;
-    }
-  }
-}
-
 .customer-list-empty-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   background-color: #fff;
   border-radius: 12px;
-  padding: 16px 16px 24px 16px;
+  padding: 16px 16px 24px;
+  text-align: center;
 
   &__heading {
     font-size: 16px;
-    color: #000000;
+    color: #000;
     line-height: 20px;
     margin-top: 16px;
   }
@@ -72,5 +57,23 @@
     font-size: 12px;
     color: #8c8c8c;
     margin-bottom: 16px;
+  }
+}
+
+.customer-bottom-view {
+  align-self: center;
+
+  .add-view {
+    padding: 12px 16px;
+    background-color: #000;
+    border-radius: 50px;
+    flex-direction: row;
+    gap: 8px;
+
+    &__text {
+      color: #fff;
+      font-size: 14px;
+      line-height: 20px;
+    }
   }
 }

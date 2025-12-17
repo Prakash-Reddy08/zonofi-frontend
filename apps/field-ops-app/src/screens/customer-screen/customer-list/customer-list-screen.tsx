@@ -1,7 +1,6 @@
 import {
   CustomerCard,
   CustomerSkeleton,
-  EmptyStateView,
   EndListView,
   NetworkStatus,
   SpinnerLoader,
@@ -29,107 +28,102 @@ export const CustomerListScreen: React.FC = () => {
     searchKey,
   } = useCustomerList();
 
-  const AddCustomerButton = () => {
-    return (
-      <div className="customer-bottom-view">
-        <TouchableOpacity className="add-view" onPress={() => {}}>
-          <img src={SVGS.AddCircle} />
-          <div className="add-view__text font-semibold">
-            {'Add a New Customer'}
-          </div>
-        </TouchableOpacity>
-      </div>
-    );
-  };
+  const AddCustomerButton = () => (
+    <div className="customer-bottom-view">
+      <TouchableOpacity className="add-view" onPress={() => {}}>
+        <img src={SVGS.AddCircle} />
+        <div className="add-view__text font-semibold">
+          {'Add a New Customer'}
+        </div>
+      </TouchableOpacity>
+    </div>
+  );
 
   return (
-    <>
-      <BaseLayout
-        headerProps={{
-          title: 'Add New Customer',
-          subtitle: `Create Customer • ${workspace?.spaceName}`,
-          rightIcons: [
-            {
-              icon: <NetworkStatus />,
-              allowCustomStyle: true,
-            },
-            {
-              icon: <SearchIcon color="#ffffff" />,
-              onPress: () => setShowSearch(true),
-            },
-          ],
-          search: {
-            enabled: showSearch,
-            placeholderText: 'Search for Customer',
-            onSearchAction: () => {
-              setShowSearch(false);
-            },
+    <BaseLayout
+      headerProps={{
+        title: 'Add New Customer',
+        subtitle: `Create Customer • ${workspace?.spaceName}`,
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
           },
-        }}
-        screenProps={{
-          disableScroll: false,
-          onScroll,
-        }}
-      >
-        <div className="customer-list-container">
-          {isloading ? (
-            <CustomerSkeleton className="customer-skeleton-view" />
-          ) : isEmpty(customerData) ? (
-            // empty state view
-            <>
-              {showSearch && searchKey && (
-                <div className="customer-list-container__search-text font-semibold">
-                  {`Showing results for “${searchKey}”`}
-                </div>
-              )}
-
-              <div className="customer-list-empty-view">
-                <img src={SVGS.NoCustomerList} />
-                <>
-                  <div className="customer-list-empty-view__heading font-semibold">
-                    {'No Customers'}
-                  </div>
-                  <div className="customer-list-empty-view__sub-heading font-regular">
-                    {'No results that match your search'}
-                  </div>
-                </>
-                <AddCustomerButton />
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
+        ],
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Customer',
+          onSearchAction: () => {
+            setShowSearch(false);
+          },
+        },
+      }}
+      screenProps={{
+        disableScroll: false,
+        onScroll,
+      }}
+    >
+      <div className="customer-list-container">
+        {isloading ? (
+          <CustomerSkeleton className="customer-skeleton-view" />
+        ) : isEmpty(customerData) ? (
+          <>
+            {showSearch && searchKey && (
+              <div className="customer-list-container__search-text font-semibold">
+                {`Showing results for “${searchKey}”`}
               </div>
-            </>
-          ) : (
-            <>
-              {showSearch && searchKey ? (
-                <div className="customer-list-container__search-text font-semibold">
-                  {`Showing results for “${searchKey}”`}
-                </div>
-              ) : (
-                <div className="customer-list-container__heading font-semibold">
-                  {'CUSTOMERS'}
-                </div>
-              )}
+            )}
 
-              <div className="customer-list-view">
-                {customerData.map((item, index) => (
-                  <CustomerCard
-                    key={item.id}
-                    customer={item}
-                    isFirst={index === 0}
-                    isLast={index === customerData.length - 1}
-                    titleKey="name"
-                    fallbackKeys={['companyName', 'supplierName']}
-                    dividerStyle={'customer-card-divider'}
-                  />
-                ))}
-                <div ref={lastItemRef} className="customer-last-item" />
-                {!isEndOfList && <SpinnerLoader />}
-                {isEndOfList && <EndListView />}
+            <div className="customer-list-empty-view">
+              <img src={SVGS.NoCustomerList} />
+              <>
+                <div className="customer-list-empty-view__heading font-semibold">
+                  {'No Customers'}
+                </div>
+                <div className="customer-list-empty-view__sub-heading font-regular">
+                  {'No results that match your search'}
+                </div>
+              </>
+              <AddCustomerButton />
+            </div>
+          </>
+        ) : (
+          <>
+            {showSearch && searchKey ? (
+              <div className="customer-list-container__search-text font-semibold">
+                {`Showing results for “${searchKey}”`}
               </div>
+            ) : (
+              <div className="customer-list-container__heading font-semibold">
+                {'CUSTOMERS'}
+              </div>
+            )}
 
-              {isEndOfList && showSearch && searchKey && <AddCustomerButton />}
-            </>
-          )}
-        </div>
-      </BaseLayout>
-    </>
+            <div className="customer-list-view">
+              {customerData.map((item, index) => (
+                <CustomerCard
+                  key={item.id}
+                  customer={item}
+                  isFirst={index === 0}
+                  isLast={index === customerData.length - 1}
+                  titleKey="name"
+                  fallbackKeys={['companyName', 'supplierName']}
+                  dividerStyle={'customer-card-divider'}
+                />
+              ))}
+              <div ref={lastItemRef} className="customer-last-item" />
+              {!isEndOfList && <SpinnerLoader />}
+              {isEndOfList && <EndListView />}
+            </div>
+
+            {isEndOfList && showSearch && searchKey && <AddCustomerButton />}
+          </>
+        )}
+      </div>
+    </BaseLayout>
   );
 };
