@@ -27,3 +27,4 @@ export * from './invoice-message-status';
 export * from './invoice-engaged-status';
 export * from './send-invoice';
 export * from './get-dynamic-path/get-selected-paths';
+export * from './review-and-accept-payment-drawer/components/payment-proof';

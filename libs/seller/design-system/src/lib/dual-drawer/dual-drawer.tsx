@@ -29,8 +29,8 @@ export const DualDrawer: React.FC<DualDrawerProps> = ({
 }) => {
   return (
     isOpen && (
-      <div className="dual-drawer" onClick={onClose}>
-        <div className="dual-drawer-overlay" />
+      <div className="dual-drawer">
+        <div className="dual-drawer-overlay" onClick={onClose} />
         <div className="dual-drawer-body" style={{ width: width }}>
           {haveSecondaryDrawer && (
             <div
@@ -44,7 +44,6 @@ export const DualDrawer: React.FC<DualDrawerProps> = ({
             <div
               className="dual-drawer-body-secondary-drawer"
               style={{ width: secondaryDrawerWidth }}
-              onClick={(e) => e.stopPropagation()}
             >
               {secondaryDrawerComponent && secondaryDrawerComponent}
             </div>
@@ -52,7 +51,6 @@ export const DualDrawer: React.FC<DualDrawerProps> = ({
           <div
             className="dual-drawer-body-primary-drawer"
             style={{ width: primaryDrawerWidth }}
-            onClick={(e) => e.stopPropagation()}
           >
             {primaryDrawerComponent && primaryDrawerComponent}
           </div>
