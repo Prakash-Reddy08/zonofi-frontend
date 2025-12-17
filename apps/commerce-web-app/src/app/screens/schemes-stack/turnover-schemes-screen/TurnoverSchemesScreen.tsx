@@ -1,9 +1,13 @@
-import React, { useContext, useState } from 'react';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
-import { TurnoverChipFilters } from './components/TurnoverChipFilters';
+import React, { useContext, useMemo } from 'react';
+import {
+  ThemeContext,
+  LinearGradientCard,
+  CFA_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 import { PendingInvoicesList } from './components/PendingInvoicesList';
 import { TurnoverSchemesList } from './components/TurnoverSchemesList';
 import { TurnoverCustomersList } from './components/TurnoverCustomersList';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './turnover-schemes-screen.scss';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
@@ -11,56 +15,128 @@ type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 export const TurnoverSchemesScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [selectedChipFilter, setSelectedChipFilter] =
-    useState<ChipFilterType>('pending-invoices');
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const selectedChipFilter = useMemo<ChipFilterType>(() => {
+    const path = location.pathname;
+    if (path.includes('/invoices')) {
+      return 'pending-invoices';
+    } else if (path.includes('/customers')) {
+      return 'customers';
+    }
+    return 'schemes';
+  }, [location.pathname]);
+
+  const handleFilterChange = (filter: ChipFilterType) => {
+    switch (filter) {
+      case 'pending-invoices':
+        navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
+        break;
+      case 'schemes':
+        navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST);
+        break;
+      case 'customers':
+        navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS);
+        break;
+    }
+  };
+
+  const handleTabChange = (tab: number) => {
+    if (tab === 0) {
+      navigate(CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST);
+    }
+  };
 
   const renderContent = () => {
     switch (selectedChipFilter) {
       case 'pending-invoices':
-        return <PendingInvoicesList />;
+        return (
+          <PendingInvoicesList
+            selectedFilter={selectedChipFilter}
+            onFilterChange={handleFilterChange}
+          />
+        );
       case 'schemes':
-        return <TurnoverSchemesList />;
+        return (
+          <TurnoverSchemesList
+            selectedFilter={selectedChipFilter}
+            onFilterChange={handleFilterChange}
+          />
+        );
       case 'customers':
-        return <TurnoverCustomersList />;
+        return (
+          <TurnoverCustomersList
+            selectedFilter={selectedChipFilter}
+            onFilterChange={handleFilterChange}
+          />
+        );
       default:
-        return <PendingInvoicesList />;
+        return (
+          <TurnoverSchemesList
+            selectedFilter={selectedChipFilter}
+            onFilterChange={handleFilterChange}
+          />
+        );
     }
   };
 
   return (
-    <LinearGradientCard
-      colors={Object.values(theme.table.linearGradient)}
-      cardStyle={{
-        borderRadius: 4,
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
         overflow: 'hidden',
         flex: 1,
-        margin: 8,
-        paddingTop: 0,
-        height: '100%',
       }}
     >
-      <div
-        style={{
-          paddingTop: 8,
-          paddingBottom: 8,
-          paddingLeft: 16,
-          paddingRight: 12,
-        }}
-      >
-        <TurnoverChipFilters
-          selectedFilter={selectedChipFilter}
-          onFilterChange={setSelectedChipFilter}
-        />
+      <div className="invoice-header">
+        <div
+          className="invoice-tab"
+          onClick={() => handleTabChange(0)}
+          style={{ cursor: 'pointer' }}
+        >
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '16px',
+              color: '#626F86',
+            }}
+          >
+            Schemes
+          </span>
+        </div>
+        <div
+          className="invoice-tab"
+          style={{
+            borderBottom: '2px solid #2C9AD9',
+            cursor: 'pointer',
+          }}
+        >
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: '16px',
+              color: '#2C9AD9',
+            }}
+          >
+            Turnover Schemes
+          </span>
+        </div>
       </div>
       <LinearGradientCard
+        colors={Object.values(theme.table.linearGradient)}
         cardStyle={{
-          flex: 1,
           borderRadius: 4,
-          zIndex: -1,
+          overflow: 'hidden',
+          flex: 1,
+          margin: 8,
+          paddingTop: 0,
+          height: '100%',
         }}
       >
         {renderContent()}
       </LinearGradientCard>
-    </LinearGradientCard>
+    </div>
   );
 };

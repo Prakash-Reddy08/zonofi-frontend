@@ -2,6 +2,21 @@ import React, { useContext, useState } from 'react';
 import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+  HeaderFeatures,
+} from '@zonofi/seller-design-system';
+import { Pressable } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { TurnoverChipFilters } from './TurnoverChipFilters';
+
+type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
+
+interface TurnoverCustomersListProps {
+  selectedFilter: ChipFilterType;
+  onFilterChange: (filter: ChipFilterType) => void;
+}
 
 interface TurnoverCustomer {
   id: string;
@@ -174,10 +189,19 @@ const columnConfig: any = {
   },
 };
 
-export const TurnoverCustomersList: React.FC = () => {
+export const TurnoverCustomersList: React.FC<TurnoverCustomersListProps> = ({
+  selectedFilter,
+  onFilterChange,
+}) => {
   const { theme } = useContext(ThemeContext);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [popup, setPopup] = useState(false);
 
   const columns = useReactTableCell(
     columnConfig,
@@ -326,11 +350,100 @@ export const TurnoverCustomersList: React.FC = () => {
     });
   };
 
+  const customHeaderRightOptions: HeaderFeatures[] = [
+    'search',
+    'filter',
+    'columns',
+    'customComponent',
+    'break',
+    'pagination',
+  ];
+
+  const AddSchemeButton = () => (
+    <Pressable
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        padding: 10,
+        marginHorizontal: 2,
+        marginVertical: 4,
+        cursor: 'pointer',
+        borderRadius: 4,
+      }}
+      onPress={() => setPopup(!popup)}
+    >
+      <Icon type={'feather'} name={'plus-circle'} color="#33a7e8" size={18} />
+      <span
+        style={{
+          color: '#33A7E8',
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          fontSize: 16,
+        }}
+      >
+        Add Scheme
+      </span>
+    </Pressable>
+  );
+
   return (
-    <AllInclusiveTable
-      columns={columns}
-      data={getRowCellDataMap(dummyData)}
-      wrapperClassName="turnover-schemes-table"
-    />
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <div
+        style={{
+          paddingRight: '12px',
+          paddingLeft: '12px',
+          boxSizing: 'border-box',
+        }}
+      >
+        <CustomHeader
+          left={['other']}
+          right={customHeaderRightOptions}
+          customComponents={[<AddSchemeButton key="add-scheme" />]}
+          extraJSXElements={[
+            <TurnoverChipFilters
+              key="chip-filters"
+              selectedFilter={selectedFilter}
+              onFilterChange={onFilterChange}
+            />,
+          ]}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: setPageSize,
+          }}
+          filter={{
+            listInputItemOptions: [],
+            stringInputItemOptions: [],
+          }}
+          columnsFilter={{
+            columns: [],
+            setColumns: () => {},
+          }}
+          search={{
+            handleKeyEnter: () => {},
+            renderSearchCard: () => null,
+            searchData: [],
+            showSearchCard: false,
+            isLoading: false,
+            showEnterIcon: true,
+            placeholderText: 'Search by Scheme Name, Scheme Code',
+          }}
+        />
+        <AppliedSmartFilterView />
+      </div>
+      <div style={{ flex: 1, overflow: 'auto' }}>
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(dummyData)}
+          wrapperClassName="turnover-customers-table"
+        />
+      </div>
+    </div>
   );
 };
