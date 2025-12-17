@@ -124,8 +124,6 @@ export const useFooter = (props: FooterProps) => {
           _.isEmpty(campaignData.headerDetails?.headerText))
       : false;
 
-  console.log('CHECK479', !primaryButtonStatus);
-
   return {
     openAddProductDrawer,
     openAddCustomerDrawer,
