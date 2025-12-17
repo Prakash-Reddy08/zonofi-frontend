@@ -155,7 +155,7 @@ const Destination = (props: DestinationProps) => {
           </div>
           <div
             className="invoice-form-container-input-dispatch-note-form-container-main-input-container no-border"
-            onPress={() =>
+            onClick={() =>
               onChange('customerMaster', !dispatchNoteData.customerMaster)
             }
           >
