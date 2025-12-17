@@ -65,7 +65,7 @@ export const ReadyToDispatchScreen: React.FC = () => {
     <>
       <BaseLayout
         headerProps={{
-          title: 'Ready To Dispatch',
+          title: 'Upload Invoice',
           subtitle: `${customerFirmName} • #${orderNumber}`,
         }}
         screenProps={{ disableScroll: true }}

@@ -34,7 +34,7 @@ import {
   updateCheckInInfo,
   updateCustomerInfo,
   Address,
-  getOfflineEvents,
+  getOfflineTripEvents,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
@@ -56,7 +56,7 @@ export const useAppInitialization = () => {
   const workspace = workspaceDetails?.id ?? '';
   const userData = useAppSelector(getUserData);
   const { inviteId: teamMemberId = '' } = userData;
-  const offlineEvents = useAppSelector(getOfflineEvents);
+  const offlineTripEvents = useAppSelector(getOfflineTripEvents);
   const { networkStatus: isOnline } = useNetworkContext();
   const { sync } = useSyncOfflineCheckEvents();
 
@@ -84,8 +84,6 @@ export const useAppInitialization = () => {
     teamMemberId: searchParams.get('teamMemberId'),
     customerId: searchParams.get('customerId'),
   };
-
-  console.log('rerendering app useAppInitialization: ');
 
   const handleUserAuthentication = useCallback(async () => {
     try {
@@ -124,8 +122,14 @@ export const useAppInitialization = () => {
           module: ConfigModule.FIELD_AUTOMATION,
           rollback: false,
         }).unwrap();
-
-        dispatch(updateFieldAutomationConfig(fieldAutomationConfig?.config));
+        const config = fieldAutomationConfig.config;
+        const transformedConfig = Object.fromEntries(
+          Object.entries(config).map(([key, value]) => [
+            key,
+            value === 'true' ? true : value === 'false' ? false : value,
+          ])
+        );
+        dispatch(updateFieldAutomationConfig(transformedConfig));
       } catch (error) {
         console.error('Failed to fetch field automation config:', error);
       }
@@ -313,10 +317,10 @@ export const useAppInitialization = () => {
   }, [workspace]);
 
   useEffect(() => {
-    if (isOnline && offlineEvents.length > 0) {
-      sync(offlineEvents);
+    if (isOnline && offlineTripEvents.length > 0) {
+      sync(offlineTripEvents);
     }
-  }, [isOnline, offlineEvents]);
+  }, [isOnline, offlineTripEvents]);
 
   return {
     isLoading:

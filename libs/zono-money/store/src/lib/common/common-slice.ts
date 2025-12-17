@@ -12,9 +12,9 @@ export interface CommonDataState {
   selectedItemsMap: Record<any, any>;
   isSimulation: boolean;
   extraDetails: {
-    customerName: string;
+    customerName?: string;
     companyName?: string;
-    customerId: string;
+    customerId?: string;
     mobile?: string;
     orderRefCode?: string;
     variantType?: ProductCardVariant;
@@ -22,12 +22,16 @@ export interface CommonDataState {
     poFileId?: string;
     poFileLineId?: string;
     orderLineId?: number;
+    routeName?: string;
+    routeId?: string;
   };
   sendInvoiceType: string;
   isSelectedAll: boolean;
   searchParameter?: OrderSearchParameter;
   showSearchWindow?: boolean;
   isOnline?: boolean;
+  isDefaultCfas: boolean;
+  isDefaultDivisions: boolean;
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -52,6 +56,8 @@ export const initialCommonDataState: CommonDataState = {
   } as OrderSearchParameter,
   showSearchWindow: false,
   isOnline: false,
+  isDefaultCfas: false,
+  isDefaultDivisions: false,
 };
 
 export const commonDataSlice = createSlice({
@@ -153,6 +159,12 @@ export const commonDataSlice = createSlice({
     updateIsOnline: (state, action: PayloadAction<boolean>) => {
       state.isOnline = action.payload;
     },
+    updateHasDefaultCfas: (state, action: PayloadAction<boolean>) => {
+      state.isDefaultCfas = action.payload;
+    },
+    updateHasDefaultDivisions: (state, action: PayloadAction<boolean>) => {
+      state.isDefaultDivisions = action.payload;
+    },
   },
 });
 
@@ -173,6 +185,8 @@ export const {
   updateSearchParameterInStore,
   updateShowSearchWindow,
   updateIsOnline,
+  updateHasDefaultCfas,
+  updateHasDefaultDivisions,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -227,4 +241,14 @@ export const getShowSearchWindow = createSelector(
 export const getIsOnline = createSelector(
   getCommonDataSliceState,
   (state) => state.isOnline
+);
+
+export const getHasDefaultCfas = createSelector(
+  getCommonDataSliceState,
+  (state) => state.isDefaultCfas
+);
+
+export const getHasDefaultDivision = createSelector(
+  getCommonDataSliceState,
+  (state) => state.isDefaultDivisions
 );

@@ -112,25 +112,24 @@ export const useInvoiceList = ({
 
   const onInvoiceItemPress = (invoice: Invoice) => {
     dispatch(updateSelectedItemsMap(invoice));
-    !selectInvoice &&
-      (() => {
-        const baseRouteToNavigate =
-          appState === APP_TYPE.FIELDS_OPS
-            ? FIELD_OPS_ROUTES
-            : SELLER_WEBAPP_ROUTES;
-        if (pathname === baseRouteToNavigate.INVOICES_LIST) {
-          navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
-        }
-        if (
-          pathname ===
-          FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(
-            ':customerId',
-            customerIdParam ?? ''
-          )
-        ) {
-          navigate(`${invoice.id}`);
-        }
-      })();
+    if (!selectInvoice) {
+      const baseRouteToNavigate =
+        appState === APP_TYPE.FIELDS_OPS
+          ? FIELD_OPS_ROUTES
+          : SELLER_WEBAPP_ROUTES;
+      if (pathname === baseRouteToNavigate.INVOICES_LIST) {
+        navigate(`${baseRouteToNavigate.INVOICES_LIST}/${invoice.id}`);
+      }
+      if (
+        pathname ===
+        FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(
+          ':customerId',
+          customerIdParam ?? ''
+        )
+      ) {
+        navigate(`${invoice.id}`);
+      }
+    }
   };
 
   const handleSelectAll = (invoiceData: Invoice[]) => {
@@ -150,7 +149,7 @@ export const useInvoiceList = ({
         pageSize,
         startDate: `${moment(appliedDateRange?.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
-        )} 23:59:59`,
+        )} 00:00:00`,
         endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 23:59:59`,

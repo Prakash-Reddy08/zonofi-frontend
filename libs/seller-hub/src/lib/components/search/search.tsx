@@ -19,10 +19,12 @@ export interface SearchComponent {
 interface SearchProps {
   searchConfig: SearchConfig;
   setShowSearch: (val: boolean) => void;
+  resetAll?: () => void;
 }
 export const searchComponents = ({
   searchConfig,
   setShowSearch,
+  resetAll = () => {},
 }: SearchProps): SearchComponent => {
   const {
     showWindow: showSearchWindow = false,
@@ -55,6 +57,7 @@ export const searchComponents = ({
               color="#000000"
               onClick={() => {
                 setShowSearch(true);
+                resetAll();
               }}
             />
           ) : searchElement ? (

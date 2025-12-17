@@ -130,7 +130,7 @@ export const useProductByCustomerList = () => {
       getProductsListApi({
         workspaceId: sellerWorkspaceId,
         params: {
-          customerId: orderInfo.customerId,
+          customerId: orderInfo.customerId ?? '',
           ...pageParams,
         },
         body: {
@@ -138,7 +138,7 @@ export const useProductByCustomerList = () => {
           sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
           sortDirection:
             appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
-          customerId: orderInfo.customerId,
+          customerId: orderInfo.customerId ?? '',
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
           ...(selectedSegment.length > 0
@@ -211,7 +211,7 @@ export const useProductByCustomerList = () => {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo?.customerId,
+        customerId: orderInfo?.customerId ?? '',
         orderId: orderId,
         lines: [
           {
@@ -263,7 +263,7 @@ export const useProductByCustomerList = () => {
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
-        customerId: orderInfo.customerId,
+        customerId: orderInfo.customerId ?? '',
         orderId: orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],

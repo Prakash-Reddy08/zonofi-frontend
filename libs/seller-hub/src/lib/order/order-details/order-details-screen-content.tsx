@@ -1,4 +1,5 @@
 import {
+  APP_TYPE,
   OrderDataLine,
   OrderDataSummary,
   PoOrderDetailsResponse,
@@ -28,7 +29,6 @@ import { TouchableOpacity } from '../../common';
 import { DiscountModal } from '../discount-modal';
 import { useScroll } from '../../hooks';
 import './order-details-screen-content.scss';
-import { AppTypesEnum } from '../../types';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
@@ -61,7 +61,7 @@ export const OrderDetailsScreenContent: React.FC<
     isLoading,
   } = useOrderDetailsApi({
     orderId: orderId,
-    appType: AppTypesEnum.FIELDS_OPS,
+    appType: APP_TYPE.FIELDS_OPS,
   });
 
   const [showDiscountModal, setShowDiscountModal] = useState(false);

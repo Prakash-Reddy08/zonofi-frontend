@@ -18,7 +18,6 @@ import { WorkbookHeader } from './components/workbook-header';
 import { GridReadyEvent, themeQuartz } from 'ag-grid-community';
 import { QtyDisplay } from './components/qty-display';
 import { PriceRenderer } from './components/price-renderer';
-import { ParsingLoader } from './components/parsing-loader/parsing-loader';
 
 export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   callCartAPI,
@@ -67,7 +66,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     setOpenDiscountForRowIndex,
     isUserAllowedToEditPrice,
     tableRef,
-    publishToBotAPIResponse,
     selected,
     setSelected,
     customerId,
@@ -90,6 +88,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     pvidAddingToCart,
     handleGridWrapperFocus,
     fetchProductsFromAPI,
+    selectedPriceList,
+    setSelectedPriceList,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -150,10 +150,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   };
 
   const handleGridReady = useCallback((params: GridReadyEvent) => {
-    setTimeout(() => {
-      const rowIndex = 0; // First empty row
-      params.api.setFocusedCell(rowIndex, 'productTitle');
-    }, 150);
+    // setTimeout(() => {
+    //   const rowIndex = 0; // First empty row
+    //   params.api.setFocusedCell(rowIndex, 'productTitle');
+    // }, 150);
   }, []);
 
   if (
@@ -170,6 +170,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
         setSelected={setSelected}
         showKeys={showKeys}
         setShowKeys={setShowKeys}
+        selectedPriceList={selectedPriceList}
+        setSelectedPriceList={setSelectedPriceList}
       />
       {selected === 0 ? (
         <div
@@ -232,7 +234,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
           shippingAddress={shippingAddress}
         />
       )}
-      {publishToBotAPIResponse?.isLoading && <ParsingLoader />}
     </div>
   );
 };

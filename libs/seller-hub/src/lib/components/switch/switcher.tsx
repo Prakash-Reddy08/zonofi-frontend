@@ -18,14 +18,14 @@ export const Switcher: React.FC<CustomSwitcherProps> = (props) => {
 
   const WebSwitch = styled(Switch)(() => ({
     width: switcherStyles?.switchSize?.width ?? 34,
-    height: switcherStyles?.switchSize?.height ?? 22,
+    height: switcherStyles?.switchSize?.height ?? 24,
     padding: 0,
     '& .MuiSwitch-switchBase': {
       padding: 0,
       margin: 3,
 
       '&.Mui-checked': {
-        transform: switcherStyles?.checkedTransform ?? 'translateX(12px)',
+        transform: switcherStyles?.checkedTransform ?? 'translateX(10px)',
         color: '#fff',
         '& + .MuiSwitch-track': {
           backgroundColor: switcherStyles?.checkedBg ?? '#2abb7f',

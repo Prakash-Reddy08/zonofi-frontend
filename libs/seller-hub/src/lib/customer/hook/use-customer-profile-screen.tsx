@@ -7,18 +7,22 @@ import {
   useNotificationToast,
 } from '@zonofi/seller-hub';
 import {
+  Address,
+  dispatch,
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
   getCheckInInfo,
   getClockInInfo,
   getExtraDetails,
-  getOfflineEvents,
+  getOfflineTripEvents,
   OfflineEvent,
+  updateCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
+import { isEmpty } from 'lodash';
 
 const getCurrentlyCheckedInCustomerIds = (offlineEvents: OfflineEvent[]) => {
   const checkedInIds = new Set<string>();
@@ -43,7 +47,7 @@ export const useCustomerProfileScreen = () => {
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
   const { networkStatus: isOnline } = useNetworkContext();
-  const offlineEvents = useAppSelector(getOfflineEvents);
+  const offlineEvents = useAppSelector(getOfflineTripEvents);
   const customerDetails = useAppSelector(getExtraDetails);
 
   const currentlyCheckedInCustomerIds =
@@ -127,6 +131,20 @@ export const useCustomerProfileScreen = () => {
               body: 'Please download product catalog for this customer first.',
             });
           }
+          if (!checkInInfo) {
+            dispatch(
+              updateCustomerInfo({
+                customerAddress: (customerProfileData?.data?.[0]
+                  ?.physicalAddress || '') as Address,
+                customerName:
+                  customerProfileData?.data?.[0]?.customerName?.length > 0
+                    ? customerProfileData?.data?.[0]?.customerName
+                    : (customerDetails?.customerName ??
+                      customerDetails?.companyName ??
+                      ''),
+              })
+            );
+          }
         },
         disabled: !catalogDownloaded && !isOnline,
       },
@@ -181,7 +199,13 @@ export const useCustomerProfileScreen = () => {
       //   onClick: () => {},
       // },
     ],
-    [catalogDownloaded, customerId, customerDetails, isOnline]
+    [
+      catalogDownloaded,
+      customerId,
+      customerDetails,
+      isOnline,
+      customerProfileData?.data?.[0],
+    ]
   );
 
   const onBack = () => navigate(-1);
@@ -194,6 +218,7 @@ export const useCustomerProfileScreen = () => {
         ? customerProfileData?.data?.[0]?.customerName
         : (customerDetails?.customerName ?? customerDetails?.companyName ?? ''),
     lastCheckin: customerProfileData?.data?.[0]?.latestCheckInDate || '',
+    hasLatestInvoice: !isEmpty(customerProfileData?.data?.[0]?.latestInvoice),
     latestInvoice: {
       date: customerProfileData?.data?.[0]?.latestInvoice?.invoiceDate || '',
       invoiceName:
@@ -202,6 +227,7 @@ export const useCustomerProfileScreen = () => {
         customerProfileData?.data?.[0]?.latestInvoice?.totalValue || 0,
       invoiceId: customerProfileData?.data?.[0]?.latestInvoice?.invoiceId ?? '',
     },
+    hasLatestPayment: !isEmpty(customerProfileData?.data?.[0]?.latestPayment),
     latestPayment: {
       date: customerProfileData?.data?.[0]?.latestPayment?.paymentDate || '',
       paymentName:
@@ -210,12 +236,13 @@ export const useCustomerProfileScreen = () => {
         customerProfileData?.data?.[0]?.latestPayment?.totalValue || 0,
       paymentId: customerProfileData?.data?.[0]?.latestPayment?.paymentId ?? '',
     },
+    hasLatestOrder: !isEmpty(customerProfileData?.data?.[0]?.latestOrder),
     latestOrder: {
       date: customerProfileData?.data?.[0]?.latestOrder?.orderDate ?? '',
       refOrderNumber:
         customerProfileData?.data?.[0]?.latestOrder?.refOrderNumber ?? '',
       totalValue: customerProfileData?.data?.[0]?.latestOrder?.totalValue ?? 0,
-      orderId: customerProfileData?.data?.[0]?.latestOrder?.pofileId ?? '',
+      orderId: customerProfileData?.data?.[0]?.latestOrder?.pofileid ?? '',
     },
     mobileNumber:
       `+${customerProfileData?.data?.[0]?.phone?.length > 0 ? customerProfileData?.data?.[0]?.phone : customerDetails?.mobile}` ||
@@ -227,13 +254,10 @@ export const useCustomerProfileScreen = () => {
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
     isClockedIn: clockInInfo?.tripId,
     isOnline,
-    isCustomerCheckedIn: isOnline
-      ? checkInInfo?.customerId === customerId
-      : currentlyCheckedInCustomerIds.includes(customerId ?? ''),
+    isCustomerCheckedIn: checkInInfo?.customerId === customerId,
     setShowCheckOutModal,
     showCheckOutModal,
-    alreadyCheckedInCustomerExist: isOnline
-      ? Boolean(checkInInfo?.checkInId?.trim?.())
-      : Boolean(currentlyCheckedInCustomerIds.length),
+    alreadyCheckedInCustomerExist:
+      checkInInfo?.customerId && checkInInfo?.customerId !== customerId,
   };
 };

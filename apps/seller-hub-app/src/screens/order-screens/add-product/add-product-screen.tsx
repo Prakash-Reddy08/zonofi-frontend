@@ -49,7 +49,7 @@ export const AddProductScreen: React.FC = () => {
       headerProps={{
         title: getTitleByVariant(
           orderInfo?.variantType as ProductCardVariant,
-          orderInfo.customerName
+          orderInfo.customerName ?? ''
         ),
         subtitle: `Order ID: #${orderInfo.orderRefCode}`,
         leftIcon: {

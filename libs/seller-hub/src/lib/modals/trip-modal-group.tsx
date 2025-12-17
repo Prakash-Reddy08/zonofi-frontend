@@ -1,18 +1,46 @@
-import React, { forwardRef, Ref, useImperativeHandle, useState } from 'react';
+import React, {
+  createRef,
+  forwardRef,
+  Ref,
+  useImperativeHandle,
+  useMemo,
+  useState,
+} from 'react';
 import { TripInfoTaskType, TripModalGroupRef } from '../types';
 import { ClockInModal } from './clock-in/clock-in-modal';
 import { TripInfoModal } from './trip-info/trip-info-modal';
 import { getCheckInInfo, useAppSelector } from '@zonofi/zono-money-store';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../constants';
+
+export const tripModalGroupRef = createRef<TripModalGroupRef>();
 
 export const TripModalGroup = forwardRef(
   (props, ref: Ref<TripModalGroupRef>) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const checkInInfo = useAppSelector(getCheckInInfo);
     const [clockInModalOpen, setClockInModalOpen] = useState(false);
     const [tripInfoModalOpen, setTripInfoModalOpen] = useState(false);
     const [tripInfoType, setTripInfoType] = useState<TripInfoTaskType>();
+
+    const customerId = useMemo(() => {
+      if (
+        checkInInfo &&
+        tripInfoType &&
+        [
+          TripInfoTaskType.ALREADY_CHECKED_IN,
+          TripInfoTaskType.NOT_CHECKED_OUT,
+        ].includes(tripInfoType)
+      ) {
+        return checkInInfo.customerId;
+      }
+      if (tripInfoType === TripInfoTaskType.NOT_CHECKED_IN) {
+        const cIdFrompath = location.pathname.split('/').slice(-1);
+        return cIdFrompath[0];
+      }
+      return '';
+    }, [checkInInfo, tripInfoType]);
 
     useImperativeHandle(ref, () => ({
       openClockInModal: () => setClockInModalOpen(true),
@@ -27,12 +55,22 @@ export const TripModalGroup = forwardRef(
         setTripInfoModalOpen(false);
         setClockInModalOpen(true);
       } else if (
-        tripInfoType === TripInfoTaskType.ALREADY_CHECKED_IN ||
-        tripInfoType === TripInfoTaskType.NOT_CHECKED_OUT
+        tripInfoType &&
+        [
+          TripInfoTaskType.ALREADY_CHECKED_IN,
+          TripInfoTaskType.NOT_CHECKED_OUT,
+        ].includes(tripInfoType)
       ) {
         setTripInfoModalOpen(false);
         navigate(
-          `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', checkInInfo?.customerId as string)}`
+          `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`,
+          { replace: true }
+        );
+      } else if (tripInfoType === TripInfoTaskType.NOT_CHECKED_IN) {
+        setTripInfoModalOpen(false);
+        navigate(
+          `${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(':customerId', customerId)}`,
+          { replace: true }
         );
       }
     };

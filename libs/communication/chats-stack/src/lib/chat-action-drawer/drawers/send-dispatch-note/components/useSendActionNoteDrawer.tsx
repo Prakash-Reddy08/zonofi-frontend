@@ -335,6 +335,7 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
+    () => {},
     checkboxData
   );
 

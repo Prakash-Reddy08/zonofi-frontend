@@ -274,7 +274,12 @@ export const useOrderList = () => {
   useEffect(() => {
     fetchOrdersFilter({
       workspaceId: sellerWorkspaceId,
-      customerId: '',
+      ...(customerIdFromParam && {
+        filterModel: {
+          customerIds: [customerIdFromParam],
+        },
+      }),
+      customerId: customerIdFromParam ?? '',
       startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
       endDate: moment(appliedDateRange?.endDate)
         .add(1, 'days')
@@ -285,6 +290,7 @@ export const useOrderList = () => {
     JSON.stringify(appliedDateRange?.startDate),
     JSON.stringify(appliedDateRange?.endDate),
     lastPath,
+    customerIdFromParam,
   ]);
 
   useEffect(() => {

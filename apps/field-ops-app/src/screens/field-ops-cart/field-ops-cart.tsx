@@ -167,8 +167,6 @@ export const FieldOpsCart: React.FC = () => {
       });
   };
 
-  console.log('carts: , isSynced : ', carts, isSynced);
-
   return (
     <ScreenWrapper
       headerProps={{

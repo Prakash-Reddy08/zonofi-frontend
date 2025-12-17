@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  APP_TYPE,
+  getAppType,
   getCartByCustomer,
+  getCheckInInfo,
+  getClockInInfo,
+  getFieldAutomationConfig,
   ProductCardVariant,
   ProductVariant,
   useAppSelector,
@@ -12,6 +17,8 @@ import { onlyDigits } from '@zonofi/common/functions/validation-rules';
 import { getActionLabelByVariant } from '../../product';
 import { useParams } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
+import { TripInfoTaskType } from '../../types';
+import { tripModalGroupRef } from '../../modals/trip-modal-group';
 
 interface CartActionsProps {
   variant: ProductCardVariant;
@@ -36,6 +43,30 @@ export const CartActions: React.FC<CartActionsProps> = ({
   const CustomerCartData = useAppSelector((state) =>
     getCartByCustomer(state, customerId || '')
   );
+  const app = useAppSelector(getAppType);
+  const { disableRetailingWithoutCheckIn } =
+    useAppSelector(getFieldAutomationConfig) || {};
+  const clockIn = useAppSelector(getClockInInfo);
+  const checkIn = useAppSelector(getCheckInInfo);
+
+  const tripType: TripInfoTaskType | undefined = useMemo(() => {
+    if (app !== APP_TYPE.FIELDS_OPS) return undefined;
+    if (!clockIn || !clockIn.tripId) return TripInfoTaskType.NOT_CLOCKED_IN;
+    if (disableRetailingWithoutCheckIn) {
+      if (!checkIn) return TripInfoTaskType.NOT_CHECKED_IN;
+      if (checkIn && checkIn.customerId !== customerId)
+        return TripInfoTaskType.NOT_CHECKED_OUT;
+    }
+    return undefined;
+  }, [clockIn, checkIn, disableRetailingWithoutCheckIn]);
+
+  const triggerTripModal = (): boolean => {
+    if (tripType) {
+      tripModalGroupRef?.current?.openTripInfoModal(tripType);
+      return true;
+    }
+    return false;
+  };
 
   const productLineItems = CustomerCartData?.lines;
   const matchedItem = useMemo(
@@ -53,13 +84,45 @@ export const CartActions: React.FC<CartActionsProps> = ({
     setQuantity(matchedItem?.quantity ?? 0);
   }, [matchedItem?.quantity]);
 
+  const onDeleteItem = () => {
+    if (triggerTripModal()) return;
+    onProductRemoveAndUpdate?.(product, OrderProductActionType.REMOVE);
+  };
+
+  const onEditQuantity = (qty: number) => {
+    if (triggerTripModal()) return;
+    onProductRemoveAndUpdate?.(
+      { ...product, newQty: qty },
+      OrderProductActionType.EDIT
+    );
+  };
+
+  const onDecreaseQuantity = () => {
+    const newQty = quantity - productMOQ;
+    if (newQty >= productMOQ) {
+      onEditQuantity(newQty);
+    }
+  };
+
+  const onIncreaseQuantity = () => {
+    onProductRemoveAndUpdate?.(
+      { ...product, newQty: quantity + productMOQ },
+      OrderProductActionType.EDIT
+    );
+  };
+
+  const onAddItem = () => {
+    if (triggerTripModal()) return;
+    variant === ProductCardVariant.ADD_TO_OFFLINE_CART
+      ? onAddProductPress?.(product)
+      : onReplaceProductPress?.(product);
+  };
+
   if (matchedItem) {
     return (
       <div className="cart-matched-view">
         <TouchableOpacity
-          onPress={() =>
-            onProductRemoveAndUpdate?.(product, OrderProductActionType.REMOVE)
-          }
+          onPress={onDeleteItem}
           className="cart-matched-remove"
         >
           <img src={SVGS.DeleteIcon} alt="" />
@@ -68,15 +131,7 @@ export const CartActions: React.FC<CartActionsProps> = ({
         <div className="cart-matched-edit-btn">
           <div className="cart-matched-edit-view">
             <TouchableOpacity
-              onPress={() => {
-                const newQty = quantity - productMOQ;
-                if (newQty >= productMOQ) {
-                  onProductRemoveAndUpdate?.(
-                    { ...product, newQty },
-                    OrderProductActionType.EDIT
-                  );
-                }
-              }}
+              onPress={onDecreaseQuantity}
               className="cart-matched-edit-minus"
               disabled={quantity <= productMOQ}
             >
@@ -92,21 +147,11 @@ export const CartActions: React.FC<CartActionsProps> = ({
                   ? setQuantity(Number(e.target.value) || 1)
                   : setQuantity((prev) => prev)
               }
-              onBlur={() =>
-                onProductRemoveAndUpdate?.(
-                  { ...product, newQty: quantity },
-                  OrderProductActionType.EDIT
-                )
-              }
+              onBlur={() => onEditQuantity(quantity)}
             />
 
             <TouchableOpacity
-              onPress={() => {
-                onProductRemoveAndUpdate?.(
-                  { ...product, newQty: quantity + productMOQ },
-                  OrderProductActionType.EDIT
-                );
-              }}
+              onPress={onIncreaseQuantity}
               className="cart-matched-edit-plus"
             >
               <img src={SVGS.PlusBlueIcon} alt="" />
@@ -125,11 +170,7 @@ export const CartActions: React.FC<CartActionsProps> = ({
 
   return (
     <TouchableOpacity
-      onPress={() => {
-        variant === ProductCardVariant.ADD_TO_OFFLINE_CART
-          ? onAddProductPress?.(product)
-          : onReplaceProductPress?.(product);
-      }}
+      onPress={onAddItem}
       className={`cart-add-card-view ${
         variant === ProductCardVariant.ORDER_REPLACE && 'replace-padding'
       }`}

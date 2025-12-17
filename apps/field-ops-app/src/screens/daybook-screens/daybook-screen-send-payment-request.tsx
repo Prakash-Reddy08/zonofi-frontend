@@ -26,6 +26,13 @@ export const DaybookScreenSendPaymentRequest: React.FC = () => {
     onWhatsAppPress,
   } = useSendPaymentRequest();
 
+  const handleCloseSuccessDrawer = () => {
+    setSuccessState(false);
+    dispatch(clearSelectedItemsMap());
+    dispatch(clearSelectedItemIds());
+    navigate(-1);
+  };
+
   return (
     <>
       <ScreenWrapper
@@ -48,17 +55,12 @@ export const DaybookScreenSendPaymentRequest: React.FC = () => {
 
       <SuccessModal
         open={successState}
-        onClose={() => {
-          setSuccessState(false);
-          dispatch(clearSelectedItemsMap());
-          dispatch(clearSelectedItemIds());
-          navigate(FIELD_OPS_ROUTES.INVOICES_LIST);
-        }}
+        onClose={handleCloseSuccessDrawer}
         message={'Payment Request Sent Successfully!'}
         description={paymentRequestDescription}
         showShareButton={false}
-        onMainTextPress={onWhatsAppPress}
-        mainText="Go to WhatsApp"
+        onMainTextPress={handleCloseSuccessDrawer}
+        mainText="Done"
       />
     </>
   );

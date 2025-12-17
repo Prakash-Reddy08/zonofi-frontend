@@ -12,13 +12,12 @@ import {
   NotificationToastProvider,
   Toast,
   useInstaller,
+  tripModalGroupRef,
 } from '@zonofi/seller-hub';
 
 import { useEffect, useState } from 'react';
 import { i18nService } from '@zonofi/i18n';
 import { ErrorBoundary } from './error-boundry';
-import { VersionUpdateListener } from './version-update-listener';
-import { tripModalGroupRef } from '../global-modal-ref';
 
 export function App() {
   useInstaller();

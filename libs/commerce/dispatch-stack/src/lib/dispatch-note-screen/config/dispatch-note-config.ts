@@ -6,31 +6,35 @@ export const DispatchNoteConfig: Record<any, ColumnConfig> = {
     field: 'NavigateLink',
   },
   date: {
-    name: 'Date',
+    name: 'Dispatch Date',
     sortField: 'dispatchDate',
-  },
-  transporter: {
-    name: 'Transporter',
-  },
-  status: {
-    name: 'Status',
-  },
-  phone: {
-    name: 'Phone Number',
-    field: 'component',
   },
   customer: {
     name: 'Customer',
     field: 'component',
   },
-  deliveryDate: {
-    name: 'Delivery Date',
-    field: 'component',
-    sortField: 'deliveryDate',
+  transporter: {
+    name: 'Transporter',
   },
-  boxsWeight: {
-    name: 'Boxes/Weight',
+  vehicleDetails: {
+    name: 'Vehicle Details',
   },
+  // status: {
+  //   name: 'Status',
+  // },
+  // phone: {
+  //   name: 'Phone Number',
+  //   field: 'component',
+  // },
+
+  // deliveryDate: {
+  //   name: 'Delivery Date',
+  //   field: 'component',
+  //   sortField: 'deliveryDate',
+  // },
+  // boxsWeight: {
+  //   name: 'Boxes/Weight',
+  // },
   download: {
     name: '',
     field: 'component',
