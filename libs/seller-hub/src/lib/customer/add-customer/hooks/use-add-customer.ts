@@ -257,5 +257,7 @@ export const useAddCustomer = (
     addressDetails,
     customerDetails,
     customerName: workspace?.spaceName,
+    hasDefaultCfas,
+    hasDefaultDivision,
   };
 };

@@ -85,6 +85,8 @@ export const AddCustomerScreen: React.FC = () => {
     addressDetails,
     customerDetails,
     customerName,
+    hasDefaultCfas,
+    hasDefaultDivision,
   } = useAddCustomer(addCustomerModalGroupRef);
 
   return (
@@ -92,7 +94,7 @@ export const AddCustomerScreen: React.FC = () => {
       <ScreenWrapper
         headerProps={{
           title: 'Add New Customer',
-          subtitle: `Create Customer • ${customerName}`,
+          subtitle: customerName || '-',
           leftIcon: {
             icon: SVGS.CloseWhite,
             onPress: () => navigate(-1),
@@ -243,7 +245,11 @@ export const AddCustomerScreen: React.FC = () => {
       </ScreenWrapper>
       <div className="add-customer-button-view">
         <CommonButton
-          text="Add Customer"
+          text={
+            hasDefaultCfas && hasDefaultDivision
+              ? 'Add Customer'
+              : 'Save & Next'
+          }
           onPress={onAddCustomerPress}
           spinnerColor={'white'}
           disabled={!isFormValid}

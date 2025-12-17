@@ -3,16 +3,18 @@ import { ScreenWrapper } from '../../layout';
 import { NetworkStatus, useNetworkContext } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import './add-cfa-screen.scss';
+import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 
 export const AddCfaScreen: React.FC = () => {
   const navigate = useNavigate();
   const { networkStatus } = useNetworkContext();
+  const workspace = useAppSelector(getWorkspace);
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Add Cfa',
-        subtitle: '',
+        subtitle: workspace?.spaceName || '-',
         leftIcon: {
           onPress: () => navigate(-1),
         },
