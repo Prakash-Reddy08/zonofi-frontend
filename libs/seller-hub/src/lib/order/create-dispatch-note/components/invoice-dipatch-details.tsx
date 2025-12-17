@@ -7,7 +7,6 @@ import { DispatchNoteState } from '@zonofi/zono-money-store';
 import { switcherStyles } from '../../../constants';
 import dayjs from 'dayjs';
 import { onlyDigits } from '@zonofi/common/functions/validation-rules';
-import { Text, View } from '../../../common';
 import { getImageIcon } from './getImageIcon';
 
 interface DispatchDetailsProps {
@@ -49,8 +48,8 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
   // }, [dispatchNoteData]);
 
   return (
-    <View className="invoice-form-container-input-dispatch-note-form-container-main">
-      <View className="invoice-form-container-input-dispatch-note-form-container-main-switch">
+    <div className="invoice-form-container-input-dispatch-note-form-container-main">
+      <div className="invoice-form-container-input-dispatch-note-form-container-main-switch">
         <Switcher
           checked={dispatchNoteData?.isDispatchSelected}
           onClick={() => {
@@ -76,9 +75,9 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
           marginTop: '0px',
           marginBottom: '0px',
         })}
-      </View>
+      </div>
       {updateDispatchData && (
-        <View className="invoice-form-container-input-dispatch-note-form-container-main-input">
+        <div className="invoice-form-container-input-dispatch-note-form-container-main-input">
           {getString({
             text: 'AWB / LR / Docket Number*',
             fontSize: '12px',
@@ -123,7 +122,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
             text: 'Please enter the number of boxes you are sending or the total weight of the package.*',
             fontSize: '12px',
           })}
-          <View className="invoice-form-container-input-dispatch-note-form-container-main-input gap-10 justify-between center">
+          <div className="invoice-form-container-input-dispatch-note-form-container-main-input gap-10 justify-between center">
             <ZoHubInputText
               name={'box'}
               onBlur={() => {}}
@@ -157,9 +156,9 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
                 width: '100%',
               }}
             />
-            <Text className="invoice-form-container-container-main-input-text font-medium">
+            <span className="invoice-form-container-container-main-input-text font-medium">
               OR
-            </Text>
+            </span>
             <ZoHubInputText
               name={'weight'}
               onBlur={() => {}}
@@ -190,10 +189,10 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
                 width: '100%',
               }}
             />
-          </View>
-        </View>
+          </div>
+        </div>
       )}
-    </View>
+    </div>
   );
 };
 

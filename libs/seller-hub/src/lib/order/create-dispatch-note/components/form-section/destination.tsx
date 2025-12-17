@@ -63,8 +63,8 @@ const Destination = (props: DestinationProps) => {
     onChange('customerMaster', false);
   };
   return (
-    <View className="invoice-form-container-input-dispatch-note-form-container-main">
-      <View className="invoice-form-container-input-dispatch-note-form-container-main-switch">
+    <div className="invoice-form-container-input-dispatch-note-form-container-main">
+      <div className="invoice-form-container-input-dispatch-note-form-container-main-switch">
         <Switcher
           checked={showDestination}
           onClick={() => {
@@ -80,9 +80,9 @@ const Destination = (props: DestinationProps) => {
           marginTop: '0px',
           marginBottom: '0px',
         })}
-      </View>
+      </div>
       {showDestination && (
-        <View className="invoice-form-container-input-dispatch-note-form-container-main-input">
+        <div className="invoice-form-container-input-dispatch-note-form-container-main-input">
           {getString({
             text: 'Enter the delivery destination of the customer',
             fontSize: '12px',
@@ -136,7 +136,7 @@ const Destination = (props: DestinationProps) => {
               minHeight: '32px',
             }}
           />
-          <View className="invoice-form-container-input-dispatch-note-form-container-main-input-container">
+          <div className="invoice-form-container-input-dispatch-note-form-container-main-input-container">
             {getImageIcon(SVGS.Location, '0px')}
             <ZoHubInputTextArea
               placeholder="Please Provide Address"
@@ -152,8 +152,8 @@ const Destination = (props: DestinationProps) => {
                 padding: 0,
               }}
             />
-          </View>
-          <View
+          </div>
+          <div
             className="invoice-form-container-input-dispatch-note-form-container-main-input-container no-border"
             onPress={() =>
               onChange('customerMaster', !dispatchNoteData.customerMaster)
@@ -172,10 +172,10 @@ const Destination = (props: DestinationProps) => {
               marginTop: '0px',
               marginBottom: '0px',
             })}
-          </View>
-        </View>
+          </div>
+        </div>
       )}
-    </View>
+    </div>
   );
 };
 
