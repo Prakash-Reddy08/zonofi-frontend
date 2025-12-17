@@ -160,11 +160,18 @@ export const useCustomerProfileScreen = () => {
           );
         },
       },
-      // {
-      //   moduleName: 'Payments',
-      //   icon: SVGS.ProductsIcon,
-      //   onClick: () => {},
-      // },
+      {
+        moduleName: 'Payments',
+        icon: SVGS.SendPayment,
+        onClick: () => {
+          navigate(
+            FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT.replace(
+              ':customerId',
+              customerId ?? ''
+            )
+          );
+        },
+      },
       {
         moduleName: 'Invoices',
         icon: SVGS.OrderIcon,
@@ -193,6 +200,18 @@ export const useCustomerProfileScreen = () => {
           });
         },
       },
+      // {
+      //   moduleName: 'Dispatch Notes',
+      //   icon: SVGS.ProductsIcon,
+      //   onClick: () => {
+      //     navigate(
+      //       FIELD_OPS_ROUTES.CUSTOMER_PROFILE_DISPATCH_NOTE.replace(
+      //         ':customerId',
+      //         customerId ?? ''
+      //       )
+      //     );
+      //   },
+      // },
       // {
       //   moduleName: 'Check-in List',
       //   icon: SVGS.OrderIcon,

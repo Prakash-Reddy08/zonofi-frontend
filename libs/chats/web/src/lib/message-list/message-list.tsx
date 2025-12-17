@@ -196,6 +196,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Check if we're in the message list area
+      if (chatActionDrawer.open) return;
       const messageListElement = showGroupMessages
         ? listRefGroupMessages?.current
         : listRef?.current;

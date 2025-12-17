@@ -18,41 +18,50 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
           fontStyle: 'semibold',
         }}
       />
-      <HeaderWithIcon
-        heading={{
-          text: 'Transporter Name',
-        }}
-        subHead={[
-          {
-            text: dispatchNoteDetails.transporterName,
-            icon: SHARED_SVGS.Truck,
-          },
-        ]}
-      />
-      <HeaderWithIcon
-        heading={{
-          text: 'Vehicle number',
-        }}
-        subHead={[
-          {
-            text: dispatchNoteDetails.vehicleNumber,
-            icon: SHARED_SVGS.Steering,
-          },
-        ]}
-      />
-      <HeaderWithIcon
-        heading={{ text: 'Driver name and phone number' }}
-        subHead={[
-          {
-            text: dispatchNoteDetails.driverName,
-            icon: SHARED_SVGS.DriverIcon,
-          },
-          {
-            text: `+${dispatchNoteDetails.driverPhoneNumber}`,
-            icon: SHARED_SVGS.PhoneIcon,
-          },
-        ]}
-      />
+      <div className="dispatch-note-detail-details-con">
+        <div className="flex-coln">
+          <HeaderWithIcon
+            heading={{
+              text: 'Transporter Name',
+              icon: SHARED_SVGS.TruckDispatch,
+            }}
+            subHead={[
+              {
+                text: dispatchNoteDetails.transporterName,
+              },
+            ]}
+          />
+          <HeaderWithIcon
+            heading={{
+              text: 'Vehicle number',
+              icon: SHARED_SVGS.Steering,
+            }}
+            subHead={[
+              {
+                text: dispatchNoteDetails.vehicleNumber,
+              },
+            ]}
+          />
+        </div>
+        <div className="flex-coln">
+          <HeaderWithIcon
+            heading={{ text: 'Driver name', icon: SHARED_SVGS.DriverIcon }}
+            subHead={[
+              {
+                text: dispatchNoteDetails.driverName,
+              },
+            ]}
+          />
+          <HeaderWithIcon
+            heading={{ text: 'Driver Number', icon: SHARED_SVGS.PhoneIcon }}
+            subHead={[
+              {
+                text: `+${dispatchNoteDetails.driverPhoneNumber}`,
+              },
+            ]}
+          />
+        </div>
+      </div>
     </div>
   );
 };
