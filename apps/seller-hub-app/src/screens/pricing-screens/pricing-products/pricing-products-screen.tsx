@@ -105,7 +105,7 @@ export const PricingProductScreen: React.FC = () => {
         <div className="save-product-prices-button">
           <CommonButton
             text="Save Prices"
-            onPress={() => onSaveCustomerPrices(customerId)}
+            onPress={() => onSaveCustomerPrices(customerId ?? '')}
             loading={priceLoading}
             spinnerColor={'white'}
           />
