@@ -59,12 +59,17 @@ export const TripModalGroup = forwardRef(
         [
           TripInfoTaskType.ALREADY_CHECKED_IN,
           TripInfoTaskType.NOT_CHECKED_OUT,
-          TripInfoTaskType.NOT_CHECKED_IN,
         ].includes(tripInfoType)
       ) {
         setTripInfoModalOpen(false);
         navigate(
           `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`,
+          { replace: true }
+        );
+      } else if (tripInfoType === TripInfoTaskType.NOT_CHECKED_IN) {
+        setTripInfoModalOpen(false);
+        navigate(
+          `${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(':customerId', customerId)}`,
           { replace: true }
         );
       }

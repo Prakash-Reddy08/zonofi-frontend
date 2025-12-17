@@ -19,6 +19,16 @@ export const configApi = zonoApi.injectEndpoints({
           method: 'GET',
         };
       },
+      transformResponse: (response: ConfigDetailsResponse) => {
+        const config = response.config;
+        const transformedConfig = Object.fromEntries(
+          Object.entries(config).map(([key, value]) => [
+            key,
+            value === 'true' ? true : value === 'false' ? false : value,
+          ])
+        );
+        return { ...response, config: transformedConfig };
+      },
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((res) => {
