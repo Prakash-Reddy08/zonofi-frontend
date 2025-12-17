@@ -5,6 +5,7 @@ import {
   AddCustomerModalGroupRef,
   CommonButton,
   CountryListModal,
+  HeaderWithSteps,
   NetworkStatus,
   SVGS,
   Switcher,
@@ -107,6 +108,8 @@ export const AddCustomerScreen: React.FC = () => {
           ],
         }}
       >
+        <HeaderWithSteps currentStep={1} />
+
         <div className="add-customer-container">
           <div>
             <span className="add-customer-container__heading font-semibold">
@@ -252,7 +255,7 @@ export const AddCustomerScreen: React.FC = () => {
           }
           onPress={onAddCustomerPress}
           spinnerColor={'white'}
-          disabled={!isFormValid}
+          // disabled={!isFormValid}
           loading={loading}
           spinnerSize={20}
         />

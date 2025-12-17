@@ -8,21 +8,91 @@ const steps = [
   { id: 4, label: 'Beat Plans' },
 ];
 
-export const HeaderWithSteps: React.FC = () => {
+enum StepType {
+  current = 'current',
+  passed = 'passed',
+  upcoming = 'upcoming',
+}
+
+const getDisplayStyle = (type: StepType) => {
+  if (type === StepType.current) {
+    return {
+      backgroundColor: '#000000',
+      lableColor: '#000000',
+      stepColor: '#FFFFFF',
+      borderColor: '#BFBFBF',
+    };
+  }
+  if (type === StepType.passed) {
+    return {
+      backgroundColor: '#2ABB7F',
+      lableColor: '#2ABB7F',
+      stepColor: '#FFFFFF',
+      borderColor: '#2ABB7F',
+    };
+  }
+  return {
+    backgroundColor: '#FFFFFF',
+    lableColor: '#8C8C8C',
+    stepColor: '#000000',
+    borderColor: '#BFBFBF',
+  };
+};
+
+interface HeaderWithStepsProps {
+  currentStep: number;
+}
+
+export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
+  currentStep = 0,
+}) => {
   return (
     <div className="header-steps-container">
       {steps.map((step) => {
+        const stepType =
+          step.id === currentStep
+            ? StepType.current
+            : step.id < currentStep
+              ? StepType.passed
+              : StepType.upcoming;
+
+        const styles = getDisplayStyle(stepType);
+
         return (
           <div key={step?.id}>
-            <div className="header-steps-container__step-circle">
-              <div className="header-steps-container__label font-semibold">
+            <div
+              className="header-steps-container__step-circle"
+              style={{
+                backgroundColor: styles.backgroundColor,
+                borderColor:
+                  stepType === StepType.upcoming
+                    ? styles.borderColor
+                    : styles.backgroundColor,
+              }}
+            >
+              <div
+                className="header-steps-container__label font-semibold"
+                style={{
+                  color: styles.stepColor,
+                }}
+              >
                 {step.id}
               </div>
             </div>
             {step.id < steps.length && (
-              <div className="header-steps--divider" />
+              <div
+                className="header-steps--divider"
+                style={{
+                  backgroundColor: styles.borderColor,
+                }}
+              />
             )}
-            <div className="header-steps-container__label step-label font-semibold">
+            <div
+              className="header-steps-container__label step-label font-semibold"
+              style={{
+                color: styles.lableColor,
+              }}
+            >
               {step.label}
             </div>
           </div>

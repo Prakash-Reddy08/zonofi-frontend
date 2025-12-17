@@ -30,7 +30,7 @@ export const AddCfaScreen: React.FC = () => {
         ],
       }}
     >
-      <HeaderWithSteps />
+      <HeaderWithSteps currentStep={2} />
       <div></div>
     </ScreenWrapper>
   );

@@ -6,7 +6,6 @@
 
   &__label {
     font-size: 10px;
-    color: #8c8c8c;
   }
 
   .step-label {
@@ -18,7 +17,7 @@
     height: 16px;
     text-align: center;
     border-radius: 100px;
-    border: 1px dashed #bfbfbf;
+    border: 1px dashed;
   }
 }
 
@@ -29,5 +28,8 @@
   margin-left: 24px;
   margin-right: 6px;
   margin-top: -10px;
-  background-color: #bfbfbf;
+}
+
+.header-steps-container > div:last-child .step-label {
+  margin-top: 2px;
 }
