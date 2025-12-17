@@ -17,6 +17,7 @@ interface PriceListOption {
   subtitle: string;
   date: string;
   selected?: boolean;
+  priceListId: string;
 }
 
 interface selectedOptionProps {
@@ -29,7 +30,7 @@ interface PriceListDropdownProps {
   placeholder?: string;
   className?: string;
   value?: selectedOptionProps | null;
-  screen: 'CUSTOMERS' | 'CFA';
+  screen?: 'CUSTOMERS' | 'CFA';
   priceListDisable?: boolean;
 }
 
@@ -156,6 +157,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
         title: note?.name,
         subtitle: note?.criteria,
         date: note?.createdOn,
+        priceListId: note?.priceListId,
       }));
       setOptions(formattedData);
     }

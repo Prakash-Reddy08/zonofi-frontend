@@ -156,7 +156,13 @@ export const useCreateOrderWorkbook = ({
   const [openDiscountForRowIndex, setOpenDiscountForRowIndex] = useState<
     number | null
   >(null);
-
+  const [selectedPriceList, setSelectedPriceList] = useState<{
+    id: string;
+    name: string;
+  }>({
+    id: '',
+    name: '',
+  });
   const [dropdownState, setDropdownState] = useState<{
     open: boolean;
     rowIndex: number | null;
@@ -298,6 +304,9 @@ export const useCreateOrderWorkbook = ({
               operator: 'add',
             },
           ],
+          ...(selectedPriceList.id
+            ? { priceListId: selectedPriceList.id }
+            : {}),
         },
         sellerWorkspaceId: workspaceId,
       })
@@ -479,6 +488,7 @@ export const useCreateOrderWorkbook = ({
         searchKey: searchKey,
         sortDirection: 'ASC',
         customerId: customerId || '',
+        ...(selectedPriceList.id ? { priceListId: selectedPriceList.id } : {}),
       },
     });
   };
@@ -780,6 +790,7 @@ export const useCreateOrderWorkbook = ({
         headerName: '#',
         field: 'index',
         maxWidth: 50,
+        colId: 'workbook-row-number',
         cellRenderer: (params: ICellRendererParams<any>) =>
           (params.node.rowIndex || 0) + 1,
         cellClass: 'create-order-workbook-table-grey-text primary-font-regular',
@@ -1171,5 +1182,7 @@ export const useCreateOrderWorkbook = ({
     pvidAddingToCart,
     handleGridWrapperFocus,
     fetchProductsFromAPI,
+    selectedPriceList,
+    setSelectedPriceList,
   };
 };

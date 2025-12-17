@@ -88,6 +88,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     pvidAddingToCart,
     handleGridWrapperFocus,
     fetchProductsFromAPI,
+    selectedPriceList,
+    setSelectedPriceList,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -168,6 +170,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
         setSelected={setSelected}
         showKeys={showKeys}
         setShowKeys={setShowKeys}
+        selectedPriceList={selectedPriceList}
+        setSelectedPriceList={setSelectedPriceList}
       />
       {selected === 0 ? (
         <div
