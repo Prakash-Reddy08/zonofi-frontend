@@ -14,7 +14,7 @@ import {
   getCheckInInfo,
   getClockInInfo,
   getExtraDetails,
-  getOfflineEvents,
+  getOfflineTripEvents,
   OfflineEvent,
   updateCustomerInfo,
   useAppSelector,
@@ -47,7 +47,7 @@ export const useCustomerProfileScreen = () => {
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
   const { networkStatus: isOnline } = useNetworkContext();
-  const offlineEvents = useAppSelector(getOfflineEvents);
+  const offlineEvents = useAppSelector(getOfflineTripEvents);
   const customerDetails = useAppSelector(getExtraDetails);
 
   const currentlyCheckedInCustomerIds =
@@ -254,13 +254,10 @@ export const useCustomerProfileScreen = () => {
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
     isClockedIn: clockInInfo?.tripId,
     isOnline,
-    isCustomerCheckedIn: isOnline
-      ? checkInInfo?.customerId === customerId
-      : currentlyCheckedInCustomerIds.includes(customerId ?? ''),
+    isCustomerCheckedIn: checkInInfo?.customerId === customerId,
     setShowCheckOutModal,
     showCheckOutModal,
-    alreadyCheckedInCustomerExist: isOnline
-      ? Boolean(checkInInfo?.checkInId?.trim?.())
-      : Boolean(currentlyCheckedInCustomerIds.length),
+    alreadyCheckedInCustomerExist:
+      checkInInfo?.customerId && checkInInfo?.customerId !== customerId,
   };
 };

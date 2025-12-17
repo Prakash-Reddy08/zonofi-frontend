@@ -9,6 +9,7 @@ import { ScreenWrapper } from '../../../layout';
 import './customer-check-in-screen.scss';
 import {
   addOfflineEvents,
+  CheckInInfo,
   dispatch,
   ErrorVariants,
   getBeatPlanScheduleIds,
@@ -44,6 +45,21 @@ export const CustomerCheckInScreen: React.FC = () => {
       }
     : undefined;
 
+  const onCheckInSuccess = (data: CheckInInfo) => {
+    dispatch(updateCheckInInfo(data));
+    navigate(-1);
+    setTimeout(() => {
+      dispatch(
+        showToast({
+          message: 'Check-In Successful',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    }, 100);
+  };
+
   const onCheckInPress = () => {
     checkinApi({
       params: {
@@ -68,26 +84,12 @@ export const CustomerCheckInScreen: React.FC = () => {
   useEffect(() => {
     if (checkinApiResponse.isSuccess && checkinApiResponse.data?.id) {
       const data = checkinApiResponse.data;
-      dispatch(
-        updateCheckInInfo({
-          checkInId: data?.id,
-          customerId: data?.customerId,
-          checkInTime: data?.checkInTime,
-          checkInLocation: data?.checkInLocation,
-        })
-      );
-      navigate(-1);
-
-      setTimeout(() => {
-        dispatch(
-          showToast({
-            message: 'Check-In Successful',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
-      }, 100);
+      onCheckInSuccess({
+        checkInId: data?.id,
+        customerId: data?.customerId,
+        checkInTime: data?.checkInTime,
+        checkInLocation: data?.checkInLocation,
+      });
     } else if (checkinApiResponse.isError) {
       const err = checkinApiResponse?.error as unknown;
 
@@ -110,19 +112,33 @@ export const CustomerCheckInScreen: React.FC = () => {
   }, [checkinApiResponse]);
 
   const offlineCheckInPress = () => {
+    const location = {
+      lat: currentLocation?.lat,
+      lng: currentLocation?.lng,
+      address: currentLocation?.formatted_address,
+    };
     dispatch(
       addOfflineEvents({
         type: 'checkin',
         customer_Id: customerId,
-        checkInLocation: {
-          lat: currentLocation?.lat,
-          lng: currentLocation?.lng,
-          address: currentLocation?.formatted_address,
-        },
+        checkInLocation: location,
         timestamp: Date.now(),
       })
     );
-    navigate(-1);
+    onCheckInSuccess({
+      checkInId: '',
+      customerId: customerId,
+      checkInTime: Date.toString(),
+      checkInLocation: location,
+    });
+  };
+
+  const onCheckIn = () => {
+    if (isOnline) {
+      onCheckInPress();
+    } else {
+      offlineCheckInPress();
+    }
   };
 
   return (
@@ -147,7 +163,7 @@ export const CustomerCheckInScreen: React.FC = () => {
       </div>
 
       <CheckInInfoView
-        onCheckInPress={isOnline ? onCheckInPress : offlineCheckInPress}
+        onCheckInPress={onCheckIn}
         isLoading={checkinApiResponse?.isLoading}
       />
     </ScreenWrapper>
