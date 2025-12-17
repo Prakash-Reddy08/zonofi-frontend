@@ -3,7 +3,6 @@ import {
   CustomerCard,
   CustomerSkeleton,
   EndListView,
-  FIELD_OPS_ROUTES,
   NetworkStatus,
   SpinnerLoader,
   SVGS,
@@ -15,10 +14,8 @@ import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg'
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import './customer-list-screen.scss';
 import { isEmpty } from 'lodash';
-import { useNavigate } from 'react-router-dom';
 
 export const CustomerListScreen: React.FC = () => {
-  const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const [showSearch, setShowSearch] = useState(false);
 
@@ -29,14 +26,12 @@ export const CustomerListScreen: React.FC = () => {
     isloading,
     isEndOfList,
     searchKey,
+    onAddCustomerPress,
   } = useCustomerList();
 
   const AddCustomerButton = () => (
     <div className="customer-bottom-view">
-      <TouchableOpacity
-        className="add-view"
-        onPress={() => navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER)}
-      >
+      <TouchableOpacity className="add-view" onPress={onAddCustomerPress}>
         <img src={SVGS.AddCircle} />
         <div className="add-view__text font-semibold">
           {'Add a New Customer'}

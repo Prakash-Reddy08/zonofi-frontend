@@ -4,6 +4,7 @@ import {
   CustomerData,
   dispatch,
   getAppType,
+  getClockInInfo,
   getCustomerInvite,
   getSearchKey,
   getWorkspaceId,
@@ -17,14 +18,20 @@ import {
 import { debounce } from 'lodash';
 import { usePaginatedList } from './use-paginated-list';
 import { onClickBackToWhatsapp } from '../helper';
+import { useNavigate } from 'react-router-dom';
+import { FIELD_OPS_ROUTES } from '../constants';
+import { tripModalGroupRef } from '../modals';
+import { TripInfoTaskType } from '../types';
 
 export const useCustomerList = () => {
+  const navigate = useNavigate();
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const appType = useAppSelector(getAppType);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, waConfig } = inviteDetails || {};
+  const clockInInfo = useAppSelector(getClockInInfo);
 
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
@@ -102,6 +109,16 @@ export const useCustomerList = () => {
     });
   };
 
+  const onAddCustomerPress = () => {
+    if (clockInInfo && clockInInfo?.tripId) {
+      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER);
+    } else {
+      tripModalGroupRef?.current?.openTripInfoModal(
+        TripInfoTaskType.NOT_CLOCKED_IN
+      );
+    }
+  };
+
   return {
     customerData,
     lastItemRef,
@@ -114,5 +131,6 @@ export const useCustomerList = () => {
         customerListApiResponse?.isLoading),
     isEndOfList,
     searchKey,
+    onAddCustomerPress,
   };
 };

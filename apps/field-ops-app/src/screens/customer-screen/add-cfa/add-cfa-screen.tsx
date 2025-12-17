@@ -13,7 +13,7 @@ export const AddCfaScreen: React.FC = () => {
   return (
     <ScreenWrapper
       headerProps={{
-        title: 'Add Cfa',
+        title: 'Add CFA',
         subtitle: workspace?.spaceName || '-',
         leftIcon: {
           onPress: () => navigate(-1),
