@@ -122,8 +122,14 @@ export const useAppInitialization = () => {
           module: ConfigModule.FIELD_AUTOMATION,
           rollback: false,
         }).unwrap();
-
-        dispatch(updateFieldAutomationConfig(fieldAutomationConfig?.config));
+        const config = fieldAutomationConfig.config;
+        const transformedConfig = Object.fromEntries(
+          Object.entries(config).map(([key, value]) => [
+            key,
+            value === 'true' ? true : value === 'false' ? false : value,
+          ])
+        );
+        dispatch(updateFieldAutomationConfig(transformedConfig));
       } catch (error) {
         console.error('Failed to fetch field automation config:', error);
       }
