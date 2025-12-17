@@ -2,7 +2,7 @@ import React from 'react';
 import './review-and-accept-payment-drawer.scss';
 import { Avatar } from '@zonofi/chats-web';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { colors } from '@zonofi/shared';
+import { colors, Tooltip } from '@zonofi/shared';
 import {
   PaymentDetails,
   PaymentProof,
@@ -23,6 +23,7 @@ import { TailSpin } from 'react-loader-spinner';
 import { DualDrawer, Toast } from '@zonofi/seller-design-system';
 import DrawerWrapper from '../drawer-wrapper/drawer-wrapper';
 import { Drawer } from '@mui/material';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 interface ReviewAcceptPaymentDrawerProps {
   isOpen?: boolean;
@@ -90,13 +91,17 @@ export const ReviewAcceptPaymentDrawer: React.FC<
       <div className="review-and-accept-payment-drawer">
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">
-            <>
-              <span>
+            <div className="title">
+              <span
+                className="primary-font-regular"
+                style={{ color: '#808285', fontSize: '12px' }}
+              >
                 {isCreate
                   ? 'Upload Payment Receipt to '
                   : 'Review and Accept Payment from '}
               </span>
-              <Avatar
+              <div className="sub-head">
+                {/* <Avatar
                 id=""
                 size="mini"
                 title={
@@ -105,21 +110,33 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                   selectedCustomerName ||
                   ''
                 }
-              />
-              <span>
-                {senderName ||
-                  currentChannel?.description ||
-                  selectedCustomerName ||
-                  ''}
-              </span>
-            </>
+              /> */}
+                <ZoAvatar
+                  title={
+                    senderName ||
+                    currentChannel?.description ||
+                    selectedCustomerName ||
+                    ''
+                  }
+                />
+                <span>
+                  {senderName ||
+                    currentChannel?.description ||
+                    selectedCustomerName ||
+                    ''}
+                </span>
+              </div>
+            </div>
           </div>
-
-          <SVGS.CloseIconBlack
-            color={colors.gray.primary}
-            onClick={onCloseDrawer}
-            style={{ cursor: 'pointer' }}
-          />
+          <Tooltip title="Close">
+            <div className="close" onClick={onCloseDrawer}>
+              <SVGS.CloseIconBlack
+                // color={colors.gray.primary}
+                onClick={onCloseDrawer}
+                style={{ cursor: 'pointer' }}
+              />
+            </div>
+          </Tooltip>
         </div>
         <div className="review-and-accept-payment-drawer-container">
           {isPaymentProofOpen && (

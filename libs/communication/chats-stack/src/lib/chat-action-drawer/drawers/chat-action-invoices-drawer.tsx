@@ -529,7 +529,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
           }}
         />
         <div className="divider" />
-        <div className="contents" style={{ padding: '0 24px 20px', margin: 0 }}>
+        <div className="contents" style={{ padding: '0 16px 16px', margin: 0 }}>
           {renderTopSection()}
           <div className="list-container" style={{ marginBottom: 0 }}>
             {renderTable()}

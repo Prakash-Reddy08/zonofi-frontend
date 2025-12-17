@@ -77,7 +77,7 @@ export const ChatActionSendDispatchNotesDrawer: React.FC<
         <div
           className="contents"
           style={{
-            padding: '20px 24px',
+            padding: '16px',
             margin: '0px',
             // background: 'white',
           }}
