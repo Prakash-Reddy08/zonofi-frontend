@@ -34,7 +34,7 @@ import {
   updateCheckInInfo,
   updateCustomerInfo,
   Address,
-  getOfflineEvents,
+  getOfflineTripEvents,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
@@ -56,7 +56,7 @@ export const useAppInitialization = () => {
   const workspace = workspaceDetails?.id ?? '';
   const userData = useAppSelector(getUserData);
   const { inviteId: teamMemberId = '' } = userData;
-  const offlineEvents = useAppSelector(getOfflineEvents);
+  const offlineTripEvents = useAppSelector(getOfflineTripEvents);
   const { networkStatus: isOnline } = useNetworkContext();
   const { sync } = useSyncOfflineCheckEvents();
 
@@ -317,10 +317,10 @@ export const useAppInitialization = () => {
   }, [workspace]);
 
   useEffect(() => {
-    if (isOnline && offlineEvents.length > 0) {
-      sync(offlineEvents);
+    if (isOnline && offlineTripEvents.length > 0) {
+      sync(offlineTripEvents);
     }
-  }, [isOnline, offlineEvents]);
+  }, [isOnline, offlineTripEvents]);
 
   return {
     isLoading:

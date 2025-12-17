@@ -220,6 +220,7 @@ export interface OfflineCheckOutEvent {
   type: 'checkout';
   customer_Id: string;
   timestamp: number;
+  checkInId?: string;
 }
 
 export type OfflineEvent = OfflineCheckInEvent | OfflineCheckOutEvent;

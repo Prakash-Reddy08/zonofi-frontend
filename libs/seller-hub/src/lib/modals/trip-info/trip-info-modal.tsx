@@ -33,13 +33,13 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
     },
     [TripInfoTaskType.ALREADY_CHECKED_IN]: {
       image: SVGS.ConfirmCheckOut,
-      heading: 'Check In',
+      heading: 'Existing Check In',
       subHeading: `You have already checked in for ${customerInfo?.customerName}.`,
       buttonText: `Go to Customer`,
     },
     [TripInfoTaskType.NOT_CHECKED_OUT]: {
       image: SVGS.ConfirmCheckOut,
-      heading: 'Check Out',
+      heading: 'Missed Check Out',
       subHeading: `You haven't finished last trip for ${customerInfo?.customerName}.`,
       buttonText: `Go to Customer`,
     },

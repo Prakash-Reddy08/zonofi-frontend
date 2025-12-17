@@ -53,8 +53,7 @@ export const CartActions: React.FC<CartActionsProps> = ({
     if (app !== APP_TYPE.FIELDS_OPS) return undefined;
     if (!clockIn || !clockIn.tripId) return TripInfoTaskType.NOT_CLOCKED_IN;
     if (disableRetailingWithoutCheckIn) {
-      if (!checkIn || !checkIn.checkInId)
-        return TripInfoTaskType.NOT_CHECKED_IN;
+      if (!checkIn) return TripInfoTaskType.NOT_CHECKED_IN;
       if (checkIn && checkIn.customerId !== customerId)
         return TripInfoTaskType.NOT_CHECKED_OUT;
     }
