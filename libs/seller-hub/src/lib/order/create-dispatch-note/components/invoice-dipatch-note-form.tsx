@@ -1,11 +1,9 @@
-import React from 'react';
 import InvoiceDispatchDetails from './invoice-dipatch-details';
 import TransporterVehicleDetails from '../components/form-section/transporter-vehicle-details';
 import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
 import { DispatchNoteState } from '@zonofi/zono-money-store';
 import { Skeleton } from '@mui/material';
-import { View } from '../../../common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
@@ -22,7 +20,7 @@ const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
   };
 
   return (
-    <View className="invoice-form-container-input-dispatch-note-form-container">
+    <div className="invoice-form-container-input-dispatch-note-form-container">
       <InvoiceDispatchDetails {...props} />
       {dispatchNoteData.isFileUploading ? (
         getSkeleton()
@@ -39,7 +37,7 @@ const InvoiceDipatchNoteForm = (props: DispatchNoteFormProps) => {
       ) : (
         <TermsOfDelivery {...props} />
       )}
-    </View>
+    </div>
   );
 };
 

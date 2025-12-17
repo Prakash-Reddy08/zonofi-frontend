@@ -17,15 +17,15 @@ export function isColorDark(color: string): boolean {
   // Handle rgb(x, y, z)
   else if (color.startsWith('rgb')) {
     const rgb = color.match(/\d+/g);
-    [r, g, b] = rgb?.map(Number);
+    [r, g, b] = rgb?.map(Number) ?? [0, 0, 0];
   } else {
     throw new Error('Unsupported color format');
   }
 
   // Normalize RGB values to 0-1 range
-  r = r / 255;
-  g = g / 255;
-  b = b / 255;
+  r = (r ?? 0) / 255;
+  g = (g ?? 0) / 255;
+  b = (b ?? 0) / 255;
 
   // Apply gamma correction (sRGB to linear RGB)
   const gammaCorrect = (value: number): number => {
