@@ -1,5 +1,10 @@
 import React from 'react';
-import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import {
+  FilterButton,
+  ProductList,
+  ShareProductAction,
+  useProductList,
+} from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import {
   dispatch,
@@ -38,12 +43,16 @@ export const ProductAvailablityScreen: React.FC = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
+    showImage,
   } = useProductList();
 
   return (
     <BaseLayout
       headerProps={{
         title: sharing ? 'Share Availabilty' : 'Product Availability',
+        layout: {
+          usingBaseLayout: !sharing,
+        },
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
@@ -108,6 +117,11 @@ export const ProductAvailablityScreen: React.FC = () => {
         categories={categoryTree as CategoryTreeItem}
         updateSelectedCategories={setSelectedCategories}
         updateSelectedSegments={setSelectedSegment}
+      />
+      <ShareProductAction
+        selectedProducts={selectedProducts}
+        productsData={productsData}
+        showImage={showImage}
       />
     </BaseLayout>
   );
