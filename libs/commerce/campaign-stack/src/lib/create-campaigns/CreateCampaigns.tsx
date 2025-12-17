@@ -117,6 +117,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     teamMembers,
     setTeamMembers,
     selectedTemplate,
+    currentCampaignTemplateId,
+    warningModalTemplate,
+    setWarningModalTemplate,
+    isCreationPage,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -134,8 +138,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     selectedDraftCampaign,
   });
 
-  console.log('CHECK481', actionType);
-
   return (
     <>
       <div className="create-campaign">
@@ -151,6 +153,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             dispatch(updateSearchActive(false));
             setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
           }}
+          currentCampaignTemplateId={currentCampaignTemplateId}
           isDraft={!_.isUndefined(selectedDraftCampaign)}
           setActionType={setActionType}
           status={campaignData.status}
@@ -159,12 +162,11 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           fileData={fileData}
           setPublishNow={setPublishNow}
           setCurrentStep={setCurrentStep}
+          selectedTemplate={selectedTemplate}
           onButtonClick={() => {
             dispatch(updateSearchKey(''));
             dispatch(updateSearchActive(false));
-            if (currentStep !== 'Details') {
-              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
-            }
+            setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
           }}
           onCloseDrawer={onCloseActionDrawer}
           onClickPublish={async (publishedNow: boolean) => {
@@ -173,14 +175,14 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           onChange={onChange}
           isSendCampaignLoading={isSendCampaignLoading}
+          setWarningModalTemplate={setWarningModalTemplate}
+          isCreationPage={isCreationPage}
         />
-        {actionType === CampaignActionType.TEMPLATE_VIEW ? (
+        {currentStep === 'Template' ? (
           <Templates
             setSelectedTemplate_={setSelectedTemplate}
             selectedTemplate_={selectedTemplate}
             goBack={() => {
-              setActionType &&
-                setActionType(CampaignActionType.CREATE_CAMPAIGN);
               setFileData({
                 uri: '',
                 type: '',
@@ -336,12 +338,37 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             onCloseActionDrawer();
             dispatch(updateSearchKey(''));
             dispatch(updateSearchActive(false));
-            setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
+            setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
           },
         }}
         cancelButton={{
           text: 'Cancel',
           onPress: () => setWarningModal(false),
+        }}
+      />
+
+      <WarningModal
+        open={warningModalTemplate}
+        onClose={() => setWarningModalTemplate(false)}
+        heading={'Are you sure you want to change the template?'}
+        content={
+          'Changing the template will reset template-specific content. However, audience & products, scheduling, recurrence, team member assignments, and bot assignments will remain unchanged.'
+        }
+        primaryButton={{
+          text: 'Procced',
+          onPress: () => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            onClickPublish(false);
+            setWarningModalTemplate(false);
+            setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => {
+            setWarningModalTemplate(false);
+          },
         }}
       />
 
