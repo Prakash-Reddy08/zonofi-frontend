@@ -17,9 +17,7 @@ export function isColorDark(color: string): boolean {
   // Handle rgb(x, y, z)
   else if (color.startsWith('rgb')) {
     const rgb = color.match(/\d+/g);
-    if (rgb) {
-      [r, g, b] = rgb.map(Number);
-    }
+    [r, g, b] = rgb?.map(Number) ?? [0, 0, 0];
   } else {
     throw new Error('Unsupported color format');
   }
