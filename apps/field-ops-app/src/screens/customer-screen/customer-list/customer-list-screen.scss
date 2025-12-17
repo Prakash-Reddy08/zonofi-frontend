@@ -77,3 +77,9 @@
     }
   }
 }
+
+.customer-floating-view {
+  position: fixed;
+  bottom: 16px;
+  z-index: 100;
+}

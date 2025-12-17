@@ -1,5 +1,5 @@
 import { createRef } from 'react';
-import { BaseLayout } from '../../layout';
+import { ScreenWrapper } from '../../layout';
 import {
   AddCustomerModalGroup,
   AddCustomerModalGroupRef,
@@ -15,6 +15,7 @@ import './add-customer-screen.scss';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import { digitCounts } from '@zonofi/i18n';
+import { useNavigate } from 'react-router-dom';
 
 const commonSx = {
   '& label:not(.MuiInputLabel-shrink)': {
@@ -65,7 +66,7 @@ const commonSx = {
 
 export const AddCustomerScreen: React.FC = () => {
   const addCustomerModalGroupRef = createRef<AddCustomerModalGroupRef>();
-
+  const navigate = useNavigate();
   const {
     formData,
     handleChange,
@@ -88,19 +89,20 @@ export const AddCustomerScreen: React.FC = () => {
 
   return (
     <>
-      <BaseLayout
+      <ScreenWrapper
         headerProps={{
           title: 'Add New Customer',
           subtitle: `Create Customer • ${customerName}`,
+          leftIcon: {
+            icon: SVGS.CloseWhite,
+            onPress: () => navigate(-1),
+          },
           rightIcons: [
             {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
             },
           ],
-        }}
-        screenProps={{
-          disableScroll: false,
         }}
       >
         <div className="add-customer-container">
@@ -238,8 +240,7 @@ export const AddCustomerScreen: React.FC = () => {
             </div>
           </div>
         </div>
-      </BaseLayout>
-
+      </ScreenWrapper>
       <div className="add-customer-button-view">
         <CommonButton
           text="Add Customer"
