@@ -116,13 +116,6 @@ export function applyProdConfig(
   // Production optimization
   config.optimization = config.optimization || {};
 
-  config.optimization = {
-    ...config.optimization,
-    splitChunks: {
-      chunks: 'all',
-    },
-  };
-
   if (customOptions.enableTerser) {
     config.optimization.minimizer = [
       new TerserPlugin({
