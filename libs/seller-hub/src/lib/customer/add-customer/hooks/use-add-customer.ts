@@ -8,13 +8,9 @@ import {
   getHasDefaultDivision,
   getWorkspace,
   showToast,
-  updateHasDefaultCfas,
-  updateHasDefaultDivisions,
   useAppSelector,
   useCreateNewCustomerMutation,
   useLazyGetAllStatesQuery,
-  useLazyGetCfaListQuery,
-  useLazyGetDivisionsQuery,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
@@ -124,8 +120,6 @@ export const useAddCustomer = (
   });
 
   const [getStates] = useLazyGetAllStatesQuery();
-  const [fetchCFAsList] = useLazyGetCfaListQuery();
-  const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
   const [createCustomer, createCustomerResponse] =
     useCreateNewCustomerMutation();
 
@@ -144,22 +138,6 @@ export const useAddCustomer = (
       ),
     [formData, requiredFields]
   );
-
-  useEffect(() => {
-    if (!workspace?.id) return;
-
-    Promise.all([
-      fetchCFAsList({ workspaceId: workspace.id }).unwrap(),
-      fetchDivisionsAPI({ workspaceId: workspace.id }).unwrap(),
-    ]).then(([cfasData, divisionsData]) => {
-      dispatch(updateHasDefaultCfas(cfasData.cfas.some((c) => c.isDefault)));
-      dispatch(
-        updateHasDefaultDivisions(
-          divisionsData.divisions.some((d) => d.isDefault)
-        )
-      );
-    });
-  }, [workspace?.id]);
 
   useEffect(() => {
     (async () => {

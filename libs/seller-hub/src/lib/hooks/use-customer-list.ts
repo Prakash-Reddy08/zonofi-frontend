@@ -1,19 +1,26 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  APP_TYPE,
   CustomerData,
+  dispatch,
+  getAppType,
   getCustomerInvite,
   getSearchKey,
   getWorkspaceId,
+  updateHasDefaultCfas,
+  updateHasDefaultDivisions,
   useAppSelector,
+  useLazyGetCfaListQuery,
   useLazyGetCustomerListQuery,
+  useLazyGetDivisionsQuery,
 } from '@zonofi/zono-money-store';
 import { debounce } from 'lodash';
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePaginatedList } from './use-paginated-list';
 import { onClickBackToWhatsapp } from '../helper';
 
 export const useCustomerList = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
-
+  const appType = useAppSelector(getAppType);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const inviteDetails = useAppSelector(getCustomerInvite);
@@ -21,6 +28,24 @@ export const useCustomerList = () => {
 
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
+  const [fetchCFAsList] = useLazyGetCfaListQuery();
+  const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
+
+  useEffect(() => {
+    if (sellerWorkspaceId && appType === APP_TYPE.FIELDS_OPS) {
+      Promise.all([
+        fetchCFAsList({ workspaceId: sellerWorkspaceId }).unwrap(),
+        fetchDivisionsAPI({ workspaceId: sellerWorkspaceId }).unwrap(),
+      ]).then(([cfasData, divisionsData]) => {
+        dispatch(updateHasDefaultCfas(cfasData.cfas.some((c) => c.isDefault)));
+        dispatch(
+          updateHasDefaultDivisions(
+            divisionsData.divisions.some((d) => d.isDefault)
+          )
+        );
+      });
+    }
+  }, [sellerWorkspaceId, appType]);
 
   const debouncedFunction = useMemo(
     () =>
