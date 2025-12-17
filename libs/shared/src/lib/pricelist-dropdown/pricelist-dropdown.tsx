@@ -247,6 +247,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
       open={isOpen}
       onOpen={() => setIsOpen(true)}
       onClose={() => setIsOpen(false)}
+      openOnFocus
       disabled={priceListDisable}
       loading={priceListResonse.isLoading}
       isOptionEqualToValue={(option, value) => option.id === value.id}
