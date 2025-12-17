@@ -33,9 +33,7 @@ export const CustomerListScreen: React.FC = () => {
     <div className="customer-bottom-view">
       <TouchableOpacity className="add-view" onPress={onAddCustomerPress}>
         <img src={SVGS.AddCircle} />
-        <div className="add-view__text font-semibold">
-          {'Add a New Customer'}
-        </div>
+        <div className="add-view__text font-semibold">{'Add Customer'}</div>
       </TouchableOpacity>
     </div>
   );
