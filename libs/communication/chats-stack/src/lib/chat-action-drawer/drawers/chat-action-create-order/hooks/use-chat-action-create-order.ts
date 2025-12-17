@@ -26,7 +26,7 @@ import {
   getCurrentTooltipId,
   getCurrentTooltipIndex,
   updateCurrentTooltipIndex,
-  GroupSubTypeEnum,
+  updateChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -37,12 +37,13 @@ import {
   CurrentPage,
   FooterFocusedAction,
 } from './interface';
-import { ALL_ROUTES, getDocumentAsync } from '@zonofi/shared';
+import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
 import { downloadOrder } from '@zonofi/commerce-orders-stack';
 import { getFileFromMessage } from '@zonofi/chats-common';
+import { ChatActionType } from '@zonofi/common';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -58,7 +59,7 @@ export const useChatActionCreateOrder = () => {
   const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
   const currentTooltipId = useAppSelector(getCurrentTooltipId);
   const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
-  const { entityId: orderId, orderStatus } = actionDrawer;
+  const { entityId: orderId, orderText, orderStatus } = actionDrawer;
   const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [fileDetails, setFileDetails] = useState<FileDetails>({
@@ -105,7 +106,7 @@ export const useChatActionCreateOrder = () => {
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
   const [showCancelPopup, setShowCancelPopup] = useState(false);
 
-  const { file, error } = getFileFromMessage();
+  const { error, file, loading } = getFileFromMessage();
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
@@ -625,6 +626,47 @@ export const useChatActionCreateOrder = () => {
   };
 
   useEffect(() => {
+    if (workspaceId) {
+      if (orderText) {
+        const activity = {
+          type: 'create',
+          intent: 'order',
+          conversation: { id: uuidv4() },
+          channelId: currentChannel?.id,
+          inviteId: customerId,
+          workspaceId: workspaceId,
+          sellerInviteId: userInviteId,
+          text: orderText,
+        };
+        const formData = new FormData();
+        formData.append('activity', JSON.stringify(activity));
+        publishToBotAPI({
+          body: { formData: formData, sellerWorkspaceId: workspaceId },
+        })
+          .unwrap()
+          .then((res: any) => {
+            dispatch(
+              updateChatActionDrawer({
+                open: true,
+                type: ChatActionType.CREATE_ORDER,
+                customerId: customerId || actionDrawer?.customerId,
+                orderText: undefined,
+              })
+            );
+          });
+      } else {
+        callOrderOrCartAPI();
+      }
+    }
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (publishToBotAPIResponse?.isSuccess) {
+      callOrderOrCartAPI();
+    }
+  }, [publishToBotAPIResponse]);
+
+  useEffect(() => {
     if (error) {
       setIsFileError(true);
     } else {
@@ -802,5 +844,9 @@ export const useChatActionCreateOrder = () => {
     shippingAddress,
     updateDetails,
     otherDetails,
+    isPublishingToBot:
+      publishToBotAPIResponse?.isLoading ||
+      parseFileAPIResponse?.isLoading ||
+      loading,
   };
 };
