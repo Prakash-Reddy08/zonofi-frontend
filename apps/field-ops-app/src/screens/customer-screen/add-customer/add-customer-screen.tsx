@@ -5,7 +5,6 @@ import {
   AddCustomerModalGroupRef,
   CommonButton,
   CountryListModal,
-  FilterButton,
   NetworkStatus,
   SVGS,
   Switcher,
@@ -16,8 +15,6 @@ import './add-customer-screen.scss';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import { digitCounts } from '@zonofi/i18n';
-import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { FilterRoute } from '@zonofi/zono-money-store';
 
 const commonSx = {
   '& label:not(.MuiInputLabel-shrink)': {
@@ -100,19 +97,10 @@ export const AddCustomerScreen: React.FC = () => {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
             },
-            {
-              icon: <SearchIcon color="#ffffff" />,
-              onPress: () => {},
-            },
-            {
-              icon: <FilterButton route={FilterRoute.Customer} />,
-              onPress: () => {},
-            },
           ],
         }}
         screenProps={{
           disableScroll: false,
-          childrenClassName: 'container-bottom-padding',
         }}
       >
         <div className="add-customer-container">

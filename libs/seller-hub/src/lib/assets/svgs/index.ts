@@ -129,8 +129,12 @@ import GpsLocation from './gps-location.svg';
 import ConfirmCheckOut from './confirm-check-out.svg';
 import CurrentLocation from './current-location.svg';
 import CustomerSuccess from './customer-success.svg';
+import AddCircle from './add-circle.svg';
+import NoCustomerList from './no-customer-list.svg';
 
 export const SVGS = {
+  NoCustomerList,
+  AddCircle,
   CustomerSuccess,
   CurrentLocation,
   ConfirmCheckOut,

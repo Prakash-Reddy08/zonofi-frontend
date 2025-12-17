@@ -1,0 +1,76 @@
+.customer-list-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: hidden;
+  gap: 16px;
+
+  &__heading {
+    font-size: 10px;
+    color: #091e42;
+    line-height: 14px;
+  }
+
+  &__search-text {
+    font-size: 14px;
+    color: #595959;
+    line-height: 14px;
+  }
+}
+
+.customer-skeleton-view {
+  margin: 0px;
+}
+
+.customer-list-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-last-item {
+  margin-top: 10px;
+}
+
+.customer-card-divider {
+  width: 76vw;
+}
+
+.customer-bottom-view {
+  align-self: center;
+
+  .add-view {
+    padding: 12px 16px;
+    background-color: #000;
+    border-radius: 50px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    &__text {
+      color: #fff;
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+}
+
+.customer-list-empty-view {
+  align-items: center;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 16px 16px 24px 16px;
+
+  &__heading {
+    font-size: 16px;
+    color: #000000;
+    line-height: 20px;
+    margin-top: 16px;
+  }
+
+  &__sub-heading {
+    font-size: 12px;
+    color: #8c8c8c;
+    margin-bottom: 16px;
+  }
+}

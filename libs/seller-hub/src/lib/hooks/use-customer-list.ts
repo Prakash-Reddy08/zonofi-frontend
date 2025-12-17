@@ -8,16 +8,16 @@ import {
 } from '@zonofi/zono-money-store';
 import { debounce } from 'lodash';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { usePaginatedList } from '../../../hooks';
-import { onClickBackToWhatsapp } from '../../../helper';
+import { usePaginatedList } from './use-paginated-list';
+import { onClickBackToWhatsapp } from '../helper';
 
-export const useCustomerListForPayment = () => {
+export const useCustomerList = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const inviteDetails = useAppSelector(getCustomerInvite);
-  const { seller, waConfig } = inviteDetails;
+  const { seller, waConfig } = inviteDetails || {};
 
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
@@ -88,5 +88,6 @@ export const useCustomerListForPayment = () => {
       (customerListApiResponse?.isUninitialized ||
         customerListApiResponse?.isLoading),
     isEndOfList,
+    searchKey,
   };
 };

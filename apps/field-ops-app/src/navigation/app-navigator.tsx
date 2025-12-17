@@ -43,6 +43,7 @@ import {
   AddCfaScreen,
   AddCustomerScreen,
   CustomerCheckInScreen,
+  CustomerListScreen,
   CustomerProfileScreen,
 } from '../screens/customer-screen';
 import { CustomerProfileInvoiceScreen } from '../screens/customer-profile-transaction-screens/customer-profile-invoice-screen';
@@ -170,6 +171,10 @@ export const AppNavigator: React.FC = () => {
               element={<CustomerProfileInvoiceDetails />}
             />
 
+            <Route
+              path={`${FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST}`}
+              element={<CustomerListScreen />}
+            />
             <Route
               path={`${FIELD_OPS_ROUTES.ADD_CUSTOMER}`}
               element={<AddCustomerScreen />}
