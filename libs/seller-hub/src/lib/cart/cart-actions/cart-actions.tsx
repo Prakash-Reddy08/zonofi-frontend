@@ -105,10 +105,7 @@ export const CartActions: React.FC<CartActionsProps> = ({
   };
 
   const onIncreaseQuantity = () => {
-    onProductRemoveAndUpdate?.(
-      { ...product, newQty: quantity + productMOQ },
-      OrderProductActionType.EDIT
-    );
+    onEditQuantity(quantity + productMOQ);
   };
 
   const onAddItem = () => {
