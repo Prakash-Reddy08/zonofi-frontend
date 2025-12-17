@@ -1,6 +1,5 @@
 import React from 'react';
 import './generate-pdf-content.scss';
-import { Text, View } from '../../common';
 import { PNGS, SVGS } from '../../assets';
 import { CommonButton } from '../../components';
 import { useGeneratePdfContent } from './use-generate-pdf-content';
@@ -24,44 +23,41 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
     useGeneratePdfContent(generatePdfApiResponse);
 
   return (
-    <View className="generate-pdf-content">
+    <div className="generate-pdf-content">
       {!generatePdfApiResponse?.isSuccess &&
         generatePdfApiResponse?.isLoading &&
         !generatePdfApiResponse?.error && (
-          <View className="generate-pdf-content-loading-container">
-            <View className="generate-pdf-content-loading-container-image">
+          <div className="generate-pdf-content-loading-container">
+            <div className="generate-pdf-content-loading-container-image">
               <Lottie
                 animationData={loadingAnimation}
                 loop={true}
                 width={197}
                 height={197}
               />
-            </View>
-            <Text className="generate-pdf-content-loading-container-info-title font-semibold">
+            </div>
+            <span className="generate-pdf-content-loading-container-info-title font-semibold">
               Pdf is generating, please wait...
-            </Text>
-          </View>
+            </span>
+          </div>
         )}
       {!generatePdfApiResponse?.isLoading && generatePdfApiResponse?.error && (
-        <View className="generate-pdf-content-loading-container">
-          <View className="generate-pdf-content-loading-container-image">
-            <picture>
-              <source srcSet={PNGS.Failed} type="image/webp" />
-              <img
-                src={PNGS.Failed}
-                alt="failed to generate pdf icon"
-                width={200}
-                height={200}
-              />
-            </picture>
-          </View>
-          <View className="generate-pdf-content-loading-container-info">
-            <Text className="generate-pdf-content-loading-container-info-title font-semibold">
+        <div className="generate-pdf-content-loading-container">
+          <div className="generate-pdf-content-loading-container-image">
+            <img
+              src={PNGS.Failed}
+              alt="failed to generate pdf icon"
+              width={200}
+              height={200}
+            />
+          </div>
+          <div className="generate-pdf-content-loading-container-info">
+            <span className="generate-pdf-content-loading-container-info-title font-semibold">
               PDF generation failed!
-            </Text>
-            <Text className="generate-pdf-content-loading-container-info-description font-semibold">
+            </span>
+            <span className="generate-pdf-content-loading-container-info-description font-semibold">
               You can retry generating the PDF.
-            </Text>
+            </span>
             <CommonButton
               text="Retry"
               onPress={onRetry}
@@ -69,37 +65,37 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
               buttonStyle="generate-pdf-content-success-container-link-btn primary-bg font-semibold"
               textStyle="primary-txt"
             />
-          </View>
-        </View>
+          </div>
+        </div>
       )}
       {!generatePdfApiResponse?.isLoading &&
         generatePdfApiResponse?.isSuccess &&
         generatePdfApiResponse?.data && (
-          <View className="generate-pdf-content-success-container">
-            <View className="generate-pdf-content-success-container-image">
+          <div className="generate-pdf-content-success-container">
+            <div className="generate-pdf-content-success-container-image">
               <img
                 src={SVGS.SuccesIcon}
                 alt="generate-pdf-response-success"
                 width={120}
                 height={120}
               />
-            </View>
-            <View className="generate-pdf-content-success-container-info">
-              <Text className="generate-pdf-content-success-container-info-title font-semibold">
+            </div>
+            <div className="generate-pdf-content-success-container-info">
+              <span className="generate-pdf-content-success-container-info-title font-semibold">
                 PDF has been Generated Successfully!
-              </Text>
-              <Text className="generate-pdf-content-success-container-info-description font-regular">
+              </span>
+              <span className="generate-pdf-content-success-container-info-description font-regular">
                 Pdf Generated successfully, download to view the contents
-              </Text>
-            </View>
-            <View className="generate-pdf-content-success-container-link">
-              <View className="generate-pdf-content-success-container-link-container font-regular">
-                <Text className="generate-pdf-content-success-container-link-container-link">
+              </span>
+            </div>
+            <div className="generate-pdf-content-success-container-link">
+              <div className="generate-pdf-content-success-container-link-container font-regular">
+                <span className="generate-pdf-content-success-container-link-container-link">
                   {generatePdfApiResponse?.data}
-                </Text>
-                <View
+                </span>
+                <div
                   className="generate-pdf-content-success-container-link-container-image"
-                  onPress={() => {
+                  onClick={() => {
                     navigator.clipboard.writeText(generatePdfApiResponse?.data);
                     setCopied(true);
                     setTimeout(() => {
@@ -116,16 +112,16 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                     />
                   )}
                   {copied && (
-                    <Text className="generate-pdf-content-success-container-link-container-text font-regular">
+                    <span className="generate-pdf-content-success-container-link-container-text font-regular">
                       Copied!
-                    </Text>
+                    </span>
                   )}
-                </View>
-              </View>
+                </div>
+              </div>
               <CommonButton
                 onPress={() =>
                   blobObj &&
-                  handleShare(blobObj, 'Product Catalogue', [onClose])
+                  handleShare(blobObj, 'product_catalogue.pdf', [onClose])
                 }
                 buttonStyle="generate-pdf-content-success-container-link-btn primary-bg font-semibold"
                 text="Share"
@@ -147,9 +143,9 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                 }
                 loading={downloading}
               />
-            </View>
-          </View>
+            </div>
+          </div>
         )}
-    </View>
+    </div>
   );
 };
