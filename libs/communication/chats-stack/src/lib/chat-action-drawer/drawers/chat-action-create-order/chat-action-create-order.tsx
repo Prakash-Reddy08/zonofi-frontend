@@ -14,6 +14,7 @@ import { WarningModal } from '@zonofi/shared';
 import { DualDrawer } from '@zonofi/seller-design-system';
 import { triggerToastMessage } from './utils/utils';
 
+const primaryDrawerWidth = '65%';
 const getCategoryStyles = (category: string) => {
   switch (category) {
     case 'Masala':
@@ -259,8 +260,15 @@ export const ChatActionCreateOrder: React.FC = () => {
         }
         haveSecondaryDrawer={true}
         isSecondaryDrawerOpen={isReferenceDrawerOpen}
-        width="90%"
-        primaryDrawerWidth="65%"
+        width={
+          isReferenceDrawerOpen
+            ? '90%'
+            : `calc(${primaryDrawerWidth} - calc(10% - 68px))`
+        }
+        primaryDrawerWidth={
+          isReferenceDrawerOpen ? primaryDrawerWidth : 'fit-content'
+        }
+        secondaryDrawerWidth="25%"
       />
       <WarningModal
         open={showCancelPopup}

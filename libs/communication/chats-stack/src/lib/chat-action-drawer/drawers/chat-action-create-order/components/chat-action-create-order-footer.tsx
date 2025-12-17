@@ -484,12 +484,13 @@ export const ChatActionCreateOrderFooter: React.FC<
             onClick={() => {
               handleNotifyToBuyer();
             }}
-            label={'Draft'}
-            variant="secondary"
+            label={'Ask Confirmation'}
+            variant="primary"
             style={{
               width: 'max-content',
+              whiteSpace: 'nowrap',
             }}
-            endIcon={<img src={SHARED_SVGS.PublishSendIconBlue} alt="" />}
+            endIcon={<img src={SHARED_SVGS.PublishIcon} alt="" />}
             onKeyDown={(e) => {
               e.stopPropagation();
               if (e.shiftKey && e.key === 'Tab') {

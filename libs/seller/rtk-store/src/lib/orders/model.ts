@@ -980,6 +980,7 @@ export interface AddItemToActiveOrderRequest {
   poFileId?: string;
   lines: Line[];
   notes?: Record<string, any>;
+  priceListId?: string;
 }
 
 export interface Line {
