@@ -1,4 +1,4 @@
-.button-view {
+.button-view-component {
   display: flex;
   flex: 1;
   background-color: var(--black);
@@ -27,19 +27,13 @@
     }
   }
 
-  .button-item-view {
+  .button-component-item-view {
     display: flex;
     align-items: center;
+    gap: 7px;
     justify-content: center;
     padding: 0;
     width: 100%;
     // background-color: transparent;
   }
-}
-
-.button-item-view {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 7px;
 }

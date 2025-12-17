@@ -140,13 +140,11 @@
       }
 
       &-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 13px 71px;
+        display: flex !important;
+        padding: 13px 71px !important;
         box-sizing: border-box;
         background-color: #000000;
-        border-radius: 12px;
+        border-radius: 12px important;
         font-size: 16px !important;
         line-height: 22px !important;
         color: #ffffff;
