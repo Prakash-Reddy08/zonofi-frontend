@@ -1,45 +1,31 @@
 import { Worker, Viewer, SpecialZoomLevel } from '@react-pdf-viewer/core';
+import '@react-pdf-viewer/core/lib/styles/index.css';
 import './pdf-preview.scss';
-import { CommonButton } from '../button';
 
 export const PdfPreviewScreenContent: React.FC<{
   pdfUrl: string;
 }> = ({ pdfUrl }) => {
+  const getPdfUrlWithParams = (url: string) => {
+    if (url.startsWith('blob:')) {
+      return `${url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`;
+    }
+    const separator = url.includes('?') ? '&' : '#';
+    return `${url}${separator}toolbar=0&navpanes=0&scrollbar=0&view=FitH`;
+  };
   return (
     <div className="pdf-preview-container">
-      {pdfUrl && (
-        <div className="pdf-preview">
+      {pdfUrl ? (
+        <div className="pdf-viewer-wrapper">
           <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
             <Viewer
               fileUrl={pdfUrl}
-              renderLoader={() => <div>Loading...</div>}
               defaultScale={SpecialZoomLevel.PageWidth}
-              enableSmoothScroll={true}
-              renderPage={(props) => (
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    width: '100%',
-                    height: '100%',
-                  }}
-                >
-                  <div
-                    className="pdf-canvas-wrapper"
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'center',
-                      width: '100%',
-                    }}
-                  >
-                    {/* Rendering only the canvas layer */}
-                    {props.canvasLayer.children}
-                  </div>
-                </div>
-              )}
             />
           </Worker>
+        </div>
+      ) : (
+        <div className="pdf-preview-error">
+          <span className="font-semibold">Something went wrong!</span>
         </div>
       )}
     </div>

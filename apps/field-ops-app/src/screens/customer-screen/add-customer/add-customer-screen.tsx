@@ -1,46 +1,21 @@
-import { useEffect, useState, useMemo } from 'react';
-import {
-  dispatch,
-  ErrorVariants,
-  FormattedLocation,
-  getHasDefaultCfas,
-  getHasDefaultDivision,
-  getWorkspace,
-  showToast,
-  State,
-  updateHasDefaultCfas,
-  updateHasDefaultDivisions,
-  useAppSelector,
-  useCreateNewCustomerMutation,
-  useLazyGetAllStatesQuery,
-  useLazyGetCfaListQuery,
-  useLazyGetDivisionsQuery,
-} from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../layout';
 import {
+  AddCustomerModalGroup,
+  AddCustomerModalGroupRef,
   CommonButton,
   CountryListModal,
-  CustomerLocationModal,
-  CustomerSuccessModal,
-  FIELD_OPS_ROUTES,
-  handleTextShare,
   NetworkStatus,
   SVGS,
   Switcher,
   TouchableOpacity,
+  useAddCustomer,
 } from '@zonofi/seller-hub';
 import './add-customer-screen.scss';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
-import { camelCase, startCase } from 'lodash';
-import { CountryObject, digitCounts, i18nService } from '@zonofi/i18n';
-import { appendCountryCode } from '@zonofi/common/functions/format-phone';
-import { useNavigate } from 'react-router-dom';
+import { digitCounts } from '@zonofi/i18n';
 import { ReactComponent as CloseIcon } from '@zonofi/svg-icons/close.svg';
-
-const DEFAULT_FORM_DATA = {
-  country: 'IN',
-};
+import { createRef } from 'react';
 
 const commonSx = {
   '& label:not(.MuiInputLabel-shrink)': {
@@ -89,243 +64,27 @@ const commonSx = {
   },
 };
 
-const customerDetails = [
-  {
-    key: 'firmName',
-    label: 'Firm Name',
-    placeholder: 'Enter Firm Name',
-    required: true,
-  },
-  {
-    key: 'customerName',
-    label: 'Customer Name',
-    placeholder: 'Enter Customer Name',
-    required: true,
-  },
-  {
-    key: 'mobileNumber',
-    label: 'Mobile Number',
-    placeholder: 'Enter Mobile Number',
-    required: true,
-    keyboard: 'number',
-  },
-  {
-    key: 'customerCode',
-    label: 'Customer Code',
-    placeholder: 'Enter Customer Code',
-    required: true,
-  },
-  {
-    key: 'emailId',
-    label: 'Email ID',
-    placeholder: 'Enter Email ID',
-    required: false,
-  },
-];
-
-const addressDetails = [
-  {
-    key: 'address',
-    label: 'Address',
-    placeholder: 'Enter Address',
-    required: true,
-  },
-  {
-    key: 'pincode',
-    label: 'Pincode',
-    placeholder: 'Enter Pincode',
-    required: false,
-    keyboard: 'number',
-  },
-  {
-    key: 'city',
-    label: 'City',
-    placeholder: 'Enter City',
-    required: false,
-  },
-  {
-    key: 'state',
-    label: 'State',
-    placeholder: 'Select State',
-    required: false,
-    type: 'dropdown',
-  },
-  {
-    key: 'country',
-    label: 'Country',
-    placeholder: '',
-    required: false,
-    isDisable: true,
-  },
-];
-
 export const AddCustomerScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState<Record<string, string>>({});
-  const [enabled, setEnabled] = useState(true);
-  const [statesList, setStatesList] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
-    name: 'India',
-    flag: '🇮🇳',
-    code: 'IN',
-    dial_code: '+91',
-    currency_code: 'INR',
-    time_zones: ['Asia/Kolkata'],
-  });
+  const addCustomerModalGroupRef = createRef<AddCustomerModalGroupRef>();
 
-  const [showMapModal, setShowMapModal] = useState<boolean>(false);
-  const [showCountryListModal, setShowCountryListModal] = useState(false);
-  const [showCustomerSuccessModal, setShowCustomerSuccessModal] =
-    useState(false);
-  const [customerSuccessDetails, setCustomerSuccessDetails] = useState<
-    Record<string, string>
-  >({});
-  const workspace = useAppSelector(getWorkspace);
-
-  const [getStates] = useLazyGetAllStatesQuery();
-  const [createCustomersAPI, createCustomersAPIResponse] =
-    useCreateNewCustomerMutation();
-  const [fetchCFAsList] = useLazyGetCfaListQuery();
-  const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
-  const hasDefaultCfas = useAppSelector(getHasDefaultCfas);
-  const hasDefaultDivision = useAppSelector(getHasDefaultDivision);
-
-  useEffect(() => {
-    if (workspace?.id) {
-      const fetchCfas = fetchCFAsList({ workspaceId: workspace.id }).unwrap();
-      const fetchDivisions = fetchDivisionsAPI({
-        workspaceId: workspace.id,
-      }).unwrap();
-
-      Promise.all([fetchCfas, fetchDivisions]).then(
-        ([cfasData, divisionsData]) => {
-          const isDefaultCfa = cfasData.cfas.some((item) => item.isDefault);
-          const isDefaultDivision = divisionsData.divisions.some(
-            (item) => item.isDefault
-          );
-          dispatch(updateHasDefaultCfas(isDefaultCfa));
-          dispatch(updateHasDefaultDivisions(isDefaultDivision));
-        }
-      );
-    }
-  }, []);
-
-  useEffect(() => {
-    (async () => {
-      const response = await getStates();
-      const stateData = response?.data?.map((state: State) => ({
-        label: startCase(camelCase(state.name)),
-        value: startCase(camelCase(state.name)),
-      }));
-      setStatesList(stateData);
-    })();
-  }, []);
-
-  useEffect(() => {
-    setFormData(DEFAULT_FORM_DATA);
-  }, []);
-
-  const requiredFields = useMemo(() => {
-    return [
-      ...customerDetails.filter((f) => f.required).map((f) => f.key),
-      ...addressDetails.filter((f) => f.required).map((f) => f.key),
-    ];
-  }, []);
-
-  const handleChange = (label: string, value: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      [label]: value,
-    }));
-  };
-
-  const onLocationSelect = (location: FormattedLocation) => {
-    setFormData((prev) => {
-      const updated = { ...prev };
-      addressDetails.forEach((field) => {
-        const key = field.key;
-        const lower = key.toLowerCase();
-        if (location[lower] !== undefined) {
-          updated[key] = location[lower];
-        }
-      });
-
-      return updated;
-    });
-  };
-
-  const isFormValid = requiredFields.every((key) => {
-    const value = formData[key];
-    return value?.toString().trim().length > 0;
-  });
-
-  const onAddCustomerPress = () => {
-    if (hasDefaultCfas && hasDefaultDivision) {
-      const fullAddress = [
-        formData?.address,
-        formData?.city,
-        formData?.pincode,
-        formData?.state,
-      ]
-        .filter(Boolean)
-        .join(', ');
-
-      const newCustomer = {
-        senderWorkspaceId: workspace.id,
-        phone: appendCountryCode(formData?.mobileNumber),
-        customerDetails: {
-          name: formData?.customerName,
-          companyName: formData?.firmName,
-          telephone: appendCountryCode(formData?.mobileNumber),
-          customerCode: formData?.customerCode,
-          importSource: 'manual',
-          ...(formData?.emailId ? { email: formData?.email } : {}),
-          ...(fullAddress
-            ? { physicalAddress: { address1: fullAddress } }
-            : {}),
-          ...(enabled
-            ? {
-                shippingAddress: {
-                  shippingAddress1: fullAddress,
-                  countryCode: 'IN',
-                },
-              }
-            : {}),
-        },
-      };
-      createCustomersAPI(newCustomer);
-    } else {
-      dispatch(
-        showToast({
-          message: "You don't have default cfas and divisions",
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-      // navigate(FIELD_OPS_ROUTES.ADD_CFA);
-    }
-  };
-
-  useEffect(() => {
-    if (
-      createCustomersAPIResponse.isSuccess &&
-      createCustomersAPIResponse.data
-    ) {
-      const data = createCustomersAPIResponse.data?.data?.customerDetails;
-      setShowCustomerSuccessModal(true);
-      setCustomerSuccessDetails({
-        firmName: data?.companyName,
-        customerName: data?.name,
-        mobile: data?.telephone,
-        address: data?.physicalAddress?.address1,
-      });
-
-      setFormData(DEFAULT_FORM_DATA);
-    }
-  }, [createCustomersAPIResponse]);
+  const {
+    formData,
+    handleChange,
+    isSameAddress,
+    setIsSameAddress,
+    statesList,
+    selectedCountry,
+    showCountryListModal,
+    setShowCountryListModal,
+    onCountrySelect,
+    onLocationSelect,
+    onAddCustomerPress,
+    isFormValid,
+    customerSuccessDetails,
+    loading,
+    addressDetails,
+    customerDetails,
+  } = useAddCustomer(addCustomerModalGroupRef);
 
   return (
     <>
@@ -452,8 +211,8 @@ export const AddCustomerScreen: React.FC = () => {
 
               <div className="add-customer-details-container__bottom-view">
                 <Switcher
-                  checked={enabled}
-                  onChange={() => setEnabled((prev) => !prev)}
+                  checked={isSameAddress}
+                  onChange={() => setIsSameAddress((prev) => !prev)}
                   switcherStyles={{
                     switchSize: { width: 36, height: 20 },
                     thumbSize: { width: 14, height: 14 },
@@ -462,7 +221,7 @@ export const AddCustomerScreen: React.FC = () => {
                 />
                 <span
                   className="add-customer-details-container__bottom-text font-regular"
-                  onClick={() => setEnabled((prev) => !prev)}
+                  onClick={() => setIsSameAddress((prev) => !prev)}
                 >
                   {'Shipping address same as physical address'}
                 </span>
@@ -470,7 +229,9 @@ export const AddCustomerScreen: React.FC = () => {
 
               <TouchableOpacity
                 className="add-customer-details-container__location-view"
-                onPress={() => setShowMapModal(true)}
+                onPress={() =>
+                  addCustomerModalGroupRef?.current?.openLocationModal()
+                }
               >
                 <img src={SVGS.CurrentLocation} />
                 <span className="add-customer-details-container__location-text font-semibold">
@@ -488,38 +249,19 @@ export const AddCustomerScreen: React.FC = () => {
           onPress={onAddCustomerPress}
           spinnerColor={'white'}
           disabled={!isFormValid}
-          loading={createCustomersAPIResponse?.isLoading}
+          loading={loading}
           spinnerSize={20}
         />
       </div>
-      <CustomerLocationModal
-        open={showMapModal}
-        onClose={() => setShowMapModal(false)}
+      <AddCustomerModalGroup
+        ref={addCustomerModalGroupRef}
+        customerData={customerSuccessDetails}
         onLocationSelect={onLocationSelect}
-      />
-      <CustomerSuccessModal
-        open={showCustomerSuccessModal}
-        onClose={() => setShowCustomerSuccessModal(false)}
-        data={{
-          firmName: customerSuccessDetails?.firmName,
-          address: customerSuccessDetails?.address,
-        }}
-        onSharePress={() => {
-          handleTextShare({
-            customerName: customerSuccessDetails?.customerName,
-            firmName: customerSuccessDetails?.firmName,
-            address: customerSuccessDetails?.address,
-          });
-        }}
       />
       <CountryListModal
         open={showCountryListModal}
         onClose={() => setShowCountryListModal(false)}
-        onCountrySelect={(item) => {
-          setSelectedCountry?.(item);
-          i18nService.setCurrentCountryCode(item.code);
-          setShowCountryListModal(false);
-        }}
+        onCountrySelect={onCountrySelect}
         currentCountry={selectedCountry}
       />
     </>

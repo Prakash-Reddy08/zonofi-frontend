@@ -159,10 +159,10 @@ export const ChatDrawerForSendTemplate: React.FC<
 
         <div
           style={{
-            fontSize: 16,
+            fontSize: 14,
             ...theme.fontConfig.semiBold,
-            margin: 16,
-            marginLeft: 24,
+            fontWeight: '500',
+            margin: '12px 16px',
           }}
         >
           Select a template from below

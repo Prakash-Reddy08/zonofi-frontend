@@ -24,7 +24,8 @@
   &-wrapper {
     display: flex;
     width: 100%;
-    overflow: hidden;
+    overflow-y: hidden;
+    flex: 0.5;
 
     &-products {
       display: flex;
@@ -36,14 +37,24 @@
   }
 }
 
+.offline-cart-billing-summary-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 0.5;
+  overflow-y: hidden;
+}
+
 .offline-cart-billing-summary {
   display: flex;
   flex-direction: column;
   gap: 8px;
   flex: 1;
   background-color: #ffffff;
-  padding-block: 4px;
+  padding-top: 4px;
+  padding-bottom: 46px;
   box-sizing: border-box;
+  overflow-y: auto;
 
   &-header {
     display: flex;

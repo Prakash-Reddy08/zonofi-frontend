@@ -390,6 +390,7 @@ const MobilePreview = ({
       }[];
     }
   ) => {
+    console.log('CHECK484', campaignData);
     const product = item.productVariants?.[0];
     return (
       <div
@@ -561,7 +562,8 @@ const MobilePreview = ({
         <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
       </div>
     </div>
-  ) : campaignData.productView === 'CUSTOM' ? (
+  ) : campaignData.productView === 'CUSTOM' &&
+    !campaignData.template?.components?.some((x) => x?.type === 'CAROUSEL') ? (
     <div className="campaign-mobile-preview-msg-template">
       {campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ? (
         campaignData.imageUri && !_.isEmpty(campaignData.imageUri) ? (
