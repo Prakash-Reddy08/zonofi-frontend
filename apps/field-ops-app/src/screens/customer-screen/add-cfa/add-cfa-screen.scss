@@ -5,3 +5,15 @@
   overflow-y: auto;
   gap: 8px;
 }
+
+.bottom-button--container {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 16px 0;
+  background: transparent;
+  z-index: 10;
+
+  &-view {
+    width: 100%;
+  }
+}

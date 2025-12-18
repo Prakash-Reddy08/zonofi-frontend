@@ -3,6 +3,7 @@ import { ScreenWrapper } from '../../layout';
 import {
   AssignDivisionModal,
   CFACard,
+  CommonButton,
   NetworkStatus,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
@@ -12,7 +13,9 @@ import {
   clearCfaDivisions,
   clearSelectedCfas,
   dispatch,
+  getDivisionsByCfaId,
   getSearchKey,
+  getSelectedCfas,
   getWorkspace,
   SelectedCfa,
   updateSelectedCfa,
@@ -25,7 +28,7 @@ export const AddCfaScreen: React.FC = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const searchedKey = useAppSelector(getSearchKey) ?? '';
-
+  const selectedCfas = useAppSelector(getSelectedCfas);
   const [showSearch, setShowSearch] = useState(false);
   const [cfasData, setCfasData] = useState<CfaData[]>([]);
   const [showDivisionModal, setShowDivisionModal] = useState(false);
@@ -66,6 +69,13 @@ export const AddCfaScreen: React.FC = () => {
     });
     setShowDivisionModal(true);
   };
+
+  const assignedCfaCount = useAppSelector((state) =>
+    selectedCfas.reduce((count, cfa) => {
+      const divisions = getDivisionsByCfaId(state, cfa.id);
+      return divisions && divisions.length > 0 ? count + 1 : count;
+    }, 0)
+  );
 
   return (
     <>
@@ -114,6 +124,15 @@ export const AddCfaScreen: React.FC = () => {
             );
           })}
         </div>
+        {assignedCfaCount > 0 && (
+          <div className="bottom-button--container">
+            <CommonButton
+              text={`Assign ${assignedCfaCount} CFA`}
+              onPress={() => {}}
+              buttonStyle="bottom-button--container-view"
+            />
+          </div>
+        )}
       </ScreenWrapper>
       <AssignDivisionModal
         open={showDivisionModal}
