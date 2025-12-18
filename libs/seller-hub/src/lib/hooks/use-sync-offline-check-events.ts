@@ -65,9 +65,9 @@ export const useSyncOfflineCheckEvents = () => {
           await checkoutApi({
             params: { sellerWorkspaceId: workspaceId },
             body: {
-              teamMemberId: userData?.inviteId || '',
+              teamMemberId: userData?.inviteId ?? '',
               customer_Id: event?.customer_Id,
-              visitId: visitId,
+              visitId: visitId ?? '',
             },
           }).unwrap();
         }
