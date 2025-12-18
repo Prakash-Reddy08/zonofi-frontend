@@ -1,0 +1,67 @@
+.division-modal__drawer {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  margin: 0 auto;
+}
+
+.division-modal__container {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 0 0 0;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.division-modal__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 16px 16px;
+
+  &--text {
+    font-size: 16px;
+    color: #000;
+  }
+
+  .close-button {
+    color: #dd360c;
+  }
+
+  .select-button {
+    color: #0067ff;
+  }
+}
+
+.division-list__container {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background-color: #f1f2f4;
+  padding: 12px 14px;
+
+  &--header {
+    font-size: 10px;
+    color: #000;
+  }
+}
+
+.division-list__view {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 14px 12px;
+  margin: 8px 0 10px 0;
+
+  &--items {
+    gap: 12px;
+  }
+
+  &--division-text {
+    font-size: 14px;
+    color: #000;
+  }
+}
