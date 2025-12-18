@@ -71,8 +71,9 @@ export const AddCfaScreen: React.FC = () => {
           },
         },
       }}
+      showSteps={true}
+      stepsProps={{ currentStep: 2 }}
     >
-      <HeaderWithSteps currentStep={2} />
       <div className="cfas-list__container">
         {cfasData.map((cfa) => {
           const isSelected = selectedCfaId === cfa.id;

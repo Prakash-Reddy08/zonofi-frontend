@@ -5,7 +5,6 @@ import {
   AddCustomerModalGroupRef,
   CommonButton,
   CountryListModal,
-  HeaderWithSteps,
   NetworkStatus,
   SVGS,
   Switcher,
@@ -107,9 +106,9 @@ export const AddCustomerScreen: React.FC = () => {
             },
           ],
         }}
+        showSteps={true}
+        stepsProps={{ currentStep: 1 }}
       >
-        <HeaderWithSteps currentStep={1} />
-
         <div className="add-customer-container">
           <div>
             <span className="add-customer-container__heading font-semibold">
