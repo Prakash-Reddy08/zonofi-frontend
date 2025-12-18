@@ -326,3 +326,21 @@ export const getNewCustomerPayload = createSelector(
   getCommonDataSliceState,
   (state) => state.newCustomerData
 );
+
+export const getCfaPayload = createSelector(
+  [getSelectedCfas, getCommonDataSliceState],
+  (selectedCfas, commonState) =>
+    selectedCfas
+      .map((cfa) => {
+        const divisions = commonState.divisionsbyCfaId[cfa.id];
+        if (!divisions || divisions.length === 0) return null;
+
+        return {
+          cfaCode: cfa.cfaCode,
+          divisionCodes: divisions.map((division) => ({
+            code: division.code,
+          })),
+        };
+      })
+      .filter(Boolean)
+);

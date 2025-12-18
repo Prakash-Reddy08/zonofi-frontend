@@ -964,6 +964,7 @@ export interface AssignedDivision {
 export interface SelectedCfa {
   id: string;
   cfaName: string;
+  cfaCode: string;
 }
 
 export interface NewCustomerPayload {

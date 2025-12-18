@@ -14,6 +14,7 @@ import {
   clearSelectedCfas,
   dispatch,
   ErrorVariants,
+  getCfaPayload,
   getDivisionsByCfaId,
   getNewCustomerPayload,
   getSearchKey,
@@ -44,6 +45,7 @@ export const AddCfaScreen: React.FC = () => {
   const searchedKey = useAppSelector(getSearchKey) ?? '';
   const selectedCfas = useAppSelector(getSelectedCfas);
   const newCustomerPayload = useAppSelector(getNewCustomerPayload);
+  const cfaPayload = useAppSelector(getCfaPayload);
 
   const [showSearch, setShowSearch] = useState(false);
   const [cfasData, setCfasData] = useState<CfaData[]>([]);
@@ -64,6 +66,13 @@ export const AddCfaScreen: React.FC = () => {
   }, [searchedKey]);
 
   useEffect(() => {
+    return () => {
+      dispatch(clearCfaDivisions());
+      dispatch(clearSelectedCfas());
+    };
+  }, []);
+
+  useEffect(() => {
     if (fetchCFAsListResponse.isSuccess && fetchCFAsListResponse.data?.cfas) {
       setCfasData(fetchCFAsListResponse.data.cfas);
     }
@@ -74,6 +83,7 @@ export const AddCfaScreen: React.FC = () => {
       updateSelectedCfa({
         id: cfa.id,
         cfaName: cfa.supplierName,
+        cfaCode: cfa.fulfillmentLocationCode,
       })
     );
   };
@@ -82,6 +92,7 @@ export const AddCfaScreen: React.FC = () => {
     setCurrentSelectedCfa({
       id: cfa.id,
       cfaName: cfa.supplierName,
+      cfaCode: cfa.fulfillmentLocationCode,
     });
     setShowDivisionModal(true);
   };
@@ -95,7 +106,7 @@ export const AddCfaScreen: React.FC = () => {
 
   const onAssignCfaPress = () => {
     if (!hasRequiredKeys(newCustomerPayload)) return;
-
+    console.log('cfaPayload=--==--=<>>', cfaPayload);
     createCustomer({
       senderWorkspaceId: workspace?.id,
       phone: appendCountryCode(newCustomerPayload.mobileNumber),
@@ -118,6 +129,7 @@ export const AddCfaScreen: React.FC = () => {
           },
         }),
       },
+      cfa: cfaPayload,
     });
   };
 
@@ -144,11 +156,7 @@ export const AddCfaScreen: React.FC = () => {
           title: 'Add CFA',
           subtitle: workspace?.spaceName || '-',
           leftIcon: {
-            onPress: () => {
-              navigate(-1);
-              dispatch(clearCfaDivisions());
-              dispatch(clearSelectedCfas());
-            },
+            onPress: () => navigate(-1),
           },
           rightIcons: [
             {
@@ -188,12 +196,14 @@ export const AddCfaScreen: React.FC = () => {
                 text={`Assign ${assignedCfaCount} CFA`}
                 onPress={onAssignCfaPress}
                 buttonStyle="bottom-button--container-view"
+                spinnerColor="white"
+                spinnerSize={20}
+                loading={!createCustomerResponse?.isLoading}
               />
             </div>
           )}
         </div>
       </ScreenWrapper>
-
       <AssignDivisionModal
         open={showDivisionModal}
         onClose={() => setShowDivisionModal(false)}
