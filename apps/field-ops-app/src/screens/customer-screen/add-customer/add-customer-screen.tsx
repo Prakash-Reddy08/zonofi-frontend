@@ -254,7 +254,7 @@ export const AddCustomerScreen: React.FC = () => {
           }
           onPress={onAddCustomerPress}
           spinnerColor={'white'}
-          // disabled={!isFormValid}
+          disabled={!isFormValid}
           loading={loading}
           spinnerSize={20}
         />

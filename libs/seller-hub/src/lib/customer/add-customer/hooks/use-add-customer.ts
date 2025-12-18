@@ -8,6 +8,7 @@ import {
   getHasDefaultDivision,
   getWorkspace,
   showToast,
+  updateNewCustomerPayload,
   useAppSelector,
   useCreateNewCustomerMutation,
   useLazyGetAllStatesQuery,
@@ -152,11 +153,6 @@ export const useAddCustomer = (
   }, []);
 
   const onAddCustomerPress = () => {
-    if (!hasDefaultCfas || !hasDefaultDivision) {
-      navigate(FIELD_OPS_ROUTES.ADD_CFA);
-      return;
-    }
-
     const fullAddress = [
       formData.address,
       formData.city,
@@ -165,6 +161,22 @@ export const useAddCustomer = (
     ]
       .filter(Boolean)
       .join(', ');
+
+    dispatch(
+      updateNewCustomerPayload({
+        mobileNumber: formData.mobileNumber,
+        customerName: formData.customerName,
+        firmName: formData.firmName,
+        customerCode: formData.customerCode,
+        emailId: formData?.emailId || '',
+        address: fullAddress,
+        isSameAddress: isSameAddress,
+      })
+    );
+    if (!hasDefaultCfas || !hasDefaultDivision) {
+      navigate(FIELD_OPS_ROUTES.ADD_CFA);
+      return;
+    }
 
     createCustomer({
       senderWorkspaceId: workspace?.id,
@@ -190,17 +202,7 @@ export const useAddCustomer = (
   };
 
   useEffect(() => {
-    if (createCustomerResponse.isSuccess) {
-      const data = createCustomerResponse.data?.data?.customerDetails;
-
-      addCustomerModalGroupRef?.current?.openSuccessModal();
-      setCustomerSuccessDetails({
-        firmName: data?.companyName,
-        customerName: data?.name,
-        mobile: data?.telephone,
-        address: data?.physicalAddress?.address1 as string,
-      });
-
+    if (createCustomerResponse.isSuccess && createCustomerResponse.data?.data) {
       setFormData(DEFAULT_FORM_DATA);
     }
 

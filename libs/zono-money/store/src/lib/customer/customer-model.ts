@@ -965,3 +965,13 @@ export interface SelectedCfa {
   id: string;
   cfaName: string;
 }
+
+export interface NewCustomerPayload {
+  mobileNumber: string;
+  customerName: string;
+  firmName: string;
+  customerCode: string;
+  emailId?: string;
+  address?: string;
+  isSameAddress?: boolean;
+}

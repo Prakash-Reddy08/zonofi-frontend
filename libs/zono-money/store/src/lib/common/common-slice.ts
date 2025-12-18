@@ -2,8 +2,9 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { store } from '../root/ReduxStore.store';
 import { ProductCardVariant } from '../product/product-model';
 import { OrderSearchParameter } from '../order';
-import { AssignedDivision, Divisions, SelectedCfa } from '../customer';
+import { AssignedDivision, NewCustomerPayload, SelectedCfa } from '../customer';
 import { RootState } from '../root/root-types';
+import { isUndefined } from 'lodash';
 
 export const COMMON_FEATURE_KEY = 'commonData';
 
@@ -36,6 +37,7 @@ export interface CommonDataState {
   isDefaultDivisions: boolean;
   divisionsbyCfaId: Record<string, AssignedDivision[]>;
   selectedCfas: SelectedCfa[];
+  newCustomerData: NewCustomerPayload;
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -64,6 +66,12 @@ export const initialCommonDataState: CommonDataState = {
   isDefaultDivisions: false,
   divisionsbyCfaId: {},
   selectedCfas: [],
+  newCustomerData: {
+    mobileNumber: '',
+    customerName: '',
+    firmName: '',
+    customerCode: '',
+  },
 };
 
 export const commonDataSlice = createSlice({
@@ -196,6 +204,21 @@ export const commonDataSlice = createSlice({
     clearSelectedCfas: (state) => {
       state.selectedCfas = [];
     },
+    updateNewCustomerPayload: (
+      state,
+      action: PayloadAction<NewCustomerPayload | undefined>
+    ) => {
+      if (!isUndefined(action?.payload)) {
+        state.newCustomerData = action.payload;
+      } else {
+        state.newCustomerData = {
+          mobileNumber: '',
+          customerName: '',
+          firmName: '',
+          customerCode: '',
+        };
+      }
+    },
   },
 });
 
@@ -222,6 +245,7 @@ export const {
   clearCfaDivisions,
   updateSelectedCfa,
   clearSelectedCfas,
+  updateNewCustomerPayload,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -296,4 +320,9 @@ export const getSelectedCfas = createSelector(
 export const getDivisionsByCfaId = createSelector(
   [getCommonDataSliceState, (_: RootState, cfaId?: string | null) => cfaId],
   (state, cfaId) => (cfaId ? (state.divisionsbyCfaId[cfaId] ?? []) : [])
+);
+
+export const getNewCustomerPayload = createSelector(
+  getCommonDataSliceState,
+  (state) => state.newCustomerData
 );

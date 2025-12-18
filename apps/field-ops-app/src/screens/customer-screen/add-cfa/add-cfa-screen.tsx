@@ -13,28 +13,46 @@ import {
   clearCfaDivisions,
   clearSelectedCfas,
   dispatch,
+  ErrorVariants,
   getDivisionsByCfaId,
+  getNewCustomerPayload,
   getSearchKey,
   getSelectedCfas,
   getWorkspace,
+  NewCustomerPayload,
   SelectedCfa,
+  showToast,
   updateSelectedCfa,
   useAppSelector,
+  useCreateNewCustomerMutation,
   useLazyGetCfaListQuery,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
+import { appendCountryCode } from '@zonofi/common';
+
+const hasRequiredKeys = (payload: NewCustomerPayload) =>
+  !!(
+    payload?.customerName &&
+    payload?.mobileNumber &&
+    payload?.firmName &&
+    payload?.address
+  );
 
 export const AddCfaScreen: React.FC = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const searchedKey = useAppSelector(getSearchKey) ?? '';
   const selectedCfas = useAppSelector(getSelectedCfas);
+  const newCustomerPayload = useAppSelector(getNewCustomerPayload);
+
   const [showSearch, setShowSearch] = useState(false);
   const [cfasData, setCfasData] = useState<CfaData[]>([]);
   const [showDivisionModal, setShowDivisionModal] = useState(false);
   const [currentSelectedCfa, setCurrentSelectedCfa] = useState<SelectedCfa>();
 
   const [fetchCFAsList, fetchCFAsListResponse] = useLazyGetCfaListQuery();
+  const [createCustomer, createCustomerResponse] =
+    useCreateNewCustomerMutation();
 
   useEffect(() => {
     if (workspace?.id) {
@@ -74,6 +92,50 @@ export const AddCfaScreen: React.FC = () => {
       return divisions?.length ? count + 1 : count;
     }, 0)
   );
+
+  const onAssignCfaPress = () => {
+    if (!hasRequiredKeys(newCustomerPayload)) return;
+
+    createCustomer({
+      senderWorkspaceId: workspace?.id,
+      phone: appendCountryCode(newCustomerPayload.mobileNumber),
+      customerDetails: {
+        name: newCustomerPayload.customerName,
+        companyName: newCustomerPayload.firmName,
+        telephone: appendCountryCode(newCustomerPayload.mobileNumber),
+        customerCode: newCustomerPayload.customerCode,
+        importSource: 'manual',
+        ...(newCustomerPayload?.emailId && {
+          email: newCustomerPayload.emailId,
+        }),
+        ...(newCustomerPayload?.address && {
+          physicalAddress: { address1: newCustomerPayload?.address },
+        }),
+        ...(newCustomerPayload?.isSameAddress && {
+          shippingAddress: {
+            shippingAddress1: newCustomerPayload?.address,
+            countryCode: 'IN',
+          },
+        }),
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (createCustomerResponse.isSuccess && createCustomerResponse.data?.data) {
+    }
+
+    if (createCustomerResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Failed to create new customer',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [createCustomerResponse]);
 
   return (
     <>
@@ -124,7 +186,7 @@ export const AddCfaScreen: React.FC = () => {
             <div className="bottom-button--container">
               <CommonButton
                 text={`Assign ${assignedCfaCount} CFA`}
-                onPress={() => {}}
+                onPress={onAssignCfaPress}
                 buttonStyle="bottom-button--container-view"
               />
             </div>
