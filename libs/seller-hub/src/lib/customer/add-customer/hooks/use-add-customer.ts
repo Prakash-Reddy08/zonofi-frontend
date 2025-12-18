@@ -17,7 +17,6 @@ import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { appendCountryCode } from '@zonofi/common/functions';
-import { AddCustomerModalGroupRef } from '../../../types';
 
 const DEFAULT_FORM_DATA = {
   country: 'IN',
@@ -93,9 +92,7 @@ const addressDetails = [
   },
 ];
 
-export const useAddCustomer = (
-  addCustomerModalGroupRef: RefObject<AddCustomerModalGroupRef>
-) => {
+export const useAddCustomer = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const hasDefaultCfas = useAppSelector(getHasDefaultCfas);
@@ -203,6 +200,7 @@ export const useAddCustomer = (
 
   useEffect(() => {
     if (createCustomerResponse.isSuccess && createCustomerResponse.data?.data) {
+      navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
       setFormData(DEFAULT_FORM_DATA);
     }
 

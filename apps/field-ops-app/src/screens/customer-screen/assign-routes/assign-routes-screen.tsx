@@ -16,7 +16,6 @@ import {
   EmptyStateView,
   RouteListCard,
   useLoadAllApiData,
-  VirtualizedList,
 } from '@zonofi/seller-hub';
 import { useCallback, useMemo } from 'react';
 import { SVGS } from '@zonofi/seller-hub';
@@ -97,6 +96,8 @@ export const AssignRoutesScreen: React.FC = () => {
         title: 'Assign Routes',
         subtitle: customerDetails?.customerName ?? '',
       }}
+      showSteps
+      stepsProps={{ currentStep: 3 }}
     >
       {isEmptyData ? (
         <EmptyStateView

@@ -87,7 +87,7 @@ export const AddCustomerScreen: React.FC = () => {
     customerName,
     hasDefaultCfas,
     hasDefaultDivision,
-  } = useAddCustomer(addCustomerModalGroupRef);
+  } = useAddCustomer();
 
   return (
     <>

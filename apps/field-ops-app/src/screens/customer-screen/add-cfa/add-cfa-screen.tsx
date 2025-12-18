@@ -4,6 +4,7 @@ import {
   AssignDivisionModal,
   CFACard,
   CommonButton,
+  FIELD_OPS_ROUTES,
   NetworkStatus,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
@@ -135,8 +136,18 @@ export const AddCfaScreen: React.FC = () => {
 
   useEffect(() => {
     if (createCustomerResponse.isSuccess && createCustomerResponse.data?.data) {
+      navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
+      setTimeout(() => {
+        dispatch(
+          showToast({
+            message: `${assignedCfaCount} CFAs assigned`,
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }, 100);
     }
-
     if (createCustomerResponse.isError) {
       dispatch(
         showToast({
@@ -198,7 +209,7 @@ export const AddCfaScreen: React.FC = () => {
                 buttonStyle="bottom-button--container-view"
                 spinnerColor="white"
                 spinnerSize={20}
-                loading={!createCustomerResponse?.isLoading}
+                loading={createCustomerResponse?.isLoading}
               />
             </div>
           )}
