@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ScreenWrapper } from '../../layout';
-import { CFACard, HeaderWithSteps, NetworkStatus } from '@zonofi/seller-hub';
+import {
+  AssignDivisionModal,
+  CFACard,
+  NetworkStatus,
+} from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import './add-cfa-screen.scss';
 import {
@@ -43,54 +47,58 @@ export const AddCfaScreen: React.FC = () => {
     setSelectedCfaId((prev) => (prev === cfa.id ? null : cfa.id));
   };
 
-  const onAssignDivisions = () => {};
-
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Add CFA',
-        subtitle: workspace?.spaceName || '-',
-        leftIcon: {
-          onPress: () => navigate(-1),
-        },
-        rightIcons: [
-          {
-            icon: <NetworkStatus />,
-            allowCustomStyle: true,
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Add CFA',
+          subtitle: workspace?.spaceName || '-',
+          leftIcon: {
+            onPress: () => navigate(-1),
           },
-          {
-            icon: <SearchIcon color="#ffffff" />,
-            onPress: () => setShowSearch(true),
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
+          ],
+          search: {
+            enabled: showSearch,
+            placeholderText: 'Search for CFAs',
+            onSearchAction: () => {
+              setShowSearch(false);
+            },
           },
-        ],
-        search: {
-          enabled: showSearch,
-          placeholderText: 'Search for CFAs',
-          onSearchAction: () => {
-            setShowSearch(false);
-          },
-        },
-      }}
-      showSteps={true}
-      stepsProps={{ currentStep: 2 }}
-    >
-      <div className="cfas-list__container">
-        {cfasData.map((cfa) => {
-          const isSelected = selectedCfaId === cfa.id;
-          const isAnySelected = selectedCfaId !== null;
+        }}
+        showSteps={true}
+        stepsProps={{ currentStep: 2 }}
+      >
+        <div className="cfas-list__container">
+          {cfasData.map((cfa) => {
+            const isSelected = selectedCfaId === cfa.id;
+            const isAnySelected = selectedCfaId !== null;
 
-          return (
-            <CFACard
-              key={cfa.id}
-              data={cfa}
-              onCfaSelect={onCfaSelect}
-              onAssignDivisions={onAssignDivisions}
-              isDisabled={isAnySelected && !isSelected}
-              isSelected={isSelected}
-            />
-          );
-        })}
-      </div>
-    </ScreenWrapper>
+            return (
+              <CFACard
+                key={cfa.id}
+                data={cfa}
+                onCfaSelect={onCfaSelect}
+                onAssignDivisions={() => setShowDivisionModal(true)}
+                isDisabled={isAnySelected && !isSelected}
+                isSelected={isSelected}
+              />
+            );
+          })}
+        </div>
+      </ScreenWrapper>
+      <AssignDivisionModal
+        open={showDivisionModal}
+        onClose={() => setShowDivisionModal(false)}
+      />
+    </>
   );
 };
