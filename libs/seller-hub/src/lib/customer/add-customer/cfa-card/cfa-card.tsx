@@ -2,6 +2,7 @@ import React from 'react';
 import {
   CfaData,
   getDivisionsByCfaId,
+  getSelectedCfas,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { TouchableOpacity } from '../../../common';
@@ -12,10 +13,8 @@ import './cfa-card.scss';
 
 interface CFACardProps {
   data: CfaData;
-  isDisabled?: boolean;
   onCfaSelect?: (cfa: CfaData) => void;
-  onAssignDivisions?: () => void;
-  isSelected?: boolean;
+  onAssignDivisions?: (cfa: CfaData) => void;
   onEditPress?: (cfa: CfaData) => void;
 }
 
@@ -30,16 +29,16 @@ const cfaColors = [
 
 export const CFACard: React.FC<CFACardProps> = ({
   data,
-  isDisabled = false,
   onCfaSelect,
   onAssignDivisions,
-  isSelected,
   onEditPress,
 }) => {
   const selectedColor = cfaColors[hash(data?.supplierName, cfaColors.length)];
   const divisionByCfa = useAppSelector((state) =>
     getDivisionsByCfaId(state, data?.id)
   );
+  const selectedCfa = useAppSelector(getSelectedCfas);
+  const isSelected = selectedCfa?.some((cfa) => cfa.id === data.id);
 
   return (
     <div className="cfa-item__container">
@@ -48,7 +47,6 @@ export const CFACard: React.FC<CFACardProps> = ({
           key={data?.id}
           className="cfa-item__view"
           onPress={() => onCfaSelect?.(data)}
-          disabled={isDisabled}
         >
           <img src={isSelected ? SVGS.CheckboxBlack : SVGS.UncheckedBox} />
           <div
@@ -86,7 +84,7 @@ export const CFACard: React.FC<CFACardProps> = ({
           ) : (
             <TouchableOpacity
               className="cfa-item---bottom-view"
-              onPress={onAssignDivisions}
+              onPress={() => onAssignDivisions?.(data)}
             >
               <img src={SVGS.AddCircle} />
               <div className="cfa-item---bottom-view__text font-semibold">

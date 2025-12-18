@@ -10,6 +10,7 @@ import {
   Divisions,
   getDivisionsByCfaId,
   getWorkspaceId,
+  SelectedCfa,
   updateCfaDivisions,
   useAppSelector,
   useLazyGetDivisionsQuery,
@@ -19,19 +20,16 @@ import { SVGS } from '../../../../assets';
 interface AssignDivisionModalProps {
   open: boolean;
   onClose: () => void;
-  selectedCfa?: {
-    id: string;
-    cfa: string;
-  } | null;
+  currentSelectedCfa?: SelectedCfa;
 }
 
 export const AssignDivisionModal: React.FC<AssignDivisionModalProps> = ({
   open,
   onClose,
-  selectedCfa,
+  currentSelectedCfa,
 }) => {
   const divisionByCfa = useAppSelector((state) =>
-    getDivisionsByCfaId(state, selectedCfa?.id)
+    getDivisionsByCfaId(state, currentSelectedCfa?.id)
   );
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [divisionsData, setDivisionsData] = useState<Divisions[]>([]);
@@ -45,7 +43,7 @@ export const AssignDivisionModal: React.FC<AssignDivisionModalProps> = ({
   useEffect(() => {
     if (!open) return;
     setSelectedDivisionIds(divisionByCfa ?? []);
-  }, [open, selectedCfa?.id]);
+  }, [open, currentSelectedCfa?.id]);
 
   useEffect(() => {
     if (sellerWorkspaceId) {
@@ -92,10 +90,10 @@ export const AssignDivisionModal: React.FC<AssignDivisionModalProps> = ({
   };
 
   const onAssignDivisionsPress = () => {
-    if (selectedCfa) {
+    if (currentSelectedCfa) {
       dispatch(
         updateCfaDivisions({
-          cfaId: selectedCfa.id,
+          cfaId: currentSelectedCfa.id,
           divisions: selectedDivisionIds,
         })
       );

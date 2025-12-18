@@ -960,3 +960,8 @@ export interface AssignedDivision {
   name: string;
   code: string;
 }
+
+export interface SelectedCfa {
+  id: string;
+  cfaName: string;
+}

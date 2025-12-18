@@ -2,7 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { store } from '../root/ReduxStore.store';
 import { ProductCardVariant } from '../product/product-model';
 import { OrderSearchParameter } from '../order';
-import { AssignedDivision, Divisions } from '../customer';
+import { AssignedDivision, Divisions, SelectedCfa } from '../customer';
 import { RootState } from '../root/root-types';
 
 export const COMMON_FEATURE_KEY = 'commonData';
@@ -35,6 +35,7 @@ export interface CommonDataState {
   isDefaultCfas: boolean;
   isDefaultDivisions: boolean;
   divisionsbyCfaId: Record<string, AssignedDivision[]>;
+  selectedCfas: SelectedCfa[];
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -62,6 +63,7 @@ export const initialCommonDataState: CommonDataState = {
   isDefaultCfas: false,
   isDefaultDivisions: false,
   divisionsbyCfaId: {},
+  selectedCfas: [],
 };
 
 export const commonDataSlice = createSlice({
@@ -169,6 +171,16 @@ export const commonDataSlice = createSlice({
     updateHasDefaultDivisions: (state, action: PayloadAction<boolean>) => {
       state.isDefaultDivisions = action.payload;
     },
+    updateSelectedCfa: (state, action: PayloadAction<SelectedCfa>) => {
+      const { id } = action.payload;
+      const index = state.selectedCfas.findIndex((cfa) => cfa.id === id);
+
+      if (index !== -1) {
+        state.selectedCfas.splice(index, 1);
+      } else {
+        state.selectedCfas.push(action.payload);
+      }
+    },
     updateCfaDivisions: (
       state,
       action: PayloadAction<{
@@ -178,8 +190,11 @@ export const commonDataSlice = createSlice({
     ) => {
       state.divisionsbyCfaId[action.payload.cfaId] = action.payload.divisions;
     },
-    clearCfaDivisions: (state, action: PayloadAction<{ cfaId: string }>) => {
-      delete state.divisionsbyCfaId[action.payload.cfaId];
+    clearCfaDivisions: (state) => {
+      state.divisionsbyCfaId = {};
+    },
+    clearSelectedCfas: (state) => {
+      state.selectedCfas = [];
     },
   },
 });
@@ -205,6 +220,8 @@ export const {
   updateHasDefaultDivisions,
   updateCfaDivisions,
   clearCfaDivisions,
+  updateSelectedCfa,
+  clearSelectedCfas,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -269,6 +286,11 @@ export const getHasDefaultCfas = createSelector(
 export const getHasDefaultDivision = createSelector(
   getCommonDataSliceState,
   (state) => state.isDefaultDivisions
+);
+
+export const getSelectedCfas = createSelector(
+  getCommonDataSliceState,
+  (state) => state.selectedCfas
 );
 
 export const getDivisionsByCfaId = createSelector(
