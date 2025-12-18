@@ -38,8 +38,8 @@ const ReferenceDetails = (props: ReferenceDetailsProps) => {
         )}
       <HeaderWithIcon
         heading={{
-          text: 'Selected Orders',
-          icon: SHARED_SVGS?.OrderIconBlack,
+          text: 'Order(s)',
+          icon: SHARED_SVGS?.OrderNewIcon,
         }}
         subHead={[
           {
@@ -49,8 +49,8 @@ const ReferenceDetails = (props: ReferenceDetailsProps) => {
       />
       <HeaderWithIcon
         heading={{
-          text: 'Selected Invoice',
-          icon: SHARED_SVGS.OrderIconBlack,
+          text: 'Invoice(s)',
+          icon: SHARED_SVGS.InvoiceNewIcon,
         }}
         subHead={[
           {

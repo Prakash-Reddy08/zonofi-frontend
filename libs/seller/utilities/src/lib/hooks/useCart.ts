@@ -132,7 +132,8 @@ export const useCart = () => {
     qty: number,
     sellerWorkspaceId: string,
     customerId: string,
-    actionIntention?: ActionIntention
+    actionIntention?: ActionIntention,
+    priceListId?: string
   ) => {
     if (qty === selectedLine?.quantity) {
       return;
@@ -156,6 +157,7 @@ export const useCart = () => {
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
+        ...(priceListId ? { priceListId } : {}),
       },
       ...(actionIntention ? { actionIntention } : {}),
     });

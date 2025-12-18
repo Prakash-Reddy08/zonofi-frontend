@@ -153,6 +153,8 @@ const initialState: FiltersState = {
     [SiftScreenEnum.PRODUCTS_SCREEN]: undefined,
     [SiftScreenEnum.DYNAMIC_SEGMENT_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
+    [SiftScreenEnum.PRINCIPAL_ORDER_SCREEN]: undefined,
+    [SiftScreenEnum.PRINCIPAL_INVOICE_SCREEN]: undefined,
     [SiftScreenEnum.PAYMENTS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_SCREEN]: undefined,
     [SiftScreenEnum.GROUPS_SCREEN]: undefined,

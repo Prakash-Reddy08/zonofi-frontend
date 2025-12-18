@@ -43,6 +43,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   otherDetails,
   updateDetails,
   triggerToastMessage,
+  selectedPriceList,
+  setSelectedPriceList,
 }) => {
   const discountRef = useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -88,8 +90,6 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     pvidAddingToCart,
     handleGridWrapperFocus,
     fetchProductsFromAPI,
-    selectedPriceList,
-    setSelectedPriceList,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -110,6 +110,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     onChangePrice,
     replaceUnmappedProductAPIResponse,
     triggerToastMessage,
+    selectedPriceList,
   });
 
   const context: CreateOrderContext = {
@@ -150,10 +151,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   };
 
   const handleGridReady = useCallback((params: GridReadyEvent) => {
-    // setTimeout(() => {
-    //   const rowIndex = 0; // First empty row
-    //   params.api.setFocusedCell(rowIndex, 'productTitle');
-    // }, 150);
+    setTimeout(() => {
+      const rowIndex = 0; // First empty row
+      params.api.setFocusedCell(rowIndex, 'productTitle');
+    }, 150);
   }, []);
 
   if (

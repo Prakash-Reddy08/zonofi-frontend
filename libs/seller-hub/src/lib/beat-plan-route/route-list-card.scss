@@ -1,37 +1,20 @@
 .route-list-card {
   display: flex;
   background-color: var(--white);
-  padding-top: 10px;
-  padding-right: 6px;
-  padding-left: 8px;
+  padding: 12px;
+  box-sizing: border-box;
   align-items: center;
-  gap: 5px;
+  border-radius: 12px;
+  gap: 8px;
   transition: all 0.5s ease;
-
-  &.first-card {
-    padding-top: 12px;
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
-  }
-
-  &.last-card {
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
-
-    .route-details {
-      border-bottom: none;
-    }
-  }
+  width: 100%;
 
   &-content {
     display: flex;
     flex-direction: row;
     flex: 1;
+    width: 100%;
     align-items: center;
-  }
-
-  .last-card-margin {
-    margin-bottom: 8px;
   }
 
   .route-selection {
@@ -40,12 +23,10 @@
   }
 
   .route-details {
-    flex: 1;
     display: flex;
+    flex: 1;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid #f0f0f0;
-    padding-bottom: 8px;
 
     &-card {
       display: flex;
