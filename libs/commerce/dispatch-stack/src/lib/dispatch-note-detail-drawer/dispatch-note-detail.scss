@@ -5,6 +5,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 550px;
 
   &-box {
     padding: 16px;
@@ -43,12 +44,18 @@
   &-details-con {
     display: flex;
     flex-direction: row;
-    gap: 16px;
+
+
+  }
+
+  &-details-con.newCon {
+    flex-direction: column;
   }
 }
 
 .flex-coln {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-direction: row;
+  gap: 16px;
+  margin-bottom: 16px;
 }

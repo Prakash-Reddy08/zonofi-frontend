@@ -78,7 +78,6 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     generateDocNumber,
   } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
-
   return (
     <Drawer
       open={open || isOpen || false}

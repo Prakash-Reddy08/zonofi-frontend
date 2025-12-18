@@ -178,6 +178,7 @@ import EyeIcon from './svgs/eye-icon.svg';
 import CalenderIconNew from './svgs/calender-icon.svg';
 import CalenderIconWithNew from './svgs/calendar-white.svg';
 import FiltersIcon from './svgs/filters-icon.svg';
+import EmptyLedger from './pngs/empty-ledger.png';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -361,4 +362,5 @@ export const PNGS = {
   TruptiFeedinggheraGrey,
   TruptiFeedinggheraPurple,
   TruptiFeedinggheraRed,
+  EmptyLedger,
 };

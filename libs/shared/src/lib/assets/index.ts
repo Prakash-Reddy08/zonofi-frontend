@@ -117,6 +117,8 @@ import Spinner from './svgs/Spinner3.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
 import UnLockIconNew from './svgs/Unlock-Icon.svg';
 import MapIconNew from './svgs/MapIcon.svg';
+import InvoiceNewIcon from './svgs/invoiceNewIcon.svg';
+import OrderNewIcon from './svgs/OrderNewIcon.svg';
 import MapIcon from './svgs/map-icon.svg';
 import LockNewIcon from './svgs/LockIcon_new.svg';
 import UnLockNewIcon from './svgs/UnlockIcon_new.svg';
@@ -219,6 +221,7 @@ import PhoneIcon from './svgs/phone-icon.svg?component';
 import UserIcon from './svgs/user-icon.svg';
 import UserIconDynamic from './svgs/user-icon.svg?component';
 import UserBlackIcon from './svgs/user-black.svg';
+import PhoneBlackIcon from './svgs/phone-black-icon.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
 import LeftArrowNew from './svgs/left_arrow_new.svg';
@@ -888,6 +891,7 @@ import EmptyApiKeys from './pngs/empty-api-keys.png';
 import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 import ConnectIconWhite from './svgs/connect-white.svg';
 import EditIconBlue from './svgs/edit-icon-blue.svg';
+import profieIconSvg from './svgs/profileIcon.svg';
 
 import AdSourceSquareIcon from './svgs/adsource-square-icon.svg';
 import EventSquareIcon from './svgs/event-square-icon.svg';
@@ -904,6 +908,7 @@ import htmlIcon from './svgs/htmlIcon.svg';
 import customHtmlIcon from './svgs/custom-html.svg';
 import codeIcon from './svgs/code.svg';
 import TruckDispatch from './svgs/truck-dispatch.svg';
+import TransporterNameIcon from './svgs/TransporterNameIcon.svg';
 import PaymentReceiptOutline from './svgs/payment-outline.svg';
 import DiscountTag from './svgs/discount-tag.svg';
 import AddCustomerIcon from './svgs/add-customer-icon.svg';
@@ -1403,6 +1408,8 @@ export const SHARED_SVGS = {
   LockIconNew,
   UnLockIconNew,
   MapIconNew,
+  InvoiceNewIcon,
+  OrderNewIcon,
   MapIcon,
   LockNewIcon,
   UnLockNewIcon,
@@ -1454,6 +1461,7 @@ export const SHARED_SVGS = {
   PhoneIcon,
   UserIcon,
   UserBlackIcon,
+  PhoneBlackIcon,
   LockIcon,
   UploadFileIcon,
   MinusIcon,
@@ -1815,6 +1823,7 @@ export const SHARED_SVGS = {
   htmlIcon,
   codeIcon,
   TruckDispatch,
+  TransporterNameIcon,
   PaymentReceiptOutline,
   customHtmlIcon,
   DiscountTag,
@@ -1829,6 +1838,7 @@ export const SHARED_SVGS = {
   customerThreadIcon,
   searchThreadCUST,
   EditBlackIcon,
+  profieIconSvg,
 };
 
 export * from './svgs/sidebar-icons';
