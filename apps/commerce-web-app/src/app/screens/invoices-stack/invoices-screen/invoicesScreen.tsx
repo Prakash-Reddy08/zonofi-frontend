@@ -50,6 +50,7 @@ import {
   updateActionToastDataVisibility,
   getActionToastData,
   clearAppliedFilter,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -555,8 +556,8 @@ export const InvoicesScreen: React.FC = () => {
                           ListInputItemOptions.invoiceStatus,
                           ListInputItemOptions.cfaPrincipalCustomers,
                         ],
-                  stringInputItemOptions: [],
                 }}
+                SiftScreenType={SiftScreenEnum.PRINCIPAL_INVOICE_SCREEN}
                 calendar={{
                   dateSelectionRange: dateSelectionRange,
                   setDateSelectionRange: setDateSelectionRange,
