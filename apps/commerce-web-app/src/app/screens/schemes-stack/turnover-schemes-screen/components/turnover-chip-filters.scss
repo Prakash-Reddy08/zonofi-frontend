@@ -1,0 +1,45 @@
+.turnover-chip-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 6px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+
+  &-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &-status-filters {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #262626;
+  }
+
+  &-chip {
+    padding: 4px 10px;
+    border-radius: 50px;
+    background-color: #fff;
+    font-size: 14px;
+    border: 1px solid #d9d9d9;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #262626;
+
+    &.selected {
+      background: #ceeaf9;
+      border: 1px solid #32a7e8;
+    }
+
+    &:hover {
+      background: #ebf6fd;
+      border: 1px solid #32a7e8;
+    }
+  }
+}
+
