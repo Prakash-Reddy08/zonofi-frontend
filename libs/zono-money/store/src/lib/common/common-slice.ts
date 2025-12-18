@@ -2,6 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { store } from '../root/ReduxStore.store';
 import { ProductCardVariant } from '../product/product-model';
 import { OrderSearchParameter } from '../order';
+import { AssignedDivision, Divisions } from '../customer';
 
 export const COMMON_FEATURE_KEY = 'commonData';
 
@@ -32,6 +33,7 @@ export interface CommonDataState {
   isOnline?: boolean;
   isDefaultCfas: boolean;
   isDefaultDivisions: boolean;
+  divisionsbyCfaId: Record<string, AssignedDivision[]>;
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -58,6 +60,7 @@ export const initialCommonDataState: CommonDataState = {
   isOnline: false,
   isDefaultCfas: false,
   isDefaultDivisions: false,
+  divisionsbyCfaId: {},
 };
 
 export const commonDataSlice = createSlice({
@@ -165,6 +168,18 @@ export const commonDataSlice = createSlice({
     updateHasDefaultDivisions: (state, action: PayloadAction<boolean>) => {
       state.isDefaultDivisions = action.payload;
     },
+    updateCfaDivisions: (
+      state,
+      action: PayloadAction<{
+        cfaId: string;
+        divisions: AssignedDivision[];
+      }>
+    ) => {
+      state.divisionsbyCfaId[action.payload.cfaId] = action.payload.divisions;
+    },
+    clearCfaDivisions: (state, action: PayloadAction<{ cfaId: string }>) => {
+      delete state.divisionsbyCfaId[action.payload.cfaId];
+    },
   },
 });
 
@@ -187,6 +202,8 @@ export const {
   updateIsOnline,
   updateHasDefaultCfas,
   updateHasDefaultDivisions,
+  updateCfaDivisions,
+  clearCfaDivisions,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -252,3 +269,8 @@ export const getHasDefaultDivision = createSelector(
   getCommonDataSliceState,
   (state) => state.isDefaultDivisions
 );
+
+export const getDivisionsByCfaId = (cfaId?: string | null) =>
+  createSelector(getCommonDataSliceState, (state) =>
+    cfaId ? (state.divisionsbyCfaId[cfaId] ?? []) : []
+  );

@@ -5,8 +5,12 @@ import './assign-divisions-modal.scss';
 import { TouchableOpacity } from '../../../../common';
 import { CommonButton, Divider } from '../../../../components';
 import {
+  AssignedDivision,
+  dispatch,
   Divisions,
+  getDivisionsByCfaId,
   getWorkspaceId,
+  updateCfaDivisions,
   useAppSelector,
   useLazyGetDivisionsQuery,
 } from '@zonofi/zono-money-store';
@@ -26,18 +30,23 @@ export const AssignDivisionModal: React.FC<AssignDivisionModalProps> = ({
   onClose,
   selectedCfa,
 }) => {
+  const divisionByCfa = useAppSelector(getDivisionsByCfaId(selectedCfa?.id));
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [divisionsData, setDivisionsData] = useState<Divisions[]>([]);
   const [selectedDivisionIds, setSelectedDivisionIds] = useState<
-    {
-      id: string;
-      name: string;
-      code: string;
-    }[]
+    AssignedDivision[]
   >([]);
 
   const [fetchDivisionsAPI, fetchDivisionsAPIResponse] =
     useLazyGetDivisionsQuery();
+
+  useEffect(() => {
+    if (divisionByCfa?.length > 0) {
+      setSelectedDivisionIds(divisionByCfa);
+    } else {
+      setSelectedDivisionIds([]);
+    }
+  }, [divisionByCfa]);
 
   useEffect(() => {
     if (sellerWorkspaceId) {
@@ -83,7 +92,18 @@ export const AssignDivisionModal: React.FC<AssignDivisionModalProps> = ({
     );
   };
 
-  const onAssignDivisionsPress = () => {};
+  const onAssignDivisionsPress = () => {
+    if (selectedCfa) {
+      dispatch(
+        updateCfaDivisions({
+          cfaId: selectedCfa.id,
+          divisions: selectedDivisionIds,
+        })
+      );
+      setSelectedDivisionIds([]);
+      onClose();
+    }
+  };
 
   return (
     <SwipeableDrawer
@@ -143,7 +163,7 @@ export const AssignDivisionModal: React.FC<AssignDivisionModalProps> = ({
           <CommonButton
             text={'Assign Divisions'}
             onPress={onAssignDivisionsPress}
-            disabled={divisionsData?.length === 0}
+            disabled={selectedDivisionIds?.length === 0}
           />
         </div>
       </Box>

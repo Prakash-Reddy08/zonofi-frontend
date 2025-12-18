@@ -954,3 +954,9 @@ interface HeadDivisionItem {
   updatedDate: string; // Assuming this is a date string
   workspaceId: string;
 }
+
+export interface AssignedDivision {
+  id: string;
+  name: string;
+  code: string;
+}

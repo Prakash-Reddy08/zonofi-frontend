@@ -57,6 +57,14 @@ export const AddCfaScreen: React.FC = () => {
     );
   };
 
+  const onEditPress = (cfa: CfaData) => {
+    setSelectedCfa({
+      id: cfa.id,
+      cfa: cfa.supplierName,
+    });
+    setShowDivisionModal(true);
+  };
+
   return (
     <>
       <ScreenWrapper
@@ -100,6 +108,7 @@ export const AddCfaScreen: React.FC = () => {
                 onAssignDivisions={() => setShowDivisionModal(true)}
                 isDisabled={isAnySelected && !isSelected}
                 isSelected={isSelected}
+                onEditPress={onEditPress}
               />
             );
           })}
@@ -107,7 +116,10 @@ export const AddCfaScreen: React.FC = () => {
       </ScreenWrapper>
       <AssignDivisionModal
         open={showDivisionModal}
-        onClose={() => setShowDivisionModal(false)}
+        onClose={() => {
+          setShowDivisionModal(false);
+          setSelectedCfa(null);
+        }}
         selectedCfa={selectedCfa}
       />
     </>

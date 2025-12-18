@@ -1,5 +1,9 @@
 import React from 'react';
-import { CfaData } from '@zonofi/zono-money-store';
+import {
+  CfaData,
+  getDivisionsByCfaId,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { TouchableOpacity } from '../../../common';
 import { SVGS } from '../../../assets';
 import { hash } from '@zonofi/common/functions';
@@ -12,6 +16,7 @@ interface CFACardProps {
   onCfaSelect?: (cfa: CfaData) => void;
   onAssignDivisions?: () => void;
   isSelected?: boolean;
+  onEditPress?: (cfa: CfaData) => void;
 }
 
 const cfaColors = [
@@ -29,49 +34,64 @@ export const CFACard: React.FC<CFACardProps> = ({
   onCfaSelect,
   onAssignDivisions,
   isSelected,
+  onEditPress,
 }) => {
   const selectedColor = cfaColors[hash(data?.supplierName, cfaColors.length)];
+  const divisionByCfa = useAppSelector(getDivisionsByCfaId(data?.id));
 
   return (
     <div className="cfa-item__container">
-      <TouchableOpacity
-        key={data?.id}
-        className="cfa-item__view"
-        onPress={() => onCfaSelect?.(data)}
-        disabled={isDisabled}
-      >
-        <img src={isSelected ? SVGS.CheckboxBlack : SVGS.UncheckedBox} />
-        <div
-          className="cfa-item__view--cfa-icon"
-          style={{ backgroundColor: selectedColor.background }}
+      <div className="cfa-item__container-selected">
+        <TouchableOpacity
+          key={data?.id}
+          className="cfa-item__view"
+          onPress={() => onCfaSelect?.(data)}
+          disabled={isDisabled}
         >
-          <img src={SVGS.CfasIcon} />
-        </div>
-
-        <div className="cfa-item__info">
-          <div className="cfa-item__info--title font-semibold">
-            {data?.supplierName}
+          <img src={isSelected ? SVGS.CheckboxBlack : SVGS.UncheckedBox} />
+          <div
+            className="cfa-item__view--cfa-icon"
+            style={{ backgroundColor: selectedColor.background }}
+          >
+            <img src={SVGS.CfasIcon} />
           </div>
-          <div className="cfa-item__info--phone">
-            <img src={SVGS.PhoneIcon} />
-            <div className="cfa-item__info--sub-title font-regular">
-              {data?.phone?.slice(2)}
+
+          <div className="cfa-item__info">
+            <div className="cfa-item__info--title font-semibold">
+              {data?.supplierName}
+            </div>
+            <div className="cfa-item__info--phone">
+              <img src={SVGS.PhoneIcon} />
+              <div className="cfa-item__info--sub-title font-regular">
+                {data?.phone?.slice(2)}
+              </div>
             </div>
           </div>
-        </div>
-      </TouchableOpacity>
+        </TouchableOpacity>
+
+        {divisionByCfa?.length > 0 && (
+          <TouchableOpacity onPress={() => onEditPress?.(data)}>
+            <img src={SVGS.PencilIcon} />
+          </TouchableOpacity>
+        )}
+      </div>
+
       {isSelected && (
         <>
           <Divider className="cfa-item--divider-style" />
-          <TouchableOpacity
-            className="cfa-item---bottom-view"
-            onPress={onAssignDivisions}
-          >
-            <img src={SVGS.AddCircle} />
-            <div className="cfa-item---bottom-view__text font-semibold">
-              {'Assign Divisions'}
-            </div>
-          </TouchableOpacity>
+          {divisionByCfa?.length > 0 ? (
+            <div className="cfa-item--selected-text font-regular">{`${divisionByCfa?.length} Divisions Selected`}</div>
+          ) : (
+            <TouchableOpacity
+              className="cfa-item---bottom-view"
+              onPress={onAssignDivisions}
+            >
+              <img src={SVGS.AddCircle} />
+              <div className="cfa-item---bottom-view__text font-semibold">
+                {'Assign Divisions'}
+              </div>
+            </TouchableOpacity>
+          )}
         </>
       )}
     </div>
