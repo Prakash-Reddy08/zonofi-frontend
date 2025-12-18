@@ -16,6 +16,7 @@ import { Pressable } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TurnoverChipFilters } from './TurnoverChipFilters';
 import { useNavigate } from 'react-router-dom';
+import { PRINCIPAL_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
@@ -195,6 +196,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [popup, setPopup] = useState(false);
+  const navigate = useNavigate();
 
   const columns = useReactTableCell(
     columnConfig,
@@ -208,7 +210,16 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     return data.map((item) => {
       return {
         schemes: (
-          <div>
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={() =>
+              navigate(
+                PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(
+                  item.id
+                )
+              )
+            }
+          >
             <div
               style={{
                 fontSize: 14,
@@ -351,8 +362,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     'break',
     'pagination',
   ];
-
-  const navigate = useNavigate();
 
   const AddSchemeButton = () => (
     <Pressable
