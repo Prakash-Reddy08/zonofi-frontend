@@ -4,6 +4,8 @@ import {
   OrderScreen,
   OrderDetailsScreen,
   SchemesScreen,
+  TurnoverSchemesScreen,
+  CreateTurnoverSchemeScreen,
   InvoicesScreen,
   LedgerScreen,
   ProductsScreen,
@@ -47,6 +49,7 @@ import {
   PlanListScreen,
   LedgerCustomerScreen,
   SalesLeaderBoardCheckInReportScreen,
+  TurnoverSchemeDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -373,6 +376,40 @@ export const AppNavigator = () => {
             CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions,
             SchemesScreen
           ),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+          CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+          CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+          PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+          PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], TurnoverSchemesScreen),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+          PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], TurnoverSchemeDetailsScreen),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
+          PRINCIPAL_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], CreateTurnoverSchemeScreen),
         }))
       )}
       {useRoutes(
