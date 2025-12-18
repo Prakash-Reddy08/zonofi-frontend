@@ -133,14 +133,20 @@ export const DispatchNoteDetailDrawer = (
         </Tabs>
         {tabs === 0 ? (
           <span>
-            <PaymentProof
-              formData={dispatchNoteDetails}
-              readOnly={true}
-              selectedUploadedFileDetails={dispatchNoteDetails?.file}
-            />
+            {!dispatchNoteDetails?.url ? (
+              <span className="primary-font-regular dispatch-no-data">
+                No data found
+              </span>
+            ) : (
+              <PaymentProof
+                formData={dispatchNoteDetails}
+                readOnly={true}
+                selectedUploadedFileDetails={dispatchNoteDetails?.file}
+              />
+            )}
           </span>
         ) : (
-          <>
+          <span className="dispatch-note-detail-details-section">
             <UploadDispatchDocument
               getDispatchDocuments={getDispatchDocuments}
               dispatchNoteDetails={dispatchNoteDetails}
@@ -152,7 +158,7 @@ export const DispatchNoteDetailDrawer = (
             <DestinationDetails dispatchNoteDetails={dispatchNoteDetails} />
             <TermsAndDelivery dispatchNoteDetails={dispatchNoteDetails} />
             <ReferenceDetails dispatchNoteDetails={dispatchNoteDetails} />
-          </>
+          </span>
         )}
       </div>
     </Drawer>

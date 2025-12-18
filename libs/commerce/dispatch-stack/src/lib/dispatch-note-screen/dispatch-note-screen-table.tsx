@@ -68,7 +68,7 @@ export const DispatchNoteTableScreen = () => {
       vehicleDetails: (
         <div className="vehicledetails-container">
           <span className="vehicledetails-container-title">
-            {item?.transporterName ?? '-'}
+            {item?.driverName ?? '-'}
           </span>
           {(item?.driverPhone && item?.vehicleNumber) ||
           !item?.transporterName ? (

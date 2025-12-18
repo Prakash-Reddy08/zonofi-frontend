@@ -1,4 +1,5 @@
 import {
+  ActionIntention,
   DiscountType,
   OrderLineFacet,
   OtherAdditionState,
@@ -65,7 +66,9 @@ export interface CreateOrderWorkbookProps {
     selectedLine: SelectedLine,
     qty: number,
     sellerWorkspaceId: string,
-    customerId: string
+    customerId: string,
+    actionIntention?: ActionIntention,
+    priceListId?: string
   ) => void;
   onChangePrice: (
     selectedLine: SelectedLine,
@@ -105,6 +108,16 @@ export interface CreateOrderWorkbookProps {
     message: string;
     type: TypeOptions;
   }) => void;
+  selectedPriceList: {
+    id: string;
+    name: string;
+  };
+  setSelectedPriceList: React.Dispatch<
+    React.SetStateAction<{
+      id: string;
+      name: string;
+    }>
+  >;
 }
 
 export interface CreateOrderContext {

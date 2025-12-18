@@ -217,10 +217,8 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             )}
           />
         ) : (
-          <VirtualizedList<RouteScheduleResponse>
-            data={routeData ?? []}
-            getItemKey={(route) => route.routeId}
-            renderItem={(route, index) => (
+          <div className="field-ops-route-list">
+            {routeData?.map((route, index) => (
               <RouteListCard
                 route={{
                   id: route?.routeId,
@@ -233,8 +231,8 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 onClick={onClickRoute}
                 onCheckboxToggle={onSelectItem}
               />
-            )}
-          />
+            ))}
+          </div>
         )}
         {cartData && Object?.keys(cartData)?.length !== 0 ? (
           <div

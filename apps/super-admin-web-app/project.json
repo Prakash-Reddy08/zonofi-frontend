@@ -43,7 +43,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super_admin:build",
-        "port": 4204
+        "port": 4203
       },
       "configurations": {
         "development": {

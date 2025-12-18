@@ -15,6 +15,7 @@ import {
   globalStyles,
   SegmentTag,
   SegmentTagsPopup,
+  PriceListDropdown,
 } from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
 import {
@@ -36,6 +37,10 @@ interface ChatActionCreateOrderAllProductsProps {
   handleChangeQuantity: (selectedProduct: SelectedProduct) => void;
   editOrderResponse: ReturnType<typeof useEditOrderMutation>[1];
   addToCartAPIResponse: any;
+  selectedPriceList: { id: string; name: string };
+  setSelectedPriceList: React.Dispatch<
+    React.SetStateAction<{ id: string; name: string }>
+  >;
 }
 
 export const ChatActionCreateOrderAllProducts: React.FC<
@@ -48,6 +53,8 @@ export const ChatActionCreateOrderAllProducts: React.FC<
   handleChangeQuantity,
   editOrderResponse,
   addToCartAPIResponse,
+  selectedPriceList,
+  setSelectedPriceList,
 }) => {
   const {
     pageNo,
@@ -56,7 +63,12 @@ export const ChatActionCreateOrderAllProducts: React.FC<
     setPageSize,
     fetchProductsResponse,
     productVariantIdToEditStateMap,
-  } = useAllProducts({ editOrderResponse, addToCartAPIResponse });
+  } = useAllProducts({
+    editOrderResponse,
+    addToCartAPIResponse,
+    selectedPriceList,
+    setSelectedPriceList,
+  });
 
   const [visibleTagsCount, setVisibleTagsCount] = useState(2);
 
@@ -83,8 +95,23 @@ export const ChatActionCreateOrderAllProducts: React.FC<
     <>
       <div className="create-order-product-list-header">
         <CustomHeader
-          left={[]}
+          left={['other']}
           right={['search', 'filter', 'pagination']}
+          extraJSXElements={[
+            <PriceListDropdown
+              onChange={(value) => {
+                setSelectedPriceList({
+                  id: value.priceListId,
+                  name: value.title,
+                });
+              }}
+              value={{
+                id: selectedPriceList.id,
+                title: selectedPriceList.name,
+              }}
+              className="create-order-product-list-price-list"
+            />,
+          ]}
           filter={{
             stringInputItemOptions: [StringInputItemOptions.skuCode],
             listInputItemOptions: [
@@ -336,6 +363,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                               minOrderQty:
                                 product?.productVariants?.[0]?.minOrderQty,
                               orderId: productInCart?.orderId,
+                              priceListId: selectedPriceList?.id,
                             });
                           }}
                           handleQuantityChange={(value) => {

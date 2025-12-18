@@ -18,12 +18,12 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
           fontStyle: 'semibold',
         }}
       />
-      <div className="dispatch-note-detail-details-con">
-        <div className="flex-coln">
+      <div className="dispatch-note-detail-details-con newCon">
+        <div className="flex-coln fullWidth">
           <HeaderWithIcon
             heading={{
               text: 'Transporter Name',
-              icon: SHARED_SVGS.TruckDispatch,
+              icon: SHARED_SVGS.TransporterNameIcon,
             }}
             subHead={[
               {
@@ -31,10 +31,12 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
               },
             ]}
           />
+        </div>
+        <div className="flex-coln">
           <HeaderWithIcon
             heading={{
               text: 'Vehicle number',
-              icon: SHARED_SVGS.Steering,
+              icon: SHARED_SVGS.TruckDispatch,
             }}
             subHead={[
               {
@@ -42,18 +44,21 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
               },
             ]}
           />
-        </div>
-        <div className="flex-coln">
           <HeaderWithIcon
-            heading={{ text: 'Driver name', icon: SHARED_SVGS.DriverIcon }}
+            heading={{ text: 'Driver name', icon: SHARED_SVGS.UserBlackIcon }}
             subHead={[
               {
                 text: dispatchNoteDetails.driverName,
               },
             ]}
           />
+        </div>
+        <div className="flex-coln">
           <HeaderWithIcon
-            heading={{ text: 'Driver Number', icon: SHARED_SVGS.PhoneIcon }}
+            heading={{
+              text: 'Driver Number',
+              icon: SHARED_SVGS.PhoneBlackIcon,
+            }}
             subHead={[
               {
                 text: `+${dispatchNoteDetails.driverPhoneNumber}`,
