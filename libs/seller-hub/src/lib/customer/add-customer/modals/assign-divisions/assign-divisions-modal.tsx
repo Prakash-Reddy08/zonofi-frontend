@@ -160,7 +160,11 @@ export const AssignDivisionModal: React.FC<AssignDivisionModalProps> = ({
           </div>
 
           <CommonButton
-            text={'Assign Divisions'}
+            text={
+              selectedDivisionIds?.length > 0
+                ? `Assign ${selectedDivisionIds?.length} Divisions`
+                : 'Assign Divisions'
+            }
             onPress={onAssignDivisionsPress}
             disabled={selectedDivisionIds?.length === 0}
           />
