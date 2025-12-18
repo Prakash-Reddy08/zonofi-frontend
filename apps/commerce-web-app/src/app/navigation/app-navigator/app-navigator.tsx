@@ -49,6 +49,7 @@ import {
   PlanListScreen,
   LedgerCustomerScreen,
   SalesLeaderBoardCheckInReportScreen,
+  TurnoverSchemeDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -377,6 +378,7 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
@@ -390,6 +392,17 @@ export const AppNavigator = () => {
           element: permissionWrapper([], TurnoverSchemesScreen),
         }))
       )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+          PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], TurnoverSchemeDetailsScreen),
+        }))
+      )}
+
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
