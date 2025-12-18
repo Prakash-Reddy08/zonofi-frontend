@@ -8,6 +8,8 @@ import {
   ZoInputText,
 } from '@zonofi/zo-components';
 import { SchemeRulesSection } from './components/scheme-rules-section';
+import { SchemeSlabsSection } from './components/scheme-slabs-section';
+import { SchemeAttachmentsSection } from './components/scheme-attachments-section';
 import './create-turnover-scheme-screen.scss';
 import dayjs from 'dayjs';
 
@@ -231,6 +233,12 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
         {/* Scheme Rules Card */}
         <SchemeRulesSection />
+
+        {/* Scheme Slabs Card */}
+        <SchemeSlabsSection />
+
+        {/* Scheme Attachments Card */}
+        <SchemeAttachmentsSection />
       </div>
     </div>
   );

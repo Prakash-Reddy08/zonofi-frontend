@@ -99,8 +99,10 @@
 
       .validity-label {
         font-size: 14px;
+        font-weight: 400;
         color: #262626;
-        line-height: 20px;
+        line-height: 16px;
+        font-family: 'Segoe-UI-VF';
 
         .required-asterisk {
           color: #dd360c;
@@ -130,8 +132,10 @@
 
     .description-label {
       font-size: 14px;
+      font-weight: 400;
       color: #262626;
-      line-height: 20px;
+      line-height: 16px;
+      font-family: 'Segoe-UI-VF';
     }
 
     .description-textarea {
