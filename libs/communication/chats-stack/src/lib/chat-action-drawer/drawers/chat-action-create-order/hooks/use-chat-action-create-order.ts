@@ -27,6 +27,7 @@ import {
   getCurrentTooltipIndex,
   updateCurrentTooltipIndex,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -105,7 +106,13 @@ export const useChatActionCreateOrder = () => {
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
   const [showCancelPopup, setShowCancelPopup] = useState(false);
-
+  const [selectedPriceList, setSelectedPriceList] = useState<{
+    id: string;
+    name: string;
+  }>({
+    id: '',
+    name: '',
+  });
   const { error, file, loading } = getFileFromMessage();
 
   const currentPage: CurrentPage = useMemo(() => {
@@ -276,6 +283,7 @@ export const useChatActionCreateOrder = () => {
       productsQuantity: '',
       type: undefined,
     });
+    dispatch(updateSelectedCustomerDetails({ id: '', name: '' }));
   };
 
   const toggleMicrophonePopup = () => {
@@ -395,6 +403,9 @@ export const useChatActionCreateOrder = () => {
               operator: 'add',
             },
           ],
+          ...(selectedProduct?.priceListId
+            ? { priceListId: selectedProduct?.priceListId }
+            : {}),
         },
         sellerWorkspaceId: workspaceId,
       });
@@ -420,7 +431,9 @@ export const useChatActionCreateOrder = () => {
       selectedLine,
       selectedProduct?.newQty || 0,
       workspaceId,
-      customerId || ''
+      customerId || '',
+      undefined,
+      selectedProduct?.priceListId
     );
   };
   const handleDownloadXLSX = () => {
@@ -760,6 +773,15 @@ export const useChatActionCreateOrder = () => {
       } else {
         setReferenceFiles([]);
       }
+      if (
+        orderOrCartAPIResponse?.data &&
+        'priceListId' in orderOrCartAPIResponse.data
+      ) {
+        setSelectedPriceList({
+          id: orderOrCartAPIResponse?.data?.priceListId || '',
+          name: orderOrCartAPIResponse?.data?.priceListName || '',
+        });
+      }
     }
   }, [orderOrCartAPIResponse]);
 
@@ -848,5 +870,7 @@ export const useChatActionCreateOrder = () => {
       publishToBotAPIResponse?.isLoading ||
       parseFileAPIResponse?.isLoading ||
       loading,
+    selectedPriceList,
+    setSelectedPriceList,
   };
 };

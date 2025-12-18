@@ -1,10 +1,16 @@
 import React from 'react';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   CustomerWorkspace,
   dispatch,
+  getAppliedFilters,
   getConfigByTableKey,
   getSearchKey,
+  InputItem,
+  ListInputItemOptions,
   updateSearchKey,
   useAppSelector,
   useLazyGetCustomersQuery,
@@ -30,6 +36,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('supportUserManageAccess')
   );
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const location = useLocation();
   const headerText = location.state?.headerText;
   const [fetchCustomers, customersResponse] = useLazyGetCustomersQuery();
@@ -53,16 +60,24 @@ export const SupportUserManageAccessScreen: React.FC = () => {
   };
 
   const getCustomer = (type) => {
+    const selectedPrincipalType: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.accountStatus]?.filter(
+        (x) => x.selected
+      );
     fetchCustomers({
       pageNo: searchTerm ? 1 : pageNo,
       pageSize: searchTerm ? 20 : pageSize,
       ...(type !== 'KeyEnter' && { searchKey: searchTerm }),
+      ...(selectedPrincipalType
+        ? { accountStatus: selectedPrincipalType[0]?.id }
+        : {}),
     });
   };
 
   React.useEffect(() => {
     getCustomer('keyEnter');
-  }, [pageNo, pageSize]);
+  }, [pageNo, pageSize, appliedFilters]);
 
   React.useEffect(() => {
     if (searchTerm?.length > 2) {
@@ -147,8 +162,10 @@ export const SupportUserManageAccessScreen: React.FC = () => {
           heading={{ text: 'Manage Access' }}
           customHeading={customHeading()}
           left={['heading']}
-          right={['search', 'pagination']}
-          filter={{}}
+          right={['search', 'filter', 'pagination']}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.accountStatus],
+          }}
           pagination={{
             pageNo,
             pageSize,
@@ -170,6 +187,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
             placeholderText: 'Search by user, mobile number and email Id',
           }}
         />
+        <AppliedSmartFilterView />
       </div>
       {customersResponse.isFetching ? (
         <TableSkeleton columnCount={5} />

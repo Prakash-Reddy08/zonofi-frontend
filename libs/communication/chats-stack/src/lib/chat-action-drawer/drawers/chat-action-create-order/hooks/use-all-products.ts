@@ -19,10 +19,19 @@ import _ from 'lodash';
 interface useAllProductsProps {
   editOrderResponse: ReturnType<typeof useEditOrderMutation>[1];
   addToCartAPIResponse: ReturnType<typeof useUpdateActiveOrderItemMutation>[1];
+  selectedPriceList: {
+    id: string;
+    name: string;
+  };
+  setSelectedPriceList: React.Dispatch<
+    React.SetStateAction<{ id: string; name: string }>
+  >;
 }
 export const useAllProducts = ({
   editOrderResponse,
   addToCartAPIResponse,
+  selectedPriceList,
+  setSelectedPriceList,
 }: useAllProductsProps) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -162,6 +171,7 @@ export const useAllProducts = ({
         sortDirection: 'ASC',
         ...filters,
         ...(searchText ? { searchKey: searchText } : {}),
+        ...(selectedPriceList.id ? { priceListId: selectedPriceList.id } : {}),
       },
       dispatchFilter:
         _.isEmpty(filters?.divisionIds) && _.isEmpty(filters?.cfaIds),
@@ -175,6 +185,7 @@ export const useAllProducts = ({
     pageNo,
     searchText,
     buildFilter,
+    selectedPriceList,
   ]);
 
   useEffect(() => {
