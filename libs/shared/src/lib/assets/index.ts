@@ -608,6 +608,7 @@ import ToggleOnActive from './svgs/ToggleOnActive_Icon.svg';
 import ToggleOffDeActive from './svgs/ToggleOffDeactivate_Icon.svg';
 import ViewEye from './svgs/view-eye.svg';
 import ViewEyeNew from './svgs/ViewNew_Icon.svg';
+import EyeIconBlue from './svgs/eye-icon-blue.svg';
 import NoDynamicSegements from './pngs/no-dynamic-segments.png';
 import dynamicSegment from './svgs/dynamic-segment.svg?component';
 import FilterIconLarge from './pngs/filter-icon.png';
@@ -888,6 +889,7 @@ import EmptyApiKeys from './pngs/empty-api-keys.png';
 import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 import ConnectIconWhite from './svgs/connect-white.svg';
 import EditIconBlue from './svgs/edit-icon-blue.svg';
+import StarIconNew from './svgs/star-icon-new.svg';
 
 import AdSourceSquareIcon from './svgs/adsource-square-icon.svg';
 import EventSquareIcon from './svgs/event-square-icon.svg';
@@ -1586,6 +1588,7 @@ export const SHARED_SVGS = {
   Deliverd,
   Sent,
   StartIcon,
+  StarIconNew,
   SettingsBlack,
   SettingsIconComponent,
   ExternalBlack,
@@ -1629,6 +1632,7 @@ export const SHARED_SVGS = {
   ToggleOffDeActive,
   ViewEye,
   ViewEyeNew,
+  EyeIconBlue,
   CloseIconSmallGrey,
   Filter,
   CustomersIconNew,
