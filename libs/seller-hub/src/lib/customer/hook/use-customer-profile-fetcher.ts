@@ -5,11 +5,11 @@ import {
   useGetFieldOpsCustomerProfileDetailsMutation,
   useGetProductsByCustomerMutation,
 } from '@zonofi/zono-money-store';
-import { RequestPriority } from '../../helper/request-queue';
 import {
   createCatalogListEnqueuer,
   createCustomerProfileEnqueuer,
 } from '../../helper';
+import { RequestPriority } from '../../queue/request/request-queue';
 
 export function useCustomerProfileFetcher() {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);

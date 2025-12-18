@@ -31,9 +31,8 @@ import { FIELD_OPS_ROUTES } from '../../constants';
 import { useNotificationToast } from '../../notification';
 import { ChipFilterSection, DisplayNotificationObject } from '../../types';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
-import { customApiQueue } from '../../helper/request-queue';
-import { debounce } from 'lodash';
-import { searchComponents } from '@zonofi/seller-hub/components/search/search';
+import { customApiQueue } from '../../helper/api-queue';
+import { searchComponents } from '../../components/search/search';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
