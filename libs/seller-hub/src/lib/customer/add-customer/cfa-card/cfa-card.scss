@@ -1,0 +1,66 @@
+.cfa-item__container {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  padding: 12px;
+  border-radius: 6px;
+  gap: 12px;
+}
+
+.cfa-item__view {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+
+  &--cfa-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.cfa-item__info {
+  display: flex;
+  flex-direction: column;
+
+  &--phone {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  &--title {
+    font-size: 16px;
+    color: #000;
+  }
+
+  &--sub-title {
+    font-size: 12px;
+    color: #8c8c8c;
+  }
+}
+
+.cfa-item---bottom-view {
+  align-self: start;
+  padding: 6px 12px;
+  background-color: #000;
+  border-radius: 50px;
+  flex-direction: row;
+  gap: 8px;
+
+  &__text {
+    color: #fff;
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+.cfa-item--divider-style {
+  background-color: #f0f0f0;
+}

@@ -131,8 +131,12 @@ import CurrentLocation from './current-location.svg';
 import CustomerSuccess from './customer-success.svg';
 import AddCircle from './add-circle.svg';
 import NoCustomerList from './no-customer-list.svg';
+import CfasIcon from './cfas-icon.svg';
+import CheckboxBlack from './checkbox-black.svg';
 
 export const SVGS = {
+  CheckboxBlack,
+  CfasIcon,
   NoCustomerList,
   AddCircle,
   CustomerSuccess,

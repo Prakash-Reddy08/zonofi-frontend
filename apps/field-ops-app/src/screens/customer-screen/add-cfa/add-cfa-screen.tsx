@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScreenWrapper } from '../../layout';
-import {
-  HeaderWithSteps,
-  NetworkStatus,
-  useNetworkContext,
-} from '@zonofi/seller-hub';
+import { CFACard, HeaderWithSteps, NetworkStatus } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import './add-cfa-screen.scss';
 import {
@@ -18,7 +14,6 @@ import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg'
 
 export const AddCfaScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { networkStatus } = useNetworkContext();
   const workspace = useAppSelector(getWorkspace);
   const searchedKey = useAppSelector(getSearchKey) ?? '';
 
@@ -26,6 +21,8 @@ export const AddCfaScreen: React.FC = () => {
 
   const [showSearch, setShowSearch] = useState(false);
   const [cfasData, setCfasData] = useState<CfaData[]>([]);
+  const [selectedCfaId, setSelectedCfaId] = useState<string | null>(null);
+  const [showDivisionModal, setShowDivisionModal] = useState(false);
 
   useEffect(() => {
     if (workspace?.id) {
@@ -41,6 +38,12 @@ export const AddCfaScreen: React.FC = () => {
       setCfasData(fetchCFAsListResponse.data.cfas);
     }
   }, [fetchCFAsListResponse]);
+
+  const onCfaSelect = (cfa: CfaData) => {
+    setSelectedCfaId((prev) => (prev === cfa.id ? null : cfa.id));
+  };
+
+  const onAssignDivisions = () => {};
 
   return (
     <ScreenWrapper
@@ -70,7 +73,23 @@ export const AddCfaScreen: React.FC = () => {
       }}
     >
       <HeaderWithSteps currentStep={2} />
-      <div></div>
+      <div className="cfas-list__container">
+        {cfasData.map((cfa) => {
+          const isSelected = selectedCfaId === cfa.id;
+          const isAnySelected = selectedCfaId !== null;
+
+          return (
+            <CFACard
+              key={cfa.id}
+              data={cfa}
+              onCfaSelect={onCfaSelect}
+              onAssignDivisions={onAssignDivisions}
+              isDisabled={isAnySelected && !isSelected}
+              isSelected={isSelected}
+            />
+          );
+        })}
+      </div>
     </ScreenWrapper>
   );
 };
