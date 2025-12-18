@@ -25,7 +25,10 @@ export const AddCfaScreen: React.FC = () => {
 
   const [showSearch, setShowSearch] = useState(false);
   const [cfasData, setCfasData] = useState<CfaData[]>([]);
-  const [selectedCfaId, setSelectedCfaId] = useState<string | null>(null);
+  const [selectedCfa, setSelectedCfa] = useState<{
+    id: string;
+    cfa: string;
+  } | null>(null);
   const [showDivisionModal, setShowDivisionModal] = useState(false);
 
   useEffect(() => {
@@ -44,7 +47,14 @@ export const AddCfaScreen: React.FC = () => {
   }, [fetchCFAsListResponse]);
 
   const onCfaSelect = (cfa: CfaData) => {
-    setSelectedCfaId((prev) => (prev === cfa.id ? null : cfa.id));
+    setSelectedCfa((prev) =>
+      prev?.id === cfa.id
+        ? null
+        : {
+            id: cfa.id,
+            cfa: cfa.supplierName,
+          }
+    );
   };
 
   return (
@@ -79,8 +89,8 @@ export const AddCfaScreen: React.FC = () => {
       >
         <div className="cfas-list__container">
           {cfasData.map((cfa) => {
-            const isSelected = selectedCfaId === cfa.id;
-            const isAnySelected = selectedCfaId !== null;
+            const isSelected = selectedCfa?.id === cfa?.id;
+            const isAnySelected = selectedCfa !== null;
 
             return (
               <CFACard
@@ -98,6 +108,7 @@ export const AddCfaScreen: React.FC = () => {
       <AssignDivisionModal
         open={showDivisionModal}
         onClose={() => setShowDivisionModal(false)}
+        selectedCfa={selectedCfa}
       />
     </>
   );
