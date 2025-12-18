@@ -2,7 +2,7 @@ import React from 'react';
 import './route-list-card.scss';
 import { getSelectedItemIds, useAppSelector } from '@zonofi/zono-money-store';
 import { SVGS } from '../assets';
-import { Avatar } from '../components';
+import { Avatar, CustomRadio } from '../components';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { ReactComponent as Location } from '@zonofi/svg-icons/location.svg';
 
@@ -43,11 +43,14 @@ export const RouteListCard: React.FC<RouteListCardProps> = ({
       }
     >
       {selectionMode && (
-        <img
-          src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
-          width={28}
-          height={28}
-          alt="checkbox"
+        <CustomRadio
+          checked={isSelected}
+          customRadioStyles={{
+            outerBodyStyle: {
+              width: '20px',
+              height: '20px',
+            },
+          }}
         />
       )}
       <div
