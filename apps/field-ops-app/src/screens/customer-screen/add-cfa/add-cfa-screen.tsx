@@ -116,10 +116,7 @@ export const AddCfaScreen: React.FC = () => {
       </ScreenWrapper>
       <AssignDivisionModal
         open={showDivisionModal}
-        onClose={() => {
-          setShowDivisionModal(false);
-          setSelectedCfa(null);
-        }}
+        onClose={() => setShowDivisionModal(false)}
         selectedCfa={selectedCfa}
       />
     </>

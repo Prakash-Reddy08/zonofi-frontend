@@ -3,6 +3,7 @@ import { store } from '../root/ReduxStore.store';
 import { ProductCardVariant } from '../product/product-model';
 import { OrderSearchParameter } from '../order';
 import { AssignedDivision, Divisions } from '../customer';
+import { RootState } from '../root/root-types';
 
 export const COMMON_FEATURE_KEY = 'commonData';
 
@@ -270,7 +271,7 @@ export const getHasDefaultDivision = createSelector(
   (state) => state.isDefaultDivisions
 );
 
-export const getDivisionsByCfaId = (cfaId?: string | null) =>
-  createSelector(getCommonDataSliceState, (state) =>
-    cfaId ? (state.divisionsbyCfaId[cfaId] ?? []) : []
-  );
+export const getDivisionsByCfaId = createSelector(
+  [getCommonDataSliceState, (_: RootState, cfaId?: string | null) => cfaId],
+  (state, cfaId) => (cfaId ? (state.divisionsbyCfaId[cfaId] ?? []) : [])
+);

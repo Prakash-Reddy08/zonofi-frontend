@@ -37,7 +37,9 @@ export const CFACard: React.FC<CFACardProps> = ({
   onEditPress,
 }) => {
   const selectedColor = cfaColors[hash(data?.supplierName, cfaColors.length)];
-  const divisionByCfa = useAppSelector(getDivisionsByCfaId(data?.id));
+  const divisionByCfa = useAppSelector((state) =>
+    getDivisionsByCfaId(state, data?.id)
+  );
 
   return (
     <div className="cfa-item__container">

@@ -30,7 +30,9 @@ export const AssignDivisionModal: React.FC<AssignDivisionModalProps> = ({
   onClose,
   selectedCfa,
 }) => {
-  const divisionByCfa = useAppSelector(getDivisionsByCfaId(selectedCfa?.id));
+  const divisionByCfa = useAppSelector((state) =>
+    getDivisionsByCfaId(state, selectedCfa?.id)
+  );
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [divisionsData, setDivisionsData] = useState<Divisions[]>([]);
   const [selectedDivisionIds, setSelectedDivisionIds] = useState<
@@ -41,12 +43,9 @@ export const AssignDivisionModal: React.FC<AssignDivisionModalProps> = ({
     useLazyGetDivisionsQuery();
 
   useEffect(() => {
-    if (divisionByCfa?.length > 0) {
-      setSelectedDivisionIds(divisionByCfa);
-    } else {
-      setSelectedDivisionIds([]);
-    }
-  }, [divisionByCfa]);
+    if (!open) return;
+    setSelectedDivisionIds(divisionByCfa ?? []);
+  }, [open, selectedCfa?.id]);
 
   useEffect(() => {
     if (sellerWorkspaceId) {
