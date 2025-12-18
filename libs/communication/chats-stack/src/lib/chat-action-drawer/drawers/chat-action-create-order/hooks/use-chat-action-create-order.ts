@@ -27,6 +27,7 @@ import {
   getCurrentTooltipIndex,
   updateCurrentTooltipIndex,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -276,6 +277,7 @@ export const useChatActionCreateOrder = () => {
       productsQuantity: '',
       type: undefined,
     });
+    dispatch(updateSelectedCustomerDetails({ id: '', name: '' }));
   };
 
   const toggleMicrophonePopup = () => {
