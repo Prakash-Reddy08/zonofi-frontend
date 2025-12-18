@@ -1,4 +1,5 @@
-import { BaseLayout } from '../../layout';
+import { createRef } from 'react';
+import { ScreenWrapper } from '../../layout';
 import {
   AddCustomerModalGroup,
   AddCustomerModalGroupRef,
@@ -14,8 +15,7 @@ import './add-customer-screen.scss';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import { digitCounts } from '@zonofi/i18n';
-import { ReactComponent as CloseIcon } from '@zonofi/svg-icons/close.svg';
-import { createRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const commonSx = {
   '& label:not(.MuiInputLabel-shrink)': {
@@ -66,7 +66,7 @@ const commonSx = {
 
 export const AddCustomerScreen: React.FC = () => {
   const addCustomerModalGroupRef = createRef<AddCustomerModalGroupRef>();
-
+  const navigate = useNavigate();
   const {
     formData,
     handleChange,
@@ -84,27 +84,30 @@ export const AddCustomerScreen: React.FC = () => {
     loading,
     addressDetails,
     customerDetails,
-  } = useAddCustomer(addCustomerModalGroupRef);
+    customerName,
+    hasDefaultCfas,
+    hasDefaultDivision,
+  } = useAddCustomer();
 
   return (
     <>
-      <BaseLayout
+      <ScreenWrapper
         headerProps={{
           title: 'Add New Customer',
+          subtitle: customerName || '-',
+          leftIcon: {
+            icon: SVGS.CloseWhite,
+            onPress: () => navigate(-1),
+          },
           rightIcons: [
             {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
             },
           ],
-          leftIcon: {
-            icon: <CloseIcon color="#fff" />,
-          },
         }}
-        screenProps={{
-          disableScroll: false,
-          childrenClassName: 'container-bottom-padding',
-        }}
+        showSteps={true}
+        stepsProps={{ currentStep: 1 }}
       >
         <div className="add-customer-container">
           <div>
@@ -241,11 +244,14 @@ export const AddCustomerScreen: React.FC = () => {
             </div>
           </div>
         </div>
-      </BaseLayout>
-
+      </ScreenWrapper>
       <div className="add-customer-button-view">
         <CommonButton
-          text="Add Customer"
+          text={
+            hasDefaultCfas && hasDefaultDivision
+              ? 'Add Customer'
+              : 'Save & Next'
+          }
           onPress={onAddCustomerPress}
           spinnerColor={'white'}
           disabled={!isFormValid}

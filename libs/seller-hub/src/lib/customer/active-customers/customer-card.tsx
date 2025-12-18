@@ -17,7 +17,8 @@ interface CustomerCardProps {
   selectedItem?: boolean;
   titleKey?: string;
   fallbackKeys?: string[];
-  showCountryCode?: boolean;
+  needCheckBoxSelection?: boolean;
+  dividerStyle?: string;
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
@@ -30,7 +31,8 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   selectedItem = false,
   titleKey = '',
   fallbackKeys = [''],
-  showCountryCode = false,
+  needCheckBoxSelection = false,
+  dividerStyle,
 }) => {
   const getDisplayTitle = (data: any): string => {
     if (data[titleKey]) return data[titleKey];
@@ -58,36 +60,46 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           isLast ? 'last-card-margin' : ''
         }`}
       >
-        <TouchableOpacity
-          className="customer-selection"
-          onPress={() => onCheckboxToggle?.(customer)}
-        >
-          {selectionMode === 'multiple' && (
-            <img
-              src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
-              width={28}
-              height={28}
-              alt="checkbox"
-            />
-          )}
+        {needCheckBoxSelection ? (
+          <TouchableOpacity
+            className="customer-selection"
+            onPress={() => onCheckboxToggle?.(customer)}
+          >
+            {selectionMode === 'multiple' && (
+              <img
+                src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
+                width={28}
+                height={28}
+                alt="checkbox"
+              />
+            )}
 
-          {selectionMode === 'single' && (
-            <img
-              src={isSelected ? SVGS.SelectedRadio : SVGS.CircleUnselected}
-              width={28}
-              height={28}
-              alt="radiobutton"
-            />
-          )}
+            {selectionMode === 'single' && (
+              <img
+                src={isSelected ? SVGS.SelectedRadio : SVGS.CircleUnselected}
+                width={28}
+                height={28}
+                alt="radiobutton"
+              />
+            )}
 
+            <Avatar
+              profileUrl=""
+              id={customer?.inviteId}
+              title={getDisplayTitle(customer)}
+              size={36}
+              style={{ marginLeft: '12px', marginRight: '12px' }}
+            />
+          </TouchableOpacity>
+        ) : (
           <Avatar
             profileUrl=""
             id={customer?.inviteId}
             title={getDisplayTitle(customer)}
             size={36}
-            style={{ marginLeft: '12px', marginRight: '12px' }}
+            style={{ marginRight: '12px' }}
           />
-        </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           className="customer-details"
@@ -111,7 +123,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
 
       {!isLast && (
         <Divider
-          className="divider-view"
+          className={`divider-view ${dividerStyle}`}
           colorVariant={DividerColorVariant.PRIMARY}
         />
       )}
