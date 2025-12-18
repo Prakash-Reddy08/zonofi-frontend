@@ -14,7 +14,7 @@ import {
   getCheckInInfo,
   getClockInInfo,
   getExtraDetails,
-  getOfflineEvents,
+  getOfflineTripEvents,
   OfflineEvent,
   updateCustomerInfo,
   useAppSelector,
@@ -47,7 +47,7 @@ export const useCustomerProfileScreen = () => {
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
   const { networkStatus: isOnline } = useNetworkContext();
-  const offlineEvents = useAppSelector(getOfflineEvents);
+  const offlineEvents = useAppSelector(getOfflineTripEvents);
   const customerDetails = useAppSelector(getExtraDetails);
 
   const currentlyCheckedInCustomerIds =
@@ -160,11 +160,18 @@ export const useCustomerProfileScreen = () => {
           );
         },
       },
-      // {
-      //   moduleName: 'Payments',
-      //   icon: SVGS.ProductsIcon,
-      //   onClick: () => {},
-      // },
+      {
+        moduleName: 'Payments',
+        icon: SVGS.SendPayment,
+        onClick: () => {
+          navigate(
+            FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT.replace(
+              ':customerId',
+              customerId ?? ''
+            )
+          );
+        },
+      },
       {
         moduleName: 'Invoices',
         icon: SVGS.OrderIcon,
@@ -193,6 +200,18 @@ export const useCustomerProfileScreen = () => {
           });
         },
       },
+      // {
+      //   moduleName: 'Dispatch Notes',
+      //   icon: SVGS.ProductsIcon,
+      //   onClick: () => {
+      //     navigate(
+      //       FIELD_OPS_ROUTES.CUSTOMER_PROFILE_DISPATCH_NOTE.replace(
+      //         ':customerId',
+      //         customerId ?? ''
+      //       )
+      //     );
+      //   },
+      // },
       // {
       //   moduleName: 'Check-in List',
       //   icon: SVGS.OrderIcon,
@@ -254,13 +273,10 @@ export const useCustomerProfileScreen = () => {
     salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
     isClockedIn: clockInInfo?.tripId,
     isOnline,
-    isCustomerCheckedIn: isOnline
-      ? checkInInfo?.customerId === customerId
-      : currentlyCheckedInCustomerIds.includes(customerId ?? ''),
+    isCustomerCheckedIn: checkInInfo?.customerId === customerId,
     setShowCheckOutModal,
     showCheckOutModal,
-    alreadyCheckedInCustomerExist: isOnline
-      ? Boolean(checkInInfo?.checkInId?.trim?.())
-      : Boolean(currentlyCheckedInCustomerIds.length),
+    alreadyCheckedInCustomerExist:
+      checkInInfo?.customerId && checkInInfo?.customerId !== customerId,
   };
 };

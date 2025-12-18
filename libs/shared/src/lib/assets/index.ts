@@ -888,6 +888,7 @@ import EmptyApiKeys from './pngs/empty-api-keys.png';
 import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 import ConnectIconWhite from './svgs/connect-white.svg';
 import EditIconBlue from './svgs/edit-icon-blue.svg';
+import profieIconSvg from './svgs/profileIcon.svg';
 
 import AdSourceSquareIcon from './svgs/adsource-square-icon.svg';
 import EventSquareIcon from './svgs/event-square-icon.svg';
@@ -1829,6 +1830,7 @@ export const SHARED_SVGS = {
   customerThreadIcon,
   searchThreadCUST,
   EditBlackIcon,
+  profieIconSvg,
 };
 
 export * from './svgs/sidebar-icons';

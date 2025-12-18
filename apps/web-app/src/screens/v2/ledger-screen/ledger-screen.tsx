@@ -5,7 +5,7 @@ import {
   LedgerHeader,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useLedgerScreen } from './hooks/use-ledger-screen';
-import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import { LoadingSpinner, PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import { LedgerView } from '@zonofi/mobile-web-common';
 import { FilterModal } from '@zonofi/seller-hub/components/filter/filter-modal';
 import { FilterRoute } from '@zonofi/zono-money-store';
@@ -43,11 +43,11 @@ export const LedgerScreen: React.FC = () => {
         </div>
       ) : isEmpty ? (
         <FallBackScreen
-          image={SVGS.EmptySearch}
-          message="Oops! No products found."
+          image={PNGS.EmptyLedger}
+          message="No Ledger Found."
           description=""
           contentStyle={{
-            justifyContent: 'flex-start',
+            justifyContent: 'center',
           }}
         />
       ) : ledgerList?.length > 0 ? (

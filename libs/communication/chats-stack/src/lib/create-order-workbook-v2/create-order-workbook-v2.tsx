@@ -88,6 +88,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     pvidAddingToCart,
     handleGridWrapperFocus,
     fetchProductsFromAPI,
+    selectedPriceList,
+    setSelectedPriceList,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -148,10 +150,10 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   };
 
   const handleGridReady = useCallback((params: GridReadyEvent) => {
-    setTimeout(() => {
-      const rowIndex = 0; // First empty row
-      params.api.setFocusedCell(rowIndex, 'productTitle');
-    }, 150);
+    // setTimeout(() => {
+    //   const rowIndex = 0; // First empty row
+    //   params.api.setFocusedCell(rowIndex, 'productTitle');
+    // }, 150);
   }, []);
 
   if (
@@ -168,6 +170,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
         setSelected={setSelected}
         showKeys={showKeys}
         setShowKeys={setShowKeys}
+        selectedPriceList={selectedPriceList}
+        setSelectedPriceList={setSelectedPriceList}
       />
       {selected === 0 ? (
         <div

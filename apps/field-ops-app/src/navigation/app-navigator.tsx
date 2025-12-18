@@ -52,6 +52,8 @@ import { FieldOpsPreviewLedgerScreen } from '../screens/ledger-screen/field-ops-
 import { CustomerProfileOrderScreen } from '../screens/customer-profile-transaction-screens/customer-profile-order-screen';
 import { CustomerProfileOrderDetailsScreen } from '../screens/customer-profile-transaction-screens/customer-profile-order-details-screen';
 import { CustomerProfilePaymentDetailsScreen } from '../screens/customer-profile-transaction-screens/customer-profile-payment-details-screen';
+import { CustomerProfilePaymentScreen } from '../screens/customer-profile-transaction-screens/customer-profile-payment-screen';
+import { CustomerProfileDispatchNoteScreen } from '../screens/customer-profile-transaction-screens/customer-profile-dispatch-note-screen';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -154,6 +156,16 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE}
               element={<CustomerProfileInvoiceScreen />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT}
+              element={<CustomerProfilePaymentScreen />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE_DISPATCH_NOTE}
+              element={<CustomerProfileDispatchNoteScreen />}
             />
 
             <Route

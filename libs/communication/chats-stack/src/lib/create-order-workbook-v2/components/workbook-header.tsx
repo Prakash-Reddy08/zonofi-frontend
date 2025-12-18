@@ -1,12 +1,27 @@
 import React from 'react';
 import { COMMS_SVGS } from '../../assets';
+import { PriceListDropdown } from '@zonofi/shared';
 
 export const WorkbookHeader: React.FC<{
   selected: number;
   setSelected: (val: number) => void;
   showKeys: boolean;
   setShowKeys: (val: boolean) => void;
-}> = ({ selected, setSelected, setShowKeys, showKeys }) => {
+  selectedPriceList: { id: string; name: string };
+  setSelectedPriceList: React.Dispatch<
+    React.SetStateAction<{
+      id: string;
+      name: string;
+    }>
+  >;
+}> = ({
+  selected,
+  setSelected,
+  setShowKeys,
+  showKeys,
+  selectedPriceList,
+  setSelectedPriceList,
+}) => {
   return (
     <div className="create-order-workbook-keys">
       <div className="create-order-workbook-keys-tabs">
@@ -56,12 +71,25 @@ export const WorkbookHeader: React.FC<{
           <b>Escape</b> to close
         </div>
       </div>
-      <span
+      {/* <span
         className="create-order-workbook-keys-hide primary-font-semibold"
         onClick={() => setShowKeys(!showKeys)}
       >
         {showKeys ? 'Hide' : 'Show'}
-      </span>
+      </span> */}
+      <PriceListDropdown
+        onChange={(value) => {
+          setSelectedPriceList({
+            id: value.priceListId || '',
+            name: value.title,
+          });
+        }}
+        value={{
+          id: selectedPriceList.id,
+          title: selectedPriceList.name,
+        }}
+        className="create-order-workbook-price-list-dropdown"
+      />
     </div>
   );
 };
