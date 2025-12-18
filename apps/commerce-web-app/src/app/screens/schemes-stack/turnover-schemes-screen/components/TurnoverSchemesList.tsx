@@ -17,7 +17,6 @@ import Icon from 'react-native-easy-icon';
 import { TurnoverChipFilters } from './TurnoverChipFilters';
 import { useNavigate } from 'react-router-dom';
 import { PRINCIPAL_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
@@ -363,8 +362,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     'break',
     'pagination',
   ];
-
-  const navigate = useNavigate();
 
   const AddSchemeButton = () => (
     <Pressable
