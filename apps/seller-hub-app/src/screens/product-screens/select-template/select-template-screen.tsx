@@ -42,16 +42,16 @@ export const SelectTemplateScreen = () => {
           onSelectTemplate={handleSelectTemplate}
         />
       </ScreenWrapper>
-      <View className="select-template-screen-footer">
-        <View
+      <div className="select-template-screen-footer">
+        <div
           className="select-template-screen-footer-btn"
-          onPress={onGeneratePDF}
+          onClick={onGeneratePDF}
         >
-          <Text className="select-template-screen-footer-btn-text font-semibold">
+          <span className="select-template-screen-footer-btn-text font-semibold">
             Generate PDF
-          </Text>
-        </View>
-      </View>
+          </span>
+        </div>
+      </div>
       <BottomModal
         isVisible={showPDFDrawer}
         showHeader={false}

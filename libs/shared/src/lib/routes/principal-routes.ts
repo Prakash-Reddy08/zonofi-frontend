@@ -13,6 +13,7 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   TURNOVER_SCHEMES_DETAILS: '/admin/turnover-schemes/details/:id',
   TURNOVER_SCHEMES_INVOICES: '/admin/turnover-schemes/invoices',
   TURNOVER_SCHEMES_CUSTOMERS: '/admin/turnover-schemes/customers',
+  CREATE_TURNOVER_SCHEME: '/admin/turnover-schemes/create',
   ORDERS_LIST: '/admin/sales/orders',
   REPORTS_LIST: '/admin/reports',
   CFA_REPORTS: '/admin/cfa-reports',

@@ -471,6 +471,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.INVOICE_REPORTS,
                   SiftScreenEnum.PAYMENTS_REPORT,
                   SiftScreenEnum.PAYMENTS_SCREEN,
+                  SiftScreenEnum.PRINCIPAL_ORDER_SCREEN,
+                  SiftScreenEnum.PRINCIPAL_INVOICE_SCREEN,
                   SiftScreenEnum.SUPPLY_TRACKER,
                   SiftScreenEnum.CAMPAIGN_ATTEMPTS,
                   SiftScreenEnum.PRICE_LIST_SCREEN,

@@ -83,13 +83,17 @@ export const FIELD_OPS_ROUTES = {
   SEND_LEDGER: '/customers/send-ledger',
   CUSTOMER_CHECK_IN: '/customers/check-in/:customerId',
   ADD_CUSTOMER: '/customer/add',
+  ASSIGN_ROUTES: '/routes/assign',
   CUSTOMER_PROFILE_INVOICE: '/customers/profile/:customerId/invoice',
   CUSTOMER_PROFILE_INVOICE_DETAILS:
     '/customers/profile/:customerId/invoice/:invoiceId',
   CUSTOMER_PROFILE_ORDER: '/customers/profile/:customerId/order',
   CUSTOMER_PROFILE_ORDER_DETAILS:
     '/customers/profile/:customerId/order/:orderId',
+  CUSTOMER_PROFILE_PAYMENT: '/customers/profile/:customerId/payment',
   CUSTOMER_PROFILE_PAYMENT_DETAILS:
     '/customers/profile/:customerId/payment/:paymentId',
   ADD_CFA: '/customer/add/cfa',
+  CUSTOMER_PROFILE_DISPATCH_NOTE:
+    '/customers/profile/:customerId/dispatch-note',
 };

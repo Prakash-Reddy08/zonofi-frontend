@@ -113,6 +113,17 @@
   }
 }
 
+.field-ops-route-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 70px 12px;
+  box-sizing: border-box;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+}
+
 .field-ops-customers-list-cart-button {
   position: absolute;
   bottom: 75px;

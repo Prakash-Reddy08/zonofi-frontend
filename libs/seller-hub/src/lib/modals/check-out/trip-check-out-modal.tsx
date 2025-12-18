@@ -55,18 +55,7 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
       checkoutApiResponse.isSuccess &&
       checkoutApiResponse.data?.customerId === customerId
     ) {
-      dispatch(updateCheckInInfo(undefined));
-      onClose?.();
-      setTimeout(() => {
-        dispatch(
-          showToast({
-            message: 'Check-Out Successful',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
-      }, 100);
+      onCheckOutSuccess();
     } else if (checkoutApiResponse.isError) {
       const err = checkoutApiResponse?.error as unknown;
 
@@ -94,9 +83,25 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
         type: 'checkout',
         customer_Id: customerId,
         timestamp: Date.now(),
+        checkInId: checkInInfo?.checkInId,
       })
     );
+    onCheckOutSuccess();
+  };
+
+  const onCheckOutSuccess = () => {
+    dispatch(updateCheckInInfo(undefined));
     onClose?.();
+    setTimeout(() => {
+      dispatch(
+        showToast({
+          message: 'Check-Out Successful',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    }, 100);
   };
 
   return (

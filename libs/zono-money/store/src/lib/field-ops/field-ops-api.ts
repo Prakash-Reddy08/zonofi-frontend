@@ -1,5 +1,7 @@
 import { zonoApi } from '../api/zonoApi';
 import {
+  AddGroupMembersRequest,
+  AddGroupMembersResponse,
   FetchCustomerProfileRequest,
   FetchCustomerProfileResponse,
   FieldOpsCustomerListRequest,
@@ -91,6 +93,20 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    assignRouteToCustomer: builder.mutation<
+      AddGroupMembersResponse,
+      AddGroupMembersRequest
+    >({
+      query(arg) {
+        const { groupId, body, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/customer-group/${groupId}/members`,
+          method: 'POST',
+          params: params,
+          body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -101,4 +117,5 @@ export const {
   useLazyGetGroupMembersQuery,
   useLazyGetTripSummaryQuery,
   useGetFieldOpsCustomerProfileDetailsMutation,
+  useAssignRouteToCustomerMutation,
 } = FieldOpsApi;

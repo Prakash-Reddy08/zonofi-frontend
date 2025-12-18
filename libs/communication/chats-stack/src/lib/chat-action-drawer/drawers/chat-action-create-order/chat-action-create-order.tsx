@@ -132,6 +132,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     otherDetails,
     updateDetails,
     isPublishingToBot,
+    selectedPriceList,
+    setSelectedPriceList,
   } = useChatActionCreateOrder();
 
   return (
@@ -201,6 +203,8 @@ export const ChatActionCreateOrder: React.FC = () => {
                     onChangePrice={onChangePrice}
                     replaceUnmappedProductAPIResponse={addToCartAPIResponse}
                     triggerToastMessage={triggerToastMessage}
+                    selectedPriceList={selectedPriceList}
+                    setSelectedPriceList={setSelectedPriceList}
                   />
                 ) : tab === 1 && campaignId ? (
                   <CreateOrderRecommendedProducts
@@ -222,6 +226,8 @@ export const ChatActionCreateOrder: React.FC = () => {
                     handleChangeQuantity={handleChangeQuantity}
                     editOrderResponse={editOrderResponse}
                     addToCartAPIResponse={addToCartAPIResponse}
+                    selectedPriceList={selectedPriceList}
+                    setSelectedPriceList={setSelectedPriceList}
                   />
                 )}
                 <ChatActionCreateOrderFooter
@@ -268,9 +274,7 @@ export const ChatActionCreateOrder: React.FC = () => {
             ? '90%'
             : `calc(${primaryDrawerWidth} - calc(10% - 68px))`
         }
-        primaryDrawerWidth={
-          isReferenceDrawerOpen ? primaryDrawerWidth : 'fit-content'
-        }
+        primaryDrawerWidth={isReferenceDrawerOpen ? primaryDrawerWidth : '100%'}
         secondaryDrawerWidth="25%"
       />
       <WarningModal

@@ -1,5 +1,5 @@
 import React from 'react';
-import './common-button.scss';
+import './common-button-component.scss';
 import { TouchableOpacity } from '../../common';
 import { SpinnerLoader } from '../spinner';
 import { isString } from 'lodash';
@@ -35,7 +35,7 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
 }) => {
   return (
     <TouchableOpacity
-      className={`button-view ${buttonStyle}`}
+      className={`button-view-component ${buttonStyle}`}
       onPress={onPress}
       disabled={disabled}
       style={style}
@@ -47,9 +47,11 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
           size={spinnerSize}
         />
       ) : (
-        <div className="button-item-view">
+        <div className="button-component-item-view">
           {isString(startIcon) ? <img src={startIcon} alt="" /> : startIcon}
-          <span className={`button-view-text font-semibold ${textStyle}`}>
+          <span
+            className={`button-view-component-text font-semibold ${textStyle}`}
+          >
             {text}
           </span>
           {isString(endIcon) ? <img src={endIcon} alt="" /> : endIcon}

@@ -1,5 +1,10 @@
 import React, { useContext, useState } from 'react';
-import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -12,6 +17,7 @@ import Icon from 'react-native-easy-icon';
 import { TurnoverChipFilters } from './TurnoverChipFilters';
 import { useNavigate } from 'react-router-dom';
 import { PRINCIPAL_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
@@ -358,6 +364,8 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     'pagination',
   ];
 
+  const navigate = useNavigate();
+
   const AddSchemeButton = () => (
     <Pressable
       style={{
@@ -380,6 +388,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           fontFamily: theme.fontConfig.semiBold.fontFamily,
           fontSize: 16,
         }}
+        onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
       >
         Add Scheme
       </span>
