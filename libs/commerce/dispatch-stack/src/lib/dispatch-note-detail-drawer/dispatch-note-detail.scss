@@ -6,6 +6,7 @@
   flex-direction: column;
   gap: 8px;
   width: 550px;
+  overflow: hidden;
 
   &-box {
     padding: 16px;
@@ -44,8 +45,6 @@
   &-details-con {
     display: flex;
     flex-direction: row;
-
-
   }
 
   &-details-con.newCon {
@@ -58,4 +57,16 @@
   flex-direction: row;
   gap: 16px;
   margin-bottom: 16px;
+}
+.dispatch-no-data {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin-top: 40px;
+}
+.dispatch-note-detail-details-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: scroll;
 }
