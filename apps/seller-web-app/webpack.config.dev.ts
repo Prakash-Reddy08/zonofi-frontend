@@ -33,6 +33,8 @@ export default composePlugins(
       },
     });
 
+    console.log('config: ', config);
+
     return config;
   }
 );

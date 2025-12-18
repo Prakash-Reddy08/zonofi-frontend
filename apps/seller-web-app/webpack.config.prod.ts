@@ -23,6 +23,8 @@ export default composePlugins(
 
     config = applyProdConfig(config, 'seller');
 
+    console.log('config: ', config);
+
     return config;
   }
 );
