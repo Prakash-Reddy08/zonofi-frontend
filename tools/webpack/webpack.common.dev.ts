@@ -26,7 +26,7 @@ export function applyDevConfig(
 
   // Development specific configurations
   config.mode = 'development';
-  config.devtool = 'eval-source-map';
+  config.devtool = 'source-map';
 
   // NOW apply base common configuration (which adds custom SVG, fonts, and babel rules)
   config = applyCommonConfig(config, `dev - ${appName}`, true, customOptions);

@@ -118,7 +118,7 @@ export function applyProdConfig(
   config.optimization.minimize = customOptions.optimization?.minimize ?? false;
 
   // Production specific configurations
-  // config.mode = 'production';
+  config.mode = 'production';
 
   if (customOptions.enableTerser) {
     config.optimization.minimizer = [
