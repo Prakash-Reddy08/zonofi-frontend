@@ -68,7 +68,8 @@ interface useCreateOrderWorkbookProps {
     qty: number,
     sellerWorkspaceId: string,
     customerId: string,
-    actionIntention?: ActionIntention
+    actionIntention?: ActionIntention,
+    priceListId?: string
   ) => void;
   editOrderResponse: any;
   footerRef: React.RefObject<HTMLDivElement>;
@@ -107,6 +108,10 @@ interface useCreateOrderWorkbookProps {
     message: string;
     type: TypeOptions;
   }) => void;
+  selectedPriceList: {
+    id: string;
+    name: string;
+  };
 }
 
 export const useCreateOrderWorkbook = ({
@@ -129,6 +134,7 @@ export const useCreateOrderWorkbook = ({
   onChangePrice,
   replaceUnmappedProductAPIResponse,
   triggerToastMessage,
+  selectedPriceList,
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const tdRef = useRef<HTMLTableCellElement>(null);
@@ -156,13 +162,6 @@ export const useCreateOrderWorkbook = ({
   const [openDiscountForRowIndex, setOpenDiscountForRowIndex] = useState<
     number | null
   >(null);
-  const [selectedPriceList, setSelectedPriceList] = useState<{
-    id: string;
-    name: string;
-  }>({
-    id: '',
-    name: '',
-  });
   const [dropdownState, setDropdownState] = useState<{
     open: boolean;
     rowIndex: number | null;
@@ -286,7 +285,8 @@ export const useCreateOrderWorkbook = ({
         selectedProduct?.productVariants?.[0]?.minOrderQty,
         workspaceId,
         customerId || '',
-        ActionIntention.CREATE
+        ActionIntention.CREATE,
+        selectedPriceList.id
       );
     } else if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
@@ -1182,7 +1182,5 @@ export const useCreateOrderWorkbook = ({
     pvidAddingToCart,
     handleGridWrapperFocus,
     fetchProductsFromAPI,
-    selectedPriceList,
-    setSelectedPriceList,
   };
 };

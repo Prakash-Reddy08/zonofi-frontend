@@ -287,7 +287,6 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
           className="primary-font-regular"
           InputProps={{
             ...params.InputProps,
-            autoFocus: true,
             className: 'primary-font-regular',
           }}
           sx={{
