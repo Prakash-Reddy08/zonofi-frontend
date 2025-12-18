@@ -32,17 +32,15 @@ export const AddCfaScreen: React.FC = () => {
   const [showSearch, setShowSearch] = useState(false);
   const [cfasData, setCfasData] = useState<CfaData[]>([]);
   const [showDivisionModal, setShowDivisionModal] = useState(false);
-  const [currentSelectedCfa, setCurrentSelectedCfa] = useState<
-    SelectedCfa | undefined
-  >();
+  const [currentSelectedCfa, setCurrentSelectedCfa] = useState<SelectedCfa>();
 
   const [fetchCFAsList, fetchCFAsListResponse] = useLazyGetCfaListQuery();
 
   useEffect(() => {
     if (workspace?.id) {
       fetchCFAsList({
-        workspaceId: workspace?.id,
-        ...(searchedKey?.length > 2 && { searchKey: searchedKey }),
+        workspaceId: workspace.id,
+        ...(searchedKey.length > 2 && { searchKey: searchedKey }),
       });
     }
   }, [searchedKey]);
@@ -73,7 +71,7 @@ export const AddCfaScreen: React.FC = () => {
   const assignedCfaCount = useAppSelector((state) =>
     selectedCfas.reduce((count, cfa) => {
       const divisions = getDivisionsByCfaId(state, cfa.id);
-      return divisions && divisions.length > 0 ? count + 1 : count;
+      return divisions?.length ? count + 1 : count;
     }, 0)
   );
 
@@ -103,17 +101,15 @@ export const AddCfaScreen: React.FC = () => {
           search: {
             enabled: showSearch,
             placeholderText: 'Search for CFAs',
-            onSearchAction: () => {
-              setShowSearch(false);
-            },
+            onSearchAction: () => setShowSearch(false),
           },
         }}
-        showSteps={true}
+        showSteps
         stepsProps={{ currentStep: 2 }}
       >
-        <div className="cfas-list__container">
-          {cfasData.map((cfa) => {
-            return (
+        <div className="add-cfa-screen">
+          <div className="cfas-list__container">
+            {cfasData.map((cfa) => (
               <CFACard
                 key={cfa.id}
                 data={cfa}
@@ -121,19 +117,21 @@ export const AddCfaScreen: React.FC = () => {
                 onAssignDivisions={onEditOrAssignPress}
                 onEditPress={onEditOrAssignPress}
               />
-            );
-          })}
-        </div>
-        {assignedCfaCount > 0 && (
-          <div className="bottom-button--container">
-            <CommonButton
-              text={`Assign ${assignedCfaCount} CFA`}
-              onPress={() => {}}
-              buttonStyle="bottom-button--container-view"
-            />
+            ))}
           </div>
-        )}
+
+          {assignedCfaCount > 0 && (
+            <div className="bottom-button--container">
+              <CommonButton
+                text={`Assign ${assignedCfaCount} CFA`}
+                onPress={() => {}}
+                buttonStyle="bottom-button--container-view"
+              />
+            </div>
+          )}
+        </div>
       </ScreenWrapper>
+
       <AssignDivisionModal
         open={showDivisionModal}
         onClose={() => setShowDivisionModal(false)}
