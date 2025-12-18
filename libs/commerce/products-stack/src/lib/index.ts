@@ -15,3 +15,4 @@ export * from './products-upload-history-list/products-upload-history-list';
 export * from './products-table/products-table';
 export * from './product-details-parent-drawer/product-details-parent-drawer';
 export * from './generate-pdf-components';
+export * from './product-add-drawer-v2/components/ProductForm/CategorySelector';

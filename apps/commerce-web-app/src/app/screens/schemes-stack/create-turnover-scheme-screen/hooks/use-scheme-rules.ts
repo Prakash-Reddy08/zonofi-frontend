@@ -7,6 +7,9 @@ export interface SchemeRule {
   id: string;
   ruleType: 'Categories' | 'Product/SKU' | 'Customer Segments';
   selectedValue: string;
+  selectedCategories?: string[]; // For Categories rule type - array of category IDs
+  selectedSegments?: string[]; // For Customer Segments rule type - array of segment IDs
+  selectedProducts?: string[]; // For Product/SKU rule type - array of product variant IDs
 }
 
 export interface SchemeRuleGroup {
@@ -32,6 +35,9 @@ const initialSchemeRulesState: SchemeRulesState = {
           id: uuidv4(),
           ruleType: 'Categories',
           selectedValue: '',
+          selectedCategories: [],
+          selectedSegments: [],
+          selectedProducts: [],
         },
       ],
     },
@@ -87,6 +93,9 @@ export const useSchemeRules = () => {
           id: uuidv4(),
           ruleType: 'Categories',
           selectedValue: '',
+          selectedCategories: [],
+          selectedSegments: [],
+          selectedProducts: [],
         },
       ],
     };
@@ -150,6 +159,8 @@ export const useSchemeRules = () => {
               id: uuidv4(),
               ruleType: 'Categories',
               selectedValue: '',
+              selectedCategories: [],
+              selectedSegments: [],
             },
           ],
         };
