@@ -15,8 +15,10 @@ import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { debounce } from 'lodash';
 import { ChipFilterSection } from '../../types';
 import { getTextFromRange } from '../../helper';
+import { useParams } from 'react-router-dom';
 
 export const useDispatchNoteList = () => {
+  const { customerId } = useParams();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
 
@@ -134,12 +136,6 @@ export const useDispatchNoteList = () => {
       },
     ],
     [appliedDateRange, statusFilters]
-  );
-
-  console.log(
-    'appliedStatus : ',
-    debouncedSearchValue,
-    typeof debouncedSearchValue
   );
 
   return {

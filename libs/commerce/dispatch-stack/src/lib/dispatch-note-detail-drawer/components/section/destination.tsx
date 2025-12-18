@@ -19,8 +19,8 @@ const DestinationDetails = (props: DestinationDetailsProps) => {
           fontStyle: 'semibold',
         }}
       />
-      <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
-        <span style={{ marginBottom: '12px' }}>
+      <div className="dispatch-note-detail-details-con newCon">
+        <div className="flex-coln">
           <HeaderWithIcon
             heading={{ text: 'City', icon: SHARED_SVGS.CityIcon }}
             subHead={[
@@ -29,23 +29,26 @@ const DestinationDetails = (props: DestinationDetailsProps) => {
               },
             ]}
           />
-        </span>
-        <HeaderWithIcon
-          heading={{ text: 'Pincode', icon: SHARED_SVGS.Pincode }}
-          subHead={[
-            {
-              text: dispatchNoteDetails.pincode,
-            },
-          ]}
-        />
-        <HeaderWithIcon
-          heading={{ text: 'Pincode', icon: SHARED_SVGS.Location }}
-          subHead={[
-            {
-              text: dispatchNoteDetails.fullAddress,
-            },
-          ]}
-        />
+
+          <HeaderWithIcon
+            heading={{ text: 'Pincode', icon: SHARED_SVGS.Pincode }}
+            subHead={[
+              {
+                text: dispatchNoteDetails.pincode,
+              },
+            ]}
+          />
+        </div>
+        <div className="flex-coln fullWidth">
+          <HeaderWithIcon
+            heading={{ text: 'Address', icon: SHARED_SVGS.MapIconNew }}
+            subHead={[
+              {
+                text: dispatchNoteDetails.fullAddress,
+              },
+            ]}
+          />
+        </div>
       </div>
     </div>
   );
