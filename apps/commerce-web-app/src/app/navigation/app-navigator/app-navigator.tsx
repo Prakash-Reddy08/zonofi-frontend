@@ -5,6 +5,7 @@ import {
   OrderDetailsScreen,
   SchemesScreen,
   TurnoverSchemesScreen,
+  CreateTurnoverSchemeScreen,
   InvoicesScreen,
   LedgerScreen,
   ProductsScreen,
@@ -387,6 +388,15 @@ export const AppNavigator = () => {
         ].map((path) => ({
           path,
           element: permissionWrapper([], TurnoverSchemesScreen),
+        }))
+      )}
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
+          PRINCIPAL_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], CreateTurnoverSchemeScreen),
         }))
       )}
       {useRoutes(
