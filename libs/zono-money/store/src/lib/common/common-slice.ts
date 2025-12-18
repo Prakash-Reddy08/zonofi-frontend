@@ -89,6 +89,12 @@ export const commonDataSlice = createSlice({
         }
       }
     },
+    updateSelectedItemSingleSelection: (
+      state,
+      action: PayloadAction<string>
+    ) => {
+      state.selectedItemIds = [action.payload];
+    },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     updateSelectedItemsMap: (state, action: PayloadAction<any>) => {
       if (Array.isArray(action.payload)) {
@@ -187,6 +193,7 @@ export const {
   updateIsOnline,
   updateHasDefaultCfas,
   updateHasDefaultDivisions,
+  updateSelectedItemSingleSelection,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
