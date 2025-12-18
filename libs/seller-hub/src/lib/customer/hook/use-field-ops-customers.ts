@@ -31,7 +31,7 @@ import { FIELD_OPS_ROUTES } from '../../constants';
 import { useNotificationToast } from '../../notification';
 import { ChipFilterSection, DisplayNotificationObject } from '../../types';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
-import { customApiQueue } from '../../helper/api-queue';
+import { customApiQueue } from '../../queue/request';
 import { searchComponents } from '../../components/search/search';
 
 export const useFieldOpsCustomers = () => {

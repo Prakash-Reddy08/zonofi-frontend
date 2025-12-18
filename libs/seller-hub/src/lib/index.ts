@@ -23,3 +23,4 @@ export * from './cart';
 export * from './network';
 export * from './modals';
 export * from './map';
+export * from './queue/offline';

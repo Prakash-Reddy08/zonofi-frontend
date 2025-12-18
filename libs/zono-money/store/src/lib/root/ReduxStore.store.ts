@@ -16,6 +16,7 @@ import { fieldOpsSlice } from '../field-ops';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { tripSlice } from '../trip/trip-slice';
 import { configSlice } from '../config/config.slice';
+import { offlineQueueSlice } from '../offline-queue';
 
 const persistConfig = {
   key: `root-${process.env[getConfigValue('APP_ID')]}`,
@@ -34,6 +35,7 @@ const persistConfig = {
     fieldOpsSlice.name,
     tripSlice.name,
     configSlice.name,
+    offlineQueueSlice.name,
   ],
 };
 

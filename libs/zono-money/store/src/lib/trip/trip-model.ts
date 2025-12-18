@@ -74,7 +74,7 @@ export interface TripCheckinRequest {
     checkInLocation: {
       lat: string;
       lng: string;
-      address: string;
+      address?: string;
       pincode?: string;
     };
     tripId: string;

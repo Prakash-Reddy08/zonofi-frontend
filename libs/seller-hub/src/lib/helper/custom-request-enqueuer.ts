@@ -4,7 +4,6 @@ import {
   ProductListResponse,
   ProductsRequest,
 } from '@zonofi/zono-money-store';
-import { customApiQueue } from './api-queue';
 import { RequestPriority } from '../queue/request/request-queue';
 
 /**
