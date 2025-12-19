@@ -93,7 +93,6 @@ const StyledPaper = styled('div')({
   borderRadius: '0.375rem',
   boxShadow:
     '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-  maxHeight: '20rem',
   overflowY: 'auto',
   '&::-webkit-scrollbar': {
     width: '6px',
@@ -219,13 +218,15 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
   useEffect(() => {
     if (priceListResonse.isSuccess) {
       const response = priceListResonse?.data?.pricing || [];
-      const formattedData: PriceListOption[] = response?.map((note) => ({
-        id: note?.code,
-        title: note?.name,
-        subtitle: note?.criteria,
-        date: note?.createdOn,
-        priceListId: note?.priceListId,
-      }));
+      const formattedData: PriceListOption[] = response
+        ?.filter((option) => option.isActive)
+        ?.map((note) => ({
+          id: note?.code,
+          title: note?.name,
+          subtitle: note?.criteria,
+          date: note?.createdOn,
+          priceListId: note?.priceListId,
+        }));
       setOptions(formattedData);
     }
   }, [priceListResonse]);

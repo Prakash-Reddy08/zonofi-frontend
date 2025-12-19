@@ -8,6 +8,7 @@ import {
   CartIconButton,
   useNetworkContext,
   tripModalGroupRef,
+  Avatar,
 } from '@zonofi/seller-hub';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../../assets/pngs';
@@ -171,6 +172,7 @@ export const CustomerProfileScreen: React.FC = () => {
                   </span>
                 </div>
               </div>
+              <Avatar title={customerName} />
             </div>
             <div className="customer-card-separator" />
             <div className="customer-card-more">
