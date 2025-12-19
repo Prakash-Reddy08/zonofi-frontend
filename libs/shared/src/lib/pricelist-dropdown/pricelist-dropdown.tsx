@@ -156,18 +156,22 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
     [priceListReq, selectedPrincipal, screen]
   );
 
-  const filteredOptions = useMemo(() => {
-    if (
-      selectedOption &&
-      searchTerm.toLowerCase() === selectedOption.title.toLowerCase()
-    ) {
-      return options;
+  // const filteredOptions = useMemo(() => {
+  //   if (
+  //     selectedOption &&
+  //     searchTerm.toLowerCase() === selectedOption.title.toLowerCase()
+  //   ) {
+  //     return options;
+  //   }
+  //   return options.filter((option) =>
+  //     option.title.toLowerCase().includes(searchTerm.toLowerCase())
+  //   );
+  // }, [options, searchTerm, selectedOption]);
+  const restoreSelectedValueIfNeeded = () => {
+    if (!searchTerm && selectedOption?.title) {
+      setSearchTerm(selectedOption.title);
     }
-    return options.filter((option) =>
-      option.title.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [options, searchTerm, selectedOption]);
-
+  };
   const handleSelect = (option: PriceListOption | null) => {
     if (option) {
       setSelectedOption({
@@ -193,9 +197,6 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
   }, [selectedOption]);
 
   useEffect(() => {
-    if (priceListResonse.isLoading || priceListResonse.isSuccess) {
-      return;
-    }
     if (isOpen) {
       priceListReq({
         priceListRequest: {
@@ -213,7 +214,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
         },
       });
     }
-  }, [isOpen, selectedPrincipal, priceListResonse, screen]);
+  }, [isOpen, selectedPrincipal, screen]);
 
   useEffect(() => {
     if (priceListResonse.isSuccess) {
@@ -232,10 +233,11 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
   return (
     <StyledAutocomplete
       className={className}
-      options={filteredOptions}
+      options={options}
       getOptionLabel={(option) => option.title}
-      value={filteredOptions.find((opt) => opt.id === selectedOption?.id)}
+      value={options.find((opt) => opt.id === selectedOption?.id)}
       disableClearable
+      filterOptions={(options) => options}
       onChange={(_, newValue) => handleSelect(newValue)}
       inputValue={searchTerm}
       onInputChange={(_, newInputValue, reason) => {
@@ -245,8 +247,13 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
         }
       }}
       open={isOpen}
-      onOpen={() => setIsOpen(true)}
-      onClose={() => setIsOpen(false)}
+      onOpen={() => {
+        setIsOpen(true);
+      }}
+      onClose={() => {
+        setIsOpen(false);
+        restoreSelectedValueIfNeeded();
+      }}
       openOnFocus
       disabled={priceListDisable}
       loading={priceListResonse.isLoading}
@@ -298,7 +305,9 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
       )}
       renderOption={(props, option) => {
         const { key, ...otherProps } = props as any;
-        const isSelected = selectedOption?.id === option.id;
+        const isSelected =
+          selectedOption?.id === option.id ||
+          selectedOption?.id === option.priceListId;
 
         return (
           <li key={option.id} {...otherProps} style={{ padding: 0 }}>
