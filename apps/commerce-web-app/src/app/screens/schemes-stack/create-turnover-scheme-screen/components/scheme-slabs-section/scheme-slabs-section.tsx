@@ -83,20 +83,6 @@ export const SchemeSlabsSection = forwardRef<
       rewardType: '',
       isRewardDropdownOpen: false,
     },
-    {
-      id: '2',
-      amount: '',
-      reward: '',
-      rewardType: '',
-      isRewardDropdownOpen: false,
-    },
-    {
-      id: '3',
-      amount: '',
-      reward: '',
-      rewardType: '',
-      isRewardDropdownOpen: false,
-    },
   ]);
   const dropdownRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [dropdownPositions, setDropdownPositions] = useState<{

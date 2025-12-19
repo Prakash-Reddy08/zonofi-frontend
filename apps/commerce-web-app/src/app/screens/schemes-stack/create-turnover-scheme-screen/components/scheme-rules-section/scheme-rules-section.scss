@@ -32,10 +32,24 @@
   &-header {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     padding: 8px 0;
     border-radius: 8px 8px 0 0;
     width: 100%;
+
+    &-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+  }
+
+  &-operator-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   &-content {
@@ -97,31 +111,6 @@
   padding: 6px;
 }
 
-.scheme-rule-divider-container {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  margin: 12px 0;
-}
-
-.scheme-rule-divider {
-  height: 1px;
-  width: 100%;
-  background-color: #d9d9d9;
-  position: absolute;
-  left: 0;
-  right: 0;
-}
-
-.scheme-rule-operator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  z-index: 1;
-  margin: 0 auto;
-}
 
 .scheme-rule-group-divider-container {
   position: relative;

@@ -147,18 +147,54 @@ export const SchemeRulesSection = forwardRef<
                   fontStyle="semibold"
                   style={{ flex: 1, lineHeight: '20px' }}
                 />
-                {schemeRulesState.ruleGroups.length > 1 && (
-                  <SHARED_SVGS.DeleteIcon
-                    color="#DD360C"
-                    style={{
-                      cursor: 'pointer',
-                      width: '20px',
-                      height: '20px',
-                      marginLeft: 'auto',
-                    }}
-                    onClick={() => deleteRuleGroup(group.id)}
-                  />
-                )}
+                <div className="scheme-rule-group-header-right">
+                  <div className="scheme-rule-group-operator-header">
+                    <ZoSelect
+                      title=""
+                      value={group.groupOperator}
+                      options={[
+                        { label: 'ANY', value: 'ANY' },
+                        { label: 'ALL', value: 'ALL' },
+                      ]}
+                      placeholder=""
+                      onSelectValue={(selectedValue) => {
+                        updateGroupOperator(
+                          group.id,
+                          selectedValue as 'ANY' | 'ALL'
+                        );
+                      }}
+                      selectInputStyle={{
+                        fontSize: '12px',
+                        fontFamily: 'Segoe-UI-SemiBold',
+                        paddingRight: '0px',
+                        border: 'none',
+                      }}
+                      customInputStyle={{
+                        width: '84px',
+                        height: '32px',
+                        backgroundColor: '#CEEAF9',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        paddingRight: '0px',
+                        border: 'none',
+                        borderColor: 'transparent',
+                      }}
+                      fontSize={12}
+                      required={true}
+                    />
+                  </div>
+                  {schemeRulesState.ruleGroups.length > 1 && (
+                    <SHARED_SVGS.DeleteIcon
+                      color="#DD360C"
+                      style={{
+                        cursor: 'pointer',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                      onClick={() => deleteRuleGroup(group.id)}
+                    />
+                  )}
+                </div>
               </div>
 
               <div className="scheme-rule-group-content">
@@ -325,48 +361,6 @@ export const SchemeRulesSection = forwardRef<
                                 </div>
                               )}
                             </Draggable>
-
-                            {ruleIndex < group.rules.length - 1 && (
-                              <div className="scheme-rule-divider-container">
-                                <div className="scheme-rule-divider" />
-                                <div className="scheme-rule-operator">
-                                  <ZoSelect
-                                    title=""
-                                    value={group.groupOperator}
-                                    options={[
-                                      { label: 'AND', value: 'AND' },
-                                      { label: 'OR', value: 'OR' },
-                                    ]}
-                                    placeholder=""
-                                    onSelectValue={(selectedValue) => {
-                                      updateGroupOperator(
-                                        group.id,
-                                        ruleIndex,
-                                        selectedValue as 'AND' | 'OR'
-                                      );
-                                    }}
-                                    selectInputStyle={{
-                                      fontSize: '12px',
-                                      fontFamily: 'Segoe-UI-SemiBold',
-                                      paddingRight: '0px',
-                                      border: 'none',
-                                    }}
-                                    customInputStyle={{
-                                      width: '70px',
-                                      height: '36px',
-                                      backgroundColor: '#CEEAF9',
-                                      borderRadius: '4px',
-                                      fontSize: '12px',
-                                      paddingRight: '0px',
-                                      border: 'none',
-                                      borderColor: 'transparent',
-                                    }}
-                                    fontSize={12}
-                                    required={true}
-                                  />
-                                </div>
-                              </div>
-                            )}
                           </React.Fragment>
                         ))}
                         {provided.placeholder}
@@ -413,16 +407,16 @@ export const SchemeRulesSection = forwardRef<
                 <div className="scheme-rule-group-operator">
                   <ZoSelect
                     title=""
-                    value={schemeRulesState.groupOperators[groupIndex] || 'OR'}
+                    value={schemeRulesState.groupOperators[groupIndex] || 'ANY'}
                     options={[
-                      { label: 'OR', value: 'OR' },
-                      { label: 'AND', value: 'AND' },
+                      { label: 'ANY', value: 'ANY' },
+                      { label: 'ALL', value: 'ALL' },
                     ]}
                     placeholder=""
                     onSelectValue={(selectedValue) => {
                       updateGroupOperatorBetweenGroups(
                         groupIndex,
-                        selectedValue as 'AND' | 'OR'
+                        selectedValue as 'ANY' | 'ALL'
                       );
                     }}
                     selectInputStyle={{

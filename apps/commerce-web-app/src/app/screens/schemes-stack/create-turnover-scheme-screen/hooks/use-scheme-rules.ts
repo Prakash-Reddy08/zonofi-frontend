@@ -16,12 +16,12 @@ export interface SchemeRuleGroup {
   id: string;
   name: string;
   rules: SchemeRule[];
-  groupOperator: 'AND' | 'OR';
+  groupOperator: 'ANY' | 'ALL';
 }
 
 export interface SchemeRulesState {
   ruleGroups: SchemeRuleGroup[];
-  groupOperators: ('AND' | 'OR')[]; // Operators between groups
+  groupOperators: ('ANY' | 'ALL')[]; // Operators between groups
 }
 
 const initialSchemeRulesState: SchemeRulesState = {
@@ -29,7 +29,7 @@ const initialSchemeRulesState: SchemeRulesState = {
     {
       id: uuidv4(),
       name: 'Rule Group 1',
-      groupOperator: 'OR',
+      groupOperator: 'ANY',
       rules: [
         {
           id: uuidv4(),
@@ -87,7 +87,7 @@ export const useSchemeRules = () => {
     const newGroup: SchemeRuleGroup = {
       id: uuidv4(),
       name: `Rule Group ${schemeRulesState.ruleGroups.length + 1}`,
-      groupOperator: 'OR',
+      groupOperator: 'ANY',
       rules: [
         {
           id: uuidv4(),
@@ -99,9 +99,9 @@ export const useSchemeRules = () => {
         },
       ],
     };
-    const newOperators: ('AND' | 'OR')[] = [
+    const newOperators: ('ANY' | 'ALL')[] = [
       ...schemeRulesState.groupOperators,
-      'OR',
+      'ANY',
     ];
     setSchemeRulesState((prev) => ({
       ...prev,
@@ -138,7 +138,7 @@ export const useSchemeRules = () => {
 
   const updateGroupOperatorBetweenGroups = (
     groupIndex: number,
-    operator: 'AND' | 'OR'
+    operator: 'ANY' | 'ALL'
   ) => {
     const updatedOperators = [...schemeRulesState.groupOperators];
     updatedOperators[groupIndex] = operator;
@@ -207,24 +207,11 @@ export const useSchemeRules = () => {
     onChange('ruleGroups', updatedGroups);
   };
 
-  const updateGroupOperator = (
-    groupId: string,
-    ruleIndex: number,
-    operator: 'AND' | 'OR'
-  ) => {
+  const updateGroupOperator = (groupId: string, operator: 'ANY' | 'ALL') => {
     const updatedGroups = schemeRulesState.ruleGroups.map((group) => {
       if (group.id === groupId) {
-        // Update the operator for the rule at the specified index
-        // The operator is between this rule and the next one
-        const updatedRules = group.rules.map((rule, index) => {
-          if (index === ruleIndex) {
-            return rule; // The operator belongs to this rule position
-          }
-          return rule;
-        });
         return {
           ...group,
-          rules: updatedRules,
           groupOperator: operator,
         };
       }

@@ -317,7 +317,12 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             secondary={{
               text: 'Save',
               onClick: handleSave,
-              styles: { padding: '12px 32px', width: 194 },
+              styles: {
+                padding: '12px 32px',
+                width: 194,
+                backgroundColor: '#32A7E8',
+                color: '#fff',
+              },
               font: 'semibold',
               borderRadius: '4px',
               disabled: !isFormValid(),
@@ -325,7 +330,14 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             primary={{
               text: 'Cancel',
               onClick: handleCancel,
-              styles: { padding: '12px 16px', width: 194 },
+              styles: {
+                padding: '12px 16px',
+                width: 194,
+                borderRadius: '4px',
+                border: '1px solid #32A7E8',
+                backgroundColor: 'transparent',
+                color: '#32A7E8',
+              },
               font: 'semibold',
               borderRadius: '4px',
             }}
@@ -444,7 +456,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                       onChange={(val) => {
                         handleChange('fromDate', val);
                       }}
-                      isRequired={true}
+                      isRequired={false}
                       value={schemeData.fromDate ?? ''}
                       placeholder="DD/MM/YYYY"
                       endAdornment={getImageIcon(
@@ -455,6 +467,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                       height={38}
                       inputFieldProps={{ padding: '8px 10px' }}
                       dateFeildStyleProps={{ padding: '8px 10px' }}
+                      hideLabelWhenValueOrOpen={true}
                     />
                   </div>
                   <div className="form-field">
@@ -471,7 +484,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                           : undefined
                       }
                       height={38}
-                      isRequired={true}
+                      isRequired={false}
                       value={schemeData.toDate ?? ''}
                       placeholder="DD/MM/YYYY"
                       endAdornment={getImageIcon(
@@ -481,6 +494,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                       )}
                       inputFieldProps={{ padding: '8px 10px' }}
                       dateFeildStyleProps={{ padding: '8px 10px' }}
+                      hideLabelWhenValueOrOpen={true}
                     />
                   </div>
                 </div>
