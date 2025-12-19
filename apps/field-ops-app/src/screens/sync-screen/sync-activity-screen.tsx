@@ -1,5 +1,69 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ScreenWrapper } from '../layout';
+import {
+  CommonButton,
+  hydrateOfflineQueue,
+  NetworkStatus,
+  offlineQueue,
+  SyncActivityCustomerCard,
+  SyncActivityCustomerCardProps,
+  syncOfflineQueue,
+  useNetworkContext,
+} from '@zonofi/seller-hub';
+import './sync-activity.scss';
+import { getSyncingStatus, useAppSelector } from '@zonofi/zono-money-store';
+
+type SyncItem = Record<string, SyncActivityCustomerCardProps>;
 
 export const SyncActivityScreen: React.FC = () => {
-  return <div>SyncActivityScreen</div>;
+  const [syncItems, setSyncItems] = useState<SyncItem>({});
+  const { networkStatus: isOnline } = useNetworkContext();
+  const syncingStatus = useAppSelector(getSyncingStatus);
+
+  const getQueueItems = useCallback(async () => {
+    hydrateOfflineQueue();
+    const items = offlineQueue.getSnapshot();
+    const newSyncItems: SyncItem = items.reduce((acc, item) => {
+      const { customerMetadata: customer, ...task } = item;
+      const customerId = customer.customerId;
+      if (!acc[customerId]) acc[customerId] = { customer, tasks: [] };
+      acc[customerId].tasks.push(task);
+      return acc;
+    }, {});
+    setSyncItems(newSyncItems);
+  }, [syncingStatus]);
+
+  useEffect(() => {
+    getQueueItems();
+  }, [getQueueItems]);
+
+  return (
+    <ScreenWrapper
+      headerProps={{
+        title: 'Sync Pending Activities',
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+        ],
+      }}
+      childrenClassName="sync-activity-wrapper"
+    >
+      <div className="sync-offline-activity">
+        {Object.values(syncItems).map((item) => (
+          <SyncActivityCustomerCard key={item.customer.customerId} {...item} />
+        ))}
+      </div>
+      {isOnline && (
+        <div className="sync-btn">
+          <CommonButton
+            text={'Sync All Activities'}
+            onPress={() => syncOfflineQueue()}
+            loading={syncingStatus}
+          />
+        </div>
+      )}
+    </ScreenWrapper>
+  );
 };

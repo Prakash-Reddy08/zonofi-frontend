@@ -19,6 +19,8 @@ import {
   removeItemFromCart,
   updateItemInCart,
   getCurrentCustomer,
+  OfflineTaskType,
+  CustomerCart,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { FilterConfig, useLoadAllApiData } from '../../hooks';
@@ -31,11 +33,7 @@ import {
   PriceUpdatedProduct,
   ProductPriceUpdateMap,
 } from '../../types';
-import {
-  OfflineOrderRequest,
-  OfflineTaskType,
-  triggerTask,
-} from '../../queue/offline';
+import { triggerTask } from '../../queue/offline';
 import { useNetworkContext } from '../../network';
 
 export const useCustomerProductListForCart = () => {
@@ -268,9 +266,11 @@ export const useCustomerProductListForCart = () => {
       minOrderQty: product?.minOrderQty || 1,
     };
     lastActionRef.current = 'updateOrRemove';
-    const payload: OfflineOrderRequest = {
+    const payload: CustomerCart = {
       lines: [line],
       doCheckout: !isOnline,
+      customerName: currentCustomer?.customerName ?? '',
+      companyName: currentCustomer?.customerName ?? '',
     };
 
     triggerTask(isOnline, {

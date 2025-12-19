@@ -1,9 +1,9 @@
-import { OfflineCurrentCustomerMetadata } from '@zonofi/zono-money-store';
 import {
+  OfflineCurrentCustomerMetadata,
   OfflineTaskPayloadMap,
   OfflineTaskResultMap,
   OfflineTaskType,
-} from './types';
+} from '@zonofi/zono-money-store';
 import { getTaskHandler } from './task-registry';
 import { offlineQueue } from './offline-queue';
 

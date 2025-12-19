@@ -5,14 +5,12 @@ import { RootState } from '../root/root-types';
 export const OFFLINE_QUEUE_FEATURE_KEY = 'offlineQueue';
 
 interface OfflineQueueState {
-  length: number;
   syncing: boolean;
   error?: string;
   currentCustomer?: OfflineCurrentCustomerMetadata;
 }
 
 const initialState: OfflineQueueState = {
-  length: 0,
   syncing: false,
 };
 
@@ -20,9 +18,6 @@ export const offlineQueueSlice = createSlice({
   name: 'offlineQueue',
   initialState,
   reducers: {
-    setLength(state, action: PayloadAction<number>) {
-      state.length = action.payload;
-    },
     syncStart(state) {
       state.syncing = true;
       state.error = undefined;
@@ -45,13 +40,8 @@ export const offlineQueueSlice = createSlice({
 
 export const offlineQueueReducer = offlineQueueSlice.reducer;
 
-export const {
-  setLength,
-  syncStart,
-  syncSuccess,
-  syncError,
-  updateCurrentCustomer,
-} = offlineQueueSlice.actions;
+export const { syncStart, syncSuccess, syncError, updateCurrentCustomer } =
+  offlineQueueSlice.actions;
 
 export const getOfflineQueueState = (rootState: RootState): OfflineQueueState =>
   rootState[OFFLINE_QUEUE_FEATURE_KEY];
@@ -61,7 +51,7 @@ export const getCurrentCustomer = createSelector(
   (state) => state.currentCustomer
 );
 
-export const getOfflineQueueLength = createSelector(
+export const getSyncingStatus = createSelector(
   getOfflineQueueState,
-  (state) => state.length
+  (state) => state.syncing
 );

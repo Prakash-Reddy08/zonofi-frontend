@@ -1,6 +1,5 @@
 import {
   dispatch,
-  setLength,
   syncError,
   syncStart,
   syncSuccess,
@@ -9,7 +8,6 @@ import { offlineQueue } from './offline-queue';
 
 export const hydrateOfflineQueue = async () => {
   await offlineQueue.hydrate();
-  dispatch(setLength(offlineQueue.getSnapshot().length));
 };
 
 export const syncOfflineQueue = async () => {
@@ -17,10 +15,10 @@ export const syncOfflineQueue = async () => {
 
   try {
     await offlineQueue.sync();
-    dispatch(setLength(0));
+    await hydrateOfflineQueue();
     dispatch(syncSuccess());
   } catch (e: any) {
-    dispatch(setLength(offlineQueue.getSnapshot().length));
+    await hydrateOfflineQueue();
     dispatch(syncError(e.message));
     throw e;
   }

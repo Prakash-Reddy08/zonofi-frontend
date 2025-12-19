@@ -7,13 +7,11 @@ import {
   store,
   TripCheckinRequest,
   TripCheckoutRequest,
-} from '@zonofi/zono-money-store';
-import {
-  OfflineCheckInRequest,
   OfflineCheckOutRequest,
   OfflineExecutionContext,
-  OfflineOrderRequest,
-} from '../queue/offline/types';
+  TripCheckInLocation,
+  CustomerCart,
+} from '@zonofi/zono-money-store';
 import { isNull } from 'lodash';
 
 const getCommonValues = () => {
@@ -25,10 +23,9 @@ const getCommonValues = () => {
 };
 
 export const convertCheckInPayload = (
-  payload: OfflineCheckInRequest,
+  payload: TripCheckInLocation,
   customerId: string
 ): TripCheckinRequest => {
-  const { location } = payload;
   const { workspaceId, teamMemberId, tripId } = getCommonValues();
   const { beatPlanScheduleCustomerId, beatPlanScheduleRouteId } =
     getBeatPlanScheduleIds(store.getState());
@@ -40,7 +37,7 @@ export const convertCheckInPayload = (
     body: {
       teamMemberId,
       customer_Id: customerId,
-      checkInLocation: { ...location },
+      checkInLocation: { ...payload },
       tripId,
       beatPlanScheduleRouteId: isNull(beatPlanScheduleRouteId)
         ? ''
@@ -59,7 +56,7 @@ export const convertCheckOutPayload = (
 ): TripCheckoutRequest => {
   const { workspaceId, teamMemberId } = getCommonValues();
 
-  const visitId = payload.checkInId ?? ctx.checkInId ?? '';
+  const visitId = (payload.checkInId || ctx.checkInId) ?? '';
 
   return {
     params: {
@@ -74,7 +71,7 @@ export const convertCheckOutPayload = (
 };
 
 export const convertOrderPayload = (
-  payload: OfflineOrderRequest,
+  payload: CustomerCart,
   customerId: string
 ): AddItemToActiveOrderRequest => {
   const { lines } = payload;
@@ -82,10 +79,10 @@ export const convertOrderPayload = (
   return {
     customerId: customerId,
     sellerWorkspaceId: workspaceId,
-    lines: lines.map(({ productVariantId, quantity }) => ({
+    lines: lines.map(({ productVariantId, quantity = 0 }) => ({
       productVariantId,
-      quantity: quantity ?? 0,
-      operator: 'add',
+      quantity,
+      ...(quantity !== 0 ? { operator: 'add' } : {}),
     })),
   };
 };

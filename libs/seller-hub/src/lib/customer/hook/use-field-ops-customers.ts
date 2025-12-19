@@ -24,6 +24,8 @@ import {
   clearSelectedItemIds,
   getSearchKey,
   getAvailableCustomersCount,
+  updateBeatPlanScheduleIds,
+  updateCurrentCustomer,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -104,12 +106,14 @@ export const useFieldOpsCustomers = () => {
     }
   }, [selectedTab, dateRangeSelection]);
 
-  const onClickCustomer = (
-    customerId: string,
-    customerName: string,
-    companyName: string,
-    mobile?: string
-  ) => {
+  const onClickCustomer = ({
+    id: customerId,
+    name: customerName,
+    companyName,
+    phone,
+    beatPlanScheduleCustomerId,
+    beatPlanScheduleRouteId,
+  }: FieldOpsCustomerListData) => {
     customApiQueue.cancelTaskById(customerId);
     fetchProfileHighPriority(customerId)
       .then(() => {
@@ -131,11 +135,24 @@ export const useFieldOpsCustomers = () => {
         customerId: customerId,
         customerName: customerName,
         companyName: companyName,
-        ...(mobile && { mobile: mobile }),
+        ...(phone && { mobile: phone }),
+      })
+    );
+    dispatch(
+      updateBeatPlanScheduleIds({
+        beatPlanScheduleCustomerId,
+        beatPlanScheduleRouteId,
       })
     );
     navigate(
       `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
+    );
+    dispatch(
+      updateCurrentCustomer({
+        customerId,
+        customerName: companyName ?? customerName,
+        phone,
+      })
     );
   };
 
@@ -401,6 +418,13 @@ export const useFieldOpsCustomers = () => {
     completed,
     availableCustomersCount,
   ]);
+
+  const onCustomerSelect = (
+    customerId: string,
+    customerName: string,
+    companyName: string,
+    mobile?: string
+  ) => {};
 
   return {
     showCalender,

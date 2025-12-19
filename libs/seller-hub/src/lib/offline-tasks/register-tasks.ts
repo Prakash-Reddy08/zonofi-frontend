@@ -1,6 +1,10 @@
-import { dispatch, OrderApi, tripApi } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  OfflineTaskType,
+  OrderApi,
+  tripApi,
+} from '@zonofi/zono-money-store';
 import { registerTask, TaskHandler } from '../queue/offline/task-registry';
-import { OfflineTaskType } from '../queue/offline/types';
 import {
   convertCheckInPayload,
   convertCheckOutPayload,

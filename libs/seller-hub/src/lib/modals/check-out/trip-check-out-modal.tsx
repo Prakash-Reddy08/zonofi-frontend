@@ -11,10 +11,11 @@ import {
   showToast,
   updateCheckInInfo,
   useAppSelector,
+  OfflineTaskType,
 } from '@zonofi/zono-money-store';
 import { useState } from 'react';
 import { useNetworkContext } from '../../network';
-import { OfflineTaskType, triggerTask } from '../../queue/offline';
+import { triggerTask } from '../../queue/offline';
 
 interface TripCheckOutModalProps {
   open: boolean;

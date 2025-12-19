@@ -1,10 +1,10 @@
 import {
   OfflineExecutionContext,
-  OfflineTaskMeta,
   OfflineTaskPayloadMap,
   OfflineTaskResultMap,
   OfflineTaskType,
-} from './types';
+} from '@zonofi/zono-money-store';
+import { OfflineTaskMeta } from './types';
 
 export type TaskHandler<T extends OfflineTaskType> = (
   payload: OfflineTaskPayloadMap[T],
@@ -21,7 +21,7 @@ export function registerTask<T extends OfflineTaskType>(
   registry.set(type, handler);
 }
 
-export function getTaskHandler<T extends OfflineTaskType, Ctx>(
+export function getTaskHandler<T extends OfflineTaskType>(
   type: T
 ): TaskHandler<T> {
   const handler = registry.get(type);

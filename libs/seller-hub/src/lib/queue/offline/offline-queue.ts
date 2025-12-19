@@ -1,12 +1,14 @@
 import { loadQueue, saveQueue } from './offline-queue.storage';
 import { getTaskHandler } from './task-registry';
 import {
+  OfflineCurrentCustomerMetadata,
   PersistedTask,
   OfflineTaskType,
   OfflineExecutionContext,
   OfflineTaskPayloadMap,
-} from './types';
-import { OfflineCurrentCustomerMetadata } from '@zonofi/zono-money-store';
+} from '@zonofi/zono-money-store';
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 class OfflineQueue {
   private queue: PersistedTask[] = [];
@@ -69,10 +71,7 @@ class OfflineQueue {
       const task = this.queue[0];
 
       try {
-        const handler = getTaskHandler<
-          typeof task.type,
-          OfflineExecutionContext
-        >(task.type);
+        const handler = getTaskHandler<typeof task.type>(task.type);
 
         const meta = {
           id: task.id,
@@ -84,6 +83,8 @@ class OfflineQueue {
 
         this.queue.shift();
         await this.persist();
+        const delay = Math.min(1000 * 2 ** task.retries, 5000);
+        await sleep(delay);
       } catch (e) {
         task.retries += 1;
         await this.persist();
@@ -99,6 +100,10 @@ class OfflineQueue {
 
   getSnapshot() {
     return [...this.queue];
+  }
+
+  getSize() {
+    return this.queue.length;
   }
 
   private async persist() {

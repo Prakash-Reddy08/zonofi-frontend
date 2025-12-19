@@ -46,14 +46,10 @@ export function useCustomerProfileFetcher() {
     );
 
   const fetchCatalogListLowPriority = (payload: ProductsRequest) =>
-    enqueueCatalogList(payload, RequestPriority.LOW, payload.params.customerId);
+    enqueueCatalogList(payload, RequestPriority.LOW);
 
   const fetchCatalogListHighPriority = (payload: ProductsRequest) =>
-    enqueueCatalogList(
-      payload,
-      RequestPriority.HIGH,
-      payload.params.customerId
-    );
+    enqueueCatalogList(payload, RequestPriority.HIGH);
 
   return {
     fetchProfileHighPriority,

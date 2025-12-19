@@ -17,6 +17,8 @@ import {
   useAddItemToActiveOrderMutation,
   useAppSelector,
   useCheckoutOrdersMutation,
+  OfflineTaskType,
+  CustomerCart,
 } from '@zonofi/zono-money-store';
 import './offline-cart-screen-content.scss';
 import { SVGS } from '../../assets';
@@ -27,11 +29,7 @@ import { useEffect, useMemo } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNetworkContext } from '../../network';
 import { CartSyncAndCheckout } from '../cart-footer-button/cart-sync-and-checkout';
-import {
-  OfflineOrderRequest,
-  OfflineTaskType,
-  triggerTask,
-} from '../../queue/offline';
+import { triggerTask } from '../../queue/offline';
 
 export const OfflineCartScreenContent: React.FC = () => {
   const navigate = useNavigate();
@@ -58,7 +56,7 @@ export const OfflineCartScreenContent: React.FC = () => {
       (i) => i?.productVariantId === productVariant?.productVariantId
     )?.[0];
 
-    const payload: OfflineOrderRequest = {
+    const payload: CustomerCart = {
       lines: [
         {
           ...oldData,
@@ -67,6 +65,8 @@ export const OfflineCartScreenContent: React.FC = () => {
         },
       ],
       doCheckout: !isOnline,
+      customerName: currentCustomer?.customerName || '',
+      companyName: currentCustomer?.customerName || '',
     };
     triggerTask(isOnline, {
       type: OfflineTaskType.PLACE_ORDER,

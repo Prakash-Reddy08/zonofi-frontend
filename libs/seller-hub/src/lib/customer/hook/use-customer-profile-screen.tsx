@@ -15,7 +15,6 @@ import {
   getClockInInfo,
   getExtraDetails,
   OfflineEvent,
-  updateCurrentCustomer,
   updateCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -87,15 +86,6 @@ export const useCustomerProfileScreen = () => {
     fetchProfileHighPriority(customerId)
       .then((data) => {
         setCustomerProfileData(data);
-        const customer = data.data?.[0];
-        if (customer)
-          dispatch(
-            updateCurrentCustomer({
-              customerId: customer.customerId,
-              customerName: customer.customerName,
-              phone: customer.phone,
-            })
-          );
       })
       .catch((err) => {
         console.error('Error fetching customer profile (screen open): ', err);

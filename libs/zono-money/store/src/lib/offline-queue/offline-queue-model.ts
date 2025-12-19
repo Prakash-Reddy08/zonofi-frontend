@@ -1,5 +1,44 @@
+import { CustomerCart } from '../order';
+import { TripCheckInLocation, TripVisitResponse } from '../trip';
+
 export interface OfflineCurrentCustomerMetadata {
   customerId: string;
   customerName: string;
   phone: string;
 }
+
+export enum OfflineTaskType {
+  CHECK_IN = 'CHECK_IN',
+  CHECK_OUT = 'CHECK_OUT',
+  PLACE_ORDER = 'PLACE_ORDER',
+}
+
+export interface OfflineCheckOutRequest {
+  checkInId?: string;
+}
+
+export interface OfflineTaskPayloadMap {
+  [OfflineTaskType.CHECK_IN]: TripCheckInLocation;
+  [OfflineTaskType.CHECK_OUT]: OfflineCheckOutRequest;
+  [OfflineTaskType.PLACE_ORDER]: CustomerCart;
+}
+
+export interface OfflineTaskResultMap {
+  [OfflineTaskType.CHECK_IN]: TripVisitResponse;
+  [OfflineTaskType.CHECK_OUT]: void;
+  [OfflineTaskType.PLACE_ORDER]: void;
+}
+
+export interface OfflineExecutionContext {
+  checkInId?: string;
+}
+
+export type PersistedTask<T extends OfflineTaskType = OfflineTaskType> = {
+  id: string;
+  type: T;
+  entityKey?: string;
+  payload: OfflineTaskPayloadMap[T];
+  customerMetadata?: OfflineCurrentCustomerMetadata;
+  retries: number;
+  timestamp: number;
+};

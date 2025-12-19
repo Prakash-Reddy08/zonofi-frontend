@@ -14,6 +14,7 @@ import {
   VirtualizedList,
   ChipFilters,
   useNetworkContext,
+  offlineQueue,
 } from '@zonofi/seller-hub';
 import {
   allCustomerCatalogDownloadStatus,
@@ -22,9 +23,7 @@ import {
   dispatch,
   FieldOpsCustomerListData,
   getCustomerProfileSyncStatusForCustomer,
-  getOfflineQueueLength,
   getSelectedItemIds,
-  updateBeatPlanScheduleIds,
   updateIsSelectedAll,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -41,7 +40,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
-  const activityCount = useAppSelector(getOfflineQueueLength);
+  const activityCount = useMemo(() => offlineQueue.getSize(), []);
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
   );
@@ -179,26 +178,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                   activity: customer?.activity,
                 }}
                 onCheckboxToggle={onSelectItem}
-                onCustomerSelect={(
-                  customerId,
-                  customerName,
-                  companyName,
-                  mobile
-                ) => {
-                  onClickCustomer?.(
-                    customerId,
-                    customerName,
-                    companyName,
-                    mobile
-                  );
-                  dispatch(
-                    updateBeatPlanScheduleIds({
-                      beatPlanScheduleCustomerId:
-                        customer.beatPlanScheduleCustomerId,
-                      beatPlanScheduleRouteId: customer.beatPlanScheduleRouteId,
-                    })
-                  );
-                }}
+                onCustomerSelect={() => onClickCustomer(customer)}
                 isFirst={index === 0}
                 isLast={index === fieldOpsCustomer.length - 1}
                 titleKey="customerName"

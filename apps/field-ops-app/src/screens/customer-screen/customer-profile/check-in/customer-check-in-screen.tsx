@@ -5,7 +5,6 @@ import {
   NetworkStatus,
   triggerTask,
   useCurrentLocation,
-  OfflineTaskType,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import './customer-check-in-screen.scss';
@@ -20,6 +19,7 @@ import {
   TripVisitResponse,
   updateCheckInInfo,
   useAppSelector,
+  OfflineTaskType,
 } from '@zonofi/zono-money-store';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -42,8 +42,8 @@ export const CustomerCheckInScreen: React.FC = () => {
 
   const onCheckInSuccess = (data: CheckInInfo) => {
     dispatch(updateCheckInInfo(data));
-    navigate(-1);
     setTimeout(() => {
+      navigate(-1);
       dispatch(
         showToast({
           message: 'Check-In Successful',
@@ -65,7 +65,7 @@ export const CustomerCheckInScreen: React.FC = () => {
     };
     await triggerTask(isOnline, {
       type: OfflineTaskType.CHECK_IN,
-      payload: { location },
+      payload: location,
       customer: currentCustomer,
       onSuccess: (data: TripVisitResponse) =>
         onCheckInSuccess({
