@@ -1,4 +1,6 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { OfflineCurrentCustomerMetadata } from './offline-queue-model';
+import { RootState } from '../root/root-types';
 
 export const OFFLINE_QUEUE_FEATURE_KEY = 'offlineQueue';
 
@@ -6,6 +8,7 @@ interface OfflineQueueState {
   length: number;
   syncing: boolean;
   error?: string;
+  currentCustomer?: OfflineCurrentCustomerMetadata;
 }
 
 const initialState: OfflineQueueState = {
@@ -31,10 +34,29 @@ export const offlineQueueSlice = createSlice({
       state.syncing = false;
       state.error = action.payload;
     },
+    updateCurrentCustomer(
+      state,
+      action: PayloadAction<OfflineCurrentCustomerMetadata>
+    ) {
+      state.currentCustomer = action.payload;
+    },
   },
 });
 
-export const { setLength, syncStart, syncSuccess, syncError } =
-  offlineQueueSlice.actions;
+export const offlineQueueReducer = offlineQueueSlice.reducer;
 
-export default offlineQueueSlice.reducer;
+export const {
+  setLength,
+  syncStart,
+  syncSuccess,
+  syncError,
+  updateCurrentCustomer,
+} = offlineQueueSlice.actions;
+
+export const getOfflineQueueState = (rootState: RootState): OfflineQueueState =>
+  rootState[OFFLINE_QUEUE_FEATURE_KEY];
+
+export const getCurrentCustomer = createSelector(
+  getOfflineQueueState,
+  (state) => state.currentCustomer
+);

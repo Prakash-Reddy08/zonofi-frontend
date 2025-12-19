@@ -1,4 +1,8 @@
-import { ActiveOrderLine } from '@zonofi/zono-money-store';
+import {
+  ActiveOrderLine,
+  OfflineCurrentCustomerMetadata,
+  TripVisitResponse,
+} from '@zonofi/zono-money-store';
 
 export enum OfflineTaskType {
   CHECK_IN = 'CHECK_IN',
@@ -20,6 +24,7 @@ export interface OfflineOrderRequest {
   orderId?: number;
   tax?: number;
   lines: ActiveOrderLine[];
+  doCheckout?: boolean;
 }
 
 export interface OfflineTaskPayloadMap {
@@ -28,15 +33,14 @@ export interface OfflineTaskPayloadMap {
   [OfflineTaskType.PLACE_ORDER]: OfflineOrderRequest;
 }
 
-export interface OfflineExecutionContext {
-  checkInId?: string;
+export interface OfflineTaskResultMap {
+  [OfflineTaskType.CHECK_IN]: TripVisitResponse;
+  [OfflineTaskType.CHECK_OUT]: void;
+  [OfflineTaskType.PLACE_ORDER]: void;
 }
 
-export interface TaskCustomerMetaData {
-  customerId: string;
-  customerName: string;
-  phone: string;
-  customerCode: string;
+export interface OfflineExecutionContext {
+  checkInId?: string;
 }
 
 export type PersistedTask<T extends OfflineTaskType = OfflineTaskType> = {
@@ -44,7 +48,7 @@ export type PersistedTask<T extends OfflineTaskType = OfflineTaskType> = {
   type: T;
   entityKey?: string;
   payload: OfflineTaskPayloadMap[T];
-  customerMetadata?: TaskCustomerMetaData;
+  customerMetadata?: OfflineCurrentCustomerMetadata;
   retries: number;
   timestamp: number;
 };
@@ -54,7 +58,8 @@ export interface PersistedOfflineQueue {
   context: Record<string, any>;
 }
 
-export interface OfflineTaskMeta extends Partial<TaskCustomerMetaData> {
+export interface OfflineTaskMeta
+  extends Partial<OfflineCurrentCustomerMetadata> {
   id: string;
   timestamp: number;
 }

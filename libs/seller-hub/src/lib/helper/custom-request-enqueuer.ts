@@ -5,6 +5,7 @@ import {
   ProductsRequest,
 } from '@zonofi/zono-money-store';
 import { RequestPriority } from '../queue/request/request-queue';
+import { customApiQueue } from '../queue/request';
 
 /**
  * Wraps the RTK mutation call inside the queue.

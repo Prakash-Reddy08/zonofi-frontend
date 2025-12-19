@@ -16,9 +16,11 @@ const checkInHandler: TaskHandler<OfflineTaskType.CHECK_IN> = async (
     payload,
     customer?.customerId ?? ''
   );
-  dispatch(tripApi.endpoints.tripCheckin.initiate(checkInPayload))
-    .unwrap()
-    .then((res) => (ctx.checkInId = res.id));
+  const response = await dispatch(
+    tripApi.endpoints.tripCheckin.initiate(checkInPayload)
+  ).unwrap();
+  ctx.checkInId = response.id;
+  return response;
 };
 
 registerTask(OfflineTaskType.CHECK_IN, checkInHandler);
@@ -34,6 +36,7 @@ const checkOutHandler: TaskHandler<OfflineTaskType.CHECK_OUT> = async (
     ctx
   );
   dispatch(tripApi.endpoints.tripCheckout.initiate(checkOutPayload)).unwrap();
+  ctx.checkInId = undefined;
 };
 
 registerTask(OfflineTaskType.CHECK_OUT, checkOutHandler);
@@ -46,14 +49,16 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
   dispatch(OrderApi.endpoints.addItemToActiveOrder.initiate(orderPayload))
     .unwrap()
     .then(() => {
-      const poFileId = payload.poFileId ?? '';
-      dispatch(
-        OrderApi.endpoints.checkoutOrders.initiate({
-          customerId: customer?.customerId || '',
-          sellerWorkspaceId: orderPayload?.sellerWorkspaceId,
-          poFileIds: [poFileId],
-        })
-      );
+      if (payload.doCheckout) {
+        const poFileId = payload.poFileId ?? '';
+        dispatch(
+          OrderApi.endpoints.checkoutOrders.initiate({
+            customerId: customer?.customerId || '',
+            sellerWorkspaceId: orderPayload?.sellerWorkspaceId,
+            poFileIds: [poFileId],
+          })
+        );
+      }
     });
 };
 

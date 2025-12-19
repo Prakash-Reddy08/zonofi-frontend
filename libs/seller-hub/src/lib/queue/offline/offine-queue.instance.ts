@@ -11,5 +11,6 @@ export const offlineQueue = new OfflineQueue();
 export const hydrateQueue = () => hydrateOfflineQueue(offlineQueue);
 export const syncQueue = () => syncOfflineQueue(offlineQueue);
 export const triggerTask = <T extends ExecuteOrQueueTaskInput['type']>(
+  isOnline: boolean,
   input: ExecuteOrQueueTaskInput<T>
-) => executeOrQueueTask(offlineQueue, input);
+) => executeOrQueueTask(isOnline, offlineQueue, input);

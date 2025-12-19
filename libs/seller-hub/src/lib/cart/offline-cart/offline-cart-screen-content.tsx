@@ -9,6 +9,7 @@ import {
   clearCartByCustomer,
   dispatch,
   getCartByCustomer,
+  getCurrentCustomer,
   getWorkspaceId,
   removeItemFromCart,
   showToast,
@@ -26,17 +27,23 @@ import { useEffect, useMemo } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNetworkContext } from '../../network';
 import { CartSyncAndCheckout } from '../cart-footer-button/cart-sync-and-checkout';
+import {
+  OfflineOrderRequest,
+  OfflineTaskType,
+  triggerTask,
+} from '../../queue/offline';
 
 export const OfflineCartScreenContent: React.FC = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
 
-  const { networkStatus } = useNetworkContext();
+  const { networkStatus: isOnline } = useNetworkContext();
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const cartData = useAppSelector((state) =>
     getCartByCustomer(state, customerId || '')
   );
+  const currentCustomer = useAppSelector(getCurrentCustomer);
 
   const [addItemToActiveOrderAPI, addItemToActiveOrderAPIResponse] =
     useAddItemToActiveOrderMutation();
@@ -47,30 +54,74 @@ export const OfflineCartScreenContent: React.FC = () => {
     productVariant: ProductVariant,
     actionType?: OrderProductActionType
   ) => {
-    if (actionType === OrderProductActionType.REMOVE) {
-      dispatch(
-        removeItemFromCart({
-          customerId: customerId || '',
-          line: {
-            productVariantId: productVariant?.productVariantId,
-          },
-        })
-      );
-    } else if (actionType === OrderProductActionType.EDIT) {
-      let oldData = cartData?.lines?.filter(
-        (i) => i?.productVariantId === productVariant?.productVariantId
-      )?.[0];
-      dispatch(
-        updateItemInCart({
-          customerId: customerId || '',
-          line: {
-            ...oldData,
-            productVariantId: productVariant?.productVariantId,
-            quantity: productVariant?.newQty,
-          },
-        })
-      );
-    }
+    const oldData = cartData?.lines?.filter(
+      (i) => i?.productVariantId === productVariant?.productVariantId
+    )?.[0];
+
+    const payload: OfflineOrderRequest = {
+      lines: [
+        {
+          ...oldData,
+          productVariantId: productVariant?.productVariantId,
+          quantity: productVariant?.newQty,
+        },
+      ],
+      doCheckout: !isOnline,
+    };
+    triggerTask(isOnline, {
+      type: OfflineTaskType.PLACE_ORDER,
+      customer: currentCustomer,
+      payload,
+      updater: (prev) => {
+        if (!prev) return payload;
+
+        const lineMap = new Map<number, (typeof payload.lines)[number]>();
+
+        for (const line of prev.lines) {
+          lineMap.set(line.productVariantId, line);
+        }
+
+        for (const line of payload.lines) {
+          if (line.quantity === 0) {
+            lineMap.delete(line.productVariantId);
+          } else {
+            lineMap.set(line.productVariantId, line);
+          }
+        }
+
+        return {
+          ...prev,
+          ...payload,
+          lines: Array.from(lineMap.values()),
+        };
+      },
+      onSuccess: () => {
+        if (actionType === OrderProductActionType.REMOVE) {
+          dispatch(
+            removeItemFromCart({
+              customerId: customerId || '',
+              line: {
+                productVariantId: productVariant?.productVariantId,
+              },
+            })
+          );
+        } else if (actionType === OrderProductActionType.EDIT) {
+          let oldData = cartData?.lines?.filter(
+            (i) => i?.productVariantId === productVariant?.productVariantId
+          )?.[0];
+          dispatch(
+            updateItemInCart({
+              customerId: customerId || '',
+              line: {
+                ...oldData,
+                productVariantId: productVariant?.productVariantId,
+                quantity: productVariant?.newQty,
+              },
+            })
+          );
+        }
+      },
+    });
   };
 
   const orderSummary = useMemo(() => {
@@ -114,7 +165,7 @@ export const OfflineCartScreenContent: React.FC = () => {
           quantity: i?.quantity || 1,
         };
       }) || [];
-    if (lines && networkStatus) {
+    if (lines && isOnline) {
       lines?.length > 0 &&
         addItemToActiveOrderAPI({
           customerId: customerId || '',
@@ -125,7 +176,7 @@ export const OfflineCartScreenContent: React.FC = () => {
   };
 
   const onClickCheckout = () => {
-    if (cartData?.poFileId && networkStatus) {
+    if (cartData?.poFileId && isOnline) {
       cartCheckoutAPI({
         customerId: customerId || '',
         sellerWorkspaceId: sellerWorkspaceId,

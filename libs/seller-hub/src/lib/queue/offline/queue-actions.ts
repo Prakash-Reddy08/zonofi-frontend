@@ -1,5 +1,6 @@
 import {
   dispatch,
+  OfflineCurrentCustomerMetadata,
   setLength,
   syncError,
   syncStart,
@@ -8,8 +9,8 @@ import {
 import { OfflineQueue } from './offline-queue';
 import {
   OfflineTaskPayloadMap,
+  OfflineTaskResultMap,
   OfflineTaskType,
-  TaskCustomerMetaData,
 } from './types';
 import { getTaskHandler } from './task-registry';
 
@@ -35,28 +36,40 @@ export interface ExecuteOrQueueTaskInput<
   T extends OfflineTaskType = OfflineTaskType,
 > {
   type: T;
-  entityKey: string;
   payload: OfflineTaskPayloadMap[T];
-  customer: TaskCustomerMetaData;
-  onSuccess?: () => void;
+  customer?: OfflineCurrentCustomerMetadata;
+  onSuccess?: (data?: OfflineTaskResultMap[T]) => void;
+  onError?: (err?: unknown) => void;
+  updater?: (
+    prev: OfflineTaskPayloadMap[T] | undefined
+  ) => OfflineTaskPayloadMap[T];
 }
 
 export async function executeOrQueueTask<
   T extends ExecuteOrQueueTaskInput['type'],
 >(
+  isOnline: boolean,
   queue: OfflineQueue,
-  { type, entityKey, payload, customer, onSuccess }: ExecuteOrQueueTaskInput<T>
+  {
+    type,
+    payload,
+    customer,
+    onSuccess,
+    onError,
+    updater,
+  }: ExecuteOrQueueTaskInput<T>
 ): Promise<void> {
-  const isOnline = navigator.onLine;
+  const updaterFn = updater ?? (() => payload);
 
   if (!isOnline) {
-    await queue.enqueueOrUpdate(type, entityKey, customer, () => payload);
+    await queue.enqueueOrUpdate(type, updaterFn, customer);
+    onSuccess?.();
     return;
   } else {
     try {
       const handler = getTaskHandler(type);
 
-      await handler(
+      const result = await handler(
         payload as any,
         {
           id: crypto.randomUUID(),
@@ -66,9 +79,10 @@ export async function executeOrQueueTask<
         {}
       );
 
-      if (onSuccess) {
-        onSuccess();
-      }
-    } catch (e) {}
+      onSuccess?.(result);
+    } catch (e) {
+      console.error(e);
+      onError?.(e);
+    }
   }
 }

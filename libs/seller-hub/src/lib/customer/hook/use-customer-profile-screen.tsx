@@ -14,8 +14,8 @@ import {
   getCheckInInfo,
   getClockInInfo,
   getExtraDetails,
-  getOfflineTripEvents,
   OfflineEvent,
+  updateCurrentCustomer,
   updateCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -47,11 +47,7 @@ export const useCustomerProfileScreen = () => {
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
   const { networkStatus: isOnline } = useNetworkContext();
-  const offlineEvents = useAppSelector(getOfflineTripEvents);
   const customerDetails = useAppSelector(getExtraDetails);
-
-  const currentlyCheckedInCustomerIds =
-    getCurrentlyCheckedInCustomerIds(offlineEvents);
 
   const catalogDownloaded = catalogDownloadData(customerId ?? '');
   // NEW: priority-based API fetcher
@@ -91,6 +87,15 @@ export const useCustomerProfileScreen = () => {
     fetchProfileHighPriority(customerId)
       .then((data) => {
         setCustomerProfileData(data);
+        const customer = data.data?.[0];
+        if (customer)
+          dispatch(
+            updateCurrentCustomer({
+              customerId: customer.customerId,
+              customerName: customer.customerName,
+              phone: customer.phone,
+            })
+          );
       })
       .catch((err) => {
         console.error('Error fetching customer profile (screen open): ', err);

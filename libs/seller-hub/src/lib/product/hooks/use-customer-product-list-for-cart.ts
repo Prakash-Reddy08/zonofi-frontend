@@ -18,6 +18,7 @@ import {
   addItemToCart,
   removeItemFromCart,
   updateItemInCart,
+  getCurrentCustomer,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { FilterConfig, useLoadAllApiData } from '../../hooks';
@@ -30,6 +31,12 @@ import {
   PriceUpdatedProduct,
   ProductPriceUpdateMap,
 } from '../../types';
+import {
+  OfflineOrderRequest,
+  OfflineTaskType,
+  triggerTask,
+} from '../../queue/offline';
+import { useNetworkContext } from '../../network';
 
 export const useCustomerProductListForCart = () => {
   const { customerId } = useParams();
@@ -42,6 +49,8 @@ export const useCustomerProductListForCart = () => {
   );
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();
+  const currentCustomer = useAppSelector(getCurrentCustomer);
+  const { networkStatus: isOnline } = useNetworkContext();
 
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -259,16 +268,51 @@ export const useCustomerProductListForCart = () => {
       minOrderQty: product?.minOrderQty || 1,
     };
     lastActionRef.current = 'updateOrRemove';
-    if (type === OrderProductActionType.REMOVE) {
-      dispatch(
-        removeItemFromCart({
-          customerId: customerId!,
-          line: line,
-        })
-      );
-    } else if (type === OrderProductActionType.EDIT) {
-      dispatch(updateItemInCart({ customerId: customerId!, line: line }));
-    }
+    const payload: OfflineOrderRequest = {
+      lines: [line],
+      doCheckout: !isOnline,
+    };
+
+    triggerTask(isOnline, {
+      type: OfflineTaskType.PLACE_ORDER,
+      customer: currentCustomer,
+      payload,
+      updater: (prev) => {
+        if (!prev) return payload;
+
+        const lineMap = new Map<number, (typeof payload.lines)[number]>();
+
+        for (const line of prev.lines) {
+          lineMap.set(line.productVariantId, line);
+        }
+
+        for (const line of payload.lines) {
+          if (line.quantity === 0) {
+            lineMap.delete(line.productVariantId);
+          } else {
+            lineMap.set(line.productVariantId, line);
+          }
+        }
+
+        return {
+          ...prev,
+          ...payload,
+          lines: Array.from(lineMap.values()),
+        };
+      },
+      onSuccess: () => {
+        if (type === OrderProductActionType.REMOVE) {
+          dispatch(
+            removeItemFromCart({
+              customerId: customerId!,
+              line: line,
+            })
+          );
+        } else if (type === OrderProductActionType.EDIT) {
+          dispatch(updateItemInCart({ customerId: customerId!, line: line }));
+        }
+      },
+    });
   };
 
   const onReplaceProductPress = (product: ProductVariant) => {};

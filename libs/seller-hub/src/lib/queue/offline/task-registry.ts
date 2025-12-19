@@ -2,6 +2,7 @@ import {
   OfflineExecutionContext,
   OfflineTaskMeta,
   OfflineTaskPayloadMap,
+  OfflineTaskResultMap,
   OfflineTaskType,
 } from './types';
 
@@ -9,7 +10,7 @@ export type TaskHandler<T extends OfflineTaskType> = (
   payload: OfflineTaskPayloadMap[T],
   meta: OfflineTaskMeta,
   ctx: OfflineExecutionContext
-) => Promise<void>;
+) => Promise<OfflineTaskResultMap[T]>;
 
 const registry = new Map<OfflineTaskType, TaskHandler<any>>();
 

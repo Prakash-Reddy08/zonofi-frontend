@@ -1,4 +1,3 @@
-import { v4 } from 'uuid';
 import { loadQueue, saveQueue } from './offline-queue.storage';
 import { getTaskHandler } from './task-registry';
 import {
@@ -6,8 +5,8 @@ import {
   OfflineTaskType,
   OfflineExecutionContext,
   OfflineTaskPayloadMap,
-  TaskCustomerMetaData,
 } from './types';
+import { OfflineCurrentCustomerMetadata } from '@zonofi/zono-money-store';
 
 export class OfflineQueue {
   private queue: PersistedTask[] = [];
@@ -22,12 +21,12 @@ export class OfflineQueue {
 
   async enqueueOrUpdate<T extends OfflineTaskType>(
     type: T,
-    entityKey: string,
-    customer: TaskCustomerMetaData,
     updater: (
       prev: OfflineTaskPayloadMap[T] | undefined
-    ) => OfflineTaskPayloadMap[T]
+    ) => OfflineTaskPayloadMap[T],
+    customer?: OfflineCurrentCustomerMetadata
   ) {
+    const entityKey = `${type.toLowerCase()}:${customer?.customerId ?? Date.now().toString()}`;
     const task = this.queue.find(
       (t) => t.type === type && t.entityKey === entityKey
     );
@@ -37,7 +36,7 @@ export class OfflineQueue {
       task.retries = 0;
     } else {
       this.queue.push({
-        id: v4(),
+        id: Date.now().toString(),
         type,
         entityKey,
         customerMetadata: customer,
