@@ -95,8 +95,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const location = useLocation();
   const campaignId =
     location?.pathname?.split('/')?.at(-1) === 'campaigns'
-      ? campaignData?.selectedCampaignId || ''
-      : location?.pathname?.split('/')?.at(-1) || '';
+      ? (campaignData?.selectedCampaignId ?? '')
+      : location?.pathname?.split('/')?.at(-1);
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
@@ -110,7 +110,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     isSaveDisabled,
   } = useFooter({ currentStep, campaignData, fileData, error, actionType });
 
-  console.log('CHECK482', selectedTemplate, currentCampaignTemplateId);
+  const isEditFlow =
+    location?.pathname?.split('/')?.at(-1) === 'campaigns' ? false : true;
 
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
@@ -189,11 +190,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             <ScreenStepper
               steps={steps ?? []}
               activeStep={currentStep ?? ''}
+              isEditFlow={isEditFlow}
               setCurrentStep={(val: string) => {
                 if (!isSendCampaignLoading) {
                   setCurrentStep?.(val);
                   if (val === 'Template') {
-                    console.log('CHECK483', val, setActionType);
                     setActionType &&
                       setActionType(CampaignActionType.TEMPLATE_VIEW);
                   }
@@ -280,7 +281,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               }}
             >
               {(currentStep === 'Products' ||
-                (currentStep === 'Template' && selectedTemplate?.template) ||
                 (currentStep === 'Customers' &&
                   campaignData?.whatsAddEnabled)) && (
                 <DualButton
@@ -323,18 +323,22 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                               : campaignData?.audienceType === 'ctwa' ||
                                   campaignData?.audienceType === 'events'
                                 ? 'Activate Campaign'
-                                : 'Publish Campaign',
+                                : isEditFlow
+                                  ? 'Save'
+                                  : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
                       onClickPublish(false);
                       onButtonClick();
                     } else if (currentStep === 'Settings') {
                       onClickPublish(
-                        campaignData.scheduleEnable ? false : true
+                        campaignData.scheduleEnable || isEditFlow ? false : true
                       );
                       setPublishNow &&
                         setPublishNow(
-                          _.isEmpty(campaignData.startDate) ? true : false
+                          _.isEmpty(campaignData.startDate) && !isEditFlow
+                            ? true
+                            : false
                         );
                     } else if (currentStep === 'Template') {
                       if (

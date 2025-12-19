@@ -34,6 +34,7 @@ import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 import { customApiQueue } from '../../helper/request-queue';
 import { debounce } from 'lodash';
 import { searchComponents } from '@zonofi/seller-hub/components/search/search';
+import { ZodNeverDef } from 'zod';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
@@ -271,6 +272,8 @@ export const useFieldOpsCustomers = () => {
     maxPageSize: 100,
     dependencies: [selectedTab],
     paginationMeta: undefined,
+    searchText: searchKey,
+    searchPaths: ['route.name'],
   });
 
   // const customerIds = useMemo(
@@ -425,10 +428,7 @@ export const useFieldOpsCustomers = () => {
     tabs,
     onClickCustomer,
     onSelectItem,
-    routeData:
-      showSearch && selectedTab === 1 && searchKey?.length > 0
-        ? (searchResults as RouteScheduleResponse[])
-        : routeData,
+    routeData,
     isPageLoadingRoute,
     onClickRoute,
     onCartClick,

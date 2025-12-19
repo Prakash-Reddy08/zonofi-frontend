@@ -1,4 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, {
+  useState,
+  useRef,
+  useImperativeHandle,
+  forwardRef,
+  useEffect,
+} from 'react';
 import { Button } from '@mui/material';
 import { GetString } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -11,7 +17,19 @@ export interface AttachmentFile {
   type: string;
 }
 
-export const SchemeAttachmentsSection: React.FC = () => {
+export interface SchemeAttachmentsSectionRef {
+  getAttachments: () => AttachmentFile[];
+}
+
+export interface SchemeAttachmentsSectionProps {
+  onChange?: () => void;
+}
+
+export const SchemeAttachmentsSection = forwardRef<
+  SchemeAttachmentsSectionRef,
+  SchemeAttachmentsSectionProps
+>((props, ref) => {
+  const { onChange } = props;
   const [attachments, setAttachments] = useState<AttachmentFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -49,6 +67,18 @@ export const SchemeAttachmentsSection: React.FC = () => {
     // Add more file type icons as needed
     return SHARED_SVGS.UploadFileIcon;
   };
+
+  // Expose data via ref
+  useImperativeHandle(ref, () => ({
+    getAttachments: () => attachments,
+  }));
+
+  // Notify parent when attachments state changes
+  useEffect(() => {
+    if (onChange) {
+      onChange();
+    }
+  }, [attachments, onChange]);
 
   return (
     <div className="scheme-attachments-section">
@@ -170,4 +200,4 @@ export const SchemeAttachmentsSection: React.FC = () => {
       )}
     </div>
   );
-};
+});

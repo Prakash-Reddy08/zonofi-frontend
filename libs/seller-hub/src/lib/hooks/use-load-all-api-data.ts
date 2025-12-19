@@ -4,10 +4,7 @@ import { PaginationMeta } from '../types';
 import { uniqBy } from 'lodash';
 import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
-import {
-  SearchPath,
-  useDebouncedOfflineSearch,
-} from './use-debounced-offline-search';
+import { useDebouncedOfflineSearch } from './use-debounced-offline-search';
 import { FilterConfig, useOfflineFilter } from './use-offline-filter';
 
 interface UseLoadAllApiDataProps<T> {
@@ -20,7 +17,7 @@ interface UseLoadAllApiDataProps<T> {
   dependencies?: any[];
   paginationMeta?: PaginationMeta;
   searchText?: string;
-  searchPaths?: SearchPath<T>[];
+  searchPaths?: string[];
   filters?: FilterConfig<T>[];
 }
 
@@ -101,8 +98,8 @@ export const useLoadAllApiData = <T>({
 
   const searchedData = useDebouncedOfflineSearch<T>({
     data: data as T[],
-    search: searchText ?? '',
-    paths: searchPaths ?? [],
+    searchText: searchText ?? '',
+    searchPaths: searchPaths ?? [],
   });
 
   const filteredData = useOfflineFilter<T>({

@@ -94,6 +94,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   setDetailsDrawerData,
   onCloseDrawer,
 }) => {
+  console.log('CHECK484', campaignData?.selectedTab);
   const renderCustomerList = () => (
     <CustomersList
       campaignData={campaignData}

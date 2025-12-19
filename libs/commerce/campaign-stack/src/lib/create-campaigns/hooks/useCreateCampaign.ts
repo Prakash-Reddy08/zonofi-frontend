@@ -139,8 +139,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     getTemplates,
   } = useTemplates(actionType);
 
-  console.log('CHECK478', campaignData?.template, selectedTemplate);
-
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
@@ -426,6 +424,21 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         template: campaign,
       });
 
+      const dynamicSegmentIds =
+        data_?.dynamicSegments?.map((x) => x?.segmentId) ?? [];
+      const customerSegmentIds =
+        data_?.customerGroups
+          ?.filter((x) => x?.customerGroupType === 'segments')
+          ?.map((x) => x?.customerGroupId) ?? [];
+      const routeIds =
+        data_?.customerGroups
+          ?.filter((x) => x?.customerGroupType === 'routes')
+          ?.map((x) => x?.customerGroupId) ?? [];
+      const lifecycleIds =
+        data_?.customerGroups
+          ?.filter((x) => x?.customerGroupType === 'life_cycle')
+          ?.map((x) => x?.customerGroupId) ?? [];
+
       setCampaignData({
         ...campaignData,
         campaignName: data_?.campaignName ?? '',
@@ -452,13 +465,30 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
-        selectedTab: data_.isCTWAEnabled
-          ? 2
+        audienceType: data_.isCTWAEnabled
+          ? 'ctwa'
           : !_.isNull(data_.eventTriggers)
-            ? 3
+            ? 'events'
             : data_.audienceType === 'static'
-              ? 0
-              : 1,
+              ? 'static'
+              : 'dynamic',
+        ...(data_.audienceType === 'dynamic'
+          ? {
+              selectedTab:
+                data_?.customerGroups?.[0]?.customerGroupType === 'routes'
+                  ? 2
+                  : data_?.customerGroups?.[0]?.customerGroupType === 'segments'
+                    ? 1
+                    : data_?.customerGroups?.[0]?.customerGroupType ===
+                        'life_cycle'
+                      ? 3
+                      : 0,
+            }
+          : {}),
+        dynamicSegmentIds,
+        customerSegmentIds,
+        routeIds,
+        lifecycleIds,
         botEnable:
           data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
             ? true
