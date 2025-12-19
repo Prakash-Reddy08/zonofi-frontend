@@ -5,7 +5,7 @@ import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { PNGS } from '@zonofi/commerce-design-system';
 interface CreateCampaignEmptyCustomersProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  selectAndSearchCustomersClick: React.Dispatch<React.SetStateAction<boolean>>;
+  selectAndSearchCustomersClick?: React.Dispatch<React.SetStateAction<boolean>>;
   type: 'Customer' | 'Team Member';
   isButton?: boolean;
 }
