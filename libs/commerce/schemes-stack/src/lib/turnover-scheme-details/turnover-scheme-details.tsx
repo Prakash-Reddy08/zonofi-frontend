@@ -8,6 +8,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
+import { KebabMenu } from '@zonofi/zo-components';
 
 import { TurnoverSchemeDetailsHeader } from './turnover-scheme-details-header';
 import {
@@ -211,20 +212,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
         invoicesAmount: getFormattedAmount(inv.invoicesAmount),
         orderedSKUs: String(inv.orderedSKUs),
         contributionSKUs: String(inv.contributionSKUs),
-        action: (
-          <button
-            type="button"
-            className="turnover-scheme-details-kebab-btn"
-            aria-label="actions"
-          >
-            <Icon
-              type="material-community"
-              name="dots-vertical"
-              size={18}
-              color="#262626"
-            />
-          </button>
-        ),
+        action: <KebabMenu options={[]} />,
       };
     });
   };
@@ -400,72 +388,74 @@ export const TurnoverSchemeDetails: React.FC = () => {
       </div>
 
       <div className="turnover-scheme-details-table-card">
-        {selectedTab === 'invoices' && (
-          <div className="turnover-scheme-details-invoice-filters">
-            <button
-              type="button"
-              className={`turnover-scheme-details-chip ${
-                invoiceFilter === 'all'
-                  ? 'turnover-scheme-details-chip--active'
-                  : ''
-              }`}
-              onClick={() => setInvoiceFilter('all')}
-            >
-              <GetString text="All" fontSize="14px" fontStyle="semibold" />
-            </button>
-            <button
-              type="button"
-              className={`turnover-scheme-details-chip ${
-                invoiceFilter === 'pending'
-                  ? 'turnover-scheme-details-chip--active'
-                  : ''
-              }`}
-              onClick={() => setInvoiceFilter('pending')}
-            >
-              <GetString
-                text="Pending Invoices"
-                fontSize="14px"
-                fontStyle="semibold"
-              />
-            </button>
-            <button
-              type="button"
-              className={`turnover-scheme-details-chip ${
-                invoiceFilter === 'approved'
-                  ? 'turnover-scheme-details-chip--active'
-                  : ''
-              }`}
-              onClick={() => setInvoiceFilter('approved')}
-            >
-              <GetString text="Approved" fontSize="14px" fontStyle="semibold" />
-            </button>
-            <button
-              type="button"
-              className={`turnover-scheme-details-chip ${
-                invoiceFilter === 'rejected'
-                  ? 'turnover-scheme-details-chip--active'
-                  : ''
-              }`}
-              onClick={() => setInvoiceFilter('rejected')}
-            >
-              <GetString text="Rejected" fontSize="14px" fontStyle="semibold" />
-            </button>
-          </div>
-        )}
-
         <div className="turnover-scheme-details-table-header">
           <CustomHeader
-            left={[]}
+            left={selectedTab === 'customers' ? ['heading'] : ['other']}
             right={['search', 'filter', 'calendar', 'break', 'pagination']}
-            customHeading={
-              <div className="turnover-scheme-details-table-title">
-                <GetString
-                  text={selectedTab === 'customers' ? 'Customers' : 'Invoices'}
-                  fontSize="16px"
-                  fontStyle="semibold"
-                />
-              </div>
-            }
+            heading={{
+              text: selectedTab === 'customers' ? 'Customers' : '',
+              fontSize: 14,
+            }}
+            extraJSXElements={[
+              <div className="turnover-scheme-details-invoice-filters">
+                <button
+                  type="button"
+                  className={`turnover-scheme-details-chip ${
+                    invoiceFilter === 'all'
+                      ? 'turnover-scheme-details-chip--active'
+                      : ''
+                  }`}
+                  onClick={() => setInvoiceFilter('all')}
+                >
+                  <GetString text="All" fontSize="14px" fontStyle="semibold" />
+                </button>
+                <button
+                  type="button"
+                  className={`turnover-scheme-details-chip ${
+                    invoiceFilter === 'pending'
+                      ? 'turnover-scheme-details-chip--active'
+                      : ''
+                  }`}
+                  onClick={() => setInvoiceFilter('pending')}
+                >
+                  <GetString
+                    text="Pending Invoices"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                  />
+                </button>
+                <button
+                  type="button"
+                  className={`turnover-scheme-details-chip ${
+                    invoiceFilter === 'approved'
+                      ? 'turnover-scheme-details-chip--active'
+                      : ''
+                  }`}
+                  onClick={() => setInvoiceFilter('approved')}
+                >
+                  <GetString
+                    text="Approved"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                  />
+                </button>
+                <button
+                  type="button"
+                  className={`turnover-scheme-details-chip ${
+                    invoiceFilter === 'rejected'
+                      ? 'turnover-scheme-details-chip--active'
+                      : ''
+                  }`}
+                  onClick={() => setInvoiceFilter('rejected')}
+                >
+                  <GetString
+                    text="Rejected"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                  />
+                </button>
+              </div>,
+            ]}
             search={{
               custom: (
                 <button
