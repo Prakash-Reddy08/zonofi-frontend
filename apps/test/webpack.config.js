@@ -1,6 +1,8 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
+const webpack = require('webpack');
+const rnWebAliases = require('../../tools/rn-web-alias');
 
 /**
  * @param {any} options
@@ -20,6 +22,58 @@ module.exports = (options, context) => ({
 
   module: {
     rules: [
+      // 🔴 ESM compatibility (RN / async-storage / expo libs)
+      {
+        test: /\.m?js$/,
+        resolve: {
+          fullySpecified: false,
+        },
+      },
+
+      // 🔴 SVG support
+      {
+        test: /\.svg$/,
+        oneOf: [
+          {
+            issuer: /\.[jt]sx?$/,
+            use: ['@svgr/webpack'],
+          },
+          {
+            type: 'asset/resource',
+          },
+        ],
+      },
+
+      {
+        test: /\.(png|jpe?g|gif|webp|ico|bmp)$/i,
+        type: 'asset/resource',
+        generator: {
+          filename: 'assets/images/[name][hash][ext]',
+        },
+      },
+
+      // 🔴 SCSS / CSS
+      {
+        test: /\.(scss|sass|css)$/,
+        use: [
+          'style-loader',
+          {
+            loader: 'css-loader',
+            options: {
+              importLoaders: 1,
+              sourceMap: true,
+            },
+          },
+          {
+            loader: 'sass-loader',
+            options: {
+              sourceMap: true,
+            },
+          },
+        ],
+      },
+
+      // TS / TSX
       {
         test: /\.[jt]sx?$/,
         exclude: /node_modules/,
@@ -27,10 +81,7 @@ module.exports = (options, context) => ({
           loader: 'ts-loader',
           options: {
             transpileOnly: true,
-            configFile: path.resolve(
-              context.root,
-              options.tsConfig // ✅ explicit tsconfig
-            ),
+            configFile: path.resolve(context.root, options.tsConfig),
           },
         },
       },
@@ -40,7 +91,7 @@ module.exports = (options, context) => ({
   resolve: {
     extensions: ['.tsx', '.ts', '.js'],
     alias: {
-      'react-native$': 'react-native-web', // 👈 CRITICAL
+      ...rnWebAliases(context.root),
     },
     plugins: [
       new TsconfigPathsPlugin({
@@ -52,6 +103,15 @@ module.exports = (options, context) => ({
   plugins: [
     new HtmlWebpackPlugin({
       template: path.resolve(context.root, 'apps/test/src/index.html'),
+    }),
+    new webpack.ProgressPlugin({
+      percentBy: 'entries',
+      handler(percentage, message, ...args) {
+        const percent = Math.round(percentage * 100);
+        process.stdout.write(
+          `\r🛠  Webpack ${percent}% ${message} ${args.join(' ')}`
+        );
+      },
     }),
   ],
 

@@ -1,0 +1,57 @@
+const path = require('path');
+
+module.exports = (root) => {
+  return {
+    // Core
+    'react-native$': 'react-native-web',
+    'react-native-linear-gradient': 'react-native-web-linear-gradient',
+    'react-native-localization': 'react-localization',
+    'react-native-maps': 'react-native-web-maps',
+    'victory-native': 'victory',
+
+    'react-native-vector-icons': path.resolve(
+      root,
+      'mocks/react-native-vector-icons.js'
+    ),
+
+    // Async storage
+    '@react-native-async-storage/async-storage$': path.resolve(
+      root,
+      'mocks/async-storage.js'
+    ),
+
+    // Safe area
+    'react-native-safe-area-context$': path.resolve(
+      root,
+      'mocks/react-native-safe-area-context.js'
+    ),
+
+    // Reanimated
+    'react-native-reanimated$': path.resolve(
+      root,
+      'mocks/react-native-reanimated.js'
+    ),
+
+    // Gesture handler
+    'react-native-gesture-handler$': path.resolve(
+      root,
+      'mocks/react-native-gesture-handler.js'
+    ),
+
+    // SVG
+    'react-native-svg$': path.resolve(root, 'mocks/react-native-svg.js'),
+
+    'react-native-blob-util$': path.resolve(
+      root,
+      'mocks/react-native-blob-util.js'
+    ),
+
+    'reactotron-react-native$': path.resolve(root, 'mocks/reactotron.js'),
+
+    // Easy icon
+    'react-native-easy-icon$': path.resolve(
+      root,
+      'mocks/react-native-easy-icon.js'
+    ),
+  };
+};
