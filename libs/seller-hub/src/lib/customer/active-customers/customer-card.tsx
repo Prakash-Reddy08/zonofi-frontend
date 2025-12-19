@@ -19,6 +19,7 @@ interface CustomerCardProps {
   fallbackKeys?: string[];
   needCheckBoxSelection?: boolean;
   dividerStyle?: string;
+  showCountryCode?: boolean;
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
@@ -33,6 +34,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   fallbackKeys = [''],
   needCheckBoxSelection = false,
   dividerStyle,
+  showCountryCode = false,
 }) => {
   const getDisplayTitle = (data: any): string => {
     if (data[titleKey]) return data[titleKey];
@@ -51,8 +53,8 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
 
   return (
     <div
-      className={`active-customer-card 
-        ${isFirst ? 'first-card' : ''} 
+      className={`active-customer-card
+        ${isFirst ? 'first-card' : ''}
         ${isLast ? 'last-card' : ''}`}
     >
       <div
