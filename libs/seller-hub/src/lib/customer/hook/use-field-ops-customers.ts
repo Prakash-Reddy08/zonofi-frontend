@@ -68,8 +68,8 @@ export const useFieldOpsCustomers = () => {
   const { fetchProfileLowPriority, fetchProfileHighPriority } =
     useCustomerProfileFetcher();
 
-  const onCartClick = () => {
-    navigate(FIELD_OPS_ROUTES.OFFLINE_CART_LIST);
+  const onActivityClick = () => {
+    navigate(FIELD_OPS_ROUTES.SYNC);
   };
 
   const onClickRoute = (route: Route) => {
@@ -430,7 +430,7 @@ export const useFieldOpsCustomers = () => {
         : routeData,
     isPageLoadingRoute,
     onClickRoute,
-    onCartClick,
+    onActivityClick,
     displayNotification,
     handleToggleSelectAll,
     handleClearSelection,

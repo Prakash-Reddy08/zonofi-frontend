@@ -8,7 +8,7 @@ import {
 } from './types';
 import { OfflineCurrentCustomerMetadata } from '@zonofi/zono-money-store';
 
-export class OfflineQueue {
+class OfflineQueue {
   private queue: PersistedTask[] = [];
   private context: OfflineExecutionContext = {};
   private running = false;
@@ -108,3 +108,5 @@ export class OfflineQueue {
     });
   }
 }
+
+export const offlineQueue = new OfflineQueue();

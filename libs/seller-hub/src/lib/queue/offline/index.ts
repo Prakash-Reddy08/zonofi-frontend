@@ -1,2 +1,3 @@
-export * from './offine-queue.instance';
 export * from './types';
+export * from './queue-actions';
+export * from './trigger-task';

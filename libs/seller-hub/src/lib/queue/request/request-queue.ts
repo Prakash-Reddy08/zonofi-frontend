@@ -15,7 +15,7 @@ interface RequestItem<T> {
   canceled?: boolean;
 }
 
-export class RequestQueue extends GenericQueue<() => Promise<any>> {
+class RequestQueue extends GenericQueue<() => Promise<any>> {
   private runningCount = 0;
   private runningTasks = new Map<string, AbortController>();
   private dedupeMap = new Map<string, Promise<any>>();
@@ -109,3 +109,5 @@ export class RequestQueue extends GenericQueue<() => Promise<any>> {
       });
   }
 }
+
+export const customApiQueue = new RequestQueue(4);

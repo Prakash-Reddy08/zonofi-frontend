@@ -38,7 +38,7 @@ import {
 import {
   CatalogueView,
   defaultDateRangeValue,
-  hydrateQueue,
+  hydrateOfflineQueue,
 } from '@zonofi/seller-hub';
 import {
   i18nService,
@@ -308,7 +308,7 @@ export const useAppInitialization = () => {
   }, [workspace]);
 
   useEffect(() => {
-    hydrateQueue();
+    hydrateOfflineQueue();
   }, []);
 
   return {

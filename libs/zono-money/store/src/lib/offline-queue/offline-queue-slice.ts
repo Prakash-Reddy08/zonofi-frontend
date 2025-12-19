@@ -60,3 +60,8 @@ export const getCurrentCustomer = createSelector(
   getOfflineQueueState,
   (state) => state.currentCustomer
 );
+
+export const getOfflineQueueLength = createSelector(
+  getOfflineQueueState,
+  (state) => state.length
+);
