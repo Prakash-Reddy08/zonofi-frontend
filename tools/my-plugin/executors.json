@@ -1,0 +1,13 @@
+{
+  "executors": {
+    "webpack-build": {
+      "implementation": "./src/executors/webpack-build/executor",
+      "schema": "./src/executors/webpack-build/schema.json",
+      "description": "Custom webpack executor"
+    },
+    "webpack-serve": {
+      "implementation": "./src/executors/webpack-serve/executor",
+      "schema": "./src/executors/webpack-serve/schema.json"
+    }
+  }
+}

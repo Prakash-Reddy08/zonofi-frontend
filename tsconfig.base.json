@@ -170,6 +170,7 @@
       ],
       "commerce/Module": ["apps/commerce-web-app/src/remote-entry.ts"],
       "comms/Module": ["apps/comms-web-app/src/remote-entry.ts"],
+      "my-plugin": ["tools/my-plugin/src/index.ts"],
       "super_admin/Module": ["apps/super-admin-web-app/src/remote-entry.ts"],
       "support/Module": ["apps/support-web-app/src/remote-entry.ts"]
     }
