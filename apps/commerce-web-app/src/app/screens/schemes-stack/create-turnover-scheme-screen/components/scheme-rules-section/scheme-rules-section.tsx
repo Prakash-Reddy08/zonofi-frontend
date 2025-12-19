@@ -1,12 +1,39 @@
-import React from 'react';
+import React, {
+  useEffect,
+  useState,
+  useImperativeHandle,
+  forwardRef,
+} from 'react';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { Button } from '@mui/material';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
-import { useSchemeRules } from '../../hooks/use-scheme-rules';
+import { useSchemeRules, SchemeRulesState } from '../../hooks/use-scheme-rules';
+import { CategorySelector } from '@zonofi/commerce-products-stack';
+import {
+  useGetCategoriesMutation,
+  useAppSelector,
+  getWorkspaceId,
+  getPrincipalWorkspaceDetails,
+  useLazyGetAllGroupsQuery,
+} from '@zonofi/seller-rtk-store';
+import { CustomerSegmentSelector } from './customer-segment-selector';
+import { ProductSelector } from './product-selector';
 import './scheme-rules-section.scss';
 
-export const SchemeRulesSection: React.FC = () => {
+export interface SchemeRulesSectionRef {
+  getRulesState: () => SchemeRulesState;
+}
+
+export interface SchemeRulesSectionProps {
+  onChange?: () => void;
+}
+
+export const SchemeRulesSection = forwardRef<
+  SchemeRulesSectionRef,
+  SchemeRulesSectionProps
+>((props, ref) => {
+  const { onChange } = props;
   const {
     schemeRulesState,
     addRuleGroup,
@@ -19,6 +46,73 @@ export const SchemeRulesSection: React.FC = () => {
     handleDragEnd,
     getRuleOptions,
   } = useSchemeRules();
+
+  // Category fetching
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [listCategoriesAPI, listCategoriesAPIResponse] =
+    useGetCategoriesMutation();
+  const [categories, setCategories] = useState<
+    Array<{ id: number; name: string; parentId: number; chidrens: boolean }>
+  >([]);
+
+  // Customer Segments fetching
+  const [getAllGroups, getAllGroupsResponse] = useLazyGetAllGroupsQuery();
+  const [segmentFolders, setSegmentFolders] = useState<any[]>([]);
+  const [segmentGroups, setSegmentGroups] = useState<any[]>([]);
+
+  useEffect(() => {
+    // Fetch categories when component mounts
+    listCategoriesAPI({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      toplevelOnly: false,
+      includeProductCount: true,
+    });
+
+    // Fetch customer segments when component mounts
+    getAllGroups({
+      sellerWorkspaceId: workspaceId,
+      customerGroupTypes: ['SEGMENT'],
+    });
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (listCategoriesAPIResponse?.data?.individualCategories) {
+      const formattedCategories =
+        listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
+          id: cat.id,
+          name: cat.name,
+          parentId: cat.parentId,
+          chidrens: cat.children?.length > 0,
+        }));
+      setCategories(formattedCategories);
+    }
+  }, [listCategoriesAPIResponse]);
+
+  useEffect(() => {
+    if (getAllGroupsResponse?.isSuccess && getAllGroupsResponse?.data) {
+      const segmentData = getAllGroupsResponse.data.find(
+        (x) => x?.groupType === 'SEGMENT'
+      );
+      if (segmentData) {
+        setSegmentFolders(segmentData.folders || []);
+        setSegmentGroups(segmentData.rootCustomerGroups || []);
+      }
+    }
+  }, [getAllGroupsResponse]);
+
+  // Expose state via ref
+  useImperativeHandle(ref, () => ({
+    getRulesState: () => schemeRulesState,
+  }));
+
+  // Notify parent when rules state changes
+  useEffect(() => {
+    if (onChange) {
+      onChange();
+    }
+  }, [schemeRulesState, onChange]);
 
   return (
     <div className="scheme-rules-section">
@@ -53,18 +147,54 @@ export const SchemeRulesSection: React.FC = () => {
                   fontStyle="semibold"
                   style={{ flex: 1, lineHeight: '20px' }}
                 />
-                {schemeRulesState.ruleGroups.length > 1 && (
-                  <SHARED_SVGS.DeleteIcon
-                    color="#DD360C"
-                    style={{
-                      cursor: 'pointer',
-                      width: '20px',
-                      height: '20px',
-                      marginLeft: 'auto',
-                    }}
-                    onClick={() => deleteRuleGroup(group.id)}
-                  />
-                )}
+                <div className="scheme-rule-group-header-right">
+                  <div className="scheme-rule-group-operator-header">
+                    <ZoSelect
+                      title=""
+                      value={group.groupOperator}
+                      options={[
+                        { label: 'ANY', value: 'ANY' },
+                        { label: 'ALL', value: 'ALL' },
+                      ]}
+                      placeholder=""
+                      onSelectValue={(selectedValue) => {
+                        updateGroupOperator(
+                          group.id,
+                          selectedValue as 'ANY' | 'ALL'
+                        );
+                      }}
+                      selectInputStyle={{
+                        fontSize: '12px',
+                        fontFamily: 'Segoe-UI-SemiBold',
+                        paddingRight: '0px',
+                        border: 'none',
+                      }}
+                      customInputStyle={{
+                        width: '84px',
+                        height: '32px',
+                        backgroundColor: '#CEEAF9',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        paddingRight: '0px',
+                        border: 'none',
+                        borderColor: 'transparent',
+                      }}
+                      fontSize={12}
+                      required={true}
+                    />
+                  </div>
+                  {schemeRulesState.ruleGroups.length > 1 && (
+                    <SHARED_SVGS.DeleteIcon
+                      color="#DD360C"
+                      style={{
+                        cursor: 'pointer',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                      onClick={() => deleteRuleGroup(group.id)}
+                    />
+                  )}
+                </div>
               </div>
 
               <div className="scheme-rule-group-content">
@@ -123,6 +253,19 @@ export const SchemeRulesSection: React.FC = () => {
                                         updateRule(group.id, rule.id, {
                                           ruleType: selectedValue as any,
                                           selectedValue: '', // Reset selected value when rule type changes
+                                          selectedCategories:
+                                            selectedValue === 'Categories'
+                                              ? []
+                                              : undefined, // Reset categories when rule type changes
+                                          selectedSegments:
+                                            selectedValue ===
+                                            'Customer Segments'
+                                              ? []
+                                              : undefined, // Reset segments when rule type changes
+                                          selectedProducts:
+                                            selectedValue === 'Product/SKU'
+                                              ? []
+                                              : undefined, // Reset products when rule type changes
                                         });
                                       }}
                                       customInputStyle={{
@@ -132,27 +275,72 @@ export const SchemeRulesSection: React.FC = () => {
                                       required={true}
                                     />
 
-                                    <ZoSelect
-                                      title=""
-                                      value={rule.selectedValue}
-                                      options={getRuleOptions(
-                                        rule.ruleType
-                                      ).map((option) => ({
-                                        label: option.label,
-                                        value: option.value,
-                                      }))}
-                                      placeholder="Select"
-                                      onSelectValue={(selectedValue) => {
-                                        updateRule(group.id, rule.id, {
-                                          selectedValue,
-                                        });
-                                      }}
-                                      customInputStyle={{
-                                        width: '100%',
-                                        backgroundColor: '#fff',
-                                      }}
-                                      required={true}
-                                    />
+                                    {rule.ruleType === 'Categories' ? (
+                                      <CategorySelector
+                                        selectedCategories={
+                                          rule.selectedCategories || []
+                                        }
+                                        onChange={(selectedCategories) => {
+                                          updateRule(group.id, rule.id, {
+                                            selectedCategories,
+                                          });
+                                        }}
+                                        availableCategories={categories}
+                                        isLoading={
+                                          listCategoriesAPIResponse.isLoading
+                                        }
+                                      />
+                                    ) : rule.ruleType ===
+                                      'Customer Segments' ? (
+                                      <CustomerSegmentSelector
+                                        selectedSegments={
+                                          rule.selectedSegments || []
+                                        }
+                                        onChange={(selectedSegments) => {
+                                          updateRule(group.id, rule.id, {
+                                            selectedSegments,
+                                          });
+                                        }}
+                                        folders={segmentFolders}
+                                        channels={segmentGroups}
+                                        isLoading={
+                                          getAllGroupsResponse.isLoading
+                                        }
+                                      />
+                                    ) : rule.ruleType === 'Product/SKU' ? (
+                                      <ProductSelector
+                                        selectedProducts={
+                                          rule.selectedProducts || []
+                                        }
+                                        onChange={(selectedProducts) => {
+                                          updateRule(group.id, rule.id, {
+                                            selectedProducts,
+                                          });
+                                        }}
+                                      />
+                                    ) : (
+                                      <ZoSelect
+                                        title=""
+                                        value={rule.selectedValue}
+                                        options={getRuleOptions(
+                                          rule.ruleType
+                                        ).map((option) => ({
+                                          label: option.label,
+                                          value: option.value,
+                                        }))}
+                                        placeholder="Select"
+                                        onSelectValue={(selectedValue) => {
+                                          updateRule(group.id, rule.id, {
+                                            selectedValue,
+                                          });
+                                        }}
+                                        customInputStyle={{
+                                          width: '100%',
+                                          backgroundColor: '#fff',
+                                        }}
+                                        required={true}
+                                      />
+                                    )}
                                   </div>
 
                                   {group.rules.length > 1 && (
@@ -173,48 +361,6 @@ export const SchemeRulesSection: React.FC = () => {
                                 </div>
                               )}
                             </Draggable>
-
-                            {ruleIndex < group.rules.length - 1 && (
-                              <div className="scheme-rule-divider-container">
-                                <div className="scheme-rule-divider" />
-                                <div className="scheme-rule-operator">
-                                  <ZoSelect
-                                    title=""
-                                    value={group.groupOperator}
-                                    options={[
-                                      { label: 'AND', value: 'AND' },
-                                      { label: 'OR', value: 'OR' },
-                                    ]}
-                                    placeholder=""
-                                    onSelectValue={(selectedValue) => {
-                                      updateGroupOperator(
-                                        group.id,
-                                        ruleIndex,
-                                        selectedValue as 'AND' | 'OR'
-                                      );
-                                    }}
-                                    selectInputStyle={{
-                                      fontSize: '12px',
-                                      fontFamily: 'Segoe-UI-SemiBold',
-                                      paddingRight: '0px',
-                                      border: 'none',
-                                    }}
-                                    customInputStyle={{
-                                      width: '70px',
-                                      height: '36px',
-                                      backgroundColor: '#CEEAF9',
-                                      borderRadius: '4px',
-                                      fontSize: '12px',
-                                      paddingRight: '0px',
-                                      border: 'none',
-                                      borderColor: 'transparent',
-                                    }}
-                                    fontSize={12}
-                                    required={true}
-                                  />
-                                </div>
-                              </div>
-                            )}
                           </React.Fragment>
                         ))}
                         {provided.placeholder}
@@ -261,16 +407,16 @@ export const SchemeRulesSection: React.FC = () => {
                 <div className="scheme-rule-group-operator">
                   <ZoSelect
                     title=""
-                    value={schemeRulesState.groupOperators[groupIndex] || 'OR'}
+                    value={schemeRulesState.groupOperators[groupIndex] || 'ANY'}
                     options={[
-                      { label: 'OR', value: 'OR' },
-                      { label: 'AND', value: 'AND' },
+                      { label: 'ANY', value: 'ANY' },
+                      { label: 'ALL', value: 'ALL' },
                     ]}
                     placeholder=""
                     onSelectValue={(selectedValue) => {
                       updateGroupOperatorBetweenGroups(
                         groupIndex,
-                        selectedValue as 'AND' | 'OR'
+                        selectedValue as 'ANY' | 'ALL'
                       );
                     }}
                     selectInputStyle={{
@@ -325,4 +471,4 @@ export const SchemeRulesSection: React.FC = () => {
       </Button>
     </div>
   );
-};
+});

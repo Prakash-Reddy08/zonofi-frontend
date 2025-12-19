@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Hoverable, SHARED_SVGS } from '@zonofi/shared';
 import {
@@ -22,6 +22,21 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     fromDate: '',
     toDate: '',
   });
+  const [showJsonView, setShowJsonView] = useState(false);
+  const [jsonPayload, setJsonPayload] = useState<any>(null);
+
+  // State to force re-render when child components change
+  const [childComponentsVersion, setChildComponentsVersion] = useState(0);
+
+  // Refs for child components
+  const rulesRef = useRef<{ getRulesState: () => any }>(null);
+  const slabsRef = useRef<{ getSlabs: () => any[] }>(null);
+  const attachmentsRef = useRef<{ getAttachments: () => any[] }>(null);
+
+  // Callback to notify parent when child components change
+  const handleChildComponentChange = useCallback(() => {
+    setChildComponentsVersion((prev) => prev + 1);
+  }, []);
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -43,8 +58,226 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     navigate(-1);
   };
 
+  // Check if form is valid
+  const isFormValid = () => {
+    console.log('=== isFormValid Debug Start ===');
+
+    // Check basic fields
+    console.log('1. Basic Fields Check:');
+    console.log(
+      '  - schemeName:',
+      schemeData.schemeName,
+      '| Valid:',
+      !!schemeData.schemeName
+    );
+    console.log(
+      '  - schemeCode:',
+      schemeData.schemeCode,
+      '| Valid:',
+      !!schemeData.schemeCode
+    );
+    console.log(
+      '  - fromDate:',
+      schemeData.fromDate,
+      '| Valid:',
+      !!schemeData.fromDate
+    );
+    console.log(
+      '  - toDate:',
+      schemeData.toDate,
+      '| Valid:',
+      !!schemeData.toDate
+    );
+
+    if (
+      !schemeData.schemeName ||
+      !schemeData.schemeCode ||
+      !schemeData.fromDate ||
+      !schemeData.toDate
+    ) {
+      console.log('❌ FAILED: Basic fields validation');
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: Basic fields validation');
+
+    // Check rules - at least one rule group with valid rules
+    console.log('2. Rules Check:');
+    const rulesState = rulesRef.current?.getRulesState();
+    console.log('  - rulesRef.current exists:', !!rulesRef.current);
+    console.log('  - rulesState:', rulesState);
+    console.log('  - ruleGroups:', rulesState?.ruleGroups);
+    console.log('  - ruleGroups length:', rulesState?.ruleGroups?.length);
+
+    if (
+      !rulesState ||
+      !rulesState.ruleGroups ||
+      rulesState.ruleGroups.length === 0
+    ) {
+      console.log('❌ FAILED: Rules state validation - no rule groups found');
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: Rules state has rule groups');
+
+    // Check if all rule groups have at least one valid rule
+    console.log('3. Rule Groups Validation:');
+    const hasValidRules = rulesState.ruleGroups.every(
+      (group: any, groupIndex: number) => {
+        console.log(`  - Group ${groupIndex}:`, {
+          name: group.name,
+          rulesCount: group.rules?.length,
+          rules: group.rules,
+        });
+
+        if (group.rules.length === 0) {
+          console.log(`    ❌ Group ${groupIndex} has no rules`);
+          return false;
+        }
+
+        const groupValid = group.rules.every((rule: any, ruleIndex: number) => {
+          console.log(`    - Rule ${ruleIndex}:`, {
+            ruleType: rule.ruleType,
+            selectedCategories: rule.selectedCategories,
+            selectedSegments: rule.selectedSegments,
+            selectedProducts: rule.selectedProducts,
+          });
+
+          let ruleValid = false;
+          if (rule.ruleType === 'Categories') {
+            ruleValid =
+              rule.selectedCategories && rule.selectedCategories.length > 0;
+            console.log(`      Categories rule valid:`, ruleValid);
+          } else if (rule.ruleType === 'Customer Segments') {
+            ruleValid =
+              rule.selectedSegments && rule.selectedSegments.length > 0;
+            console.log(`      Segments rule valid:`, ruleValid);
+          } else if (rule.ruleType === 'Product/SKU') {
+            ruleValid =
+              rule.selectedProducts && rule.selectedProducts.length > 0;
+            console.log(`      Products rule valid:`, ruleValid);
+          } else {
+            console.log(`      Unknown rule type:`, rule.ruleType);
+          }
+
+          return ruleValid;
+        });
+
+        console.log(`    Group ${groupIndex} valid:`, groupValid);
+        return groupValid;
+      }
+    );
+
+    console.log('  - hasValidRules:', hasValidRules);
+    if (!hasValidRules) {
+      console.log('❌ FAILED: Rule groups validation');
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: Rule groups validation');
+
+    // Check slabs - at least one slab with amount and reward
+    console.log('4. Slabs Check:');
+    const slabs = slabsRef.current?.getSlabs() || [];
+    console.log('  - slabsRef.current exists:', !!slabsRef.current);
+    console.log('  - slabs:', slabs);
+    console.log('  - slabs length:', slabs.length);
+
+    if (slabs.length === 0) {
+      console.log('❌ FAILED: No slabs found');
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: Slabs exist');
+
+    console.log('5. Slabs Validation:');
+    const hasValidSlabs = slabs.some((slab: any, index: number) => {
+      const amountValid = slab.amount && slab.amount.trim() !== '';
+      const rewardValid = slab.reward && slab.reward.trim() !== '';
+      const slabValid = amountValid && rewardValid;
+
+      console.log(`  - Slab ${index}:`, {
+        amount: slab.amount,
+        amountValid,
+        reward: slab.reward,
+        rewardValid,
+        slabValid,
+      });
+
+      return slabValid;
+    });
+
+    console.log('  - hasValidSlabs:', hasValidSlabs);
+    if (!hasValidSlabs) {
+      console.log('❌ FAILED: Slabs validation - no valid slabs');
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: Slabs validation');
+
+    console.log('✅✅✅ FORM IS VALID ✅✅✅');
+    console.log('=== isFormValid Debug End ===');
+    return true;
+  };
+
   const handleSave = () => {
-    // TODO: Implement save logic
+    // Collect all form data
+    const rulesState = rulesRef.current?.getRulesState();
+    const slabs = slabsRef.current?.getSlabs() || [];
+    const attachments = attachmentsRef.current?.getAttachments() || [];
+
+    // Build the payload
+    const payload = {
+      schemeName: schemeData.schemeName,
+      schemeCode: schemeData.schemeCode,
+      description: schemeData.description,
+      fromDate: schemeData.fromDate,
+      toDate: schemeData.toDate,
+      rules: {
+        ruleGroups:
+          rulesState?.ruleGroups?.map((group: any) => ({
+            name: group.name,
+            groupOperator: group.groupOperator,
+            rules: group.rules.map((rule: any) => {
+              const ruleData: any = {
+                ruleType: rule.ruleType,
+              };
+
+              if (rule.ruleType === 'Categories' && rule.selectedCategories) {
+                ruleData.categoryIds = rule.selectedCategories;
+              } else if (
+                rule.ruleType === 'Customer Segments' &&
+                rule.selectedSegments
+              ) {
+                ruleData.segmentIds = rule.selectedSegments;
+              } else if (
+                rule.ruleType === 'Product/SKU' &&
+                rule.selectedProducts
+              ) {
+                ruleData.productVariantIds = rule.selectedProducts;
+              }
+
+              return ruleData;
+            }),
+          })) || [],
+        groupOperators: rulesState?.groupOperators || [],
+      },
+      slabs: slabs
+        .filter((slab: any) => slab.amount && slab.reward)
+        .map((slab: any) => ({
+          amount: parseFloat(slab.amount) || 0,
+          reward: slab.reward,
+          rewardType: slab.rewardType || '',
+        })),
+      attachments: attachments.map((attachment: any) => ({
+        fileName: attachment.name,
+        fileType: attachment.type,
+        // Note: File objects can't be serialized in JSON, so we just include metadata
+      })),
+    };
+
+    setJsonPayload(payload);
+    setShowJsonView(true);
   };
 
   const handleChange = (key: string, value: string) => {
@@ -84,14 +317,27 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             secondary={{
               text: 'Save',
               onClick: handleSave,
-              styles: { padding: '12px 32px', width: 194 },
+              styles: {
+                padding: '12px 32px',
+                width: 194,
+                backgroundColor: '#32A7E8',
+                color: '#fff',
+              },
               font: 'semibold',
               borderRadius: '4px',
+              disabled: !isFormValid(),
             }}
             primary={{
               text: 'Cancel',
               onClick: handleCancel,
-              styles: { padding: '12px 16px', width: 194 },
+              styles: {
+                padding: '12px 16px',
+                width: 194,
+                borderRadius: '4px',
+                border: '1px solid #32A7E8',
+                backgroundColor: 'transparent',
+                color: '#32A7E8',
+              },
               font: 'semibold',
               borderRadius: '4px',
             }}
@@ -100,146 +346,181 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       </div>
 
       {/* Content */}
-      <div className="create-turnover-scheme-content">
-        {/* Scheme Details Card */}
-        <div className="scheme-details-card">
-          <div className="scheme-details-card-header">
-            <GetString
-              text="Scheme Details"
-              fontSize="16px"
-              fontStyle="semibold"
-            />
-            <GetString
-              text="Enter your scheme details"
-              fontSize="14px"
-              fontColor="#8C8C8C"
-            />
-          </div>
-          <div className="scheme-details-card-form">
-            {/* Row 1: Scheme Name & Scheme Code */}
-            <div className="scheme-details-card-row">
-              <div className="form-field">
-                <ZoInputText
-                  name="Scheme Name"
-                  title="Scheme Name"
-                  value={schemeData.schemeName}
-                  inputFieldProps={{
-                    name: 'Scheme Name',
-                    value: schemeData.schemeName,
-                    onChange: (e) => handleChange('schemeName', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                />
-              </div>
-              <div className="form-field">
-                <ZoInputText
-                  name="Scheme Code"
-                  title="Scheme Code"
-                  value={schemeData.schemeCode}
-                  inputFieldProps={{
-                    name: 'Scheme Code',
-                    value: schemeData.schemeCode,
-                    onChange: (e) => handleChange('schemeCode', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                />
-              </div>
+      {showJsonView ? (
+        <div className="create-turnover-scheme-content">
+          <div className="json-view-container">
+            <div className="json-view-header">
+              <GetString
+                text="Payload JSON"
+                fontSize="16px"
+                fontStyle="semibold"
+              />
+              <GetString
+                text="Sample payload to be sent to backend"
+                fontSize="14px"
+                fontColor="#8C8C8C"
+              />
             </div>
-
-            {/* Row 2: Description */}
-            <div className="scheme-details-card-row">
-              <div className="form-field form-field-full-width">
-                <div className="description-field">
-                  <label className="description-label">Description</label>
-                  <textarea
-                    className="description-textarea"
-                    value={schemeData.description}
-                    onChange={(e) =>
-                      handleChange('description', e.target.value)
-                    }
-                    placeholder="Enter"
-                    rows={3}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Row 3: Scheme Validity */}
-            <div className="scheme-details-card-validity">
-              <div className="validity-label">
-                <span>Scheme Validity</span>
-                <span className="required-asterisk">*</span>
-              </div>
-              <div className="scheme-details-card-row">
-                <div className="form-field">
-                  <ZoDatePicker
-                    label={'From date'}
-                    disablePast
-                    error={false}
-                    onChange={(val) => {
-                      handleChange('fromDate', val);
-                    }}
-                    isRequired={true}
-                    value={schemeData.fromDate ?? ''}
-                    placeholder="DD/MM/YYYY"
-                    endAdornment={getImageIcon(
-                      SHARED_SVGS.CalendarIcon,
-                      '0px',
-                      '15px'
-                    )}
-                    height={38}
-                    inputFieldProps={{ padding: '8px 10px' }}
-                    dateFeildStyleProps={{ padding: '8px 10px' }}
-                  />
-                </div>
-                <div className="form-field">
-                  <ZoDatePicker
-                    label={'To date'}
-                    disablePast
-                    error={false}
-                    onChange={(val) => {
-                      handleChange('toDate', val);
-                    }}
-                    minDate={
-                      schemeData.fromDate
-                        ? dayjs(schemeData.fromDate)
-                        : undefined
-                    }
-                    height={38}
-                    isRequired={true}
-                    value={schemeData.toDate ?? ''}
-                    placeholder="DD/MM/YYYY"
-                    endAdornment={getImageIcon(
-                      SHARED_SVGS.CalendarIcon,
-                      '0px',
-                      '15px'
-                    )}
-                    inputFieldProps={{ padding: '8px 10px' }}
-                    dateFeildStyleProps={{ padding: '8px 10px' }}
-                  />
-                </div>
-              </div>
-            </div>
+            <pre className="json-view-content">
+              {JSON.stringify(jsonPayload, null, 2)}
+            </pre>
           </div>
         </div>
+      ) : (
+        <div className="create-turnover-scheme-content">
+          {/* Scheme Details Card */}
+          <div className="scheme-details-card">
+            <div className="scheme-details-card-header">
+              <GetString
+                text="Scheme Details"
+                fontSize="16px"
+                fontStyle="semibold"
+              />
+              <GetString
+                text="Enter your scheme details"
+                fontSize="14px"
+                fontColor="#8C8C8C"
+              />
+            </div>
+            <div className="scheme-details-card-form">
+              {/* Row 1: Scheme Name & Scheme Code */}
+              <div className="scheme-details-card-row">
+                <div className="form-field">
+                  <ZoInputText
+                    name="Scheme Name"
+                    title="Scheme Name"
+                    value={schemeData.schemeName}
+                    inputFieldProps={{
+                      name: 'Scheme Name',
+                      value: schemeData.schemeName,
+                      onChange: (e) =>
+                        handleChange('schemeName', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                  />
+                </div>
+                <div className="form-field">
+                  <ZoInputText
+                    name="Scheme Code"
+                    title="Scheme Code"
+                    value={schemeData.schemeCode}
+                    inputFieldProps={{
+                      name: 'Scheme Code',
+                      value: schemeData.schemeCode,
+                      onChange: (e) =>
+                        handleChange('schemeCode', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                  />
+                </div>
+              </div>
 
-        {/* Scheme Rules Card */}
-        <SchemeRulesSection />
+              {/* Row 2: Description */}
+              <div className="scheme-details-card-row">
+                <div className="form-field form-field-full-width">
+                  <div className="description-field">
+                    <label className="description-label">Description</label>
+                    <textarea
+                      className="description-textarea"
+                      value={schemeData.description}
+                      onChange={(e) =>
+                        handleChange('description', e.target.value)
+                      }
+                      placeholder="Enter"
+                      rows={3}
+                    />
+                  </div>
+                </div>
+              </div>
 
-        {/* Scheme Slabs Card */}
-        <SchemeSlabsSection />
+              {/* Row 3: Scheme Validity */}
+              <div className="scheme-details-card-validity">
+                <div className="validity-label">
+                  <span>Scheme Validity</span>
+                  <span className="required-asterisk">*</span>
+                </div>
+                <div className="scheme-details-card-row">
+                  <div className="form-field">
+                    <ZoDatePicker
+                      label={'From date'}
+                      disablePast
+                      error={false}
+                      onChange={(val) => {
+                        handleChange('fromDate', val);
+                      }}
+                      isRequired={false}
+                      value={schemeData.fromDate ?? ''}
+                      placeholder="DD/MM/YYYY"
+                      endAdornment={getImageIcon(
+                        SHARED_SVGS.CalendarIcon,
+                        '0px',
+                        '15px'
+                      )}
+                      height={38}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                      dateFeildStyleProps={{ padding: '8px 10px' }}
+                      hideLabelWhenValueOrOpen={true}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <ZoDatePicker
+                      label={'To date'}
+                      disablePast
+                      error={false}
+                      onChange={(val) => {
+                        handleChange('toDate', val);
+                      }}
+                      minDate={
+                        schemeData.fromDate
+                          ? dayjs(schemeData.fromDate)
+                          : undefined
+                      }
+                      height={38}
+                      isRequired={false}
+                      value={schemeData.toDate ?? ''}
+                      placeholder="DD/MM/YYYY"
+                      endAdornment={getImageIcon(
+                        SHARED_SVGS.CalendarIcon,
+                        '0px',
+                        '15px'
+                      )}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                      dateFeildStyleProps={{ padding: '8px 10px' }}
+                      hideLabelWhenValueOrOpen={true}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-        {/* Scheme Attachments Card */}
-        <SchemeAttachmentsSection />
-      </div>
+          {/* Scheme Rules Card */}
+          <SchemeRulesSection
+            ref={rulesRef}
+            onChange={handleChildComponentChange}
+          />
+
+          {/* Scheme Slabs Card */}
+          <SchemeSlabsSection
+            ref={slabsRef}
+            onChange={handleChildComponentChange}
+          />
+
+          {/* Scheme Attachments Card */}
+          <SchemeAttachmentsSection
+            ref={attachmentsRef}
+            onChange={handleChildComponentChange}
+          />
+        </div>
+      )}
     </div>
   );
 };

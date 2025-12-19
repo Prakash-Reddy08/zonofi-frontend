@@ -16,6 +16,8 @@ import { Pressable } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TurnoverChipFilters } from './TurnoverChipFilters';
 import { useNavigate } from 'react-router-dom';
+import moment from 'moment';
+import { ZoButton } from '@zonofi/zo-components';
 import { PRINCIPAL_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
@@ -198,6 +200,15 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const [popup, setPopup] = useState(false);
   const navigate = useNavigate();
 
+  const defaultInitialDates = {
+    startDate: new Date(moment().subtract(7, 'days').format()),
+    endDate: new Date(moment().format()),
+  };
+
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState(defaultInitialDates);
+  const [openCalender, setOpenCalender] = useState(false);
+
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -357,7 +368,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const customHeaderRightOptions: HeaderFeatures[] = [
     'search',
     'filter',
-    'columns',
+    'calendar',
     'customComponent',
     'break',
     'pagination',
@@ -374,7 +385,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         marginHorizontal: 2,
         marginVertical: 4,
         cursor: 'pointer',
-        borderRadius: 4,
+        backgroundColor: '#EBF6FD',
       }}
       onPress={() => setPopup(!popup)}
     >
@@ -438,6 +449,12 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             isLoading: false,
             showEnterIcon: true,
             placeholderText: 'Search by Scheme Name, Scheme Code',
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
           }}
         />
         <AppliedSmartFilterView />
