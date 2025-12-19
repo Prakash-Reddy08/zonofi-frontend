@@ -364,7 +364,10 @@ export const useSettings = () => {
       const savedPref = await window.electron?.getPreferences();
       const savedStartDate = savedPref?.settings?.startDate;
 
-      if (!config?.startDate || !savedStartDate) {
+      if (
+        savedPref?.userData?.selectedErpType === 'TALLY' &&
+        (!config?.startDate || !savedStartDate)
+      ) {
         toast.error('Sync date is required', {
           position: 'top-right',
           autoClose: 3000,
@@ -595,13 +598,13 @@ export const useSettings = () => {
 
   useEffect(() => {
     console.log('config', config);
-    if (config.isSyncVoucher) {
+    if (config.isSyncVoucher && !config?.isCustomerMaster) {
       setConfig((prev) => ({
         ...prev,
         isCustomerMaster: true,
       }));
     }
-  }, [config]);
+  }, [config?.isSyncVoucher, config?.isCustomerMaster]);
 
   useEffect(() => {
     setConfig({

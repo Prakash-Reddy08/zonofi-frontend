@@ -299,7 +299,7 @@ export const tallyInvoicesGroupRequestPayload = (companyName?: string) => `
                 <TDLMESSAGE>
                     <COLLECTION NAME="VoucherTypeCollection" ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No">
                         <TYPE>VoucherType</TYPE>
-                        <FETCH>PARENT</FETCH>
+                        <FETCH>PARENT,RESERVEDNAME</FETCH>
                     </COLLECTION>
                 </TDLMESSAGE>
             </TDL>
@@ -563,17 +563,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       xmlDoc.getElementsByTagName('VOUCHERTYPE')
     );
 
-    const allowedParents = new Set([
-      'SALES',
-      'CREDIT NOTE',
-      'DEBIT NOTE',
-      'RECEIPT',
-      'PAYMENT',
-      'PURCHASE',
-      'CONTRA',
-      'JOURAL',
-      'MEMORANDUM',
-      'REVERSING JOURNAL',
+    const allowedReservedNames = new Set([
       'Sales',
       'Credit Note',
       'Debit Note',
@@ -588,50 +578,57 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
 
     const voucherTypeNamesSet = new Set<string>();
     const parentChildMap = new Map<string, string[]>();
+    const reservedNameMap = new Map<string, string[]>();
 
-    // Build the parent-child map
+    // Build maps
     voucherTypeElements.forEach((element) => {
-      const name = element.getAttribute('NAME');
+      const name = element.getAttribute('NAME')?.trim() ?? '';
       const parent =
         element.getElementsByTagName('PARENT')[0]?.textContent?.trim() ?? '';
+      const reservedName =
+        element.getElementsByTagName('RESERVEDNAME')[0]?.textContent?.trim() ??
+        element.getAttribute('RESERVEDNAME')?.trim() ??
+        '';
 
       if (name) {
+        // parent → child
         if (!parentChildMap.has(parent)) {
           parentChildMap.set(parent, []);
         }
         parentChildMap.get(parent)!.push(name);
+
+        // RESERVEDNAME → NAME
+        if (reservedName) {
+          if (!reservedNameMap.has(reservedName)) {
+            reservedNameMap.set(reservedName, []);
+          }
+          reservedNameMap.get(reservedName)!.push(name);
+        }
       }
     });
-
-    console.log('Parent-Child Map:', Array.from(parentChildMap.entries()));
 
     const visitedParents = new Set<string>();
 
     const collectVoucherTypes = (parent: string) => {
-      console.log('parent', parent);
-      if (visitedParents.has(parent)) {
-        return;
-      }
-      console.log(`Processing Parent: ${parent}`);
+      if (visitedParents.has(parent)) return;
+
       visitedParents.add(parent);
+      voucherTypeNamesSet.add(parent);
 
       const children = parentChildMap.get(parent) || [];
-      children.forEach((child) => {
-        console.log(`Processing Child: ${child} of Parent: ${parent}`);
-        voucherTypeNamesSet.add(child);
-        collectVoucherTypes(child);
-      });
+      children.forEach((child) => collectVoucherTypes(child));
     };
 
-    allowedParents.forEach((parent) => {
-      console.log(`Adding Parent: ${parent}`);
-      voucherTypeNamesSet.add(parent);
-      collectVoucherTypes(parent);
+    allowedReservedNames.forEach((reservedName) => {
+      voucherTypeNamesSet.add(reservedName);
+
+      const roots = reservedNameMap.get(reservedName) || [];
+      roots.forEach((rootName) => {
+        collectVoucherTypes(rootName);
+      });
     });
 
-    const voucherTypeNames = Array.from(voucherTypeNamesSet);
-    console.log('Final Voucher Type Names:', voucherTypeNames);
-    return voucherTypeNames;
+    return Array.from(voucherTypeNamesSet);
   } catch (error) {
     console.error('Error parsing XML with DOMParser:', error);
     return [];
