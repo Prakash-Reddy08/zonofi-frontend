@@ -167,7 +167,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
   //     option.title.toLowerCase().includes(searchTerm.toLowerCase())
   //   );
   // }, [options, searchTerm, selectedOption]);
-  const restoreSelectedValueIfNeeded = () => {
+  const restoreSelectedValueIfNeeded = (searchTerm: string) => {
     if (!searchTerm && selectedOption?.title) {
       setSearchTerm(selectedOption.title);
     }
@@ -252,7 +252,6 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
       }}
       onClose={() => {
         setIsOpen(false);
-        restoreSelectedValueIfNeeded();
       }}
       openOnFocus
       disabled={priceListDisable}
@@ -295,6 +294,9 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
           InputProps={{
             ...params.InputProps,
             className: 'primary-font-regular',
+            onBlur: (e) => {
+              restoreSelectedValueIfNeeded(e.target.value);
+            },
           }}
           sx={{
             '& input': {
