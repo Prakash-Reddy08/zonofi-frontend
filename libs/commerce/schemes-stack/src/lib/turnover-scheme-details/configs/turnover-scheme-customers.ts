@@ -30,7 +30,6 @@ export const turnoverSchemeCustomerConfig: Record<any, ColumnConfig> = {
   action: {
     name: 'Actions',
     alignment: 'flex-end',
-    field: 'component',
     isComponent: true,
   },
 };

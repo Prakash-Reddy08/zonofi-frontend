@@ -2,6 +2,7 @@ import {
   addCatalogDownloadItems,
   CustomerGroupMember,
   dispatch,
+  getSearchKey,
   getWorkspaceId,
   updateSelectedItemIds,
   useAppSelector,
@@ -11,38 +12,19 @@ import { FIELD_OPS_ROUTES } from '../../constants';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLoadAllApiData } from '../../hooks';
-// import { DisplayNotificationObject } from '../../types';
-// import { useNotificationToast } from '../../notification';
 
 export const useCustomerRouteDetails = () => {
   const navigate = useNavigate();
   const { routeId } = useParams();
   const groupId = routeId;
 
-  // const { onShowToast, onCloseToast } = useNotificationToast();
-
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const searchKey = useAppSelector(getSearchKey);
 
   const [getRouteCustomerListAPI, getRouteCustomerListResponse] =
     useLazyGetGroupMembersQuery();
 
   const [showCheckboxes, setShowCheckboxes] = useState(false);
-
-  // const displayNotification = useCallback(
-  //   (payload: { title: string; body: string }) => {
-  //     const data = payload as unknown as DisplayNotificationObject;
-
-  //     onShowToast({
-  //       body: data.body,
-  //       title: data.title,
-  //     });
-
-  //     setTimeout(() => {
-  //       onCloseToast();
-  //     }, 8000);
-  //   },
-  //   []
-  // );
 
   const fetchFieldOpsCustomerList = useCallback(
     (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
@@ -84,6 +66,8 @@ export const useCustomerRouteDetails = () => {
       endRecord: getRouteCustomerListResponse?.data?.endRecord || 0,
       totalCount: getRouteCustomerListResponse?.data?.totalCount || 0,
     },
+    searchText: searchKey,
+    searchPaths: ['name'],
   });
 
   const onSelectItem = (id: string) => {
