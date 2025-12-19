@@ -41,7 +41,13 @@ const persistConfig = {
 
 const rootReducer = (state: any, action: any) => {
   if (action.type === 'userAuth/logOut') {
-    return appReducer(undefined, action);
+    const updatedState = Object.fromEntries(
+      Object.entries(state)?.map(([key, val]) => {
+        if (key === 'app') return [key, val];
+        else return [key, undefined];
+      })
+    );
+    return appReducer(updatedState, action);
   }
   return appReducer(state, action);
 };
