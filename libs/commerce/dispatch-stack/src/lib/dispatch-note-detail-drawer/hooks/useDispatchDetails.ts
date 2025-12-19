@@ -90,7 +90,7 @@ export const useDispatchNoteDetails = (props: useDispatchNoteDetailsProps) => {
       onChange('deliveryTerms', data.termsOfDelivery || 'No Terms of delivery');
       onChange('docs', data.docs || null);
       if (getDispatchNoteDetailsRes?.data?.invoice?.docs) {
-        onChange('url', data?.invoice?.docs);
+        onChange('url', data?.docs ? data?.docs : data?.invoice?.docs);
       }
       if (getDispatchNoteDetailsRes?.data?.orders) {
         onChange('orders', getDispatchNoteDetailsRes?.data?.orders);

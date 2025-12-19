@@ -215,6 +215,7 @@ export const usePdfTemplate = () => {
         );
 
         fetchZoFileList();
+        setRenameModal(false);
         console.log('All files uploaded successfully.');
       } catch (err) {
         toast.error('Upload failed');
@@ -268,6 +269,7 @@ export const usePdfTemplate = () => {
   useEffect(() => {
     if (updateZoFileObjectsRes?.isSuccess) {
       fetchZoFileList();
+
       toast.success('ZoFile updated successfully');
     }
   }, [updateZoFileObjectsRes]);
@@ -277,7 +279,7 @@ export const usePdfTemplate = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'index.html';
+    a.download = `${activeTemplate?.name || 'template.html'}`;
     a.click();
     URL.revokeObjectURL(url);
   };

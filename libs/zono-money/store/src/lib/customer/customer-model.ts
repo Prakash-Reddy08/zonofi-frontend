@@ -954,3 +954,25 @@ interface HeadDivisionItem {
   updatedDate: string; // Assuming this is a date string
   workspaceId: string;
 }
+
+export interface AssignedDivision {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export interface SelectedCfa {
+  id: string;
+  cfaName: string;
+  cfaCode: string;
+}
+
+export interface NewCustomerPayload {
+  mobileNumber: string;
+  customerName: string;
+  firmName: string;
+  customerCode: string;
+  emailId?: string;
+  address?: string;
+  isSameAddress?: boolean;
+}

@@ -6,11 +6,11 @@ import {
   useImperativeHandle,
   useState,
 } from 'react';
-import { AddCustomerModalGroupRef } from '../../types';
+import { AddCustomerModalGroupRef } from '../../../types';
+import { handleTextShare } from '../../../helper';
+import { FormattedLocation } from '@zonofi/zono-money-store';
 import { CustomerLocationModal } from './customer-location/customer-location-modal';
 import { CustomerSuccessModal } from './customer-success/customer-success-modal';
-import { handleTextShare } from '../../helper';
-import { FormattedLocation } from '@zonofi/zono-money-store';
 
 interface AddCustomerModalGroupProps {
   customerData: Record<string, string>;

@@ -6,6 +6,7 @@ export interface SelectedProduct {
   qty?: number;
   orderId?: number;
   newQty?: number;
+  priceListId?: string;
 }
 
 export interface FileDetails {
