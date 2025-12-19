@@ -114,19 +114,23 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
             },
-            {
-              icon: (
-                <DownloadIcon
-                  color={`${networkStatus && !allCatalogsDownloaded ? '#ffffff' : '#f0f0f0'}`}
-                />
-              ),
-              onPress: () => {
-                if (networkStatus && !allCatalogsDownloaded) {
-                  setShowCheckboxes(!showCheckboxes);
-                  dispatch(clearSelectedItemIds());
-                }
-              },
-            },
+            ...(selectedTab === 0
+              ? [
+                  {
+                    icon: (
+                      <DownloadIcon
+                        color={`${networkStatus && !allCatalogsDownloaded ? '#ffffff' : '#f0f0f0'}`}
+                      />
+                    ),
+                    onPress: () => {
+                      if (networkStatus && !allCatalogsDownloaded) {
+                        setShowCheckboxes(!showCheckboxes);
+                        dispatch(clearSelectedItemIds());
+                      }
+                    },
+                  },
+                ]
+              : []),
           ],
         }}
         screenProps={{

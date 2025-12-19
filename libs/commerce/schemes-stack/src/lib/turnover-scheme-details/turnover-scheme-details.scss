@@ -69,7 +69,7 @@
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid transparent;
   line-height: 1;
 }
@@ -201,8 +201,7 @@
 .turnover-scheme-details-invoice-filters {
   display: flex;
   gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid #eef1f6;
+  padding: 12px 0px;
 }
 
 .turnover-scheme-details-chip {
@@ -219,7 +218,7 @@
 }
 
 .turnover-scheme-details-table-header {
-  padding: 0px 4px;
+  padding: 0px 16px;
   border-bottom: 1px solid #eef1f6;
 }
 
@@ -339,7 +338,7 @@
 .turnover-scheme-details-invoice-status {
   display: inline-flex;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   line-height: 1;
   border: 1px solid transparent;
 }

@@ -1,53 +1,81 @@
 import { useEffect, useMemo, useState } from 'react';
 
-export type SearchPath<T> = keyof T;
+function getValueByPath(obj: unknown, path: string): unknown[] {
+  const segments = path.replace(/\[\]/g, '.[]').split('.');
 
-interface DebouncedOfflineSearchProps<T> {
+  const traverse = (value: unknown, index: number): unknown[] => {
+    if (value == null) return [];
+    if (index === segments.length) return [value];
+
+    const segment = segments[index];
+
+    if (segment === '[]') {
+      if (!Array.isArray(value)) return [];
+      return value.flatMap((v) => traverse(v, index + 1));
+    }
+
+    if (typeof value === 'object') {
+      console.log(
+        'object found  : ',
+        value,
+        (value as Record<string, unknown>)[segment]
+      );
+      return traverse((value as Record<string, unknown>)[segment], index + 1);
+    }
+
+    return [];
+  };
+
+  return traverse(obj, 0);
+}
+
+interface UseDebouncedPathSearchProps<T> {
   data: T[];
-  search: string;
-  paths?: SearchPath<T>[];
+  searchText?: string;
+  searchPaths?: string[];
   debounceMs?: number;
 }
 
 export function useDebouncedOfflineSearch<T>({
-  data = [],
-  search = '',
-  paths = [],
+  data,
+  searchText = '',
+  searchPaths = [],
   debounceMs = 300,
-}: DebouncedOfflineSearchProps<T>): T[] {
-  const [debouncedSearch, setDebouncedSearch] = useState(search);
+}: UseDebouncedPathSearchProps<T>) {
+  const [debouncedSearch, setDebouncedSearch] = useState(searchText);
 
   /* ⏳ debounce */
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedSearch(search);
+      setDebouncedSearch(searchText);
     }, debounceMs);
 
     return () => clearTimeout(timer);
-  }, [search, debounceMs]);
+  }, [searchText, debounceMs]);
 
   /* 🔍 search */
-  const searchResult = useMemo(() => {
+  const filteredData = useMemo(() => {
     if (!debouncedSearch) return data;
 
     const query = debouncedSearch.toLowerCase();
 
-    // ✅ Case 1: string[]
-    if (paths.length === 0) {
+    // ✅ CASE 1: string[]
+    if (searchPaths.length === 0) {
       return (data as unknown[]).filter(
-        (item): item is T =>
-          typeof item === 'string' && item.toLowerCase().includes(query)
-      );
+        (item) => typeof item === 'string' && item.toLowerCase().includes(query)
+      ) as T[];
     }
 
-    // ✅ Case 2: shallow object search
+    // ✅ CASE 2: object[] with paths
     return data.filter((item) =>
-      paths.some((key) => {
-        const value = item[key];
-        return typeof value === 'string' && value.toLowerCase().includes(query);
-      })
+      searchPaths.some((path) =>
+        getValueByPath(item, path).some(
+          (value) =>
+            typeof value === 'string' && value.toLowerCase().includes(query)
+        )
+      )
     );
-  }, [data, debouncedSearch, paths]);
+  }, [data, debouncedSearch, searchPaths]);
 
-  return searchResult;
+  return filteredData;
 }

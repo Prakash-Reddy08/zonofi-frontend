@@ -287,6 +287,8 @@ export const useFieldOpsCustomers = () => {
     maxPageSize: 100,
     dependencies: [selectedTab],
     paginationMeta: undefined,
+    searchText: searchKey,
+    searchPaths: ['route.name'],
   });
 
   // const customerIds = useMemo(
@@ -448,10 +450,7 @@ export const useFieldOpsCustomers = () => {
     tabs,
     onClickCustomer,
     onSelectItem,
-    routeData:
-      showSearch && selectedTab === 1 && searchKey?.length > 0
-        ? (searchResults as RouteScheduleResponse[])
-        : routeData,
+    routeData,
     isPageLoadingRoute,
     onClickRoute,
     onActivityClick,
