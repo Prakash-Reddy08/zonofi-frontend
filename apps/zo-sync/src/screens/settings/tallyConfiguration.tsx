@@ -543,7 +543,7 @@ const TallyConfiguration: React.FC<Props> = ({
             <div className="form-group">
               <div
                 className="checkbox-container"
-                style={{ display: 'flex', gap: '50px' }}
+                style={{ display: 'flex', gap: '25px' }}
               >
                 <div className="checkBox">
                   <label
@@ -575,6 +575,18 @@ const TallyConfiguration: React.FC<Props> = ({
                     }}
                   />
                   Customers
+                </label>
+                <label className="checkBoxSettings">
+                  <input
+                    className="checkBoxInput"
+                    type="checkbox"
+                    checked={config.isSyncVoucher}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      onChangeVal('isSyncVoucher', checked);
+                    }}
+                  />
+                  Vouchers
                 </label>
               </div>
 
@@ -701,26 +713,8 @@ const TallyConfiguration: React.FC<Props> = ({
               className="line"
               style={{ marginTop: '30px', marginBottom: '25px' }}
             ></div> */}
-            <div className={config.isSyncVoucher ? 'batch-size-container' : ''}>
+            <div>
               <div className="form-group" style={{ marginBottom: '3px' }}>
-                <div
-                  className="checkbox-container"
-                  style={{ alignItems: 'center', marginLeft: 0 }}
-                >
-                  <label className="checkBoxSettings">
-                    <input
-                      className="checkBoxInput"
-                      type="checkbox"
-                      checked={config.isSyncVoucher}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        onChangeVal('isSyncVoucher', checked);
-                      }}
-                    />
-                    Vouchers
-                  </label>
-                </div>
-
                 {/* <div className="masterAlter">
                   <label
                     className={`alterIds ${
@@ -744,7 +738,7 @@ const TallyConfiguration: React.FC<Props> = ({
               </div>
               {config.isSyncVoucher && (
                 <div className="form-group batchSize">
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  {/* <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <div>
                       <label htmlFor="batchSize">Batch Size:</label>
                       <p
@@ -792,7 +786,7 @@ const TallyConfiguration: React.FC<Props> = ({
                         {batchSizeError}
                       </div>
                     )}
-                  </div>
+                  </div> */}
                 </div>
               )}
             </div>
@@ -802,6 +796,7 @@ const TallyConfiguration: React.FC<Props> = ({
               className={
                 config.isInvoicedDocuments ? 'batch-size-container' : ''
               }
+              style={{ marginTop: '-40px' }}
             >
               <div className="invoiceBlock">
                 <div
