@@ -51,7 +51,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
               {msgTime}
             </span>
           </div>
-          {isInternalNote || isWidgetChat ? (
+          {isInternalNote || isWidgetChat || !props.customerMessage ? (
             <div className="msg-contents-node-body font-regular">
               {noteMessage?.text}
             </div>
