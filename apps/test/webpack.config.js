@@ -34,12 +34,40 @@ module.exports = (options, context) => ({
       {
         test: /\.svg$/,
         oneOf: [
+          // Import as React Component with ?component query
+          // Usage: import Icon from './icon.svg?component'
           {
-            issuer: /\.[jt]sx?$/,
-            use: ['@svgr/webpack'],
+            resourceQuery: /component/,
+            use: [
+              {
+                loader: '@svgr/webpack',
+                options: {
+                  typescript: true,
+                  ext: 'tsx',
+                  ref: true,
+                  svgoConfig: {
+                    plugins: [
+                      {
+                        name: 'preset-default',
+                        params: {
+                          overrides: {
+                            removeViewBox: false,
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            ],
           },
+          // Default: Import as URL/asset for images
+          // Usage: import Icon from './icon.svg'
           {
             type: 'asset/resource',
+            generator: {
+              filename: 'assets/svgs/[name].[contenthash][ext]',
+            },
           },
         ],
       },
@@ -101,8 +129,17 @@ module.exports = (options, context) => ({
   },
 
   plugins: [
+    new webpack.DefinePlugin({
+      __DEV__: true,
+      'process.env.VERSION': JSON.stringify(process.env.VERSION),
+    }),
     new HtmlWebpackPlugin({
       template: path.resolve(context.root, 'apps/test/src/index.html'),
+    }),
+    new webpack.IgnorePlugin({
+      checkResource(resource) {
+        return false;
+      },
     }),
     new webpack.ProgressPlugin({
       percentBy: 'entries',

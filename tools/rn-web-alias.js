@@ -41,6 +41,11 @@ module.exports = (root) => {
     // SVG
     'react-native-svg$': path.resolve(root, 'mocks/react-native-svg.js'),
 
+    '@react-native-clipboard/clipboard$': path.resolve(
+      root,
+      'mocks/clipboard.js'
+    ),
+
     'react-native-blob-util$': path.resolve(
       root,
       'mocks/react-native-blob-util.js'
