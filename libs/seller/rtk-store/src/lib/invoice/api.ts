@@ -496,6 +496,23 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    updateWorkspaceTransactionTypeMap: builder.mutation<any, any>({
+      query(args) {
+        return {
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
+    getTransactionTypeMap: builder.query<any, any>({
+      query(args) {
+        return {
+          url: `/invoiceservice//workspace-transaction-type-map/${args.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -526,4 +543,6 @@ export const {
   useScheduleInvoceReminderMutation,
   useLazyGetInvoiceRemindersQuery,
   useLazyDeleteInvoiceReminderQuery,
+  useUpdateWorkspaceTransactionTypeMapMutation,
+  useLazyGetTransactionTypeMapQuery,
 } = invoiceApi;
