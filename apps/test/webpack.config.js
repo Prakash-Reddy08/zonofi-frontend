@@ -3,6 +3,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const webpack = require('webpack');
 const rnWebAliases = require('../../tools/rn-web-alias');
+const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
 
 /**
  * @param {any} options
@@ -110,6 +111,9 @@ module.exports = (options, context) => ({
           options: {
             transpileOnly: true,
             configFile: path.resolve(context.root, options.tsConfig),
+            getCustomTransformers: () => ({
+              before: [require('react-refresh-typescript')()],
+            }),
           },
         },
       },
@@ -141,6 +145,8 @@ module.exports = (options, context) => ({
         return false;
       },
     }),
+    new webpack.HotModuleReplacementPlugin(),
+    new ReactRefreshWebpackPlugin(),
     new webpack.ProgressPlugin({
       percentBy: 'entries',
       handler(percentage, message, ...args) {
@@ -156,5 +162,9 @@ module.exports = (options, context) => ({
     historyApiFallback: true,
     hot: true,
     port: 4200,
+    liveReload: false, // 🔴 disable full reload fallback
+    client: {
+      overlay: false,
+    },
   },
 });
