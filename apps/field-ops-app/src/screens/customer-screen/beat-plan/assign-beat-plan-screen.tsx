@@ -4,6 +4,7 @@ import {
   Avatar,
   CommonButton,
   Divider,
+  FIELD_OPS_ROUTES,
   NetworkStatus,
   SVGS,
   TouchableOpacity,
@@ -16,11 +17,12 @@ import {
 import './assign-beat-plan-screen.scss';
 import { i18nService } from '@zonofi/i18n';
 import { ReactComponent as Location } from '@zonofi/svg-icons/location.svg';
+import { useNavigate } from 'react-router-dom';
 
 export const AssignBeatPlanScreen: React.FC = () => {
+  const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const customerDetails = useAppSelector(getExtraDetails);
-  console.log('customerDetails=-=--=-=-=<>>>', customerDetails);
 
   const beatPlanSections = [
     {
@@ -67,11 +69,13 @@ export const AssignBeatPlanScreen: React.FC = () => {
               </div>
             ),
             showEdit: true,
-            onEditPress: () => {},
+            onEditPress: () => navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES),
           },
         ]
       : []),
   ];
+
+  const onCreateAndAssignBeatPlan = () => {};
 
   return (
     <>
@@ -134,7 +138,6 @@ export const AssignBeatPlanScreen: React.FC = () => {
 
               <Divider className="assign-beat-plan-divider" />
 
-              {/* info view */}
               <div className="beat-plan-data-view__info-text font-regular">
                 <span className="font-semibold">
                   {customerDetails?.companyName}
@@ -146,7 +149,6 @@ export const AssignBeatPlanScreen: React.FC = () => {
                 {' route and will be added to your '}
                 <span className="font-semibold">{'today’s beat plan.'}</span>
               </div>
-
               <div className="beat-plan-data-view__note-text font-regular">
                 {
                   'This is a non-periodic beat plan, so visits won’t be scheduled automatically.'
@@ -156,7 +158,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
           </div>
           <div className="beat-plan-button--container">
             <CommonButton
-              onPress={() => {}}
+              onPress={onCreateAndAssignBeatPlan}
               text="Create & Assign Beat Plan"
               buttonStyle="beat-plan-button--container-view"
               loading={false}
