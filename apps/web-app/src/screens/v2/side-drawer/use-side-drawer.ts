@@ -65,7 +65,6 @@ export const useSideDrawer = () => {
             window.location.href = '/seller/login';
           }
         },
-        icon: SVGS.PaymentOutlineBlack,
       },
     ];
   }, []);
