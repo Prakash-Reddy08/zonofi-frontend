@@ -166,9 +166,10 @@ export const AppNavigator: React.FC = () => {
     }
     const isTeamMember = getLocalWithExpiry('isTeamMember', false);
     if (isTeamMember) {
-      let orderId = location?.pathname?.split('/')?.[2];
-      if (location.pathname.includes(WEBROUTES.ORDER) && orderId) {
-        window.location.href = `/seller/order/details/${orderId}`;
+      const parsedUrl = new URL(window.location.href);
+      const poFileId = parsedUrl.searchParams.get('poFileId');
+      if (poFileId) {
+        window.location.href = `/seller/order/details/${poFileId}`;
       } else {
         window.location.href = '/seller/login';
       }
