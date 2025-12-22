@@ -247,11 +247,7 @@ export const AddCustomerScreen: React.FC = () => {
       </ScreenWrapper>
       <div className="add-customer-button-view">
         <CommonButton
-          text={
-            hasDefaultCfas && hasDefaultDivision
-              ? 'Add Customer'
-              : 'Save & Next'
-          }
+          text={'Save & Next'}
           onPress={onAddCustomerPress}
           spinnerColor={'white'}
           disabled={!isFormValid}
