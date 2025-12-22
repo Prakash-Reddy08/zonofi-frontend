@@ -14,6 +14,7 @@ import {
   NewCustomerPayload,
   SelectedCfa,
   showToast,
+  updateExtraDetails,
   updateSelectedCfa,
   useAppSelector,
   useCreateNewCustomerMutation,
@@ -127,7 +128,12 @@ export const useAddCFAs = () => {
   };
 
   useEffect(() => {
-    if (createCustomerResponse.isSuccess) {
+    if (createCustomerResponse.isSuccess && createCustomerResponse.data?.data) {
+      dispatch(
+        updateExtraDetails({
+          customerId: createCustomerResponse.data?.data?.inviteId ?? '',
+        })
+      );
       navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
 
       setTimeout(() => {
@@ -153,8 +159,6 @@ export const useAddCFAs = () => {
       );
     }
   }, [createCustomerResponse]);
-
-  const onBackPress = () => navigate(-1);
 
   return {
     cfasData,

@@ -85,8 +85,6 @@ export const AddCustomerScreen: React.FC = () => {
     addressDetails,
     customerDetails,
     customerName,
-    hasDefaultCfas,
-    hasDefaultDivision,
   } = useAddCustomer();
 
   return (

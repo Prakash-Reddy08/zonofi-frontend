@@ -8,6 +8,7 @@ import {
   getHasDefaultDivision,
   getWorkspace,
   showToast,
+  updateExtraDetails,
   updateNewCustomerPayload,
   useAppSelector,
   useCreateNewCustomerMutation,
@@ -200,6 +201,11 @@ export const useAddCustomer = () => {
 
   useEffect(() => {
     if (createCustomerResponse.isSuccess && createCustomerResponse.data?.data) {
+      dispatch(
+        updateExtraDetails({
+          customerId: createCustomerResponse.data?.data?.inviteId ?? '',
+        })
+      );
       navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
       setFormData(DEFAULT_FORM_DATA);
     }
@@ -257,7 +263,5 @@ export const useAddCustomer = () => {
     addressDetails,
     customerDetails,
     customerName: workspace?.spaceName,
-    hasDefaultCfas,
-    hasDefaultDivision,
   };
 };
