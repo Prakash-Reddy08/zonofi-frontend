@@ -1,4 +1,6 @@
 import {
+  AddItemToActiveOrderResponse,
+  clearCartByCustomer,
   dispatch,
   OfflineTaskType,
   OrderApi,
@@ -46,23 +48,39 @@ const checkOutHandler: TaskHandler<OfflineTaskType.CHECK_OUT> = async (
 registerTask(OfflineTaskType.CHECK_OUT, checkOutHandler);
 
 const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
-  payload,
+  payload = {},
   customer
 ) => {
-  const orderPayload = convertOrderPayload(payload, customer?.customerId ?? '');
-  dispatch(OrderApi.endpoints.addItemToActiveOrder.initiate(orderPayload))
+  const customerId = customer?.customerId ?? '';
+  const orderPayload = convertOrderPayload(customerId);
+  let response: AddItemToActiveOrderResponse | undefined = undefined;
+  if (!payload.itemsSynced) {
+    response = await dispatch(
+      OrderApi.endpoints.addItemToActiveOrder.initiate({
+        customerId: customer?.customerId || '',
+        sellerWorkspaceId: orderPayload?.sellerWorkspaceId || '',
+        lines:
+          orderPayload?.lines.map(({ productVariantId, quantity = 0 }) => ({
+            productVariantId,
+            quantity,
+            operator: 'add',
+          })) ?? [],
+      })
+    ).unwrap();
+  }
+
+  const poFileId =
+    response?.orders?.[0]?.pofileId || orderPayload?.poFileId || '';
+  dispatch(
+    OrderApi.endpoints.checkoutOrders.initiate({
+      customerId,
+      sellerWorkspaceId: orderPayload?.sellerWorkspaceId || '',
+      poFileIds: [poFileId],
+    })
+  )
     .unwrap()
     .then(() => {
-      if (payload.doCheckout) {
-        const poFileId = payload.poFileId ?? '';
-        dispatch(
-          OrderApi.endpoints.checkoutOrders.initiate({
-            customerId: customer?.customerId || '',
-            sellerWorkspaceId: orderPayload?.sellerWorkspaceId,
-            poFileIds: [poFileId],
-          })
-        );
-      }
+      dispatch(clearCartByCustomer(customerId));
     });
 };
 

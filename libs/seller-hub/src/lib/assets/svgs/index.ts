@@ -135,6 +135,8 @@ import CfasIcon from './cfas-icon.svg';
 import CheckboxBlack from './checkbox-black.svg';
 import CheckIn from './checkin.svg';
 import CheckOut from './checkout.svg';
+import CartTransaction from './cart-transaction.svg';
+import PaymentTransaction from './payment-transaction.svg';
 
 export const SVGS = {
   CheckboxBlack,
@@ -274,4 +276,6 @@ export const SVGS = {
   OrderIcon,
   CheckIn,
   CheckOut,
+  CartTransaction,
+  PaymentTransaction,
 };

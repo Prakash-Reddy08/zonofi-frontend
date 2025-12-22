@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
+  addTaskToQueue,
   CheckInInfoView,
   MapComponent,
   NetworkStatus,
-  triggerTask,
   useCurrentLocation,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
@@ -27,7 +27,7 @@ export const CustomerCheckInScreen: React.FC = () => {
   const { customerId } = useParams();
   const navigate = useNavigate();
   const customerInfo = useAppSelector(getCustomerInfo);
-  const { currentLocation, isLoaded, isOnline } = useCurrentLocation(true);
+  const { currentLocation, isLoaded } = useCurrentLocation(true);
   const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
   const currentCustomer = useAppSelector(getCurrentCustomer);
   const [isLoading, setIsLoading] = useState(false);
@@ -63,8 +63,9 @@ export const CustomerCheckInScreen: React.FC = () => {
       lng: currentLocation?.lng,
       address: currentLocation?.formatted_address,
     };
-    await triggerTask(isOnline, {
+    await addTaskToQueue({
       type: OfflineTaskType.CHECK_IN,
+      entityKey: `${OfflineTaskType.CHECK_IN.toLowerCase()}:${customerId}-${Date.now().toString()}`,
       payload: location,
       customer: currentCustomer,
       onSuccess: (data: TripVisitResponse) =>
@@ -74,23 +75,6 @@ export const CustomerCheckInScreen: React.FC = () => {
           checkInTime: data?.checkInTime ?? Date.toString(),
           checkInLocation: data?.checkInLocation ?? location,
         }),
-      onError: (err) => {
-        const errorMessage =
-          (typeof err === 'object' &&
-            err !== null &&
-            'data' in err &&
-            typeof (err as any).data?.message?.message === 'string' &&
-            (err as any).data.message.message) ||
-          'Check-In Failed';
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: errorMessage || 'Check-In Failed',
-            responseStatus: 'error',
-            type: ErrorVariants.DANGER,
-          })
-        );
-      },
     });
     setIsLoading(false);
   };

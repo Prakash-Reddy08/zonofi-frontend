@@ -49,5 +49,40 @@
         cursor: pointer;
       }
     }
+
+    .transactions-list {
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      padding: 12px;
+
+      &-divider {
+        background: #f0f0f0;
+        height: 1px;
+      }
+
+      .txn-item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+
+        &-content {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 12px;
+
+          &-heading {
+            color: #091e42;
+            font-size: 16px;
+          }
+
+          &-desc {
+            font-size: 12px;
+            color: #758195;
+          }
+        }
+      }
+    }
   }
 }

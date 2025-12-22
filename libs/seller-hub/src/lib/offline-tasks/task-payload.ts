@@ -1,5 +1,4 @@
 import {
-  AddItemToActiveOrderRequest,
   getBeatPlanScheduleIds,
   getClockInInfo,
   getUserData,
@@ -10,7 +9,7 @@ import {
   OfflineCheckOutRequest,
   OfflineExecutionContext,
   TripCheckInLocation,
-  CustomerCart,
+  getCartByCustomer,
 } from '@zonofi/zono-money-store';
 import { isNull } from 'lodash';
 
@@ -70,11 +69,10 @@ export const convertCheckOutPayload = (
   };
 };
 
-export const convertOrderPayload = (
-  payload: CustomerCart,
-  customerId: string
-): AddItemToActiveOrderRequest => {
-  const { lines } = payload;
+export const convertOrderPayload = (customerId: string) => {
+  const cart = getCartByCustomer(store.getState(), customerId);
+  if (!cart) return;
+  const { lines = [] } = cart;
   const { workspaceId } = getCommonValues();
   return {
     customerId: customerId,
@@ -82,7 +80,8 @@ export const convertOrderPayload = (
     lines: lines.map(({ productVariantId, quantity = 0 }) => ({
       productVariantId,
       quantity,
-      ...(quantity !== 0 ? { operator: 'add' } : {}),
+      operator: 'add',
     })),
+    poFileId: cart?.poFileId,
   };
 };

@@ -14,8 +14,7 @@ import {
   OfflineTaskType,
 } from '@zonofi/zono-money-store';
 import { useState } from 'react';
-import { useNetworkContext } from '../../network';
-import { triggerTask } from '../../queue/offline';
+import { addTaskToQueue } from '../../queue/offline';
 
 interface TripCheckOutModalProps {
   open: boolean;
@@ -28,35 +27,18 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
   onClose,
   customerId,
 }) => {
-  const { networkStatus: isOnline } = useNetworkContext();
   const checkInInfo = useAppSelector(getCheckInInfo);
   const currentCustomer = useAppSelector(getCurrentCustomer);
   const [isLoading, setIsLoading] = useState(false);
 
   const onCheckOutPress = async () => {
     setIsLoading(true);
-    await triggerTask(isOnline, {
+    await addTaskToQueue({
       type: OfflineTaskType.CHECK_OUT,
+      entityKey: `${OfflineTaskType.CHECK_OUT.toLowerCase()}:${customerId}-${Date.now().toString()}`,
       payload: { checkInId: checkInInfo?.checkInId },
       customer: currentCustomer,
       onSuccess: onCheckOutSuccess,
-      onError: (err) => {
-        const errorMessage =
-          typeof err === 'object' &&
-          err !== null &&
-          'data' in err &&
-          typeof (err as any).data?.message?.message === 'string' &&
-          (err as any).data.message.message;
-
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: errorMessage || 'Check-Out Failed',
-            responseStatus: 'error',
-            type: ErrorVariants.DANGER,
-          })
-        );
-      },
     });
     setIsLoading(false);
   };

@@ -6,10 +6,17 @@ import {
 } from '@zonofi/zono-money-store';
 import { OfflineTaskMeta } from './types';
 
+type TaskHandlerArgs<T extends OfflineTaskType> =
+  OfflineTaskPayloadMap[T] extends void
+    ? [meta: OfflineTaskMeta, ctx: OfflineExecutionContext]
+    : [
+        payload: OfflineTaskPayloadMap[T],
+        meta: OfflineTaskMeta,
+        ctx: OfflineExecutionContext,
+      ];
+
 export type TaskHandler<T extends OfflineTaskType> = (
-  payload: OfflineTaskPayloadMap[T],
-  meta: OfflineTaskMeta,
-  ctx: OfflineExecutionContext
+  ...args: TaskHandlerArgs<T>
 ) => Promise<OfflineTaskResultMap[T]>;
 
 const registry = new Map<OfflineTaskType, TaskHandler<any>>();

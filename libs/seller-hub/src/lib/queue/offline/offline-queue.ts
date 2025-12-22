@@ -23,12 +23,12 @@ class OfflineQueue {
 
   async enqueueOrUpdate<T extends OfflineTaskType>(
     type: T,
+    entityKey: string,
     updater: (
       prev: OfflineTaskPayloadMap[T] | undefined
     ) => OfflineTaskPayloadMap[T],
     customer?: OfflineCurrentCustomerMetadata
   ) {
-    const entityKey = `${type.toLowerCase()}:${customer?.customerId ?? Date.now().toString()}`;
     const task = this.queue.find(
       (t) => t.type === type && t.entityKey === entityKey
     );

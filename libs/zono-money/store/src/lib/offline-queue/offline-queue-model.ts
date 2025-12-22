@@ -1,4 +1,3 @@
-import { CustomerCart } from '../order';
 import { TripCheckInLocation, TripVisitResponse } from '../trip';
 
 export interface OfflineCurrentCustomerMetadata {
@@ -11,6 +10,7 @@ export enum OfflineTaskType {
   CHECK_IN = 'CHECK_IN',
   CHECK_OUT = 'CHECK_OUT',
   PLACE_ORDER = 'PLACE_ORDER',
+  COLLECT_PAYMENT = 'COLLECT_PAYMENT',
 }
 
 export interface OfflineCheckOutRequest {
@@ -20,13 +20,15 @@ export interface OfflineCheckOutRequest {
 export interface OfflineTaskPayloadMap {
   [OfflineTaskType.CHECK_IN]: TripCheckInLocation;
   [OfflineTaskType.CHECK_OUT]: OfflineCheckOutRequest;
-  [OfflineTaskType.PLACE_ORDER]: CustomerCart;
+  [OfflineTaskType.PLACE_ORDER]: { itemsSynced?: boolean };
+  [OfflineTaskType.COLLECT_PAYMENT]: void;
 }
 
 export interface OfflineTaskResultMap {
   [OfflineTaskType.CHECK_IN]: TripVisitResponse;
   [OfflineTaskType.CHECK_OUT]: void;
   [OfflineTaskType.PLACE_ORDER]: void;
+  [OfflineTaskType.COLLECT_PAYMENT]: void;
 }
 
 export interface OfflineExecutionContext {
