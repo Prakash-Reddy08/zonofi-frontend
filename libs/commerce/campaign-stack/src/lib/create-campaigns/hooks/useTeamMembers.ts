@@ -119,7 +119,8 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   >([]);
   const [getCampaignTeamMembers, getCampaignTeamMembersResponse] =
     useGetCampaignTeamMembersMutation();
-  const [deleteCamapaignTeamMember] = useDeleteCampaignTeamMemberMutation();
+  const [deleteCamapaignTeamMember, deleteCamapaignTeamMemberResponse] =
+    useDeleteCampaignTeamMemberMutation();
   const campaignId =
     location?.pathname?.split('/')?.at(-1) === 'campaigns'
       ? (campaignData?.selectedCampaignId ?? '')
@@ -231,6 +232,12 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     };
     deleteCamapaignTeamMember(payload);
   };
+
+  useEffect(() => {
+    if (deleteCamapaignTeamMemberResponse?.isSuccess) {
+      fetchCampaignTeamMembersApi();
+    }
+  }, [deleteCamapaignTeamMemberResponse]);
 
   useEffect(() => {
     if (fetchTeamMembersResponse?.isSuccess) {
