@@ -2,6 +2,7 @@ import React from 'react';
 import { ScreenWrapper } from '../../layout';
 import {
   Avatar,
+  CommonButton,
   Divider,
   NetworkStatus,
   SVGS,
@@ -21,6 +22,57 @@ export const AssignBeatPlanScreen: React.FC = () => {
   const customerDetails = useAppSelector(getExtraDetails);
   console.log('customerDetails=-=--=-=-=<>>>', customerDetails);
 
+  const beatPlanSections = [
+    {
+      key: 'customer',
+      heading: 'Customer',
+      avatar: (
+        <Avatar
+          profileUrl=""
+          id={customerDetails?.customerId}
+          title={customerDetails?.companyName}
+          size={36}
+          fontSize="12px"
+          style={{ marginRight: '12px' }}
+        />
+      ),
+      title: customerDetails?.companyName,
+      subView: (
+        <div className="assign-beat-plan-data-info__sub-title font-regular">
+          {`${customerDetails?.customerName} • +${i18nService.getCurrentDialCode()} ${customerDetails?.mobile}`}
+        </div>
+      ),
+      showEdit: false,
+    },
+    ...(customerDetails?.routeCustomerGroup
+      ? [
+          {
+            key: 'route',
+            heading: 'Assign to Route',
+            avatar: (
+              <Avatar
+                icon={<Location />}
+                iconBgColor="#E5EFFF"
+                size={36}
+                style={{ marginRight: '12px' }}
+              />
+            ),
+            title: customerDetails.routeCustomerGroup.routeName,
+            subView: (
+              <div className="assign-beat-plan-data-info__sub-view">
+                <img src={SVGS.CustomersTree} alt="customers" />
+                <div className="assign-beat-plan-data-info__sub-title font-regular">
+                  {`${customerDetails.routeCustomerGroup.customerGroupMembersCount} Customers`}
+                </div>
+              </div>
+            ),
+            showEdit: true,
+            onEditPress: () => {},
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
       <ScreenWrapper
@@ -38,79 +90,79 @@ export const AssignBeatPlanScreen: React.FC = () => {
         stepsProps={{ currentStep: 4 }}
       >
         <div className="assign-beat-plan-container">
-          {/* customer */}
-          <div className="assign-beat-plan-data-heading">
-            <div className="assign-beat-plan-data-heading__heading font-semibold">
-              {'Customer'}
-            </div>
-
-            <Divider className="assign-beat-plan-divider" />
-
-            <div className="assign-beat-plan-data-info">
-              <Avatar
-                profileUrl=""
-                id={customerDetails?.customerId}
-                title={customerDetails?.companyName}
-                size={36}
-                style={{
-                  marginLeft: '0px',
-                  marginRight: '12px',
-                }}
-                fontSize={'12px'}
-              />
-
-              <div className="assign-beat-plan-data-info__view">
-                <div>
-                  <div className="assign-beat-plan-data-info__title font-semibold">
-                    {customerDetails?.companyName}
-                  </div>
-                  <div className="assign-beat-plan-data-info__sub-title font-regular">
-                    {`${customerDetails?.customerName} • +${i18nService?.getCurrentDialCode()} ${customerDetails?.mobile}`}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Assign Route */}
-          <div className="assign-beat-plan-data-heading">
-            <div className="assign-beat-plan-data-heading__heading font-semibold">
-              {'Assign to Route'}
-            </div>
-
-            <Divider className="assign-beat-plan-divider" />
-
-            <div className="assign-beat-plan-data-info">
-              <Avatar
-                icon={<Location />}
-                iconBgColor={'#E5EFFF'}
-                profileUrl=""
-                size={36}
-                style={{
-                  marginLeft: '0px',
-                  marginRight: '12px',
-                }}
-              />
-
-              <div className="assign-beat-plan-data-info__view">
-                <div>
-                  <div className="assign-beat-plan-data-info__title font-semibold">
-                    {customerDetails?.routeCustomerGroup?.routeName}
+          <div className="assign-beat-plan-view">
+            <div className="assign-beat-plan-data">
+              {beatPlanSections.map((section) => (
+                <div key={section.key} className="assign-beat-plan-data-header">
+                  <div className="assign-beat-plan-data-header__heading font-semibold">
+                    {section.heading}
                   </div>
 
-                  <div className="assign-beat-plan-data-info__sub-view">
-                    <img src={SVGS.CustomersTree} />
-                    <div className="assign-beat-plan-data-info__sub-title font-regular">
-                      {`${customerDetails?.routeCustomerGroup?.customerGroupMembersCount} Customers`}
+                  <Divider className="assign-beat-plan-divider" />
+
+                  <div className="assign-beat-plan-data-info">
+                    {section.avatar}
+
+                    <div className="assign-beat-plan-data-info__view">
+                      <div>
+                        <div className="assign-beat-plan-data-info__title font-semibold">
+                          {section.title}
+                        </div>
+                        {section.subView}
+                      </div>
+
+                      {section.showEdit && (
+                        <TouchableOpacity onPress={section.onEditPress}>
+                          <img src={SVGS.PencilIcon} />
+                        </TouchableOpacity>
+                      )}
                     </div>
                   </div>
                 </div>
+              ))}
+            </div>
 
-                <TouchableOpacity onPress={() => {}}>
-                  <img src={SVGS.PencilIcon} />
-                </TouchableOpacity>
+            <div className="beat-plan-data-view">
+              <div className="beat-plan-data-view__header">
+                <div className="assign-beat-plan-data-header__heading font-semibold">
+                  {'Beat Plan'}
+                </div>
+                <div className="beat-plan-data-view__header-periodic font-regular">
+                  {'Non-Periodic'}
+                </div>
+              </div>
+
+              <Divider className="assign-beat-plan-divider" />
+
+              {/* info view */}
+              <div className="beat-plan-data-view__info-text font-regular">
+                <span className="font-semibold">
+                  {customerDetails?.companyName}
+                </span>
+                {' is assigned to the '}
+                <span className="font-semibold">
+                  {customerDetails?.routeCustomerGroup?.routeName}
+                </span>
+                {' route and will be added to your '}
+                <span className="font-semibold">{'today’s beat plan.'}</span>
+              </div>
+
+              <div className="beat-plan-data-view__note-text font-regular">
+                {
+                  'This is a non-periodic beat plan, so visits won’t be scheduled automatically.'
+                }
               </div>
             </div>
+          </div>
+          <div className="beat-plan-button--container">
+            <CommonButton
+              onPress={() => {}}
+              text="Create & Assign Beat Plan"
+              buttonStyle="beat-plan-button--container-view"
+              loading={false}
+              spinnerColor="white"
+              spinnerSize={20}
+            />
           </div>
         </div>
       </ScreenWrapper>
