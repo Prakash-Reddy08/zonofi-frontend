@@ -160,8 +160,6 @@ export const useAddCFAs = () => {
     }
   }, [createCustomerResponse]);
 
-  const onBackPress = () => navigate(-1);
-
   return {
     cfasData,
     showSearch,
@@ -177,6 +175,5 @@ export const useAddCFAs = () => {
     isAddCustomerloading: createCustomerResponse.isLoading,
     isLoading:
       fetchCFAsListResponse?.isLoading || fetchCFAsListResponse?.isFetching,
-    onBackPress,
   };
 };

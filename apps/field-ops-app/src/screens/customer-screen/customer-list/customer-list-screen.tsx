@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React from 'react';
 import {
   CustomerCard,
   CustomerSkeleton,
@@ -17,8 +17,6 @@ import { isEmpty } from 'lodash';
 
 export const CustomerListScreen: React.FC = () => {
   const workspace = useAppSelector(getWorkspace);
-  const [showSearch, setShowSearch] = useState(false);
-
   const {
     customerData,
     lastItemRef,
@@ -27,6 +25,8 @@ export const CustomerListScreen: React.FC = () => {
     isEndOfList,
     searchKey,
     onAddCustomerPress,
+    showSearch,
+    setShowSearch,
   } = useCustomerList();
 
   const AddCustomerButton = () => (

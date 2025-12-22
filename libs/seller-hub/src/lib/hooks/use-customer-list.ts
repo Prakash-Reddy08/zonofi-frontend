@@ -25,7 +25,10 @@ import { TripInfoTaskType } from '../types';
 
 export const useCustomerList = () => {
   const navigate = useNavigate();
+
+  const [showSearch, setShowSearch] = useState(false);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+
   const appType = useAppSelector(getAppType);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -132,5 +135,7 @@ export const useCustomerList = () => {
     isEndOfList,
     searchKey,
     onAddCustomerPress,
+    showSearch,
+    setShowSearch,
   };
 };

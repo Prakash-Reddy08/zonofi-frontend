@@ -25,7 +25,6 @@ export const AddCfaScreen: React.FC = () => {
     isAddCustomerloading,
     assignedCfaCount,
     customerName,
-    onBackPress,
     isLoading,
   } = useAddCFAs();
 
@@ -35,9 +34,6 @@ export const AddCfaScreen: React.FC = () => {
         headerProps={{
           title: 'Add CFA',
           subtitle: customerName || '-',
-          leftIcon: {
-            onPress: onBackPress,
-          },
           rightIcons: [
             {
               icon: <NetworkStatus />,
