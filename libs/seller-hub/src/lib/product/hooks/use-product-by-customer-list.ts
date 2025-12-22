@@ -22,7 +22,11 @@ import {
   updateSelectedProducts,
   updateSearchKey,
 } from '@zonofi/zono-money-store';
-import { OrderProductActionType, SortDirection } from '../../constants';
+import {
+  OrderProductActionType,
+  SELLER_WEBAPP_ROUTES,
+  SortDirection,
+} from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { debounce, isEmpty } from 'lodash';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -310,7 +314,11 @@ export const useProductByCustomerList = () => {
             responseStatus: 'Success',
           })
         );
-        navigate(-1);
+        if (new URL(document.referrer).hostname === window.location.hostname) {
+          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+        } else {
+          navigate(-1);
+        }
       }
 
       if (lastActionRef.current === 'addToCart') {

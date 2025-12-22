@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ViewSelectedShare } from '@zonofi/seller-hub';
+import { SELLER_WEBAPP_ROUTES, ViewSelectedShare } from '@zonofi/seller-hub';
 import { dispatch, updateSelectedProducts } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../layout';
 
@@ -13,7 +13,13 @@ export const ViewSelectedProductsScreen = () => {
         leftIcon: {
           onPress: () => {
             dispatch(updateSelectedProducts([]));
-            navigate(-1);
+            if (
+              new URL(document.referrer).hostname === window.location.hostname
+            ) {
+              navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+            } else {
+              navigate(-1);
+            }
           },
         },
       }}

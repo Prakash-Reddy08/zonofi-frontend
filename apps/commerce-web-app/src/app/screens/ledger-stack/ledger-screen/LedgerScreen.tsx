@@ -204,7 +204,7 @@ export const LedgerScreen: React.FC = () => {
       principalWorkspaceDetails?.inviteId;
     const sellerWorkspaceId = workspaceId;
     const getFilters = (additional: any) =>
-      getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
+      getSelectedIds(ListInputItemOptions.ledgerTransactionType)?.length > 0
         ? JSON.stringify({
             transactionType: getSelectedIds(
               ListInputItemOptions.ledgerTransactionType

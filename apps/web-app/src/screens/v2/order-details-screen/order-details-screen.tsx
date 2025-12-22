@@ -90,7 +90,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
                 />
               )}
 
-              {!isCart && (
+              {!isCart && !isSimulation && (
                 <div
                   className="catalog-header-seller-logo-container"
                   onClick={openDrawer}

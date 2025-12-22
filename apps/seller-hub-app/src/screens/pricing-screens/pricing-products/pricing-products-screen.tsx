@@ -57,10 +57,6 @@ export const PricingProductScreen: React.FC = () => {
         headerProps={{
           title: 'Customer Pricing',
           subtitle: customerName,
-          leftIcon: {
-            icon: <BackArrow color="#ffffff" />,
-            onPress: () => navigate(-1),
-          },
           search: {
             enabled: showSearch,
             placeholderText: 'Search for Products',
