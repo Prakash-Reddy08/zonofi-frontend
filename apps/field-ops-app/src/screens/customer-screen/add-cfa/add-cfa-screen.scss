@@ -1,0 +1,31 @@
+.add-cfa-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.cfas-list__container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bottom-button--container {
+  position: sticky;
+  bottom: 0;
+  padding: 4px 16px 0;
+  background: transparent;
+  z-index: 10;
+
+  &-view {
+    width: 100%;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+  }
+}

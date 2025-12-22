@@ -145,6 +145,8 @@ export const AppNavigator: React.FC = () => {
     dispatch(updateAppType(APP_TYPE.ZONO_MONEY));
   }, []);
 
+  console.log('localStorage: ', { ...localStorage });
+
   if (isLoading) {
     return (
       <div className="invite-loading-screen">

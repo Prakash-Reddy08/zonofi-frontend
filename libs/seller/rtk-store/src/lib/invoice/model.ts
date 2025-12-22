@@ -1021,3 +1021,43 @@ export enum DispatchStatus {
   DELIVERED = 'Delivered',
   DISPATCHED = 'Dispatched',
 }
+
+export enum TransactionTypeEnum {
+  INVOICE = 'INV',
+  PAYMENT = 'PYMNT',
+  DEBITNOTE = 'DN',
+  CREDITNOTE = 'CN',
+  SELLERPAYMENT = 'SPMNT',
+  PURCHASEINVOICE = 'PINV',
+  JOURNALDEBIT = 'JDR',
+  JOURNALCREDIT = 'JCR',
+}
+
+export interface TransactionType {
+  transactionType?: TransactionTypeEnum | null;
+  externalDescription?: string;
+  erpTransactionType?: string;
+  workspaceId: string;
+  createdDate?: string;
+  updatedDate?: string;
+  id?: string;
+}
+
+export interface WorkspaceTransactionTypeMapRequest {
+  workspaceId: string;
+  body: {
+    transactionTypes: TransactionType[];
+  };
+}
+
+export interface WorkspaceTransactionTypeMapResponse {}
+
+export interface GetTransactionTypeMapRequest {
+  workspaceId: string;
+}
+
+export interface GetTransactionTypeMapResponse {
+  data: TransactionType[];
+  statusCode: number;
+  responseCode: string;
+}

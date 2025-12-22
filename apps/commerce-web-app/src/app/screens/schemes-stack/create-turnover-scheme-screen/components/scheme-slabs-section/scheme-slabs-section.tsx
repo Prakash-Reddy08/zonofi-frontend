@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useImperativeHandle,
+  forwardRef,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@mui/material';
 import { GetString, ZoInputText, ZoSelect } from '@zonofi/zo-components';
@@ -56,24 +62,22 @@ const ICON_OPTIONS: RewardOption[] = [
 
 const ALL_REWARD_OPTIONS = [...EMOJI_OPTIONS, ...ICON_OPTIONS];
 
-export const SchemeSlabsSection: React.FC = () => {
+export interface SchemeSlabsSectionRef {
+  getSlabs: () => Slab[];
+}
+
+export interface SchemeSlabsSectionProps {
+  onChange?: () => void;
+}
+
+export const SchemeSlabsSection = forwardRef<
+  SchemeSlabsSectionRef,
+  SchemeSlabsSectionProps
+>((props, ref) => {
+  const { onChange } = props;
   const [slabs, setSlabs] = useState<Slab[]>([
     {
       id: '1',
-      amount: '',
-      reward: '',
-      rewardType: '',
-      isRewardDropdownOpen: false,
-    },
-    {
-      id: '2',
-      amount: '',
-      reward: '',
-      rewardType: '',
-      isRewardDropdownOpen: false,
-    },
-    {
-      id: '3',
       amount: '',
       reward: '',
       rewardType: '',
@@ -156,6 +160,18 @@ export const SchemeSlabsSection: React.FC = () => {
   const getSlabColor = (index: number) => {
     return SLAB_COLORS[index % SLAB_COLORS.length];
   };
+
+  // Expose data via ref
+  useImperativeHandle(ref, () => ({
+    getSlabs: () => slabs,
+  }));
+
+  // Notify parent when slabs state changes
+  useEffect(() => {
+    if (onChange) {
+      onChange();
+    }
+  }, [slabs, onChange]);
 
   const getImageIcon = (src: string, size?: string) => {
     return (
@@ -478,4 +494,4 @@ export const SchemeSlabsSection: React.FC = () => {
       </Button>
     </div>
   );
-};
+});

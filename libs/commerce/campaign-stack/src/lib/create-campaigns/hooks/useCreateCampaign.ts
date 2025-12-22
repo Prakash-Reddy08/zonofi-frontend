@@ -139,8 +139,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     getTemplates,
   } = useTemplates(actionType);
 
-  console.log('CHECK478', campaignData?.template, selectedTemplate);
-
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
@@ -426,6 +424,21 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         template: campaign,
       });
 
+      const dynamicSegmentIds =
+        data_?.dynamicSegments?.map((x) => x?.segmentId) ?? [];
+      const customerSegmentIds =
+        data_?.customerGroups
+          ?.filter((x) => x?.customerGroupType === 'segments')
+          ?.map((x) => x?.customerGroupId) ?? [];
+      const routeIds =
+        data_?.customerGroups
+          ?.filter((x) => x?.customerGroupType === 'routes')
+          ?.map((x) => x?.customerGroupId) ?? [];
+      const lifecycleIds =
+        data_?.customerGroups
+          ?.filter((x) => x?.customerGroupType === 'life_cycle')
+          ?.map((x) => x?.customerGroupId) ?? [];
+
       setCampaignData({
         ...campaignData,
         campaignName: data_?.campaignName ?? '',
@@ -446,26 +459,38 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         adSource: data_.adSource,
         buttons,
         footerText,
-        teamMemberEnable: teamMemberRes?.length > 0,
+        teamMemberEnable: data_?.teamMembers?.length > 0,
         teamMembers: teamMemberRes ?? [],
         isfooterIncludes,
         AddId: data_?.adId?.trim(),
         postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
-        selectedTab: data_.isCTWAEnabled
-          ? 2
+        audienceType: data_.isCTWAEnabled
+          ? 'ctwa'
           : !_.isNull(data_.eventTriggers)
-            ? 3
+            ? 'events'
             : data_.audienceType === 'static'
-              ? 0
-              : 1,
+              ? 'static'
+              : 'dynamic',
+        ...(data_.audienceType === 'dynamic'
+          ? {
+              selectedTab:
+                data_?.customerGroups?.[0]?.customerGroupType === 'routes'
+                  ? 2
+                  : data_?.customerGroups?.[0]?.customerGroupType === 'segments'
+                    ? 1
+                    : data_?.customerGroups?.[0]?.customerGroupType ===
+                        'life_cycle'
+                      ? 3
+                      : 0,
+            }
+          : {}),
+        dynamicSegmentIds,
+        customerSegmentIds,
+        routeIds,
+        lifecycleIds,
         botEnable:
           data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
-            ? true
-            : false,
-        campaignFrequencyEnable:
-          !_.isUndefined(data_.schedule?.repeatFrequency) &&
-          !_.isNull(data_.schedule?.repeatFrequency)
             ? true
             : false,
         ...(data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
@@ -501,10 +526,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         },
         scheduleEnable:
           _.isNull(data_.schedule?.repeatFrequency) &&
-          !_.isNull(data_.startDate) &&
-          !_.isEmpty(data_.startDate),
+          !_.isNull(data_.schedule?.startDate) &&
+          !_.isEmpty(data_.schedule?.startDate),
+        campaignFrequencyEnable:
+          !_.isUndefined(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.schedule?.repeatFrequency) &&
+          !_.isNull(data_.schedule?.startDate) &&
+          !_.isEmpty(data_.schedule?.startDate),
         productList,
-        ...(!_.isEmpty(data_.startDate)
+        ...(!_.isEmpty(data_?.startDate)
           ? { startDate: start }
           : { startDate: '' }),
         ...(!_.isEmpty(data_.endDate) ? { endDate: end } : { endDate: '' }),
@@ -516,28 +546,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         dateError,
         ...(productsData && { productsData }),
       });
-      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
-        const mappedMembers: TemMemberListState[] = data_?.teamMembers.map(
-          (member: any) => ({
-            id: member.memberId,
-            name: member.memberName,
-            email: '',
-            roletitle: '',
-            mobile: '',
-            employeeCode: '',
-            plannedMeeting: '',
-            acheivedMeeting: '',
-            TotalSales: '',
-            beatPlanning: 0,
-            isActive: true,
-            beatPlansCount: 0,
-            lastUpdateDate: '',
-          })
-        );
-        setTeamMembers(mappedMembers);
-      }
     }
   }, [getCampaignDetailsResponse]);
+
+  console.log('campaignData', campaignData);
 
   useEffect(() => {
     let dateError = '';
@@ -587,7 +599,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (selectedTemplate) {
-      console.log('CHECK485', selectedTemplate, campaignId);
       if (campaignId) {
         setCampaignData((prevState) => ({
           ...prevState,
@@ -906,10 +917,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Audience' ||
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
-      if (
-        campaignData?.audienceType === 'ctwa' ||
-        campaignData?.whatsAddEnabled
-      ) {
+      if (campaignData?.audienceType === 'ctwa') {
         //@ts-ignore
         formData.append('isCTWAEnabled', true);
         formData.append('adSource', campaignData?.adSource ?? '');
@@ -922,14 +930,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           campaignData?.audienceType &&
             formData.append('audienceType', campaignData?.audienceType);
           //@ts-ignore
-          formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
+          formData.append('isCTWAEnabled', false);
         }
 
         if (campaignData?.audienceType === 'dynamic') {
           campaignData?.audienceType &&
             formData.append('audienceType', campaignData?.audienceType);
           //@ts-ignore
-          formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
+          formData.append('isCTWAEnabled', false);
           if (campaignData?.selectedTab === 0) {
             campaignData?.dynamicSegmentIds?.map((id) => {
               formData.append('dynamicSegmentIds[]', id);
@@ -1120,15 +1128,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
-    if (campaignData?.teamMemberEnable) {
-      campaignData?.teamMembers?.map((item) => {
-        formData.append(
-          'teamMembers[]',
-          JSON.stringify({ id: item?.id, name: item?.name })
-        );
-      });
-    }
-
     formData.append(
       'sendNow',
       //@ts-ignore
@@ -1137,7 +1136,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         ? false
         : publishedNow
     );
-    if (publishedNow && campaignData?.whatsAddEnabled) {
+    if (publishedNow && campaignData?.audienceType === 'ctwa') {
       previewCompletedFn();
       return;
     }

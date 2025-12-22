@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './customer-profile-screen.scss';
 import {
   FIELD_OPS_ROUTES,
@@ -8,6 +8,7 @@ import {
   CartIconButton,
   useNetworkContext,
   tripModalGroupRef,
+  Avatar,
 } from '@zonofi/seller-hub';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../../assets/pngs';
@@ -27,6 +28,8 @@ import {
   Address,
   dispatch,
   getCatalogDownloadStatusForCustomer,
+  getCurrentCustomer,
+  updateCurrentCustomer,
   updateCustomerInfo,
   updatePaymentCustomerInfo,
   useAppSelector,
@@ -37,6 +40,7 @@ export const CustomerProfileScreen: React.FC = () => {
   const navigate = useNavigate();
   const { networkStatus } = useNetworkContext();
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
+  const currentCustomer = useAppSelector(getCurrentCustomer);
 
   const customerCatalogDownloadStatus = useAppSelector(
     getCatalogDownloadStatusForCustomer
@@ -63,6 +67,7 @@ export const CustomerProfileScreen: React.FC = () => {
     setShowCheckOutModal,
     showCheckOutModal,
     alreadyCheckedInCustomerExist,
+    phone,
     // onBack,
   } = useCustomerProfileScreen();
 
@@ -94,6 +99,18 @@ export const CustomerProfileScreen: React.FC = () => {
   };
 
   const onCheckOutPress = () => setShowCheckOutModal(true);
+
+  useEffect(() => {
+    if (currentCustomer.customerId !== customerId) {
+      dispatch(
+        updateCurrentCustomer({
+          customerId,
+          customerName: customerName,
+          phone,
+        })
+      );
+    }
+  }, [currentCustomer, customerId]);
 
   return (
     <ScreenWrapper
@@ -171,6 +188,7 @@ export const CustomerProfileScreen: React.FC = () => {
                   </span>
                 </div>
               </div>
+              <Avatar title={customerName} />
             </div>
             <div className="customer-card-separator" />
             <div className="customer-card-more">

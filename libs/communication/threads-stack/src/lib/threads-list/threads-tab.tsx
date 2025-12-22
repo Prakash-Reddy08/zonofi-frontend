@@ -259,6 +259,7 @@ const TabContents: React.FC<{ tab: ChannelDetails }> = ({ tab }) => {
           style={{
             ...theme.fontConfig.regular,
             color: unreadMessages ? theme.secondary : theme.text.tertiary,
+            textWrap: 'nowrap',
           }}
           className="comms-font-size-small thread-description"
         >

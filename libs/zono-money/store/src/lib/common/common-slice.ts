@@ -2,6 +2,9 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { store } from '../root/ReduxStore.store';
 import { ProductCardVariant } from '../product/product-model';
 import { OrderSearchParameter } from '../order';
+import { AssignedDivision, NewCustomerPayload, SelectedCfa } from '../customer';
+import { RootState } from '../root/root-types';
+import { isUndefined } from 'lodash';
 
 export const COMMON_FEATURE_KEY = 'commonData';
 
@@ -32,6 +35,9 @@ export interface CommonDataState {
   isOnline?: boolean;
   isDefaultCfas: boolean;
   isDefaultDivisions: boolean;
+  divisionsbyCfaId: Record<string, AssignedDivision[]>;
+  selectedCfas: SelectedCfa[];
+  newCustomerData: NewCustomerPayload;
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -58,6 +64,14 @@ export const initialCommonDataState: CommonDataState = {
   isOnline: false,
   isDefaultCfas: false,
   isDefaultDivisions: false,
+  divisionsbyCfaId: {},
+  selectedCfas: [],
+  newCustomerData: {
+    mobileNumber: '',
+    customerName: '',
+    firmName: '',
+    customerCode: '',
+  },
 };
 
 export const commonDataSlice = createSlice({
@@ -171,6 +185,46 @@ export const commonDataSlice = createSlice({
     updateHasDefaultDivisions: (state, action: PayloadAction<boolean>) => {
       state.isDefaultDivisions = action.payload;
     },
+    updateSelectedCfa: (state, action: PayloadAction<SelectedCfa>) => {
+      const { id } = action.payload;
+      const index = state.selectedCfas.findIndex((cfa) => cfa.id === id);
+
+      if (index !== -1) {
+        state.selectedCfas.splice(index, 1);
+      } else {
+        state.selectedCfas.push(action.payload);
+      }
+    },
+    updateCfaDivisions: (
+      state,
+      action: PayloadAction<{
+        cfaId: string;
+        divisions: AssignedDivision[];
+      }>
+    ) => {
+      state.divisionsbyCfaId[action.payload.cfaId] = action.payload.divisions;
+    },
+    clearCfaDivisions: (state) => {
+      state.divisionsbyCfaId = {};
+    },
+    clearSelectedCfas: (state) => {
+      state.selectedCfas = [];
+    },
+    updateNewCustomerPayload: (
+      state,
+      action: PayloadAction<NewCustomerPayload | undefined>
+    ) => {
+      if (!isUndefined(action?.payload)) {
+        state.newCustomerData = action.payload;
+      } else {
+        state.newCustomerData = {
+          mobileNumber: '',
+          customerName: '',
+          firmName: '',
+          customerCode: '',
+        };
+      }
+    },
   },
 });
 
@@ -193,6 +247,11 @@ export const {
   updateIsOnline,
   updateHasDefaultCfas,
   updateHasDefaultDivisions,
+  updateCfaDivisions,
+  clearCfaDivisions,
+  updateSelectedCfa,
+  clearSelectedCfas,
+  updateNewCustomerPayload,
   updateSelectedItemSingleSelection,
 } = commonDataSlice.actions;
 
@@ -258,4 +317,37 @@ export const getHasDefaultCfas = createSelector(
 export const getHasDefaultDivision = createSelector(
   getCommonDataSliceState,
   (state) => state.isDefaultDivisions
+);
+
+export const getSelectedCfas = createSelector(
+  getCommonDataSliceState,
+  (state) => state.selectedCfas
+);
+
+export const getDivisionsByCfaId = createSelector(
+  [getCommonDataSliceState, (_: RootState, cfaId?: string | null) => cfaId],
+  (state, cfaId) => (cfaId ? (state.divisionsbyCfaId[cfaId] ?? []) : [])
+);
+
+export const getNewCustomerPayload = createSelector(
+  getCommonDataSliceState,
+  (state) => state.newCustomerData
+);
+
+export const getCfaPayload = createSelector(
+  [getSelectedCfas, getCommonDataSliceState],
+  (selectedCfas, commonState) =>
+    selectedCfas
+      .map((cfa) => {
+        const divisions = commonState.divisionsbyCfaId[cfa.id];
+        if (!divisions || divisions.length === 0) return null;
+
+        return {
+          cfaCode: cfa.cfaCode,
+          divisionCodes: divisions.map((division) => ({
+            code: division.code,
+          })),
+        };
+      })
+      .filter(Boolean)
 );

@@ -36,6 +36,10 @@ import {
   DeleteInvoiceReminderReq,
   GetInvoiceRemindersReq,
   DeleteInvoiceReminderRes,
+  GetTransactionTypeMapResponse,
+  GetTransactionTypeMapRequest,
+  WorkspaceTransactionTypeMapResponse,
+  WorkspaceTransactionTypeMapRequest,
 } from './model';
 import {
   addAccountDetails,
@@ -496,6 +500,29 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    updateWorkspaceTransactionTypeMap: builder.mutation<
+      WorkspaceTransactionTypeMapResponse,
+      WorkspaceTransactionTypeMapRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
+    getTransactionTypeMap: builder.query<
+      GetTransactionTypeMapResponse,
+      GetTransactionTypeMapRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice//workspace-transaction-type-map/${args.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -526,4 +553,6 @@ export const {
   useScheduleInvoceReminderMutation,
   useLazyGetInvoiceRemindersQuery,
   useLazyDeleteInvoiceReminderQuery,
+  useUpdateWorkspaceTransactionTypeMapMutation,
+  useLazyGetTransactionTypeMapQuery,
 } = invoiceApi;

@@ -1207,4 +1207,5 @@ export interface CustomerCart {
   orderId?: number;
   tax?: number;
   lines: ActiveOrderLine[];
+  doCheckout?: boolean;
 }

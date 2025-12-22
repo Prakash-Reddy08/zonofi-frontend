@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import {
+  addTaskToQueue,
   CheckInInfoView,
   MapComponent,
   NetworkStatus,
@@ -8,20 +9,17 @@ import {
 import { ScreenWrapper } from '../../../layout';
 import './customer-check-in-screen.scss';
 import {
-  addOfflineEvents,
   CheckInInfo,
   dispatch,
   ErrorVariants,
-  getBeatPlanScheduleIds,
-  getClockInInfo,
+  getCurrentCustomer,
   getCustomerInfo,
   getFieldAutomationConfig,
-  getUserData,
-  getWorkspaceId,
   showToast,
+  TripVisitResponse,
   updateCheckInInfo,
   useAppSelector,
-  useTripCheckinMutation,
+  OfflineTaskType,
 } from '@zonofi/zono-money-store';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -29,13 +27,10 @@ export const CustomerCheckInScreen: React.FC = () => {
   const { customerId } = useParams();
   const navigate = useNavigate();
   const customerInfo = useAppSelector(getCustomerInfo);
-  const clockInInfo = useAppSelector(getClockInInfo);
-  const { currentLocation, isLoaded, isOnline } = useCurrentLocation(true);
+  const { currentLocation, isLoaded } = useCurrentLocation(true);
   const fieldAutomationConfig = useAppSelector(getFieldAutomationConfig);
-  const beatPlanScheduleIds = useAppSelector(getBeatPlanScheduleIds);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const userData = useAppSelector(getUserData);
-  const [checkinApi, checkinApiResponse] = useTripCheckinMutation();
+  const currentCustomer = useAppSelector(getCurrentCustomer);
+  const [isLoading, setIsLoading] = useState(false);
 
   const radius = fieldAutomationConfig?.geoFencingRadius || 100;
   const center = currentLocation
@@ -47,8 +42,8 @@ export const CustomerCheckInScreen: React.FC = () => {
 
   const onCheckInSuccess = (data: CheckInInfo) => {
     dispatch(updateCheckInInfo(data));
-    navigate(-1);
     setTimeout(() => {
+      navigate(-1);
       dispatch(
         showToast({
           message: 'Check-In Successful',
@@ -60,85 +55,28 @@ export const CustomerCheckInScreen: React.FC = () => {
     }, 100);
   };
 
-  const onCheckInPress = () => {
-    checkinApi({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        teamMemberId: userData.inviteId || '',
-        customer_Id: customerId || '',
-        checkInLocation: {
-          lat: currentLocation?.lat.toString(),
-          lng: currentLocation?.lng.toString(),
-          address: currentLocation?.formatted_address,
-        },
-        tripId: clockInInfo?.tripId || '',
-        beatPlanScheduleCustomerId:
-          beatPlanScheduleIds?.beatPlanScheduleCustomerId,
-        beatPlanScheduleRouteId: beatPlanScheduleIds?.beatPlanScheduleRouteId,
-      },
-    });
-  };
-
-  useEffect(() => {
-    if (checkinApiResponse.isSuccess && checkinApiResponse.data?.id) {
-      const data = checkinApiResponse.data;
-      onCheckInSuccess({
-        checkInId: data?.id,
-        customerId: data?.customerId,
-        checkInTime: data?.checkInTime,
-        checkInLocation: data?.checkInLocation,
-      });
-    } else if (checkinApiResponse.isError) {
-      const err = checkinApiResponse?.error as unknown;
-
-      const errorMessage =
-        (typeof err === 'object' &&
-          err !== null &&
-          'data' in err &&
-          typeof (err as any).data?.message?.message === 'string' &&
-          (err as any).data.message.message) ||
-        'Check-In Failed';
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: errorMessage || 'Check-In Failed',
-          responseStatus: 'error',
-          type: ErrorVariants.DANGER,
-        })
-      );
-    }
-  }, [checkinApiResponse]);
-
-  const offlineCheckInPress = () => {
+  const onCheckIn = async () => {
+    setIsLoading(true);
+    if (!customerId || !currentLocation) return;
     const location = {
       lat: currentLocation?.lat,
       lng: currentLocation?.lng,
       address: currentLocation?.formatted_address,
     };
-    dispatch(
-      addOfflineEvents({
-        type: 'checkin',
-        customer_Id: customerId,
-        checkInLocation: location,
-        timestamp: Date.now(),
-      })
-    );
-    onCheckInSuccess({
-      checkInId: '',
-      customerId: customerId,
-      checkInTime: Date.toString(),
-      checkInLocation: location,
+    await addTaskToQueue({
+      type: OfflineTaskType.CHECK_IN,
+      entityKey: `${OfflineTaskType.CHECK_IN.toLowerCase()}:${customerId}-${Date.now().toString()}`,
+      payload: location,
+      customer: currentCustomer,
+      onSuccess: (data: TripVisitResponse) =>
+        onCheckInSuccess({
+          checkInId: data?.id ?? '',
+          customerId: data?.customerId ?? currentCustomer?.customerId,
+          checkInTime: data?.checkInTime ?? Date.toString(),
+          checkInLocation: data?.checkInLocation ?? location,
+        }),
     });
-  };
-
-  const onCheckIn = () => {
-    if (isOnline) {
-      onCheckInPress();
-    } else {
-      offlineCheckInPress();
-    }
+    setIsLoading(false);
   };
 
   return (
@@ -162,10 +100,7 @@ export const CustomerCheckInScreen: React.FC = () => {
         />
       </div>
 
-      <CheckInInfoView
-        onCheckInPress={onCheckIn}
-        isLoading={checkinApiResponse?.isLoading}
-      />
+      <CheckInInfoView onCheckInPress={onCheckIn} isLoading={isLoading} />
     </ScreenWrapper>
   );
 };
