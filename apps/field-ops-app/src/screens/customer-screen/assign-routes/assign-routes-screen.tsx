@@ -83,7 +83,7 @@ export const AssignRoutesScreen: React.FC = () => {
   useEffect(() => {
     if (
       assignRouteToCustomerResponse.isSuccess &&
-      assignRouteToCustomerResponse.data?.id
+      assignRouteToCustomerResponse.data
     ) {
       navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
     }
