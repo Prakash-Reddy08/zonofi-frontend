@@ -426,6 +426,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <SearchSelectProductsDrawer
         drawerOpen={detailsDrawerData?.openProductsDrawer || openProductsDrawer}
         onClose={() => {
+          closeDetailsDrawer();
           setOpenProductsDrawer(false);
           onChange('draftProductIds', []);
           dispatch(clearAppliedFilter());

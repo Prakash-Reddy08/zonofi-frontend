@@ -319,7 +319,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                                 : campaignData?.audienceType === 'ctwa' ||
                                     campaignData?.audienceType === 'events'
                                   ? 'Activate Campaign'
-                                  : 'Publish Campaign'
+                                  : isEditFlow
+                                    ? 'Save'
+                                    : 'Publish Campaign'
                               : campaignData?.audienceType === 'ctwa' ||
                                   campaignData?.audienceType === 'events'
                                 ? 'Activate Campaign'
