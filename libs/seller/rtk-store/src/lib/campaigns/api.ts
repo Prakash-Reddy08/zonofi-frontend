@@ -77,6 +77,8 @@ import {
   DeleteBotFromCampaignResponse,
   DeleteBotFromCampaignRequest,
   RemoveAllProductFromCampaignRequest,
+  CampaignTeamMembersResponse,
+  CampaignTeamMembersRequest,
 } from './model';
 import { isWeb, isNative } from '@zonofi/common';
 import { getIsTourActive } from '../tour';
@@ -320,6 +322,21 @@ export const campaginsApi = Api.injectEndpoints({
           });
       },
     }),
+
+    getCampaignTeamMembers: builder.mutation<
+      CampaignTeamMembersResponse,
+      CampaignTeamMembersRequest
+    >({
+      query({ params, body }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/team-members/details/${params?.sellerWorkspaceId}`,
+          params: { sellerWorkspaceId: params?.sellerWorkspaceId },
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
+
     getCampaignDetailsV2: builder.query<
       CampaignDetailsV2Response,
       CampaignDetailsV2Request
@@ -867,4 +884,5 @@ export const {
   useDeleteCampaignTeamMemberMutation,
   useDeleteBotFromCampaignMutation,
   useRemoveAllProductFromCampaignMutation,
+  useGetCampaignTeamMembersMutation,
 } = campaginsApi;

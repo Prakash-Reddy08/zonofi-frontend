@@ -23,6 +23,7 @@ import {
   useContinueChatMutation,
   useCancelOrderMutation,
   useGenerateRazorpayLinkMutation,
+  updateIsSideDrawerOpen,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -213,6 +214,10 @@ export const useOrderDetailsScreen = () => {
     includePaymentLink,
     primaryBtnText,
   ]);
+
+  const openDrawer = () => {
+    dispatch(updateIsSideDrawerOpen(true));
+  };
 
   const getOrder = () => {
     if (isCart) {
@@ -776,5 +781,6 @@ export const useOrderDetailsScreen = () => {
     showCancelBtn,
     onCancelOrder,
     showFooter,
+    openDrawer,
   };
 };

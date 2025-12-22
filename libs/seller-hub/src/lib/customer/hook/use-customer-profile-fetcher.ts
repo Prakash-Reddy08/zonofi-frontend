@@ -5,11 +5,11 @@ import {
   useGetFieldOpsCustomerProfileDetailsMutation,
   useGetProductsByCustomerMutation,
 } from '@zonofi/zono-money-store';
-import { RequestPriority } from '../../helper/request-queue';
 import {
   createCatalogListEnqueuer,
   createCustomerProfileEnqueuer,
 } from '../../helper';
+import { RequestPriority } from '../../queue/request/request-queue';
 
 export function useCustomerProfileFetcher() {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -46,14 +46,10 @@ export function useCustomerProfileFetcher() {
     );
 
   const fetchCatalogListLowPriority = (payload: ProductsRequest) =>
-    enqueueCatalogList(payload, RequestPriority.LOW, payload.params.customerId);
+    enqueueCatalogList(payload, RequestPriority.LOW);
 
   const fetchCatalogListHighPriority = (payload: ProductsRequest) =>
-    enqueueCatalogList(
-      payload,
-      RequestPriority.HIGH,
-      payload.params.customerId
-    );
+    enqueueCatalogList(payload, RequestPriority.HIGH);
 
   return {
     fetchProfileHighPriority,
