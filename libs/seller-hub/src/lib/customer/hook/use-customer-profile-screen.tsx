@@ -2,6 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   DisplayNotificationObject,
   FIELD_OPS_ROUTES,
+  SELLER_WEBAPP_ROUTES,
   SVGS,
   useNetworkContext,
   useNotificationToast,
@@ -195,7 +196,13 @@ export const useCustomerProfileScreen = () => {
     [catalogDownloaded, customerId, customerDetails, isOnline, customerProfile]
   );
 
-  const onBack = () => navigate(-1);
+  const onBack = () => {
+    if (new URL(document.referrer).hostname === window.location.hostname) {
+      navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+    } else {
+      navigate(-1);
+    }
+  };
 
   console.log('customerProfile', customerProfile);
 

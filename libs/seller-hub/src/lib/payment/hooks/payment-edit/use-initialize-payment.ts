@@ -11,7 +11,11 @@ import {
 import dayjs from 'dayjs';
 import { isEmpty } from 'lodash';
 import { dispatch } from '@zonofi/zono-money-store';
-import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
+import {
+  PaymentFieldKeys,
+  PaymentModeType,
+  SELLER_WEBAPP_ROUTES,
+} from '../../../constants';
 import { useNavigate } from 'react-router-dom';
 import { getCurrencySign } from '@zonofi/common/functions/format-amount';
 
@@ -95,7 +99,11 @@ export const useInitializePaymentData = ({
   const handleBackState = () => {
     dispatch(clearSelectedItemsMap());
     dispatch(clearEditPaymentDetails());
-    navigate(-1);
+    if (new URL(document.referrer).hostname === window.location.hostname) {
+      navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+    } else {
+      navigate(-1);
+    }
   };
 
   useEffect(() => {
