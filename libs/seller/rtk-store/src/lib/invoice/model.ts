@@ -1061,3 +1061,10 @@ export interface GetTransactionTypeMapResponse {
   statusCode: number;
   responseCode: string;
 }
+
+export interface DeleteTransactionTypeMapRequest {
+  workspaceId: string;
+  transactionTypeId: string;
+}
+
+export interface DeleteTransactionTypeMapResponse {}

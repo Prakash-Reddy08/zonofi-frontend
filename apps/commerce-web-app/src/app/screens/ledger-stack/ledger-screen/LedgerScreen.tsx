@@ -420,7 +420,9 @@ export const LedgerScreen: React.FC = () => {
     if (Object.keys(appliedFilters)?.length > 0) {
       Object.keys(appliedFilters?.listInputItem ?? [])?.map((key) => {
         if (
-          appliedFilters?.listInputItem[key].every((x) => x?.selected === false)
+          appliedFilters?.listInputItem[key]?.every(
+            (x) => x?.selected === false
+          )
         ) {
           setSelected('');
         }

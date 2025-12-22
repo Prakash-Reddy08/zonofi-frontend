@@ -73,6 +73,7 @@ export interface CustomerLedgerResponse {
   divisionData: DivisionData[];
   creditLimit: number;
   transactionTypes: string[];
+  erpTransactionTypes?: string[];
 }
 
 export interface PartyAccountBook {
@@ -97,6 +98,7 @@ export interface PartyAccountBook {
   isProvisional?: boolean;
   type?: string;
   month?: string;
+  transactionTypeName?: string;
 }
 
 export interface Ledger {
