@@ -160,6 +160,8 @@ export const useAddCFAs = () => {
     }
   }, [createCustomerResponse]);
 
+  const onBackPress = () => navigate(-1);
+
   return {
     cfasData,
     showSearch,

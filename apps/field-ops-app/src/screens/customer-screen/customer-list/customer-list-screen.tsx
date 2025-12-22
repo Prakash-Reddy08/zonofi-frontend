@@ -42,7 +42,7 @@ export const CustomerListScreen: React.FC = () => {
     <>
       <BaseLayout
         headerProps={{
-          title: 'Add New Customer',
+          title: 'Add / View Customers',
           subtitle: `Create Customer • ${workspace?.spaceName}`,
           rightIcons: [
             {
