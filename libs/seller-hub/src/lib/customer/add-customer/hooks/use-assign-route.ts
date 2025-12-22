@@ -80,7 +80,7 @@ export const useAssignRoutes = () => {
 
   useEffect(() => {
     if (assignRouteToCustomerResponse.isSuccess) {
-      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
+      navigate(FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN);
       return;
     }
 
@@ -102,7 +102,7 @@ export const useAssignRoutes = () => {
     showSearch,
     setShowSearch,
     handleAssignRouteById,
-    isAssigningRoute: assignRouteToCustomerResponse.isLoading,
+    isLoading: assignRouteToCustomerResponse.isLoading,
     customerName: workspace?.spaceName,
     selectedRouteId,
   };

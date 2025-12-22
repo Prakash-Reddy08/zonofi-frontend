@@ -42,6 +42,7 @@ import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
 import {
   AddCfaScreen,
   AddCustomerScreen,
+  AssignBeatPlanScreen,
   AssignRoutesScreen,
   CustomerCheckInScreen,
   CustomerListScreen,
@@ -203,10 +204,14 @@ export const AppNavigator: React.FC = () => {
               element={<AddCfaScreen />}
             />
             <Route
+              path={`${FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN}`}
+              element={<AssignBeatPlanScreen />}
+            />
+
+            <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT_DETAILS}
               element={<CustomerProfilePaymentDetailsScreen />}
             />
-
             <Route
               path={`${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN}`}
               element={<CustomerCheckInScreen />}

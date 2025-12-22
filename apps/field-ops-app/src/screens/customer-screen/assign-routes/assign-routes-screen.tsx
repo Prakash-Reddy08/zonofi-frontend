@@ -21,7 +21,7 @@ export const AssignRoutesScreen: React.FC = () => {
     showSearch,
     setShowSearch,
     handleAssignRouteById,
-    isAssigningRoute,
+    isLoading,
     customerName,
     selectedRouteId,
   } = useAssignRoutes();
@@ -78,7 +78,7 @@ export const AssignRoutesScreen: React.FC = () => {
               onPress={handleAssignRouteById}
               text="Assign Route"
               buttonStyle="assign-route-button--container-view"
-              loading={isAssigningRoute}
+              loading={isLoading}
               spinnerColor="white"
               spinnerSize={20}
             />
