@@ -15,6 +15,7 @@ import {
 import React from 'react';
 import './side-drawer.scss';
 import { useSideDrawer } from './use-side-drawer';
+
 export const SideDrawer = () => {
   const isOpen = useAppSelector(getIsSideDrawerOpen);
   const onClose = () => {

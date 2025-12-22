@@ -1,5 +1,11 @@
 import React, { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import {
   LoadingScreen,
   NotificationToast,
@@ -218,6 +224,7 @@ const LOGIN_REDIRECT_PATHS = ['/', SELLER_WEBAPP_ROUTES.LOGIN] as const;
 const defaultRedirectPath = SELLER_WEBAPP_ROUTES.CONVERSATION_LIST;
 
 export const AppNavigator: React.FC = () => {
+  const navigate = useNavigate();
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspace = useAppSelector(getWorkspaceId);
 
@@ -238,6 +245,15 @@ export const AppNavigator: React.FC = () => {
   useEffect(() => {
     dispatch(updateAppType(APP_TYPE.SELLER_HUB));
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const refUrl = location.state?.state?.refUrl;
+      if (refUrl) {
+        navigate(refUrl, { replace: true });
+      }
+    }
+  }, [isAuthenticated]);
 
   if (isLoading) {
     return <LoadingScreen />;

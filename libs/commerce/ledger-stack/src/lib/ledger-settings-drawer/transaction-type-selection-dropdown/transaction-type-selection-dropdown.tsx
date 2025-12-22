@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { TransactionType, TransactionTypeEnum, TxnRow } from '../interface';
+import { TransactionType, TxnRow } from '../interface';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './transaction-type-selection-dropdown.scss';
+import { TransactionTypeEnum } from '@zonofi/seller-rtk-store';
 
 interface TransactionTypeSelectionDropdownProps {
   transactionTypes: TransactionType[];

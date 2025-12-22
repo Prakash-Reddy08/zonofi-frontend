@@ -1,9 +1,10 @@
 import { useState, useCallback, useEffect } from 'react';
-import { TransactionTypeEnum, TxnRow, TransactionType } from './interface';
+import { TxnRow, TransactionType } from './interface';
 import {
   dispatch,
   getWorkspaceId,
   MultiToastType,
+  TransactionTypeEnum,
   updateActionToastData,
   useAppSelector,
   useLazyGetTransactionTypeMapQuery,
@@ -194,9 +195,9 @@ export const useLedgerSettingsDrawer = () => {
       body: {
         transactionTypes: changedRows.map((txnRow) => ({
           ...(txnRow.id ? { id: txnRow.id } : {}),
-          erpTransactionType: txnRow.type,
-          externalDescription: txnRow.displayName,
-          transactionType: txnRow.code,
+          erpTransactionType: txnRow.code || '',
+          externalDescription: txnRow.displayName || '',
+          transactionType: txnRow.type,
           workspaceId,
         })),
       },
@@ -234,22 +235,23 @@ export const useLedgerSettingsDrawer = () => {
   useEffect(() => {
     if (getTransactionTypeMapRes?.isSuccess) {
       const rows = getTransactionTypeMapRes?.data?.data?.map((row) => {
+        const txnMeta = transactionTypes?.find(
+          (item) => item?.type === row?.transactionType
+        );
         return {
-          id: row?.id,
+          id: row?.id ?? '',
           rowId: crypto.randomUUID(),
-          type: row?.erpTransactionType,
-          txnType: transactionTypes?.find(
-            (item) => item?.type === row?.erpTransactionType
-          )?.txnType,
-          name: '',
-          description: '',
-          displayName: row?.externalDescription,
-          code: row?.transactionType,
+          type: row?.transactionType ?? null,
+          txnType: txnMeta?.txnType ?? null,
+          name: txnMeta?.name ?? '',
+          description: txnMeta?.description ?? '',
+          displayName: row?.externalDescription ?? '',
+          code: row?.erpTransactionType ?? '',
           canBeEdited: true,
           hasDuplicate: false,
         };
       });
-      setViewRows(rows);
+      setViewRows(rows ?? []);
     }
   }, [getTransactionTypeMapRes]);
 
