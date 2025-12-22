@@ -9,6 +9,7 @@ import {
   getWorkspace,
   RouteScheduleResponse,
   showToast,
+  updateExtraDetails,
   useAppSelector,
   useAssignRouteToCustomerMutation,
   useLazyGetRouteScheduleQuery,
@@ -80,6 +81,17 @@ export const useAssignRoutes = () => {
 
   useEffect(() => {
     if (assignRouteToCustomerResponse.isSuccess) {
+      dispatch(
+        updateExtraDetails({
+          ...customerDetails,
+          routeCustomerGroup: {
+            routeName: assignRouteToCustomerResponse?.data?.customerGroup?.name,
+            customerGroupMembersCount:
+              assignRouteToCustomerResponse?.data?.customerGroup
+                ?.CustomerGroupMembers.length || 0,
+          },
+        })
+      );
       navigate(FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN);
       return;
     }

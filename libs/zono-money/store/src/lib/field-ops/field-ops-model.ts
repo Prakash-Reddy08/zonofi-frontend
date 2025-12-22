@@ -255,6 +255,11 @@ export interface AddGroupMembersRequest {
 }
 
 export interface AddGroupMembersResponse {
+  customerGroup: CustomerGroupResponse;
+  errorCustomers: any[];
+}
+
+export interface CustomerGroupResponse {
   id: string;
   createdDate: string;
   updatedDate: string;
