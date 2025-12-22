@@ -145,7 +145,35 @@ export const AppNavigator: React.FC = () => {
     dispatch(updateAppType(APP_TYPE.ZONO_MONEY));
   }, []);
 
-  console.log('localStorage: ', { ...localStorage });
+  useEffect(() => {
+    function getLocalWithExpiry<T>(key: string, fallback: boolean): boolean {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+
+      try {
+        const expiresAt = JSON.parse(raw);
+
+        if (Date.now() > expiresAt) {
+          localStorage.removeItem(key);
+          return fallback;
+        }
+
+        return true;
+      } catch {
+        localStorage.removeItem(key);
+        return fallback;
+      }
+    }
+    const isTeamMember = getLocalWithExpiry('isTeamMember', false);
+    if (isTeamMember) {
+      let orderId = location?.pathname?.split('/')?.[2];
+      if (location.pathname.includes(WEBROUTES.ORDER) && orderId) {
+        window.location.href = `/seller/order/details/${orderId}`;
+      } else {
+        window.location.href = '/seller/login';
+      }
+    }
+  }, []);
 
   if (isLoading) {
     return (
