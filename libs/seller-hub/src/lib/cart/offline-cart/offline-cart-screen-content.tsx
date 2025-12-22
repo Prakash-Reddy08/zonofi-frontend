@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable prefer-const */
 import {
   ErrorVariants,
   Line,
@@ -9,7 +7,6 @@ import {
   clearCartByCustomer,
   dispatch,
   getCartByCustomer,
-  getCurrentCustomer,
   getWorkspaceId,
   removeItemFromCart,
   showToast,
@@ -17,8 +14,6 @@ import {
   useAddItemToActiveOrderMutation,
   useAppSelector,
   useCheckoutOrdersMutation,
-  OfflineTaskType,
-  CustomerCart,
 } from '@zonofi/zono-money-store';
 import './offline-cart-screen-content.scss';
 import { SVGS } from '../../assets';
@@ -29,19 +24,17 @@ import { useEffect, useMemo } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNetworkContext } from '../../network';
 import { CartSyncAndCheckout } from '../cart-footer-button/cart-sync-and-checkout';
-import { triggerTask } from '../../queue/offline';
 
 export const OfflineCartScreenContent: React.FC = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
 
-  const { networkStatus: isOnline } = useNetworkContext();
+  const { networkStatus } = useNetworkContext();
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const cartData = useAppSelector((state) =>
     getCartByCustomer(state, customerId || '')
   );
-  const currentCustomer = useAppSelector(getCurrentCustomer);
 
   const [addItemToActiveOrderAPI, addItemToActiveOrderAPIResponse] =
     useAddItemToActiveOrderMutation();
@@ -52,76 +45,30 @@ export const OfflineCartScreenContent: React.FC = () => {
     productVariant: ProductVariant,
     actionType?: OrderProductActionType
   ) => {
-    const oldData = cartData?.lines?.filter(
-      (i) => i?.productVariantId === productVariant?.productVariantId
-    )?.[0];
-
-    const payload: CustomerCart = {
-      lines: [
-        {
-          ...oldData,
-          productVariantId: productVariant?.productVariantId,
-          quantity: productVariant?.newQty,
-        },
-      ],
-      doCheckout: !isOnline,
-      customerName: currentCustomer?.customerName || '',
-      companyName: currentCustomer?.customerName || '',
-    };
-    triggerTask(isOnline, {
-      type: OfflineTaskType.PLACE_ORDER,
-      customer: currentCustomer,
-      payload,
-      updater: (prev) => {
-        if (!prev) return payload;
-
-        const lineMap = new Map<number, (typeof payload.lines)[number]>();
-
-        for (const line of prev.lines) {
-          lineMap.set(line.productVariantId, line);
-        }
-
-        for (const line of payload.lines) {
-          if (line.quantity === 0) {
-            lineMap.delete(line.productVariantId);
-          } else {
-            lineMap.set(line.productVariantId, line);
-          }
-        }
-
-        return {
-          ...prev,
-          ...payload,
-          lines: Array.from(lineMap.values()),
-        };
-      },
-      onSuccess: () => {
-        if (actionType === OrderProductActionType.REMOVE) {
-          dispatch(
-            removeItemFromCart({
-              customerId: customerId || '',
-              line: {
-                productVariantId: productVariant?.productVariantId,
-              },
-            })
-          );
-        } else if (actionType === OrderProductActionType.EDIT) {
-          let oldData = cartData?.lines?.filter(
-            (i) => i?.productVariantId === productVariant?.productVariantId
-          )?.[0];
-          dispatch(
-            updateItemInCart({
-              customerId: customerId || '',
-              line: {
-                ...oldData,
-                productVariantId: productVariant?.productVariantId,
-                quantity: productVariant?.newQty,
-              },
-            })
-          );
-        }
-      },
-    });
+    if (actionType === OrderProductActionType.REMOVE) {
+      dispatch(
+        removeItemFromCart({
+          customerId: customerId || '',
+          line: {
+            productVariantId: productVariant?.productVariantId,
+          },
+        })
+      );
+    } else if (actionType === OrderProductActionType.EDIT) {
+      let oldData = cartData?.lines?.filter(
+        (i) => i?.productVariantId === productVariant?.productVariantId
+      )?.[0];
+      dispatch(
+        updateItemInCart({
+          customerId: customerId || '',
+          line: {
+            ...oldData,
+            productVariantId: productVariant?.productVariantId,
+            quantity: productVariant?.newQty,
+          },
+        })
+      );
+    }
   };
 
   const orderSummary = useMemo(() => {
@@ -165,7 +112,7 @@ export const OfflineCartScreenContent: React.FC = () => {
           quantity: i?.quantity || 1,
         };
       }) || [];
-    if (lines && isOnline) {
+    if (lines && networkStatus) {
       lines?.length > 0 &&
         addItemToActiveOrderAPI({
           customerId: customerId || '',
@@ -176,7 +123,7 @@ export const OfflineCartScreenContent: React.FC = () => {
   };
 
   const onClickCheckout = () => {
-    if (cartData?.poFileId && isOnline) {
+    if (cartData?.poFileId && networkStatus) {
       cartCheckoutAPI({
         customerId: customerId || '',
         sellerWorkspaceId: sellerWorkspaceId,
