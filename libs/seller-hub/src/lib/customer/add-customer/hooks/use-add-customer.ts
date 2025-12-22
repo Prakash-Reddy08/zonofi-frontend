@@ -203,7 +203,14 @@ export const useAddCustomer = () => {
     if (createCustomerResponse.isSuccess && createCustomerResponse.data?.data) {
       dispatch(
         updateExtraDetails({
-          customerId: createCustomerResponse.data?.data?.inviteId ?? '',
+          customerId: createCustomerResponse.data?.data?.inviteId || '',
+          customerName:
+            createCustomerResponse.data?.data?.customerDetails?.name || '',
+          companyName:
+            createCustomerResponse.data?.data?.customerDetails?.companyName ||
+            '',
+          mobile:
+            createCustomerResponse.data?.data?.customerDetails?.telephone || '',
         })
       );
       navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
