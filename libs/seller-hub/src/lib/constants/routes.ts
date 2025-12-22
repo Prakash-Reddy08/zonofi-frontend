@@ -97,4 +97,5 @@ export const FIELD_OPS_ROUTES = {
   ASSIGN_ROUTES: '/customer/assign/routes',
   CUSTOMER_PROFILE_DISPATCH_NOTE:
     '/customers/profile/:customerId/dispatch-note',
+  SYNC: '/sync',
 };

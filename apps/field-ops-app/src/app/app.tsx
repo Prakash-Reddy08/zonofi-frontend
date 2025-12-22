@@ -14,6 +14,7 @@ import {
   useInstaller,
   tripModalGroupRef,
 } from '@zonofi/seller-hub';
+import '@zonofi/seller-hub/offline-tasks/register-tasks';
 
 import { useEffect, useState } from 'react';
 import { i18nService } from '@zonofi/i18n';
