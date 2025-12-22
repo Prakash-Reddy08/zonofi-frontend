@@ -8,3 +8,4 @@ export * from './scheme-add-drawer/scheme-add-drawer';
 export * from './create-scheme-header/create-scheme-header';
 export * from './create-scheme-details/create-scheme-details';
 export * from './turnover-scheme-details/turnover-scheme-details';
+export * from './turnover-scheme-details-drawer/turnover-scheme-details-drawer';

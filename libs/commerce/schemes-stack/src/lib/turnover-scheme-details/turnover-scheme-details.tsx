@@ -19,6 +19,7 @@ import {
 } from './hooks/use-turnover-scheme-details';
 import { turnoverSchemeCustomerConfig } from './configs/turnover-scheme-customers';
 import { turnoverSchemeInvoicesConfig } from './configs/turnover-scheme-invoices';
+import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/turnover-scheme-details-drawer';
 
 type DetailsTab = 'customers' | 'invoices';
 type InvoiceFilter = 'all' | 'pending' | 'approved' | 'rejected';
@@ -62,6 +63,8 @@ export const TurnoverSchemeDetails: React.FC = () => {
   const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('all');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
+    useState(false);
 
   const [openCalender, setOpenCalender] = useState(false);
   const [dateRange, setDateRange] = useState({
@@ -238,7 +241,15 @@ export const TurnoverSchemeDetails: React.FC = () => {
       <TurnoverSchemeDetailsHeader
         summaryDetails={turnOverSchemeSummaryDetails}
         onBack={() => window.history.back()}
-        onSchemeDetailsClick={() => {}}
+        onSchemeDetailsClick={() => setIsSchemeDetailsDrawerOpen(true)}
+      />
+
+      <TurnoverSchemeDetailsDrawer
+        open={isSchemeDetailsDrawerOpen}
+        schemeId={turnOverSchemeSummaryDetails?.schemeCode}
+        onClose={() => setIsSchemeDetailsDrawerOpen(false)}
+        onClickEdit={() => {}}
+        onClickDelete={() => {}}
       />
 
       <div className="turnover-scheme-details-summary-card">
