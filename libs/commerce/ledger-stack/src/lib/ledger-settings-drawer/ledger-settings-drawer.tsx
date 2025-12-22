@@ -101,8 +101,10 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
           >
             <div className="row header">
               <span className="primary-font-semibold">Your Txn Code</span>
-              <span className="primary-font-semibold">Zotok Txn Code</span>
-              <span className="primary-font-semibold">Display Name</span>
+              <span className="primary-font-semibold">Zotok Txn. Types</span>
+              <span className="primary-font-semibold">
+                Display Name in Ledger
+              </span>
               {mode === 'edit' && <span />}
             </div>
 

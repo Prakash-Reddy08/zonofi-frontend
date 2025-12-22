@@ -518,7 +518,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `/invoiceservice//workspace-transaction-type-map/${args.workspaceId}`,
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}`,
           method: 'GET',
         };
       },
