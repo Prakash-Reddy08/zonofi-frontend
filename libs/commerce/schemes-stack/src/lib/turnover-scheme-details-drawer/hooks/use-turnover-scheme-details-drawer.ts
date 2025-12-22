@@ -10,14 +10,32 @@ export type TurnoverSchemeDetailsDrawerProduct = {
   imageUrl?: string;
 };
 
+export type TurnoverSchemeRuleLogic = 'ALL' | 'ANY';
+
+export type TurnoverSchemeDetailsDrawerRuleRowLabel =
+  | 'Categories'
+  | 'Product/SKU'
+  | 'Customer Segments'
+  | string;
+
+export type TurnoverSchemeDetailsDrawerRuleRow = {
+  id: string;
+  label: TurnoverSchemeDetailsDrawerRuleRowLabel;
+  values: string[];
+};
+
+export type TurnoverSchemeDetailsDrawerRuleGroup = {
+  id: string;
+  title: string;
+  logic: TurnoverSchemeRuleLogic;
+  rows: TurnoverSchemeDetailsDrawerRuleRow[];
+  draggable?: boolean;
+  subGroups?: TurnoverSchemeDetailsDrawerRuleGroup[];
+};
+
 export type TurnoverSchemeDetailsDrawerRules = {
-  products: TurnoverSchemeDetailsDrawerProduct[];
-  categories: string[];
-  customerSegments: string[];
-  operators: {
-    betweenProductsAndCategories: 'OR' | 'AND';
-    betweenCategoriesAndSegments: 'OR' | 'AND';
-  };
+  headerLogic: TurnoverSchemeRuleLogic;
+  groups: TurnoverSchemeDetailsDrawerRuleGroup[];
 };
 
 export type TurnoverSchemeDetailsDrawerSlab = {
@@ -52,38 +70,148 @@ export const useTurnoverSchemeDetailsDrawer =
         validityLabel: '19/08/2025 - 20/01/2026 (150 days)',
       },
       rules: {
-        products: [
+        headerLogic: 'ALL',
+        groups: [
           {
-            id: 'sku-1',
-            name: 'Fiber Cement roof',
-            sku: 'SKU11212',
+            id: 'group-1',
+            title: 'Group 1',
+            logic: 'ALL',
+            rows: [
+              {
+                id: 'g1-categories',
+                label: 'Categories',
+                values: ['Roofing', 'Walls', 'Cement', 'Tiles', 'Marbles'],
+              },
+              {
+                id: 'g1-products',
+                label: 'Product/SKU',
+                values: [
+                  'Fiber Cement roof',
+                  'BirlaNu Tough Tile',
+                  'Fiber Cement roof',
+                  'BirlaNu Tough Tile',
+                  'Fiber Cement roof',
+                ],
+              },
+              {
+                id: 'g1-segments',
+                label: 'Customer Segments',
+                values: [
+                  'Roofing Customers',
+                  'Plumbing Customers',
+                  'Water Tank Customers',
+                ],
+              },
+            ],
           },
           {
-            id: 'sku-2',
-            name: 'BirlaNu Tough Tile Grout',
-            sku: 'SKU11212',
-          },
-          {
-            id: 'sku-3',
-            name: 'Fiber Cement roof',
-            sku: 'SKU11212',
-          },
-          {
-            id: 'sku-4',
-            name: 'Fiber Cement roof',
-            sku: 'SKU11212',
+            id: 'group-2',
+            title: 'Group 2',
+            logic: 'ANY',
+            rows: [],
+            subGroups: [
+              {
+                id: 'group-2-1',
+                title: 'Group 2.1',
+                logic: 'ALL',
+                rows: [
+                  {
+                    id: 'g21-categories',
+                    label: 'Categories',
+                    values: ['Roofing', 'Walls', 'Cement', 'Tiles', 'Marbles'],
+                  },
+                  {
+                    id: 'g21-products',
+                    label: 'Product/SKU',
+                    values: [
+                      'Fiber Cement roof',
+                      'BirlaNu Tough Tile',
+                      'Fiber Cement roof',
+                      'BirlaNu Tough Tile',
+                      'Fiber Cement roof',
+                    ],
+                  },
+                  {
+                    id: 'g21-segments',
+                    label: 'Customer Segments',
+                    values: [
+                      'Roofing Customers',
+                      'Plumbing Customers',
+                      'Water Tank Customers',
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 'group-2-2',
+                title: 'Group 2.2',
+                logic: 'ALL',
+                rows: [],
+                subGroups: [
+                  {
+                    id: 'group-2-2-1',
+                    title: 'Group 2.2.1',
+                    logic: 'ALL',
+                    rows: [
+                      {
+                        id: 'g221-categories',
+                        label: 'Categories',
+                        values: [
+                          'Roofing',
+                          'Walls',
+                          'Cement',
+                          'Tiles',
+                          'Marbles',
+                        ],
+                      },
+                      {
+                        id: 'g221-products',
+                        label: 'Product/SKU',
+                        values: [
+                          'Fiber Cement roof',
+                          'BirlaNu Tough Tile',
+                          'Fiber Cement roof',
+                          'BirlaNu Tough Tile',
+                          'Fiber Cement roof',
+                        ],
+                      },
+                    ],
+                  },
+                  {
+                    id: 'group-2-2-2',
+                    title: 'Group 2.2.2',
+                    logic: 'ALL',
+                    draggable: true,
+                    rows: [
+                      {
+                        id: 'g222-categories-1',
+                        label: 'Categories',
+                        values: [
+                          'Roofing',
+                          'Walls',
+                          'Cement',
+                          'Tiles',
+                          'Marbles',
+                        ],
+                      },
+                      {
+                        id: 'g222-categories-2',
+                        label: 'Categories',
+                        values: [
+                          'Roofing',
+                          'Walls',
+                          'Cement',
+                          'Tiles',
+                          'Marbles',
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
           },
         ],
-        categories: ['Roofing', 'Walls', 'Cement', 'Tiles', 'Marbles'],
-        customerSegments: [
-          'Roofing Customers',
-          'Plumbing Customers',
-          'Water Tank Customers',
-        ],
-        operators: {
-          betweenProductsAndCategories: 'OR',
-          betweenCategoriesAndSegments: 'AND',
-        },
       },
       slabs: [
         {

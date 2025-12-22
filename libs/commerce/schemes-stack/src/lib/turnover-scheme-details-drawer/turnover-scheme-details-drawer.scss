@@ -21,11 +21,6 @@
     border-bottom: 1px solid #e9edf3;
   }
 
-  &__title {
-    font-size: 18px;
-    font-weight: 600;
-    color: #101828;
-  }
 
   &__icon-btn {
     border: 0;
@@ -54,7 +49,6 @@
 
     .swicth-tab-button {
       border-radius: 0;
-      padding: 10px 12px;
       margin-right: 18px;
       border-bottom: 2px solid transparent;
     }
@@ -80,15 +74,10 @@
   }
 
   &__card-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: #101828;
     margin-bottom: 4px;
   }
 
   &__card-subtitle {
-    font-size: 13px;
-    color: #667085;
     margin-bottom: 12px;
   }
 
@@ -105,14 +94,7 @@
   }
 
   &__kv-label {
-    font-size: 12px;
-    color: #98a2b3;
     margin-bottom: 4px;
-  }
-
-  &__kv-value {
-    font-size: 14px;
-    color: #101828;
   }
 
   &__rule-block {
@@ -123,101 +105,175 @@
   }
 
   &__rule-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: #101828;
     margin-bottom: 10px;
   }
 
-  &__product-row {
+  &__scheme-rules-header {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
   }
 
-  &__product-chip {
-    display: flex;
-    gap: 10px;
+  &__logic-tag {
+    display: inline-flex;
     align-items: center;
-    padding: 10px 12px;
+    justify-content: center;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: #f2f4f7;
+    flex-shrink: 0;
+  }
+
+  &__logic-tag--all {
+    background: #d1fadf;
+    border-color: #abefc6;
+  }
+
+  &__logic-tag--any {
+    background: #d1e9ff;
+    border-color: #b2ddff;
+  }
+
+  &__groups-root {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  &__group-wrapper {
+    position: relative;
+  }
+
+  &__connector {
+    position: absolute;
+    left: -12px;
+    top: 18px;
+    bottom: 18px;
+    width: 1px;
+    border-left: 2px dotted #d0d5dd;
+  }
+
+  &__group-card {
     border: 1px solid #eaecf0;
     border-radius: 12px;
     background: #fff;
-    min-width: 220px;
+    overflow: hidden;
   }
 
-  &__product-thumb {
-    height: 34px;
-    width: 34px;
-    border-radius: 10px;
-    background: #f2f4f7;
-    border: 1px solid #eaecf0;
-  }
-
-  &__product-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: #101828;
-    line-height: 16px;
-  }
-
-  &__product-sku {
-    font-size: 12px;
-    color: #98a2b3;
-    line-height: 14px;
-    margin-top: 2px;
-  }
-
-  &__chip-row {
+  &__group-header {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #ffffff;
   }
 
-  &__chip {
+  &__group-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    opacity: 0.7;
+  }
+
+  &__group-body {
+    padding: 12px 14px 14px;
+    background: #fff;
+  }
+
+  &__rule-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  &__rule-label-box {
+    height: 44px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+  }
+
+  &__rule-values-box {
+    min-height: 44px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+  }
+
+  &__value-chip {
     display: inline-flex;
     align-items: center;
     height: 28px;
     padding: 0 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    border: 1px solid #eaecf0;
-    color: #344054;
-    background: #f9fafb;
-  }
-
-  &__chip--category {
-    background: #eef2ff;
-    border-color: #e0e7ff;
-  }
-
-  &__chip--segment {
-    background: #eaf6ff;
-    border-color: #d6efff;
-  }
-
-  &__logic-separator {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 14px 0;
-  }
-
-  &__logic-line {
-    flex: 1;
-    height: 1px;
-    background: #eaecf0;
-  }
-
-  &__logic-pill {
-    font-size: 12px;
-    padding: 4px 10px;
     border-radius: 8px;
     background: #f2f4f7;
-    color: #344054;
     border: 1px solid #eaecf0;
-    min-width: 44px;
-    text-align: center;
+    max-width: 220px;
+  }
+
+  &__value-chip--plus {
+    background: #f2f4f7;
+    border-color: #eaecf0;
+  }
+
+  &__value-chip--ellipsis {
+    max-width: 120px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: inline-block;
+  }
+
+  &__group-actions {
+    display: flex;
+    gap: 18px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  &__action-btn {
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    cursor: pointer;
+  }
+
+  &__subgroups {
+    margin-top: 10px;
+    padding-top: 10px;
+    background: #f7fafc;
+    border-radius: 12px;
+    padding-bottom: 10px;
+  }
+
+  @media (max-width: 900px) {
+    &__rule-row {
+      grid-template-columns: 1fr;
+    }
   }
 
   &__slabs {
@@ -235,9 +291,6 @@
 
   &__slab-header {
     padding: 12px 14px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #101828;
   }
 
   &__slab-card--slab-1 {
@@ -266,8 +319,6 @@
   }
 
   &__field-label {
-    font-size: 12px;
-    color: #98a2b3;
     margin-bottom: 6px;
   }
 
@@ -280,12 +331,9 @@
     align-items: center;
     gap: 10px;
     padding: 0 12px;
-    font-size: 14px;
-    color: #101828;
   }
 
   &__rupee {
-    color: #98a2b3;
     padding-right: 10px;
     border-right: 1px solid #eaecf0;
   }
@@ -307,7 +355,7 @@
   &__delete-btn {
     flex: 1;
     height: 44px;
-    border-radius: 10px !important;
+    border-radius: 4px !important;
     text-transform: none !important;
     font-weight: 600 !important;
     color: #ff4d4f !important;
@@ -323,7 +371,7 @@
   &__edit-btn {
     flex: 1;
     height: 44px;
-    border-radius: 10px !important;
+    border-radius: 4px !important;
     text-transform: none !important;
     font-weight: 600 !important;
     background: #32a7e8 !important;

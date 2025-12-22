@@ -9,10 +9,13 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
+import { GetString } from '@zonofi/zo-components';
 
 import {
   useTurnoverSchemeDetailsDrawer,
-  TurnoverSchemeDetailsDrawerProduct,
+  TurnoverSchemeDetailsDrawerRuleGroup,
+  TurnoverSchemeDetailsDrawerRuleRow,
+  TurnoverSchemeRuleLogic,
 } from './hooks/use-turnover-scheme-details-drawer';
 
 import './turnover-scheme-details-drawer.scss';
@@ -25,32 +28,114 @@ export interface TurnoverSchemeDetailsDrawerProps {
   onClickDelete?: (id?: number | string) => void;
 }
 
-const ProductChip: React.FC<{
-  product: TurnoverSchemeDetailsDrawerProduct;
-}> = ({ product }) => {
+const LogicPill: React.FC<{ logic: TurnoverSchemeRuleLogic }> = ({ logic }) => {
   return (
-    <div className="turnover-scheme-details-drawer__product-chip">
-      <div className="turnover-scheme-details-drawer__product-thumb" />
-      <div className="turnover-scheme-details-drawer__product-chip-text">
-        <div className="turnover-scheme-details-drawer__product-name">
-          {product.name}
-        </div>
-        <div className="turnover-scheme-details-drawer__product-sku">
-          {product.sku}
-        </div>
+    <span
+      className={`turnover-scheme-details-drawer__logic-tag turnover-scheme-details-drawer__logic-tag--${logic.toLowerCase()}`}
+    >
+      <GetString text={logic} fontSize="12px" fontStyle="semibold" />
+    </span>
+  );
+};
+
+const ValueChip: React.FC<{
+  text: string;
+  variant?: 'default' | 'plus';
+  ellipsis?: boolean;
+}> = ({ text, variant = 'default', ellipsis = false }) => {
+  return (
+    <span
+      className={`turnover-scheme-details-drawer__value-chip turnover-scheme-details-drawer__value-chip--${variant} ${
+        ellipsis ? 'turnover-scheme-details-drawer__value-chip--ellipsis' : ''
+      }`}
+      title={text}
+    >
+      <GetString text={text} fontSize="12px" fontStyle="regular" />
+    </span>
+  );
+};
+
+const RuleRow: React.FC<{ row: TurnoverSchemeDetailsDrawerRuleRow }> = ({
+  row,
+}) => {
+  const maxDefaultChips = 5;
+  const isProducts = row.label === 'Product/SKU';
+  const isSegments = row.label === 'Customer Segments';
+
+  const visible = isProducts
+    ? row.values.slice(0, 2)
+    : row.values.slice(0, maxDefaultChips);
+
+  const overflow = isProducts ? Math.max(0, row.values.length - 2) : 0;
+
+  const segmentVisible = isSegments ? row.values.slice(0, 3) : visible;
+
+  const chipsToRender = isSegments ? segmentVisible : visible;
+
+  return (
+    <div className="turnover-scheme-details-drawer__rule-row">
+      <div className="turnover-scheme-details-drawer__rule-label-box">
+        <GetString text={row.label} fontSize="14px" fontStyle="regular" />
+      </div>
+      <div className="turnover-scheme-details-drawer__rule-values-box">
+        {chipsToRender.map((v, idx) => (
+          <ValueChip key={`${row.id}-${idx}`} text={v} ellipsis={isSegments} />
+        ))}
+        {overflow > 0 && <ValueChip text={`+${overflow}`} variant="plus" />}
       </div>
     </div>
   );
 };
 
-const LogicSeparator: React.FC<{ label: string }> = ({ label }) => {
+const GroupCard: React.FC<{
+  group: TurnoverSchemeDetailsDrawerRuleGroup;
+  depth?: number;
+}> = ({ group, depth = 0 }) => {
+  const indent = depth * 24;
+  const hasChildren = (group.subGroups?.length ?? 0) > 0;
+
   return (
-    <div className="turnover-scheme-details-drawer__logic-separator">
-      <div className="turnover-scheme-details-drawer__logic-line" />
-      <span className="turnover-scheme-details-drawer__logic-pill">
-        {label}
-      </span>
-      <div className="turnover-scheme-details-drawer__logic-line" />
+    <div
+      className="turnover-scheme-details-drawer__group-wrapper"
+      style={{ marginLeft: indent }}
+    >
+      {depth > 0 && (
+        <div className="turnover-scheme-details-drawer__connector" />
+      )}
+      <div className="turnover-scheme-details-drawer__group-card">
+        <div className="turnover-scheme-details-drawer__group-header">
+          <div className="turnover-scheme-details-drawer__group-title">
+            {group.draggable && (
+              <span className="turnover-scheme-details-drawer__drag-handle">
+                <CustomSvg
+                  svg={SHARED_SVGS.DragHandle}
+                  colors={{ fill: '#667085' }}
+                />
+              </span>
+            )}
+            <GetString
+              text={group.title}
+              fontSize="14px"
+              fontStyle="semibold"
+            />
+          </div>
+          <LogicPill logic={group.logic} />
+        </div>
+
+        <div className="turnover-scheme-details-drawer__group-body">
+          {group.rows.map((row) => (
+            <RuleRow key={row.id} row={row} />
+          ))}
+
+          {hasChildren && (
+            <div className="turnover-scheme-details-drawer__subgroups">
+              {group.subGroups?.map((sg) => (
+                <GroupCard key={sg.id} group={sg} depth={depth + 1} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
@@ -80,7 +165,11 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
         <div className="turnover-scheme-details-drawer__header">
           <div className="turnover-scheme-details-drawer__header-left">
             <div className="turnover-scheme-details-drawer__title">
-              Scheme Details
+              <GetString
+                text="Scheme Details"
+                fontSize="18px"
+                fontStyle="semibold"
+              />
             </div>
           </div>
 
@@ -106,6 +195,7 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
             tabButtonContainerStyles={{
               paddingLeft: 0,
               paddingRight: 0,
+              paddingBottom: 0,
             }}
             tabTextStyle={{
               ...(theme?.fontConfig?.regular ?? {}),
@@ -120,112 +210,132 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
             <div className="turnover-scheme-details-drawer__details">
               <div className="turnover-scheme-details-drawer__card">
                 <div className="turnover-scheme-details-drawer__card-title">
-                  Scheme Details
+                  <GetString
+                    text="Scheme Details"
+                    fontSize="16px"
+                    fontStyle="semibold"
+                  />
                 </div>
                 <div className="turnover-scheme-details-drawer__kv-grid">
                   <div className="turnover-scheme-details-drawer__kv">
                     <div className="turnover-scheme-details-drawer__kv-label">
-                      Scheme Name
+                      <GetString
+                        text="Scheme Name"
+                        fontSize="12px"
+                        fontStyle="regular"
+                        fontColor="#98A2B3"
+                      />
                     </div>
                     <div className="turnover-scheme-details-drawer__kv-value">
-                      {summary.schemeName}
+                      <GetString
+                        text={summary.schemeName}
+                        fontSize="14px"
+                        fontStyle="regular"
+                        fontColor="#101828"
+                      />
                     </div>
                   </div>
                   <div className="turnover-scheme-details-drawer__kv">
                     <div className="turnover-scheme-details-drawer__kv-label">
-                      Scheme Code
+                      <GetString
+                        text="Scheme Code"
+                        fontSize="12px"
+                        fontStyle="regular"
+                        fontColor="#98A2B3"
+                      />
                     </div>
                     <div className="turnover-scheme-details-drawer__kv-value">
-                      {summary.schemeCode}
+                      <GetString
+                        text={summary.schemeCode}
+                        fontSize="14px"
+                        fontStyle="regular"
+                        fontColor="#101828"
+                      />
                     </div>
                   </div>
                 </div>
 
                 <div className="turnover-scheme-details-drawer__kv">
                   <div className="turnover-scheme-details-drawer__kv-label">
-                    Description
+                    <GetString
+                      text="Description"
+                      fontSize="12px"
+                      fontStyle="regular"
+                      fontColor="#98A2B3"
+                    />
                   </div>
                   <div className="turnover-scheme-details-drawer__kv-value">
-                    {summary.description}
+                    <GetString
+                      text={summary.description}
+                      fontSize="14px"
+                      fontStyle="regular"
+                      fontColor="#101828"
+                    />
                   </div>
                 </div>
 
                 <div className="turnover-scheme-details-drawer__kv">
                   <div className="turnover-scheme-details-drawer__kv-label">
-                    Scheme Validity
+                    <GetString
+                      text="Scheme Validity"
+                      fontSize="12px"
+                      fontStyle="regular"
+                      fontColor="#98A2B3"
+                    />
                   </div>
                   <div className="turnover-scheme-details-drawer__kv-value">
-                    {summary.validityLabel}
+                    <GetString
+                      text={summary.validityLabel}
+                      fontSize="14px"
+                      fontStyle="regular"
+                      fontColor="#101828"
+                    />
                   </div>
                 </div>
               </div>
 
               <div className="turnover-scheme-details-drawer__card">
                 <div className="turnover-scheme-details-drawer__card-title">
-                  Scheme Rules
+                  <GetString
+                    text="Scheme Rules"
+                    fontSize="16px"
+                    fontStyle="semibold"
+                  />
                 </div>
-                <div className="turnover-scheme-details-drawer__card-subtitle">
-                  Your scheme will be applied to the following applied rules
-                </div>
-
-                <div className="turnover-scheme-details-drawer__rule-block">
-                  <div className="turnover-scheme-details-drawer__rule-title">
-                    Product/SKU ({rules.products.length})
+                <div className="turnover-scheme-details-drawer__scheme-rules-header">
+                  <div className="turnover-scheme-details-drawer__card-subtitle">
+                    <GetString
+                      text="Your scheme will be applied to the following applied rules"
+                      fontSize="13px"
+                      fontStyle="regular"
+                      fontColor="#667085"
+                    />
                   </div>
-                  <div className="turnover-scheme-details-drawer__product-row">
-                    {rules.products.map((p) => (
-                      <ProductChip key={p.id} product={p} />
-                    ))}
-                  </div>
-                </div>
-
-                <LogicSeparator
-                  label={rules.operators.betweenProductsAndCategories}
-                />
-
-                <div className="turnover-scheme-details-drawer__rule-block">
-                  <div className="turnover-scheme-details-drawer__rule-title">
-                    Categories
-                  </div>
-                  <div className="turnover-scheme-details-drawer__chip-row">
-                    {rules.categories.map((c) => (
-                      <span
-                        key={c}
-                        className="turnover-scheme-details-drawer__chip turnover-scheme-details-drawer__chip--category"
-                      >
-                        {c}
-                      </span>
-                    ))}
-                  </div>
+                  <LogicPill logic={rules.headerLogic} />
                 </div>
 
-                <LogicSeparator
-                  label={rules.operators.betweenCategoriesAndSegments}
-                />
-
-                <div className="turnover-scheme-details-drawer__rule-block">
-                  <div className="turnover-scheme-details-drawer__rule-title">
-                    Customer Segments
-                  </div>
-                  <div className="turnover-scheme-details-drawer__chip-row">
-                    {rules.customerSegments.map((s) => (
-                      <span
-                        key={s}
-                        className="turnover-scheme-details-drawer__chip turnover-scheme-details-drawer__chip--segment"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
+                <div className="turnover-scheme-details-drawer__groups-root">
+                  {rules.groups.map((g) => (
+                    <GroupCard key={g.id} group={g} />
+                  ))}
                 </div>
               </div>
 
               <div className="turnover-scheme-details-drawer__card">
                 <div className="turnover-scheme-details-drawer__card-title">
-                  Slabs
+                  <GetString
+                    text="Slabs"
+                    fontSize="16px"
+                    fontStyle="semibold"
+                  />
                 </div>
                 <div className="turnover-scheme-details-drawer__card-subtitle">
-                  Added slabs for the scheme
+                  <GetString
+                    text="Added slabs for the scheme"
+                    fontSize="13px"
+                    fontStyle="regular"
+                    fontColor="#667085"
+                  />
                 </div>
 
                 <div className="turnover-scheme-details-drawer__slabs">
@@ -235,30 +345,53 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
                       className={`turnover-scheme-details-drawer__slab-card turnover-scheme-details-drawer__slab-card--${slab.slabId}`}
                     >
                       <div className="turnover-scheme-details-drawer__slab-header">
-                        {slab.slabName}
+                        <GetString
+                          text={slab.slabName}
+                          fontSize="14px"
+                          fontStyle="semibold"
+                        />
                       </div>
 
                       <div className="turnover-scheme-details-drawer__slab-fields">
                         <div className="turnover-scheme-details-drawer__field">
                           <div className="turnover-scheme-details-drawer__field-label">
-                            Amount
+                            <GetString
+                              text="Amount"
+                              fontSize="12px"
+                              fontStyle="regular"
+                              fontColor="#98A2B3"
+                            />
                           </div>
                           <div className="turnover-scheme-details-drawer__input">
                             <span className="turnover-scheme-details-drawer__rupee">
-                              ₹
+                              <GetString
+                                text="₹"
+                                fontSize="14px"
+                                fontStyle="regular"
+                                fontColor="#98A2B3"
+                              />
                             </span>
                             <span>
-                              {getFormattedAmount(slab.reachAmount).replace(
-                                /^₹\s?/,
-                                ''
-                              )}
+                              <GetString
+                                text={getFormattedAmount(
+                                  slab.reachAmount
+                                ).replace(/^₹\s?/, '')}
+                                fontSize="14px"
+                                fontStyle="regular"
+                                fontColor="#101828"
+                              />
                             </span>
                           </div>
                         </div>
 
                         <div className="turnover-scheme-details-drawer__field">
                           <div className="turnover-scheme-details-drawer__field-label">
-                            Reward
+                            <GetString
+                              text="Reward"
+                              fontSize="12px"
+                              fontStyle="regular"
+                              fontColor="#98A2B3"
+                            />
                           </div>
                           <div className="turnover-scheme-details-drawer__input">
                             <img
@@ -266,7 +399,14 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
                               className="turnover-scheme-details-drawer__reward-icon"
                               alt=""
                             />
-                            <span>{slab.rewardTitle}</span>
+                            <span>
+                              <GetString
+                                text={slab.rewardTitle}
+                                fontSize="14px"
+                                fontStyle="regular"
+                                fontColor="#101828"
+                              />
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -290,7 +430,12 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
             }
             className="turnover-scheme-details-drawer__delete-btn"
           >
-            Delete
+            <GetString
+              text="Delete"
+              fontSize="14px"
+              fontStyle="semibold"
+              fontColor="#DD360C"
+            />
           </Button>
 
           <Button
@@ -298,11 +443,21 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
             onClick={() => onClickEdit?.(schemeId)}
             startIcon={
               // @ts-ignore - SVG components accept SVG props at runtime
-              <SHARED_SVGS.EditIconNew width={18} height={18} />
+              <CustomSvg
+                svg={SHARED_SVGS.EditIconNew}
+                colors={{ fill: '#FFFFFF' }}
+                width={18}
+                height={18}
+              />
             }
             className="turnover-scheme-details-drawer__edit-btn"
           >
-            Edit
+            <GetString
+              text="Edit"
+              fontSize="14px"
+              fontStyle="semibold"
+              fontColor="#FFFFFF"
+            />
           </Button>
         </div>
       </div>
