@@ -194,9 +194,9 @@ export const useLedgerSettingsDrawer = () => {
       body: {
         transactionTypes: changedRows.map((txnRow) => ({
           ...(txnRow.id ? { id: txnRow.id } : {}),
-          erpTransactionType: txnRow.type,
+          erpTransactionType: txnRow.code,
           externalDescription: txnRow.displayName,
-          transactionType: txnRow.code,
+          transactionType: txnRow.type,
           workspaceId,
         })),
       },
