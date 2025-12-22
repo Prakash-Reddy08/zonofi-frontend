@@ -89,6 +89,7 @@ export interface PartyAccountBook {
   debitAmount: number;
   balance: number;
   transactionType: string;
+  erpTransactionType?: string;
   paymentId?: string;
   divisionName?: string;
   chequeNumber?: string;
