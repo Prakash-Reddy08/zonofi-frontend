@@ -13,13 +13,12 @@ import { CustomerLocationModal } from './customer-location/customer-location-mod
 import { CustomerSuccessModal } from './customer-success/customer-success-modal';
 
 interface AddCustomerModalGroupProps {
-  customerData: Record<string, string>;
   onLocationSelect?: (location: FormattedLocation) => void;
 }
 
 export const AddCustomerModalGroup = forwardRef(
   (
-    { customerData, onLocationSelect }: AddCustomerModalGroupProps,
+    { onLocationSelect }: AddCustomerModalGroupProps,
     ref: Ref<AddCustomerModalGroupRef>
   ) => {
     const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
@@ -40,17 +39,6 @@ export const AddCustomerModalGroup = forwardRef(
         <CustomerSuccessModal
           open={showSuccessModal}
           onClose={() => setCustomerSuccessModal(false)}
-          data={{
-            firmName: customerData?.firmName,
-            address: customerData?.address,
-          }}
-          onSharePress={() => {
-            handleTextShare({
-              customerName: customerData?.customerName,
-              firmName: customerData?.firmName,
-              address: customerData?.address,
-            });
-          }}
         />
       </Fragment>
     );

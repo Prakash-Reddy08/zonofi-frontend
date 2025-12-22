@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScreenWrapper } from '../../layout';
 import {
+  addCustomerModalGroupRef,
   Avatar,
   CommonButton,
   Divider,
@@ -10,6 +11,8 @@ import {
   TouchableOpacity,
 } from '@zonofi/seller-hub';
 import {
+  clearSelectedItemIds,
+  dispatch,
   getExtraDetails,
   getWorkspace,
   useAppSelector,
@@ -75,7 +78,13 @@ export const AssignBeatPlanScreen: React.FC = () => {
       : []),
   ];
 
-  const onCreateAndAssignBeatPlan = () => {};
+  const onCreateAndAssignBeatPlan = () => {
+    dispatch(clearSelectedItemIds());
+    addCustomerModalGroupRef?.current?.openSuccessModal();
+    setTimeout(() => {
+      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
+    }, 100);
+  };
 
   return (
     <>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { createRef, useEffect, useMemo, useState } from 'react';
 import { CountryObject, i18nService } from '@zonofi/i18n';
 import {
   dispatch,
@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { appendCountryCode } from '@zonofi/common/functions';
+import { AddCustomerModalGroupRef } from '../../../types';
 
 const DEFAULT_FORM_DATA = {
   country: 'IN',
@@ -93,6 +94,7 @@ const addressDetails = [
   },
 ];
 
+export const addCustomerModalGroupRef = createRef<AddCustomerModalGroupRef>();
 export const useAddCustomer = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
@@ -106,9 +108,6 @@ export const useAddCustomer = () => {
     { label: string; value: string }[]
   >([]);
   const [showCountryListModal, setShowCountryListModal] = useState(false);
-  const [customerSuccessDetails, setCustomerSuccessDetails] = useState<
-    Record<string, string>
-  >({});
   const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
     name: 'India',
     flag: '🇮🇳',
@@ -252,6 +251,10 @@ export const useAddCustomer = () => {
     setShowCountryListModal(false);
   };
 
+  const onUseLocationModal = () => {
+    addCustomerModalGroupRef?.current?.openLocationModal();
+  };
+
   return {
     formData,
     handleChange,
@@ -265,10 +268,11 @@ export const useAddCustomer = () => {
     onLocationSelect,
     onAddCustomerPress,
     isFormValid,
-    customerSuccessDetails,
     loading: createCustomerResponse.isLoading,
     addressDetails,
     customerDetails,
     customerName: workspace?.spaceName,
+    onUseLocationModal,
+    addCustomerModalGroupRef,
   };
 };

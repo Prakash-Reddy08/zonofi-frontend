@@ -1,5 +1,7 @@
 import React from 'react';
 import {
+  AddCustomerModalGroup,
+  addCustomerModalGroupRef,
   CustomerCard,
   CustomerSkeleton,
   EndListView,
@@ -125,6 +127,7 @@ export const CustomerListScreen: React.FC = () => {
           )}
         </div>
       </BaseLayout>
+      <AddCustomerModalGroup ref={addCustomerModalGroupRef} />
       {!showSearch && (
         <div className="customer-floating-view">
           <AddCustomerButton />

@@ -8,33 +8,11 @@ import { TouchableOpacity } from '../../../../common';
 interface CustomerSuccessModalProps {
   open: boolean;
   onClose: () => void;
-  data: {
-    firmName: string;
-    address: string;
-  };
-  onSharePress?: () => void;
 }
 export const CustomerSuccessModal: React.FC<CustomerSuccessModalProps> = ({
   open,
   onClose,
-  data: { firmName = '', address = '' },
-  onSharePress,
 }) => {
-  const successModalInfo = [
-    {
-      id: 'firmName',
-      icon: SVGS.FirmIcon,
-      title: 'Customer Firm Name',
-      subText: firmName,
-    },
-    {
-      id: 'address',
-      icon: SVGS.Location,
-      title: 'Address',
-      subText: address,
-    },
-  ];
-
   return (
     <SwipeableDrawer
       anchor="bottom"
@@ -60,27 +38,11 @@ export const CustomerSuccessModal: React.FC<CustomerSuccessModalProps> = ({
               }
             </div>
             <Divider className="divider-style" />
-
-            {successModalInfo?.map((item) => (
-              <div className="success-modal__data-view">
-                <img src={item?.icon} width={20} height={20} />
-
-                <div>
-                  <div className="success-modal__data-view--title font-semibold">
-                    {item?.title}
-                  </div>
-                  <div className="success-modal__data-view--subText font-semibold">
-                    {item?.subText}
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
         <CommonButton
-          startIcon={SVGS.Share}
           text={`Share Details`}
-          onPress={() => onSharePress?.()}
+          onPress={() => {}}
           buttonStyle={'success-modal__share-btn'}
           spinnerColor={'white'}
         />
