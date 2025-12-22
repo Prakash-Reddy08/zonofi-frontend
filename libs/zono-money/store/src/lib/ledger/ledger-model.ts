@@ -31,6 +31,8 @@ export interface PartyAccountBook {
   isProvisional?: boolean;
   type?: string;
   month?: string;
+  transactionTypeName?: string;
+  erpTransactionType?: string;
 }
 
 interface DivisionData {
