@@ -79,15 +79,34 @@
       background-color: #ffffff;
       border-radius: 8px;
       border: 1px solid #d9d9d9;
-      padding: 0 12px;
     }
 
     .row {
       display: grid;
       align-items: center;
       column-gap: 24px;
-      padding: 16px 0;
+      padding: 16px 12px;
       border-bottom: 1px solid #f0f0f0;
+
+      span {
+        font-size: 14px;
+        line-height: 20px;
+        color: #262626;
+      }
+
+      .txntype {
+        color: #000000;
+      }
+
+      &.header {
+        padding: 12px;
+
+        span {
+          font-size: 14px;
+          line-height: 20px;
+          color: #8c8c8c;
+        }
+      }
 
       .txntype {
         @include flexGap(row, 8px);
@@ -144,7 +163,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #ea8066;
+  background-color: #79d4ae;
 }
 
 .debit-txn-indicator {
@@ -152,5 +171,5 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #79d4ae;
+  background-color: #ea8066;
 }
