@@ -1,109 +1,36 @@
-import { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import {
   dispatch,
-  ErrorVariants,
-  getExtraDetails,
-  getSearchKey,
-  getSelectedItemIds,
-  getUserData,
-  getWorkspaceId,
-  RouteScheduleResponse,
-  showToast,
   updateSelectedItemSingleSelection,
-  useAppSelector,
-  useAssignRouteToCustomerMutation,
-  useLazyGetRouteScheduleQuery,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../layout';
 import {
   CommonButton,
-  FIELD_OPS_ROUTES,
   ListSkeleton,
   NetworkStatus,
   RouteListCard,
-  useLoadAllApiData,
+  useAssignRoutes,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import './assign-routes-screen.scss';
-import { useNavigate } from 'react-router-dom';
 
 export const AssignRoutesScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const customerDetails = useAppSelector(getExtraDetails);
-  const teamMemberId = useAppSelector(getUserData).inviteId;
-  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const selectedRouteId = useAppSelector(getSelectedItemIds);
-  const searchKey = useAppSelector(getSearchKey);
-
-  const [showSearch, setShowSearch] = useState(false);
-
-  const [getFieldOpsRouteListAPI, getFieldOpsRouteListAPIResponse] =
-    useLazyGetRouteScheduleQuery();
-  const [assignRouteToCustomer, assignRouteToCustomerResponse] =
-    useAssignRouteToCustomerMutation();
-
-  const fetchFieldOpsRouteList = useCallback(
-    (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
-      getFieldOpsRouteListAPI({
-        sellerWorkspaceId,
-        teamMemberId: teamMemberId || '',
-        pageNo: params.refresh ? 1 : params.pageNo,
-        pageSize: params.maxPageSize,
-      });
-    },
-    []
-  );
-
-  const { data: routeData, isPageLoading } =
-    useLoadAllApiData<RouteScheduleResponse>({
-      fetchDataApiCall: fetchFieldOpsRouteList,
-      apiResponseData: getFieldOpsRouteListAPIResponse?.data ?? [],
-      isLoading: getFieldOpsRouteListAPIResponse.isLoading,
-      isError: getFieldOpsRouteListAPIResponse.isError,
-      uniqueKey: 'id',
-      maxPageSize: 100,
-      dependencies: [],
-      paginationMeta: undefined,
-      searchText: searchKey,
-      searchPaths: ['route.name'],
-    });
-
-  const handleAssignRouteById = useCallback(() => {
-    if (selectedRouteId && customerDetails?.customerId) {
-      assignRouteToCustomer({
-        body: {
-          customerIds: [customerDetails?.customerId],
-        },
-        groupId: selectedRouteId?.[0],
-        sellerWorkspaceId,
-      });
-    }
-  }, [selectedRouteId]);
-
-  useEffect(() => {
-    if (
-      assignRouteToCustomerResponse.isSuccess &&
-      assignRouteToCustomerResponse.data
-    ) {
-      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
-    }
-    if (assignRouteToCustomerResponse.isError) {
-      dispatch(
-        showToast({
-          message: 'Field to assign routes',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
-  }, [assignRouteToCustomerResponse]);
+  const {
+    routeData,
+    isPageLoading,
+    showSearch,
+    setShowSearch,
+    handleAssignRouteById,
+    isAssigningRoute,
+    customerName,
+    selectedRouteId,
+  } = useAssignRoutes();
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Assign Routes',
-        subtitle: customerDetails?.customerName ?? '',
+        subtitle: customerName || '',
         rightIcons: [
           {
             icon: <NetworkStatus />,
@@ -151,7 +78,7 @@ export const AssignRoutesScreen: React.FC = () => {
               onPress={handleAssignRouteById}
               text="Assign Route"
               buttonStyle="assign-route-button--container-view"
-              loading={assignRouteToCustomerResponse?.isLoading}
+              loading={isAssigningRoute}
               spinnerColor="white"
               spinnerSize={20}
             />
