@@ -1,10 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import './turnover-scheme-details.scss';
 
 import { AllInclusiveTable, Avatar, SHARED_SVGS } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
-import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
@@ -17,20 +16,7 @@ import {
   TurnOverSchemeInvoice,
   TurnOverSchemeInvoiceStatus,
 } from './hooks/use-turnover-scheme-details';
-import { turnoverSchemeCustomerConfig } from './configs/turnover-scheme-customers';
-import { turnoverSchemeInvoicesConfig } from './configs/turnover-scheme-invoices';
 import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/turnover-scheme-details-drawer';
-
-type DetailsTab = 'customers' | 'invoices';
-type InvoiceFilter = 'all' | 'pending' | 'approved' | 'rejected';
-
-const getInitials = (name: string) => {
-  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
-  const first = parts[0]?.[0] ?? '';
-  const second =
-    parts.length > 1 ? (parts[1]?.[0] ?? '') : (parts[0]?.[1] ?? '');
-  return `${first}${second}`.toUpperCase();
-};
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
@@ -57,56 +43,27 @@ export const TurnoverSchemeDetails: React.FC = () => {
     turnOverSchemeSummaryDetails,
     turnOverSchemeCustomers,
     turnOverSchemeInvoices,
+    selectedTab,
+    handleTabChange,
+    invoiceFilter,
+    setInvoiceFilter,
+    openCalender,
+    setOpenCalender,
+    dateRange,
+    setDateRange,
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPageSize,
+    totalCount,
+    lastPage,
+    startRecord,
+    endRecord,
+    paginatedList,
+    columns,
   } = useTurnoverSchemeDetails();
-
-  const [selectedTab, setSelectedTab] = useState<DetailsTab>('customers');
-  const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('all');
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
   const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
     useState(false);
-
-  const [openCalender, setOpenCalender] = useState(false);
-  const [dateRange, setDateRange] = useState({
-    startDate: new Date(),
-    endDate: new Date(),
-  });
-
-  const filteredInvoices = useMemo(() => {
-    if (selectedTab !== 'invoices') return turnOverSchemeInvoices;
-    switch (invoiceFilter) {
-      case 'pending':
-        return turnOverSchemeInvoices.filter((x) =>
-          x.status.startsWith('Pending')
-        );
-      case 'approved':
-        return turnOverSchemeInvoices.filter((x) => x.status === 'Approved');
-      case 'rejected':
-        return turnOverSchemeInvoices.filter((x) => x.status === 'Rejected');
-      case 'all':
-      default:
-        return turnOverSchemeInvoices;
-    }
-  }, [invoiceFilter, selectedTab, turnOverSchemeInvoices]);
-
-  const activeList =
-    selectedTab === 'customers' ? turnOverSchemeCustomers : filteredInvoices;
-  const totalCount = activeList.length;
-  const lastPage = Math.max(1, Math.ceil(totalCount / pageSize));
-  const safePageNo = Math.min(pageNo, lastPage);
-  const startRecord = totalCount === 0 ? 0 : (safePageNo - 1) * pageSize + 1;
-  const endRecord = Math.min(totalCount, safePageNo * pageSize);
-
-  const paginatedList = useMemo(() => {
-    const start = (safePageNo - 1) * pageSize;
-    return activeList.slice(start, start + pageSize);
-  }, [activeList, pageSize, safePageNo]);
-
-  const activeColumnConfig =
-    selectedTab === 'customers'
-      ? (turnoverSchemeCustomerConfig as any)
-      : (turnoverSchemeInvoicesConfig as any);
-  const columns = useReactTableCell(activeColumnConfig);
 
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
     return customers.map((cust) => {
@@ -242,17 +199,6 @@ export const TurnoverSchemeDetails: React.FC = () => {
     selectedTab === 'customers'
       ? getCustomersTableData(paginatedList as TurnOverSchemeCustomer[])
       : getInvoicesTableData(paginatedList as TurnOverSchemeInvoice[]);
-
-  const onSelectPageSize = (size: number) => {
-    setPageSize(size);
-    setPageNo(1);
-  };
-
-  const handleTabChange = (tab: DetailsTab) => {
-    setSelectedTab(tab);
-    setPageNo(1);
-    setInvoiceFilter('all');
-  };
 
   return (
     <div className="turnover-scheme-details">
@@ -520,7 +466,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
               endRecord,
               totalRecords: totalCount,
               setPageNo: setPageNo,
-              pageNo: safePageNo,
+              pageNo: pageNo,
               lastPage,
               setPageSize: onSelectPageSize,
               pageSize,

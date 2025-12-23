@@ -50,6 +50,7 @@ import {
   LedgerCustomerScreen,
   SalesLeaderBoardCheckInReportScreen,
   TurnoverSchemeDetailsScreen,
+  TurnoverCustomerDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -400,6 +401,16 @@ export const AppNavigator = () => {
         ].map((path) => ({
           path,
           element: permissionWrapper([], TurnoverSchemeDetailsScreen),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.TURNOVER_CUSTOMERS_DETAILS,
+          PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_CUSTOMERS_DETAILS,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], TurnoverCustomerDetailsScreen),
         }))
       )}
 
