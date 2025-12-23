@@ -2,8 +2,6 @@ import { zonoApi } from '../api/zonoApi';
 import {
   AddGroupMembersRequest,
   AddGroupMembersResponse,
-  CreateBeatPlanByCustomerRequest,
-  CreateBeatPlanByCustomerResponse,
   FetchCustomerProfileRequest,
   FetchCustomerProfileResponse,
   FieldOpsCustomerListRequest,
@@ -15,6 +13,8 @@ import {
   GetTripSummaryResponse,
   NonPeriodicBeatPlanInfoResponse,
   RouteScheduleResponse,
+  UpdateBeatPlanRequest,
+  UpdateBeatPlanResponse,
 } from './field-ops-model';
 
 export const FieldOpsApi = zonoApi.injectEndpoints({
@@ -110,15 +110,15 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    createBeatPlanByCustomer: builder.mutation<
-      CreateBeatPlanByCustomerResponse,
-      CreateBeatPlanByCustomerRequest
+    updateBeatPlan: builder.mutation<
+      UpdateBeatPlanResponse,
+      UpdateBeatPlanRequest
     >({
       query(arg) {
-        const { body, ...params } = arg;
+        const { beatPlanId, body, ...params } = arg;
         return {
-          url: `/hub/orgs/api/beat-plan`,
-          method: 'POST',
+          url: `/hub/orgs/api/beat-plan/${beatPlanId}`,
+          method: 'PUT',
           params: params,
           body: body,
         };
@@ -149,6 +149,6 @@ export const {
   useLazyGetTripSummaryQuery,
   useGetFieldOpsCustomerProfileDetailsMutation,
   useAssignRouteToCustomerMutation,
-  useCreateBeatPlanByCustomerMutation,
   useLazyGetBeatPlanInfoQuery,
+  useUpdateBeatPlanMutation,
 } = FieldOpsApi;

@@ -326,7 +326,7 @@ export interface BeatPlanSchedule {
   teamMemberId: string;
   customerId?: string | null;
   routeId?: string | null;
-  visitOrder: number;
+  visitOrder?: number;
 }
 
 export interface BeatPlanScheduleCustomer {
@@ -344,34 +344,6 @@ export interface BeatPlanScheduleCustomer {
   updatedDate?: string;
 }
 
-export interface CreateBeatPlanByCustomerRequest {
-  body: {
-    planName: string;
-    startDate: string | null;
-    endDate: string | null;
-    isPeriodic: boolean;
-    frequency: BeatPlanFrequency | null;
-    beatType: BeatPlanTypeEnum;
-    status: BeatPlanStatus;
-    beatPlanSchedules: BeatPlanSchedule[];
-  };
-  sellerWorkspaceId: string;
-}
-
-export interface CreateBeatPlanByCustomerResponse {
-  planName: string;
-  workspaceId: string;
-  startDate: string;
-  endDate: string;
-  frequency: BeatPlanFrequency;
-  beatType: BeatPlanType;
-  status: BeatPlanStatus;
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  beatPlanScheduleCustomers: BeatPlanScheduleCustomer[];
-}
-
 export interface NonPeriodicBeatPlanInfoResponse {
   id: string;
   createdDate: string;
@@ -384,4 +356,40 @@ export interface NonPeriodicBeatPlanInfoResponse {
   beatType: string;
   status: string;
   isPeriodic: boolean;
+}
+
+export interface UpdateBeatPlanSchedules {
+  beatPlanId: string;
+  scheduleDate: string | null;
+  dayName: string | null;
+  teamMemberId: string;
+  scheduleStatus?: string | null;
+  visitOrder: number;
+  notes?: any;
+  routeId?: string | null;
+  customerId?: string | null;
+  id?: string;
+}
+
+export interface UpdateBeatPlanRequest {
+  sellerWorkspaceId: string;
+  beatPlanId: string;
+  body: {
+    beatPlanSchedules: UpdateBeatPlanSchedules[];
+  };
+}
+
+export interface UpdateBeatPlanResponse {
+  planName: string;
+  workspaceId: string;
+  startDate: string;
+  endDate: string;
+  frequency: BeatPlanFrequency;
+  beatType: BeatPlanType;
+  status: BeatPlanStatus;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  beatPlanScheduleRoutes?: BeatPlanScheduleCustomer[];
+  beatPlanScheduleCustomers?: BeatPlanScheduleCustomer[];
 }

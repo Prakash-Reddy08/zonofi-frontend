@@ -30,6 +30,7 @@ export interface CommonDataState {
     routeCustomerGroup?: {
       routeName?: string;
       customerGroupMembersCount?: number;
+      routeId?: string;
     };
   };
   sendInvoiceType: string;

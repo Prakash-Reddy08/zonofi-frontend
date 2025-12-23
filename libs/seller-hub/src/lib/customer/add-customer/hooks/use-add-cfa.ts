@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  BeatPlanTypeEnum,
   CfaData,
   clearCfaDivisions,
   clearSelectedCfas,
@@ -8,6 +9,7 @@ import {
   getCfaPayload,
   getDivisionsByCfaId,
   getNewCustomerPayload,
+  getNonPeriodicBeatPlanInfo,
   getSearchKey,
   getSelectedCfas,
   getWorkspace,
@@ -40,6 +42,7 @@ export const useAddCFAs = () => {
   const selectedCfas = useAppSelector(getSelectedCfas);
   const newCustomerPayload = useAppSelector(getNewCustomerPayload);
   const cfaPayload = useAppSelector(getCfaPayload);
+  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
 
   const [cfasData, setCfasData] = useState<CfaData[]>([]);
   const [showSearch, setShowSearch] = useState(false);
@@ -141,7 +144,12 @@ export const useAddCFAs = () => {
             createCustomerResponse.data?.data?.customerDetails?.telephone || '',
         })
       );
-      navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
+
+      navigate(
+        beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes
+          ? FIELD_OPS_ROUTES.ASSIGN_ROUTES
+          : FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN
+      );
 
       setTimeout(() => {
         dispatch(

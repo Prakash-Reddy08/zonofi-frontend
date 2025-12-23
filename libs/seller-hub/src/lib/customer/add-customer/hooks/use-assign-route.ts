@@ -85,6 +85,7 @@ export const useAssignRoutes = () => {
         updateExtraDetails({
           ...customerDetails,
           routeCustomerGroup: {
+            routeId: assignRouteToCustomerResponse?.data?.customerGroup?.id,
             routeName: assignRouteToCustomerResponse?.data?.customerGroup?.name,
             customerGroupMembersCount:
               assignRouteToCustomerResponse?.data?.customerGroup

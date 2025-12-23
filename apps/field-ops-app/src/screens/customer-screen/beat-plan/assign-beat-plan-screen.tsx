@@ -11,14 +11,17 @@ import {
   TouchableOpacity,
 } from '@zonofi/seller-hub';
 import {
+  BeatPlanTypeEnum,
   clearSelectedItemIds,
   dispatch,
   ErrorVariants,
   getExtraDetails,
+  getNonPeriodicBeatPlanInfo,
+  getUserData,
   getWorkspace,
   showToast,
   useAppSelector,
-  useCreateBeatPlanByCustomerMutation,
+  useUpdateBeatPlanMutation,
 } from '@zonofi/zono-money-store';
 import './assign-beat-plan-screen.scss';
 import { i18nService } from '@zonofi/i18n';
@@ -29,8 +32,11 @@ export const AssignBeatPlanScreen: React.FC = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const customerDetails = useAppSelector(getExtraDetails);
-  const [createBeatPlanByCustomer, beatPlanByCustomerResponse] =
-    useCreateBeatPlanByCustomerMutation();
+  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+
+  const [updateBeatPlanApi, updateBeatPlanApiResponse] =
+    useUpdateBeatPlanMutation();
 
   const beatPlanSections = [
     {
@@ -86,10 +92,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
   const onCreateAndAssignBeatPlan = () => {};
 
   useEffect(() => {
-    if (
-      beatPlanByCustomerResponse.isSuccess &&
-      beatPlanByCustomerResponse.data
-    ) {
+    if (updateBeatPlanApiResponse.isSuccess && updateBeatPlanApiResponse.data) {
       dispatch(clearSelectedItemIds());
       navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
 
@@ -97,17 +100,18 @@ export const AssignBeatPlanScreen: React.FC = () => {
         addCustomerModalGroupRef?.current?.openSuccessModal();
       }, 100);
     }
-    if (beatPlanByCustomerResponse.isError) {
+    if (updateBeatPlanApiResponse.isError) {
       dispatch(
         showToast({
-          message: 'Failed to create the beat plan for the customer',
+          message: 'Failed to update the beat plan for the customer',
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
         })
       );
     }
-  }, [beatPlanByCustomerResponse]);
+  }, [updateBeatPlanApiResponse]);
+
   return (
     <>
       <ScreenWrapper
@@ -170,15 +174,31 @@ export const AssignBeatPlanScreen: React.FC = () => {
               <Divider className="assign-beat-plan-divider" />
 
               <div className="beat-plan-data-view__info-text font-regular">
-                <span className="font-semibold">
-                  {customerDetails?.companyName}
-                </span>
-                {' is assigned to the '}
-                <span className="font-semibold">
-                  {customerDetails?.routeCustomerGroup?.routeName}
-                </span>
-                {' route and will be added to your '}
-                <span className="font-semibold">{'today’s beat plan.'}</span>
+                {beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes ? (
+                  <>
+                    <span className="font-semibold">
+                      {customerDetails?.companyName}
+                    </span>
+                    {' is assigned to the '}
+                    <span className="font-semibold">
+                      {customerDetails?.routeCustomerGroup?.routeName}
+                    </span>
+                    {' route and will be added to your '}
+                    <span className="font-semibold">
+                      {'today’s beat plan.'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold">
+                      {customerDetails?.companyName}
+                    </span>
+                    {' will be added to your '}
+                    <span className="font-semibold">
+                      {'today’s beat plan.'}
+                    </span>
+                  </>
+                )}
               </div>
               <div className="beat-plan-data-view__note-text font-regular">
                 {
@@ -192,7 +212,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
               onPress={onCreateAndAssignBeatPlan}
               text="Create & Assign Beat Plan"
               buttonStyle="beat-plan-button--container-view"
-              loading={false}
+              loading={updateBeatPlanApiResponse?.isLoading}
               spinnerColor="white"
               spinnerSize={20}
             />
