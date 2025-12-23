@@ -1,42 +1,27 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { ScreenWrapper } from '../../layout';
 import {
-  addCustomerModalGroupRef,
   Avatar,
   CommonButton,
   Divider,
-  FIELD_OPS_ROUTES,
   NetworkStatus,
   SVGS,
   TouchableOpacity,
+  useAssignBeatPlan,
 } from '@zonofi/seller-hub';
-import {
-  BeatPlanTypeEnum,
-  clearSelectedItemIds,
-  dispatch,
-  ErrorVariants,
-  getExtraDetails,
-  getNonPeriodicBeatPlanInfo,
-  getUserData,
-  getWorkspace,
-  showToast,
-  useAppSelector,
-  useUpdateBeatPlanMutation,
-} from '@zonofi/zono-money-store';
-import './assign-beat-plan-screen.scss';
 import { i18nService } from '@zonofi/i18n';
 import { ReactComponent as Location } from '@zonofi/svg-icons/location.svg';
-import { useNavigate } from 'react-router-dom';
+import './assign-beat-plan-screen.scss';
 
 export const AssignBeatPlanScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const workspace = useAppSelector(getWorkspace);
-  const customerDetails = useAppSelector(getExtraDetails);
-  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
-  const inviteId = useAppSelector(getUserData)?.inviteId;
-
-  const [updateBeatPlanApi, updateBeatPlanApiResponse] =
-    useUpdateBeatPlanMutation();
+  const {
+    customerName,
+    customerDetails,
+    isBeatPlanByRoute,
+    isloading,
+    onCreateAndAssignBeatPlan,
+    onEditRoutePress,
+  } = useAssignBeatPlan();
 
   const beatPlanSections = [
     {
@@ -83,41 +68,18 @@ export const AssignBeatPlanScreen: React.FC = () => {
               </div>
             ),
             showEdit: true,
-            onEditPress: () => navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES),
+            onEditPress: onEditRoutePress,
           },
         ]
       : []),
   ];
-
-  const onCreateAndAssignBeatPlan = () => {};
-
-  useEffect(() => {
-    if (updateBeatPlanApiResponse.isSuccess && updateBeatPlanApiResponse.data) {
-      dispatch(clearSelectedItemIds());
-      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
-
-      setTimeout(() => {
-        addCustomerModalGroupRef?.current?.openSuccessModal();
-      }, 100);
-    }
-    if (updateBeatPlanApiResponse.isError) {
-      dispatch(
-        showToast({
-          message: 'Failed to update the beat plan for the customer',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
-  }, [updateBeatPlanApiResponse]);
 
   return (
     <>
       <ScreenWrapper
         headerProps={{
           title: 'Beat Plan',
-          subtitle: workspace?.spaceName || '',
+          subtitle: customerName || '',
           rightIcons: [
             {
               icon: <NetworkStatus />,
@@ -174,7 +136,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
               <Divider className="assign-beat-plan-divider" />
 
               <div className="beat-plan-data-view__info-text font-regular">
-                {beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes ? (
+                {isBeatPlanByRoute ? (
                   <>
                     <span className="font-semibold">
                       {customerDetails?.companyName}
@@ -212,7 +174,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
               onPress={onCreateAndAssignBeatPlan}
               text="Create & Assign Beat Plan"
               buttonStyle="beat-plan-button--container-view"
-              loading={updateBeatPlanApiResponse?.isLoading}
+              loading={isloading}
               spinnerColor="white"
               spinnerSize={20}
             />
