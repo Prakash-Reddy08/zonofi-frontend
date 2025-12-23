@@ -244,15 +244,17 @@ export const useInvoiceDownload = (id?: string) => {
         const zipFileName = `invoices_${timestamp}.zip`;
 
         if (zipBlob) {
-          handleShare(zipBlob, zipFileName, () => {
-            setIsShareLoading(false);
-          });
+          handleShare(zipBlob, zipFileName, [
+            () => {
+              setIsShareLoading(false);
+            },
+          ]);
         }
       } catch (error) {
         console.error('Failed to share bulk invoices:', error);
         setIsShareLoading(false);
         // Show user-friendly error
-        if (error.name !== 'AbortError') {
+        if ((error as any)?.name !== 'AbortError') {
           // You can add your error toast/notification here
           console.error(
             'Share failed. Please try downloading the files instead.'
