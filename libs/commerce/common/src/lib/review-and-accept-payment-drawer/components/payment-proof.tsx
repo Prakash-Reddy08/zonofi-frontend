@@ -92,24 +92,28 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
             >
               {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                 <React.Fragment>
-                  <div className="payment-proof-body-image-container-zoom-options">
-                    {/* <span className="payment-proof-body-image-container-zoom-options-fileName primary-font-regular">
+                  {!(selectedUploadedFileDetails || formData?.url)
+                    .toLowerCase()
+                    .includes('.pdf') && (
+                    <div className="payment-proof-body-image-container-zoom-options">
+                      {/* <span className="payment-proof-body-image-container-zoom-options-fileName primary-font-regular">
                       {formData?.fileName || ''}
                     </span>
                     <span className="vertical-divider"></span> */}
-                    <img
-                      src={SHARED_SVGS.MinusIconBlack}
-                      className="payment-proof-body-image-container-zoom-options-zoomout"
-                      onClick={() => zoomOut()}
-                      alt="zoomout"
-                    ></img>
-                    <img
-                      src={SHARED_SVGS.AddIcon}
-                      onClick={() => zoomIn()}
-                      className="payment-proof-body-image-container-zoom-options-zoomin"
-                      alt="zoomin"
-                    ></img>
-                  </div>
+                      <img
+                        src={SHARED_SVGS.MinusIconBlack}
+                        className="payment-proof-body-image-container-zoom-options-zoomout"
+                        onClick={() => zoomOut()}
+                        alt="zoomout"
+                      ></img>
+                      <img
+                        src={SHARED_SVGS.AddIcon}
+                        onClick={() => zoomIn()}
+                        className="payment-proof-body-image-container-zoom-options-zoomin"
+                        alt="zoomin"
+                      ></img>
+                    </div>
+                  )}
                   <TransformComponent
                     contentStyle={{
                       display: 'flex',
@@ -124,7 +128,7 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
                         src={previewUrl}
                         title="Invoice PDF"
                         width="100%"
-                        height="400px"
+                        height="700px"
                         style={{ border: 'none' }}
                       />
                     ) : (
