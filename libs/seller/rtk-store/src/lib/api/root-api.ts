@@ -55,7 +55,7 @@ export const baseQueryWithReauth: BaseQueryFn<
       (result.error?.status === 'PARSING_ERROR' &&
         result.error?.originalStatus === 401) ||
       (isLoggedInOnBehalf && result.error?.status === 403)) &&
-    api.endpoint !== 'verifyOTP';
+    !['sendOTP', 'verifyOTP'].includes(api.endpoint);
 
   if (shouldAttemptRefresh) {
     const refreshResult = await baseQuery(
