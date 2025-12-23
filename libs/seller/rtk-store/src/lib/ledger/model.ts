@@ -73,7 +73,7 @@ export interface CustomerLedgerResponse {
   divisionData: DivisionData[];
   creditLimit: number;
   transactionTypes: string[];
-  erpTransactionTypes?: string[];
+  erpTransactionTypes?: { type: string; name: string }[];
 }
 
 export interface PartyAccountBook {
