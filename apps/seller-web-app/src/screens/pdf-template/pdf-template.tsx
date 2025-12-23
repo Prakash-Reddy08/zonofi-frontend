@@ -183,7 +183,9 @@ export const PdfTemplate: React.FC = () => {
                     {each?.name}
                   </span>
                 </div>
-                <div className="default-template-container-list-each-icon">
+                <div
+                  className={`default-template-container-list-each-icon ${openMenuId === each?.id ? 'active-id' : ''}`}
+                >
                   <KebabMenu
                     options={[
                       {
@@ -219,6 +221,8 @@ export const PdfTemplate: React.FC = () => {
                       vertical: 'top',
                       horizontal: 'right',
                     }}
+                    onOpen={() => setOpenMenuId(each.id)}
+                    onClose={() => setOpenMenuId(null)}
                   />
                 </div>
               </div>
