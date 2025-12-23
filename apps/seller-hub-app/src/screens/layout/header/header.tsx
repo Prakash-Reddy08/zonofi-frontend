@@ -68,10 +68,21 @@ export const Header: React.FC<HeaderProps> = ({
     dispatch(clearSelectedItemIds());
     dispatch(clearSelectedItemsMap());
     dispatch(removeSearchKey());
-    if (new URL(document.referrer).hostname === window.location.hostname) {
-      navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-    } else {
+    const referrer = document.referrer;
+    const sameHost =
+      referrer &&
+      (() => {
+        try {
+          return new URL(referrer).hostname === window.location.hostname;
+        } catch {
+          return false;
+        }
+      })();
+
+    if (sameHost && window.history.length > 1) {
       navigate(-1);
+    } else {
+      navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
     }
   };
 

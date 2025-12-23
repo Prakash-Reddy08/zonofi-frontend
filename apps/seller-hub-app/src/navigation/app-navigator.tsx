@@ -231,7 +231,7 @@ export const AppNavigator: React.FC = () => {
   const workspace = useAppSelector(getWorkspaceId);
   const isAppAuthenticated = isAuthenticated && !isEmpty(workspace);
 
-  useAppInitialization();
+  const { originalUrlPath } = useAppInitialization();
 
   const loginRedirect = (
     <Navigate
@@ -249,13 +249,18 @@ export const AppNavigator: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (isAppAuthenticated) {
-      const refUrl = location.state?.state?.refUrl;
-      if (refUrl) {
-        navigate(refUrl, { replace: true });
-      }
+    if (!isAppAuthenticated) return;
+
+    if (originalUrlPath) {
+      navigate(originalUrlPath, { replace: true });
+      return;
     }
-  }, [isAppAuthenticated]);
+
+    const refUrl = location.state?.state?.refUrl;
+    if (refUrl) {
+      navigate(refUrl, { replace: true });
+    }
+  }, [isAppAuthenticated, originalUrlPath]);
 
   return (
     <Suspense fallback={<LoadingScreen />}>
