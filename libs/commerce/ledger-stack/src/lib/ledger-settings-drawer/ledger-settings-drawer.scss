@@ -98,6 +98,21 @@
         color: #000000;
       }
 
+      .txntype-delete {
+        padding: 8px;
+        border-radius: 2px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #fcebe7;
+        }
+
+        &.disabled {
+          background-color: #f0f0f0;
+          cursor: not-allowed;
+        }
+      }
+
       &.header {
         padding: 12px;
 
