@@ -1,3 +1,45 @@
+export enum BeatPlanFrequency {
+  Weekly = 'Weekly',
+  Bi_Weekly = 'Bi Weekly',
+  Monthly = 'Monthly',
+}
+
+export enum BeatPlanTypeEnum {
+  Routes = 'Routes',
+  TeamMembers = 'TeamMembers',
+  Customers = 'Customers',
+}
+
+export enum BeatPlanStatus {
+  Active = 'Active',
+  Inactive = 'Inactive',
+  Archived = 'Archived',
+}
+
+export enum BeatPlanScheduleStatus {
+  PLANNED = 'PLANNED',
+  LEAVE = 'LEAVE',
+  WEEK_OFF = 'WEEK OFF',
+  HOLIDAY = 'HOLIDAY',
+}
+
+export enum BeatPlanDayName {
+  Monday = 'Monday',
+  TuesDay = 'TuesDay',
+  Wednesday = 'Wednesday',
+  Thursday = 'Thursday',
+  Friday = 'Friday',
+  Saturday = 'Saturday',
+  Sunday = 'Sunday',
+}
+
+export enum BeatPlanType {
+  Scheduled = 'Scheduled',
+  Leave = 'Leave',
+  Holiday = 'Holiday',
+  Week_Off = 'Week Off',
+}
+
 export interface FieldOpsCustomerListRequest {
   sellerWorkspaceId: string;
   teamMemberId: string;
@@ -275,4 +317,57 @@ export interface CustomerGroupResponse {
     customerId: string;
     customerGroupId: string;
   }[];
+}
+
+export interface BeatPlanSchedule {
+  scheduleDate?: string;
+  scheduleStatus?: BeatPlanScheduleStatus;
+  dayName?: BeatPlanDayName;
+  teamMemberId: string;
+  customerId?: string | null;
+  routeId?: string | null;
+  visitOrder: number;
+}
+
+export interface BeatPlanScheduleCustomer {
+  beatPlanId: string;
+  scheduleDate: string;
+  dayName: BeatPlanDayName;
+  teamMemberId: string;
+  scheduleStatus: BeatPlanScheduleStatus;
+  visitOrder: number;
+  notes?: string;
+  customerId?: string;
+  routeId?: string;
+  id: string;
+  createdDate?: string;
+  updatedDate?: string;
+}
+
+export interface CreateBeatPlanByCustomerRequest {
+  body: {
+    planName: string;
+    startDate: string | null;
+    endDate: string | null;
+    isPeriodic: boolean;
+    frequency: BeatPlanFrequency | null;
+    beatType: BeatPlanTypeEnum;
+    status: BeatPlanStatus;
+    beatPlanSchedules: BeatPlanSchedule[];
+  };
+  sellerWorkspaceId: string;
+}
+
+export interface CreateBeatPlanByCustomerResponse {
+  planName: string;
+  workspaceId: string;
+  startDate: string;
+  endDate: string;
+  frequency: BeatPlanFrequency;
+  beatType: BeatPlanType;
+  status: BeatPlanStatus;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  beatPlanScheduleCustomers: BeatPlanScheduleCustomer[];
 }
