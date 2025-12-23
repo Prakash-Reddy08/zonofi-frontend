@@ -398,6 +398,10 @@ export const useTurnoverCustomerDetails = () => {
     setInvoiceFilter('all');
   };
 
+  const handleKeyEnter = () => {};
+
+  const onClearSearch = () => {};
+
   return {
     customerSummaryDetails,
     customerSchemes,
@@ -421,5 +425,7 @@ export const useTurnoverCustomerDetails = () => {
     startRecord,
     endRecord,
     paginatedList,
+    handleKeyEnter,
+    onClearSearch,
   };
 };

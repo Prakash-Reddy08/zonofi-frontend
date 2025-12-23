@@ -173,7 +173,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               showEnterIcon: true,
               placeholderText: 'Search by Customer Name',
             }}
-            SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
+            SiftScreenType={SiftScreenEnum.TURNOVER_CUSTOMERS}
             customHeaderStyles={{
               paddingLeft: 0,
               paddingRight: 0,
@@ -189,7 +189,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
             customStyles={{
               borderTop: '1px solid #EEEFF2',
               borderBottom: '1px solid #EEEFF2',
-              fontColor: '#595959!important',
+              fontColor: '#595959',
             }}
             wrapperClassName="fixActionColumn turnover-customers-table"
           />

@@ -75,6 +75,8 @@ export const TurnoverCustomerDetails: React.FC = () => {
     startRecord,
     endRecord,
     paginatedList,
+    handleKeyEnter,
+    onClearSearch,
   } = useTurnoverCustomerDetails();
 
   const columns = useReactTableCell(
@@ -467,21 +469,23 @@ export const TurnoverCustomerDetails: React.FC = () => {
                 : []
             }
             search={{
-              custom: (
-                <button
-                  type="button"
-                  className="turnover-customer-details-icon-btn"
-                  aria-label="search"
-                >
-                  <Icon
-                    type="material-community"
-                    name="magnify"
-                    size={18}
-                    color="#262626"
-                  />
-                </button>
-              ),
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: () => <div />,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: false,
+              showEnterIcon: true,
+              placeholderText:
+                selectedTab === 'schemes'
+                  ? 'Search by Scheme Name'
+                  : 'Search by Invoice Number',
+              searchActiveScreen:
+                selectedTab === 'schemes'
+                  ? 'turnover-customer-details-schemes'
+                  : 'turnover-customer-details-invoices',
             }}
+            SiftScreenType={SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS}
             filter={{
               listInputItemOptions: [],
             }}
@@ -504,7 +508,6 @@ export const TurnoverCustomerDetails: React.FC = () => {
               setPageSize: onSelectPageSize,
               pageSize,
             }}
-            SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
             customHeaderStyles={{
               paddingLeft: 0,
               paddingRight: 0,

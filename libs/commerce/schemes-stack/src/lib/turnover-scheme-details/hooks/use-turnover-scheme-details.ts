@@ -341,6 +341,10 @@ export const useTurnoverSchemeDetails = () => {
       : (turnoverSchemeInvoicesConfig as any);
   const columns = useReactTableCell(activeColumnConfig);
 
+  const handleKeyEnter = () => {};
+
+  const onClearSearch = () => {};
+
   return {
     turnOverSchemeSummaryDetails,
     turnOverSchemeCustomers,
@@ -364,5 +368,7 @@ export const useTurnoverSchemeDetails = () => {
     endRecord,
     paginatedList,
     columns,
+    handleKeyEnter,
+    onClearSearch,
   };
 };
