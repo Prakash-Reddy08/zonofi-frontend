@@ -91,7 +91,7 @@ export const useDispatchNoteDetails = (props: useDispatchNoteDetailsProps) => {
       onChange('docs', data.docs || null);
       onChange('url', data?.docs ? data?.docs[0]?.url : data?.invoice?.docs);
       if (getDispatchNoteDetailsRes?.data?.orders) {
-        onChange('orders', getDispatchNoteDetailsRes?.data?.orders);
+        onChange('selectedOrder', getDispatchNoteDetailsRes?.data?.orders);
       }
       // onChange('selectedOrder', data?.orders);
       onChange('selectedInvoice', data?.invoice?.docNumber);
