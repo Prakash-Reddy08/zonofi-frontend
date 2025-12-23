@@ -48,21 +48,18 @@ export const useCustomerList = () => {
   const [getCustomerFiltersApi] = useLazyGetCustomerFilterQuery();
 
   useEffect(() => {
-    getCustomerFiltersApi({ sellerWorkspaceId });
-    getBeatPlanInfoApi({ sellerWorkspaceId });
-  }, []);
-
-  useEffect(() => {
     if (beatPlanInfoResponse.isSuccess && beatPlanInfoResponse.data?.id) {
       dispatch(updateNonPeriodicBeatPlanInfo(beatPlanInfoResponse.data));
     }
   }, [beatPlanInfoResponse]);
 
   useEffect(() => {
-    if (appType === APP_TYPE.FIELDS_OPS) {
+    if (sellerWorkspaceId && appType === APP_TYPE.FIELDS_OPS) {
       Promise.all([
         fetchCFAsList({ workspaceId: sellerWorkspaceId }).unwrap(),
         fetchDivisionsAPI({ workspaceId: sellerWorkspaceId }).unwrap(),
+        getCustomerFiltersApi({ sellerWorkspaceId }),
+        getBeatPlanInfoApi({ sellerWorkspaceId }),
       ]).then(([cfasData, divisionsData]) => {
         dispatch(updateHasDefaultCfas(cfasData.cfas.some((c) => c.isDefault)));
         dispatch(
@@ -72,7 +69,7 @@ export const useCustomerList = () => {
         );
       });
     }
-  }, [appType]);
+  }, [sellerWorkspaceId, appType]);
 
   const debouncedFunction = useMemo(
     () =>

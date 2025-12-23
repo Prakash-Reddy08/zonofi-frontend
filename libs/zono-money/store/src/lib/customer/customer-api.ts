@@ -23,6 +23,14 @@ import {
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { getQueryParams } from '@zonofi/common/functions/get-query-param';
+import {
+  FilterRoute,
+  FilterValue,
+  ListFilterKey,
+  ListFiltersMap,
+  updateFiltersByRoute,
+} from '../filter';
+import { getTreeMappingFilters } from '../helpers';
 
 export const customerApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -180,7 +188,7 @@ export const customerApi = zonoApi.injectEndpoints({
           url: `/hub/orgs/api/customers/filters`,
           method: 'GET',
           params: {
-            sellerWorkspaceId: sellerWorkspaceId,
+            sellerWorkspaceId,
           },
         };
       },
@@ -196,6 +204,40 @@ export const customerApi = zonoApi.injectEndpoints({
               customerLifeCycleGroups = [],
               dynamicSegment = [],
             } = data || {};
+
+            const cfaValues: FilterValue[] = cfa?.map((item) => ({
+              id: item?.id,
+              label: item?.supplierName,
+              selected: false,
+            }));
+            const divisionValues: FilterValue[] = divisions?.map((item) => ({
+              id: item?.id,
+              label: item?.name,
+              selected: false,
+            }));
+
+            const listFilter: Partial<ListFiltersMap> = {};
+            if (cfaValues.length > 0) {
+              listFilter[ListFilterKey.Cfa] = {
+                multiSelect: false,
+                values: cfaValues,
+              };
+            }
+            if (divisionValues.length > 0) {
+              listFilter[ListFilterKey.Divisions] = {
+                multiSelect: false,
+                values: divisionValues,
+              };
+            }
+
+            dispatch(
+              updateFiltersByRoute({
+                route: FilterRoute.Customer,
+                filter: {
+                  listFilter,
+                },
+              })
+            );
           })
           .catch((error) => console.log('customer filter error', error));
       },
