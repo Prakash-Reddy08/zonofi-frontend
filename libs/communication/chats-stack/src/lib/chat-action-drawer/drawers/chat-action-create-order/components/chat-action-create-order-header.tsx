@@ -6,7 +6,7 @@ import {
   ThemeContext,
   Tooltip,
 } from '@zonofi/shared';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import {
   OrderStatusEnum,
@@ -72,6 +72,7 @@ export const ChatActionCreateOrderHeader: React.FC<
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { orderStatus } = actionDrawer;
+  const [open, setOpen] = useState(false);
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
@@ -233,13 +234,17 @@ export const ChatActionCreateOrderHeader: React.FC<
               </div>
             </Tooltip>
             <Popup
+              onOpen={() => setOpen(true)}
+              onClose={() => setOpen(false)}
               trigger={
-                <div className="workbook-shortcuts">
+                <div className={`workbook-shortcuts ${open ? 'active' : ''}`}>
                   <img src={SHARED_SVGS.KeyboardShortcut} width={24} />
                 </div>
               }
               position={'bottom right'}
               on={['hover', 'click']}
+              offsetX={5}
+              offsetY={-2}
               className="workbook-shortcuts-popup"
             >
               <div className="workbook-shortcuts-popup-content-header">
