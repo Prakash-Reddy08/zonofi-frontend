@@ -14,7 +14,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { Pressable } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { TurnoverChipFilters } from './TurnoverChipFilters';
+import { TurnoverChipFilters } from '@zonofi/commerce-schemes-stack';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { ZoButton } from '@zonofi/zo-components';

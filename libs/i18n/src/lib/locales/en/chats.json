@@ -60,5 +60,6 @@
   "CHAT_INPUT_PLACEHOLDER_TEMPLATE_ONLY": "You can send only template messages",
   "CHAT_INPUT_PLACEHOLDER_INTERNAL": "Type Note...",
   "CHAT_INPUT_PLACEHOLDER_DEFAULT": "Type message...",
-  "CREATE_DISPATCH": "Create Dispatch"
+  "CREATE_DISPATCH": "Create Dispatch",
+  "CREATE_CUSTOMER": "Create Customer"
 }

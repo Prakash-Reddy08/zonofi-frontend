@@ -1,7 +1,8 @@
 import React from 'react';
 import './ledger-settings-drawer.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { Drawer } from '@mui/material';
+import Dialog from '@mui/material/Dialog';
+import Drawer from '@mui/material/Drawer';
 import { height } from '@mui/system';
 import { useLedgerSettingsDrawer } from './use-ledger-settings-drawer';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
@@ -26,9 +27,12 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
   const {
     addRow,
     cancelEdit,
+    cancelDeleteTransactionType,
     deleteRow,
+    deleteTransactionType,
     enterEditMode,
     mode,
+    onDeleteTransactionType,
     onSaveSettings,
     txnRows,
     transactionTypes,
@@ -81,7 +85,7 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
         <div className="ledger-settings-drawer-body">
           <div className="ledger-settings-drawer-body-info">
             <span className="ledger-settings-drawer-body-info-text primary-font-regular">
-              Map your ledger transaction types with out transaction types.
+              Map your ledger transaction types with Zotok transaction types.
             </span>
             <div className="ledger-settings-drawer-body-info-txn">
               <span className="txn primary-font-regular">
@@ -218,6 +222,32 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
           />
         )}
       </div>
+      <Dialog
+        open={deleteTransactionType?.openDialog}
+        onClose={cancelDeleteTransactionType}
+      >
+        <div className="delete-confirmation-modal">
+          <span className="delete-confirmation-modal-header primary-font-semibold">
+            Are you sure you want to delete this transaction type?
+          </span>
+          <div className="delete-confirmation-modal-buttons">
+            <ZoButton
+              onClick={() => {
+                cancelDeleteTransactionType();
+              }}
+              label={'Cancel'}
+              className="cancel-btn"
+            />
+            <ZoButton
+              onClick={() =>
+                onDeleteTransactionType(deleteTransactionType.transactionTypeId)
+              }
+              label={'Delete'}
+              className="delete-btn"
+            />
+          </div>
+        </div>
+      </Dialog>
     </Drawer>
   );
 };

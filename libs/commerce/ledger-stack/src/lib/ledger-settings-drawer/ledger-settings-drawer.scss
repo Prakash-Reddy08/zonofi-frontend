@@ -173,3 +173,46 @@
   border-radius: 50%;
   background-color: #ea8066;
 }
+
+.both-txn-indicator {
+  @include flexGap(row, 0px);
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(
+    to right,
+    #79d4ae 0%,
+    #79d4ae 50%,
+    #ea8066 50%,
+    #ea8066 100%
+  );
+}
+
+.delete-confirmation-modal {
+  @include flexGap(column, 16px);
+  padding: 16px;
+  width: 330px;
+
+  &-header {
+    font-size: 16px;
+    line-height: 24px;
+    color: #262626;
+    text-align: center;
+  }
+
+  &-buttons {
+    @include flexGap(row, 16px);
+
+    .cancel-btn {
+      flex: 1;
+      background-color: transparent;
+      border: 1px solid #32a7e8;
+      color: #32a7e8;
+    }
+
+    .delete-btn {
+      flex: 1;
+      background-color: #dd360c;
+    }
+  }
+}

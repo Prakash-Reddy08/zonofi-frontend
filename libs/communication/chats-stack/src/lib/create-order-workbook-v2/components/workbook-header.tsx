@@ -46,7 +46,7 @@ export const WorkbookHeader: React.FC<{
           </span>
         </div>
       </div>
-      <div
+      {/* <div
         className={`create-order-workbook-keys-left primary-font-regular ${
           showKeys ? 'show' : 'hide'
         }`}
@@ -70,7 +70,7 @@ export const WorkbookHeader: React.FC<{
           <COMMS_SVGS.EscapeKey />
           <b>Escape</b> to close
         </div>
-      </div>
+      </div> */}
       {/* <span
         className="create-order-workbook-keys-hide primary-font-semibold"
         onClick={() => setShowKeys(!showKeys)}
