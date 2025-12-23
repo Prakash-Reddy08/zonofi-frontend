@@ -23,7 +23,6 @@ export function createCustomerProfileEnqueuer(
       {
         priority,
         id,
-        dedupeKey: `customer-profile:${payload.customerId}`,
       }
     );
   };
@@ -39,7 +38,7 @@ export const createCatalogListEnqueuer =
       () => getCatalogList(payload).unwrap(),
       {
         priority,
-        dedupeKey: `catalog:${payload.customerId}`,
+        id: payload.params.customerId,
       }
     );
   };
