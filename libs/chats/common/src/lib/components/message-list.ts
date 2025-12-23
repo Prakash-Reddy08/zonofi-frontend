@@ -71,6 +71,7 @@ const convertInternalNoteToMessage = (
     isInternalNote: true,
     timetoken: internalNote.timetoken,
     actions: {},
+    displayTimetoken: internalNote.timetoken,
   };
 };
 
@@ -147,7 +148,23 @@ export const useMessageListCore = ({
   // Memoized dispatchers
   const setMessages = useCallback(
     (messages: MessageEnvelope[]) => {
-      dispatch(updateMessagesByChannelId({ channelId, messages }));
+      const normalized = messages
+        .map((msg) => {
+          const displayTimetoken = msg.message?.eventTimestamp
+            ? String(msg.message.eventTimestamp)
+            : (msg.displayTimetoken ?? msg.timetoken);
+          return { ...msg, displayTimetoken };
+        })
+        .sort(
+          (a, b) => Number(a.displayTimetoken) - Number(b.displayTimetoken)
+        );
+
+      dispatch(
+        updateMessagesByChannelId({
+          channelId,
+          messages: normalized,
+        })
+      );
     },
     [channelId]
   );
@@ -166,9 +183,21 @@ export const useMessageListCore = ({
     [channelId]
   );
 
+  const lowerBoundTimetoken = useMemo(() => {
+    return messages.length ? Number(messages[0].timetoken) : 0;
+  }, [messages]);
+
+  const visibleMessages = useMemo(() => {
+    if (!messages.length) return [];
+
+    return messages.filter(
+      (m) => paginationEnd || Number(m.displayTimetoken) >= lowerBoundTimetoken
+    );
+  }, [messages, lowerBoundTimetoken]);
+
   // Grouped messages memo
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
-    const gMsgs = groupMessagesByDay(messages);
+    const gMsgs = groupMessagesByDay(visibleMessages);
     return Object.entries(gMsgs)
       .filter(([_, msgList]) =>
         (msgList as MessageEnvelope[]).some(({ actions }) =>
@@ -176,7 +205,7 @@ export const useMessageListCore = ({
         )
       )
       .flatMap(([k, v]) => [...(v as MessageEnvelope[]), k]);
-  }, [messages]);
+  }, [visibleMessages]);
 
   // Scroll handlers
   const toBottom = useCallback(() => {
@@ -361,10 +390,6 @@ export const useMessageListCore = ({
         }
       }
 
-      // Sort final merged result
-      allMessages.sort(
-        (a, b) => (a.timetoken as number) - (b.timetoken as number)
-      );
       setMessages(allMessages);
     } catch (error) {
       console.error('Failed to fetch history:', error);
