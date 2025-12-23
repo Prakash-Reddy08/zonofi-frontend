@@ -9,7 +9,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { Pressable } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { TurnoverChipFilters } from './TurnoverChipFilters';
+import { TurnoverChipFilters } from '@zonofi/commerce-schemes-stack';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
