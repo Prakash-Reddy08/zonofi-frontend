@@ -124,7 +124,7 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
                         src={previewUrl}
                         title="Invoice PDF"
                         width="100%"
-                        height="100%"
+                        height="60vh"
                         style={{ border: 'none' }}
                       />
                     ) : (

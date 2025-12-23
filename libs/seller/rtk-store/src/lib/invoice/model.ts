@@ -949,7 +949,7 @@ export interface DispatchListDetailsRes {
   destinationAddress: string;
   termsOfDelivery: string;
   orderIds: string[];
-  docs: Docs;
+  docs: any;
   orders: orderDisptach[];
   invoiceId: string;
   deliveryDate: string;

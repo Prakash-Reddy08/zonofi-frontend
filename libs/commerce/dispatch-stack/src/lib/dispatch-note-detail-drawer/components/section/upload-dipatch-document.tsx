@@ -13,7 +13,7 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
   const { dispatchNoteDetails, getDispatchDocuments } = props;
   return (
     <div className="dispatch-note-detail-box">
-      {dispatchNoteDetails.docs !== null && (
+      {/* {dispatchNoteDetails.docs !== null && (
         <div className="dispatch-note-detail-file">
           <HeaderWithIcon
             heading={{
@@ -37,7 +37,7 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
             src={SHARED_SVGS.DownloadBlue}
           />
         </div>
-      )}
+      )} */}
       <HeaderWithIcon
         heading={{
           text: 'Dispatch details',
