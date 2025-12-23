@@ -857,9 +857,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  &:hover {
+  &:hover,
+  &.active {
     background: #ebf6fd;
-    color: #32a7e8;
   }
 }
 .workbook-shortcuts-popup-content {
