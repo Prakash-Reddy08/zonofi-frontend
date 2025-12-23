@@ -109,6 +109,7 @@ export enum ChatActionType {
   ADD_TAGS = 'Add Tags',
   REVIEW_AND_ACCEPT_PAYMENT = 'Review and Accept Payment',
   SURVAY_FORM_ANSWERS = 'Survey Form Answers',
+  CREATE_CUSTOMER = 'Create Customer',
 }
 
 export enum CommerceActionType {
