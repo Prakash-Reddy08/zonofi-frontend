@@ -11,6 +11,8 @@ export enum FilterRoute {
   Invoice = 'Invoice',
   Conversation = 'Conversation',
   Ledger = 'Ledger',
+  Dispatch = 'Dispatch',
+  Customer = 'Customer',
 }
 
 export enum SortOptionKey {

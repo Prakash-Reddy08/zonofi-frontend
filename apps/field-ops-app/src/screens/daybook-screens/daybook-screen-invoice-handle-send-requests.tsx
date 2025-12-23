@@ -42,6 +42,14 @@ export const DaybookScreenInvoiceHandleSendRequests: React.FC = () => {
     else if (sendInvoicesType === 'sendInvoices') handleSendBulkInvoice();
   };
 
+  const onCloseSuccessDrawer = () => {
+    dispatch(updateSendInvoiceType(''));
+    setShowSendInvoiceSuccessModal(false);
+    dispatch(clearSelectedItemsMap());
+    dispatch(clearSelectedItemIds());
+    navigate(-1);
+  };
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -63,15 +71,14 @@ export const DaybookScreenInvoiceHandleSendRequests: React.FC = () => {
         showDeletion={false}
       />
       <BottomModal
-        children={<SendInvoiceSuccessDrawer />}
+        children={
+          <SendInvoiceSuccessDrawer
+            btnText="Done"
+            btnAction={onCloseSuccessDrawer}
+          />
+        }
         isVisible={showSendInvoiceSuccessModal}
-        onLeftAction={() => {
-          dispatch(updateSendInvoiceType(''));
-          setShowSendInvoiceSuccessModal(false);
-          dispatch(clearSelectedItemsMap());
-          dispatch(clearSelectedItemIds());
-          navigate(FIELD_OPS_ROUTES.INVOICES_LIST);
-        }}
+        onLeftAction={onCloseSuccessDrawer}
         showHeader={false}
         showDivider={false}
       />

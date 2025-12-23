@@ -17,6 +17,7 @@ import {
   updateExtraDetails,
   ProductCardVariant,
   updateOrderStatus,
+  APP_TYPE,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -29,14 +30,13 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
-import { AppTypesEnum } from '../../types';
 
 export const useOrderDetailsApi = ({
   orderId,
   appType,
 }: {
   orderId: string | number | undefined;
-  appType?: AppTypesEnum;
+  appType?: APP_TYPE;
 }) => {
   const navigate = useNavigate();
   const [lineActionType, setLineActionType] =
@@ -260,7 +260,13 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       cancelOrderRes,
-      () => navigate(-1),
+      () => {
+        if (new URL(document.referrer).hostname === window.location.hostname) {
+          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+        } else {
+          navigate(-1);
+        }
+      },
       'Order Cancelled Successfully',
       'Order Cancellation Failed'
     );
@@ -269,7 +275,13 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       approvePoResponse,
-      () => navigate(-1),
+      () => {
+        if (new URL(document.referrer).hostname === window.location.hostname) {
+          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+        } else {
+          navigate(-1);
+        }
+      },
       'Order Acknowledged Successfully',
       'Order Acknowledging Failed'
     );
@@ -278,7 +290,13 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       checkoutApiResponse,
-      () => navigate(-1),
+      () => {
+        if (new URL(document.referrer).hostname === window.location.hostname) {
+          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+        } else {
+          navigate(-1);
+        }
+      },
       'Order Placed Successfully',
       'Order Placing Failed'
     );
@@ -305,7 +323,7 @@ export const useOrderDetailsApi = ({
         orderLineId: lineItem?.orderLineId,
       })
     );
-    if (appType === AppTypesEnum.SELLER_HUB) {
+    if (appType === APP_TYPE.SELLER_HUB) {
       navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
     }
   };

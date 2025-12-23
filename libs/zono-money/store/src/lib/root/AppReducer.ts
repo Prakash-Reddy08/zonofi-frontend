@@ -16,6 +16,7 @@ import { fieldOpsSlice } from '../field-ops/field-ops-slice';
 import { appSlice } from '../app/app.slice';
 import { tripSlice } from '../trip/trip-slice';
 import { configSlice } from '../config/config.slice';
+import { offlineQueueSlice } from '../offline-queue';
 
 const appReducer = combineReducers({
   [appSlice.name]: appSlice.reducer,
@@ -35,6 +36,7 @@ const appReducer = combineReducers({
   [fieldOpsSlice.name]: fieldOpsSlice.reducer,
   [tripSlice.name]: tripSlice.reducer,
   [configSlice.name]: configSlice.reducer,
+  [offlineQueueSlice.name]: offlineQueueSlice.reducer,
 });
 
 export default appReducer;

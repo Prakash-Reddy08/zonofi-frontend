@@ -27,21 +27,27 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
   const tripInfoConfig = {
     [TripInfoTaskType.NOT_CLOCKED_IN]: {
       image: SVGS.NoClockInIcon,
-      heading: 'Clock In',
+      heading: 'Clock In Required',
       subHeading: 'You need to clock in before performing any other actions.',
       buttonText: 'Clock In',
     },
     [TripInfoTaskType.ALREADY_CHECKED_IN]: {
       image: SVGS.ConfirmCheckOut,
-      heading: 'Check In',
+      heading: 'Existing Check In',
       subHeading: `You have already checked in for ${customerInfo?.customerName}.`,
       buttonText: `Go to Customer`,
     },
     [TripInfoTaskType.NOT_CHECKED_OUT]: {
-      image: SVGS.NoClockInIcon,
-      heading: 'Clock Out',
+      image: SVGS.ConfirmCheckOut,
+      heading: 'Missed Check Out',
       subHeading: `You haven't finished last trip for ${customerInfo?.customerName}.`,
       buttonText: `Go to Customer`,
+    },
+    [TripInfoTaskType.NOT_CHECKED_IN]: {
+      image: SVGS.ConfirmCheckOut,
+      heading: 'Check In Required',
+      subHeading: 'You need to check in before performing any other actions.',
+      buttonText: `Check In`,
     },
   };
 

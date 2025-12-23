@@ -135,7 +135,7 @@ export const getBeatPlanScheduleIds = createSelector(
   (state) => state.beatPlanScheduleIds
 );
 
-export const getOfflineEvents = createSelector(
+export const getOfflineTripEvents = createSelector(
   getTripState,
   (state) => state.offlineEvents ?? []
 );

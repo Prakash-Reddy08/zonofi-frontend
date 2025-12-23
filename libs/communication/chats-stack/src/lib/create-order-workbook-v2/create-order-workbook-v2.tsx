@@ -43,6 +43,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
   otherDetails,
   updateDetails,
   triggerToastMessage,
+  selectedPriceList,
+  setSelectedPriceList,
 }) => {
   const discountRef = useRef<any>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -108,6 +110,7 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
     onChangePrice,
     replaceUnmappedProductAPIResponse,
     triggerToastMessage,
+    selectedPriceList,
   });
 
   const context: CreateOrderContext = {
@@ -168,6 +171,8 @@ export const CreateOrderWorkbookV2: React.FC<CreateOrderWorkbookProps> = ({
         setSelected={setSelected}
         showKeys={showKeys}
         setShowKeys={setShowKeys}
+        selectedPriceList={selectedPriceList}
+        setSelectedPriceList={setSelectedPriceList}
       />
       {selected === 0 ? (
         <div

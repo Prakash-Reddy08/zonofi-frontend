@@ -60,5 +60,6 @@
   "CHAT_INPUT_PLACEHOLDER_TEMPLATE_ONLY": "आप केवल टेम्पलेट संदेश ही भेज सकते हैं",
   "CHAT_INPUT_PLACEHOLDER_INTERNAL": "नोट लिखें...",
   "CHAT_INPUT_PLACEHOLDER_DEFAULT": "संदेश लिखें...",
-  "CREATE_DISPATCH": "डिस्पैच बनाएं"
+  "CREATE_DISPATCH": "डिस्पैच बनाएं",
+  "CREATE_CUSTOMER": "ग्राहक बनाएं"
 }

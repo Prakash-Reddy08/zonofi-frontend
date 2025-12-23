@@ -71,15 +71,8 @@ export const WorkspaceScreen: React.FC = () => {
   }, [isSearchOpen]);
 
   const getSelectedDay = (date: string) => {
-    const DATE = date?.split('T')[0];
-    const TIME = date?.split('T')[1]?.split('.')[0];
-    if (!_.isUndefined(DATE)) {
-      return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')} ${
-        moment(TIME, 'HH:mm').format('hh:mm A') || ''
-      }`;
-    } else {
-      return '';
-    }
+    if (date) return `${moment(date).format('Do MMM, YYYY hh:mm A')}`;
+    else return '';
   };
 
   const onOpenDrawer = (data: workspaceData) => {

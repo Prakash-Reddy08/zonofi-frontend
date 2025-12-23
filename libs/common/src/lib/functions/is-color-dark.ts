@@ -1,5 +1,5 @@
 export function isColorDark(color: string): boolean {
-  let r, g, b;
+  let r: number | undefined, g: number | undefined, b: number | undefined;
 
   // Handle HEX colors (#RRGGBB or #RGB)
   if (color.startsWith('#')) {
@@ -20,6 +20,10 @@ export function isColorDark(color: string): boolean {
     [r, g, b] = rgb?.map(Number) ?? [0, 0, 0];
   } else {
     throw new Error('Unsupported color format');
+  }
+
+  if (r === undefined || g === undefined || b === undefined) {
+    throw new Error('Invalid color format');
   }
 
   // Normalize RGB values to 0-1 range

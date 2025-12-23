@@ -1,6 +1,11 @@
 import React, { ReactNode } from 'react';
 import './header.scss';
-import { TouchableOpacity, SearchBar, Avatar } from '@zonofi/seller-hub';
+import {
+  TouchableOpacity,
+  SearchBar,
+  Avatar,
+  SELLER_WEBAPP_ROUTES,
+} from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
@@ -63,7 +68,11 @@ export const Header: React.FC<HeaderProps> = ({
     dispatch(clearSelectedItemIds());
     dispatch(clearSelectedItemsMap());
     dispatch(removeSearchKey());
-    navigate(-1);
+    if (new URL(document.referrer).hostname === window.location.hostname) {
+      navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+    } else {
+      navigate(-1);
+    }
   };
 
   const {

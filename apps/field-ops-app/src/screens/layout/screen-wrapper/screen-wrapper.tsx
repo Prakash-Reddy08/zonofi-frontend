@@ -1,7 +1,7 @@
 import React, { useRef, ReactNode, useState } from 'react';
 import './screen-wrapper.scss';
 import { Header, HeaderProps } from '../header/header';
-import { Toast } from '@zonofi/seller-hub';
+import { HeaderWithSteps } from '@zonofi/seller-hub';
 
 export interface ScreenWrapperProps {
   containerClassName?: string;
@@ -14,6 +14,10 @@ export interface ScreenWrapperProps {
   tabs?: ReactNode;
   onRefresh?: () => Promise<void> | void;
   disableScroll?: boolean;
+  showSteps?: boolean;
+  stepsProps?: {
+    currentStep: number;
+  };
 }
 
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
@@ -27,6 +31,8 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   tabs,
   onRefresh,
   disableScroll = false,
+  showSteps = false,
+  stepsProps = { currentStep: 1 },
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [pullDistance, setPullDistance] = useState(0);
@@ -67,6 +73,7 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
         {selectCheckbox}
         {tabs}
         {chipFilters}
+        {showSteps && <HeaderWithSteps currentStep={stepsProps.currentStep} />}
       </div>
 
       <div

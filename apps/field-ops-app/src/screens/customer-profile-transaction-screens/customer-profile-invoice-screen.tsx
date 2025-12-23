@@ -60,7 +60,7 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
     [showSearch]
   );
 
-  const handleToggleSelectAll = () => {
+  const handleToggleSelectAll = useCallback(() => {
     const nextValue = !isSelectedAll;
     dispatch(updateIsSelectedAll(nextValue));
 
@@ -72,7 +72,7 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
       dispatch(clearSelectedItemIds());
       dispatch(clearSelectedItemsMap());
     }
-  };
+  }, [isSelectedAll, invoiceData]);
 
   return (
     <ScreenWrapper
@@ -84,6 +84,7 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
             dispatch(clearSelectedItemsMap());
             dispatch(clearSelectedItemIds());
             dispatch(updateSendInvoiceType(''));
+            dispatch(updateIsSelectedAll(false));
             navigate(-1);
           },
         },

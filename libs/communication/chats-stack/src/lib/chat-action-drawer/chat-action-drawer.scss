@@ -21,14 +21,15 @@
     margin-right: 24px;
     background-color: #fff;
     margin: 0;
-    padding: 20px 24px;
+    padding: 16px;
+    height: 40px;
 
     .title {
       display: flex;
       flex-direction: column;
       align-items: stretch;
       width: 90%;
-      gap: 6px;
+      gap: 2px;
 
       .heading {
         font-size: 12px;
@@ -40,6 +41,7 @@
         flex-direction: row;
         align-items: center;
         color: var(--chat--light__color--1);
+        gap: 6px;
 
         .sub-heading-order-number {
           text-wrap: nowrap;
@@ -91,8 +93,8 @@
     flex-direction: column;
     align-items: stretch;
     flex: 1;
-    margin-left: 24px;
-    margin-right: 24px;
+    margin-left: 16px;
+    margin-right: 16px;
     overflow: hidden;
 
     .search {
@@ -108,6 +110,7 @@
         padding: 10px;
         align-items: center;
         background-color: #fff;
+        border: 1px solid #d9d9d9;
 
         .icon {
           margin-right: 10px;
@@ -323,9 +326,9 @@
   }
 
   .action-footer.widthFull {
-    margin-left: -24px;
-    margin-right: -24px;
-    margin-bottom: -20px;
+    margin-left: -16px;
+    margin-right: -16px;
+    margin-bottom: -16px;
   }
 
   .card-wrapper {
@@ -479,7 +482,15 @@
     flex: 1;
     flex-direction: column;
     overflow: auto;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
+
+    .accordion-container {
+      margin-bottom: 8px;
+    }
+
+    .accordion-wrapper {
+      margin-bottom: 8px;
+    }
 
     .accordion-summary-content {
       margin-top: 12px;

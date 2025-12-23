@@ -321,9 +321,9 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   return (
     <div
       style={{
-        marginTop: 24,
-        marginBottom: 24,
-        paddingRight: 12,
+        marginTop: 16,
+        marginBottom: 16,
+        paddingRight: 4,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
@@ -834,7 +834,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                         height: 42,
                         padding: '6px',
                         fontSize: 14,
-                        fontFamily: 'Segoe-UI-VF-VF',
+                        fontFamily: 'Segoe-UI-VF',
                         fontWeight: 500,
                         color: `rgb(${9}, ${30}, ${66})`,
                         borderRadius: '8px',
@@ -877,7 +877,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                           height: 42,
                           padding: '6px',
                           fontSize: 14,
-                          fontFamily: 'Segoe-UI-VF-VF',
+                          fontFamily: 'Segoe-UI-VF',
                           fontWeight: 500,
                           color: `rgb(${9}, ${30}, ${66})`,
                           borderRadius: '8px',

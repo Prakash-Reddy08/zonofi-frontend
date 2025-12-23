@@ -16,6 +16,7 @@ import { fieldOpsSlice } from '../field-ops';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { tripSlice } from '../trip/trip-slice';
 import { configSlice } from '../config/config.slice';
+import { offlineQueueSlice } from '../offline-queue';
 
 const persistConfig = {
   key: `root-${process.env[getConfigValue('APP_ID')]}`,
@@ -34,12 +35,19 @@ const persistConfig = {
     fieldOpsSlice.name,
     tripSlice.name,
     configSlice.name,
+    offlineQueueSlice.name,
   ],
 };
 
 const rootReducer = (state: any, action: any) => {
   if (action.type === 'userAuth/logOut') {
-    return appReducer(undefined, action);
+    const updatedState = Object.fromEntries(
+      Object.entries(state)?.map(([key, val]) => {
+        if (key === 'app') return [key, val];
+        else return [key, undefined];
+      })
+    );
+    return appReducer(updatedState, action);
   }
   return appReducer(state, action);
 };

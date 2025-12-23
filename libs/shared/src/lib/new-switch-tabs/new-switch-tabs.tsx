@@ -64,8 +64,6 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
       {tabs.map((tab, index) => (
         <div
           key={index}
-          // className={`swicth-tab-button ${selectedTab === index ? 'swicth-active-tab-button' : ''
-          //   }`}
           className={`swicth-tab-button ${tabClassName || ''} ${
             selectedTab === index
               ? `swicth-active-tab-button ${activeTabClassName || ''}`

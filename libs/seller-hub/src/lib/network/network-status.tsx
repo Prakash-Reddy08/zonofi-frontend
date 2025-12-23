@@ -30,7 +30,5 @@ export const NetworkStatus: React.FC<NetworkStatusProps> = ({ iconProps }) => {
     };
   }, []);
 
-  console.log('networkStatus: ', networkStatus);
-
   return networkStatus ? <Online {...iconProps} /> : <Offline {...iconProps} />;
 };

@@ -1,13 +1,11 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
 import './field-ops-customer-list.scss';
 import {
   SVGS,
   CommonButton,
   EmptyStateView,
-  CustomerSkeleton,
   useFieldOpsCustomers,
   CustomerListCard,
-  ChipFilterItem,
   RouteListCard,
   NetworkStatus,
   useCatalogDownlaodForCustomer,
@@ -16,6 +14,7 @@ import {
   VirtualizedList,
   ChipFilters,
   useNetworkContext,
+  offlineQueue,
 } from '@zonofi/seller-hub';
 import {
   allCustomerCatalogDownloadStatus,
@@ -23,12 +22,9 @@ import {
   clearSelectedItemsMap,
   dispatch,
   FieldOpsCustomerListData,
-  getAllCustomersCart,
   getCustomerProfileSyncStatusForCustomer,
   getSelectedItemIds,
-  getWorkspace,
-  RouteScheduleResponse,
-  updateBeatPlanScheduleIds,
+  updateIsSelectedAll,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
@@ -44,8 +40,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
-  const workspace = useAppSelector(getWorkspace);
-  const cartData = useAppSelector(getAllCustomersCart);
+  const activityCount = useMemo(() => offlineQueue.getSize(), []);
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
   );
@@ -57,7 +52,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     fieldOpsCustomer,
     isLoading,
     selectedTab,
-    setSelectedTab,
     showCheckboxes,
     setShowCheckboxes,
     tabs,
@@ -67,12 +61,10 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isPageLoadingRoute,
     routeData,
     onClickRoute,
-    onCartClick,
+    onActivityClick,
     handleToggleSelectAll,
     handleClearSelection,
-    handleSearchCustomers,
     showSearch,
-    setShowSearch,
     searchProp,
   } = useFieldOpsCustomers();
 
@@ -94,8 +86,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isPageLoadingRoute,
   ]);
 
-  console.log('allCatalogsDownloaded : ', allCatalogsDownloaded);
-
   return (
     <>
       <BaseLayout
@@ -111,6 +101,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 setShowCheckboxes(false);
                 dispatch(clearSelectedItemIds());
                 dispatch(clearSelectedItemsMap());
+                dispatch(updateIsSelectedAll(false));
               },
             },
             layout: {
@@ -123,34 +114,38 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
             },
-            {
-              icon: (
-                <DownloadIcon
-                  color={`${networkStatus && !allCatalogsDownloaded ? '#ffffff' : '#f0f0f0'}`}
-                />
-              ),
-              onPress: () => {
-                if (networkStatus && !allCatalogsDownloaded) {
-                  setShowCheckboxes(!showCheckboxes);
-                  dispatch(clearSelectedItemIds());
-                }
-              },
-            },
+            ...(selectedTab === 0
+              ? [
+                  {
+                    icon: (
+                      <DownloadIcon
+                        color={`${networkStatus && !allCatalogsDownloaded ? '#ffffff' : '#f0f0f0'}`}
+                      />
+                    ),
+                    onPress: () => {
+                      if (networkStatus && !allCatalogsDownloaded) {
+                        setShowCheckboxes(!showCheckboxes);
+                        dispatch(clearSelectedItemIds());
+                      }
+                    },
+                  },
+                ]
+              : []),
           ],
         }}
         screenProps={{
           childrenClassName: `field-ops-customers-list  ${path.includes(FIELD_OPS_ROUTES.ROUTE_DETAILS.replace(':routeId', '')) ? 'normal-padding' : 'bottom-padding'}`,
         }}
         filterProps={{
-          ...(selectedTab === 0 &&
-            showCheckboxes && {
-              selectCheckbox: (
-                <SelectAllToggleInHeader
-                  handleToggleSelectAll={handleToggleSelectAll}
-                  handleClearSelection={handleClearSelection}
-                />
-              ),
-            }),
+          ...(showCheckboxes && {
+            selectCheckbox: (
+              <SelectAllToggleInHeader
+                handleToggleSelectAll={handleToggleSelectAll}
+                handleClearSelection={handleClearSelection}
+                selectedTab={selectedTab}
+              />
+            ),
+          }),
         }}
       >
         {tabs && (
@@ -187,26 +182,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                   activity: customer?.activity,
                 }}
                 onCheckboxToggle={onSelectItem}
-                onCustomerSelect={(
-                  customerId,
-                  customerName,
-                  companyName,
-                  mobile
-                ) => {
-                  onClickCustomer?.(
-                    customerId,
-                    customerName,
-                    companyName,
-                    mobile
-                  );
-                  dispatch(
-                    updateBeatPlanScheduleIds({
-                      beatPlanScheduleCustomerId:
-                        customer.beatPlanScheduleCustomerId,
-                      beatPlanScheduleRouteId: customer.beatPlanScheduleRouteId,
-                    })
-                  );
-                }}
+                onCustomerSelect={() => onClickCustomer(customer)}
                 isFirst={index === 0}
                 isLast={index === fieldOpsCustomer.length - 1}
                 titleKey="customerName"
@@ -218,10 +194,8 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             )}
           />
         ) : (
-          <VirtualizedList<RouteScheduleResponse>
-            data={routeData ?? []}
-            getItemKey={(route) => route.routeId}
-            renderItem={(route, index) => (
+          <div className="field-ops-route-list">
+            {routeData?.map((route, index) => (
               <RouteListCard
                 route={{
                   id: route?.routeId,
@@ -234,17 +208,17 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 onClick={onClickRoute}
                 onCheckboxToggle={onSelectItem}
               />
-            )}
-          />
+            ))}
+          </div>
         )}
-        {cartData && Object?.keys(cartData)?.length !== 0 ? (
+        {activityCount !== 0 ? (
           <div
             className="field-ops-customers-list-cart-button font-semibold"
-            onClick={onCartClick}
+            onClick={onActivityClick}
           >
             <div className="field-ops-customers-list-cart-button-main">
               <CartIcon />
-              <span>{Object.keys(cartData)?.length} Pending Cart(s)</span>
+              <span>{activityCount} Pending Activities</span>
               <ArrowRightIcon width={13} />
             </div>
           </div>

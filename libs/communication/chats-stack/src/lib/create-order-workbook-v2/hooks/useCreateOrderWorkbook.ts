@@ -68,7 +68,8 @@ interface useCreateOrderWorkbookProps {
     qty: number,
     sellerWorkspaceId: string,
     customerId: string,
-    actionIntention?: ActionIntention
+    actionIntention?: ActionIntention,
+    priceListId?: string
   ) => void;
   editOrderResponse: any;
   footerRef: React.RefObject<HTMLDivElement>;
@@ -107,6 +108,10 @@ interface useCreateOrderWorkbookProps {
     message: string;
     type: TypeOptions;
   }) => void;
+  selectedPriceList: {
+    id: string;
+    name: string;
+  };
 }
 
 export const useCreateOrderWorkbook = ({
@@ -129,6 +134,7 @@ export const useCreateOrderWorkbook = ({
   onChangePrice,
   replaceUnmappedProductAPIResponse,
   triggerToastMessage,
+  selectedPriceList,
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const tdRef = useRef<HTMLTableCellElement>(null);
@@ -156,7 +162,6 @@ export const useCreateOrderWorkbook = ({
   const [openDiscountForRowIndex, setOpenDiscountForRowIndex] = useState<
     number | null
   >(null);
-
   const [dropdownState, setDropdownState] = useState<{
     open: boolean;
     rowIndex: number | null;
@@ -280,7 +285,8 @@ export const useCreateOrderWorkbook = ({
         selectedProduct?.productVariants?.[0]?.minOrderQty,
         workspaceId,
         customerId || '',
-        ActionIntention.CREATE
+        ActionIntention.CREATE,
+        selectedPriceList.id
       );
     } else if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
@@ -298,6 +304,9 @@ export const useCreateOrderWorkbook = ({
               operator: 'add',
             },
           ],
+          ...(selectedPriceList.id
+            ? { priceListId: selectedPriceList.id }
+            : {}),
         },
         sellerWorkspaceId: workspaceId,
       })
@@ -479,6 +488,7 @@ export const useCreateOrderWorkbook = ({
         searchKey: searchKey,
         sortDirection: 'ASC',
         customerId: customerId || '',
+        ...(selectedPriceList.id ? { priceListId: selectedPriceList.id } : {}),
       },
     });
   };
@@ -780,6 +790,7 @@ export const useCreateOrderWorkbook = ({
         headerName: '#',
         field: 'index',
         maxWidth: 50,
+        colId: 'workbook-row-number',
         cellRenderer: (params: ICellRendererParams<any>) =>
           (params.node.rowIndex || 0) + 1,
         cellClass: 'create-order-workbook-table-grey-text primary-font-regular',

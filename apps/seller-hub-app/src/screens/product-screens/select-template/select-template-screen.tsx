@@ -28,12 +28,6 @@ export const SelectTemplateScreen = () => {
       <ScreenWrapper
         headerProps={{
           title: 'Select Template',
-          leftIcon: {
-            icon: <ArrowLeft color="#ffffff" />,
-            onPress: () => {
-              navigate(-1);
-            },
-          },
         }}
         disableScroll
       >

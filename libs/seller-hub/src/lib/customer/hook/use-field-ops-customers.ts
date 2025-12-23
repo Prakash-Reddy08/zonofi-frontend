@@ -23,6 +23,9 @@ import {
   updateIsSelectedAll,
   clearSelectedItemIds,
   getSearchKey,
+  getAvailableCustomersCount,
+  updateBeatPlanScheduleIds,
+  updateCurrentCustomer,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -30,13 +33,12 @@ import { FIELD_OPS_ROUTES } from '../../constants';
 import { useNotificationToast } from '../../notification';
 import { ChipFilterSection, DisplayNotificationObject } from '../../types';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
-import { customApiQueue } from '../../helper/request-queue';
-import { debounce } from 'lodash';
-import { searchComponents } from '@zonofi/seller-hub/components/search/search';
+import { customApiQueue } from '../../queue/request';
+import { searchComponents } from '../../components/search/search';
 
 export const useFieldOpsCustomers = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const paramTab = Number(searchParams?.get('tab'));
 
   const [showCalender, setShowCalender] = useState<boolean>(false);
@@ -56,6 +58,7 @@ export const useFieldOpsCustomers = () => {
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
   const allCustomerProfilesSynced = useAppSelector(getAllCustomerProfileSynced);
+  const availableCustomersCount = useAppSelector(getAvailableCustomersCount);
   const searchKey = useAppSelector(getSearchKey);
 
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
@@ -67,13 +70,19 @@ export const useFieldOpsCustomers = () => {
   const { fetchProfileLowPriority, fetchProfileHighPriority } =
     useCustomerProfileFetcher();
 
-  const onCartClick = () => {
-    navigate(FIELD_OPS_ROUTES.OFFLINE_CART_LIST);
+  const onActivityClick = () => {
+    navigate(FIELD_OPS_ROUTES.SYNC);
   };
 
   const onClickRoute = (route: Route) => {
+    dispatch(
+      updateExtraDetails({
+        routeName: route.name,
+        routeId: route.id,
+      })
+    );
     navigate(
-      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}`
+      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}?tab=${1}`
     );
   };
 
@@ -97,12 +106,14 @@ export const useFieldOpsCustomers = () => {
     }
   }, [selectedTab, dateRangeSelection]);
 
-  const onClickCustomer = (
-    customerId: string,
-    customerName: string,
-    companyName: string,
-    mobile?: string
-  ) => {
+  const onClickCustomer = ({
+    id: customerId,
+    name: customerName,
+    companyName,
+    phone,
+    beatPlanScheduleCustomerId,
+    beatPlanScheduleRouteId,
+  }: FieldOpsCustomerListData) => {
     customApiQueue.cancelTaskById(customerId);
     fetchProfileHighPriority(customerId)
       .then(() => {
@@ -124,11 +135,24 @@ export const useFieldOpsCustomers = () => {
         customerId: customerId,
         customerName: customerName,
         companyName: companyName,
-        ...(mobile && { mobile: mobile }),
+        ...(phone && { mobile: phone }),
+      })
+    );
+    dispatch(
+      updateBeatPlanScheduleIds({
+        beatPlanScheduleCustomerId,
+        beatPlanScheduleRouteId,
       })
     );
     navigate(
       `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
+    );
+    dispatch(
+      updateCurrentCustomer({
+        customerId,
+        customerName: companyName ?? customerName,
+        phone,
+      })
     );
   };
 
@@ -192,10 +216,6 @@ export const useFieldOpsCustomers = () => {
     [showSearch]
   );
 
-  const searchProp = {
-    search: searchComponents({ searchConfig, setShowSearch }),
-  };
-
   const memoizedRouteList = useMemo(
     () => getFieldOpsRouteListAPIResponse?.data ?? [],
     [getFieldOpsRouteListAPIResponse?.data]
@@ -218,6 +238,7 @@ export const useFieldOpsCustomers = () => {
         ],
         onItemPress: ({ id }: { id: string }) => {
           setSelectedTab(Number(id));
+          setSearchParams(`?tab=${id}`);
         },
       },
     ],
@@ -245,7 +266,13 @@ export const useFieldOpsCustomers = () => {
       totalCount:
         getFieldOpsCustomerListResponse?.data?.pagination?.totalItems || 0,
     },
+    searchText: searchKey,
+    searchPaths: ['name'],
   });
+
+  const searchProp = {
+    search: searchComponents({ searchConfig, setShowSearch, resetAll }),
+  };
 
   const {
     data: routeData,
@@ -260,6 +287,8 @@ export const useFieldOpsCustomers = () => {
     maxPageSize: 100,
     dependencies: [selectedTab],
     paginationMeta: undefined,
+    searchText: searchKey,
+    searchPaths: ['route.name'],
   });
 
   // const customerIds = useMemo(
@@ -291,69 +320,14 @@ export const useFieldOpsCustomers = () => {
     setShowCheckboxes(false);
   };
 
-  function normalize(str = '') {
-    return str.toLowerCase().trim();
-  }
-
-  function seqMatch(text: string, pattern: string): boolean {
-    text = normalize(text);
-    pattern = normalize(pattern);
-
-    let ti = 0;
-    let pi = 0;
-
-    while (ti < text.length && pi < pattern.length) {
-      if (text[ti] === pattern[pi]) {
-        pi++;
-      }
-      ti++;
-    }
-    return pi === pattern.length; // all pattern chars found in order
-  }
-
-  function matchText(text = '', query = '') {
-    const t = normalize(text);
-    const q = normalize(query);
-
-    if (!t || !q) return false;
-
-    // Split into words: allow search like "ram kum"
-    const parts = q.split(/\s+/);
-
-    console.log('parts : ', parts, t, q);
-
-    // Every part must have its sequence inside the text
-    return parts.every((p) => seqMatch(t, p));
-  }
-
-  const handleSearchCustomers = useCallback(
-    debounce(() => {
-      if (!showSearch || !searchKey) return;
-
-      const q = searchKey;
-
-      if (selectedTab === 0) {
-        setSearchResults(
-          (fieldOpsCustomer || []).filter((c) =>
-            matchText(c?.name?.toString() ?? '', q)
-          )
-        );
-      }
-
-      if (selectedTab === 1) {
-        console.log('setting route date : ', q);
-        setSearchResults(
-          (routeData || []).filter((r) =>
-            matchText(r?.route?.name?.toString() ?? '', q)
-          )
-        );
-      }
-    }, 300),
-    [searchKey, showSearch, fieldOpsCustomer, routeData, selectedTab]
-  );
-
   useEffect(() => {
-    if (selectedTab === 0 && completed && !allCustomerProfilesSynced) {
+    if (
+      selectedTab === 0 &&
+      completed &&
+      (!allCustomerProfilesSynced ||
+        (allCustomerProfilesSynced &&
+          fieldOpsCustomer?.length > availableCustomersCount))
+    ) {
       dispatch(
         addCatalogDownloadItems(
           fieldOpsCustomer?.map((customer) => customer?.id) || []
@@ -366,6 +340,7 @@ export const useFieldOpsCustomers = () => {
     allCustomerProfilesSynced,
     fieldOpsCustomer,
     isSelectedAll,
+    availableCustomersCount,
   ]);
 
   useEffect(() => {
@@ -373,7 +348,9 @@ export const useFieldOpsCustomers = () => {
       selectedTab === 0 &&
       !isPageLoading &&
       completed &&
-      !allCustomerProfilesSynced
+      (!allCustomerProfilesSynced ||
+        (allCustomerProfilesSynced &&
+          fieldOpsCustomer?.length > availableCustomersCount))
     ) {
       let fieldOpsCustomerListForProfileDownload =
         Object.entries(catalogDownloadStatusMap)
@@ -441,23 +418,22 @@ export const useFieldOpsCustomers = () => {
     allCustomerProfilesSynced,
     isPageLoading,
     completed,
+    availableCustomersCount,
   ]);
 
-  useEffect(() => {
-    if (showSearch) {
-      handleSearchCustomers();
-    }
-  }, [showSearch, searchKey]);
+  const onCustomerSelect = (
+    customerId: string,
+    customerName: string,
+    companyName: string,
+    mobile?: string
+  ) => {};
 
   return {
     showCalender,
     setShowCalender,
     handleSelect,
     applyNewDateRange,
-    fieldOpsCustomer:
-      showSearch && selectedTab === 0 && searchKey?.length > 0
-        ? (searchResults as FieldOpsCustomerListData[])
-        : fieldOpsCustomer,
+    fieldOpsCustomer,
     isPageLoading,
     fetchFieldOpsCustomerList,
     setDateRangeSelection,
@@ -474,19 +450,15 @@ export const useFieldOpsCustomers = () => {
     tabs,
     onClickCustomer,
     onSelectItem,
-    routeData:
-      showSearch && selectedTab === 1 && searchKey?.length > 0
-        ? (searchResults as RouteScheduleResponse[])
-        : routeData,
+    routeData,
     isPageLoadingRoute,
     onClickRoute,
-    onCartClick,
+    onActivityClick,
     displayNotification,
     handleToggleSelectAll,
     handleClearSelection,
     showSearch,
     setShowSearch,
-    handleSearchCustomers,
     searchProp,
   };
 };

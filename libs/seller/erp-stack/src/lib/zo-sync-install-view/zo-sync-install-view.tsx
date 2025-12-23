@@ -24,6 +24,7 @@ import {
 import Popup from 'reactjs-popup';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
+import { camelCase, startCase } from 'lodash';
 
 const pdfDropdownOptions = [
   {
@@ -193,7 +194,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
         ?.map((item) => {
           let type = item?.type;
           return {
-            masterName: masterToName(item.master),
+            masterName: startCase(camelCase(type || '')),
             lastUpdatedAt: item?.lastUpdatedAt
               ? moment(item?.lastUpdatedAt).format('DD-MM-YYYY')
               : '-',

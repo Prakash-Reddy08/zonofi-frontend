@@ -64,6 +64,13 @@ export interface CustomerInfo {
   customerName: string;
 }
 
+export interface TripCheckInLocation {
+  lat: string;
+  lng: string;
+  address?: string;
+  pincode?: string;
+}
+
 export interface TripCheckinRequest {
   params: {
     sellerWorkspaceId: string;
@@ -71,12 +78,7 @@ export interface TripCheckinRequest {
   body: {
     teamMemberId: string;
     customer_Id: string;
-    checkInLocation: {
-      lat: string;
-      lng: string;
-      address: string;
-      pincode?: string;
-    };
+    checkInLocation: TripCheckInLocation;
     tripId: string;
     beatPlanScheduleRouteId?: string;
     beatPlanScheduleCustomerId?: string;
@@ -220,6 +222,18 @@ export interface OfflineCheckOutEvent {
   type: 'checkout';
   customer_Id: string;
   timestamp: number;
+  checkInId?: string;
 }
 
 export type OfflineEvent = OfflineCheckInEvent | OfflineCheckOutEvent;
+
+export interface FormattedLocation {
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  country?: string;
+  lat?: string;
+  lng?: string;
+  formatted_address?: string;
+}

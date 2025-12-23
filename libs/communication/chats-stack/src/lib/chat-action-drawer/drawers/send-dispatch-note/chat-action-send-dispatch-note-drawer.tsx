@@ -46,13 +46,13 @@ export const ChatActionSendDispatchNotesDrawer: React.FC<
 
   const renderDispacthFooter = () => {
     return (
-      <div className="action-footer">
+      <div className="action-footer" style={{ margin: '0px' }}>
         <div className="action-bar">
-          <span className="selected-text" style={theme.fontConfig.semiBold}>
+          <span className="selected-text" style={theme.fontConfig.regular}>
             {`${selectedOptions.length} Disptach Note Selected`}
           </span>
           <button
-            style={theme.fontConfig.semiBold}
+            style={theme.fontConfig.regular}
             onClick={() => sendInvoiceAction()}
           >
             Send Dispatch Note
@@ -73,12 +73,13 @@ export const ChatActionSendDispatchNotesDrawer: React.FC<
           onCloseActionDrawer={onCloseActionDrawer}
           action={actionDrawer?.type || ''}
         />
+        <div className="divider" />
         <div
           className="contents"
           style={{
-            padding: '16px 24px 0px 24px',
+            padding: '16px',
             margin: '0px',
-            background: 'white',
+            // background: 'white',
           }}
         >
           <SendDispatchNoteDetails

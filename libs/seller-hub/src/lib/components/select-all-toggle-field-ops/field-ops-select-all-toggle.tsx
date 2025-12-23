@@ -15,16 +15,27 @@ import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 export const SelectAllToggleInHeader: React.FC<{
   handleToggleSelectAll: () => void;
   handleClearSelection?: () => void;
-}> = ({ handleToggleSelectAll, handleClearSelection = () => {} }) => {
+  selectedTab?: number;
+}> = ({
+  handleToggleSelectAll,
+  handleClearSelection = () => {},
+  selectedTab = 0,
+}) => {
   const isSelectedAll = useAppSelector(getIsSelectedAll);
   const selectedItemIds = useAppSelector(getSelectedItemIds);
   const catalogData = useAppSelector(getCatalogDownloadStatus);
   const allCatalogsDownloaded = useAppSelector(
     allCustomerCatalogDownloadStatus
   );
+
+  // Show Select All when:
+  // 1. On "All Customers" tab (0) and catalogs are not all downloaded
+  // 2. On "Sort By Route" tab (1) - always show
+  const shouldShowSelectAll = selectedTab === 1 || !allCatalogsDownloaded;
+
   return (
     <div className="field-ops-select-option-container">
-      {!allCatalogsDownloaded && (
+      {shouldShowSelectAll && (
         <TouchableOpacity
           className="field-ops-select-option-container--left"
           onPress={handleToggleSelectAll}

@@ -12,10 +12,38 @@
     background-color: #ffffff;
     position: sticky;
     top: 0;
+    height: 40px;
 
     .header-left {
       display: flex;
       gap: 5px;
+
+      .title {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        .sub-head {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+      }
+    }
+
+    .close {
+      cursor: pointer;
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      align-items: center;
+      justify-content: center;
+      display: flex;
+    }
+
+    .close:hover {
+      background: #ebf6fd;
+      color: #32a7e8;
     }
   }
 
@@ -292,8 +320,7 @@
       color: #8c8c8c;
     }
 
-    &:last-child {
-    }
+    &:last-child {}
   }
 }
 
@@ -371,12 +398,14 @@
       flex: 1;
       min-height: 0;
       background-color: #ecf0f5;
+
       &-image {
         width: 100%;
         height: 100%;
         object-fit: contain;
         flex-shrink: 0;
       }
+
       &-zoom-options {
         display: flex;
         align-items: center;
@@ -416,11 +445,13 @@
     }
   }
 }
+
 .vertical-divider {
   width: 1px;
   height: 100%;
   background-color: #bfbfbf;
 }
+
 .payment-proof-toggle {
   display: flex;
   align-items: center;

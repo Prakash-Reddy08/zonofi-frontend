@@ -52,7 +52,6 @@ export const useDispatchNoteDetails = (props: useDispatchNoteDetailsProps) => {
       entityId: dispatchId,
     });
   };
-
   useEffect(() => {
     if (open) {
       getDispatchNoteDetails({
@@ -90,8 +89,9 @@ export const useDispatchNoteDetails = (props: useDispatchNoteDetailsProps) => {
       onChange('fullAddress', data.destinationAddress || 'N/A');
       onChange('deliveryTerms', data.termsOfDelivery || 'No Terms of delivery');
       onChange('docs', data.docs || null);
+      onChange('url', data?.docs ? data?.docs[0]?.url : data?.invoice?.docs);
       if (getDispatchNoteDetailsRes?.data?.orders) {
-        onChange('orders', getDispatchNoteDetailsRes?.data?.orders);
+        onChange('selectedOrder', getDispatchNoteDetailsRes?.data?.orders);
       }
       // onChange('selectedOrder', data?.orders);
       onChange('selectedInvoice', data?.invoice?.docNumber);

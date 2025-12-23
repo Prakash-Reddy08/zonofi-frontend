@@ -7,6 +7,7 @@ import {
   NetworkStatus,
   PriceUpdatedProduct,
   useCustomerProductListForCart,
+  CartIconButton,
 } from '@zonofi/seller-hub';
 import {
   CategoryTreeItem,
@@ -16,7 +17,6 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/right_arrow_pointed.svg';
 
 export const FieldOpsProductsScreen: React.FC = () => {
@@ -53,24 +53,6 @@ export const FieldOpsProductsScreen: React.FC = () => {
     return quantity;
   }, [customerCart]);
 
-  const CartComponent = () => {
-    return (
-      <div
-        className="cart-icon"
-        onClick={() => {
-          navigate(`${FIELD_OPS_ROUTES.OFFLINE_CART_LIST}/${customerId}`);
-        }}
-      >
-        <CartIcon color={'#ffffff'} />
-        {customerCart?.lines?.length > 0 && (
-          <div className="cart-icon-count font-regular">
-            {customerCart?.lines?.length}
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <ScreenWrapper
       headerProps={{
@@ -87,7 +69,7 @@ export const FieldOpsProductsScreen: React.FC = () => {
             allowCustomStyle: true,
           },
           {
-            icon: <CartComponent />,
+            icon: <CartIconButton customerId={customerId} />,
             allowCustomStyle: true,
           },
         ],

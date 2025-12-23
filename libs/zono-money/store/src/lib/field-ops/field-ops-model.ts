@@ -79,7 +79,7 @@ export interface FetchCustomerProfileResponse {
       orderDate: string;
       refOrderNumber: string;
       totalValue: number;
-      pofileId?: string;
+      pofileid?: string;
     };
     creditLimit: string;
     outstandingAmount: number;
@@ -245,3 +245,29 @@ export type GroupedMessageEntityType =
   | 'issue'
   | 'order'
   | 'internal_note';
+
+export interface AddGroupMembersRequest {
+  sellerWorkspaceId: string;
+  groupId: string;
+  body: {
+    customerIds: string[];
+  };
+}
+
+export interface AddGroupMembersResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: string;
+  CustomerGroupMembers: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    customerId: string;
+    customerGroupId: string;
+  }[];
+}

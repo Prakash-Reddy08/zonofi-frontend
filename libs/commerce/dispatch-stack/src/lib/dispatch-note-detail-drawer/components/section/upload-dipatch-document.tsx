@@ -13,15 +13,7 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
   const { dispatchNoteDetails, getDispatchDocuments } = props;
   return (
     <div className="dispatch-note-detail-box">
-      <HeaderWithIcon
-        heading={{
-          text: 'Upload dispatch note document',
-          fontColor: '#1D1D22',
-          fontSize: '14px',
-          fontStyle: 'semibold',
-        }}
-      />
-      {dispatchNoteDetails.docs !== null && (
+      {/* {dispatchNoteDetails.docs !== null && (
         <div className="dispatch-note-detail-file">
           <HeaderWithIcon
             heading={{
@@ -45,7 +37,7 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
             src={SHARED_SVGS.DownloadBlue}
           />
         </div>
-      )}
+      )} */}
       <HeaderWithIcon
         heading={{
           text: 'Dispatch details',
@@ -54,45 +46,50 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
           fontStyle: 'semibold',
         }}
       />
-      <div className="dispatch-note-detail-details-con">
+      <div className="dispatch-note-detail-details-con newCon">
         <div className="flex-coln">
           <HeaderWithIcon
-            heading={{ text: 'AWB / LR / Docket Number' }}
-            subHead={[{ text: dispatchNoteDetails.awbLrDocketNumber }]}
+            heading={{
+              text: 'AWB / LR / Docket Number',
+              icon: SHARED_SVGS.profieIconSvg,
+            }}
+            subHead={[{ text: dispatchNoteDetails.awbLrDocketNumber ?? 'N/A' }]}
           />
-          <HeaderWithIcon
-            heading={{ text: 'Total Weight' }}
+          {/* <HeaderWithIcon
+            heading={{ text: 'Total Weight', icon: SHARED_SVGS.Weight }}
             subHead={[
               {
                 text: dispatchNoteDetails.totalWeight,
-                icon: SHARED_SVGS.Weight,
               },
             ]}
-          />
+          /> */}
           <HeaderWithIcon
-            heading={{ text: 'Delivery Date' }}
+            heading={{
+              text: 'Dispatch Date',
+              icon: SHARED_SVGS.CalendarIcon,
+              size: 14,
+            }}
             subHead={[
               {
-                text: dispatchNoteDetails.deliveryDate,
-                icon: SHARED_SVGS.CalendarIcon,
+                text: dispatchNoteDetails.dispatchDate || 'N/A',
               },
             ]}
           />
         </div>
         <div className="flex-coln">
           <HeaderWithIcon
-            heading={{ text: 'Box' }}
-            subHead={[
-              { text: dispatchNoteDetails.totalBox, icon: SHARED_SVGS.Assets },
-            ]}
+            heading={{ text: 'Number of boxes', icon: SHARED_SVGS.Assets }}
+            subHead={[{ text: dispatchNoteDetails.totalBox ?? 'N/A' }]}
           />
-
           <HeaderWithIcon
-            heading={{ text: 'Dispatch Date' }}
+            heading={{
+              text: 'Delivery Date',
+              icon: SHARED_SVGS.CalendarIcon,
+              size: 14,
+            }}
             subHead={[
               {
-                text: dispatchNoteDetails.dispatchDate || 'N/A',
-                icon: SHARED_SVGS.CalendarIcon,
+                text: dispatchNoteDetails.deliveryDate ?? 'N/A',
               },
             ]}
           />

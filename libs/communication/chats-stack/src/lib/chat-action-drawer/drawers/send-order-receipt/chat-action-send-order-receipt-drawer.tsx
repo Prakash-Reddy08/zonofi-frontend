@@ -37,6 +37,7 @@ export const ChatActionSendOrderReceiptDrawer: React.FC<
           onCloseActionDrawer={onCloseActionDrawer}
           action={actionDrawer?.type || ''}
         />
+        <div className="divider" />
         <OrderReceiptDrawer publishMessage={publishMessage} />
 
         {/* {renderOrderReceiptFooter()} */}

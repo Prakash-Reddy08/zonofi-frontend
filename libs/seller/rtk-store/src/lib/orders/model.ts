@@ -79,6 +79,8 @@ export interface CreateOrderResponse {
   tags?: { id: number; name: string }[];
   shippingAddress: any;
   notes?: Record<string, any>;
+  priceListId?: string;
+  priceListName?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -980,6 +982,7 @@ export interface AddItemToActiveOrderRequest {
   poFileId?: string;
   lines: Line[];
   notes?: Record<string, any>;
+  priceListId?: string;
 }
 
 export interface Line {
@@ -1433,6 +1436,8 @@ export interface PoOrderDetailsResponse {
   }[];
   subTotal?: string;
   notes?: Record<string, any>;
+  priceListName?: string;
+  priceListId?: string;
 }
 
 export interface PoDetailsSummaryData {
@@ -1742,6 +1747,7 @@ export interface UpdateOrderRequest {
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
+    priceListId?: string;
   };
   isDispatchPOFile?: boolean;
   actionIntention?: ActionIntention;

@@ -32,6 +32,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import { isNaN } from 'lodash';
+import { LedgerSettingsDrawer } from '@zonofi/commerce-ledger-stack';
 
 export const LedgerCustomerScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -45,9 +46,10 @@ export const LedgerCustomerScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const [sortBy, setSortBy] = useState('updatedDate');
   const [sortDirection, setSortDirection] = useState('DESC');
+  const [openLedgerSettings, setOpenLedgerSettings] = useState<boolean>(false);
+
   const [ledgerCustomersData, setLedgerCustomerData] =
     useState<LedgerCustomerResponse>();
-
   const [fetchLedgerCustomersAPI, fetchLedgerCustomersAPIResponse] =
     useLedgerCustomerMutation();
   const [fetchLedgerCustomersSearchAPI, fetchLedgerCustomersSearchAPIResponse] =
@@ -79,13 +81,15 @@ export const LedgerCustomerScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateLedgerCreditLimit(item?.creditLimit));
-    dispatch(updateLedgerLastUpdatedDate(item?.lastUpdatedDate));
     dispatch(
       updateSelectedCustomerDetails({
         id: item?.inviteId,
         name: item?.customerName ?? '',
       })
     );
+    if (item?.lastUpdatedDate !== 'N/A') {
+      dispatch(updateLedgerLastUpdatedDate(item?.lastUpdatedDate));
+    }
     navigate(`${location.pathname}/${item?.inviteId}`);
   };
 
@@ -204,7 +208,7 @@ export const LedgerCustomerScreen: React.FC = () => {
       <div className="ledger-customer-screen-header">
         <CustomHeader
           left={['heading']}
-          right={['search', 'break', 'pagination']}
+          right={['search', 'settings', 'break', 'pagination']}
           heading={{ text: 'Ledgers' }}
           search={{
             renderSearchCard: (item, search) => <></>,
@@ -233,6 +237,11 @@ export const LedgerCustomerScreen: React.FC = () => {
             setPageSize: setPageSize,
             pageSize: pageSize,
           }}
+          settings={{
+            onSettingsOpen: () => {
+              setOpenLedgerSettings(true);
+            },
+          }}
         />
       </div>
       <div className="ledger-customer-screen-table">
@@ -254,6 +263,14 @@ export const LedgerCustomerScreen: React.FC = () => {
           />
         )}
       </div>
+      {openLedgerSettings && (
+        <LedgerSettingsDrawer
+          open={openLedgerSettings}
+          onClose={() => {
+            setOpenLedgerSettings(false);
+          }}
+        />
+      )}
     </div>
   );
 };

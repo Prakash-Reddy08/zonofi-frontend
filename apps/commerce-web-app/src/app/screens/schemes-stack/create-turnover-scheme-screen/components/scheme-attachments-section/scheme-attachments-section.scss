@@ -1,0 +1,80 @@
+.scheme-attachments-section {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.16);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &-empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  &-list {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
+
+.scheme-attachment-item {
+  background-color: #f5f5f5;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  flex: 1 0 0;
+  min-width: 200px;
+  max-width: 400px;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+
+  .scheme-attachment-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+
+  .scheme-attachment-name {
+    flex: 1;
+    font-size: 14px;
+    color: #1e1e1e;
+    line-height: 20px;
+    font-family: 'Segoe-UI-VF', sans-serif;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .scheme-attachment-delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    transition: background-color 0.2s;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+}
+

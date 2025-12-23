@@ -111,7 +111,28 @@ export const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
 
   return (
     <div className="accordion-wrapper">
-      <Accordion expanded={item.id === selectedTemplate}>
+      <Accordion
+        expanded={item.id === selectedTemplate}
+        disableGutters
+        square={false}
+        sx={{
+          boxShadow: 'none',
+          border: '1px solid #d9d9d9',
+          borderRadius: '8px',
+          overflow: 'hidden',
+          '&.MuiAccordion-root:first-of-type': {
+            borderTopLeftRadius: '8px',
+            borderTopRightRadius: '8px',
+          },
+          '&.MuiAccordion-root:last-of-type': {
+            borderBottomLeftRadius: '8px',
+            borderBottomRightRadius: '8px',
+          },
+          '&::before': {
+            display: 'none',
+          },
+        }}
+      >
         <AccordionSummary
           onClick={() => setSelectedTemplate('')}
           expandIcon={
@@ -144,7 +165,12 @@ export const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
           </div>
         </AccordionSummary>
 
-        <AccordionDetails>
+        <AccordionDetails
+          sx={{
+            padding: '0px 16px 16px 46px',
+            borderTop: '1px solid #f0f0f0',
+          }}
+        >
           {processText(text, placeholders)}
           <Button onClick={createPayload} variant="contained">
             Send Message
