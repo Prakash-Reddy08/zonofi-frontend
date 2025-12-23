@@ -1042,6 +1042,7 @@ export interface TransactionType {
   createdDate?: string;
   updatedDate?: string;
   id?: string;
+  hasLedgerRecordExists?: boolean;
 }
 
 export interface WorkspaceTransactionTypeMapRequest {
@@ -1069,3 +1070,14 @@ export interface DeleteTransactionTypeMapRequest {
 }
 
 export interface DeleteTransactionTypeMapResponse {}
+
+export interface ValidateTransactionTypeRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    transactionType: string;
+  };
+}
+
+export interface ValidateTransactionTypeResponse {}
