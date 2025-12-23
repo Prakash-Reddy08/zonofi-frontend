@@ -1,10 +1,11 @@
-import { isWeb } from '@zonofi/common';
+import { ChatActionType, isWeb } from '@zonofi/common';
 import {
   ChatActionItems,
   ChatActions,
   useGetChatActions,
 } from './chat-action-menu';
 import { i18nService } from '@zonofi/i18n';
+import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 
 interface TagsActionsProps {
   title?: string;
@@ -26,6 +27,20 @@ const OrderTagActions: TagsActionsProps[] = [
     title: 'SEND_ORDERS',
     icon: 'SendComponent',
     chatActionId: 'sendOrderReceipt',
+    getTitle: true,
+  },
+  {
+    title: 'CREATE_CUSTOMER',
+    icon: 'SendComponent',
+    chatActionId: 'createCustomer',
+    onPress: () => {
+      dispatch(
+        updateChatActionDrawer({
+          open: true,
+          type: ChatActionType.CREATE_CUSTOMER,
+        })
+      );
+    },
     getTitle: true,
   },
   { chatActionId: 'campaign' },
