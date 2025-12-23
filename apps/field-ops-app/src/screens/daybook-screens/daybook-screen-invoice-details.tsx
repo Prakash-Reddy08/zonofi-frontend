@@ -38,8 +38,6 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
-  const [invoiceDetails, setInvoiceDetails] = useState<Invoice>();
-
   const onInvoicePress = useCallback(() => {
     if (selectedItemsMap) {
       updateRange(appliedDateRange);
@@ -48,14 +46,11 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
   }, [selectedItemsMap]);
 
   const onPaymentRequest = useCallback(() => {
-    console.log(
-      'updating redux state with current invoiceDetails : ',
-      invoiceDetails
-    );
-    dispatch(updateSelectedItemsMap(invoiceDetails));
-    updateRange(appliedDateRange);
-    navigate(FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST);
-  }, [invoiceDetails]);
+    if (selectedItemsMap) {
+      updateRange(appliedDateRange);
+      navigate(FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST);
+    }
+  }, [selectedItemsMap]);
 
   return (
     <ScreenWrapper
@@ -98,7 +93,7 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
       }}
       disableScroll={true}
     >
-      <InvoiceDetailsScreenContent updateInvoiceDetails={setInvoiceDetails} />
+      <InvoiceDetailsScreenContent />
     </ScreenWrapper>
   );
 };
