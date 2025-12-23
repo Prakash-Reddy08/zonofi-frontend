@@ -6,6 +6,7 @@ import {
   CreateCustomerResponse,
   CustomerDetailRequest,
   CustomerDetailResponse,
+  CustomerFiltersResponse,
   CustomerListRequest,
   CustomerListResponse,
   CustomerSearchListRequest,
@@ -170,6 +171,35 @@ export const customerApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getCustomerFilter: builder.query<
+      CustomerFiltersResponse,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `/hub/orgs/api/customers/filters`,
+          method: 'GET',
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+        };
+      },
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const {
+              customerSegment = [],
+              divisions = [],
+              routes = [],
+              cfa = [],
+              customerLifeCycleGroups = [],
+              dynamicSegment = [],
+            } = data || {};
+          })
+          .catch((error) => console.log('customer filter error', error));
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -186,4 +216,5 @@ export const {
   useLazyGetAllStatesQuery,
   useCreateNewCustomerMutation,
   useLazyGetDivisionsQuery,
+  useLazyGetCustomerFilterQuery,
 } = customerApi;

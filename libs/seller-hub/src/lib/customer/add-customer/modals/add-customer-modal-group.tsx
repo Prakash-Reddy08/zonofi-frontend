@@ -6,9 +6,10 @@ import {
   useState,
 } from 'react';
 import { AddCustomerModalGroupRef } from '../../../types';
-import { FormattedLocation } from '@zonofi/zono-money-store';
+import { FilterRoute, FormattedLocation } from '@zonofi/zono-money-store';
 import { CustomerLocationModal } from './customer-location/customer-location-modal';
 import { CustomerSuccessModal } from './customer-success/customer-success-modal';
+import { FilterModal } from '../../../components';
 
 interface AddCustomerModalGroupProps {
   onLocationSelect?: (location: FormattedLocation) => void;
@@ -20,11 +21,14 @@ export const AddCustomerModalGroup = forwardRef(
     ref: Ref<AddCustomerModalGroupRef>
   ) => {
     const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
-    const [showSuccessModal, setCustomerSuccessModal] = useState(false);
+    const [showSuccessModal, setCustomerSuccessModal] =
+      useState<boolean>(false);
+    const [showFilter, setShowFilter] = useState<boolean>(false);
 
     useImperativeHandle(ref, () => ({
       openLocationModal: () => setShowLocationModal(true),
       openSuccessModal: () => setCustomerSuccessModal(true),
+      openFilterModal: () => setShowFilter(true),
     }));
 
     return (
@@ -37,6 +41,11 @@ export const AddCustomerModalGroup = forwardRef(
         <CustomerSuccessModal
           open={showSuccessModal}
           onClose={() => setCustomerSuccessModal(false)}
+        />
+        <FilterModal
+          route={FilterRoute.Customer}
+          onClose={() => setShowFilter(false)}
+          open={showFilter}
         />
       </Fragment>
     );

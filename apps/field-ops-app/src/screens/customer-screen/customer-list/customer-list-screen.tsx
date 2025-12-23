@@ -5,6 +5,7 @@ import {
   CustomerCard,
   CustomerSkeleton,
   EndListView,
+  FilterButton,
   NetworkStatus,
   SpinnerLoader,
   SVGS,
@@ -13,7 +14,11 @@ import {
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  FilterRoute,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import './customer-list-screen.scss';
 import { isEmpty } from 'lodash';
 
@@ -54,6 +59,11 @@ export const CustomerListScreen: React.FC = () => {
             {
               icon: <SearchIcon color="#ffffff" />,
               onPress: () => setShowSearch(true),
+            },
+            {
+              icon: <FilterButton route={FilterRoute.Customer} />,
+              onPress: () =>
+                addCustomerModalGroupRef.current?.openFilterModal(),
             },
           ],
           search: {

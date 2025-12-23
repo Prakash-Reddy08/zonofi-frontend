@@ -12,6 +12,7 @@ import {
   updateHasDefaultDivisions,
   useAppSelector,
   useLazyGetCfaListQuery,
+  useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
   useLazyGetDivisionsQuery,
 } from '@zonofi/zono-money-store';
@@ -38,11 +39,16 @@ export const useCustomerList = () => {
 
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
+  const [getCustomerFiltersApi] = useLazyGetCustomerFilterQuery();
   const [fetchCFAsList] = useLazyGetCfaListQuery();
   const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
 
   useEffect(() => {
-    if (sellerWorkspaceId && appType === APP_TYPE.FIELDS_OPS) {
+    getCustomerFiltersApi({ sellerWorkspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (appType === APP_TYPE.FIELDS_OPS) {
       Promise.all([
         fetchCFAsList({ workspaceId: sellerWorkspaceId }).unwrap(),
         fetchDivisionsAPI({ workspaceId: sellerWorkspaceId }).unwrap(),
@@ -55,7 +61,7 @@ export const useCustomerList = () => {
         );
       });
     }
-  }, [sellerWorkspaceId, appType]);
+  }, [appType]);
 
   const debouncedFunction = useMemo(
     () =>

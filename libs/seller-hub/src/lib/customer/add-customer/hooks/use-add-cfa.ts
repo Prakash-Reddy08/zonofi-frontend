@@ -82,18 +82,18 @@ export const useAddCFAs = () => {
   const onCfaSelect = (cfa: CfaData) => {
     dispatch(
       updateSelectedCfa({
-        id: cfa.id,
-        cfaName: cfa.supplierName,
-        cfaCode: cfa.fulfillmentLocationCode,
+        id: cfa?.id,
+        cfaName: cfa?.supplierName,
+        cfaCode: cfa?.fulfillmentLocationCode,
       })
     );
   };
 
   const onEditOrAssignPress = (cfa: CfaData) => {
     setCurrentSelectedCfa({
-      id: cfa.id,
-      cfaName: cfa.supplierName,
-      cfaCode: cfa.fulfillmentLocationCode,
+      id: cfa?.id,
+      cfaName: cfa?.supplierName,
+      cfaCode: cfa?.fulfillmentLocationCode,
     });
     setShowDivisionModal(true);
   };

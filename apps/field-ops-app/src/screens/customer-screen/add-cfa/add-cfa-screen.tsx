@@ -60,7 +60,7 @@ export const AddCfaScreen: React.FC = () => {
             <div className="cfas-list__container">
               {cfasData.map((cfa) => (
                 <CFACard
-                  key={cfa.id}
+                  key={cfa?.id}
                   data={cfa}
                   onCfaSelect={onCfaSelect}
                   onAssignDivisions={onEditOrAssignPress}
