@@ -68,6 +68,8 @@ export const getLedgerDocType = (type: string) => {
       return 'Journal Credit';
     case 'JDR':
       return 'Journal Debit';
+    case 'ADJ':
+      return 'Adjustment';
     default:
       return '';
   }
