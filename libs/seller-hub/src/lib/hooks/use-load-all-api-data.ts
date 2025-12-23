@@ -4,10 +4,7 @@ import { PaginationMeta } from '../types';
 import { uniqBy } from 'lodash';
 import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
-import {
-  SearchPath,
-  useDebouncedOfflineSearch,
-} from './use-debounced-offline-search';
+import { useDebouncedOfflineSearch } from './use-debounced-offline-search';
 import { FilterConfig, useOfflineFilter } from './use-offline-filter';
 
 interface UseLoadAllApiDataProps<T> {
@@ -20,7 +17,7 @@ interface UseLoadAllApiDataProps<T> {
   dependencies?: any[];
   paginationMeta?: PaginationMeta;
   searchText?: string;
-  searchPaths?: SearchPath<T>[];
+  searchPaths?: string[];
   filters?: FilterConfig<T>[];
 }
 
@@ -38,7 +35,7 @@ export const useLoadAllApiData = <T>({
   filters,
 }: UseLoadAllApiDataProps<T>) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const [data, setData] = useState<T[]>([]);
+  const [data, setData] = useState<T[]>([] as T[]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [versionNo, setVersionNo] = useState<string | undefined>(uuidv4());
@@ -85,6 +82,12 @@ export const useLoadAllApiData = <T>({
     }
   }, [apiResponseData, isLoading, isError, versionNo]);
 
+  useEffect(() => {
+    if (searchText && searchedData) {
+      setCompleted(true);
+    }
+  }, [searchText]);
+
   const resetAll = () => {
     setVersionNo(uuidv4());
     setPageNo(1);
@@ -94,9 +97,9 @@ export const useLoadAllApiData = <T>({
   };
 
   const searchedData = useDebouncedOfflineSearch<T>({
-    data,
-    search: searchText ?? '',
-    paths: searchPaths ?? [],
+    data: data as T[],
+    searchText: searchText ?? '',
+    searchPaths: searchPaths ?? [],
   });
 
   const filteredData = useOfflineFilter<T>({

@@ -169,6 +169,7 @@ const messagePayloadSchema = (
     actionBy: userSchema.optional(),
     contact: contactSchema.optional(),
     location: locationSchema.optional(),
+    eventTimestamp: z.string().optional(),
   });
 
 export const messagePayload = z.union([
@@ -245,4 +246,5 @@ export const messageEnvelopeSchema = z.object({
   uuid: z.string().optional(),
   actions: messageActionSchema,
   isInternalNote: z.boolean().optional(),
+  displayTimetoken: z.union([z.string(), z.number()]).optional(),
 });

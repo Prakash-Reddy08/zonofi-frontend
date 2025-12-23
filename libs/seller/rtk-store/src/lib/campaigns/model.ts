@@ -805,32 +805,32 @@ export interface PublishCampaignRequest {
 }
 
 export interface CampaignTemplate {
-  campaignName: string;
-  campaignDescription: string;
-  productView: string;
-  productList: {
+  campaignName?: string;
+  campaignDescription?: string;
+  productView?: string;
+  productList?: {
     imgUrl: string;
     productDescription: string;
     carouselButtons: string[];
     messages: { id: string; value: string }[];
   }[];
-  messages: {
+  messages?: {
     id: string;
     value: string;
     msgId: string;
     isActive: boolean;
   }[];
-  footerText: string;
-  buttons: string[];
-  headerDetails: {
+  footerText?: string;
+  buttons?: string[];
+  headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
     dataUrl: any;
   };
-  isfooterIncludes: boolean;
-  template: WhatsappTemplateData;
-  templateDescription: string;
-  campaignTitle: string;
+  isfooterIncludes?: boolean;
+  template?: WhatsappTemplateData;
+  templateDescription?: string;
+  campaignTitle?: string;
   laguage?: string;
 }
 
@@ -1213,4 +1213,27 @@ export enum CampaignAudienceType {
   DYNAMIC_SEGMENTS = 'Dynamic Segments',
   SEGMENTS = 'Segments',
   ROUTES = 'Routes',
+}
+export interface CampaignTeamMembersResponse {
+  teamMemberDetails: {
+    name: string;
+    mobile: string;
+    id: string;
+    type: string;
+    role: string;
+  }[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+}
+export interface CampaignTeamMembersRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    campaignId: string;
+    pageNo: number;
+    pageSize: number;
+    searchKey?: string;
+  };
 }

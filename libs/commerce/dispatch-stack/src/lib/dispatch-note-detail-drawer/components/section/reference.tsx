@@ -11,8 +11,11 @@ const ReferenceDetails = (props: ReferenceDetailsProps) => {
   const { dispatchNoteDetails } = props;
   const selectedOrders =
     dispatchNoteDetails?.selectedOrder?.length > 0
-      ? dispatchNoteDetails.selectedOrder.join(', ')
+      ? dispatchNoteDetails?.selectedOrder
+          ?.map((each) => `${each.refOrderNumber}`)
+          .join(', ')
       : 'NA';
+  console.log(dispatchNoteDetails, 'return the dispatchNoteDetails');
 
   const selectedInvoices =
     typeof dispatchNoteDetails?.selectedInvoice === 'string'
@@ -38,7 +41,8 @@ const ReferenceDetails = (props: ReferenceDetailsProps) => {
         )}
       <HeaderWithIcon
         heading={{
-          text: 'Selected Orders',
+          text: 'Order(s)',
+          icon: SHARED_SVGS?.OrderNewIcon,
         }}
         subHead={[
           {
@@ -48,7 +52,8 @@ const ReferenceDetails = (props: ReferenceDetailsProps) => {
       />
       <HeaderWithIcon
         heading={{
-          text: 'Selected Invoice',
+          text: 'Invoice(s)',
+          icon: SHARED_SVGS.InvoiceNewIcon,
         }}
         subHead={[
           {

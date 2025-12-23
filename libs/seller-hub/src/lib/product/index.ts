@@ -7,3 +7,4 @@ export * from './generate-pdf-content';
 export * from './share-options';
 export * from './product-filters';
 export * from './customer-product-list';
+export * from './share-product-actions';

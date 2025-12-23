@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   allCustomerCatalogDownloadStatus,
   dispatch,
@@ -51,19 +52,21 @@ export const SelectAllToggleInHeader: React.FC<{
         </TouchableOpacity>
       )}
       <div className="field-ops-select-option-container--right">
-        <span
-          className="field-ops-select-option-container--right-text font-semibold"
-          onClick={() => {
-            if (selectedItemIds?.length === 0) {
-              handleClearSelection();
-              dispatch(updateIsSelectedAll(false));
-            }
-          }}
-        >
-          {selectedItemIds?.length > 0
-            ? `${selectedItemIds.length - (Object.entries(catalogData)?.filter(([key, val]) => val?.catalog === true && selectedItemIds?.includes(key)).length ?? 0)} Selected`
-            : 'Clear'}
-        </span>
+        {!isSelectedAll && (
+          <span
+            className="field-ops-select-option-container--right-text font-semibold"
+            onClick={() => {
+              if (selectedItemIds?.length === 0) {
+                handleClearSelection();
+                dispatch(updateIsSelectedAll(false));
+              }
+            }}
+          >
+            {selectedItemIds?.length > 0
+              ? `${selectedItemIds.length - (Object.entries(catalogData)?.filter(([key, val]) => val?.catalog === true && selectedItemIds?.includes(key)).length ?? 0)} Selected`
+              : 'Clear'}
+          </span>
+        )}
         {isSelectedAll && (
           <span
             className="field-ops-select-option-container--right-text clear font-semibold"

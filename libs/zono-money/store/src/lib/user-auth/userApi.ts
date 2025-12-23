@@ -37,6 +37,7 @@ import {
 } from './userAuth.slice';
 import { AppName, DevicePlatform } from '@zonofi/common/types/enum';
 import { RootState } from '../root/root-types';
+import { APP_TYPE } from '../app';
 
 export const userApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
@@ -85,7 +86,7 @@ export const userApi = zonoApi.injectEndpoints({
         };
       },
 
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         try {
           const { data } = await queryFulfilled;
 
@@ -94,6 +95,12 @@ export const userApi = zonoApi.injectEndpoints({
           ) {
             dispatch(authenticate());
             dispatch(onAuthSuccess(data));
+            if ((getState() as RootState).app === APP_TYPE.SELLER_HUB) {
+              if (!localStorage.getItem('isTeamMember')) {
+                let sevenDays = Date.now() + 7 * 24 * 60 * 60 * 1000;
+                localStorage.setItem('isTeamMember', JSON.stringify(sevenDays));
+              }
+            }
           }
         } catch (error) {
           console.error('Error during verifyOTP:', error);

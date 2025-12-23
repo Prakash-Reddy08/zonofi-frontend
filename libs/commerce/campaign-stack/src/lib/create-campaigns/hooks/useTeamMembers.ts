@@ -4,6 +4,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   CampaignDataProps,
   getActionToastData,
+  updateActionToastData,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
@@ -12,6 +13,10 @@ import {
   UserType,
   DeleteCampaignTeamMemberRequest,
   useDeleteCampaignTeamMemberMutation,
+  useGetCampaignTeamMembersMutation,
+  useCreateCampaignMutation,
+  dispatch,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -82,7 +87,6 @@ export interface TemMemberListState {
 interface TeamMembersProps {
   onChange: (key: string, val: any) => void;
   campaignData: CampaignDataProps;
-  teamMembers: TemMemberListState[];
 }
 
 export const useTeamMembers = (props: TeamMembersProps) => {
@@ -92,17 +96,35 @@ export const useTeamMembers = (props: TeamMembersProps) => {
       drawer: 'New',
     });
   const pagination = useAppSelector(getPaginationKey);
-  const { onChange, campaignData, teamMembers } = props;
+  const { onChange, campaignData } = props;
   const [pageNo, setPageNo] = useState<number>(1);
+  const [searhSelectPageNo, setSearhSelectPageNo] = useState<number>(1);
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [searchSelectStartRecord, setSearchSelectStartRecord] = useState(0);
+  const [searchSelectEndRecord, setSearchSelectEndRecord] = useState(0);
   const [pageSize, setPageSize] = useState(pagination);
+  const [searchSelectPageSize, setSearchSelectPageSize] = useState(20);
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [filteredTeamMember, setFilterdTeamMember] = useState<
-    TemMemberListState[]
+    {
+      name: string;
+      mobile: string;
+      id: string;
+      type: string;
+      role: string;
+    }[]
   >([]);
-  const [deleteCamapaignTeamMember] = useDeleteCampaignTeamMemberMutation();
-  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
+  const [getCampaignTeamMembers, getCampaignTeamMembersResponse] =
+    useGetCampaignTeamMembersMutation();
+  const [deleteCamapaignTeamMember, deleteCamapaignTeamMemberResponse] =
+    useDeleteCampaignTeamMemberMutation();
+  const campaignId =
+    location?.pathname?.split('/')?.at(-1) === 'campaigns'
+      ? (campaignData?.selectedCampaignId ?? '')
+      : (location?.pathname?.split('/')?.at(-1) ?? '');
 
   const [teamMemberList, setTeamMemberList] = useState<TemMemberListState[]>(
     []
@@ -135,12 +157,24 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     TemMemberListState[]
   >([]);
 
+  const fetchCampaignTeamMembersApi = (searchText?: string) => {
+    getCampaignTeamMembers({
+      params: { sellerWorkspaceId: workspaceId },
+      body: {
+        campaignId: campaignId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        ...(searchText ? { searchKey: searchText } : {}),
+      },
+    });
+  };
+
   const fetchTeamMembersApi = (searchText?: string) => {
     fetchTeamMembers({
       sellerWorkspaceId: workspaceId,
       ...(searchText ? { searchKey: searchText } : {}),
-      page: searchText ? 1 : pageNo,
-      pageSize: searchText ? 20 : pageSize,
+      page: searchText ? 1 : searhSelectPageNo,
+      pageSize: searchText ? 20 : searchSelectPageSize,
       includeTeamCustomersMapping: true,
       includePendingInvites: true,
       includeBeatPlanCount: true,
@@ -156,16 +190,24 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   };
 
   useEffect(() => {
-    setSelectedTeamMembers(teamMembers);
-  }, [teamMembers]);
+    if (getCampaignTeamMembersResponse?.isSuccess) {
+      setStartRecord(getCampaignTeamMembersResponse?.data?.startRecord);
+      setEndRecord(getCampaignTeamMembersResponse?.data?.endRecord);
+      setTotalCount(getCampaignTeamMembersResponse?.data?.totalRecords);
+    }
+  }, [getCampaignTeamMembersResponse]);
+
+  useEffect(() => {
+    fetchCampaignTeamMembersApi();
+  }, [pageNo, pageSize]);
 
   useEffect(() => {
     fetchTeamMembersApi();
-  }, [pageNo, pageSize]);
+  }, [searhSelectPageNo, searchSelectPageSize]);
 
   const onActiveTeamMemberSearch = () => {
     if (searchText) {
-      const filteredTeamMembers = teamMembers?.filter((x) =>
+      const filteredTeamMembers = campaignTeamMembers?.data?.filter((x: any) =>
         x?.name
           ?.toLowerCase()
           ?.replace(' ', '')
@@ -192,6 +234,12 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   };
 
   useEffect(() => {
+    if (deleteCamapaignTeamMemberResponse?.isSuccess) {
+      fetchCampaignTeamMembersApi();
+    }
+  }, [deleteCamapaignTeamMemberResponse]);
+
+  useEffect(() => {
     if (fetchTeamMembersResponse?.isSuccess) {
       const updateTeamMemberList = fetchTeamMembersResponse?.data?.data?.map(
         (each) => {
@@ -214,8 +262,8 @@ export const useTeamMembers = (props: TeamMembersProps) => {
         }
       );
       setTeamMemberList(updateTeamMemberList);
-      setStartRecord(fetchTeamMembersResponse?.data?.startRecord);
-      setEndRecord(fetchTeamMembersResponse?.data?.endRecord);
+      setSearchSelectStartRecord(fetchTeamMembersResponse?.data?.startRecord);
+      setSearchSelectEndRecord(fetchTeamMembersResponse?.data?.endRecord);
     }
   }, [fetchTeamMembersResponse]);
 
@@ -350,7 +398,55 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   const finalData =
     searchText && searchText?.length > 0 && filteredTeamMember?.length > 0
       ? filteredTeamMember
-      : teamMembers;
+      : (getCampaignTeamMembersResponse?.data?.teamMemberDetails ?? []);
+
+  const searchAddTeamMembers = () => {
+    const formData = new FormData();
+    //@ts-ignore
+    formData.append('sendNow', false);
+    campaignData?.teamMembers?.map((item) => {
+      formData.append(
+        'teamMembers[]',
+        JSON.stringify({ id: item?.id, name: item?.name })
+      );
+    });
+
+    formData.append('id', campaignId);
+
+    createCampaign({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (createCampaignResponse.isSuccess) {
+      fetchCampaignTeamMembersApi();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Team Members added to campaign successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (createCampaignResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `failed to add Team Members`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [createCampaignResponse]);
+
+  const campaignTeamMembers = {
+    isLoading: getCampaignTeamMembersResponse?.isLoading,
+    data: finalData,
+  };
 
   return {
     columns,
@@ -361,6 +457,12 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     setPageNo,
     pageSize,
     setPageSize,
+    searchSelectStartRecord,
+    searchSelectEndRecord,
+    searchSelectPageSize,
+    setSearchSelectPageSize,
+    searhSelectPageNo,
+    setSearhSelectPageNo,
     setAddSalesTeamDetails,
     addSalesTeamDetails,
     actionToastData,
@@ -373,6 +475,8 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     setSelectedId,
     startRecord,
     endRecord,
+    totalCount,
+    campaignTeamMembers,
     teamMemberList,
     draftColumns,
     selectedTeamMembers,
@@ -381,8 +485,8 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     handleSearchSelectCancelSearch,
     handleActiveSearchSelectCancelSearch,
     onActiveTeamMemberSearch,
-    finalData,
     searchText,
     editTeamMemberDeletion,
+    searchAddTeamMembers,
   };
 };

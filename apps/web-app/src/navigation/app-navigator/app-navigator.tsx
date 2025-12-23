@@ -145,6 +145,37 @@ export const AppNavigator: React.FC = () => {
     dispatch(updateAppType(APP_TYPE.ZONO_MONEY));
   }, []);
 
+  useEffect(() => {
+    function getLocalWithExpiry<T>(key: string, fallback: boolean): boolean {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+
+      try {
+        const expiresAt = JSON.parse(raw);
+
+        if (Date.now() > expiresAt) {
+          localStorage.removeItem(key);
+          return fallback;
+        }
+
+        return true;
+      } catch {
+        localStorage.removeItem(key);
+        return fallback;
+      }
+    }
+    const isTeamMember = getLocalWithExpiry('isTeamMember', false);
+    if (isTeamMember) {
+      const parsedUrl = new URL(window.location.href);
+      const poFileId = parsedUrl.searchParams.get('poFileId');
+      if (poFileId) {
+        window.location.href = `/seller/order/details/${poFileId}`;
+      } else {
+        window.location.href = '/seller/login';
+      }
+    }
+  }, []);
+
   if (isLoading) {
     return (
       <div className="invite-loading-screen">

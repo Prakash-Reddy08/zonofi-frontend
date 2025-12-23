@@ -15,3 +15,4 @@ export * from './use-current-location';
 export * from './use-sync-offline-check-events';
 export * from './use-debounced-offline-search';
 export * from './use-offline-filter';
+export * from './use-customer-list';

@@ -1,4 +1,5 @@
 import {
+  clearAllOfflineEvents,
   clearFirstOfflineEvents,
   dispatch,
   ErrorVariants,
@@ -25,7 +26,13 @@ export const useSyncOfflineCheckEvents = () => {
 
   const sync = async (offlineEvents: OfflineEvent[]) => {
     try {
-      const eventsToProcess = [...offlineEvents];
+      const eventsToProcess = [...offlineEvents].sort((a, b) => {
+        if (a.timestamp !== b.timestamp) {
+          return a.timestamp - b.timestamp;
+        }
+        return a.type === 'checkin' ? -1 : 1;
+      });
+
       let visitId: string | undefined = undefined;
 
       for (const event of eventsToProcess) {
@@ -50,29 +57,19 @@ export const useSyncOfflineCheckEvents = () => {
           }).unwrap();
 
           visitId = data?.id;
-          dispatch(clearFirstOfflineEvents());
-          dispatch(
-            updateCheckInInfo({
-              checkInId: data?.id,
-              customerId: data?.customerId,
-              checkInTime: data?.checkInTime,
-              checkInLocation: data?.checkInLocation,
-            })
-          );
         }
 
         // -------------------- CHECK-OUT --------------------
-        if (event.type === 'checkout' && visitId) {
+        if (event.type === 'checkout') {
+          if (event.checkInId) visitId = event.checkInId;
           await checkoutApi({
             params: { sellerWorkspaceId: workspaceId },
             body: {
-              teamMemberId: userData?.inviteId || '',
+              teamMemberId: userData?.inviteId ?? '',
               customer_Id: event?.customer_Id,
-              visitId: visitId,
+              visitId: visitId ?? '',
             },
           }).unwrap();
-          dispatch(clearFirstOfflineEvents());
-          dispatch(updateCheckInInfo(undefined));
         }
       }
       dispatch(
@@ -83,6 +80,7 @@ export const useSyncOfflineCheckEvents = () => {
           responseStatus: 'success',
         })
       );
+      dispatch(clearAllOfflineEvents());
     } catch (error) {
       console.log('Error Syncing Offline Trips', error);
       dispatch(

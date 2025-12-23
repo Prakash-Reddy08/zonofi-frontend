@@ -59,32 +59,60 @@ export const DispatchNoteTableScreen = () => {
       },
       date: (
         <GetString
-          text={moment(item.dispatchDate).format('DD/MM/YYYY')}
+          text={moment(item.dispatchDate).format('D MMM YYYY')}
           fontColor="#414854"
         />
       ),
-      transporter: <GetString text={item.transporterName || '-'} />,
-      status: (
-        <GetStatus
-          text={item.status}
-          bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
-          fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
-        />
-      ),
-      phone: <GetString text={item.driverPhone || '-'} />,
       customer: <GetString text={item.customerName || '-'} showAvatar={true} />,
-      deliveryDate: (
-        <GetString
-          text={
-            item.deliveryDate
-              ? moment(item.deliveryDate).format('DD/MM/YYYY')
-              : '-'
-          }
-        />
+      transporter: <GetString text={item.transporterName || '-'} />,
+      vehicleDetails: (
+        <div className="vehicledetails-container">
+          <span className="vehicledetails-container-title">
+            {item?.driverName ?? '-'}
+          </span>
+          {(item?.driverPhone && item?.vehicleNumber) ||
+          !item?.transporterName ? (
+            <span className="vehicledetails-container-below">
+              <span className="vehicledetails-container-below-vehicleno primary-font-regular">
+                {item?.vehicleNumber}
+              </span>
+              {item?.driverPhone && item?.vehicleNumber && (
+                <span className="vehicledetails-container-below-vehicleno primary-font-regular">
+                  •
+                </span>
+              )}
+              <span className="vehicledetails-container-below-vehicleno primary-font-regular">
+                {item?.driverPhone ? `+91 ${item.driverPhone}` : '-'}
+              </span>
+            </span>
+          ) : (
+            <span className="vehicledetails-container-below-vehicleno primary-font-regular">
+              -
+            </span>
+          )}
+        </div>
       ),
-      boxsWeight: (
-        <GetString text={`${item.numOfBoxes} & ${item.totalWeightINKg}Kg`} />
-      ),
+      // status: (
+      //   <GetStatus
+      //     text={item.status}
+      //     bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
+      //     fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
+      //   />
+      // ),
+      // phone: <GetString text={item.driverPhone || '-'} />,
+
+      // deliveryDate: (
+      //   <GetString
+      //     text={
+      //       item.deliveryDate
+      //         ? moment(item.deliveryDate).format('DD/MM/YYYY')
+      //         : '-'
+      //     }
+      //   />
+      // ),
+      // boxsWeight: (
+      //   <GetString text={`${item.numOfBoxes} & ${item.totalWeightINKg}Kg`} />
+      // ),
       download: item.docs !== null && (
         <div className="create-dispatch-download-icon">
           <img

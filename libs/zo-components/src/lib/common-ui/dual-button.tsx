@@ -86,15 +86,21 @@ export const DualButton = (props: DualButtonProps) => {
         className={`${primary?.font ? font : 'primary-font-regular'} campaign-btn`}
         style={{
           fontSize: primary.fontSize || '14px',
-          color: primary.fontColor || 'white',
+          color: primary.disabled
+            ? 'rgba(0, 0, 0, 0.26)'
+            : primary.fontColor || 'white',
           padding: '8px 12px',
           ...(primary.height ? { height: primary.height } : {}),
           width: primary.width || 'auto',
           borderRadius: primary.borderRadius || '8px',
-          backgroundColor: primary.backgroundColor || '#32A7E8',
+          backgroundColor: primary.disabled
+            ? 'rgba(0, 0, 0, 0.12)'
+            : primary.backgroundColor || '#32A7E8',
           boxShadow: 'none',
           textTransform: 'capitalize',
           border: primary.border,
+          cursor: primary.disabled ? 'not-allowed' : 'pointer',
+          opacity: primary.disabled ? 0.6 : 1,
           ...(primary?.styles ? primary?.styles : {}),
         }}
         disabled={primary.disabled}
@@ -147,15 +153,21 @@ export const DualButton = (props: DualButtonProps) => {
           className={`${primary?.font ? font : 'primary-font-regular'}`}
           style={{
             fontSize: secondary.fontSize || '14px',
-            color: secondary.fontColor || 'white',
+            color: secondary.disabled
+              ? 'rgba(0, 0, 0, 0.26)'
+              : secondary.fontColor || 'white',
             padding: '8px 12px',
             width: secondary.width || 'auto',
             borderRadius: primary.borderRadius || '8px',
-            backgroundColor: secondary.backgroundColor || '#DCDFE4',
+            backgroundColor: secondary.disabled
+              ? 'rgba(0, 0, 0, 0.12)'
+              : secondary.backgroundColor || '#DCDFE4',
             boxShadow: 'none',
             textTransform: 'capitalize',
             border: secondary.border,
-            ...(secondary?.styles ? primary?.styles : {}),
+            cursor: secondary.disabled ? 'not-allowed' : 'pointer',
+            opacity: secondary.disabled ? 0.6 : 1,
+            ...(secondary?.styles ? secondary?.styles : {}),
           }}
           disabled={secondary.disabled}
         >

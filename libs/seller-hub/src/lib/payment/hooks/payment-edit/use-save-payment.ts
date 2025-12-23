@@ -13,7 +13,7 @@ import {
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/zono-money-store';
-import { PaymentModeType } from '../../../constants';
+import { PaymentModeType, SELLER_WEBAPP_ROUTES } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
 import { sanitizeValue } from '../../../helper';
 import { Dispatch, SetStateAction, useEffect } from 'react';
@@ -112,7 +112,6 @@ export const useSavePayment = ({
     }
     dispatch(clearSelectedItemsMap());
     setSaveLoader(false);
-    navigate(-1);
     dispatch(
       showToast({
         canDisplay: true,
@@ -123,6 +122,11 @@ export const useSavePayment = ({
         type: ErrorVariants.SUCCESS,
       })
     );
+    if (new URL(document.referrer).hostname === window.location.hostname) {
+      navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+    } else {
+      navigate(-1);
+    }
   };
 
   useEffect(() => {

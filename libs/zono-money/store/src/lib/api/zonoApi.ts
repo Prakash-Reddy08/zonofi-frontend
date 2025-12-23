@@ -51,7 +51,7 @@ export const baseQueryWithReAuth: BaseQueryFn<
     (result.error?.status === 401 ||
       (result.error?.status === 'PARSING_ERROR' &&
         result.error?.originalStatus === 401)) &&
-    api.endpoint !== 'verifyOTP';
+    !['sendOTP', 'verifyOTP'].includes(api.endpoint);
 
   if (shouldAttemptRefresh) {
     //using js redirect to /error-screen

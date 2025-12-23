@@ -35,149 +35,156 @@ import {
   SupportedLanguage,
 } from '@zonofi/i18n';
 
-export const useAppInitialization = () => {
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const token = useAppSelector(getToken);
-  const workspaceDetails = useAppSelector(getWorkspace);
-  const workspace = workspaceDetails?.id ?? '';
+/**
+ * App Initialization – Step-based flow
+ *
+ * STEP 1: Handle URL-based auth context (token, ids)
+ * STEP 2: Resolve workspace & permissions
+ * STEP 3: Cleanup auth query params
+ * STEP 4: Global side-effects (orientation, unload, i18n)
+ *
+ */
 
+export const useAppInitialization = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const token = useAppSelector(getToken);
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const workspaceId = workspaceDetails?.id ?? '';
 
   const [fetchWorkspaces, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getConfigAPI] = useGetConfigDetailsMutation();
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
 
-  const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
-    useState(false);
+  const [shouldCleanupParams, setShouldCleanupParams] = useState(false);
   const originalUrlPath = useRef<string | null>(null);
 
   // Initialize Firebase Push Notifications
   useFirebasePushNotifications();
 
-  // Extract query parameters
-  const queryParams = {
+  // ---------- STEP 1: URL AUTH CONTEXT ----------
+
+  const queryContext = {
     token: searchParams.get('token'),
     sellerWorkspaceId: searchParams.get('sellerWorkspaceId'),
     teamMemberId: searchParams.get('teamMemberId'),
     customerId: searchParams.get('customerId'),
   };
 
-  const handleUserAuthentication = useCallback(async () => {
-    try {
-      const workspaces = await fetchWorkspaces().unwrap();
+  useEffect(() => {
+    if (!queryContext.token) return;
 
-      if (!workspaces || isEmpty(workspaces)) return;
-
-      const currentWorkspace =
-        workspaces.find((w) => w.id === queryParams.sellerWorkspaceId) ??
-        workspaces[0];
-
-      dispatch(updateWorkspace(currentWorkspace));
-      dispatch(updateWorkspaces(workspaces));
-      dispatch(authenticate());
-
-      // Fetch catalog config
-      try {
-        const configResponse = await getConfigAPI({
-          workspaceId: currentWorkspace.id,
-          module: ConfigModule.CATALOGUE,
-          rollback: false,
-        }).unwrap();
-
-        dispatch(
-          updateCatalogConfig(
-            configResponse?.config.catalogueView ?? CatalogueView.ListView
-          )
-        );
-      } catch (error) {
-        console.error('Failed to fetch catalog config:', error);
-      }
-
-      // Fetch user permissions
-      try {
-        const permissionsResponse = await getUserPermissionsReq().unwrap();
-        if (!isEmpty(permissionsResponse)) {
-          dispatch(updateUserPermissions(permissionsResponse || []));
-        }
-      } catch (error) {
-        console.error('Failed to fetch user permissions:', error);
-      }
-    } catch (error) {
-      console.error('Failed to fetch workspaces:', error);
+    if (!originalUrlPath.current) {
+      originalUrlPath.current = location.pathname;
     }
+
+    dispatch(logOut());
+    dispatch(OnGuestUserAuthenticated(queryContext.token));
+    setShouldCleanupParams(true);
+  }, [queryContext.token, location.pathname]);
+
+  useEffect(() => {
+    if (queryContext.teamMemberId) {
+      dispatch(updateTeamMemberId(queryContext.teamMemberId));
+    }
+
+    if (queryContext.customerId) {
+      dispatch(updateCustomerId(queryContext.customerId));
+    }
+  }, [queryContext.teamMemberId, queryContext.customerId]);
+
+  // ---------- STEP 2: WORKSPACE RESOLUTION ----------
+
+  const resolveWorkspace = useCallback(async () => {
+    const workspaces = await fetchWorkspaces().unwrap();
+    if (!workspaces || isEmpty(workspaces)) return;
+
+    const currentWorkspace =
+      workspaces.find((w) => w.id === queryContext.sellerWorkspaceId) ??
+      workspaces[0];
+
+    dispatch(updateWorkspace(currentWorkspace));
+    dispatch(updateWorkspaces(workspaces));
+
+    try {
+      const configResponse = await getConfigAPI({
+        workspaceId: currentWorkspace.id,
+        module: ConfigModule.CATALOGUE,
+        rollback: false,
+      }).unwrap();
+
+      dispatch(
+        updateCatalogConfig(
+          configResponse?.config.catalogueView ?? CatalogueView.ListView
+        )
+      );
+    } catch (err) {
+      console.error('Failed to fetch config', err);
+    }
+
+    try {
+      const permissions = await getUserPermissionsReq().unwrap();
+      if (!isEmpty(permissions)) {
+        dispatch(updateUserPermissions(permissions));
+      }
+    } catch (err) {
+      console.error('Failed to fetch permissions', err);
+    }
+
+    dispatch(authenticate());
   }, [
-    queryParams.sellerWorkspaceId,
     fetchWorkspaces,
     getConfigAPI,
     getUserPermissionsReq,
+    queryContext.sellerWorkspaceId,
   ]);
 
-  // Handle URL parameters and authentication
   useEffect(() => {
-    if (queryParams.token) {
-      if (!originalUrlPath.current) {
-        originalUrlPath.current = location.pathname;
-      }
-      dispatch(logOut());
-      dispatch(OnGuestUserAuthenticated(queryParams.token));
-      setShouldClearParamsAfterAuth(true);
-      dispatch(authenticate());
+    if (token && isAuthenticated && !workspaceId) {
+      resolveWorkspace();
+    }
+  }, [token, isAuthenticated, workspaceId, resolveWorkspace]);
+
+  // ---------- STEP 3: CLEANUP AUTH PARAMS ----------
+
+  useEffect(() => {
+    if (!shouldCleanupParams || !isAuthenticated || !workspaceId) return;
+
+    const params = new URLSearchParams(searchParams);
+    params.delete('token');
+    params.delete('sellerWorkspaceId');
+
+    if (originalUrlPath.current) {
+      navigate(`${originalUrlPath.current}?${params.toString()}`, {
+        replace: true,
+      });
     }
 
-    if (queryParams.teamMemberId) {
-      dispatch(updateTeamMemberId(queryParams.teamMemberId));
-    }
-
-    if (queryParams.customerId) {
-      dispatch(updateCustomerId(queryParams.customerId));
-    }
+    setShouldCleanupParams(false);
   }, [
-    queryParams.token,
-    queryParams.teamMemberId,
-    queryParams.customerId,
-    location.pathname,
-  ]);
-
-  // Handle workspace authentication
-  useEffect(() => {
-    if (token && isAuthenticated && (!workspace || isEmpty(workspace))) {
-      handleUserAuthentication();
-    }
-  }, [token, isAuthenticated, workspace, handleUserAuthentication]);
-
-  // Clear parameters after authentication
-  useEffect(() => {
-    if (shouldClearParamsAfterAuth && isAuthenticated && !isEmpty(workspace)) {
-      const newParams = new URLSearchParams(searchParams);
-      newParams.delete('token');
-      newParams.delete('sellerWorkspaceId');
-
-      if (originalUrlPath.current) {
-        const targetPath = `${originalUrlPath.current}?${newParams.toString()}`;
-        navigate(targetPath, { replace: true });
-      }
-      setShouldClearParamsAfterAuth(false);
-    }
-  }, [
-    shouldClearParamsAfterAuth,
+    shouldCleanupParams,
     isAuthenticated,
-    workspace,
+    workspaceId,
     navigate,
     searchParams,
   ]);
 
-  // Handle orientation changes
+  // ---------- STEP 4: GLOBAL SIDE EFFECTS ----------
+
   useEffect(() => {
     const handleOrientationChange = () => {
-      const rawOrientation =
+      const raw =
         window.screen.orientation?.type || ScreenOrientationType.PORTRAIT;
-      const normalizedOrientation = rawOrientation.includes('landscape')
-        ? ScreenOrientationType.LANDSCAPE
-        : ScreenOrientationType.PORTRAIT;
-
-      dispatch(updateScreenOrientation(normalizedOrientation));
+      dispatch(
+        updateScreenOrientation(
+          raw.includes('landscape')
+            ? ScreenOrientationType.LANDSCAPE
+            : ScreenOrientationType.PORTRAIT
+        )
+      );
     };
 
     window.addEventListener('orientationchange', handleOrientationChange);
@@ -190,7 +197,6 @@ export const useAppInitialization = () => {
     };
   }, []);
 
-  // Handle page unload cleanup
   useEffect(() => {
     const handleBeforeUnload = () => {
       dispatch(updateAppliedDateRange(defaultDateRangeValue));
@@ -204,18 +210,18 @@ export const useAppInitialization = () => {
   }, []);
 
   useEffect(() => {
-    if (workspaceDetails) {
-      i18nService.updateConfig({
-        currency: workspaceDetails.defaultCurrencyCode as SupportedCurrency,
-        language: workspaceDetails.isoLanguageCode as SupportedLanguage,
-        timezone: workspaceDetails.timeZone,
-      });
-    }
+    if (!workspaceDetails) return;
+
+    i18nService.updateConfig({
+      currency: workspaceDetails.defaultCurrencyCode as SupportedCurrency,
+      language: workspaceDetails.isoLanguageCode as SupportedLanguage,
+      timezone: workspaceDetails.timeZone,
+    });
   }, [workspaceDetails]);
 
   return {
     isLoading:
-      fetchWorkspacesRes.isLoading && !isAuthenticated && isEmpty(workspace),
+      fetchWorkspacesRes.isLoading || (isAuthenticated && isEmpty(workspaceId)),
     originalUrlPath: originalUrlPath.current,
   };
 };

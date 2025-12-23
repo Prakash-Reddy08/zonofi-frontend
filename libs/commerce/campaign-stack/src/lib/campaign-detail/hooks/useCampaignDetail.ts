@@ -30,6 +30,11 @@ export interface PublishCampaignPayload {
   customerGroupIds?: string[];
   segmentIds?: string[];
 }
+export interface DetailsDrawerData {
+  openCustomersDrawer?: boolean;
+  openCustomerUploadDrawer?: boolean;
+  openProductsDrawer?: boolean;
+}
 
 export const useCampaignDetail = ({
   removalSuccess,
@@ -63,6 +68,15 @@ export const useCampaignDetail = ({
   const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
     []
   );
+
+  const [detailsDrawerData, setDetailsDrawerData] = useState<DetailsDrawerData>(
+    {
+      openCustomersDrawer: false,
+      openCustomerUploadDrawer: false,
+      openProductsDrawer: false,
+    }
+  );
+
   const navigate = useNavigate();
   const [successModal, setSuccessModal] = useState(false);
   const [selectedVarient, setSelectedVarient] = useState('');
@@ -223,5 +237,7 @@ export const useCampaignDetail = ({
     deleteCampaignItem,
     openAudienceDrawer,
     setOpenAudienceDrawer,
+    detailsDrawerData,
+    setDetailsDrawerData,
   };
 };

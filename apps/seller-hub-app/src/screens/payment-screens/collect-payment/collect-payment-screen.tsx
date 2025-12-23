@@ -22,7 +22,7 @@ import {
   SpinnerLoader,
   SuccessModal,
   SVGS,
-  useCustomerListForPayment,
+  useCustomerList,
   View,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
@@ -38,16 +38,16 @@ export const CollectPaymentsScreen: React.FC = () => {
   const {
     customerData,
     lastItemRef,
-    isPageLoading,
     onScroll,
     onWhatsAppPress,
     isloading,
     isEndOfList,
-  } = useCustomerListForPayment();
+  } = useCustomerList();
 
   const successDescription = useMemo(() => {
     return `Payment of ${getFormattedAmount(
-      collectPaymentSuccess?.amount
+      collectPaymentSuccess?.amount,
+      true
     )} via ${collectPaymentSuccess?.mode} has been collected from ${
       collectPaymentSuccess?.customerName
     }`;

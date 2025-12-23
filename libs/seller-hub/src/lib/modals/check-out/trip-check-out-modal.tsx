@@ -4,19 +4,17 @@ import './trip-check-out-modal.scss';
 import { SVGS } from '../../assets';
 import { CommonButton } from '../../components';
 import {
-  addOfflineEvents,
   dispatch,
   ErrorVariants,
   getCheckInInfo,
-  getUserData,
-  getWorkspaceId,
+  getCurrentCustomer,
   showToast,
   updateCheckInInfo,
   useAppSelector,
-  useTripCheckoutMutation,
+  OfflineTaskType,
 } from '@zonofi/zono-money-store';
-import { useEffect } from 'react';
-import { useNetworkContext } from '../../network';
+import { useState } from 'react';
+import { addTaskToQueue } from '../../queue/offline';
 
 interface TripCheckOutModalProps {
   open: boolean;
@@ -29,74 +27,35 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
   onClose,
   customerId,
 }) => {
-  const { networkStatus: isOnline } = useNetworkContext();
   const checkInInfo = useAppSelector(getCheckInInfo);
-  const userData = useAppSelector(getUserData);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [checkoutApi, checkoutApiResponse] = useTripCheckoutMutation();
+  const currentCustomer = useAppSelector(getCurrentCustomer);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const onCheckOutPress = () => {
-    if (checkInInfo?.checkInId) {
-      checkoutApi({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          teamMemberId: userData?.inviteId || '',
-          customer_Id: customerId || '',
-          visitId: checkInInfo?.checkInId,
-        },
-      });
-    }
+  const onCheckOutPress = async () => {
+    setIsLoading(true);
+    await addTaskToQueue({
+      type: OfflineTaskType.CHECK_OUT,
+      entityKey: `${OfflineTaskType.CHECK_OUT.toLowerCase()}:${customerId}-${Date.now().toString()}`,
+      payload: { checkInId: checkInInfo?.checkInId },
+      customer: currentCustomer,
+      onSuccess: onCheckOutSuccess,
+    });
+    setIsLoading(false);
   };
 
-  useEffect(() => {
-    if (
-      checkoutApiResponse.isSuccess &&
-      checkoutApiResponse.data?.customerId === customerId
-    ) {
-      dispatch(updateCheckInInfo(undefined));
-      onClose?.();
-      setTimeout(() => {
-        dispatch(
-          showToast({
-            message: 'Check-Out Successful',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
-      }, 100);
-    } else if (checkoutApiResponse.isError) {
-      const err = checkoutApiResponse?.error as unknown;
-
-      const errorMessage =
-        typeof err === 'object' &&
-        err !== null &&
-        'data' in err &&
-        typeof (err as any).data?.message?.message === 'string' &&
-        (err as any).data.message.message;
-
+  const onCheckOutSuccess = () => {
+    dispatch(updateCheckInInfo(undefined));
+    onClose?.();
+    setTimeout(() => {
       dispatch(
         showToast({
+          message: 'Check-Out Successful',
+          type: ErrorVariants.SUCCESS,
           canDisplay: true,
-          message: errorMessage || 'Check-Out Failed',
-          responseStatus: 'error',
-          type: ErrorVariants.DANGER,
+          responseStatus: 'Success',
         })
       );
-    }
-  }, [checkoutApiResponse]);
-
-  const offlineCheckOutPress = () => {
-    dispatch(
-      addOfflineEvents({
-        type: 'checkout',
-        customer_Id: customerId,
-        timestamp: Date.now(),
-      })
-    );
-    onClose?.();
+    }, 100);
   };
 
   return (
@@ -126,9 +85,9 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
 
           <CommonButton
             text={'Yes, Check Out'}
-            onPress={isOnline ? onCheckOutPress : offlineCheckOutPress}
+            onPress={onCheckOutPress}
             buttonStyle={'check-out-modal__confirm-btn'}
-            loading={checkoutApiResponse?.isLoading}
+            loading={isLoading}
             spinnerColor="white"
           />
         </>

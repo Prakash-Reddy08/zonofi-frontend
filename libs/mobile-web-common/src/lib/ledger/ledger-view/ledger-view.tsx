@@ -68,7 +68,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                 credit={ledger.creditAmount}
                 debit={ledger.debitAmount}
                 paymentId={ledger?.docNumber ?? ledger?.paymentId ?? ''}
-                status={ledger.transactionType}
+                status={ledger.transactionTypeName ?? ''}
               />
             ))}
           </div>

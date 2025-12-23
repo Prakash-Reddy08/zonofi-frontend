@@ -43,10 +43,6 @@ interface SearchSelectTeamMembersDrawerProps {
   startRecord: number;
   endRecord: number;
   campaignData: CampaignDataProps;
-  selectedTeamMembers: TemMemberListState[];
-  setSelectedTeamMembers: React.Dispatch<
-    React.SetStateAction<TemMemberListState[]>
-  >;
 }
 
 export const SearchSelectTeamMembersDrawer: React.FC<
@@ -69,8 +65,6 @@ export const SearchSelectTeamMembersDrawer: React.FC<
   startRecord,
   endRecord,
   campaignData,
-  setSelectedTeamMembers,
-  selectedTeamMembers,
 }) => {
   const teamMemberIds = campaignData?.teamMembers?.map((x) => x?.id);
   const getColumnData = () => {
@@ -140,9 +134,6 @@ export const SearchSelectTeamMembersDrawer: React.FC<
                       (x) => x?.id !== item?.id
                     ) ?? []
                   );
-                  setSelectedTeamMembers(
-                    selectedTeamMembers?.filter((x) => x?.id !== item?.id)
-                  );
                 } else {
                   onChange('teamMembers', [
                     ...(campaignData?.teamMembers
@@ -150,7 +141,6 @@ export const SearchSelectTeamMembersDrawer: React.FC<
                       : []),
                     { id: item?.id, name: item?.name },
                   ]);
-                  setSelectedTeamMembers([...selectedTeamMembers, item]);
                 }
               }}
             />
@@ -261,7 +251,6 @@ export const SearchSelectTeamMembersDrawer: React.FC<
         selectedIds={teamMemberIds ?? []}
         setSelectedIds={(ids) => {
           onChange('teamMembers', []);
-          setSelectedTeamMembers([]);
         }}
         searchAddTeamMembers={searchAddTeamMembers}
         isMappingLoading={false}
