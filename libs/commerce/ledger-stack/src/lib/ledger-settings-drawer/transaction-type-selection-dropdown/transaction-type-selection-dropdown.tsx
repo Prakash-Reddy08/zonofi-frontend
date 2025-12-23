@@ -75,7 +75,7 @@ export const TransactionTypeSelectionDropdown: React.FC<
           >
             <div className={'transaction-type-menu-item'}>
               <div
-                className={`${transactionType?.txnType === 'CN' ? 'credit-txn-indicator' : 'debit-txn-indicator'}`}
+                className={`${transactionType?.txnType === 'both' ? 'both-txn-indicator' : transactionType?.txnType === 'CN' ? 'credit-txn-indicator' : 'debit-txn-indicator'}`}
                 style={{
                   marginTop: '8px',
                 }}

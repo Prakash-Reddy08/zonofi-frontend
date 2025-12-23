@@ -6,8 +6,8 @@ import {
 } from '@zonofi/shared';
 import { PendingInvoicesList } from './components/PendingInvoicesList';
 import { TurnoverSchemesList } from './components/TurnoverSchemesList';
-import { TurnoverCustomersList } from './components/TurnoverCustomersList';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { TurnoverCustomers } from '@zonofi/commerce-schemes-stack';
 import './turnover-schemes-screen.scss';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
@@ -66,7 +66,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
         );
       case 'customers':
         return (
-          <TurnoverCustomersList
+          <TurnoverCustomers
             selectedFilter={selectedChipFilter}
             onFilterChange={handleFilterChange}
           />

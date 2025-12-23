@@ -85,6 +85,14 @@ export const useLedgerSettingsDrawer = () => {
       name: 'Journal Credit',
       description: 'Credit journal entry.',
     },
+    {
+      id: 'adj',
+      type: TransactionTypeEnum.ADJUSTMENT,
+      txnType: 'both',
+      name: 'Adjustment',
+      description:
+        'Manual correction entry used to increase or decrease a ledger balance. Can be Debit or Credit depending on the adjustment direction.',
+    },
   ];
 
   const workspaceId = useAppSelector(getWorkspaceId);
