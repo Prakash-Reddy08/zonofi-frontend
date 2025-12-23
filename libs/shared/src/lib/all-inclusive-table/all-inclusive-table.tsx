@@ -444,9 +444,6 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                           ...(backgroundColor && !evenRow
                             ? { backgroundColor }
                             : {}),
-                          ...(customStyles?.fontColor
-                            ? { color: customStyles?.fontColor }
-                            : {}),
                         }}
                         rowSpan={
                           columnIndicesAllowedToBeSpanned?.includes(cellIndex)
