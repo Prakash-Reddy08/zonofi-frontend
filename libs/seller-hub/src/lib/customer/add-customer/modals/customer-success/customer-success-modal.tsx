@@ -11,6 +11,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
+import { FIELD_OPS_ROUTES } from '../../../../constants';
 import './customer-success-modal.scss';
 
 interface CustomerSuccessModalProps {
@@ -31,6 +32,9 @@ export const CustomerSuccessModal: React.FC<CustomerSuccessModalProps> = ({
 
   const onViewCustomer = () => {
     if (customerDetails?.customerId) {
+      // navigate(
+      //   `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerDetails?.customerId)}`
+      // );
     }
   };
 

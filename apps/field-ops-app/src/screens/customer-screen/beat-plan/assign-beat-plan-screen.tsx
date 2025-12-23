@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ScreenWrapper } from '../../layout';
 import {
   addCustomerModalGroupRef,
@@ -13,9 +13,12 @@ import {
 import {
   clearSelectedItemIds,
   dispatch,
+  ErrorVariants,
   getExtraDetails,
   getWorkspace,
+  showToast,
   useAppSelector,
+  useCreateBeatPlanByCustomerMutation,
 } from '@zonofi/zono-money-store';
 import './assign-beat-plan-screen.scss';
 import { i18nService } from '@zonofi/i18n';
@@ -26,6 +29,8 @@ export const AssignBeatPlanScreen: React.FC = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const customerDetails = useAppSelector(getExtraDetails);
+  const [createBeatPlanByCustomer, beatPlanByCustomerResponse] =
+    useCreateBeatPlanByCustomerMutation();
 
   const beatPlanSections = [
     {
@@ -78,15 +83,31 @@ export const AssignBeatPlanScreen: React.FC = () => {
       : []),
   ];
 
-  const onCreateAndAssignBeatPlan = () => {
-    dispatch(clearSelectedItemIds());
-    navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
+  const onCreateAndAssignBeatPlan = () => {};
 
-    setTimeout(() => {
-      addCustomerModalGroupRef?.current?.openSuccessModal();
-    }, 100);
-  };
+  useEffect(() => {
+    if (
+      beatPlanByCustomerResponse.isSuccess &&
+      beatPlanByCustomerResponse.data
+    ) {
+      dispatch(clearSelectedItemIds());
+      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
 
+      setTimeout(() => {
+        addCustomerModalGroupRef?.current?.openSuccessModal();
+      }, 100);
+    }
+    if (beatPlanByCustomerResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Failed to create the beat plan for the customer',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [beatPlanByCustomerResponse]);
   return (
     <>
       <ScreenWrapper
