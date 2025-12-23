@@ -78,7 +78,9 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
         globalStyles.pV2,
         globalStyles.borderRd2,
         globalStyles.flexRowAlCenterJcCenter,
-        { backgroundColor: getChipColor(item?.transactionType) },
+        item?.transactionTypeName && {
+          backgroundColor: getChipColor(item?.transactionType),
+        },
       ]}
     >
       <Text
@@ -87,7 +89,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {getDocType(item?.transactionType)}
+        {item?.transactionTypeName}
       </Text>
     </View>
   );
