@@ -22,14 +22,10 @@ import {
   updateSelectedProducts,
   updateSearchKey,
 } from '@zonofi/zono-money-store';
-import {
-  OrderProductActionType,
-  SELLER_WEBAPP_ROUTES,
-  SortDirection,
-} from '../../constants';
+import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { debounce, isEmpty } from 'lodash';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
 import {
   ChipDataItem,
@@ -38,10 +34,11 @@ import {
   ProductPriceUpdateMap,
 } from '../../types';
 import moment from 'moment';
+import { useCustomNavigate } from '@zonofi/seller-hub/helper';
 
 export const useProductByCustomerList = () => {
-  const { orderId, customerId } = useParams();
-  const navigate = useNavigate();
+  const { orderId } = useParams();
+  const { onBack } = useCustomNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -314,11 +311,7 @@ export const useProductByCustomerList = () => {
             responseStatus: 'Success',
           })
         );
-        if (new URL(document.referrer).hostname === window.location.hostname) {
-          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-        } else {
-          navigate(-1);
-        }
+        onBack();
       }
 
       if (lastActionRef.current === 'addToCart') {

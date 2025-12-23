@@ -4,7 +4,7 @@ import {
   TouchableOpacity,
   SearchBar,
   Avatar,
-  SELLER_WEBAPP_ROUTES,
+  useCustomNavigate,
 } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
@@ -16,7 +16,6 @@ import {
   removeSearchKey,
   Workspace,
 } from '@zonofi/zono-money-store';
-import { useNavigate } from 'react-router-dom';
 
 interface RightIconConfig {
   icon: string | JSX.Element;
@@ -63,27 +62,13 @@ export const Header: React.FC<HeaderProps> = ({
   search = {},
   layout = {},
 }) => {
-  const navigate = useNavigate();
+  const { onBack } = useCustomNavigate();
+
   const DEFAULT_LEFT_PRESS = () => {
     dispatch(clearSelectedItemIds());
     dispatch(clearSelectedItemsMap());
     dispatch(removeSearchKey());
-    const referrer = document.referrer;
-    const sameHost =
-      referrer &&
-      (() => {
-        try {
-          return new URL(referrer).hostname === window.location.hostname;
-        } catch {
-          return false;
-        }
-      })();
-
-    if (sameHost && window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-    }
+    onBack();
   };
 
   const {

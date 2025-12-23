@@ -27,9 +27,9 @@ import {
   SELLER_WEBAPP_ROUTES,
   OrderProductActionType,
 } from '../../constants';
-import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
+import { useCustomNavigate } from '@zonofi/seller-hub/helper';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -38,7 +38,7 @@ export const useOrderDetailsApi = ({
   orderId: string | number | undefined;
   appType?: APP_TYPE;
 }) => {
-  const navigate = useNavigate();
+  const { onBack, navigate } = useCustomNavigate();
   const [lineActionType, setLineActionType] =
     useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
@@ -258,22 +258,7 @@ export const useOrderDetailsApi = ({
   }, [editRemoveOrderResponse]);
 
   const goBack = () => {
-    const referrer = document.referrer;
-    const sameHost =
-      referrer &&
-      (() => {
-        try {
-          return new URL(referrer).hostname === window.location.hostname;
-        } catch {
-          return false;
-        }
-      })();
-
-    if (sameHost && window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
-    }
+    onBack(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
   };
 
   useEffect(() => {

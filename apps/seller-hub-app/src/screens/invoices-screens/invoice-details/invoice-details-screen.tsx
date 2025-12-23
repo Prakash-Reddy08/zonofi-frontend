@@ -5,6 +5,7 @@ import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   BottomModal,
+  handleShare,
   InvoiceActions,
   InvoiceDetailsScreenContent,
   SELLER_WEBAPP_ROUTES,
@@ -26,6 +27,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
   const { invoiceId } = useParams();
 
   const {
+    invoiceDocBlob,
     handleInvoiceDownload,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
@@ -64,6 +66,14 @@ export const InvoiceDetailsScreen: React.FC = () => {
               <InvoiceActions
                 onInvoicePress={onInvoicePress}
                 onPaymentRequest={onPaymentRequest}
+                onShareInvoice={() => {
+                  if (invoiceDocBlob) {
+                    handleShare(
+                      invoiceDocBlob,
+                      `invoice_}${invoiceId}_${Date.now().toString()}.pdf`
+                    );
+                  }
+                }}
               />
             ),
           },

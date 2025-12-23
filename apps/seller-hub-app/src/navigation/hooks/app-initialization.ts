@@ -27,7 +27,11 @@ import {
   getWorkspace,
   logOut,
 } from '@zonofi/zono-money-store';
-import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
+import {
+  CatalogueView,
+  defaultDateRangeValue,
+  SESSION,
+} from '@zonofi/seller-hub';
 import { useFirebasePushNotifications } from './firebase-push-notifications';
 import {
   i18nService,
@@ -65,6 +69,35 @@ export const useAppInitialization = () => {
 
   // Initialize Firebase Push Notifications
   useFirebasePushNotifications();
+
+  // ---------- STEP 0: ENTRY SOURCE (ONE-SHOT) ----------
+
+  useEffect(() => {
+    // Already initialized → do nothing
+    if (sessionStorage.getItem(SESSION.ENTRY_SOURCE_KEY)) return;
+
+    const source = searchParams.get('source');
+    const isExternal = source === 'external';
+
+    sessionStorage.setItem(
+      SESSION.ENTRY_SOURCE_KEY,
+      isExternal ? 'external' : 'internal'
+    );
+
+    // Clean URL (important!)
+    if (source) {
+      const params = new URLSearchParams(searchParams);
+      params.delete('source');
+
+      navigate(
+        {
+          pathname: location.pathname,
+          search: params.toString(),
+        },
+        { replace: true }
+      );
+    }
+  }, [searchParams, navigate, location.pathname]);
 
   // ---------- STEP 1: URL AUTH CONTEXT (ONE-SHOT) ----------
 
