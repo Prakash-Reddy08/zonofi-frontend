@@ -34,15 +34,12 @@ import {
   updateCheckInInfo,
   updateCustomerInfo,
   Address,
-  getOfflineTripEvents,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
   defaultDateRangeValue,
-  useNetworkContext,
-  useSyncOfflineCheckEvents,
+  hydrateOfflineQueue,
 } from '@zonofi/seller-hub';
-// import { useFirebasePushNotifications } from './firebase-push-notifications';
 import {
   i18nService,
   SupportedCurrency,
@@ -56,9 +53,6 @@ export const useAppInitialization = () => {
   const workspace = workspaceDetails?.id ?? '';
   const userData = useAppSelector(getUserData);
   const { inviteId: teamMemberId = '' } = userData;
-  const offlineTripEvents = useAppSelector(getOfflineTripEvents);
-  const { networkStatus: isOnline } = useNetworkContext();
-  const { sync } = useSyncOfflineCheckEvents();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -73,9 +67,6 @@ export const useAppInitialization = () => {
   const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
     useState(false);
   const originalUrlPath = useRef<string | null>(null);
-
-  // Initialize Firebase Push Notifications
-  // useFirebasePushNotifications();
 
   // Extract query parameters
   const queryParams = {
@@ -317,10 +308,8 @@ export const useAppInitialization = () => {
   }, [workspace]);
 
   useEffect(() => {
-    if (isOnline && offlineTripEvents.length > 0) {
-      sync(offlineTripEvents);
-    }
-  }, [isOnline, offlineTripEvents]);
+    hydrateOfflineQueue();
+  }, []);
 
   return {
     isLoading:

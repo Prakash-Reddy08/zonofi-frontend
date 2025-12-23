@@ -81,13 +81,15 @@ export const LedgerCustomerScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateLedgerCreditLimit(item?.creditLimit));
-    dispatch(updateLedgerLastUpdatedDate(item?.lastUpdatedDate));
     dispatch(
       updateSelectedCustomerDetails({
         id: item?.inviteId,
         name: item?.customerName ?? '',
       })
     );
+    if (item?.lastUpdatedDate !== 'N/A') {
+      dispatch(updateLedgerLastUpdatedDate(item?.lastUpdatedDate));
+    }
     navigate(`${location.pathname}/${item?.inviteId}`);
   };
 

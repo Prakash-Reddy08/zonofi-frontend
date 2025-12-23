@@ -260,7 +260,13 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       cancelOrderRes,
-      () => navigate(-1),
+      () => {
+        if (new URL(document.referrer).hostname === window.location.hostname) {
+          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+        } else {
+          navigate(-1);
+        }
+      },
       'Order Cancelled Successfully',
       'Order Cancellation Failed'
     );
@@ -269,7 +275,13 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       approvePoResponse,
-      () => navigate(-1),
+      () => {
+        if (new URL(document.referrer).hostname === window.location.hostname) {
+          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+        } else {
+          navigate(-1);
+        }
+      },
       'Order Acknowledged Successfully',
       'Order Acknowledging Failed'
     );
@@ -278,7 +290,13 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       checkoutApiResponse,
-      () => navigate(-1),
+      () => {
+        if (new URL(document.referrer).hostname === window.location.hostname) {
+          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
+        } else {
+          navigate(-1);
+        }
+      },
       'Order Placed Successfully',
       'Order Placing Failed'
     );

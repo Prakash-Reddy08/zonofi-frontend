@@ -56,6 +56,7 @@ import { CustomerProfileOrderDetailsScreen } from '../screens/customer-profile-t
 import { CustomerProfilePaymentDetailsScreen } from '../screens/customer-profile-transaction-screens/customer-profile-payment-details-screen';
 import { CustomerProfilePaymentScreen } from '../screens/customer-profile-transaction-screens/customer-profile-payment-screen';
 import { CustomerProfileDispatchNoteScreen } from '../screens/customer-profile-transaction-screens/customer-profile-dispatch-note-screen';
+import { SyncActivityScreen } from '../screens/sync-screen/sync-activity-screen';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -323,6 +324,10 @@ export const AppNavigator: React.FC = () => {
               element={<FieldOpsPreviewLedgerScreen />}
             />
 
+            <Route
+              path={FIELD_OPS_ROUTES.SYNC}
+              element={<SyncActivityScreen />}
+            />
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
           </>

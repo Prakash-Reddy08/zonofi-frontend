@@ -24,7 +24,7 @@ export const LedgerRowContent: React.FC<LedgerRowProps> = ({
           <span className="ledger-view-content-row-ledger-info-text">
             {paymentId} •{' '}
             <span className="ledger-view-content-row-ledger-info-text">
-              {TransactionTypes[status as keyof typeof TransactionTypes]}
+              {status}
             </span>
           </span>
         )}

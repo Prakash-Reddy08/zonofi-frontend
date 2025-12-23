@@ -1,14 +1,17 @@
 import { useState, useCallback, useEffect } from 'react';
-import { TransactionTypeEnum, TxnRow, TransactionType } from './interface';
+import { TxnRow, TransactionType } from './interface';
 import {
   dispatch,
   getWorkspaceId,
   MultiToastType,
+  TransactionTypeEnum,
   updateActionToastData,
   useAppSelector,
+  useDeleteTransactionTypeMapMutation,
   useLazyGetTransactionTypeMapQuery,
   useUpdateWorkspaceTransactionTypeMapMutation,
 } from '@zonofi/seller-rtk-store';
+import { boolean } from 'zod';
 
 const EMPTY_ROW = (): TxnRow => ({
   id: '',
@@ -89,11 +92,17 @@ export const useLedgerSettingsDrawer = () => {
   const [viewRows, setViewRows] = useState<TxnRow[]>([]);
   const [editRows, setEditRows] = useState<TxnRow[]>([]);
   const [mode, setMode] = useState<'view' | 'edit'>('view');
+  const [deleteTransactionType, setDeleteTransactionType] = useState<{
+    openDialog: boolean;
+    transactionTypeId: string;
+  }>({ openDialog: false, transactionTypeId: '' });
 
   const [getTransactionTypeMapReq, getTransactionTypeMapRes] =
     useLazyGetTransactionTypeMapQuery();
   const [updateWorkspaceTransactionTypeReq, updateWorkspaceTransactionTypeRes] =
     useUpdateWorkspaceTransactionTypeMapMutation();
+  const [deleteWorkspaceTransactionTypeReq, deleteWorkspaceTransactionTypeRes] =
+    useDeleteTransactionTypeMapMutation();
 
   const viewRowMap = new Map<string, TxnRow>();
 
@@ -101,8 +110,8 @@ export const useLedgerSettingsDrawer = () => {
     setEditRows((prev) => [...prev, EMPTY_ROW()]);
   };
 
-  const deleteRow = (rowId: string) => {
-    setEditRows((prev) => prev.filter((r) => r.rowId !== rowId));
+  const deleteRow = (id: string) => {
+    setDeleteTransactionType({ openDialog: true, transactionTypeId: id });
   };
 
   const updateRow = <K extends keyof TxnRow>(
@@ -194,13 +203,30 @@ export const useLedgerSettingsDrawer = () => {
       body: {
         transactionTypes: changedRows.map((txnRow) => ({
           ...(txnRow.id ? { id: txnRow.id } : {}),
-          erpTransactionType: txnRow.type,
-          externalDescription: txnRow.displayName,
-          transactionType: txnRow.code,
+          erpTransactionType: txnRow.code || '',
+          externalDescription: txnRow.displayName || '',
+          transactionType: txnRow.type,
           workspaceId,
         })),
       },
     });
+  };
+
+  const onDeleteTransactionType = (transactiontypeId: string) => {
+    const id = viewRows.find((row) => row.rowId === transactiontypeId)?.id;
+    if (viewRows.find((row) => row.id === id)) {
+      deleteWorkspaceTransactionTypeReq({
+        workspaceId: workspaceId,
+        transactionTypeId: id || '',
+      });
+    } else {
+      setEditRows((prev) => prev.filter((r) => r.rowId !== transactiontypeId));
+      setDeleteTransactionType({ openDialog: false, transactionTypeId: '' });
+    }
+  };
+
+  const cancelDeleteTransactionType = () => {
+    setDeleteTransactionType({ openDialog: false, transactionTypeId: '' });
   };
 
   useEffect(() => {
@@ -234,31 +260,44 @@ export const useLedgerSettingsDrawer = () => {
   useEffect(() => {
     if (getTransactionTypeMapRes?.isSuccess) {
       const rows = getTransactionTypeMapRes?.data?.data?.map((row) => {
+        const txnMeta = transactionTypes?.find(
+          (item) => item?.type === row?.transactionType
+        );
         return {
-          id: row?.id,
+          id: row?.id ?? '',
           rowId: crypto.randomUUID(),
-          type: row?.erpTransactionType,
-          txnType: transactionTypes?.find(
-            (item) => item?.type === row?.erpTransactionType
-          )?.txnType,
-          name: '',
-          description: '',
-          displayName: row?.externalDescription,
-          code: row?.transactionType,
+          type: row?.transactionType ?? null,
+          txnType: txnMeta?.txnType ?? null,
+          name: txnMeta?.name ?? '',
+          description: txnMeta?.description ?? '',
+          displayName: row?.externalDescription ?? '',
+          code: row?.erpTransactionType ?? '',
           canBeEdited: true,
           hasDuplicate: false,
         };
       });
-      setViewRows(rows);
+      setViewRows(rows ?? []);
     }
   }, [getTransactionTypeMapRes]);
+
+  useEffect(() => {
+    if (deleteWorkspaceTransactionTypeRes?.isSuccess) {
+      setEditRows((prev) =>
+        prev.filter((r) => r.rowId !== deleteTransactionType.transactionTypeId)
+      );
+      setDeleteTransactionType({ openDialog: false, transactionTypeId: '' });
+    }
+  }, [deleteWorkspaceTransactionTypeRes]);
 
   return {
     addRow,
     cancelEdit,
+    cancelDeleteTransactionType,
     deleteRow,
+    deleteTransactionType,
     enterEditMode,
     mode,
+    onDeleteTransactionType,
     onSaveSettings,
     setMode,
     transactionTypes,

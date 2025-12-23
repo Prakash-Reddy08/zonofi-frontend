@@ -36,6 +36,12 @@ import {
   DeleteInvoiceReminderReq,
   GetInvoiceRemindersReq,
   DeleteInvoiceReminderRes,
+  GetTransactionTypeMapResponse,
+  GetTransactionTypeMapRequest,
+  WorkspaceTransactionTypeMapResponse,
+  WorkspaceTransactionTypeMapRequest,
+  DeleteTransactionTypeMapResponse,
+  DeleteTransactionTypeMapRequest,
 } from './model';
 import {
   addAccountDetails,
@@ -496,7 +502,10 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    updateWorkspaceTransactionTypeMap: builder.mutation<any, any>({
+    updateWorkspaceTransactionTypeMap: builder.mutation<
+      WorkspaceTransactionTypeMapResponse,
+      WorkspaceTransactionTypeMapRequest
+    >({
       query(args) {
         return {
           url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}`,
@@ -505,11 +514,25 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    getTransactionTypeMap: builder.query<any, any>({
+    getTransactionTypeMap: builder.query<
+      GetTransactionTypeMapResponse,
+      GetTransactionTypeMapRequest
+    >({
       query(args) {
         return {
-          url: `/invoiceservice//workspace-transaction-type-map/${args.workspaceId}`,
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}`,
           method: 'GET',
+        };
+      },
+    }),
+    deleteTransactionTypeMap: builder.mutation<
+      DeleteTransactionTypeMapResponse,
+      DeleteTransactionTypeMapRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}/${args.transactionTypeId}`,
+          method: 'DELETE',
         };
       },
     }),
@@ -545,4 +568,5 @@ export const {
   useLazyDeleteInvoiceReminderQuery,
   useUpdateWorkspaceTransactionTypeMapMutation,
   useLazyGetTransactionTypeMapQuery,
+  useDeleteTransactionTypeMapMutation,
 } = invoiceApi;

@@ -1,14 +1,14 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable prefer-const */
 import {
   ErrorVariants,
   Line,
+  OfflineTaskType,
   ProductCardVariant,
   ProductVariant,
   addBulkItemsToCart,
   clearCartByCustomer,
   dispatch,
   getCartByCustomer,
+  getCurrentCustomer,
   getWorkspaceId,
   removeItemFromCart,
   showToast,
@@ -26,10 +26,12 @@ import { useEffect, useMemo } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNetworkContext } from '../../network';
 import { CartSyncAndCheckout } from '../cart-footer-button/cart-sync-and-checkout';
+import { addTaskToQueue } from '@zonofi/seller-hub/queue/offline';
 
 export const OfflineCartScreenContent: React.FC = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
+  const currentCustomer = useAppSelector(getCurrentCustomer);
 
   const { networkStatus } = useNetworkContext();
 
@@ -105,7 +107,7 @@ export const OfflineCartScreenContent: React.FC = () => {
     [cartData]
   );
 
-  const onClickSync = () => {
+  const onClickSync = async () => {
     let lines: Line[] =
       cartData?.lines?.map((i) => {
         return {
@@ -122,6 +124,11 @@ export const OfflineCartScreenContent: React.FC = () => {
           lines: lines,
         });
     }
+    await addTaskToQueue({
+      type: OfflineTaskType.PLACE_ORDER,
+      customer: currentCustomer,
+      payload: { itemsSynced: true },
+    });
   };
 
   const onClickCheckout = () => {
