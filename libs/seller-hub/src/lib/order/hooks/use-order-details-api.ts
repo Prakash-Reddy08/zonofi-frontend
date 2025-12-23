@@ -257,16 +257,29 @@ export const useOrderDetailsApi = ({
     });
   }, [editRemoveOrderResponse]);
 
+  const goBack = () => {
+    const referrer = document.referrer;
+    const sameHost =
+      referrer &&
+      (() => {
+        try {
+          return new URL(referrer).hostname === window.location.hostname;
+        } catch {
+          return false;
+        }
+      })();
+
+    if (sameHost && window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+    }
+  };
+
   useEffect(() => {
     processBasicApiResponse(
       cancelOrderRes,
-      () => {
-        if (new URL(document.referrer).hostname === window.location.hostname) {
-          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-        } else {
-          navigate(-1);
-        }
-      },
+      goBack,
       'Order Cancelled Successfully',
       'Order Cancellation Failed'
     );
@@ -275,13 +288,7 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       approvePoResponse,
-      () => {
-        if (new URL(document.referrer).hostname === window.location.hostname) {
-          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-        } else {
-          navigate(-1);
-        }
-      },
+      goBack,
       'Order Acknowledged Successfully',
       'Order Acknowledging Failed'
     );
@@ -290,13 +297,7 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       checkoutApiResponse,
-      () => {
-        if (new URL(document.referrer).hostname === window.location.hostname) {
-          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-        } else {
-          navigate(-1);
-        }
-      },
+      goBack,
       'Order Placed Successfully',
       'Order Placing Failed'
     );
