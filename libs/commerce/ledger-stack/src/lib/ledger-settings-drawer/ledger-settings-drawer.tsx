@@ -85,7 +85,7 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
         <div className="ledger-settings-drawer-body">
           <div className="ledger-settings-drawer-body-info">
             <span className="ledger-settings-drawer-body-info-text primary-font-regular">
-              Map your ledger transaction types with out transaction types.
+              Map your ledger transaction types with Zotok transaction types.
             </span>
             <div className="ledger-settings-drawer-body-info-txn">
               <span className="txn primary-font-regular">

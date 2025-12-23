@@ -40,7 +40,7 @@ export const ledgerApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           const { data } = response;
-          const typeArray = data?.erpTransactionTypes?.map((type) => ({
+          const typeArray = data?.transactionTypes?.map((type) => ({
             id: type,
             value:
               DocumentTypeDisplay[type as keyof typeof DocumentTypeDisplay],
