@@ -1,0 +1,534 @@
+import React from 'react';
+import './turnover-customer-details.scss';
+
+import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+
+import {
+  TurnOverCustomerInvoice,
+  TurnOverCustomerInvoiceStatus,
+  TurnOverCustomerScheme,
+  TurnOverCustomerSchemeStatus,
+  useTurnoverCustomerDetails,
+} from './hooks/use-turnover-customer-details';
+import { turnoverCustomerSchemesConfig } from './configs/turnover-customer-schemes';
+import { turnoverCustomerInvoicesConfig } from './configs/turnover-customer-invoices';
+
+const getSchemeStatusTagClass = (status: TurnOverCustomerSchemeStatus) => {
+  switch (status) {
+    case 'Active':
+      return 'turnover-customer-details-scheme-status turnover-customer-details-scheme-status--active';
+    case 'Expired':
+      return 'turnover-customer-details-scheme-status turnover-customer-details-scheme-status--expired';
+    case 'Upcoming':
+    default:
+      return 'turnover-customer-details-scheme-status turnover-customer-details-scheme-status--upcoming';
+  }
+};
+
+const getInvoiceStatusTagClass = (status: TurnOverCustomerInvoiceStatus) => {
+  switch (status) {
+    case 'Approved':
+      return 'turnover-customer-details-invoice-status turnover-customer-details-invoice-status--approved';
+    case 'Rejected':
+      return 'turnover-customer-details-invoice-status turnover-customer-details-invoice-status--rejected';
+    case 'Duplicate':
+      return 'turnover-customer-details-invoice-status turnover-customer-details-invoice-status--duplicate';
+    case 'Pending':
+    default:
+      return 'turnover-customer-details-invoice-status turnover-customer-details-invoice-status--pending';
+  }
+};
+
+const getSlabRingClass = (
+  slabName: TurnOverCustomerScheme['slab']['slabName']
+) => {
+  if (slabName === 'Slab 2')
+    return 'turnover-customer-details-slab-ring--slab2';
+  if (slabName === 'Slab 3')
+    return 'turnover-customer-details-slab-ring--slab3';
+  return 'turnover-customer-details-slab-ring--slab1';
+};
+
+export const TurnoverCustomerDetails: React.FC = () => {
+  const {
+    customerSummaryDetails,
+    selectedTab,
+    handleTabChange,
+    invoiceFilter,
+    setInvoiceFilter,
+    openCalender,
+    setOpenCalender,
+    dateRange,
+    setDateRange,
+    pageNo,
+    setPageNo,
+    pageSize,
+    onSelectPageSize,
+    totalCount,
+    lastPage,
+    startRecord,
+    endRecord,
+    paginatedList,
+    handleKeyEnter,
+    onClearSearch,
+  } = useTurnoverCustomerDetails();
+
+  const columns = useReactTableCell(
+    (selectedTab === 'schemes'
+      ? (turnoverCustomerSchemesConfig as any)
+      : (turnoverCustomerInvoicesConfig as any)) as any
+  );
+
+  const getSchemesTableData = (schemes: TurnOverCustomerScheme[]) => {
+    return schemes.map((scheme) => {
+      const progress = Math.min(
+        100,
+        Math.round(
+          (scheme.contributionAmount / (scheme.slab.slabTargetAmount || 1)) *
+            100
+        )
+      );
+
+      return {
+        id: scheme.id,
+        schemeNameCode: (
+          <div className="turnover-customer-details-scheme-name">
+            <GetString
+              text={scheme.schemeName}
+              fontSize="14px"
+              fontColor="#32A7E8"
+            />
+            <GetString
+              text={scheme.schemeCode}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        ),
+        schemeValidity: (
+          <div className="turnover-customer-details-scheme-validity">
+            <GetString text={scheme.startDate} fontSize="14px" />
+            <GetString
+              text={`to ${scheme.endDate} ${scheme.durationLabel}`}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        ),
+        status: (
+          <span className={getSchemeStatusTagClass(scheme.status)}>
+            <span className="primary-font-regular" style={{ fontSize: '12px' }}>
+              {scheme.status}
+            </span>
+          </span>
+        ),
+        totalInvoices: String(scheme.totalInvoices),
+        totalInvoicesAmount: getFormattedAmount(scheme.totalInvoicesAmount),
+        contributionSKUs: String(scheme.contributionSKUs),
+        contributionAmount: getFormattedAmount(scheme.contributionAmount),
+        slab: (
+          <div className="turnover-customer-details-slab-cell">
+            <div
+              className={`turnover-customer-details-slab-ring ${getSlabRingClass(
+                scheme.slab.slabName
+              )}`}
+              style={
+                {
+                  ['--turnover-customer-details-progress' as any]: `${progress}%`,
+                } as React.CSSProperties
+              }
+            >
+              <div className="turnover-customer-details-slab-ring-inner" />
+            </div>
+          </div>
+        ),
+        action: (
+          <button
+            type="button"
+            className="turnover-customer-details-action-link"
+          >
+            <GetString
+              text={scheme.actionLabel}
+              fontSize="14px"
+              fontStyle="semibold"
+              fontColor="#32A7E8"
+            />
+          </button>
+        ),
+      };
+    });
+  };
+
+  const getInvoicesTableData = (invoices: TurnOverCustomerInvoice[]) => {
+    return invoices.map((inv) => {
+      const miniTagClass =
+        inv.appliedScheme.status === 'Expired'
+          ? 'turnover-customer-details-mini-tag turnover-customer-details-mini-tag--expired'
+          : 'turnover-customer-details-mini-tag turnover-customer-details-mini-tag--active';
+
+      return {
+        id: inv.id,
+        invoiceNumber: (
+          <div>
+            <GetString
+              text={inv.invoiceNumber}
+              fontSize="14px"
+              fontColor="#32A7E8"
+            />
+            <GetString
+              text={inv.invoiceDate}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        ),
+        status: (
+          <span className={getInvoiceStatusTagClass(inv.status)}>
+            <span className="primary-font-regular" style={{ fontSize: '12px' }}>
+              {inv.status}
+            </span>
+          </span>
+        ),
+        appliedScheme: (
+          <div className="turnover-customer-details-applied-scheme">
+            <div className="turnover-customer-details-applied-scheme-name">
+              <GetString text={inv.appliedScheme.schemeName} fontSize="14px" />
+              <GetString
+                text={inv.appliedScheme.schemeCode}
+                fontSize="12px"
+                fontColor="#8C8C8C"
+              />
+            </div>
+            <span className={miniTagClass}>{inv.appliedScheme.status}</span>
+          </div>
+        ),
+        invoiceSKUs: String(inv.invoiceSKUs),
+        invoiceAmount: getFormattedAmount(inv.invoiceAmount),
+        contributionSKUs: String(inv.contributionSKUs),
+        contributionAmount: getFormattedAmount(inv.contributionAmount),
+        submittedBy: (
+          <div className="turnover-customer-details-submitted-by">
+            <GetString text={inv.submittedBy.name} fontSize="14px" />
+            <GetString
+              text={inv.submittedBy.date}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        ),
+        action: <KebabMenu options={[]} />,
+      };
+    });
+  };
+
+  const tableData =
+    selectedTab === 'schemes'
+      ? getSchemesTableData(paginatedList as TurnOverCustomerScheme[])
+      : getInvoicesTableData(paginatedList as TurnOverCustomerInvoice[]);
+
+  const headerHeading =
+    selectedTab === 'schemes'
+      ? `Applied Schemes(${customerSummaryDetails.kpis.totalSchemes})`
+      : '';
+
+  return (
+    <div className="turnover-customer-details">
+      <div className="turnover-customer-details-header">
+        <div className="turnover-customer-details-header-left">
+          <button
+            type="button"
+            className="turnover-customer-details-back-btn"
+            onClick={() => window.history.back()}
+          >
+            <img
+              src={SHARED_SVGS.LeftArrow}
+              className="turnover-customer-details-back-icon"
+              alt=""
+            />
+          </button>
+
+          <div className="turnover-customer-details-header-title">
+            <div className="turnover-customer-details-title-row">
+              <GetString
+                text={customerSummaryDetails.customerName}
+                fontSize="18px"
+                fontStyle="semibold"
+              />
+            </div>
+
+            <div className="turnover-customer-details-subtitle-row">
+              <GetString
+                text={`${customerSummaryDetails.contactName} • ${customerSummaryDetails.customerCode}`}
+                fontSize="12px"
+                fontStyle="regular"
+                fontColor="#8C8C8C"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="turnover-customer-details-summary-card">
+        <div className="turnover-customer-details-kpi-row">
+          <div className="turnover-customer-details-kpi">
+            <GetString
+              text="Total Schemes"
+              fontSize="12px"
+              fontStyle="regular"
+              fontColor="#8C8C8C"
+            />
+            <GetString
+              text={String(customerSummaryDetails.kpis.totalSchemes)}
+              fontSize="20px"
+              fontStyle="semibold"
+            />
+          </div>
+          <div className="turnover-customer-details-kpi">
+            <GetString
+              text="Total Invoices"
+              fontSize="12px"
+              fontStyle="regular"
+              fontColor="#8C8C8C"
+            />
+            <GetString
+              text={String(customerSummaryDetails.kpis.totalInvoices)}
+              fontSize="20px"
+              fontStyle="semibold"
+            />
+          </div>
+          <div className="turnover-customer-details-kpi">
+            <GetString
+              text="Total Invoices Amount"
+              fontSize="12px"
+              fontStyle="regular"
+              fontColor="#8C8C8C"
+            />
+            <GetString
+              text={getFormattedAmount(
+                customerSummaryDetails.kpis.totalInvoicesAmount
+              )}
+              fontSize="20px"
+              fontStyle="semibold"
+            />
+          </div>
+          <div className="turnover-customer-details-kpi">
+            <GetString
+              text="Our Products Amount"
+              fontSize="12px"
+              fontStyle="regular"
+              fontColor="#8C8C8C"
+            />
+            <GetString
+              text={getFormattedAmount(
+                customerSummaryDetails.kpis.ourProductsAmount
+              )}
+              fontSize="20px"
+              fontStyle="semibold"
+            />
+          </div>
+          <div className="turnover-customer-details-kpi">
+            <GetString
+              text="Contribution SKUs"
+              fontSize="12px"
+              fontStyle="regular"
+              fontColor="#8C8C8C"
+            />
+            <GetString
+              text={String(customerSummaryDetails.kpis.contributionSKUs)}
+              fontSize="20px"
+              fontStyle="semibold"
+            />
+          </div>
+          <div className="turnover-customer-details-kpi">
+            <GetString
+              text="Contribution Amount"
+              fontSize="12px"
+              fontStyle="regular"
+              fontColor="#8C8C8C"
+            />
+            <GetString
+              text={getFormattedAmount(
+                customerSummaryDetails.kpis.contributionAmount
+              )}
+              fontSize="20px"
+              fontStyle="semibold"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="turnover-customer-details-tabs-row">
+        <button
+          type="button"
+          className={`turnover-customer-details-tab ${
+            selectedTab === 'schemes'
+              ? 'turnover-customer-details-tab--active'
+              : ''
+          }`}
+          onClick={() => handleTabChange('schemes')}
+        >
+          <GetString text="Schemes" fontSize="14px" fontStyle="semibold" />
+        </button>
+        <button
+          type="button"
+          className={`turnover-customer-details-tab ${
+            selectedTab === 'invoices'
+              ? 'turnover-customer-details-tab--active'
+              : ''
+          }`}
+          onClick={() => handleTabChange('invoices')}
+        >
+          <GetString text="Invoices" fontSize="14px" fontStyle="semibold" />
+        </button>
+      </div>
+
+      <div className="turnover-customer-details-table-card">
+        <div className="turnover-customer-details-table-header">
+          <CustomHeader
+            left={selectedTab === 'schemes' ? ['heading'] : ['other']}
+            right={['search', 'filter', 'calendar', 'break', 'pagination']}
+            heading={{
+              text: headerHeading,
+              fontSize: 14,
+            }}
+            extraJSXElements={
+              selectedTab === 'invoices'
+                ? [
+                    <div
+                      key="invoice-filters"
+                      className="turnover-customer-details-invoice-filters"
+                    >
+                      <button
+                        type="button"
+                        className={`turnover-customer-details-chip ${
+                          invoiceFilter === 'all'
+                            ? 'turnover-customer-details-chip--active'
+                            : ''
+                        }`}
+                        onClick={() => setInvoiceFilter('all')}
+                      >
+                        <GetString
+                          text="All"
+                          fontSize="14px"
+                          fontStyle="semibold"
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        className={`turnover-customer-details-chip ${
+                          invoiceFilter === 'pending'
+                            ? 'turnover-customer-details-chip--active'
+                            : ''
+                        }`}
+                        onClick={() => setInvoiceFilter('pending')}
+                      >
+                        <GetString
+                          text="Pending Invoices"
+                          fontSize="14px"
+                          fontStyle="semibold"
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        className={`turnover-customer-details-chip ${
+                          invoiceFilter === 'approved'
+                            ? 'turnover-customer-details-chip--active'
+                            : ''
+                        }`}
+                        onClick={() => setInvoiceFilter('approved')}
+                      >
+                        <GetString
+                          text="Approved"
+                          fontSize="14px"
+                          fontStyle="semibold"
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        className={`turnover-customer-details-chip ${
+                          invoiceFilter === 'rejected'
+                            ? 'turnover-customer-details-chip--active'
+                            : ''
+                        }`}
+                        onClick={() => setInvoiceFilter('rejected')}
+                      >
+                        <GetString
+                          text="Rejected"
+                          fontSize="14px"
+                          fontStyle="semibold"
+                        />
+                      </button>
+                    </div>,
+                  ]
+                : []
+            }
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: () => <div />,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: false,
+              showEnterIcon: true,
+              placeholderText:
+                selectedTab === 'schemes'
+                  ? 'Search by Scheme Name'
+                  : 'Search by Invoice Number',
+              searchActiveScreen:
+                selectedTab === 'schemes'
+                  ? 'turnover-customer-details-schemes'
+                  : 'turnover-customer-details-invoices',
+            }}
+            SiftScreenType={SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS}
+            filter={{
+              listInputItemOptions: [],
+            }}
+            calendar={{
+              dateSelectionRange: {
+                startDate: dateRange.startDate,
+                endDate: dateRange.endDate,
+              },
+              setDateSelectionRange: (val) => setDateRange(val),
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            pagination={{
+              startRecord,
+              endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo,
+              lastPage,
+              setPageSize: onSelectPageSize,
+              pageSize,
+            }}
+            customHeaderStyles={{
+              paddingLeft: 0,
+              paddingRight: 0,
+            }}
+          />
+        </div>
+
+        <div className="turnover-customer-details-table-wrapper">
+          <AllInclusiveTable
+            columns={columns}
+            data={tableData || []}
+            overrideCellWidth={true}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+              fontColor: '#595959',
+            }}
+            wrapperClassName="fixActionColumn turnover-customer-details-table"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

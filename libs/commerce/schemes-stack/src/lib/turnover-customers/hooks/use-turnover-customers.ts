@@ -1,5 +1,7 @@
 import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import { CFA_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export type TurnOverCustomerListItem = {
   id: string;
@@ -130,6 +132,8 @@ export const useTurnoverCustomers = () => {
   const searchText = useAppSelector(getSearchKey) || '';
   const [appliedSearch, setAppliedSearch] = useState('');
 
+  const navigate = useNavigate();
+
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -173,7 +177,9 @@ export const useTurnoverCustomers = () => {
   };
 
   const onViewCustomer = (_customerId: string) => {
-    // Intentionally left as a no-op for now (dummy screen).
+    navigate(
+      CFA_COMMERCE_ROUTES_VARIABLES.TURNOVER_CUSTOMERS_DETAILS(_customerId)
+    );
   };
 
   return {
