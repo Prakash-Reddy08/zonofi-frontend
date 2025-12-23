@@ -206,7 +206,7 @@ export const LedgerScreen: React.FC = () => {
     const getFilters = (additional: any) =>
       getSelectedIds(ListInputItemOptions.ledgerTransactionType)?.length > 0
         ? JSON.stringify({
-            transactionType: getSelectedIds(
+            erpTransactionType: getSelectedIds(
               ListInputItemOptions.ledgerTransactionType
             ),
           })
