@@ -38,7 +38,7 @@ import {
 /**
  * App Initialization – Step-based flow
  *
- * STEP 1: Handle URL-based auth context (token, ids)
+ * STEP 1: One-shot URL-based auth (token, ids)
  * STEP 2: Resolve workspace & permissions
  * STEP 3: Cleanup auth query params
  * STEP 4: Global side-effects (orientation, unload, i18n)
@@ -59,13 +59,14 @@ export const useAppInitialization = () => {
   const [getConfigAPI] = useGetConfigDetailsMutation();
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
 
-  const [shouldCleanupParams, setShouldCleanupParams] = useState(false);
   const originalUrlPath = useRef<string | null>(null);
+  const handledUrlTokenRef = useRef<string | null>(null);
+  const [shouldCleanupParams, setShouldCleanupParams] = useState(false);
 
   // Initialize Firebase Push Notifications
   useFirebasePushNotifications();
 
-  // ---------- STEP 1: URL AUTH CONTEXT ----------
+  // ---------- STEP 1: URL AUTH CONTEXT (ONE-SHOT) ----------
 
   const queryContext = {
     token: searchParams.get('token'),
@@ -77,9 +78,11 @@ export const useAppInitialization = () => {
   useEffect(() => {
     if (!queryContext.token) return;
 
-    if (!originalUrlPath.current) {
-      originalUrlPath.current = location.pathname;
-    }
+    // Prevent re-processing same URL token
+    if (handledUrlTokenRef.current === queryContext.token) return;
+    handledUrlTokenRef.current = queryContext.token;
+
+    originalUrlPath.current = location.pathname;
 
     dispatch(logOut());
     dispatch(OnGuestUserAuthenticated(queryContext.token));
@@ -95,6 +98,15 @@ export const useAppInitialization = () => {
       dispatch(updateCustomerId(queryContext.customerId));
     }
   }, [queryContext.teamMemberId, queryContext.customerId]);
+
+  // ---------- RESET URL-AUTH STATE ON LOGOUT / TOKEN LOSS ----------
+
+  useEffect(() => {
+    if (!token) {
+      handledUrlTokenRef.current = null;
+      setShouldCleanupParams(false);
+    }
+  }, [token]);
 
   // ---------- STEP 2: WORKSPACE RESOLUTION ----------
 
@@ -122,7 +134,7 @@ export const useAppInitialization = () => {
         )
       );
     } catch (err) {
-      console.error('Failed to fetch config', err);
+      console.error('Failed to fetch catalog config', err);
     }
 
     try {
@@ -131,7 +143,7 @@ export const useAppInitialization = () => {
         dispatch(updateUserPermissions(permissions));
       }
     } catch (err) {
-      console.error('Failed to fetch permissions', err);
+      console.error('Failed to fetch user permissions', err);
     }
 
     dispatch(authenticate());
@@ -178,6 +190,7 @@ export const useAppInitialization = () => {
     const handleOrientationChange = () => {
       const raw =
         window.screen.orientation?.type || ScreenOrientationType.PORTRAIT;
+
       dispatch(
         updateScreenOrientation(
           raw.includes('landscape')
