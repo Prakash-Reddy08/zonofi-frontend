@@ -13,6 +13,7 @@ import {
   GetScheduleRequest,
   GetTripSummaryRequest,
   GetTripSummaryResponse,
+  NonPeriodicBeatPlanInfoResponse,
   RouteScheduleResponse,
 } from './field-ops-model';
 
@@ -123,6 +124,20 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getBeatPlanInfo: builder.query<
+      NonPeriodicBeatPlanInfoResponse,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `/hub/orgs/api/beat-plan/non-periodic-beat-plan`,
+          method: 'GET',
+          params: {
+            sellerWorkspaceId,
+          },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -135,4 +150,5 @@ export const {
   useGetFieldOpsCustomerProfileDetailsMutation,
   useAssignRouteToCustomerMutation,
   useCreateBeatPlanByCustomerMutation,
+  useLazyGetBeatPlanInfoQuery,
 } = FieldOpsApi;

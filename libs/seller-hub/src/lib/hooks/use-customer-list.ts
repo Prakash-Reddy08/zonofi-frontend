@@ -10,7 +10,9 @@ import {
   getWorkspaceId,
   updateHasDefaultCfas,
   updateHasDefaultDivisions,
+  updateNonPeriodicBeatPlanInfo,
   useAppSelector,
+  useLazyGetBeatPlanInfoQuery,
   useLazyGetCfaListQuery,
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
@@ -37,15 +39,24 @@ export const useCustomerList = () => {
   const { seller, waConfig } = inviteDetails || {};
   const clockInInfo = useAppSelector(getClockInInfo);
 
+  const [getBeatPlanInfoApi, beatPlanInfoResponse] =
+    useLazyGetBeatPlanInfoQuery();
+  const [fetchCFAsList] = useLazyGetCfaListQuery();
+  const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
   const [getCustomerFiltersApi] = useLazyGetCustomerFilterQuery();
-  const [fetchCFAsList] = useLazyGetCfaListQuery();
-  const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
 
   useEffect(() => {
     getCustomerFiltersApi({ sellerWorkspaceId });
+    getBeatPlanInfoApi({ sellerWorkspaceId });
   }, []);
+
+  useEffect(() => {
+    if (beatPlanInfoResponse.isSuccess && beatPlanInfoResponse.data?.id) {
+      dispatch(updateNonPeriodicBeatPlanInfo(beatPlanInfoResponse.data));
+    }
+  }, [beatPlanInfoResponse]);
 
   useEffect(() => {
     if (appType === APP_TYPE.FIELDS_OPS) {

@@ -371,3 +371,17 @@ export interface CreateBeatPlanByCustomerResponse {
   updatedDate: string;
   beatPlanScheduleCustomers: BeatPlanScheduleCustomer[];
 }
+
+export interface NonPeriodicBeatPlanInfoResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  planName: string;
+  workspaceId: string;
+  startDate: any;
+  endDate: any;
+  frequency: any;
+  beatType: string;
+  status: string;
+  isPeriodic: boolean;
+}
