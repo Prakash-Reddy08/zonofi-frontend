@@ -89,7 +89,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               <GetString
                 text={cust.customerName}
                 fontSize="14px"
-                fontStyle="semibold"
+                fontColor="#262626"
               />
               <GetString
                 text={cust.contactName}
@@ -189,6 +189,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
             customStyles={{
               borderTop: '1px solid #EEEFF2',
               borderBottom: '1px solid #EEEFF2',
+              fontColor: '#595959',
             }}
             wrapperClassName="fixActionColumn turnover-customers-table"
           />

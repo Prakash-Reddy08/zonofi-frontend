@@ -126,6 +126,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 text={cust.customerName}
                 fontSize="14px"
                 fontStyle="semibold"
+                fontColor="#595959"
               />
               <GetString
                 text={cust.contactName}
@@ -158,6 +159,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
               <GetString
                 text={cust.slab.slabName}
                 fontSize="14px"
+                fontColor="#595959"
                 fontStyle="semibold"
               />
               <GetString
@@ -187,10 +189,25 @@ export const TurnoverSchemeDetails: React.FC = () => {
     return invoices.map((inv) => {
       return {
         id: inv.id,
-        invoiceNumber: [inv.invoiceNumber, inv.invoiceDate],
+        invoiceNumber: (
+          <div>
+            <GetString
+              text={inv.invoiceNumber}
+              fontSize="14px"
+              fontColor="#32A7E8"
+            />
+            <GetString
+              text={inv.invoiceDate}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        ),
         status: (
           <span className={getStatusTagClass(inv.status)}>
-            <GetString text={inv.status} fontSize="12px" fontStyle="regular" />
+            <span className="primary-font-regular" style={{ fontSize: '12px' }}>
+              {inv.status}
+            </span>
           </span>
         ),
         seller: (
@@ -200,6 +217,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
               <GetString
                 text={inv.seller.name}
                 fontSize="14px"
+                fontColor="#595959"
                 fontStyle="semibold"
               />
               <GetString
@@ -522,6 +540,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
             customStyles={{
               borderTop: '1px solid #EEEFF2',
               borderBottom: '1px solid #EEEFF2',
+              fontColor: '#595959',
             }}
             wrapperClassName="fixActionColumn turnover-scheme-details-table"
           />

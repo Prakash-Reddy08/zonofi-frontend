@@ -440,6 +440,9 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                             modifiedRowIndices,
                             row.getVisibleCells().length
                           ),
+                          ...(customStyles?.fontColor
+                            ? { color: customStyles?.fontColor }
+                            : {}),
                           ...(restCellStyles || {}),
                           ...(backgroundColor && !evenRow
                             ? { backgroundColor }
