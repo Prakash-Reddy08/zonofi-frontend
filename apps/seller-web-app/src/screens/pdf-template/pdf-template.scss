@@ -83,7 +83,6 @@
     color: #8c8c8c;
     text-align: center;
     width: 100%;
-
   }
 
   &-list {
@@ -124,14 +123,20 @@
         transition: opacity 0.2s ease;
         margin-bottom: 10px;
       }
+      &:hover &-icon {
+        opacity: 1;
+        visibility: visible;
+      }
+      &-icon.active-id {
+        opacity: 1;
+        visibility: visible;
+      }
 
       &:hover {
         background: #ebf6fd; // hover bg (change as needed)
       }
 
-      &:hover &-icon {
-        display: block; // show icon during hover
-      }
+     
     }
   }
 }
@@ -163,7 +168,8 @@
   }
 }
 
-.default-template-container-list-each:hover .default-template-container-list-each-icon {
+.default-template-container-list-each:hover
+  .default-template-container-list-each-icon {
   opacity: 1;
 }
 
