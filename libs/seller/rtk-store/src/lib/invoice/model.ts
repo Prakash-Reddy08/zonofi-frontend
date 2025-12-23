@@ -1031,6 +1031,7 @@ export enum TransactionTypeEnum {
   PURCHASEINVOICE = 'PINV',
   JOURNALDEBIT = 'JDR',
   JOURNALCREDIT = 'JCR',
+  ADJUSTMENT = 'ADJ',
 }
 
 export interface TransactionType {
