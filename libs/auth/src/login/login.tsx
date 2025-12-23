@@ -215,7 +215,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   }}
                 />
                 {errorMessage && (
-                  <span className="error-message font-12-regular-red">
+                  <span className="error-message font-regular">
                     <img
                       src={SVGS.InputInfoError}
                       alt=""
