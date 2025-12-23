@@ -196,14 +196,7 @@ export const customerApi = zonoApi.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const {
-              customerSegment = [],
-              divisions = [],
-              routes = [],
-              cfa = [],
-              customerLifeCycleGroups = [],
-              dynamicSegment = [],
-            } = data || {};
+            const { divisions = [], cfa = [] } = data || {};
 
             const cfaValues: FilterValue[] = cfa?.map((item) => ({
               id: item?.id,
@@ -230,11 +223,14 @@ export const customerApi = zonoApi.injectEndpoints({
               };
             }
 
+            const filters = getTreeMappingFilters(data);
+
             dispatch(
               updateFiltersByRoute({
                 route: FilterRoute.Customer,
                 filter: {
                   listFilter,
+                  treeFilter: filters?.treeFilter,
                 },
               })
             );
