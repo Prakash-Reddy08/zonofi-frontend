@@ -1,4 +1,4 @@
-import { createRef, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CountryObject, i18nService } from '@zonofi/i18n';
 import {
   dispatch,
@@ -18,7 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { appendCountryCode } from '@zonofi/common/functions';
-import { AddCustomerModalGroupRef } from '../../../types';
+import { addCustomerModalGroupRef } from '../modals';
 
 const DEFAULT_FORM_DATA = {
   country: 'IN',
@@ -94,7 +94,6 @@ const addressDetails = [
   },
 ];
 
-export const addCustomerModalGroupRef = createRef<AddCustomerModalGroupRef>();
 export const useAddCustomer = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);

@@ -80,9 +80,10 @@ export const AssignBeatPlanScreen: React.FC = () => {
 
   const onCreateAndAssignBeatPlan = () => {
     dispatch(clearSelectedItemIds());
-    addCustomerModalGroupRef?.current?.openSuccessModal();
+    navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
+
     setTimeout(() => {
-      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
+      addCustomerModalGroupRef?.current?.openSuccessModal();
     }, 100);
   };
 
