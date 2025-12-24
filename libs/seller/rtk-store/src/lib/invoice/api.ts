@@ -42,6 +42,8 @@ import {
   WorkspaceTransactionTypeMapRequest,
   DeleteTransactionTypeMapResponse,
   DeleteTransactionTypeMapRequest,
+  ValidateTransactionTypeResponse,
+  ValidateTransactionTypeRequest,
 } from './model';
 import {
   addAccountDetails,
@@ -536,6 +538,19 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    validateTransactionTypeMap: builder.mutation<
+      ValidateTransactionTypeResponse,
+      ValidateTransactionTypeRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoice-serivce/workspace-transaction-type-map/validate/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -569,4 +584,5 @@ export const {
   useUpdateWorkspaceTransactionTypeMapMutation,
   useLazyGetTransactionTypeMapQuery,
   useDeleteTransactionTypeMapMutation,
+  useValidateTransactionTypeMapMutation,
 } = invoiceApi;

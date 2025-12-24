@@ -10,6 +10,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   CREATE_SCHEME_VIEW: '/admin/catalog/schemes/create',
   TURNOVER_SCHEMES_LIST: '/admin/turnover-schemes',
   TURNOVER_SCHEMES_DETAILS: '/admin/turnover-schemes/details/:id',
+  TURNOVER_CUSTOMERS_DETAILS: '/admin/turnover-schemes/customer/details/:id',
   TURNOVER_SCHEMES_INVOICES: '/admin/turnover-schemes/invoices',
   TURNOVER_SCHEMES_CUSTOMERS: '/admin/turnover-schemes/customers',
   CREATE_TURNOVER_SCHEME: '/admin/turnover-schemes/create',
@@ -92,4 +93,6 @@ export const CFA_COMMERCE_ROUTES_VARIABLES = {
     `/admin/field-ops/beat-plan/edit/${id}`,
   TURNOVER_SCHEMES_DETAILS: (id: any) =>
     `/admin/turnover-schemes/details/${id}`,
+  TURNOVER_CUSTOMERS_DETAILS: (id: any) =>
+    `/admin/turnover-schemes/customer/details/${id}`,
 };

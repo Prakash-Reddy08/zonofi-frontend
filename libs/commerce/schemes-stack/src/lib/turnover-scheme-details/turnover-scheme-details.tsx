@@ -1,10 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import './turnover-scheme-details.scss';
 
 import { AllInclusiveTable, Avatar, SHARED_SVGS } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
-import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
@@ -17,20 +16,7 @@ import {
   TurnOverSchemeInvoice,
   TurnOverSchemeInvoiceStatus,
 } from './hooks/use-turnover-scheme-details';
-import { turnoverSchemeCustomerConfig } from './configs/turnover-scheme-customers';
-import { turnoverSchemeInvoicesConfig } from './configs/turnover-scheme-invoices';
 import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/turnover-scheme-details-drawer';
-
-type DetailsTab = 'customers' | 'invoices';
-type InvoiceFilter = 'all' | 'pending' | 'approved' | 'rejected';
-
-const getInitials = (name: string) => {
-  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
-  const first = parts[0]?.[0] ?? '';
-  const second =
-    parts.length > 1 ? (parts[1]?.[0] ?? '') : (parts[0]?.[1] ?? '');
-  return `${first}${second}`.toUpperCase();
-};
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
@@ -57,56 +43,29 @@ export const TurnoverSchemeDetails: React.FC = () => {
     turnOverSchemeSummaryDetails,
     turnOverSchemeCustomers,
     turnOverSchemeInvoices,
+    selectedTab,
+    handleTabChange,
+    invoiceFilter,
+    setInvoiceFilter,
+    openCalender,
+    setOpenCalender,
+    dateRange,
+    setDateRange,
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPageSize,
+    totalCount,
+    lastPage,
+    startRecord,
+    endRecord,
+    paginatedList,
+    columns,
+    handleKeyEnter,
+    onClearSearch,
   } = useTurnoverSchemeDetails();
-
-  const [selectedTab, setSelectedTab] = useState<DetailsTab>('customers');
-  const [invoiceFilter, setInvoiceFilter] = useState<InvoiceFilter>('all');
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
   const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
     useState(false);
-
-  const [openCalender, setOpenCalender] = useState(false);
-  const [dateRange, setDateRange] = useState({
-    startDate: new Date(),
-    endDate: new Date(),
-  });
-
-  const filteredInvoices = useMemo(() => {
-    if (selectedTab !== 'invoices') return turnOverSchemeInvoices;
-    switch (invoiceFilter) {
-      case 'pending':
-        return turnOverSchemeInvoices.filter((x) =>
-          x.status.startsWith('Pending')
-        );
-      case 'approved':
-        return turnOverSchemeInvoices.filter((x) => x.status === 'Approved');
-      case 'rejected':
-        return turnOverSchemeInvoices.filter((x) => x.status === 'Rejected');
-      case 'all':
-      default:
-        return turnOverSchemeInvoices;
-    }
-  }, [invoiceFilter, selectedTab, turnOverSchemeInvoices]);
-
-  const activeList =
-    selectedTab === 'customers' ? turnOverSchemeCustomers : filteredInvoices;
-  const totalCount = activeList.length;
-  const lastPage = Math.max(1, Math.ceil(totalCount / pageSize));
-  const safePageNo = Math.min(pageNo, lastPage);
-  const startRecord = totalCount === 0 ? 0 : (safePageNo - 1) * pageSize + 1;
-  const endRecord = Math.min(totalCount, safePageNo * pageSize);
-
-  const paginatedList = useMemo(() => {
-    const start = (safePageNo - 1) * pageSize;
-    return activeList.slice(start, start + pageSize);
-  }, [activeList, pageSize, safePageNo]);
-
-  const activeColumnConfig =
-    selectedTab === 'customers'
-      ? (turnoverSchemeCustomerConfig as any)
-      : (turnoverSchemeInvoicesConfig as any);
-  const columns = useReactTableCell(activeColumnConfig);
 
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
     return customers.map((cust) => {
@@ -126,6 +85,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
                 text={cust.customerName}
                 fontSize="14px"
                 fontStyle="semibold"
+                fontColor="#595959"
               />
               <GetString
                 text={cust.contactName}
@@ -158,6 +118,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
               <GetString
                 text={cust.slab.slabName}
                 fontSize="14px"
+                fontColor="#595959"
                 fontStyle="semibold"
               />
               <GetString
@@ -187,10 +148,25 @@ export const TurnoverSchemeDetails: React.FC = () => {
     return invoices.map((inv) => {
       return {
         id: inv.id,
-        invoiceNumber: [inv.invoiceNumber, inv.invoiceDate],
+        invoiceNumber: (
+          <div>
+            <GetString
+              text={inv.invoiceNumber}
+              fontSize="14px"
+              fontColor="#32A7E8"
+            />
+            <GetString
+              text={inv.invoiceDate}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        ),
         status: (
           <span className={getStatusTagClass(inv.status)}>
-            <GetString text={inv.status} fontSize="12px" fontStyle="regular" />
+            <span className="primary-font-regular" style={{ fontSize: '12px' }}>
+              {inv.status}
+            </span>
           </span>
         ),
         seller: (
@@ -200,6 +176,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
               <GetString
                 text={inv.seller.name}
                 fontSize="14px"
+                fontColor="#595959"
                 fontStyle="semibold"
               />
               <GetString
@@ -224,17 +201,6 @@ export const TurnoverSchemeDetails: React.FC = () => {
     selectedTab === 'customers'
       ? getCustomersTableData(paginatedList as TurnOverSchemeCustomer[])
       : getInvoicesTableData(paginatedList as TurnOverSchemeInvoice[]);
-
-  const onSelectPageSize = (size: number) => {
-    setPageSize(size);
-    setPageNo(1);
-  };
-
-  const handleTabChange = (tab: DetailsTab) => {
-    setSelectedTab(tab);
-    setPageNo(1);
-    setInvoiceFilter('all');
-  };
 
   return (
     <div className="turnover-scheme-details">
@@ -468,21 +434,23 @@ export const TurnoverSchemeDetails: React.FC = () => {
               </div>,
             ]}
             search={{
-              custom: (
-                <button
-                  type="button"
-                  className="turnover-scheme-details-icon-btn"
-                  aria-label="search"
-                >
-                  <Icon
-                    type="material-community"
-                    name="magnify"
-                    size={18}
-                    color="#262626"
-                  />
-                </button>
-              ),
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: () => <div />,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: false,
+              showEnterIcon: true,
+              placeholderText:
+                selectedTab === 'customers'
+                  ? 'Search by Customer Name'
+                  : 'Search by Invoice Number',
+              searchActiveScreen:
+                selectedTab === 'customers'
+                  ? 'turnover-scheme-details-customers'
+                  : 'turnover-scheme-details-invoices',
             }}
+            SiftScreenType={SiftScreenEnum.TURNOVER_SCHEME_DETAILS}
             filter={{
               listInputItemOptions: [],
             }}
@@ -502,12 +470,11 @@ export const TurnoverSchemeDetails: React.FC = () => {
               endRecord,
               totalRecords: totalCount,
               setPageNo: setPageNo,
-              pageNo: safePageNo,
+              pageNo: pageNo,
               lastPage,
               setPageSize: onSelectPageSize,
               pageSize,
             }}
-            SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
             customHeaderStyles={{
               paddingLeft: 0,
               paddingRight: 0,
@@ -522,6 +489,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
             customStyles={{
               borderTop: '1px solid #EEEFF2',
               borderBottom: '1px solid #EEEFF2',
+              fontColor: '#595959',
             }}
             wrapperClassName="fixActionColumn turnover-scheme-details-table"
           />

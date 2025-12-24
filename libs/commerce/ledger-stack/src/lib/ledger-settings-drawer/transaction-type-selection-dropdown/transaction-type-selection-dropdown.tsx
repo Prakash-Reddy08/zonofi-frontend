@@ -29,13 +29,15 @@ export const TransactionTypeSelectionDropdown: React.FC<
   return (
     <div className="transaction-type-selection-dropdown">
       <div
-        className="transaction-type-selection-dropdown-trigger"
-        onClick={handleClick}
+        className={`transaction-type-selection-dropdown-trigger ${!txnRow?.canBeEdited ? 'disabled' : ''}`}
+        onClick={(e) => {
+          if (txnRow?.canBeEdited) handleClick(e);
+        }}
       >
         <div className="dropdown-trigger-left">
           {txnRow?.txnType && (
             <div
-              className={`${txnRow?.txnType === 'CN' ? 'credit-txn-indicator' : 'debit-txn-indicator'} `}
+              className={`${txnRow?.txnType === 'both' ? 'both-txn-indicator' : txnRow?.txnType === 'CN' ? 'credit-txn-indicator' : 'debit-txn-indicator'} `}
             />
           )}
           {txnRow?.type ? (

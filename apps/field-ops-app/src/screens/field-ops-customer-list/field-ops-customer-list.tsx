@@ -40,7 +40,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
-  const activityCount = useMemo(() => offlineQueue.getSize(), []);
+  const activityCount = offlineQueue.getSize();
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
   );
