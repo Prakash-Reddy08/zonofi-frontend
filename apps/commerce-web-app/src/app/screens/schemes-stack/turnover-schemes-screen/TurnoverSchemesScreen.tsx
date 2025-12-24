@@ -4,10 +4,12 @@ import {
   LinearGradientCard,
   CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import { PendingInvoicesList } from './components/PendingInvoicesList';
 import { TurnoverSchemesList } from './components/TurnoverSchemesList';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { TurnoverCustomers } from '@zonofi/commerce-schemes-stack';
+import {
+  TurnoverCustomers,
+  TurnoverPendingInvoices,
+} from '@zonofi/commerce-schemes-stack';
 import './turnover-schemes-screen.scss';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
@@ -52,7 +54,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
     switch (selectedChipFilter) {
       case 'pending-invoices':
         return (
-          <PendingInvoicesList
+          <TurnoverPendingInvoices
             selectedFilter={selectedChipFilter}
             onFilterChange={handleFilterChange}
           />
