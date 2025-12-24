@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { ScreenWrapper } from '../../layout';
 import {
   BottomModal,
@@ -14,6 +14,7 @@ import {
   clearSelectedItemsMap,
   dispatch,
   getAppState,
+  getSelectedItemIds,
   getSendInvoiceType,
   updateSendInvoiceType,
   useAppSelector,
@@ -23,6 +24,7 @@ import { useNavigate } from 'react-router-dom';
 export const ViewSelectedInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
   const appState = useAppSelector(getAppState);
 
   const {
@@ -30,6 +32,8 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
     sendInvoiceLoading,
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
+    handleShareBulkInvoices,
+    isShareLoading,
   } = useInvoiceDownload();
 
   const routeToNavigate = useMemo(
@@ -47,11 +51,22 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
     else return 'Send Selected Invoices';
   };
 
-  const onContinuePress = () => {
+  const onContinuePress = useCallback(() => {
     if (sendInvoicesType === 'paymentRequest') {
       navigate(routeToNavigate.SEND_PAYMENT_REQUEST);
     } else if (sendInvoicesType === 'sendInvoices') handleSendBulkInvoice();
-  };
+    else if (
+      sendInvoicesType === 'shareInvoice' &&
+      selectedInvoiceIds.length > 0
+    )
+      handleShareBulkInvoices(selectedInvoiceIds);
+  }, [selectedInvoiceIds]);
+
+  const btnText = useMemo(() => {
+    if (sendInvoicesType === 'paymentRequest') return 'Send';
+    else if (sendInvoicesType === 'sendInvoices') return 'Send';
+    else return 'Share';
+  }, [sendInvoicesType]);
 
   return (
     <ScreenWrapper
@@ -62,8 +77,8 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
     >
       <ViewSelectedInvoices
         onButtonPress={onContinuePress}
-        bottonText={'Send'}
-        showLoading={sendInvoiceLoading}
+        bottonText={btnText}
+        showLoading={sendInvoiceLoading || isShareLoading}
         showDeletion={false}
         needCount={false}
       />

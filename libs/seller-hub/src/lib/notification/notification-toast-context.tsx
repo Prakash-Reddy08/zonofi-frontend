@@ -1,11 +1,14 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-interface NotificationData {
+type NotificationType = 'conversation_assignment' | 'download' | 'sync-failed';
+
+export interface NotificationData {
   title: string;
   body: string;
   navigationPath?: string;
   onPress?: () => void;
+  type?: NotificationType;
 }
 
 interface NotificationToastContextType {

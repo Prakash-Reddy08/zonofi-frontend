@@ -10,6 +10,7 @@ import {
   InvoiceListScreenContent,
   handleSelectAll,
   getInvoiceTitle,
+  handleShare,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -36,8 +37,6 @@ export const InvoiceListScreen: React.FC = () => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
 
-  console.log({ sendInvoicesType });
-
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
@@ -56,6 +55,12 @@ export const InvoiceListScreen: React.FC = () => {
   const onPaymentRequest = useCallback(() => {
     setSelectInvoice(true);
     dispatch(updateSendInvoiceType('paymentRequest'));
+    updateRange(appliedDateRange);
+  }, []);
+
+  const onShareInvoice = useCallback(() => {
+    setSelectInvoice(true);
+    dispatch(updateSendInvoiceType('shareInvoice'));
     updateRange(appliedDateRange);
   }, []);
 

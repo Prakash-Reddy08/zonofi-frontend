@@ -61,7 +61,9 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
             }}
             subHead={[
               {
-                text: `+${dispatchNoteDetails.driverPhoneNumber}`,
+                text: dispatchNoteDetails.driverPhoneNumber
+                  ? `+91 ${dispatchNoteDetails.driverPhoneNumber}`
+                  : 'N/A',
               },
             ]}
           />

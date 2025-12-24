@@ -48,6 +48,7 @@ import {
   LedgerCustomerScreen,
   SalesLeaderBoardCheckInReportScreen,
   TurnoverSchemeDetailsScreen,
+  TurnoverCustomerDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,

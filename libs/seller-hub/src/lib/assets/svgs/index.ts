@@ -133,12 +133,18 @@ import AddCircle from './add-circle.svg';
 import NoCustomerList from './no-customer-list.svg';
 import CfasIcon from './cfas-icon.svg';
 import CheckboxBlack from './checkbox-black.svg';
+import CustomersTree from './customers-tree.svg';
 import CheckIn from './checkin.svg';
 import CheckOut from './checkout.svg';
 import CartTransaction from './cart-transaction.svg';
 import PaymentTransaction from './payment-transaction.svg';
+import ArrowRightBlack from './arrow-right-black.svg';
+import DownloadNotification from './download-notification.svg';
+import SyncFailNotification from './sync-fail-notification.svg';
 
 export const SVGS = {
+  ArrowRightBlack,
+  CustomersTree,
   CheckboxBlack,
   CfasIcon,
   NoCustomerList,
@@ -278,4 +284,6 @@ export const SVGS = {
   CheckOut,
   CartTransaction,
   PaymentTransaction,
+  DownloadNotification,
+  SyncFailNotification,
 };

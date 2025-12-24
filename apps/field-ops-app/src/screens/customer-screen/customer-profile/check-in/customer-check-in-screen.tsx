@@ -56,8 +56,8 @@ export const CustomerCheckInScreen: React.FC = () => {
   };
 
   const onCheckIn = async () => {
-    setIsLoading(true);
     if (!customerId || !currentLocation) return;
+    setIsLoading(true);
     const location = {
       lat: currentLocation?.lat,
       lng: currentLocation?.lng,
@@ -100,7 +100,11 @@ export const CustomerCheckInScreen: React.FC = () => {
         />
       </div>
 
-      <CheckInInfoView onCheckInPress={onCheckIn} isLoading={isLoading} />
+      <CheckInInfoView
+        onCheckInPress={onCheckIn}
+        isLoading={isLoading}
+        disabled={!customerId || !currentLocation}
+      />
     </ScreenWrapper>
   );
 };

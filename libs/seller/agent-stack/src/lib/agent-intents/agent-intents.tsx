@@ -1,0 +1,259 @@
+import React from 'react';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import './agent-intents.scss';
+import { useAgentsIntents } from './use-agents-intents';
+import {
+  KebabMenu,
+  ZoButton,
+  ZoInputText,
+  ZoInputTextArea,
+} from '@zonofi/zo-components';
+import { SHARED_PNGS, SHARED_SVGS, WarningModal } from '@zonofi/shared';
+import { Button } from '@mui/material';
+
+export const AgentIntents: React.FC = () => {
+  const {
+    startRecord,
+    endRecord,
+    totalCount,
+    setPageNo,
+    pageNo,
+    pageSize,
+    onSelectPage,
+    intentslist,
+    inputList,
+    setInputList,
+    warningModal,
+    setWarningModal,
+  } = useAgentsIntents();
+  return (
+    <div className="agent-intents-container">
+      <div className="agent-intents-container-header">
+        <CustomHeader
+          left={['heading']}
+          right={['search', 'other', 'break', 'pagination']}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          heading={{
+            text: 'Intents',
+          }}
+          extraJSXElements={[
+            <Button
+              variant="outlined"
+              startIcon={
+                <SHARED_SVGS.AddCircleUnfilled
+                  color="#33a7e8"
+                  width={18}
+                  height={18}
+                />
+              }
+              sx={{
+                // borderColor: '#78c4ef',
+                color: '#33A7E8',
+                textTransform: 'none',
+                backgroundColor: '#e8f4fb',
+                borderColor: 'transparent',
+                '&:hover': {
+                  backgroundColor: '#e0f2fe',
+                  borderColor: '#33A7E8',
+                },
+                fontSize: {
+                  xs: 14, // Default for extra small screens
+                  sm: 14, // Small screens
+                  md: 14, // Medium screens
+                  lg: 14, // Large screens (up to 1440px)
+                  xl: 16, // Extra large screens (1441px and above)
+                },
+              }}
+            >
+              <span className="primary-font-semibold">Add New Intent</span>
+            </Button>,
+          ]}
+
+          // search={{
+          //   handleKeyEnter: handleKeyEnter,
+          //   renderSearchCard: () => null,
+          //   onCancelSearch: onClearSearch,
+          //   searchData: [],
+          //   showSearchCard: false,
+          //   isLoading: false,
+          //   showEnterIcon: true,
+          //   placeholderText: 'Search by Customer Name, Customer Code',
+          // }}
+          // SiftScreenType={SiftScreenEnum.SEGMENTS_DETAILS_SCREEN}
+        />
+      </div>
+      <div className="agent-intents-container-body">
+        {intentslist?.map((each) => {
+          if (each?.id === inputList?.id) {
+            return (
+              <div className="agent-intents-container-body-edit">
+                <span className="agent-intents-container-body-edit-title primary-font-semibold">
+                  Edit Intent
+                </span>
+
+                <ZoInputText
+                  name="Intent name"
+                  title="Intent Name"
+                  placeholder="Enter Intent Name"
+                  onBlur={() => {}}
+                  inputFieldProps={{
+                    name: 'metricValue',
+                    value: inputList?.title,
+                    onChange: (e) => {
+                      setInputList((prev) => ({
+                        ...prev,
+                        title: e?.target.value,
+                      }));
+                    },
+                  }}
+                  required={true}
+                />
+                <ZoInputTextArea
+                  onChange={(e) => {
+                    setInputList((prev) => ({
+                      ...prev,
+                      description: e?.target.value,
+                    }));
+                  }}
+                  placeholder="Enter Prompt"
+                  value={inputList.description}
+                  title="Prompt"
+                  required={true}
+                />
+                <div className="agent-intents-container-body-edit-footer">
+                  <ZoButton
+                    onClick={() => {}}
+                    label="Delete"
+                    variant="secondaryDanger"
+                    style={{ width: '124px' }}
+                    startIcon={
+                      <SHARED_SVGS.DeleteIcon
+                        height={16}
+                        width={16}
+                        color="#DD360C"
+                      />
+                    }
+                  />
+                  <ZoButton
+                    onClick={() => {
+                      setInputList({
+                        id: '',
+                        title: '',
+                        type: '',
+                        description: '',
+                      });
+                    }}
+                    label="Cancel"
+                    variant="secondary"
+                    style={{ width: '124px' }}
+                    startIcon={
+                      <img
+                        src={SHARED_SVGS?.CloseBlueIcon}
+                        width={16}
+                        height={16}
+                      />
+                    }
+                  />
+                  <ZoButton
+                    onClick={() => {}}
+                    label="Save"
+                    style={{ width: '124px' }}
+                    startIcon={
+                      <img
+                        src={SHARED_SVGS?.ArrowRightBlue}
+                        width={16}
+                        height={16}
+                      />
+                    }
+                  />
+                </div>
+              </div>
+            );
+          }
+          return (
+            <div className="agent-intents-container-body-item" key={each?.id}>
+              <div className="agent-intents-container-body-item-list">
+                <span className="agent-intents-container-body-item-list-title primary-font-semibold">
+                  {each?.title}
+                </span>
+                <span className="agent-intents-container-body-item-list-description primary-font-regular">
+                  {each?.description}
+                </span>
+              </div>
+              <div>
+                <KebabMenu
+                  options={[
+                    {
+                      icon: SHARED_SVGS.EditIconNew,
+                      text: 'Edit',
+                      size: 20,
+                      className: 'custom-kabab-option',
+                      nativeID: 'generic-table-cell-text',
+                      onClick: () => {
+                        setInputList(each);
+                      },
+                      fontColor: 'black',
+                    },
+                    {
+                      icon: SHARED_SVGS?.DeleteIconNew,
+                      size: 20,
+                      text: 'Delete',
+                      className: 'delete-kebab-option',
+                      nativeID: 'generic-table-cell-text',
+                      onClick: () => {
+                        setWarningModal({
+                          open: true,
+                          heading: `Delete Beat Plan`,
+                          description: `Are you sure you want to delete  beat plan?`,
+                          onClick: () => {},
+                          varient: 'delete',
+                        });
+                      },
+                      fontColor: '#DD360C',
+                    },
+                  ]}
+                  styles={{ width: '104px' }}
+                  anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'right',
+                  }}
+                  transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'right',
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.DeleteFolder}
+      />
+    </div>
+  );
+};

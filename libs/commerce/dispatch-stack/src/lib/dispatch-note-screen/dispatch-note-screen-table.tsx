@@ -82,7 +82,7 @@ export const DispatchNoteTableScreen = () => {
                 </span>
               )}
               <span className="vehicledetails-container-below-vehicleno primary-font-regular">
-                {item?.driverPhone}
+                {item?.driverPhone ? `+91 ${item.driverPhone}` : '-'}
               </span>
             </span>
           ) : (

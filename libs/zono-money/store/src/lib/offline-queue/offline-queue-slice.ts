@@ -55,3 +55,8 @@ export const getSyncingStatus = createSelector(
   getOfflineQueueState,
   (state) => state.syncing
 );
+
+export const getSyncError = createSelector(
+  getOfflineQueueState,
+  (state) => state.error
+);

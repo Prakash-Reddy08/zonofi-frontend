@@ -19,7 +19,11 @@ export const syncOfflineQueue = async () => {
     dispatch(syncSuccess());
   } catch (e: any) {
     await hydrateOfflineQueue();
-    dispatch(syncError(e.message));
+    dispatch(
+      syncError(
+        e.message ?? e.data.message ?? 'Something went wrong during sync!!!'
+      )
+    );
     throw e;
   }
 };

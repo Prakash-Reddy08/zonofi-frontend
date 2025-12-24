@@ -11,7 +11,10 @@ import {
   GetScheduleRequest,
   GetTripSummaryRequest,
   GetTripSummaryResponse,
+  NonPeriodicBeatPlanInfoResponse,
   RouteScheduleResponse,
+  UpdateBeatPlanRequest,
+  UpdateBeatPlanResponse,
 } from './field-ops-model';
 
 export const FieldOpsApi = zonoApi.injectEndpoints({
@@ -107,6 +110,34 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    updateBeatPlan: builder.mutation<
+      UpdateBeatPlanResponse,
+      UpdateBeatPlanRequest
+    >({
+      query(arg) {
+        const { beatPlanId, body, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/${beatPlanId}`,
+          method: 'PUT',
+          params: params,
+          body: body,
+        };
+      },
+    }),
+    getBeatPlanInfo: builder.query<
+      NonPeriodicBeatPlanInfoResponse,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `/hub/orgs/api/beat-plan/non-periodic-beat-plan`,
+          method: 'GET',
+          params: {
+            sellerWorkspaceId,
+          },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -118,4 +149,6 @@ export const {
   useLazyGetTripSummaryQuery,
   useGetFieldOpsCustomerProfileDetailsMutation,
   useAssignRouteToCustomerMutation,
+  useLazyGetBeatPlanInfoQuery,
+  useUpdateBeatPlanMutation,
 } = FieldOpsApi;

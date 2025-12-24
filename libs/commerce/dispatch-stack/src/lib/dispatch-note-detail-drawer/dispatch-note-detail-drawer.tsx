@@ -28,7 +28,7 @@ export interface DispatchNoteDetailState {
   fullAddress: string;
   customerMaster: boolean;
   deliveryTerms: string;
-  selectedOrder: string[];
+  selectedOrder: { orderId: string; refOrderNumber: string }[];
   selectedInvoice: string[];
   docs: Docs | null;
   url: string;
