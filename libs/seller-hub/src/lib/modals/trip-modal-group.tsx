@@ -2,6 +2,7 @@ import React, {
   createRef,
   forwardRef,
   Ref,
+  useCallback,
   useImperativeHandle,
   useMemo,
   useState,
@@ -50,7 +51,7 @@ export const TripModalGroup = forwardRef(
       },
     }));
 
-    const onTripInfoModalPress = () => {
+    const onTripInfoModalPress = useCallback(() => {
       const isCustomerPage =
         location.pathname === FIELD_OPS_ROUTES.CUSTOMER_LIST;
       if (tripInfoType === TripInfoTaskType.NOT_CLOCKED_IN) {
@@ -75,7 +76,7 @@ export const TripModalGroup = forwardRef(
           { replace: !isCustomerPage }
         );
       }
-    };
+    }, [customerId, tripInfoType]);
 
     return (
       <React.Fragment>

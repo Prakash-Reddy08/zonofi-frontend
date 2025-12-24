@@ -30,6 +30,7 @@ export const useCustomerProfileScreen = () => {
   );
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
+
   const { networkStatus: isOnline } = useNetworkContext();
   const customerDetails = useAppSelector(getExtraDetails);
 

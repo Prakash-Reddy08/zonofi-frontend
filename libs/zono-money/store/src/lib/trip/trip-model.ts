@@ -62,6 +62,8 @@ export interface Address {
 export interface CustomerInfo {
   customerAddress: Address;
   customerName: string;
+  customerId?: string;
+  phone?: string;
 }
 
 export interface TripCheckInLocation {
