@@ -6,7 +6,7 @@ import { TreeNodeItem } from './tree-node-item';
 interface TreeFilterItemProps {
   filterKey: TreeFilterKeys;
   data: TreeFilterOption;
-  onItemPress: (id: string) => void;
+  onItemPress: (id: string, hasChildren?: boolean) => void;
 }
 
 export const TreeFilterItem: React.FC<TreeFilterItemProps> = ({
@@ -22,12 +22,7 @@ export const TreeFilterItem: React.FC<TreeFilterItemProps> = ({
 
       <div className="tree-filter-item-view">
         {data?.value?.map((item) => (
-          <TreeNodeItem
-            key={item.id}
-            data={item}
-            applyParent={data?.applyParent}
-            onItemPress={onItemPress}
-          />
+          <TreeNodeItem key={item.id} data={item} onItemPress={onItemPress} />
         ))}
       </div>
     </div>

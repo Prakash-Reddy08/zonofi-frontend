@@ -74,7 +74,8 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
 
   const onFilterTreeItemPress = (
     filterKey: TreeFilterKeys,
-    itemId: string
+    itemId: string,
+    hasChildren?: boolean
   ) => {};
 
   const pages: ReactNode[] = useMemo(() => {
@@ -103,8 +104,8 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
         <TreeFilterItem
           filterKey={filterKey as TreeFilterKeys}
           data={data}
-          onItemPress={(id) =>
-            onFilterTreeItemPress(filterKey as TreeFilterKeys, id)
+          onItemPress={(id, hasChildren) =>
+            onFilterTreeItemPress(filterKey as TreeFilterKeys, id, hasChildren)
           }
         />
       );
