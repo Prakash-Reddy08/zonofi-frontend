@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ScreenWrapper } from '../layout';
 import {
   CommonButton,
+  FIELD_OPS_ROUTES,
   hydrateOfflineQueue,
   NetworkStatus,
   NotificationData,
@@ -15,15 +16,19 @@ import {
 import './sync-activity.scss';
 import {
   dispatch,
+  ErrorVariants,
   getSyncError,
   getSyncingStatus,
+  showToast,
   syncError,
   useAppSelector,
 } from '@zonofi/zono-money-store';
+import { useNavigate } from 'react-router-dom';
 
 type SyncItem = Record<string, SyncActivityCustomerCardProps>;
 
 export const SyncActivityScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [syncItems, setSyncItems] = useState<SyncItem>({});
   const { networkStatus: isOnline } = useNetworkContext();
   const syncingStatus = useAppSelector(getSyncingStatus);
@@ -66,6 +71,24 @@ export const SyncActivityScreen: React.FC = () => {
     }
   }, [syncingError]);
 
+  const handleSyncAll = async () => {
+    try {
+      await syncOfflineQueue();
+
+      dispatch(
+        showToast({
+          message: 'All activities synced successfully',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      setTimeout(() => {
+        navigate(FIELD_OPS_ROUTES.HOME);
+      }, 100);
+    } catch {}
+  };
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -88,9 +111,10 @@ export const SyncActivityScreen: React.FC = () => {
         <div className="sync-btn">
           <CommonButton
             text={'Sync All Activities'}
-            onPress={() => syncOfflineQueue()}
+            onPress={handleSyncAll}
             loading={syncingStatus}
             spinnerColor="white"
+            spinnerSize={20}
           />
         </div>
       )}
