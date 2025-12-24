@@ -9,6 +9,7 @@ import {
   ZoInputTextArea,
 } from '@zonofi/zo-components';
 import { SHARED_PNGS, SHARED_SVGS, WarningModal } from '@zonofi/shared';
+import { Button } from '@mui/material';
 
 export const AgentIntents: React.FC = () => {
   const {
@@ -25,13 +26,12 @@ export const AgentIntents: React.FC = () => {
     warningModal,
     setWarningModal,
   } = useAgentsIntents();
-  console.log(inputList, 'return the inputList');
   return (
     <div className="agent-intents-container">
       <div className="agent-intents-container-header">
         <CustomHeader
           left={['heading']}
-          right={['search', 'break', 'pagination']}
+          right={['search', 'other', 'break', 'pagination']}
           pagination={{
             startRecord: startRecord,
             endRecord: endRecord,
@@ -45,6 +45,38 @@ export const AgentIntents: React.FC = () => {
           heading={{
             text: 'Intents',
           }}
+          extraJSXElements={[
+            <Button
+              variant="outlined"
+              startIcon={
+                <SHARED_SVGS.AddCircleUnfilled
+                  color="#33a7e8"
+                  width={18}
+                  height={18}
+                />
+              }
+              sx={{
+                // borderColor: '#78c4ef',
+                color: '#33A7E8',
+                textTransform: 'none',
+                backgroundColor: '#e8f4fb',
+                borderColor: 'transparent',
+                '&:hover': {
+                  backgroundColor: '#e0f2fe',
+                  borderColor: '#33A7E8',
+                },
+                fontSize: {
+                  xs: 14, // Default for extra small screens
+                  sm: 14, // Small screens
+                  md: 14, // Medium screens
+                  lg: 14, // Large screens (up to 1440px)
+                  xl: 16, // Extra large screens (1441px and above)
+                },
+              }}
+            >
+              <span className="primary-font-semibold">Add New Intent</span>
+            </Button>,
+          ]}
 
           // search={{
           //   handleKeyEnter: handleKeyEnter,
@@ -103,17 +135,45 @@ export const AgentIntents: React.FC = () => {
                     label="Delete"
                     variant="secondaryDanger"
                     style={{ width: '124px' }}
+                    startIcon={
+                      <SHARED_SVGS.DeleteIcon
+                        height={16}
+                        width={16}
+                        color="#DD360C"
+                      />
+                    }
                   />
                   <ZoButton
-                    onClick={() => {}}
+                    onClick={() => {
+                      setInputList({
+                        id: '',
+                        title: '',
+                        type: '',
+                        description: '',
+                      });
+                    }}
                     label="Cancel"
                     variant="secondary"
                     style={{ width: '124px' }}
+                    startIcon={
+                      <img
+                        src={SHARED_SVGS?.CloseBlueIcon}
+                        width={16}
+                        height={16}
+                      />
+                    }
                   />
                   <ZoButton
                     onClick={() => {}}
                     label="Save"
                     style={{ width: '124px' }}
+                    startIcon={
+                      <img
+                        src={SHARED_SVGS?.ArrowRightBlue}
+                        width={16}
+                        height={16}
+                      />
+                    }
                   />
                 </div>
               </div>
