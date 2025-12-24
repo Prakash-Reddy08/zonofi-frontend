@@ -90,6 +90,7 @@ export const SyncActivityScreen: React.FC = () => {
             text={'Sync All Activities'}
             onPress={() => syncOfflineQueue()}
             loading={syncingStatus}
+            spinnerColor="white"
           />
         </div>
       )}
