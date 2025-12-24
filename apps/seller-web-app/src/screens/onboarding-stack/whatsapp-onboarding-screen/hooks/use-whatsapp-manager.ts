@@ -190,7 +190,11 @@ export const useWhatsappManager = () => {
 
   const onFetchQR = () => {
     const alreadyExists = getConnectedUsersDataResponse?.data
-      ?.filter((user) => user?.status === ConnectedUsersStatusEnum.WORKING)
+      ?.filter(
+        (user) =>
+          user?.provider === 'WAHA' &&
+          user?.status === ConnectedUsersStatusEnum.WORKING
+      )
       .some((user) => user?.whatsappPhoneNo?.includes(phoneNumber));
     if (alreadyExists) {
       dispatch(
