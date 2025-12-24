@@ -3,18 +3,21 @@
     "commerce": 4201,
     "comms": 4202,
     "super_admin": 4203,
-    "support": 4204
+    "support": 4204,
+    "turnover-schemes": 4205
   },
   "qa": {
     "commerce": "d1zdrwk5cl2yz4",
     "comms": "d2cw6sl2ssxnsz",
     "super_admin": "dn7mvfq2zxejd",
-    "support": "d27auggpy3wbyi"
+    "support": "d27auggpy3wbyi",
+    "turnover-schemes": "turnover-schemes-cdn-qa"
   },
   "prod": {
     "commerce": "d2r9fvj81yecf",
     "comms": "d3abxyzhqog3bl",
     "super_admin": "d335l6cyh7p5i",
-    "support": "d2xhrsyn4kr0kx"
+    "support": "d2xhrsyn4kr0kx",
+    "turnover-schemes": "turnover-schemes-cdn-prod"
   }
 }
