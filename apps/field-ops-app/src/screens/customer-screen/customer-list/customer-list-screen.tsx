@@ -60,11 +60,11 @@ export const CustomerListScreen: React.FC = () => {
               icon: <SearchIcon color="#ffffff" />,
               onPress: () => setShowSearch(true),
             },
-            {
-              icon: <FilterButton route={FilterRoute.Customer} />,
-              onPress: () =>
-                addCustomerModalGroupRef.current?.openFilterModal(),
-            },
+            // {
+            //   icon: <FilterButton route={FilterRoute.Customer} />,
+            //   onPress: () =>
+            //     addCustomerModalGroupRef.current?.openFilterModal(),
+            // },
           ],
           search: {
             enabled: showSearch,
