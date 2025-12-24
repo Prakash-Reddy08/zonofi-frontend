@@ -135,8 +135,6 @@
       &:hover {
         background: #ebf6fd; // hover bg (change as needed)
       }
-
-     
     }
   }
 }
@@ -336,4 +334,80 @@
       }
     }
   }
+}
+.template-container-dynamic-params {
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  height: 100%;
+  border-left: 1px solid #f0f0f0;
+
+  &-header-container {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1.5px solid #d9d9d9;
+    background-color: #fcfcfc;
+    &-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+  &-list {
+    flex: 1;
+    overflow-y: scroll;
+    background-color: #fcfcfc;
+    padding-inline: 12px;
+  }
+}
+
+.details-tree {
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  color: #333;
+}
+
+.tree-node {
+  padding-left: 12px;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  .pdf-template-dynamic-param-copy-icon {
+    visibility: hidden;
+    cursor: pointer;
+  }
+  &:hover {
+    .pdf-template-dynamic-param-copy-icon {
+      visibility: visible;
+    }
+  }
+}
+
+.tree-label {
+  flex: 1;
+  cursor: default;
+  &.child-label {
+    color: #595959;
+  }
+}
+
+.copy-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #6b6b6b;
+  font-size: 12px;
+}
+
+.copy-btn:hover {
+  color: #1677ff;
+}
+
+.copied {
+  color: #2ecc71;
+  font-size: 11px;
 }
