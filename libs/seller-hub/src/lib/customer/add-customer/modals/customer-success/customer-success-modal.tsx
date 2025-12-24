@@ -1,45 +1,48 @@
+import React from 'react';
 import Box from '@mui/material/Box';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import { SVGS } from '../../../../assets';
-import './customer-success-modal.scss';
-import { CommonButton, Divider } from '../../../../components';
+import { CommonButton } from '../../../../components';
 import { TouchableOpacity } from '../../../../common';
+import {
+  clearExtraDetails,
+  dispatch,
+  getExtraDetails,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { useNavigate } from 'react-router-dom';
+import { FIELD_OPS_ROUTES } from '../../../../constants';
+import './customer-success-modal.scss';
 
 interface CustomerSuccessModalProps {
   open: boolean;
   onClose: () => void;
-  data: {
-    firmName: string;
-    address: string;
-  };
-  onSharePress?: () => void;
 }
 export const CustomerSuccessModal: React.FC<CustomerSuccessModalProps> = ({
   open,
   onClose,
-  data: { firmName = '', address = '' },
-  onSharePress,
 }) => {
-  const successModalInfo = [
-    {
-      id: 'firmName',
-      icon: SVGS.FirmIcon,
-      title: 'Customer Firm Name',
-      subText: firmName,
-    },
-    {
-      id: 'address',
-      icon: SVGS.Location,
-      title: 'Address',
-      subText: address,
-    },
-  ];
+  const navigate = useNavigate();
+  const customerDetails = useAppSelector(getExtraDetails);
+
+  const handleClose = () => {
+    dispatch(clearExtraDetails());
+    onClose?.();
+  };
+
+  const onViewCustomer = () => {
+    if (customerDetails?.customerId) {
+      navigate(
+        `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerDetails?.customerId)}`
+      );
+    }
+  };
 
   return (
     <SwipeableDrawer
       anchor="bottom"
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       onOpen={() => {}}
       PaperProps={{
         className: 'success-modal__drawer',
@@ -48,44 +51,21 @@ export const CustomerSuccessModal: React.FC<CustomerSuccessModalProps> = ({
     >
       <Box className="success-modal__container">
         <div className="success-modal__view">
-          <img src={SVGS.CustomerSuccess} />
-          <div className="success-modal__view--heading font-semibold">
-            {'Customer added successfully!'}
-          </div>
-
-          <div className="success-modal__view-info">
-            <div className="success-modal__view-info--text font-semibold">
-              {
-                'Contact Head Office to add this retailer to your beat plan for future servicing.'
-              }
-            </div>
-            <Divider className="divider-style" />
-
-            {successModalInfo?.map((item) => (
-              <div className="success-modal__data-view">
-                <img src={item?.icon} width={20} height={20} />
-
-                <div>
-                  <div className="success-modal__data-view--title font-semibold">
-                    {item?.title}
-                  </div>
-                  <div className="success-modal__data-view--subText font-semibold">
-                    {item?.subText}
-                  </div>
-                </div>
-              </div>
-            ))}
+          <img src={SVGS.SuccesIcon} />
+          <div className="success-modal__view-text font-semibold">
+            {`${customerDetails?.customerName || customerDetails?.companyName} has been added as a customer and assigned to your today’s beat plan.`}
           </div>
         </div>
         <CommonButton
-          startIcon={SVGS.Share}
-          text={`Share Details`}
-          onPress={() => onSharePress?.()}
-          buttonStyle={'success-modal__share-btn'}
-          spinnerColor={'white'}
+          text={`View Customer`}
+          onPress={onViewCustomer}
+          buttonStyle={'success-modal__view-btn'}
         />
 
-        <TouchableOpacity onPress={onClose} className="success-modal__done-btn">
+        <TouchableOpacity
+          onPress={handleClose}
+          className="success-modal__done-btn"
+        >
           <div className="success-modal__done-btn-text font-semibold">
             {'Done'}
           </div>

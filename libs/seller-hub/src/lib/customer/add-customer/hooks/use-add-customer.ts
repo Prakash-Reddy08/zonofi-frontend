@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CountryObject, i18nService } from '@zonofi/i18n';
 import {
   dispatch,
@@ -8,6 +8,7 @@ import {
   getHasDefaultDivision,
   getWorkspace,
   showToast,
+  updateExtraDetails,
   updateNewCustomerPayload,
   useAppSelector,
   useCreateNewCustomerMutation,
@@ -17,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { appendCountryCode } from '@zonofi/common/functions';
+import { addCustomerModalGroupRef } from '../modals';
 
 const DEFAULT_FORM_DATA = {
   country: 'IN',
@@ -105,9 +107,6 @@ export const useAddCustomer = () => {
     { label: string; value: string }[]
   >([]);
   const [showCountryListModal, setShowCountryListModal] = useState(false);
-  const [customerSuccessDetails, setCustomerSuccessDetails] = useState<
-    Record<string, string>
-  >({});
   const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
     name: 'India',
     flag: '🇮🇳',
@@ -200,6 +199,18 @@ export const useAddCustomer = () => {
 
   useEffect(() => {
     if (createCustomerResponse.isSuccess && createCustomerResponse.data?.data) {
+      dispatch(
+        updateExtraDetails({
+          customerId: createCustomerResponse.data?.data?.inviteId || '',
+          customerName:
+            createCustomerResponse.data?.data?.customerDetails?.name || '',
+          companyName:
+            createCustomerResponse.data?.data?.customerDetails?.companyName ||
+            '',
+          mobile:
+            createCustomerResponse.data?.data?.customerDetails?.telephone || '',
+        })
+      );
       navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
       setFormData(DEFAULT_FORM_DATA);
     }
@@ -239,6 +250,10 @@ export const useAddCustomer = () => {
     setShowCountryListModal(false);
   };
 
+  const onUseLocationModal = () => {
+    addCustomerModalGroupRef?.current?.openLocationModal();
+  };
+
   return {
     formData,
     handleChange,
@@ -252,12 +267,11 @@ export const useAddCustomer = () => {
     onLocationSelect,
     onAddCustomerPress,
     isFormValid,
-    customerSuccessDetails,
     loading: createCustomerResponse.isLoading,
     addressDetails,
     customerDetails,
     customerName: workspace?.spaceName,
-    hasDefaultCfas,
-    hasDefaultDivision,
+    onUseLocationModal,
+    addCustomerModalGroupRef,
   };
 };

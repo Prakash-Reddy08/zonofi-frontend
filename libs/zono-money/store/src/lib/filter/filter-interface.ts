@@ -28,6 +28,14 @@ export enum ListFilterKey {
   Schemes = 'Schemes',
   PaymentType = 'Payment Type',
   PaymentMode = 'Payment Mode',
+  Divisions = 'Divisions',
+}
+
+export enum TreeFilterKeys {
+  Routes = 'Routes',
+  Segments = 'Segments',
+  DynamicSegments = 'Dynamic Segments',
+  CustomerLifeCycle = 'Customer Life Cycle',
 }
 
 export interface SortOption {
@@ -57,9 +65,23 @@ export type ListFiltersMap = {
   [key in ListFilterKey]: ListFilterOption;
 };
 
+export interface TreeInputData extends FilterValue {
+  data?: TreeInputData[];
+}
+
+export interface TreeFilterOption {
+  applyParent: boolean;
+  value: TreeInputData[];
+}
+
+export type TreeFilterMap = {
+  [k in TreeFilterKeys]: TreeFilterOption;
+};
+
 export interface FiltersPayload {
   sortOptions?: SortOptionsMap;
   listFilter?: Partial<ListFiltersMap>;
+  treeFilter?: Partial<TreeFilterMap>;
 }
 
 export type RouteFilterState = {

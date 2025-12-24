@@ -6,6 +6,7 @@ import {
   CreateCustomerResponse,
   CustomerDetailRequest,
   CustomerDetailResponse,
+  CustomerFiltersResponse,
   CustomerListRequest,
   CustomerListResponse,
   CustomerSearchListRequest,
@@ -22,6 +23,14 @@ import {
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { getQueryParams } from '@zonofi/common/functions/get-query-param';
+import {
+  FilterRoute,
+  FilterValue,
+  ListFilterKey,
+  ListFiltersMap,
+  updateFiltersByRoute,
+} from '../filter';
+import { getTreeMappingFilters } from '../helpers';
 
 export const customerApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -170,6 +179,65 @@ export const customerApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getCustomerFilter: builder.query<
+      CustomerFiltersResponse,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `/hub/orgs/api/customers/filters`,
+          method: 'GET',
+          params: {
+            sellerWorkspaceId,
+          },
+        };
+      },
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const { divisions = [], cfa = [] } = data || {};
+
+            const cfaValues: FilterValue[] = cfa?.map((item) => ({
+              id: item?.id,
+              label: item?.supplierName,
+              selected: false,
+            }));
+            const divisionValues: FilterValue[] = divisions?.map((item) => ({
+              id: item?.id,
+              label: item?.name,
+              selected: false,
+            }));
+
+            const listFilter: Partial<ListFiltersMap> = {};
+            if (cfaValues.length > 0) {
+              listFilter[ListFilterKey.Cfa] = {
+                multiSelect: false,
+                values: cfaValues,
+              };
+            }
+            if (divisionValues.length > 0) {
+              listFilter[ListFilterKey.Divisions] = {
+                multiSelect: false,
+                values: divisionValues,
+              };
+            }
+
+            const filters = getTreeMappingFilters(data);
+
+            dispatch(
+              updateFiltersByRoute({
+                route: FilterRoute.Customer,
+                filter: {
+                  listFilter,
+                  treeFilter: filters?.treeFilter,
+                },
+              })
+            );
+          })
+          .catch((error) => console.log('customer filter error', error));
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -186,4 +254,5 @@ export const {
   useLazyGetAllStatesQuery,
   useCreateNewCustomerMutation,
   useLazyGetDivisionsQuery,
+  useLazyGetCustomerFilterQuery,
 } = customerApi;

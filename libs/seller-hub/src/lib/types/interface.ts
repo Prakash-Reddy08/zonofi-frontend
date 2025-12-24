@@ -100,4 +100,5 @@ export interface TripModalGroupRef {
 export interface AddCustomerModalGroupRef {
   openLocationModal: () => void;
   openSuccessModal: () => void;
+  openFilterModal: () => void;
 }

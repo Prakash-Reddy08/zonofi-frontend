@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import React from 'react';
 import {
+  AddCustomerModalGroup,
+  addCustomerModalGroupRef,
   CustomerCard,
   CustomerSkeleton,
   EndListView,
+  FilterButton,
   NetworkStatus,
   SpinnerLoader,
   SVGS,
@@ -11,14 +14,16 @@ import {
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  FilterRoute,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import './customer-list-screen.scss';
 import { isEmpty } from 'lodash';
 
 export const CustomerListScreen: React.FC = () => {
   const workspace = useAppSelector(getWorkspace);
-  const [showSearch, setShowSearch] = useState(false);
-
   const {
     customerData,
     lastItemRef,
@@ -27,6 +32,8 @@ export const CustomerListScreen: React.FC = () => {
     isEndOfList,
     searchKey,
     onAddCustomerPress,
+    showSearch,
+    setShowSearch,
   } = useCustomerList();
 
   const AddCustomerButton = () => (
@@ -42,7 +49,7 @@ export const CustomerListScreen: React.FC = () => {
     <>
       <BaseLayout
         headerProps={{
-          title: 'Add New Customer',
+          title: 'Add / View Customers',
           subtitle: `Create Customer • ${workspace?.spaceName}`,
           rightIcons: [
             {
@@ -53,6 +60,11 @@ export const CustomerListScreen: React.FC = () => {
               icon: <SearchIcon color="#ffffff" />,
               onPress: () => setShowSearch(true),
             },
+            // {
+            //   icon: <FilterButton route={FilterRoute.Customer} />,
+            //   onPress: () =>
+            //     addCustomerModalGroupRef.current?.openFilterModal(),
+            // },
           ],
           search: {
             enabled: showSearch,
@@ -125,6 +137,7 @@ export const CustomerListScreen: React.FC = () => {
           )}
         </div>
       </BaseLayout>
+      <AddCustomerModalGroup ref={addCustomerModalGroupRef} />
       {!showSearch && (
         <div className="customer-floating-view">
           <AddCustomerButton />

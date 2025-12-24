@@ -56,6 +56,10 @@ export const filtersSlice = createSlice({
           ...(existing.filters?.listFilter ?? {}),
           ...filter.listFilter,
         },
+        treeFilter: {
+          ...(existing.filters?.treeFilter ?? {}),
+          ...filter.treeFilter,
+        },
       };
 
       state.routeFilters[route] = {

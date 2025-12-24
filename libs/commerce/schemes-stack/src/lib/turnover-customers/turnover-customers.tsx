@@ -44,6 +44,10 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
     startRecord,
     endRecord,
     onViewCustomer,
+    dateSelectionRange,
+    setDateSelectionRange,
+    openCalender,
+    setOpenCalender,
   } = useTurnoverCustomers();
   const navigate = useNavigate();
 
@@ -172,6 +176,12 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               isLoading: false,
               showEnterIcon: true,
               placeholderText: 'Search by Customer Name',
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
             }}
             SiftScreenType={SiftScreenEnum.TURNOVER_CUSTOMERS}
             customHeaderStyles={{
