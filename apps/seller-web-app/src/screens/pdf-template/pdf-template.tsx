@@ -70,7 +70,7 @@ const TreeNode: React.FC<{
     >
       <div className="tree-row">
         <span
-          className={`tree-label ${level === 0 ? 'primary-font-semibold' : 'primary-font-regular child-label'} seller-font-size-medium`}
+          className={`tree-label ${level === 0 ? 'primary-font-semibold' : 'primary-font-regular child-label'} seller-font-size-regular`}
         >
           {node.label}
         </span>
