@@ -102,7 +102,6 @@ export default createViteConfig({
     }),
   ],
   build: {
-    sourcemap: true,
     rollupOptions: {
       output: {
         manualChunks(id) {
