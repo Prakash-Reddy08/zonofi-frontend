@@ -30,8 +30,8 @@ import {
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../../constants';
-import { useNotificationToast } from '../../notification';
-import { ChipFilterSection, DisplayNotificationObject } from '../../types';
+import { NotificationData, useNotificationToast } from '../../notification';
+import { ChipFilterSection } from '../../types';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 import { customApiQueue } from '../../queue/request';
 import { searchComponents } from '../../components/search/search';
@@ -156,21 +156,17 @@ export const useFieldOpsCustomers = () => {
     );
   };
 
-  const displayNotification = useCallback(
-    (payload: { title: string; body: string }) => {
-      const data = payload as unknown as DisplayNotificationObject;
+  const displayNotification = useCallback((data: NotificationData) => {
+    onShowToast({
+      body: data.body,
+      title: data.title,
+      type: 'download',
+    });
 
-      onShowToast({
-        body: data.body,
-        title: data.title,
-      });
-
-      setTimeout(() => {
-        onCloseToast();
-      }, 8000);
-    },
-    []
-  );
+    setTimeout(() => {
+      onCloseToast();
+    }, 8000);
+  }, []);
 
   const fetchFieldOpsCustomerList = useCallback(
     (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {

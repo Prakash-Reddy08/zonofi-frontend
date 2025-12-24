@@ -4,14 +4,22 @@ import {
   CommonButton,
   hydrateOfflineQueue,
   NetworkStatus,
+  NotificationData,
   offlineQueue,
   SyncActivityCustomerCard,
   SyncActivityCustomerCardProps,
   syncOfflineQueue,
   useNetworkContext,
+  useNotificationToast,
 } from '@zonofi/seller-hub';
 import './sync-activity.scss';
-import { getSyncingStatus, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getSyncError,
+  getSyncingStatus,
+  syncError,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 type SyncItem = Record<string, SyncActivityCustomerCardProps>;
 
@@ -19,6 +27,8 @@ export const SyncActivityScreen: React.FC = () => {
   const [syncItems, setSyncItems] = useState<SyncItem>({});
   const { networkStatus: isOnline } = useNetworkContext();
   const syncingStatus = useAppSelector(getSyncingStatus);
+  const syncingError = useAppSelector(getSyncError);
+  const { onShowToast, onCloseToast } = useNotificationToast();
 
   const getQueueItems = useCallback(async () => {
     hydrateOfflineQueue();
@@ -36,6 +46,25 @@ export const SyncActivityScreen: React.FC = () => {
   useEffect(() => {
     getQueueItems();
   }, [getQueueItems]);
+
+  const displayNotification = useCallback((payload: NotificationData) => {
+    onShowToast(payload);
+
+    setTimeout(() => {
+      onCloseToast();
+      dispatch(syncError(''));
+    }, 10000);
+  }, []);
+
+  useEffect(() => {
+    if (syncingError) {
+      displayNotification({
+        title: 'Sync Failed',
+        body: syncingError,
+        type: 'sync-failed',
+      });
+    }
+  }, [syncingError]);
 
   return (
     <ScreenWrapper
