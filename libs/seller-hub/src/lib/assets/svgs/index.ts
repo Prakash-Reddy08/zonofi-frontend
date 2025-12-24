@@ -139,6 +139,8 @@ import CheckOut from './checkout.svg';
 import CartTransaction from './cart-transaction.svg';
 import PaymentTransaction from './payment-transaction.svg';
 import ArrowRightBlack from './arrow-right-black.svg';
+import DownloadNotification from './download-notification.svg';
+import SyncFailNotification from './sync-fail-notification.svg';
 
 export const SVGS = {
   ArrowRightBlack,
@@ -282,4 +284,6 @@ export const SVGS = {
   CheckOut,
   CartTransaction,
   PaymentTransaction,
+  DownloadNotification,
+  SyncFailNotification,
 };

@@ -12,3 +12,4 @@ export * from './turnover-scheme-details-drawer/turnover-scheme-details-drawer';
 export * from './turnover-customers/turnover-customers';
 export * from './turnover-customer-details/turnover-customer-details';
 export * from './turnover-chip-filters/turnover-chip-filters';
+export * from './turnover-pending-invoices/turnover-pending-invoices';

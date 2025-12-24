@@ -169,9 +169,9 @@ export const AppNavigator: React.FC = () => {
       const parsedUrl = new URL(window.location.href);
       const poFileId = parsedUrl.searchParams.get('poFileId');
       if (poFileId) {
-        window.location.href = `/seller/order/details/${poFileId}`;
+        window.location.href = `/seller/order/details/${poFileId}?source=external`;
       } else {
-        window.location.href = '/seller/login';
+        window.location.href = '/seller/login?source=external';
       }
     }
   }, []);
