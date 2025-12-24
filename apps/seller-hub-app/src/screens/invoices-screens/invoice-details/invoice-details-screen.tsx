@@ -1,10 +1,11 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import './invoice-details-screen.scss';
 import { ScreenWrapper } from '../../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   BottomModal,
+  createBlobObj,
   handleShare,
   InvoiceActions,
   InvoiceDetailsScreenContent,
@@ -19,7 +20,6 @@ import {
   clearSelectedItemsMap,
   dispatch,
   getSelectedItems,
-  updateSelectedItemsMap,
   updateSendInvoiceType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -38,7 +38,10 @@ export const InvoiceDetailsScreen: React.FC = () => {
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
-  const selectedItemsMap = useAppSelector(getSelectedItems);
+  const selectedItemsMap = useAppSelector(getSelectedItems) as Record<
+    string,
+    any
+  >;
 
   const onInvoicePress = useCallback(() => {
     if (selectedItemsMap) {
@@ -54,28 +57,67 @@ export const InvoiceDetailsScreen: React.FC = () => {
     }
   }, [selectedItemsMap]);
 
+  const allowShareAndDownload = useMemo(() => {
+    return (
+      invoiceId &&
+      selectedItemsMap[invoiceId] &&
+      selectedItemsMap[invoiceId].docs &&
+      selectedItemsMap[invoiceId].docs.length > 0
+    );
+  }, [invoiceId, selectedItemsMap]);
+
+  const onShareInvoice = allowShareAndDownload
+    ? useCallback(async () => {
+        if (
+          invoiceId &&
+          selectedItemsMap[invoiceId] &&
+          selectedItemsMap[invoiceId].docs &&
+          selectedItemsMap[invoiceId].docs.length > 0
+        ) {
+          const invoiceDocUrl = selectedItemsMap[invoiceId].docs[0]?.url;
+          let invoiceBlob: Blob | undefined;
+          if (invoiceDocUrl) {
+            invoiceBlob = await createBlobObj(invoiceDocUrl);
+            if (invoiceBlob) {
+              handleShare(
+                invoiceBlob,
+                `invoice_${invoiceId}_${Date.now().toString()}.pdf`
+              );
+            }
+          }
+        }
+      }, [invoiceId, selectedItemsMap])
+    : undefined;
+
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Invoice Details',
         rightIcons: [
-          {
-            icon: <DownloadIcon color="#ffffff" />,
-            onPress: handleInvoiceDownload,
-          },
+          ...(allowShareAndDownload
+            ? [
+                {
+                  icon: <DownloadIcon color="#ffffff" />,
+                  onPress: () => {
+                    if (
+                      selectedItemsMap &&
+                      invoiceId &&
+                      selectedItemsMap[invoiceId]
+                    ) {
+                      handleInvoiceDownload(
+                        selectedItemsMap[invoiceId]?.docs?.[0]?.url
+                      );
+                    }
+                  },
+                },
+              ]
+            : []),
           {
             icon: (
               <InvoiceActions
                 onInvoicePress={onInvoicePress}
                 onPaymentRequest={onPaymentRequest}
-                onShareInvoice={() => {
-                  if (invoiceDocBlob) {
-                    handleShare(
-                      invoiceDocBlob,
-                      `invoice_}${invoiceId}_${Date.now().toString()}.pdf`
-                    );
-                  }
-                }}
+                onShareInvoice={onShareInvoice}
               />
             ),
           },
