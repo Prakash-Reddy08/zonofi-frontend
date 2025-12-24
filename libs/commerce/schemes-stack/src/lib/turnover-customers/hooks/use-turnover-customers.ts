@@ -1,5 +1,6 @@
 import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { CFA_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
+import moment from 'moment';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -137,6 +138,15 @@ export const useTurnoverCustomers = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  const defaultInitialDates = {
+    startDate: new Date(moment().subtract(7, 'days').format()),
+    endDate: new Date(moment().format()),
+  };
+
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState(defaultInitialDates);
+  const [openCalender, setOpenCalender] = useState(false);
+
   const handleKeyEnter = () => {
     setAppliedSearch(searchText.trim());
     setPageNo(1);
@@ -198,5 +208,9 @@ export const useTurnoverCustomers = () => {
     endRecord,
     isSearchEntered: Boolean(appliedSearch),
     onViewCustomer,
+    dateSelectionRange,
+    setDateSelectionRange,
+    openCalender,
+    setOpenCalender,
   };
 };
