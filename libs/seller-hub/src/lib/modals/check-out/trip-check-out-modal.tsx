@@ -30,7 +30,8 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
   customerId,
 }) => {
   const checkInInfo = useAppSelector(getCheckInInfo);
-  const currentCustomer = useAppSelector(getCustomerInfo);
+  const previousCustomer = useAppSelector(getCustomerInfo);
+  const currentCustomer = useAppSelector(getCurrentCustomer);
   const [isLoading, setIsLoading] = useState(false);
 
   const onCheckOutPress = async () => {
@@ -39,7 +40,9 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
       type: OfflineTaskType.CHECK_OUT,
       entityKey: `${OfflineTaskType.CHECK_OUT.toLowerCase()}:${customerId}-${Date.now().toString()}`,
       payload: { checkInId: checkInInfo?.checkInId },
-      customer: currentCustomer as OfflineCurrentCustomerMetadata | undefined,
+      customer:
+        (previousCustomer as OfflineCurrentCustomerMetadata | undefined) ??
+        currentCustomer,
       onSuccess: onCheckOutSuccess,
     });
     setIsLoading(false);
