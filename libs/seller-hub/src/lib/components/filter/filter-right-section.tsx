@@ -11,10 +11,12 @@ import {
   SortDirection,
   SortOption,
   SortOptionsMap,
+  TreeFilterKeys,
 } from '@zonofi/zono-money-store';
 import { DateFilterItem } from './date-filter-item';
 import { useUrlDateRange } from '../../hooks';
 import { showDateFilter } from '../../helper';
+import { TreeFilterItem } from './tree-filter-item';
 
 interface FilterRightSectionProps {
   currentIndex: number;
@@ -35,7 +37,7 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
   route,
   dateSelectionMode = 'dateRange',
 }) => {
-  const { sortOptions = {}, listFilter = {} } = filters;
+  const { sortOptions = {}, listFilter = {}, treeFilter = {} } = filters;
   const { dateRangeFromUrl } = useUrlDateRange();
 
   const onSortItemPress = (itemId: string, direction: SortDirection) => {
@@ -70,6 +72,11 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
     onUpdateFilter({ listFilter: updatedFilters });
   };
 
+  const onFilterTreeItemPress = (
+    filterKey: TreeFilterKeys,
+    itemId: string
+  ) => {};
+
   const pages: ReactNode[] = useMemo(() => {
     const filterPages: ReactNode[] = [];
 
@@ -86,6 +93,18 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
           data={data}
           onItemPress={(id) =>
             onFilterItemPress(filterKey as ListFilterKey, id)
+          }
+        />
+      );
+    });
+
+    Object.entries(treeFilter).forEach(([filterKey, data]) => {
+      filterPages.push(
+        <TreeFilterItem
+          filterKey={filterKey as TreeFilterKeys}
+          data={data}
+          onItemPress={(id) =>
+            onFilterTreeItemPress(filterKey as TreeFilterKeys, id)
           }
         />
       );

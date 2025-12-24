@@ -1,0 +1,50 @@
+.tree-filter-container {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+
+  &__heading {
+    font-size: 10px;
+    color: #000;
+    margin-bottom: 16px;
+  }
+}
+
+.tree-filter-item-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.tree-data-item {
+  display: inline;
+  flex-direction: column;
+
+  &__view {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+
+    &.gap-view {
+      gap: 8px;
+    }
+  }
+
+  &__label {
+    font-size: 14px;
+    color: #000000;
+  }
+
+  &__file-view {
+    width: 26px;
+    height: 26px;
+    border-radius: 100px;
+    text-align: center;
+
+    &-icon {
+      margin-top: 3px;
+    }
+  }
+}

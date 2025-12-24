@@ -138,8 +138,10 @@ import CheckIn from './checkin.svg';
 import CheckOut from './checkout.svg';
 import CartTransaction from './cart-transaction.svg';
 import PaymentTransaction from './payment-transaction.svg';
+import ArrowRightBlack from './arrow-right-black.svg';
 
 export const SVGS = {
+  ArrowRightBlack,
   CustomersTree,
   CheckboxBlack,
   CfasIcon,

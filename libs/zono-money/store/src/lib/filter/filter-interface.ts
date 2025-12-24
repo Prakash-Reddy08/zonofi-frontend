@@ -69,13 +69,13 @@ export interface TreeInputData extends FilterValue {
   data?: TreeInputData[];
 }
 
-export interface TreeFilterInputItem {
+export interface TreeFilterOption {
   applyParent: boolean;
   value: TreeInputData[];
 }
 
 export type TreeFilterMap = {
-  [k in TreeFilterKeys]: TreeFilterInputItem;
+  [k in TreeFilterKeys]: TreeFilterOption;
 };
 
 export interface FiltersPayload {

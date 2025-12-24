@@ -6,11 +6,11 @@ const traverseGroupData = (data: any[]): TreeInputData[] =>
     id,
     label: name,
     selected: false,
-    ...(subFolders.length || customerGroups.length
+    ...(subFolders?.length || customerGroups?.length
       ? {
           data: [
             ...traverseGroupData(subFolders),
-            ...customerGroups.map((g: any) => ({
+            ...customerGroups?.map((g: any) => ({
               id: g.id,
               label: g.name,
               selected: false,
