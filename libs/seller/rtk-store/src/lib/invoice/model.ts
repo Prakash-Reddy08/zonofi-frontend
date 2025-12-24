@@ -949,7 +949,7 @@ export interface DispatchListDetailsRes {
   destinationAddress: string;
   termsOfDelivery: string;
   orderIds: string[];
-  docs: Docs;
+  docs: any;
   orders: orderDisptach[];
   invoiceId: string;
   deliveryDate: string;
@@ -1031,6 +1031,7 @@ export enum TransactionTypeEnum {
   PURCHASEINVOICE = 'PINV',
   JOURNALDEBIT = 'JDR',
   JOURNALCREDIT = 'JCR',
+  ADJUSTMENT = 'ADJ',
 }
 
 export interface TransactionType {
@@ -1041,6 +1042,7 @@ export interface TransactionType {
   createdDate?: string;
   updatedDate?: string;
   id?: string;
+  hasLedgerRecordExists?: boolean;
 }
 
 export interface WorkspaceTransactionTypeMapRequest {
@@ -1068,3 +1070,14 @@ export interface DeleteTransactionTypeMapRequest {
 }
 
 export interface DeleteTransactionTypeMapResponse {}
+
+export interface ValidateTransactionTypeRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    transactionType: string;
+  };
+}
+
+export interface ValidateTransactionTypeResponse {}

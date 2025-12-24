@@ -29,7 +29,6 @@ const persistConfig = {
     dateStateSlice.name,
     productSlice.name,
     paymentSlice.name,
-    commonDataSlice.name,
     tourSlice.name,
     conversationSlice.name,
     fieldOpsSlice.name,

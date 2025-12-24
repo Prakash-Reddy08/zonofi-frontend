@@ -41,17 +41,15 @@ export const ledgerApi = Api.injectEndpoints({
         queryFulfilled.then((response) => {
           const { data } = response;
           const typeArray = data?.erpTransactionTypes?.map((type) => ({
-            id: type,
-            value:
-              DocumentTypeDisplay[type as keyof typeof DocumentTypeDisplay],
-
+            id: type?.type,
+            value: type?.name,
             eitherOr: true,
             selected: false,
           }));
 
           dispatch(
             addListInputItems({
-              inputItems: typeArray,
+              inputItems: typeArray ?? [],
               key: ListInputItemOptions.ledgerTransactionType,
             })
           );

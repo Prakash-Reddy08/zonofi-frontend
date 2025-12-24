@@ -5,6 +5,7 @@ import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   BottomModal,
+  handleShare,
   InvoiceActions,
   InvoiceDetailsScreenContent,
   SELLER_WEBAPP_ROUTES,
@@ -17,8 +18,10 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
+  getSelectedItems,
   updateSelectedItemsMap,
   updateSendInvoiceType,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 
 export const InvoiceDetailsScreen: React.FC = () => {
@@ -26,34 +29,35 @@ export const InvoiceDetailsScreen: React.FC = () => {
   const { invoiceId } = useParams();
 
   const {
+    invoiceDocBlob,
     handleInvoiceDownload,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
   } = useInvoiceDownload(invoiceId!);
 
-  const [invoiceDetails, setInvoiceDetails] = useState<Invoice>({} as Invoice);
-
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
+  const selectedItemsMap = useAppSelector(getSelectedItems);
+
   const onInvoicePress = useCallback(() => {
-    updateRange(appliedDateRange);
-    if (invoiceDetails) {
-      dispatch(updateSelectedItemsMap(invoiceDetails));
+    if (selectedItemsMap) {
+      updateRange(appliedDateRange);
+      handleSendBulkInvoice();
     }
-    handleSendBulkInvoice();
-  }, [invoiceDetails]);
+  }, [selectedItemsMap]);
 
   const onPaymentRequest = useCallback(() => {
-    updateRange(appliedDateRange);
-    navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
-  }, [invoiceDetails]);
+    if (selectedItemsMap) {
+      updateRange(appliedDateRange);
+      navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
+    }
+  }, [selectedItemsMap]);
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Invoice Details',
-
         rightIcons: [
           {
             icon: <DownloadIcon color="#ffffff" />,
@@ -64,13 +68,21 @@ export const InvoiceDetailsScreen: React.FC = () => {
               <InvoiceActions
                 onInvoicePress={onInvoicePress}
                 onPaymentRequest={onPaymentRequest}
+                onShareInvoice={() => {
+                  if (invoiceDocBlob) {
+                    handleShare(
+                      invoiceDocBlob,
+                      `invoice_}${invoiceId}_${Date.now().toString()}.pdf`
+                    );
+                  }
+                }}
               />
             ),
           },
         ],
       }}
     >
-      <InvoiceDetailsScreenContent updateInvoiceDetails={setInvoiceDetails} />
+      <InvoiceDetailsScreenContent />
       <BottomModal
         children={<SendInvoiceSuccessDrawer />}
         isVisible={showSendInvoiceSuccessModal}

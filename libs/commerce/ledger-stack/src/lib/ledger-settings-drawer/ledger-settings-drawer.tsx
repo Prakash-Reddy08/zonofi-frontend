@@ -85,7 +85,7 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
         <div className="ledger-settings-drawer-body">
           <div className="ledger-settings-drawer-body-info">
             <span className="ledger-settings-drawer-body-info-text primary-font-regular">
-              Map your ledger transaction types with out transaction types.
+              Map your ledger transaction types with Zotok transaction types.
             </span>
             <div className="ledger-settings-drawer-body-info-txn">
               <span className="txn primary-font-regular">
@@ -120,10 +120,17 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
                     onBlur={() => {}}
                     inputFieldProps={{
                       value: txnRow.code,
-                      onChange: (e) =>
-                        updateRow(txnRow.rowId, 'code', e.target.value),
+                      onChange: (e) => {
+                        const value = e.target.value;
+                        const sanitized = value
+                          .toUpperCase()
+                          .replace(/[^A-Z]/g, '')
+                          .slice(0, 5);
+                        updateRow(txnRow.rowId, 'code', sanitized);
+                      },
                       placeholder: 'Code',
                     }}
+                    disabled={!txnRow?.canBeEdited}
                   />
                 ) : (
                   <span className="primary-font-regular">{txnRow.code}</span>
@@ -139,9 +146,11 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
                   <div className="txntype primary-font-semibold">
                     <div
                       className={
-                        txnRow?.txnType === 'CN'
-                          ? 'credit-txn-indicator'
-                          : 'debit-txn-indicator'
+                        txnRow?.txnType === 'both'
+                          ? 'both-txn-indicator'
+                          : txnRow?.txnType === 'CN'
+                            ? 'credit-txn-indicator'
+                            : 'debit-txn-indicator'
                       }
                       style={{ marginTop: '8px' }}
                     />
@@ -170,10 +179,11 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
                   <img
                     src={SHARED_SVGS.TrashIconNew}
                     alt="delete"
-                    onClick={() => deleteRow(txnRow.rowId)}
-                    style={{
-                      cursor: 'pointer',
+                    onClick={() => {
+                      txnRow?.canBeEdited &&
+                        deleteRow(txnRow.rowId, txnRow.type);
                     }}
+                    className={`txntype-delete ${!txnRow?.canBeEdited ? 'disabled' : ''}`}
                   />
                 )}
               </div>

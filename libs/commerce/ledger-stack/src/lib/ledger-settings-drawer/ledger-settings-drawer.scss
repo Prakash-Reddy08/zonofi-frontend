@@ -98,6 +98,21 @@
         color: #000000;
       }
 
+      .txntype-delete {
+        padding: 8px;
+        border-radius: 2px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #fcebe7;
+        }
+
+        &.disabled {
+          background-color: #f0f0f0;
+          cursor: not-allowed;
+        }
+      }
+
       &.header {
         padding: 12px;
 
@@ -172,6 +187,20 @@
   height: 8px;
   border-radius: 50%;
   background-color: #ea8066;
+}
+
+.both-txn-indicator {
+  @include flexGap(row, 0px);
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(
+    to right,
+    #79d4ae 0%,
+    #79d4ae 50%,
+    #ea8066 50%,
+    #ea8066 100%
+  );
 }
 
 .delete-confirmation-modal {

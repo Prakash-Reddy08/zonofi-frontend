@@ -225,11 +225,13 @@ const defaultRedirectPath = SELLER_WEBAPP_ROUTES.CONVERSATION_LIST;
 
 export const AppNavigator: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspace = useAppSelector(getWorkspaceId);
+  const isAppAuthenticated = isAuthenticated && !isEmpty(workspace);
 
-  const { isLoading } = useAppInitialization();
-  const location = useLocation();
+  const { originalUrlPath } = useAppInitialization();
 
   const loginRedirect = (
     <Navigate
@@ -247,23 +249,24 @@ export const AppNavigator: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      const refUrl = location.state?.state?.refUrl;
-      if (refUrl) {
-        navigate(refUrl, { replace: true });
-      }
-    }
-  }, [isAuthenticated]);
+    if (!isAppAuthenticated) return;
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
+    if (originalUrlPath) {
+      navigate(originalUrlPath, { replace: true });
+      return;
+    }
+
+    const refUrl = location.state?.state?.refUrl;
+    if (refUrl) {
+      navigate(refUrl, { replace: true });
+    }
+  }, [isAppAuthenticated, originalUrlPath]);
 
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
         {/* Authenticated routes with workspace */}
-        {!isEmpty(workspace) && isAuthenticated && (
+        {isAppAuthenticated && (
           <>
             {/* Root and login redirects */}
             {LOGIN_REDIRECT_PATHS.map((path) => (
@@ -446,16 +449,8 @@ export const AppNavigator: React.FC = () => {
           <Route path=":formId" element={<SurveyFormScreen />} />
         </Route>
 
-        {/* Loading state for authenticated users without workspace */}
-        {isAuthenticated && isEmpty(workspace) && (
-          <Route
-            path={SELLER_WEBAPP_ROUTES.LOGIN}
-            element={<LoadingScreen />}
-          />
-        )}
-
         {/* Unauthenticated routes */}
-        {!isAuthenticated && (
+        {!isAppAuthenticated && (
           <>
             <Route
               path={SELLER_WEBAPP_ROUTES.LOGIN}

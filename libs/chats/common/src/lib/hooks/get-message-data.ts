@@ -148,6 +148,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     actions,
     timetoken = 0,
     isInternalNote = false,
+    displayTimetoken,
   } = envelope || {};
   const {
     _id: msgId,
@@ -249,7 +250,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const threadsActions = actions?.['thread'] || {};
   const connectedThread = getThreadInfo(threadsActions);
 
-  const msgTime = displayDateTime(String(timetoken), 'time');
+  const msgTime = displayDateTime(String(displayTimetoken), 'time');
   const shortText = titleTruncate(startCase(text || type), 50);
 
   const isForwarded = type === MessageType.FORWARD;
