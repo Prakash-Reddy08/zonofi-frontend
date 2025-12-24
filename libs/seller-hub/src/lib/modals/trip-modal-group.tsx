@@ -51,6 +51,8 @@ export const TripModalGroup = forwardRef(
     }));
 
     const onTripInfoModalPress = () => {
+      const isCustomerPage =
+        location.pathname === FIELD_OPS_ROUTES.CUSTOMER_LIST;
       if (tripInfoType === TripInfoTaskType.NOT_CLOCKED_IN) {
         setTripInfoModalOpen(false);
         setClockInModalOpen(true);
@@ -64,13 +66,13 @@ export const TripModalGroup = forwardRef(
         setTripInfoModalOpen(false);
         navigate(
           `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`,
-          { replace: true }
+          { replace: !isCustomerPage }
         );
       } else if (tripInfoType === TripInfoTaskType.NOT_CHECKED_IN) {
         setTripInfoModalOpen(false);
         navigate(
           `${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(':customerId', customerId)}`,
-          { replace: true }
+          { replace: !isCustomerPage }
         );
       }
     };

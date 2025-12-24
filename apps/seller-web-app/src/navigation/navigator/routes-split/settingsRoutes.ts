@@ -190,6 +190,11 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.AI_AGENT_TASKS.permissions,
   },
   {
+    value: ALL_ROUTES.AI_AGENT_INTENTS.path,
+    element: AiAgentScreen,
+    permissions: ALL_ROUTES.AI_AGENT_INTENTS.permissions,
+  },
+  {
     value: ALL_ROUTES.AI_AGENT_KNOWLEDGE.path,
     element: AiAgentScreen,
     permissions: ALL_ROUTES.AI_AGENT_KNOWLEDGE.permissions,

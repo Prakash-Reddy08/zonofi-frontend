@@ -927,6 +927,7 @@ import EditBlackIcon from './svgs/editPencilIconBlack.svg';
 import CalendarNew from './pngs/calendar-new.png';
 import ParsingLoaderLottie from './lotties/parsing-loader.json';
 import KeyboardShortcut from './svgs/keyboard-shortcuts.svg';
+import CopyGrey from './svgs/copy-grey.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1844,6 +1845,7 @@ export const SHARED_SVGS = {
   EditBlackIcon,
   profieIconSvg,
   KeyboardShortcut,
+  CopyGrey,
 };
 
 export * from './svgs/sidebar-icons';
