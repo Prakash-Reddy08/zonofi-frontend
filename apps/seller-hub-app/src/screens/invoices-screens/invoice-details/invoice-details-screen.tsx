@@ -57,7 +57,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
     }
   }, [selectedItemsMap]);
 
-  const allowShare = useMemo(() => {
+  const allowShareAndDownload = useMemo(() => {
     return (
       invoiceId &&
       selectedItemsMap[invoiceId] &&
@@ -66,7 +66,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
     );
   }, [invoiceId, selectedItemsMap]);
 
-  const onShareInvoice = allowShare
+  const onShareInvoice = allowShareAndDownload
     ? useCallback(async () => {
         if (
           invoiceId &&
@@ -94,10 +94,24 @@ export const InvoiceDetailsScreen: React.FC = () => {
       headerProps={{
         title: 'Invoice Details',
         rightIcons: [
-          {
-            icon: <DownloadIcon color="#ffffff" />,
-            onPress: handleInvoiceDownload,
-          },
+          ...(allowShareAndDownload
+            ? [
+                {
+                  icon: <DownloadIcon color="#ffffff" />,
+                  onPress: () => {
+                    if (
+                      selectedItemsMap &&
+                      invoiceId &&
+                      selectedItemsMap[invoiceId]
+                    ) {
+                      handleInvoiceDownload(
+                        selectedItemsMap[invoiceId]?.docs?.[0]?.url
+                      );
+                    }
+                  },
+                },
+              ]
+            : []),
           {
             icon: (
               <InvoiceActions
