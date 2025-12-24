@@ -54,7 +54,7 @@ export const useAssignRoutes = () => {
       apiResponseData: getFieldOpsRouteListAPIResponse?.data ?? [],
       isLoading: getFieldOpsRouteListAPIResponse.isLoading,
       isError: getFieldOpsRouteListAPIResponse.isError,
-      uniqueKey: 'id',
+      uniqueKey: 'routeId',
       maxPageSize: 100,
       dependencies: [searchKey],
       paginationMeta: undefined,

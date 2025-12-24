@@ -39,34 +39,28 @@ export const useCustomerList = () => {
   const { seller, waConfig } = inviteDetails || {};
   const clockInInfo = useAppSelector(getClockInInfo);
 
-  const [getBeatPlanInfoApi, beatPlanInfoResponse] =
-    useLazyGetBeatPlanInfoQuery();
   const [fetchCFAsList] = useLazyGetCfaListQuery();
   const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
+  const [getBeatPlanInfoApi] = useLazyGetBeatPlanInfoQuery();
+  const [getCustomerFiltersApi] = useLazyGetCustomerFilterQuery();
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
-  const [getCustomerFiltersApi] = useLazyGetCustomerFilterQuery();
-
-  useEffect(() => {
-    if (beatPlanInfoResponse.isSuccess && beatPlanInfoResponse.data?.id) {
-      dispatch(updateNonPeriodicBeatPlanInfo(beatPlanInfoResponse.data));
-    }
-  }, [beatPlanInfoResponse]);
 
   useEffect(() => {
     if (sellerWorkspaceId && appType === APP_TYPE.FIELDS_OPS) {
       Promise.all([
         fetchCFAsList({ workspaceId: sellerWorkspaceId }).unwrap(),
         fetchDivisionsAPI({ workspaceId: sellerWorkspaceId }).unwrap(),
+        getBeatPlanInfoApi({ sellerWorkspaceId }).unwrap(),
         getCustomerFiltersApi({ sellerWorkspaceId }),
-        getBeatPlanInfoApi({ sellerWorkspaceId }),
-      ]).then(([cfasData, divisionsData]) => {
+      ]).then(([cfasData, divisionsData, beatPlanData]) => {
         dispatch(updateHasDefaultCfas(cfasData.cfas.some((c) => c.isDefault)));
         dispatch(
           updateHasDefaultDivisions(
             divisionsData.divisions.some((d) => d.isDefault)
           )
         );
+        dispatch(updateNonPeriodicBeatPlanInfo(beatPlanData));
       });
     }
   }, [sellerWorkspaceId, appType]);

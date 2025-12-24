@@ -32,9 +32,9 @@ export const CustomerSuccessModal: React.FC<CustomerSuccessModalProps> = ({
 
   const onViewCustomer = () => {
     if (customerDetails?.customerId) {
-      // navigate(
-      //   `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerDetails?.customerId)}`
-      // );
+      navigate(
+        `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerDetails?.customerId)}`
+      );
     }
   };
 

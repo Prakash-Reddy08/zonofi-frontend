@@ -356,6 +356,8 @@ export interface NonPeriodicBeatPlanInfoResponse {
   beatType: string;
   status: string;
   isPeriodic: boolean;
+  beatPlanScheduleRoutes?: BeatPlanScheduleCustomer[];
+  beatPlanScheduleCustomers?: BeatPlanScheduleCustomer[];
 }
 
 export interface UpdateBeatPlanSchedules {
