@@ -101,7 +101,7 @@ export const CustomerProfileScreen: React.FC = () => {
   const onCheckOutPress = () => setShowCheckOutModal(true);
 
   useEffect(() => {
-    if (currentCustomer.customerId !== customerId) {
+    if (currentCustomer?.customerId !== customerId) {
       dispatch(
         updateCurrentCustomer({
           customerId,
