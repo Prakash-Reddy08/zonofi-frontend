@@ -27,9 +27,9 @@ import {
   SELLER_WEBAPP_ROUTES,
   OrderProductActionType,
 } from '../../constants';
-import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
+import { useCustomNavigate } from '@zonofi/seller-hub/helper';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -38,7 +38,7 @@ export const useOrderDetailsApi = ({
   orderId: string | number | undefined;
   appType?: APP_TYPE;
 }) => {
-  const navigate = useNavigate();
+  const { onBack, navigate } = useCustomNavigate();
   const [lineActionType, setLineActionType] =
     useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
@@ -257,16 +257,14 @@ export const useOrderDetailsApi = ({
     });
   }, [editRemoveOrderResponse]);
 
+  const goBack = () => {
+    onBack(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+  };
+
   useEffect(() => {
     processBasicApiResponse(
       cancelOrderRes,
-      () => {
-        if (new URL(document.referrer).hostname === window.location.hostname) {
-          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-        } else {
-          navigate(-1);
-        }
-      },
+      goBack,
       'Order Cancelled Successfully',
       'Order Cancellation Failed'
     );
@@ -275,13 +273,7 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       approvePoResponse,
-      () => {
-        if (new URL(document.referrer).hostname === window.location.hostname) {
-          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-        } else {
-          navigate(-1);
-        }
-      },
+      goBack,
       'Order Acknowledged Successfully',
       'Order Acknowledging Failed'
     );
@@ -290,13 +282,7 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       checkoutApiResponse,
-      () => {
-        if (new URL(document.referrer).hostname === window.location.hostname) {
-          navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-        } else {
-          navigate(-1);
-        }
-      },
+      goBack,
       'Order Placed Successfully',
       'Order Placing Failed'
     );
