@@ -299,6 +299,8 @@ export const useAppInitialization = () => {
                 customerName:
                   visit?.customerDetails?.companyName ??
                   visit?.customerDetails?.name,
+                customerId: visit?.customerDetails?.id,
+                phone: visit?.customerDetails?.phone,
               })
             );
           } else {

@@ -12,6 +12,8 @@ import {
   updateCheckInInfo,
   useAppSelector,
   OfflineTaskType,
+  getCustomerInfo,
+  OfflineCurrentCustomerMetadata,
 } from '@zonofi/zono-money-store';
 import { useState } from 'react';
 import { addTaskToQueue } from '../../queue/offline';
@@ -28,7 +30,7 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
   customerId,
 }) => {
   const checkInInfo = useAppSelector(getCheckInInfo);
-  const currentCustomer = useAppSelector(getCurrentCustomer);
+  const currentCustomer = useAppSelector(getCustomerInfo);
   const [isLoading, setIsLoading] = useState(false);
 
   const onCheckOutPress = async () => {
@@ -37,7 +39,7 @@ export const TripCheckOutModal: React.FC<TripCheckOutModalProps> = ({
       type: OfflineTaskType.CHECK_OUT,
       entityKey: `${OfflineTaskType.CHECK_OUT.toLowerCase()}:${customerId}-${Date.now().toString()}`,
       payload: { checkInId: checkInInfo?.checkInId },
-      customer: currentCustomer,
+      customer: currentCustomer as OfflineCurrentCustomerMetadata | undefined,
       onSuccess: onCheckOutSuccess,
     });
     setIsLoading(false);
