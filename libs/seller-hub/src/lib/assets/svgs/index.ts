@@ -137,6 +137,8 @@ import CheckIn from './checkin.svg';
 import CheckOut from './checkout.svg';
 import CartTransaction from './cart-transaction.svg';
 import PaymentTransaction from './payment-transaction.svg';
+import DownloadNotification from './download-notification.svg';
+import SyncFailNotification from './sync-fail-notification.svg';
 
 export const SVGS = {
   CheckboxBlack,
@@ -278,4 +280,6 @@ export const SVGS = {
   CheckOut,
   CartTransaction,
   PaymentTransaction,
+  DownloadNotification,
+  SyncFailNotification,
 };
