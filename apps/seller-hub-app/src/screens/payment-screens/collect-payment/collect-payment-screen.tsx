@@ -30,7 +30,6 @@ import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 export const CollectPaymentsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [showSearch, setShowSearch] = useState(false);
   const [selectedItems, setSelectedItems] = useState<any>();
 
   const collectPaymentSuccess = useAppSelector(getCollectPaymentSuccess);
@@ -42,6 +41,8 @@ export const CollectPaymentsScreen: React.FC = () => {
     onWhatsAppPress,
     isloading,
     isEndOfList,
+    showSearch,
+    setShowSearch,
   } = useCustomerList();
 
   const successDescription = useMemo(() => {

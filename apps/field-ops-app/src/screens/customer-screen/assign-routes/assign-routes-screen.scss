@@ -1,11 +1,7 @@
-.assign-route-screen-btn {
-  position: fixed;
-  bottom: 16px;
-  left: 16px;
-  right: 16px;
-  padding-block: 16px;
-  align-items: center;
-  justify-content: center;
+.assign-route-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .assign-route-list {
@@ -13,7 +9,27 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px 12px 70px 12px;
-  box-sizing: border-box;
-  width: 100%;
+  overflow-y: auto;
   flex: 1;
+
+  &--loader {
+    padding: 5px;
+  }
+}
+
+.assign-route-button--container {
+  position: sticky;
+  bottom: 0;
+  padding: 4px 16px 0;
+  background: transparent;
+  z-index: 10;
+
+  &-view {
+    width: 100%;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+  }
 }

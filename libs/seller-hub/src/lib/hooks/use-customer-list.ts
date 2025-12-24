@@ -10,8 +10,11 @@ import {
   getWorkspaceId,
   updateHasDefaultCfas,
   updateHasDefaultDivisions,
+  updateNonPeriodicBeatPlanInfo,
   useAppSelector,
+  useLazyGetBeatPlanInfoQuery,
   useLazyGetCfaListQuery,
+  useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
   useLazyGetDivisionsQuery,
 } from '@zonofi/zono-money-store';
@@ -25,7 +28,10 @@ import { TripInfoTaskType } from '../types';
 
 export const useCustomerList = () => {
   const navigate = useNavigate();
+
+  const [showSearch, setShowSearch] = useState(false);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+
   const appType = useAppSelector(getAppType);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -33,23 +39,28 @@ export const useCustomerList = () => {
   const { seller, waConfig } = inviteDetails || {};
   const clockInInfo = useAppSelector(getClockInInfo);
 
-  const [getCustomerListApi, customerListApiResponse] =
-    useLazyGetCustomerListQuery();
   const [fetchCFAsList] = useLazyGetCfaListQuery();
   const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
+  const [getBeatPlanInfoApi] = useLazyGetBeatPlanInfoQuery();
+  const [getCustomerFiltersApi] = useLazyGetCustomerFilterQuery();
+  const [getCustomerListApi, customerListApiResponse] =
+    useLazyGetCustomerListQuery();
 
   useEffect(() => {
     if (sellerWorkspaceId && appType === APP_TYPE.FIELDS_OPS) {
       Promise.all([
         fetchCFAsList({ workspaceId: sellerWorkspaceId }).unwrap(),
         fetchDivisionsAPI({ workspaceId: sellerWorkspaceId }).unwrap(),
-      ]).then(([cfasData, divisionsData]) => {
+        getBeatPlanInfoApi({ sellerWorkspaceId }).unwrap(),
+        getCustomerFiltersApi({ sellerWorkspaceId }),
+      ]).then(([cfasData, divisionsData, beatPlanData]) => {
         dispatch(updateHasDefaultCfas(cfasData.cfas.some((c) => c.isDefault)));
         dispatch(
           updateHasDefaultDivisions(
             divisionsData.divisions.some((d) => d.isDefault)
           )
         );
+        dispatch(updateNonPeriodicBeatPlanInfo(beatPlanData));
       });
     }
   }, [sellerWorkspaceId, appType]);
@@ -132,5 +143,7 @@ export const useCustomerList = () => {
     isEndOfList,
     searchKey,
     onAddCustomerPress,
+    showSearch,
+    setShowSearch,
   };
 };
