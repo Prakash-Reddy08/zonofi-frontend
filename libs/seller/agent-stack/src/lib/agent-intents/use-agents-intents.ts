@@ -43,6 +43,13 @@ export const useAgentsIntents = () => {
     type: '',
     description: '',
   });
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
 
   return {
     totalCount,
@@ -59,5 +66,7 @@ export const useAgentsIntents = () => {
     intentslist,
     inputList,
     setInputList,
+    warningModal,
+    setWarningModal,
   };
 };
