@@ -34,13 +34,16 @@ export const useInvoiceDownload = (id?: string) => {
   const [fetchInvoiceApi, fetchInvoiceApiResponse] =
     useLazyGetInvoiceDetailsQuery();
 
-  const handleInvoiceDownload = () => {
-    if (!invoiceDocBlob) return;
-
-    id &&
+  const handleInvoiceDownload = async (invoiceDocUrl?: string) => {
+    if (!invoiceDocUrl) return;
+    let invoiceDocBlobFromUrl: Blob | undefined;
+    if (invoiceDocUrl) {
+      invoiceDocBlobFromUrl = await createBlobObj(invoiceDocUrl);
+    }
+    if (id && invoiceDocBlobFromUrl)
       handleDownload(
-        invoiceDocBlob,
-        `invoice-${id}-${moment(Date.now()).format('DD-MM-YYYY')}.pdf`,
+        invoiceDocBlobFromUrl,
+        `invoice_${moment(Date.now()).format('DD-MM-YYYY')}.pdf`,
         [
           () =>
             dispatch(
