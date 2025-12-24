@@ -54,6 +54,7 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
   const customerId = customer?.customerId ?? '';
   const orderPayload = convertOrderPayload(customerId);
   let response: AddItemToActiveOrderResponse | undefined = undefined;
+  if (!orderPayload || orderPayload?.lines.length === 0) return;
   if (!payload.itemsSynced) {
     response = await dispatch(
       OrderApi.endpoints.addItemToActiveOrder.initiate({
