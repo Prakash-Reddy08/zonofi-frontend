@@ -96,7 +96,7 @@
     "start-field-ops-app:prod": "npx env-cmd -f config/web/field-ops/.env.field-ops.prod nx serve field-ops-app --configuration=production",
     "build-field-ops-app:prod": "npx env-cmd -f config/web/field-ops/.env.field-ops.prod nx build field-ops-app --configuration=production",
     "_18": "----------** Hasura Code Generator **--------",
-    "hasura-generate": "npx env-cmd -f config/web/.env.seller.turnover.qa tsx apps/turnover-schemes-web-app/src/hasura-scripts/generate.ts"
+    "hasura-generate": "npx env-cmd -f config/web/.env.turnover-schemes.qa node scripts/hasura-generate.js"
   },
   "private": true,
   "dependencies": {
@@ -108,6 +108,7 @@
     "@emoji-mart/react": "^1.1.1",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@genql/cli": "^6.3.3",
     "@genql/runtime": "^2.10.0",
     "@gorhom/bottom-sheet": "^5.1.6",
     "@hello-pangea/dnd": "^18.0.1",
@@ -177,6 +178,7 @@
     "filesize": "^10.1.6",
     "firebase": "^12.2.1",
     "freerasp-react-native": "^4.2.4",
+    "genql": "^2.0.1",
     "gqty": "^3.6.0",
     "graphql": "^16.12.0",
     "graphql-request": "^7.4.0",
