@@ -106,7 +106,7 @@ export const useAgentsIntents = () => {
   //       'Searches transactions by date, amount, type, customer, invoice number',
   //   },
   // ];
-  const [intentslist, setIntentLists] = useState<IntentListType[]>();
+  const [intentslist, setIntentLists] = useState<IntentListType[]>([]);
   useEffect(() => {
     if (getCustomIntentsResponse?.isSuccess && getCustomIntentsResponse?.data) {
       const customIntentList = getCustomIntentsResponse?.data?.map((item) => {
@@ -120,6 +120,8 @@ export const useAgentsIntents = () => {
       setIntentLists([...customIntentList]);
     }
   }, [getCustomIntentsResponse]);
+
+  console.log('intentslist', intentslist);
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -149,5 +151,6 @@ export const useAgentsIntents = () => {
     deleteIntent,
     updateIntent,
     setIntentLists,
+    updateNewIntentState,
   };
 };
