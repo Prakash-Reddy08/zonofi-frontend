@@ -21,6 +21,8 @@ import {
   OfflineTaskType,
   getCurrentCustomer,
   getCartByCustomer,
+  getCustomerInfo,
+  OfflineCurrentCustomerMetadata,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { FilterConfig, useLoadAllApiData } from '../../hooks';
@@ -37,6 +39,7 @@ import { addTaskToQueue, removeTaskFromQueue } from '../../queue/offline';
 
 export const useCustomerProductListForCart = () => {
   const { customerId } = useParams();
+  const previousCustomer = useAppSelector(getCustomerInfo);
   const currentCustomer = useAppSelector(getCurrentCustomer);
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -245,7 +248,9 @@ export const useCustomerProductListForCart = () => {
   const addToOffline = async () => {
     await addTaskToQueue({
       type: OfflineTaskType.PLACE_ORDER,
-      customer: currentCustomer,
+      customer:
+        (previousCustomer as OfflineCurrentCustomerMetadata | undefined) ??
+        currentCustomer,
       payload: {},
       onSuccess: showProductAddedToCardToast,
     });
