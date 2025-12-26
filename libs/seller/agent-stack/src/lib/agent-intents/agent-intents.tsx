@@ -47,6 +47,10 @@ export const AgentIntents: React.FC = () => {
               pageSize: pageSize,
               setPageSize: onSelectPage,
             }}
+            search={{
+              placeholderText: 'Search by Intent Name',
+              searchActiveScreen: 'campaignScreen',
+            }}
             heading={{
               text: 'Intents',
             }}
@@ -60,6 +64,23 @@ export const AgentIntents: React.FC = () => {
                     height={18}
                   />
                 }
+                onClick={() => {
+                  const addNewIntent = {
+                    id: 'new',
+                    title: '',
+                    type: 'Default',
+                    description: '',
+                  };
+                  if (!intentslist?.some((item) => item.id === 'new')) {
+                    if (intentslist?.length === 0) {
+                      setIntentLists([addNewIntent]);
+                    } else {
+                      setIntentLists((prev) => [addNewIntent, ...prev]);
+                    }
+                  }
+
+                  setInputList(addNewIntent);
+                }}
                 sx={{
                   // borderColor: '#78c4ef',
                   color: '#33A7E8',
@@ -79,28 +100,7 @@ export const AgentIntents: React.FC = () => {
                   },
                 }}
               >
-                <span
-                  className="primary-font-semibold"
-                  onClick={() => {
-                    const addNewIntent = {
-                      id: 'new',
-                      title: '',
-                      type: 'Default',
-                      description: '',
-                    };
-                    if (!intentslist?.some((item) => item.id === 'new')) {
-                      if (intentslist?.length === 0) {
-                        setIntentLists([addNewIntent]);
-                      } else {
-                        setIntentLists((prev) => [addNewIntent, ...prev]);
-                      }
-                    }
-
-                    setInputList(addNewIntent);
-                  }}
-                >
-                  Add New Intent
-                </span>
+                <span className="primary-font-semibold">Add New Intent</span>
               </Button>,
             ]}
 
@@ -125,7 +125,7 @@ export const AgentIntents: React.FC = () => {
                 return (
                   <div className="agent-intents-container-body-edit">
                     <span className="agent-intents-container-body-edit-title primary-font-semibold">
-                      Edit Intent
+                      {each?.id === 'new' ? 'Add' : 'Edit'} Intent
                     </span>
 
                     <ZoInputText
@@ -146,6 +146,7 @@ export const AgentIntents: React.FC = () => {
                       required={true}
                     />
                     <ZoInputTextArea
+                      maxRows={4}
                       onChange={(e) => {
                         setInputList((prev) => ({
                           ...prev,
@@ -158,21 +159,23 @@ export const AgentIntents: React.FC = () => {
                       required={true}
                     />
                     <div className="agent-intents-container-body-edit-footer">
-                      <ZoButton
-                        onClick={() => {
-                          deleteIntent();
-                        }}
-                        label="Delete"
-                        variant="secondaryDanger"
-                        style={{ width: '124px' }}
-                        startIcon={
-                          <SHARED_SVGS.DeleteIcon
-                            height={16}
-                            width={16}
-                            color="#DD360C"
-                          />
-                        }
-                      />
+                      {each?.id !== 'new' && (
+                        <ZoButton
+                          onClick={() => {
+                            deleteIntent();
+                          }}
+                          label="Delete"
+                          variant="secondaryDanger"
+                          style={{ width: '124px' }}
+                          startIcon={
+                            <SHARED_SVGS.DeleteIcon
+                              height={16}
+                              width={16}
+                              color="#DD360C"
+                            />
+                          }
+                        />
+                      )}
                       <ZoButton
                         onClick={() => {
                           setInputList({
@@ -222,51 +225,53 @@ export const AgentIntents: React.FC = () => {
                         {each?.description}
                       </span>
                     </div>
-                    <div>
-                      <KebabMenu
-                        options={[
-                          {
-                            icon: SHARED_SVGS.EditIconNew,
-                            text: 'Edit',
-                            size: 20,
-                            className: 'custom-kabab-option',
-                            nativeID: 'generic-table-cell-text',
-                            onClick: () => {
-                              setInputList(each);
+                    {each?.type !== 'Default' && (
+                      <div>
+                        <KebabMenu
+                          options={[
+                            {
+                              icon: SHARED_SVGS.EditIconNew,
+                              text: 'Edit',
+                              size: 20,
+                              className: 'custom-kabab-option',
+                              nativeID: 'generic-table-cell-text',
+                              onClick: () => {
+                                setInputList(each);
+                              },
+                              fontColor: 'black',
                             },
-                            fontColor: 'black',
-                          },
-                          {
-                            icon: SHARED_SVGS?.DeleteIconNew,
-                            size: 20,
-                            text: 'Delete',
-                            className: 'delete-kebab-option',
-                            nativeID: 'generic-table-cell-text',
-                            onClick: () => {
-                              setWarningModal({
-                                open: true,
-                                heading: `Delete Beat Plan`,
-                                description: `Are you sure you want to delete  beat plan?`,
-                                onClick: () => {
-                                  deleteIntent();
-                                },
-                                varient: 'delete',
-                              });
+                            {
+                              icon: SHARED_SVGS?.DeleteIconNew,
+                              size: 20,
+                              text: 'Delete',
+                              className: 'delete-kebab-option',
+                              nativeID: 'generic-table-cell-text',
+                              onClick: () => {
+                                setWarningModal({
+                                  open: true,
+                                  heading: `Delete Beat Plan`,
+                                  description: `Are you sure you want to delete  beat plan?`,
+                                  onClick: () => {
+                                    deleteIntent();
+                                  },
+                                  varient: 'delete',
+                                });
+                              },
+                              fontColor: '#DD360C',
                             },
-                            fontColor: '#DD360C',
-                          },
-                        ]}
-                        styles={{ width: '104px' }}
-                        anchorOrigin={{
-                          vertical: 'bottom',
-                          horizontal: 'right',
-                        }}
-                        transformOrigin={{
-                          vertical: 'top',
-                          horizontal: 'right',
-                        }}
-                      />
-                    </div>
+                          ]}
+                          styles={{ width: '104px' }}
+                          anchorOrigin={{
+                            vertical: 'bottom',
+                            horizontal: 'right',
+                          }}
+                          transformOrigin={{
+                            vertical: 'top',
+                            horizontal: 'right',
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 );
               }
