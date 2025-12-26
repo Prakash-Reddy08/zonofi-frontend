@@ -47,7 +47,7 @@ export const ListFilterItem: React.FC<ListFilterItemProps> = ({
               )}
               {icon && <img src={icon} />}
               <Text
-                className={`filter-modal__list-option-text font-semibold ${
+                className={`filter-modal__list-option-text font-medium ${
                   item.selected ? 'selected-value' : ''
                 }`}
               >

@@ -12,6 +12,8 @@ import {
   SortOption,
   SortOptionsMap,
   TreeFilterKeys,
+  TreeFilterMap,
+  TreeInputData,
 } from '@zonofi/zono-money-store';
 import { DateFilterItem } from './date-filter-item';
 import { useUrlDateRange } from '../../hooks';
@@ -72,11 +74,37 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
     onUpdateFilter({ listFilter: updatedFilters });
   };
 
-  const onFilterTreeItemPress = (
-    filterKey: TreeFilterKeys,
-    itemId: string,
-    hasChildren?: boolean
-  ) => {};
+  const onFilterTreeItemPress = (filterKey: TreeFilterKeys, itemId: string) => {
+    const filters = treeFilter?.[filterKey];
+    if (!filters?.value) return;
+
+    const updateTree = (nodes: TreeInputData[]): TreeInputData[] => {
+      return nodes.map((item) => {
+        if (item.id === itemId) {
+          return {
+            ...item,
+            selected: !item.selected,
+          };
+        } else if (item.data?.length) {
+          return {
+            ...item,
+            data: updateTree(item.data),
+          };
+        }
+        return item;
+      });
+    };
+
+    const updatedTree = updateTree(filters.value);
+    const updatedTreeFilters: Partial<TreeFilterMap> = {
+      ...treeFilter,
+      [filterKey]: {
+        ...filters,
+        value: updatedTree,
+      },
+    };
+    onUpdateFilter({ treeFilter: updatedTreeFilters });
+  };
 
   const pages: ReactNode[] = useMemo(() => {
     const filterPages: ReactNode[] = [];
@@ -104,8 +132,8 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
         <TreeFilterItem
           filterKey={filterKey as TreeFilterKeys}
           data={data}
-          onItemPress={(id, hasChildren) =>
-            onFilterTreeItemPress(filterKey as TreeFilterKeys, id, hasChildren)
+          onItemPress={(id) =>
+            onFilterTreeItemPress(filterKey as TreeFilterKeys, id)
           }
         />
       );
