@@ -106,8 +106,7 @@ export const useAgentsIntents = () => {
   //       'Searches transactions by date, amount, type, customer, invoice number',
   //   },
   // ];
-  const [intentslist, setIntentLists] =
-    useState<IntentListType[]>(dummyIntents);
+  const [intentslist, setIntentLists] = useState<IntentListType[]>();
 
   useEffect(() => {
     if (getCustomIntentsResponse?.isSuccess && getCustomIntentsResponse?.data) {
