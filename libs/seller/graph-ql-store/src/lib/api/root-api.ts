@@ -13,6 +13,8 @@ export const HASURA_ADMIN_SECRET = getConfigValue('HASURA_ADMIN_SECRET_KEY');
 
 export const REDUCER_PATH_ZONO_SELLER_GRAPHQL_API = 'zonoSellerGraphqlApi';
 
+import { getToken, store, RootState } from '@zonofi/seller-rtk-store';
+
 type GenqlClientOptions = Parameters<typeof createGenqlClient>[0];
 
 export type GenqlBaseQueryArgs =
@@ -56,7 +58,7 @@ export const genqlBaseQuery: BaseQueryFn<
 > = async (args) => {
   try {
     const client = getClient();
-
+    const accessToken = getToken(store.getState() as RootState);
     // If a caller wants to override headers/options for a specific request,
     // we create a one-off client. (Keeps the default path fast.)
     const shouldCreateEphemeralClient =
@@ -67,8 +69,9 @@ export const genqlBaseQuery: BaseQueryFn<
           ...args.clientOptions,
           headers: async () => {
             const base: Record<string, string> = {};
-            if (HASURA_ADMIN_SECRET) {
-              base['x-hasura-admin-secret'] = HASURA_ADMIN_SECRET;
+            base['Content-Type'] = 'application/json';
+            if (accessToken) {
+              base['Authorization'] = `Bearer ${accessToken}`;
             }
 
             const extra = args.headers || {};
