@@ -25,6 +25,9 @@ export const AgentIntents: React.FC = () => {
     setInputList,
     warningModal,
     setWarningModal,
+    deleteIntent,
+    updateIntent,
+    setIntentLists,
   } = useAgentsIntents();
   return (
     <div className="agent-intents-container">
@@ -74,7 +77,21 @@ export const AgentIntents: React.FC = () => {
                 },
               }}
             >
-              <span className="primary-font-semibold">Add New Intent</span>
+              <span
+                className="primary-font-semibold"
+                onClick={() => {
+                  const addNewIntent = {
+                    id: 'new',
+                    title: '',
+                    type: 'Default',
+                    description: '',
+                  };
+                  setIntentLists((prev) => [addNewIntent, ...prev]);
+                  setInputList(addNewIntent);
+                }}
+              >
+                Add New Intent
+              </span>
             </Button>,
           ]}
 
@@ -131,7 +148,9 @@ export const AgentIntents: React.FC = () => {
                 />
                 <div className="agent-intents-container-body-edit-footer">
                   <ZoButton
-                    onClick={() => {}}
+                    onClick={() => {
+                      deleteIntent();
+                    }}
                     label="Delete"
                     variant="secondaryDanger"
                     style={{ width: '124px' }}
@@ -164,7 +183,13 @@ export const AgentIntents: React.FC = () => {
                     }
                   />
                   <ZoButton
-                    onClick={() => {}}
+                    onClick={() => {
+                      updateIntent();
+                    }}
+                    disabled={
+                      inputList?.title.trim() === '' ||
+                      inputList?.description.trim() === ''
+                    }
                     label="Save"
                     style={{ width: '124px' }}
                     startIcon={
@@ -214,7 +239,9 @@ export const AgentIntents: React.FC = () => {
                           open: true,
                           heading: `Delete Beat Plan`,
                           description: `Are you sure you want to delete  beat plan?`,
-                          onClick: () => {},
+                          onClick: () => {
+                            deleteIntent();
+                          },
                           varient: 'delete',
                         });
                       },
