@@ -26,11 +26,11 @@ import { getQueryParams } from '@zonofi/common/functions/get-query-param';
 import {
   FilterRoute,
   FilterValue,
+  getTreeMappingFilters,
   ListFilterKey,
   ListFiltersMap,
   updateFiltersByRoute,
 } from '../filter';
-import { getTreeMappingFilters } from '../helpers';
 
 export const customerApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -86,15 +86,16 @@ export const customerApi = zonoApi.injectEndpoints({
       },
     }),
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
-      query: (payload) => {
-        const { workspaceId, ...params } = payload;
+      query(params: CustomerListRequest) {
+        const { workspaceId, ...paramObject } = params;
+        const param: any = {
+          ...paramObject,
+          sellerWorkspaceId: workspaceId,
+        };
+        const queryParams = getQueryParams(param);
         return {
-          url: `hub/orgs/api/customers/${workspaceId}`,
+          url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
-          params: {
-            ...params,
-            sellerWorkspaceId: workspaceId,
-          },
         };
       },
     }),
@@ -212,13 +213,13 @@ export const customerApi = zonoApi.injectEndpoints({
             const listFilter: Partial<ListFiltersMap> = {};
             if (cfaValues.length > 0) {
               listFilter[ListFilterKey.Cfa] = {
-                multiSelect: false,
+                multiSelect: true,
                 values: cfaValues,
               };
             }
             if (divisionValues.length > 0) {
               listFilter[ListFilterKey.Divisions] = {
-                multiSelect: false,
+                multiSelect: true,
                 values: divisionValues,
               };
             }

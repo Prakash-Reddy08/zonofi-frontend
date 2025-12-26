@@ -253,7 +253,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       onChange('uploadedFile', file);
       onChange('isFileUploaded', true);
       onChange('selectedDocType', 'Invoice');
-       const reader = new FileReader();
+      const reader = new FileReader();
       reader.onload = (e) => {
         const dataUri = e.target?.result as string;
         if (dataUri) {
