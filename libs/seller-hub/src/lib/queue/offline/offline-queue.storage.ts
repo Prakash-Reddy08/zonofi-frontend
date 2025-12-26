@@ -7,6 +7,7 @@ export const loadQueue = async (): Promise<PersistedOfflineQueue> =>
   (await localforage.getItem(KEY)) ?? {
     queue: [],
     context: {},
+    contextByCustomer: {},
   };
 
 export const saveQueue = async (data: PersistedOfflineQueue) =>

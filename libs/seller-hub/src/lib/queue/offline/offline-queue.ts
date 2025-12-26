@@ -14,11 +14,14 @@ class OfflineQueue {
   private queue: PersistedTask[] = [];
   private context: OfflineExecutionContext = {};
   private running = false;
+  private contextByCustomer: Record<string, OfflineExecutionContext> = {};
 
   async hydrate() {
+    if (this.running) return;
     const persisted = await loadQueue();
     this.queue = persisted.queue;
     this.context = persisted.context;
+    this.contextByCustomer = persisted.contextByCustomer;
   }
 
   async enqueueOrUpdate<T extends OfflineTaskType>(
@@ -51,7 +54,7 @@ class OfflineQueue {
     await this.persist();
   }
 
-  updateTaskById<T extends OfflineTaskType>(
+  async updateTaskById<T extends OfflineTaskType>(
     id: string,
     payload: OfflineTaskPayloadMap[T]
   ) {
@@ -60,7 +63,7 @@ class OfflineQueue {
 
     task.payload = payload;
     task.retries = 0;
-    this.persist();
+    await this.persist();
   }
 
   async removeTaskById(id: string) {
@@ -79,6 +82,20 @@ class OfflineQueue {
   async sync() {
     if (this.running) return;
     this.running = true;
+
+    const queueGroupedByCustomer = this.queue.reduce(
+      (acc, item) => {
+        const { customerMetadata: customer } = item;
+        if (customer) {
+          if (!acc[customer.customerId]) acc[customer.customerId] = [];
+          acc[customer.customerId].push(item);
+        }
+        return acc;
+      },
+      {} as Record<string, PersistedTask[]>
+    );
+
+    const queueGroupedByCustomerList = Object.entries(queueGroupedByCustomer);
 
     while (this.queue.length > 0) {
       const task = this.queue[0];
@@ -111,6 +128,36 @@ class OfflineQueue {
     this.running = false;
   }
 
+  async syncInParallel() {
+    if (this.running) return;
+    this.running = true;
+
+    try {
+      // 1. Group tasks by customer
+      const grouped = this.queue.reduce<Record<string, PersistedTask[]>>(
+        (acc, task) => {
+          const customerId = task.customerMetadata?.customerId;
+          if (!customerId) return acc;
+
+          if (!acc[customerId]) acc[customerId] = [];
+          acc[customerId].push(task);
+          return acc;
+        },
+        {}
+      );
+
+      // 2. Create one pipeline per customer
+      const customerPipelines = Object.entries(grouped).map(
+        ([customerId, tasks]) => this.runCustomerPipeline(customerId, tasks)
+      );
+
+      // 3. Run all customers in parallel
+      await Promise.all(customerPipelines);
+    } finally {
+      this.running = false;
+    }
+  }
+
   getSnapshot() {
     return [...this.queue];
   }
@@ -119,10 +166,46 @@ class OfflineQueue {
     return this.queue.length;
   }
 
+  private async runCustomerPipeline(
+    customerId: string,
+    tasks: PersistedTask[]
+  ) {
+    for (const task of tasks) {
+      try {
+        const handler = getTaskHandler<typeof task.type>(task.type);
+
+        const meta = {
+          id: task.id,
+          timestamp: task.timestamp,
+          ...(task.customerMetadata ?? {}),
+        };
+
+        const ctx =
+          this.contextByCustomer[customerId] ??
+          (this.contextByCustomer[customerId] = {});
+
+        await handler(task.payload as any, meta, ctx);
+
+        // Remove task from global queue
+        this.queue = this.queue.filter((t) => t.id !== task.id);
+
+        await this.persist();
+
+        const delay = Math.min(500 * 2 ** task.retries, 4000);
+        await sleep(delay);
+      } catch (e) {
+        task.retries += 1;
+        await this.persist();
+        throw e;
+      }
+    }
+  }
+
   private async persist() {
     await saveQueue({
       queue: this.queue,
       context: this.context,
+      contextByCustomer: this.contextByCustomer,
     });
   }
 }
