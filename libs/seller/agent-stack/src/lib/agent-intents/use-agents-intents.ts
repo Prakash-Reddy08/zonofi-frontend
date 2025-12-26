@@ -84,29 +84,37 @@ export const useAgentsIntents = () => {
       toast.error('Error while deleting intent');
     }
   }, [deleteCustomIntentResponse]);
-  // const dummyIntents = [
-  //   {
-  //     id: 'Welcome',
-  //     title: 'Welcome',
-  //     type: 'Default',
-  //     description: 'Welcome intent to greet the user',
-  //   },
-  //   {
-  //     id: 'Order',
-  //     title: 'Order',
-  //     type: 'Default',
-  //     description:
-  //       'Explains codes like INV/PINV/CN/DN and whether it’s debit/credit.',
-  //   },
-  //   {
-  //     id: 'Campaign',
-  //     title: 'Campaign',
-  //     type: 'Default',
-  //     description:
-  //       'Searches transactions by date, amount, type, customer, invoice number',
-  //   },
-  // ];
-  const [intentslist, setIntentLists] = useState<IntentListType[]>([]);
+  const dummyIntents = [
+    {
+      id: 'Welcome',
+      title: 'Welcome',
+      type: 'Default',
+      description: 'Welcome intent to greet the user',
+    },
+    {
+      id: 'Order',
+      title: 'Order',
+      type: 'Default',
+      description:
+        'Explains codes like INV/PINV/CN/DN and whether it’s debit/credit.',
+    },
+    {
+      id: 'Campaign',
+      title: 'Campaign',
+      type: 'Default',
+      description:
+        'Searches transactions by date, amount, type, customer, invoice number',
+    },
+    {
+      id: 'Unknown',
+      title: 'Unknown',
+      type: 'Default',
+      description:
+        'Guides user to edit/delete/void with rules + reasons (like line items exist).',
+    },
+  ];
+  const [intentslist, setIntentLists] =
+    useState<IntentListType[]>(dummyIntents);
   useEffect(() => {
     if (getCustomIntentsResponse?.isSuccess && getCustomIntentsResponse?.data) {
       const customIntentList = getCustomIntentsResponse?.data?.map((item) => {
@@ -117,7 +125,7 @@ export const useAgentsIntents = () => {
           type: 'Custom',
         };
       });
-      setIntentLists([...customIntentList]);
+      setIntentLists([...dummyIntents, ...customIntentList]);
     }
   }, [getCustomIntentsResponse]);
 
