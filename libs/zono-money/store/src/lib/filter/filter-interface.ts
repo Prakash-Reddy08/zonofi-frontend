@@ -97,6 +97,7 @@ export interface AppliedFilters {
     direction: SortDirection;
   };
   listFilter?: Partial<Record<ListFilterKey, string[]>>;
+  treeFilter?: Partial<Record<TreeFilterKeys, string[]>>;
 }
 
 export type AppliedFilterState = {

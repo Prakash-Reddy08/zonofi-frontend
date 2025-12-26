@@ -26,11 +26,11 @@ import { getQueryParams } from '@zonofi/common/functions/get-query-param';
 import {
   FilterRoute,
   FilterValue,
+  getTreeMappingFilters,
   ListFilterKey,
   ListFiltersMap,
   updateFiltersByRoute,
 } from '../filter';
-import { getTreeMappingFilters } from '../helpers';
 
 export const customerApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
