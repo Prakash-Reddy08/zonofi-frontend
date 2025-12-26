@@ -80,3 +80,24 @@ export const resetTreeSelection = (tree: TreeInputData[]): TreeInputData[] => {
     data: value.data ? resetTreeSelection(value.data) : [],
   }));
 };
+
+export const buildTreeValueMap = (
+  tree: TreeInputData[],
+  valuePath: Record<string, string> = {},
+  parentPath = ''
+) => {
+  tree.forEach((value) => {
+    const currentPath = parentPath
+      ? `${parentPath}#${value.label}`
+      : value.label;
+
+    if (!value.data?.length) {
+      valuePath[value.id] = currentPath;
+    }
+    if (value.data?.length) {
+      buildTreeValueMap(value.data, valuePath, currentPath);
+    }
+  });
+
+  return valuePath;
+};

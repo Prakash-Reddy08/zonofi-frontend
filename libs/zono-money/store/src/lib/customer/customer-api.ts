@@ -86,15 +86,16 @@ export const customerApi = zonoApi.injectEndpoints({
       },
     }),
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
-      query: (payload) => {
-        const { workspaceId, ...params } = payload;
+      query(params: CustomerListRequest) {
+        const { workspaceId, ...paramObject } = params;
+        const param: any = {
+          ...paramObject,
+          sellerWorkspaceId: workspaceId,
+        };
+        const queryParams = getQueryParams(param);
         return {
-          url: `hub/orgs/api/customers/${workspaceId}`,
+          url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
-          params: {
-            ...params,
-            sellerWorkspaceId: workspaceId,
-          },
         };
       },
     }),
