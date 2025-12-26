@@ -24,6 +24,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
+import { loadQueue } from '@zonofi/seller-hub/queue/offline/offline-queue.storage';
 
 type SyncItem = Record<string, SyncActivityCustomerCardProps>;
 
@@ -35,9 +36,8 @@ export const SyncActivityScreen: React.FC = () => {
   const syncingError = useAppSelector(getSyncError);
   const { onShowToast, onCloseToast } = useNotificationToast();
 
-  const getQueueItems = useCallback(async () => {
-    hydrateOfflineQueue();
-    const items = offlineQueue.getSnapshot();
+  const getQueueItems = async () => {
+    const items = (await loadQueue()).queue;
     const newSyncItems: SyncItem = items.reduce((acc, item) => {
       const { customerMetadata: customer, ...task } = item;
       const customerId = customer.customerId;
@@ -46,11 +46,11 @@ export const SyncActivityScreen: React.FC = () => {
       return acc;
     }, {});
     setSyncItems(newSyncItems);
-  }, [syncingStatus]);
+  };
 
   useEffect(() => {
     getQueueItems();
-  }, [getQueueItems]);
+  }, []);
 
   const displayNotification = useCallback((payload: NotificationData) => {
     onShowToast(payload);
