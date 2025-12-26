@@ -107,7 +107,6 @@ export const useAgentsIntents = () => {
   //   },
   // ];
   const [intentslist, setIntentLists] = useState<IntentListType[]>();
-
   useEffect(() => {
     if (getCustomIntentsResponse?.isSuccess && getCustomIntentsResponse?.data) {
       const customIntentList = getCustomIntentsResponse?.data?.map((item) => {
