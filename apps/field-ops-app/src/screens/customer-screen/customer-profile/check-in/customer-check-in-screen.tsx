@@ -20,6 +20,7 @@ import {
   updateCheckInInfo,
   useAppSelector,
   OfflineTaskType,
+  OfflineCurrentCustomerMetadata,
 } from '@zonofi/zono-money-store';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -67,7 +68,9 @@ export const CustomerCheckInScreen: React.FC = () => {
       type: OfflineTaskType.CHECK_IN,
       entityKey: `${OfflineTaskType.CHECK_IN.toLowerCase()}:${customerId}-${Date.now().toString()}`,
       payload: location,
-      customer: currentCustomer,
+      customer:
+        (customerInfo as OfflineCurrentCustomerMetadata | undefined) ??
+        currentCustomer,
       onSuccess: (data: TripVisitResponse) =>
         onCheckInSuccess({
           checkInId: data?.id ?? '',
