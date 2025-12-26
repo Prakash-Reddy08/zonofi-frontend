@@ -118,7 +118,7 @@ export const useAgentsIntents = () => {
           type: 'Custom',
         };
       });
-      setIntentLists([...dummyIntents, ...customIntentList]);
+      setIntentLists([...customIntentList]);
     }
   }, [getCustomIntentsResponse]);
 
