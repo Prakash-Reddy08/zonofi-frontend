@@ -63,6 +63,19 @@ class OfflineQueue {
     this.persist();
   }
 
+  async removeTaskById(id: string) {
+    if (this.running && this.queue[0]?.id === id) {
+      throw new Error('Cannot remove task currently being processed');
+    }
+
+    const index = this.queue.findIndex((t) => t.id === id);
+    if (index === -1) return false;
+
+    this.queue.splice(index, 1);
+    await this.persist();
+    return true;
+  }
+
   async sync() {
     if (this.running) return;
     this.running = true;

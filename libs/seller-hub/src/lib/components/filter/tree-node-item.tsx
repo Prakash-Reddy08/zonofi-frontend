@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { TreeInputData } from '@zonofi/zono-money-store';
 import { TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
@@ -7,31 +7,35 @@ import { hash } from '@zonofi/common/functions';
 
 interface TreeNodeItemProps {
   data: TreeInputData;
-  applyParent: boolean;
-  parentId?: string;
-  onItemPress: (itemId: string) => void;
+  onItemPress: (itemId: string, hasChildren?: boolean) => void;
 }
 
 const TreeNodeColors = [{ background: '#F9D5FE' }, { background: '#E5F9B3' }];
 
 export const TreeNodeItem: React.FC<TreeNodeItemProps> = ({
   data,
-  applyParent,
-  parentId,
   onItemPress,
 }) => {
   const selectedColor =
     TreeNodeColors[hash(`${data?.id}`, TreeNodeColors.length)];
 
-  const [expanded, setExpanded] = useState(false);
   const hasChildren = !!data?.data?.length;
 
   return (
-    <TouchableOpacity onPress={() => {}} className="tree-data-item">
+    <TouchableOpacity
+      onPress={() => onItemPress(data?.id, hasChildren)}
+      className="tree-data-item"
+    >
       <div className={`tree-data-item__view ${hasChildren ? '' : 'gap-view'}`}>
         {hasChildren ? (
           <>
-            <img src={data?.selected ? SVGS.ArrowUp : SVGS.ArrowRightBlack} />
+            <img
+              src={
+                data?.selected
+                  ? SVGS.ArrowDownBlackFill
+                  : SVGS.ArrowRightBlackFill
+              }
+            />
             <div className="tree-data-item__label font-semibold">
               {data?.label}
             </div>
@@ -53,6 +57,17 @@ export const TreeNodeItem: React.FC<TreeNodeItemProps> = ({
           </>
         )}
       </div>
+      {hasChildren && data?.selected && (
+        <div className="tree-node__children">
+          {data.data!.map((child) => (
+            <TreeNodeItem
+              key={child.id}
+              data={child}
+              onItemPress={onItemPress}
+            />
+          ))}
+        </div>
+      )}
     </TouchableOpacity>
   );
 };
