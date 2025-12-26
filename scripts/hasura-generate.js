@@ -6,7 +6,7 @@ const config = {
   adminSecret: process.env.HASURA_ADMIN_SECRET,
   output:
     process.env.OUTPUT_DIR ||
-    'apps/turnover-schemes-web-app/src/graphql-generated',
+    'libs/seller/graph-ql-store/src/lib/graphql-generated',
 };
 
 // Validate required variables

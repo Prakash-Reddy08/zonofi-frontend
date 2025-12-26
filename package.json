@@ -96,7 +96,7 @@
     "start-field-ops-app:prod": "npx env-cmd -f config/web/field-ops/.env.field-ops.prod nx serve field-ops-app --configuration=production",
     "build-field-ops-app:prod": "npx env-cmd -f config/web/field-ops/.env.field-ops.prod nx build field-ops-app --configuration=production",
     "_18": "----------** Hasura Code Generator **--------",
-    "hasura-generate": "npx env-cmd -f config/web/.env.turnover-schemes.qa node scripts/hasura-generate.js"
+    "hasura-generate": "npx env-cmd -f config/web/.env.seller.zono-digital.qa node scripts/hasura-generate.js"
   },
   "private": true,
   "dependencies": {
