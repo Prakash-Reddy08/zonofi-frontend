@@ -1,7 +1,7 @@
-import { CustomerFiltersResponse } from '../customer';
 import { TreeFilterKeys, TreeFilterMap, TreeInputData } from '../filter';
+import { CustomerFiltersResponse } from '../customer/customer-model';
 
-const traverseGroupData = (data: any[]): TreeInputData[] =>
+const traverseTreeData = (data: any[]): TreeInputData[] =>
   data.map(({ id, name, subFolders = [], customerGroups = [] }) => ({
     id,
     label: name,
@@ -9,7 +9,7 @@ const traverseGroupData = (data: any[]): TreeInputData[] =>
     ...(subFolders?.length || customerGroups?.length
       ? {
           data: [
-            ...traverseGroupData(subFolders),
+            ...traverseTreeData(subFolders),
             ...customerGroups?.map((g: any) => ({
               id: g.id,
               label: g.name,
@@ -43,7 +43,7 @@ export const getTreeMappingFilters = (data: CustomerFiltersResponse) => {
   const treeFilter: Partial<TreeFilterMap> = {};
   treeMappings.forEach(({ data, optionKey }) => {
     if (data?.length) {
-      const reqData = traverseGroupData(data);
+      const reqData = traverseTreeData(data);
       const value =
         reqData.length === 1 && reqData[0]?.data ? reqData[0]?.data : reqData;
 
@@ -55,4 +55,49 @@ export const getTreeMappingFilters = (data: CustomerFiltersResponse) => {
   });
 
   return { treeFilter };
+};
+
+export const collectSelectedTreeValueIds = (
+  tree: TreeInputData[],
+  result: string[] = []
+): string[] => {
+  tree.forEach((value) => {
+    if (!value.data?.length && value.selected) {
+      result.push(value.id);
+    }
+    if (value.data?.length) {
+      collectSelectedTreeValueIds(value.data, result);
+    }
+  });
+
+  return result;
+};
+
+export const resetTreeSelection = (tree: TreeInputData[]): TreeInputData[] => {
+  return tree.map((value) => ({
+    ...value,
+    selected: value.isDefault ?? false,
+    data: value.data ? resetTreeSelection(value.data) : [],
+  }));
+};
+
+export const buildTreeValueMap = (
+  tree: TreeInputData[],
+  valuePath: Record<string, string> = {},
+  parentPath = ''
+) => {
+  tree.forEach((value) => {
+    const currentPath = parentPath
+      ? `${parentPath}#${value.label}`
+      : value.label;
+
+    if (!value.data?.length) {
+      valuePath[value.id] = currentPath;
+    }
+    if (value.data?.length) {
+      buildTreeValueMap(value.data, valuePath, currentPath);
+    }
+  });
+
+  return valuePath;
 };
