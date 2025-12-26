@@ -1,1 +1,1 @@
-export * from './lib/graph-ql-store';
+export * from './lib';
