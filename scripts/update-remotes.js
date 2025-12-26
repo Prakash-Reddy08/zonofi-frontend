@@ -1,7 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 const remotes = require('./remotes.json');
-const allRemotes = ['commerce', 'comms', 'super_admin', 'support'];
+const allRemotes = [
+  'commerce',
+  'comms',
+  'super_admin',
+  'support',
+  'turnover-schemes',
+];
 
 const args = process.argv.slice(2);
 
