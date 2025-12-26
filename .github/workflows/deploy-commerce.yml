@@ -45,8 +45,6 @@ jobs:
 
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /opt/ghc
-          sudo rm -rf /usr/local/share/boost
           sudo rm -rf "$AGENT_TOOLSDIRECTORY"
 
           echo "Disk after cleanup:"
@@ -81,10 +79,6 @@ jobs:
           yarn install
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
-
-      - name: Cleanup yarn cache
-        run: |
-          yarn cache clean || true
 
       - name: ADD project.json files
         run: |
