@@ -6,6 +6,7 @@ import {
 } from '@zonofi/shared';
 import { TurnoverSchemesScreen } from '../screens/turnover-schemes-screen';
 import { CreateTurnoverSchemeScreen } from '../screens/create-turnover-scheme-screen';
+import { InvoiceDetailsScreen } from '../screens/invoice-details-screen';
 
 export const AppNavigator: React.FC = () => {
   return useRoutes([
@@ -18,6 +19,10 @@ export const AppNavigator: React.FC = () => {
       element: <TurnoverSchemesScreen />,
     },
     {
+      path: '/admin/turnover-schemes/invoices/:id',
+      element: <InvoiceDetailsScreen />,
+    },
+    {
       path: CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
       element: <TurnoverSchemesScreen />,
     },
@@ -28,6 +33,10 @@ export const AppNavigator: React.FC = () => {
     {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
       element: <TurnoverSchemesScreen />,
+    },
+    {
+      path: '/admin/turnover-schemes/invoices/:id',
+      element: <InvoiceDetailsScreen />,
     },
     {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,

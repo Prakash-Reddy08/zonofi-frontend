@@ -82,6 +82,8 @@ export const CustomerProfileScreen: React.FC = () => {
           updateCustomerInfo({
             customerAddress: address as Address,
             customerName,
+            customerId,
+            phone,
           })
         );
         navigate(
