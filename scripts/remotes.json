@@ -11,13 +11,13 @@
     "comms": "d2cw6sl2ssxnsz",
     "super_admin": "dn7mvfq2zxejd",
     "support": "d27auggpy3wbyi",
-    "turnover-schemes": "turnover-schemes-cdn-qa"
+    "turnover-schemes": "d2citvu6ksjt58"
   },
   "prod": {
     "commerce": "d2r9fvj81yecf",
     "comms": "d3abxyzhqog3bl",
     "super_admin": "d335l6cyh7p5i",
     "support": "d2xhrsyn4kr0kx",
-    "turnover-schemes": "turnover-schemes-cdn-prod"
+    "turnover-schemes": "d2citvu6ksjt58"
   }
 }
