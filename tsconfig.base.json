@@ -170,6 +170,7 @@
       ],
       "commerce/Module": ["apps/commerce-web-app/src/remote-entry.ts"],
       "comms/Module": ["apps/comms-web-app/src/remote-entry.ts"],
+      "graph-ql-store": ["libs/seller/graph-ql-store/src/index.ts"],
       "super_admin/Module": ["apps/super-admin-web-app/src/remote-entry.ts"],
       "support/Module": ["apps/support-web-app/src/remote-entry.ts"]
     }
