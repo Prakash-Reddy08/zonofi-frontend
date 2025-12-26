@@ -1,12 +1,11 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from '../../common';
 import { ListFilterKey, ListFilterOption } from '@zonofi/zono-money-store';
-import CheckBoxIcon from '@mui/icons-material/CheckBox';
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import RadioButtonCheckedOutlinedIcon from '@mui/icons-material/RadioButtonCheckedOutlined';
 import { iconMap } from './filter-icon-map';
 import { PromotionTypes } from '../../constants';
+import { SVGS } from '../../assets';
 
 interface ListFilterItemProps {
   filterKey: ListFilterKey;
@@ -35,11 +34,9 @@ export const ListFilterItem: React.FC<ListFilterItemProps> = ({
               onPress={() => onItemPress(item.id)}
             >
               {data.multiSelect ? (
-                item.selected ? (
-                  <CheckBoxIcon className="filter-radio-checked" />
-                ) : (
-                  <CheckBoxOutlineBlankIcon className="filter-radio-unchecked" />
-                )
+                <img
+                  src={item.selected ? SVGS.CheckboxBlack : SVGS.UncheckedBox}
+                />
               ) : item.selected ? (
                 <RadioButtonCheckedOutlinedIcon className="filter-radio-checked" />
               ) : (

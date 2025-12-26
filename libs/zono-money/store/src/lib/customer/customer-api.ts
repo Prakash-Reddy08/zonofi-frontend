@@ -212,13 +212,13 @@ export const customerApi = zonoApi.injectEndpoints({
             const listFilter: Partial<ListFiltersMap> = {};
             if (cfaValues.length > 0) {
               listFilter[ListFilterKey.Cfa] = {
-                multiSelect: false,
+                multiSelect: true,
                 values: cfaValues,
               };
             }
             if (divisionValues.length > 0) {
               listFilter[ListFilterKey.Divisions] = {
-                multiSelect: false,
+                multiSelect: true,
                 values: divisionValues,
               };
             }
