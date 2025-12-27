@@ -82,6 +82,8 @@ export const CustomerProfileScreen: React.FC = () => {
           updateCustomerInfo({
             customerAddress: address as Address,
             customerName,
+            customerId,
+            phone,
           })
         );
         navigate(
@@ -116,7 +118,7 @@ export const CustomerProfileScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Customer Profile',
-        subtitle: `Updated on ${moment(lastUpdateAt).format('DD MMM - HH:MMa')}`,
+        subtitle: `Updated on ${lastUpdateAt ? moment(lastUpdateAt).format('DD MMM - HH:MMa') : '-'}`,
         rightIcons: [
           {
             icon: <NetworkStatus />,

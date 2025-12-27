@@ -60,7 +60,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
 
   return (
     <div className="header-steps-container">
-      {steps.map((step) => {
+      {steps.map((step, index) => {
         const stepType =
           step.id === currentStep
             ? StepType.current
@@ -88,7 +88,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
                   color: styles.stepColor,
                 }}
               >
-                {step.id}
+                {index + 1}
               </div>
             </div>
             {step.id < steps.length && (

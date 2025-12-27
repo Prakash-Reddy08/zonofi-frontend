@@ -17,6 +17,13 @@ import {
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
   useLazyGetDivisionsQuery,
+  getAppliedFilters,
+  getFilterByRoute,
+  FilterRoute,
+  AppliedFilters,
+  FiltersPayload,
+  buildTreeValueMap,
+  TreeFilterKeys,
 } from '@zonofi/zono-money-store';
 import { debounce } from 'lodash';
 import { usePaginatedList } from './use-paginated-list';
@@ -25,6 +32,60 @@ import { useNavigate } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../constants';
 import { tripModalGroupRef } from '../modals';
 import { TripInfoTaskType } from '../types';
+import { shallowEqual } from 'react-redux';
+
+const buildCustomerListFilterPayload = (
+  appliedFilters: AppliedFilters,
+  filters: FiltersPayload
+) => {
+  const payload: Record<string, string[]> = {};
+
+  // ---------- LIST FILTERS ----------
+  const { listFilter } = appliedFilters;
+
+  if (listFilter?.CFAs?.length) {
+    payload.cfaIds = listFilter.CFAs;
+  }
+
+  if (listFilter?.Divisions?.length) {
+    payload.divisionIds = listFilter.Divisions;
+  }
+
+  // ---------- TREE FILTERS ----------
+  const { treeFilter: appliedTreeFilter } = appliedFilters;
+  const { treeFilter: availableTreeFilter } = filters;
+
+  if (appliedTreeFilter && availableTreeFilter) {
+    Object.entries(appliedTreeFilter).forEach(([treeKey, selectedIds]) => {
+      if (!selectedIds?.length) return;
+
+      const tree = availableTreeFilter[treeKey as TreeFilterKeys];
+      if (!tree) return;
+
+      const valueMap = buildTreeValueMap(tree.value);
+      const resolvedValues = selectedIds
+        .map((id) => valueMap[id])
+        .filter(Boolean);
+      if (!resolvedValues.length) return;
+
+      switch (treeKey) {
+        case TreeFilterKeys.CustomerLifeCycle:
+          payload.customerLifeCycleGroups = resolvedValues;
+          break;
+        case TreeFilterKeys.DynamicSegments:
+          payload.dynamicSegments = resolvedValues;
+          break;
+        case TreeFilterKeys.Routes:
+          payload.routes = resolvedValues;
+          break;
+        case TreeFilterKeys.Segments:
+          payload.customer_segment = resolvedValues;
+          break;
+      }
+    });
+  }
+  return payload;
+};
 
 export const useCustomerList = () => {
   const navigate = useNavigate();
@@ -38,6 +99,11 @@ export const useCustomerList = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, waConfig } = inviteDetails || {};
   const clockInInfo = useAppSelector(getClockInInfo);
+  const appliedFilters = useAppSelector(
+    getAppliedFilters(FilterRoute.Customer),
+    shallowEqual
+  );
+  const { filters } = useAppSelector(getFilterByRoute(FilterRoute.Customer));
 
   const [fetchCFAsList] = useLazyGetCfaListQuery();
   const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
@@ -79,13 +145,19 @@ export const useCustomerList = () => {
 
   const fetchCustomers = useCallback(
     (params: { pageNo: number; pageSize: number }) => {
+      const apiFilters = buildCustomerListFilterPayload(
+        appliedFilters,
+        filters
+      );
+
       getCustomerListApi({
         workspaceId: sellerWorkspaceId,
         ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
+        ...apiFilters,
         ...params,
       });
     },
-    [debouncedSearchValue]
+    [debouncedSearchValue, appliedFilters]
   );
 
   const memoizedCustomerData = useMemo(() => {
@@ -104,7 +176,7 @@ export const useCustomerList = () => {
     apiResponseData: memoizedCustomerData,
     isLoading: customerListApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [debouncedSearchValue],
+    dependencies: [debouncedSearchValue, appliedFilters],
     isError: customerListApiResponse.isError,
     paginationMeta: {
       startRecord: customerListApiResponse?.data?.startRecord || 0,

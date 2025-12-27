@@ -612,6 +612,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         description: descriptionMessage,
         type: ToastType.SUCCESS,
       });
+      setSelectedIds([]);
     }
     if (createUserResponse.isError) {
       setToastState({
