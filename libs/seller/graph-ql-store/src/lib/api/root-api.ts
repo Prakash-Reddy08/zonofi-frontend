@@ -20,7 +20,12 @@ export const HASURA_ADMIN_SECRET = getConfigValue('HASURA_ADMIN_SECRET_KEY');
 
 export const REDUCER_PATH_ZONO_SELLER_GRAPHQL_API = 'zonoSellerGraphqlApi';
 
-import { getToken, store, RootState } from '@zonofi/seller-rtk-store';
+import {
+  getToken,
+  store,
+  RootState,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 
 type GenqlClientOptions = Parameters<typeof createGenqlClient>[0];
 
@@ -31,6 +36,11 @@ export type GenqlBaseQueryArgs =
        * If absolute (http/https), it will be used as-is.
        */
       url?: string;
+      /**
+       * Optional query params to append to the resolved URL.
+       * Example: { sellerWorkspaceId: '...' }
+       */
+      params?: any;
       operation: 'query';
       request: Parameters<Client['query']>[0];
       clientOptions?: Omit<NonNullable<GenqlClientOptions>, 'url' | 'headers'>;
@@ -42,6 +52,11 @@ export type GenqlBaseQueryArgs =
        * If absolute (http/https), it will be used as-is.
        */
       url?: string;
+      /**
+       * Optional query params to append to the resolved URL.
+       * Example: { sellerWorkspaceId: '...' }
+       */
+      params?: any;
       operation: 'mutation';
       request: Parameters<Client['mutation']>[0];
       clientOptions?: Omit<NonNullable<GenqlClientOptions>, 'url' | 'headers'>;
@@ -56,6 +71,22 @@ function resolveUrl(base: string, maybeSuffix?: string): string {
   const a = base.endsWith('/') ? base.slice(0, -1) : base;
   const b = maybeSuffix.startsWith('/') ? maybeSuffix : `/${maybeSuffix}`;
   return `${a}${b}`;
+}
+
+function appendParams(
+  url: string,
+  params?: Record<string, string | number | boolean | null | undefined>
+): string {
+  if (!params) return url;
+  const u = new URL(url, 'http://localhost');
+  for (const [k, v] of Object.entries(params)) {
+    if (v === undefined || v === null) continue;
+    u.searchParams.set(k, String(v));
+  }
+  // If url was absolute, u.origin is real; if it was relative, we used a dummy origin.
+  return /^https?:\/\//i.test(url)
+    ? u.toString()
+    : `${u.pathname}${u.search}${u.hash}`;
 }
 
 async function buildAuthHeaders(
@@ -81,7 +112,7 @@ async function buildAuthHeaders(
 
   // Normalize HeadersInit into a plain object (best-effort).
   if (extra instanceof Headers) {
-    extra.forEach((v, k) => (headers[k] = v));
+    extra.forEach((v: string, k: string) => (headers[k] = v));
     return headers;
   }
   if (Array.isArray(extra)) {
@@ -107,7 +138,13 @@ export const genqlBaseQuery: BaseQueryFn<
   FetchBaseQueryError
 > = async (args) => {
   try {
-    const url = resolveUrl(HASURA_GRAPHQL_ENDPOINT, args.url);
+    const resolvedUrl = resolveUrl(HASURA_GRAPHQL_ENDPOINT, args.url);
+    const effectiveParams =
+      args.params ??
+      ({
+        sellerWorkspaceId: getWorkspaceId(store.getState() as RootState),
+      } as const);
+    const url = appendParams(resolvedUrl, effectiveParams);
     const shouldCreateEphemeralClient =
       url !== HASURA_GRAPHQL_ENDPOINT ||
       Boolean(args.headers) ||
