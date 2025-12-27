@@ -175,8 +175,6 @@ export const SchemesScreen: React.FC = () => {
     setPageNo(1);
   };
 
-  console.log('triggered47');
-
   React.useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)
