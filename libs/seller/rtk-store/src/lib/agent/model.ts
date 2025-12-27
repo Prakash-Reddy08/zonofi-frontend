@@ -212,3 +212,17 @@ export interface UpdateAudienceRequest {
   exclude: boolean;
   inviteIds: string[];
 }
+
+export interface CustomIntentsRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface customIntentsResponse {
+  id: string;
+  workspaceId: string;
+  name: string;
+  prompt: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CountryObject, i18nService } from '@zonofi/i18n';
 import {
+  BeatPlanTypeEnum,
   dispatch,
   ErrorVariants,
   FormattedLocation,
   getHasDefaultCfas,
   getHasDefaultDivision,
+  getNonPeriodicBeatPlanInfo,
   getWorkspace,
   showToast,
   updateExtraDetails,
@@ -99,6 +101,7 @@ export const useAddCustomer = () => {
   const workspace = useAppSelector(getWorkspace);
   const hasDefaultCfas = useAppSelector(getHasDefaultCfas);
   const hasDefaultDivision = useAppSelector(getHasDefaultDivision);
+  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
 
   const [formData, setFormData] =
     useState<Record<string, string>>(DEFAULT_FORM_DATA);
@@ -211,7 +214,12 @@ export const useAddCustomer = () => {
             createCustomerResponse.data?.data?.customerDetails?.telephone || '',
         })
       );
-      navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
+
+      navigate(
+        beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes
+          ? FIELD_OPS_ROUTES.ASSIGN_ROUTES
+          : FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN
+      );
       setFormData(DEFAULT_FORM_DATA);
     }
 

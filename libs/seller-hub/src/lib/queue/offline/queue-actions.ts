@@ -6,16 +6,18 @@ import {
 } from '@zonofi/zono-money-store';
 import { offlineQueue } from './offline-queue';
 
+const offlineQueueInstance = offlineQueue;
+
 export const hydrateOfflineQueue = async () => {
-  await offlineQueue.hydrate();
+  await offlineQueueInstance.hydrate();
 };
 
 export const syncOfflineQueue = async () => {
   dispatch(syncStart());
 
   try {
-    await offlineQueue.sync();
     await hydrateOfflineQueue();
+    await offlineQueueInstance.syncInParallel();
     dispatch(syncSuccess());
   } catch (e: any) {
     await hydrateOfflineQueue();
