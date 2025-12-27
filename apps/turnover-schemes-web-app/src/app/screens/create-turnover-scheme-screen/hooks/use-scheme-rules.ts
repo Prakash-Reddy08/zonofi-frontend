@@ -17,6 +17,8 @@ export interface SchemeRuleGroup {
   name: string;
   rules: SchemeRule[];
   groupOperator: 'ANY' | 'ALL';
+  subGroups?: SchemeRuleGroup[];
+  subGroupOperators?: ('ANY' | 'ALL')[];
 }
 
 export interface SchemeRulesState {
@@ -28,8 +30,8 @@ const initialSchemeRulesState: SchemeRulesState = {
   ruleGroups: [
     {
       id: uuidv4(),
-      name: 'Rule Group 1',
-      groupOperator: 'ANY',
+      name: 'Group 1',
+      groupOperator: 'ALL',
       rules: [
         {
           id: uuidv4(),
@@ -86,7 +88,7 @@ export const useSchemeRules = () => {
   const addRuleGroup = () => {
     const newGroup: SchemeRuleGroup = {
       id: uuidv4(),
-      name: `Rule Group ${schemeRulesState.ruleGroups.length + 1}`,
+      name: `Group ${schemeRulesState.ruleGroups.length + 1}`,
       groupOperator: 'ANY',
       rules: [
         {
@@ -127,7 +129,7 @@ export const useSchemeRules = () => {
     // Rename groups to maintain sequential naming
     const renamedGroups = updatedGroups.map((group, index) => ({
       ...group,
-      name: `Rule Group ${index + 1}`,
+      name: `Group ${index + 1}`,
     }));
     setSchemeRulesState((prev) => ({
       ...prev,
@@ -149,42 +151,63 @@ export const useSchemeRules = () => {
   };
 
   const addRule = (groupId: string) => {
-    const updatedGroups = schemeRulesState.ruleGroups.map((group) => {
-      if (group.id === groupId) {
-        return {
-          ...group,
-          rules: [
-            ...group.rules,
-            {
-              id: uuidv4(),
-              ruleType: 'Categories',
-              selectedValue: '',
-              selectedCategories: [],
-              selectedSegments: [],
-            },
-          ],
-        };
-      }
-      return group;
-    });
+    const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
+      return groups.map((group) => {
+        if (group.id === groupId) {
+          return {
+            ...group,
+            rules: [
+              ...group.rules,
+              {
+                id: uuidv4(),
+                ruleType: 'Categories',
+                selectedValue: '',
+                selectedCategories: [],
+                selectedSegments: [],
+                selectedProducts: [],
+              },
+            ],
+          };
+        }
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: updateGroup(group.subGroups),
+          };
+        }
+        return group;
+      });
+    };
+
+    const updatedGroups = updateGroup(schemeRulesState.ruleGroups);
     onChange('ruleGroups', updatedGroups);
   };
 
   const deleteRule = (groupId: string, ruleId: string) => {
-    const updatedGroups = schemeRulesState.ruleGroups.map((group) => {
-      if (group.id === groupId) {
-        const updatedRules = group.rules.filter((rule) => rule.id !== ruleId);
-        // Ensure at least one rule per group
-        if (updatedRules.length === 0) {
-          return group; // Don't delete if it's the last rule
+    const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
+      return groups.map((group) => {
+        if (group.id === groupId) {
+          const updatedRules = group.rules.filter((rule) => rule.id !== ruleId);
+          // Ensure at least one rule per group
+          if (updatedRules.length === 0) {
+            return group; // Don't delete if it's the last rule
+          }
+          return {
+            ...group,
+            rules: updatedRules,
+          };
         }
-        return {
-          ...group,
-          rules: updatedRules,
-        };
-      }
-      return group;
-    });
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: updateGroup(group.subGroups),
+          };
+        }
+        return group;
+      });
+    };
+
+    const updatedGroups = updateGroup(schemeRulesState.ruleGroups);
     onChange('ruleGroups', updatedGroups);
   };
 
@@ -193,48 +216,285 @@ export const useSchemeRules = () => {
     ruleId: string,
     updates: Partial<SchemeRule>
   ) => {
-    const updatedGroups = schemeRulesState.ruleGroups.map((group) => {
-      if (group.id === groupId) {
-        return {
-          ...group,
-          rules: group.rules.map((rule) =>
-            rule.id === ruleId ? { ...rule, ...updates } : rule
-          ),
-        };
-      }
-      return group;
-    });
+    const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
+      return groups.map((group) => {
+        if (group.id === groupId) {
+          return {
+            ...group,
+            rules: group.rules.map((rule) =>
+              rule.id === ruleId ? { ...rule, ...updates } : rule
+            ),
+          };
+        }
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: updateGroup(group.subGroups),
+          };
+        }
+        return group;
+      });
+    };
+
+    const updatedGroups = updateGroup(schemeRulesState.ruleGroups);
     onChange('ruleGroups', updatedGroups);
   };
 
   const updateGroupOperator = (groupId: string, operator: 'ANY' | 'ALL') => {
-    const updatedGroups = schemeRulesState.ruleGroups.map((group) => {
-      if (group.id === groupId) {
-        return {
-          ...group,
-          groupOperator: operator,
-        };
-      }
-      return group;
-    });
+    const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
+      return groups.map((group) => {
+        if (group.id === groupId) {
+          return {
+            ...group,
+            groupOperator: operator,
+          };
+        }
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: updateGroup(group.subGroups),
+          };
+        }
+        return group;
+      });
+    };
+
+    const updatedGroups = updateGroup(schemeRulesState.ruleGroups);
     onChange('ruleGroups', updatedGroups);
   };
 
   const handleDragEnd = (groupId: string, result: DropResult) => {
     if (!result.destination) return;
 
-    const updatedGroups = schemeRulesState.ruleGroups.map((group) => {
+    const updateGroupRules = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
+      return groups.map((group) => {
+        if (group.id === groupId) {
+          const reorderedRules = Array.from(group.rules);
+          const [removed] = reorderedRules.splice(result.source.index, 1);
+          reorderedRules.splice(result.destination!.index, 0, removed);
+          return {
+            ...group,
+            rules: reorderedRules,
+          };
+        }
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: updateGroupRules(group.subGroups),
+          };
+        }
+        return group;
+      });
+    };
+
+    const updatedGroups = updateGroupRules(schemeRulesState.ruleGroups);
+    onChange('ruleGroups', updatedGroups);
+  };
+
+  // Helper function to find and update a group recursively
+  const findAndUpdateGroup = (
+    groups: SchemeRuleGroup[],
+    groupId: string,
+    updater: (group: SchemeRuleGroup) => SchemeRuleGroup
+  ): SchemeRuleGroup[] => {
+    return groups.map((group) => {
       if (group.id === groupId) {
-        const reorderedRules = Array.from(group.rules);
-        const [removed] = reorderedRules.splice(result.source.index, 1);
-        reorderedRules.splice(result.destination!.index, 0, removed);
+        return updater(group);
+      }
+      if (group.subGroups && group.subGroups.length > 0) {
         return {
           ...group,
-          rules: reorderedRules,
+          subGroups: findAndUpdateGroup(group.subGroups, groupId, updater),
         };
       }
       return group;
     });
+  };
+
+  // Helper function to find and delete a group recursively
+  const findAndDeleteGroup = (
+    groups: SchemeRuleGroup[],
+    groupId: string
+  ): SchemeRuleGroup[] => {
+    return groups
+      .filter((group) => group.id !== groupId)
+      .map((group) => {
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: findAndDeleteGroup(group.subGroups, groupId),
+          };
+        }
+        return group;
+      });
+  };
+
+  const addSubGroup = (parentGroupId: string) => {
+    const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
+      return groups.map((group) => {
+        if (group.id === parentGroupId) {
+          const subGroups = group.subGroups || [];
+          const subGroupOperators = group.subGroupOperators || [];
+          // Calculate the next subgroup number (1-based index)
+          const nextSubGroupNumber = subGroups.length + 1;
+          const newSubGroup: SchemeRuleGroup = {
+            id: uuidv4(),
+            name: `${group.name}.${nextSubGroupNumber}`,
+            groupOperator: 'ALL',
+            rules: [
+              {
+                id: uuidv4(),
+                ruleType: 'Categories',
+                selectedValue: '',
+                selectedCategories: [],
+                selectedSegments: [],
+                selectedProducts: [],
+              },
+            ],
+          };
+          return {
+            ...group,
+            subGroups: [...subGroups, newSubGroup],
+            subGroupOperators: [...subGroupOperators, 'ANY'],
+          };
+        }
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: updateGroup(group.subGroups),
+          };
+        }
+        return group;
+      });
+    };
+
+    const updatedGroups = updateGroup(schemeRulesState.ruleGroups);
+    onChange('ruleGroups', updatedGroups);
+  };
+
+  // Helper function to recursively rename nested subgroups
+  const renameNestedSubGroups = (
+    subGroup: SchemeRuleGroup,
+    parentName: string
+  ): SchemeRuleGroup => {
+    const renamedSubGroup = {
+      ...subGroup,
+      name: parentName,
+    };
+
+    if (subGroup.subGroups && subGroup.subGroups.length > 0) {
+      renamedSubGroup.subGroups = subGroup.subGroups.map(
+        (nestedSubGroup, index) => {
+          const nestedParentName = `${parentName}.${index + 1}`;
+          return renameNestedSubGroups(nestedSubGroup, nestedParentName);
+        }
+      );
+    }
+
+    return renamedSubGroup;
+  };
+
+  const deleteSubGroup = (parentGroupId: string, subGroupId: string) => {
+    const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
+      return groups.map((group) => {
+        if (group.id === parentGroupId) {
+          const subGroups = group.subGroups || [];
+          const subGroupOperators = group.subGroupOperators || [];
+          const subGroupIndex = subGroups.findIndex(
+            (sg) => sg.id === subGroupId
+          );
+
+          if (subGroupIndex === -1) return group;
+
+          const updatedSubGroups = subGroups.filter(
+            (sg) => sg.id !== subGroupId
+          );
+          const updatedOperators = subGroupOperators.filter(
+            (_, index) => index !== subGroupIndex - 1
+          );
+
+          // Rename remaining sub-groups and their nested subgroups recursively
+          const renamedSubGroups = updatedSubGroups.map((sg, index) => {
+            const newName = `${group.name}.${index + 1}`;
+            return renameNestedSubGroups(sg, newName);
+          });
+
+          return {
+            ...group,
+            subGroups: renamedSubGroups,
+            subGroupOperators: updatedOperators,
+          };
+        }
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: updateGroup(group.subGroups),
+          };
+        }
+        return group;
+      });
+    };
+
+    const updatedGroups = updateGroup(schemeRulesState.ruleGroups);
+    onChange('ruleGroups', updatedGroups);
+  };
+
+  const updateSubGroupOperator = (
+    parentGroupId: string,
+    subGroupId: string,
+    operator: 'ANY' | 'ALL'
+  ) => {
+    const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
+      return groups.map((group) => {
+        if (group.id === parentGroupId) {
+          const subGroups = (group.subGroups || []).map((sg) =>
+            sg.id === subGroupId ? { ...sg, groupOperator: operator } : sg
+          );
+          return {
+            ...group,
+            subGroups,
+          };
+        }
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: updateGroup(group.subGroups),
+          };
+        }
+        return group;
+      });
+    };
+
+    const updatedGroups = updateGroup(schemeRulesState.ruleGroups);
+    onChange('ruleGroups', updatedGroups);
+  };
+
+  const updateSubGroupOperatorBetweenSubGroups = (
+    parentGroupId: string,
+    subGroupIndex: number,
+    operator: 'ANY' | 'ALL'
+  ) => {
+    const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
+      return groups.map((group) => {
+        if (group.id === parentGroupId) {
+          const subGroupOperators = [...(group.subGroupOperators || [])];
+          subGroupOperators[subGroupIndex] = operator;
+          return {
+            ...group,
+            subGroupOperators,
+          };
+        }
+        if (group.subGroups && group.subGroups.length > 0) {
+          return {
+            ...group,
+            subGroups: updateGroup(group.subGroups),
+          };
+        }
+        return group;
+      });
+    };
+
+    const updatedGroups = updateGroup(schemeRulesState.ruleGroups);
     onChange('ruleGroups', updatedGroups);
   };
 
@@ -279,5 +539,9 @@ export const useSchemeRules = () => {
     getRuleOptions,
     validateRules,
     getValidationErrors,
+    addSubGroup,
+    deleteSubGroup,
+    updateSubGroupOperator,
+    updateSubGroupOperatorBetweenSubGroups,
   };
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { AppNavigator } from './navigation/app-navigator';
+import { PersistGate } from 'redux-persist/integration/react';
 import './app.scss';
 
 const App: React.FC = () => {
