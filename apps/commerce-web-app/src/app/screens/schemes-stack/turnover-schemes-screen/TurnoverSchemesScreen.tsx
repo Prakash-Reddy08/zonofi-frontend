@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import {
   ThemeContext,
   LinearGradientCard,
@@ -10,21 +10,15 @@ import {
   TurnoverCustomers,
   TurnoverPendingInvoices,
 } from '@zonofi/commerce-schemes-stack';
-import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
 import './turnover-schemes-screen.scss';
-import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
 export const TurnoverSchemesScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
   const navigate = useNavigate();
-
-  const [getTurnoverInvoices, turnoverInvoicesResponse] =
-    useLazyGetTurnoverInvoicesQuery();
 
   const selectedChipFilter = useMemo<ChipFilterType>(() => {
     const path = location.pathname;
@@ -35,10 +29,6 @@ export const TurnoverSchemesScreen: React.FC = () => {
     }
     return 'schemes';
   }, [location.pathname]);
-
-  useEffect(() => {
-    getTurnoverInvoices({ sellerWorkspaceId: workspaceId });
-  }, []);
 
   const handleFilterChange = (filter: ChipFilterType) => {
     switch (filter) {
