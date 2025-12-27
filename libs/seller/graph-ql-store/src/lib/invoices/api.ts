@@ -9,7 +9,9 @@ export const InvoicesApi = Api.injectEndpoints({
     >({
       query: (arg) => {
         return {
+          url: 'turnover-invoices/graphql',
           operation: 'query',
+          params: arg,
           request: {
             turnoverinvoice: {
               id: true,

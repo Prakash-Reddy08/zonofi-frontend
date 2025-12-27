@@ -1,6 +1,8 @@
 import type { QueryResult } from '../graphql-generated';
 
-export interface TurnoverInvoicesRequest {}
+export interface TurnoverInvoicesRequest {
+  sellerWorkspaceId: string;
+}
 
 export type TurnoverInvoicesResponse = QueryResult<{
   turnoverinvoice: {
