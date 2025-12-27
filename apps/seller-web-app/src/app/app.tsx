@@ -9,6 +9,11 @@ import {
   loadFacebookSDK,
 } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
+import {
+  GraphQLReduxContext,
+  persistor as graphQLPersistor,
+  store as graphQLStore,
+} from '@zonofi/graph-ql-store';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
@@ -81,12 +86,16 @@ const App: React.FC = () => {
       <div className="app">
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>
-            <ThemeContextProvider>
-              <Router>
-                <Routes />
-                <Controller />
-              </Router>
-            </ThemeContextProvider>
+            <ReduxProvider store={graphQLStore} context={GraphQLReduxContext}>
+              <PersistGate loading={null} persistor={graphQLPersistor}>
+                <ThemeContextProvider>
+                  <Router>
+                    <Routes />
+                    <Controller />
+                  </Router>
+                </ThemeContextProvider>
+              </PersistGate>
+            </ReduxProvider>
           </PersistGate>
         </ReduxProvider>
       </div>

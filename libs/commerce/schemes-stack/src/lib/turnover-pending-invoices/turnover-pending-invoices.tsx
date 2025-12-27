@@ -105,6 +105,9 @@ export const TurnoverPendingInvoices: React.FC<
             <button
               type="button"
               className="turnover-pending-invoices-invoice-link"
+              onClick={() => {
+                navigate(`/admin/turnover-schemes/invoices/${inv.id}`);
+              }}
             >
               <GetString
                 text={inv.invoiceNumber}
