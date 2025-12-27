@@ -123,6 +123,7 @@
       "@zonofi/seller-jtbd-stack": ["libs/seller/jtbd-stack/src/index.ts"],
       "@zonofi/seller-jtbd-stack/*": ["libs/seller/jtbd-stack/src/lib/*"],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
+      "@zonofi/graph-ql-store": ["libs/seller/graph-ql-store/src/index.ts"],
       "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
