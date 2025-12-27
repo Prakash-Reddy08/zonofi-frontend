@@ -124,7 +124,11 @@ export const AgentIntents: React.FC = () => {
           {intentslist
             ?.filter((each) => each?.id && each.id !== '')
             .map((each) => {
-              if (each?.id === inputList?.id && !drawerState) {
+              if (
+                each?.id === inputList?.id &&
+                !drawerState &&
+                each?.type !== 'Default'
+              ) {
                 return (
                   <div className="agent-intents-container-body-edit">
                     <span className="agent-intents-container-body-edit-title primary-font-semibold">
