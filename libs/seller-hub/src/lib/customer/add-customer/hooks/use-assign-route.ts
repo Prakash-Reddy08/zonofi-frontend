@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   dispatch,
   ErrorVariants,
   getExtraDetails,
+  getNonPeriodicBeatPlanInfo,
   getSearchKey,
   getSelectedItemIds,
   getUserData,
@@ -26,7 +27,7 @@ export const useAssignRoutes = () => {
   const workspace = useAppSelector(getWorkspace);
   const selectedRouteId = useAppSelector(getSelectedItemIds);
   const searchKey = useAppSelector(getSearchKey);
-
+  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
   const [showSearch, setShowSearch] = useState(false);
 
   const [getFieldOpsRouteListAPI, getFieldOpsRouteListAPIResponse] =
@@ -109,6 +110,12 @@ export const useAssignRoutes = () => {
     }
   }, [assignRouteToCustomerResponse]);
 
+  const assignedRouteIds = useMemo(
+    () =>
+      beatPlanInfo?.beatPlanScheduleRoutes?.map((item) => item.routeId) ?? [],
+    [beatPlanInfo]
+  );
+
   return {
     routeData,
     isPageLoading,
@@ -118,5 +125,6 @@ export const useAssignRoutes = () => {
     isLoading: assignRouteToCustomerResponse.isLoading,
     customerName: workspace?.spaceName,
     selectedRouteId,
+    assignedRouteIds,
   };
 };
