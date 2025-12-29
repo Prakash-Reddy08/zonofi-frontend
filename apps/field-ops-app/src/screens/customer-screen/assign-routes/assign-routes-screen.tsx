@@ -72,7 +72,7 @@ export const AssignRoutesScreen: React.FC = () => {
             </>
           )}
         </div>
-        {selectedRouteId && (
+        {selectedRouteId?.length > 0 && (
           <div className="assign-route-button--container">
             <CommonButton
               onPress={handleAssignRouteById}
