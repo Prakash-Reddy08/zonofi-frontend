@@ -141,36 +141,44 @@ export const useAssignRoutes = () => {
     }
   }, [assignRouteToCustomerResponse]);
 
-  const onFilterTreeItemPress = (filterKey: TreeFilterKeys, itemId: string) => {
+  const onFilterTreeItemPress = (
+    filterKey: TreeFilterKeys,
+    itemId: string,
+    hasChildren?: boolean
+  ) => {
     const filters = routesData?.[filterKey];
     if (!filters?.value) return;
 
     const updateTree = (value: TreeInputData[]): TreeInputData[] => {
       return value.map((item) => {
-        if (item.id === itemId) {
+        if (item.id === itemId && hasChildren) {
           return {
             ...item,
             selected: !item.selected,
           };
-        } else if (item.data?.length) {
+        }
+        if (!item.data?.length) {
+          if (item.isDisable) return item;
           return {
             ...item,
-            data: updateTree(item.data),
+            selected: item.id === itemId,
           };
         }
-        return item;
+
+        return {
+          ...item,
+          data: updateTree(item?.data as TreeInputData[]),
+        };
       });
     };
 
-    const updatedTree = updateTree(filters.value);
-    const updatedTreeFilters: Partial<TreeFilterMap> = {
+    setRoutesData({
       ...routesData,
       [filterKey]: {
         ...filters,
-        value: updatedTree,
+        value: updateTree(filters.value),
       },
-    };
-    setRoutesData(updatedTreeFilters);
+    });
   };
 
   return {

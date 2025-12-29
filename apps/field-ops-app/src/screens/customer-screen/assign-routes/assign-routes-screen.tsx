@@ -60,8 +60,12 @@ export const AssignRoutesScreen: React.FC = () => {
               <div className="assign-route-tree-view">
                 <TreeFilterItem
                   data={routesData?.Routes as TreeFilterOption}
-                  onItemPress={(id) =>
-                    onFilterTreeItemPress(TreeFilterKeys.Routes, id)
+                  onItemPress={(id, hasChildren) =>
+                    onFilterTreeItemPress(
+                      TreeFilterKeys.Routes,
+                      id,
+                      hasChildren
+                    )
                   }
                 />
               </div>
