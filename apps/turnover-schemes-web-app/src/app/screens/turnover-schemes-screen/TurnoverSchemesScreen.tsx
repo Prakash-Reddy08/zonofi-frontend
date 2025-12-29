@@ -37,7 +37,18 @@ export const TurnoverSchemesScreen: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    getTurnoverInvoices({ sellerWorkspaceId: workspaceId });
+    getTurnoverInvoices({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        turnoverinvoice: {
+          id: true,
+          turnoverinvoice_lines: {
+            id: true,
+            invoice_number: true,
+          },
+        },
+      },
+    });
   }, []);
 
   const handleFilterChange = (filter: ChipFilterType) => {
