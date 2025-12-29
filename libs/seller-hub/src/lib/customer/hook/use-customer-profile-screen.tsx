@@ -122,7 +122,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Orders',
-        icon: SVGS.OrderIcon,
+        icon: SVGS.OrderIcon_,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_ORDER.replace(
@@ -134,7 +134,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Payments',
-        icon: SVGS.SendPayment,
+        icon: SVGS.PaymentsIcon,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT.replace(
@@ -146,7 +146,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Invoices',
-        icon: SVGS.OrderIcon,
+        icon: SVGS.InvoicesIcon,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(
@@ -158,7 +158,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Ledger',
-        icon: SVGS.ProductsIcon,
+        icon: SVGS.LedgerIcon,
         onClick: () => {
           const routeToNavigate = FIELD_OPS_ROUTES.LEDGER_LIST.replace(
             ':customerId',

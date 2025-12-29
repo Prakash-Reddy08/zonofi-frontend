@@ -46,12 +46,12 @@ export const useAgentsIntents = () => {
     setIntentLists((prev) => prev.filter((item) => item.id !== 'new'));
   };
 
-  const deleteIntent = () => {
+  const deleteIntent = (id: string) => {
     if (inputList.id === 'new') {
       updateNewIntentState();
       return;
     }
-    deleteCustomIntent({ sellerWorkspaceId: workspaceId });
+    deleteCustomIntent({ sellerWorkspaceId: workspaceId, id: id });
   };
   useEffect(() => {
     if (updateCustomIntentResponse?.isSuccess) {
