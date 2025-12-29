@@ -127,6 +127,7 @@ import { CustomFieldsDrawerTableConfig } from './configs/custom-fields-drawer-ta
 import { DynamicSegmentsReportConfig } from './configs/reports/dynamic-segments-report-config';
 import { CustomerSegmentsReportConfig } from './configs/reports/customer-segments-report-config';
 import { salesLeaderboardClockInReportConfig } from './configs/reports/sales-report-clock-in-config';
+import { turnoverInvoiceDetailsConfig } from './configs/cfa/turnover-invoice-details-config';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
@@ -272,6 +273,7 @@ export const initialTableConfigState: TableConfig = {
     agentAudienceConfig: agentAudienceConfig,
     agentKnowledgeConfig: agentKnowledgeConfig,
     salesTeamClockInReportConfig: salesLeaderboardClockInReportConfig,
+    turnoverInvoiceDetailsConfig: turnoverInvoiceDetailsConfig,
   },
 };
 
