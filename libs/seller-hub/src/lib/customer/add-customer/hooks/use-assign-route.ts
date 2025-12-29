@@ -49,7 +49,6 @@ export const useAssignRoutes = () => {
 
   const customerDetails = useAppSelector(getExtraDetails);
   const workspace = useAppSelector(getWorkspace);
-  const selectedRouteId = useAppSelector(getSelectedItemIds);
   const searchKey = useAppSelector(getSearchKey);
   const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
   const assignedRouteIds = useMemo(
@@ -60,6 +59,7 @@ export const useAssignRoutes = () => {
     [beatPlanInfo]
   );
 
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [showSearch, setShowSearch] = useState(false);
   const [routesData, setRoutesData] = useState<Partial<TreeFilterMap>>();
 
@@ -95,18 +95,14 @@ export const useAssignRoutes = () => {
   }, [allRoutesResponse]);
 
   const handleAssignRouteById = () => {
-    if (
-      !selectedRouteId?.length ||
-      !customerDetails?.customerId ||
-      !workspace?.id
-    )
+    if (!customerDetails?.customerId || !workspace?.id || !selectedRouteId)
       return;
 
     assignRouteToCustomer({
       body: {
         customerIds: [customerDetails.customerId],
       },
-      groupId: selectedRouteId[0],
+      groupId: selectedRouteId,
       sellerWorkspaceId: workspace?.id,
     });
   };
@@ -152,6 +148,7 @@ export const useAssignRoutes = () => {
     const updateTree = (value: TreeInputData[]): TreeInputData[] => {
       return value.map((item) => {
         if (item.id === itemId && hasChildren) {
+          setSelectedRouteId(null);
           return {
             ...item,
             selected: !item.selected,
@@ -159,6 +156,7 @@ export const useAssignRoutes = () => {
         }
         if (!item.data?.length) {
           if (item.isDisable) return item;
+          setSelectedRouteId(itemId);
           return {
             ...item,
             selected: item.id === itemId,
@@ -189,7 +187,7 @@ export const useAssignRoutes = () => {
     isPageLoading: allRoutesResponse.isLoading || allRoutesResponse.isFetching,
     isLoading: assignRouteToCustomerResponse.isLoading,
     customerName: workspace?.spaceName,
-    selectedRouteId,
     onFilterTreeItemPress,
+    selectedRouteId,
   };
 };
