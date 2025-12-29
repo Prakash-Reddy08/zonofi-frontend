@@ -56,6 +56,12 @@ export const useAgentsIntents = () => {
   useEffect(() => {
     if (updateCustomIntentResponse?.isSuccess) {
       toast.success('Intent saved successfully');
+      setInputList({
+        id: '',
+        title: '',
+        type: '',
+        description: '',
+      });
     } else if (updateCustomIntentResponse?.isError) {
       toast.error('Error while saving intent');
     }

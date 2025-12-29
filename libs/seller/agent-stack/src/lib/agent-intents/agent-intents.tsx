@@ -169,7 +169,15 @@ export const AgentIntents: React.FC = () => {
                       {each?.id !== 'new' && (
                         <ZoButton
                           onClick={() => {
-                            deleteIntent();
+                            setWarningModal({
+                              open: true,
+                              heading: `Delete Intent`,
+                              description: `Do you want to delete this intent?`,
+                              onClick: () => {
+                                deleteIntent();
+                              },
+                              varient: 'delete',
+                            });
                           }}
                           label="Delete"
                           variant="secondaryDanger"
@@ -257,8 +265,8 @@ export const AgentIntents: React.FC = () => {
                                   onClick: () => {
                                     setWarningModal({
                                       open: true,
-                                      heading: `Delete Beat Plan`,
-                                      description: `Are you sure you want to delete  beat plan?`,
+                                      heading: `Delete Intent`,
+                                      description: `Do you want to delete this intent?`,
                                       onClick: () => {
                                         deleteIntent();
                                       },
