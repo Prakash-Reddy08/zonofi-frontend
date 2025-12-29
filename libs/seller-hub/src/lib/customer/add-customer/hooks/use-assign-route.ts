@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   dispatch,
   ErrorVariants,
@@ -6,62 +6,59 @@ import {
   getNonPeriodicBeatPlanInfo,
   getSearchKey,
   getSelectedItemIds,
-  getUserData,
+  getTreeMappingFilters,
   getWorkspace,
-  RouteScheduleResponse,
   showToast,
+  TreeFilterKeys,
+  TreeFilterMap,
+  TreeInputData,
   updateExtraDetails,
   useAppSelector,
   useAssignRouteToCustomerMutation,
-  useLazyGetRouteScheduleQuery,
+  useLazyGetAllGroupsQuery,
 } from '@zonofi/zono-money-store';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { useNavigate } from 'react-router-dom';
-import { useLoadAllApiData } from '../../../hooks';
 
 export const useAssignRoutes = () => {
   const navigate = useNavigate();
 
   const customerDetails = useAppSelector(getExtraDetails);
-  const teamMemberId = useAppSelector(getUserData).inviteId;
   const workspace = useAppSelector(getWorkspace);
   const selectedRouteId = useAppSelector(getSelectedItemIds);
   const searchKey = useAppSelector(getSearchKey);
   const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
-  const [showSearch, setShowSearch] = useState(false);
+  const assignedRouteIds = useMemo(
+    () =>
+      beatPlanInfo?.beatPlanScheduleRoutes?.map((item) => item.routeId) ?? [],
+    [beatPlanInfo]
+  );
 
-  const [getFieldOpsRouteListAPI, getFieldOpsRouteListAPIResponse] =
-    useLazyGetRouteScheduleQuery();
+  const [showSearch, setShowSearch] = useState(false);
+  const [routesData, setRoutesData] = useState<Partial<TreeFilterMap>>();
+
+  const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
   const [assignRouteToCustomer, assignRouteToCustomerResponse] =
     useAssignRouteToCustomerMutation();
 
-  const fetchFieldOpsRouteList = useCallback(
-    (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
-      if (workspace?.id) {
-        getFieldOpsRouteListAPI({
-          sellerWorkspaceId: workspace?.id,
-          teamMemberId: teamMemberId ?? '',
-          pageNo: params.refresh ? 1 : params.pageNo,
-          pageSize: params.maxPageSize,
-        });
-      }
-    },
-    []
-  );
+  useEffect(() => {
+    if (workspace?.id) {
+      getAllRoutes({
+        sellerWorkspaceId: workspace?.id,
+        customerGroupTypes: ['ROUTE'],
+        ...(searchKey && searchKey.length > 2 ? { searchKey } : {}),
+      });
+    }
+  }, [searchKey]);
 
-  const { data: routeData, isPageLoading } =
-    useLoadAllApiData<RouteScheduleResponse>({
-      fetchDataApiCall: fetchFieldOpsRouteList,
-      apiResponseData: getFieldOpsRouteListAPIResponse?.data ?? [],
-      isLoading: getFieldOpsRouteListAPIResponse.isLoading,
-      isError: getFieldOpsRouteListAPIResponse.isError,
-      uniqueKey: 'routeId',
-      maxPageSize: 100,
-      dependencies: [searchKey],
-      paginationMeta: undefined,
-      searchText: searchKey,
-      searchPaths: ['route.name'],
-    });
+  useEffect(() => {
+    if (allRoutesResponse.isSuccess && allRoutesResponse.data) {
+      const data = getTreeMappingFilters({
+        routes: allRoutesResponse.data?.[0]?.folders,
+      });
+      setRoutesData(data?.treeFilter);
+    }
+  }, [allRoutesResponse]);
 
   const handleAssignRouteById = () => {
     if (
@@ -110,21 +107,47 @@ export const useAssignRoutes = () => {
     }
   }, [assignRouteToCustomerResponse]);
 
-  const assignedRouteIds = useMemo(
-    () =>
-      beatPlanInfo?.beatPlanScheduleRoutes?.map((item) => item.routeId) ?? [],
-    [beatPlanInfo]
-  );
+  const onFilterTreeItemPress = (filterKey: TreeFilterKeys, itemId: string) => {
+    const filters = routesData?.[filterKey];
+    if (!filters?.value) return;
+
+    const updateTree = (nodes: TreeInputData[]): TreeInputData[] => {
+      return nodes.map((item) => {
+        if (item.id === itemId) {
+          return {
+            ...item,
+            selected: !item.selected,
+          };
+        } else if (item.data?.length) {
+          return {
+            ...item,
+            data: updateTree(item.data),
+          };
+        }
+        return item;
+      });
+    };
+
+    const updatedTree = updateTree(filters.value);
+    const updatedTreeFilters: Partial<TreeFilterMap> = {
+      ...routesData,
+      [filterKey]: {
+        ...filters,
+        value: updatedTree,
+      },
+    };
+    setRoutesData(updatedTreeFilters);
+  };
 
   return {
-    routeData,
-    isPageLoading,
+    routesData,
     showSearch,
     setShowSearch,
     handleAssignRouteById,
+    isPageLoading: allRoutesResponse.isLoading || allRoutesResponse.isFetching,
     isLoading: assignRouteToCustomerResponse.isLoading,
     customerName: workspace?.spaceName,
     selectedRouteId,
-    assignedRouteIds,
+    onFilterTreeItemPress,
   };
 };

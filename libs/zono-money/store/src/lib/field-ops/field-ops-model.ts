@@ -1,3 +1,5 @@
+import { CustomerGroupFilter } from '../customer';
+
 export enum BeatPlanFrequency {
   Weekly = 'Weekly',
   Bi_Weekly = 'Bi Weekly',
@@ -39,6 +41,12 @@ export enum BeatPlanType {
   Holiday = 'Holiday',
   Week_Off = 'Week Off',
 }
+
+export type CustomerGroupType =
+  | 'ROUTE'
+  | 'SEGMENT'
+  | 'DYNAMIC_SEGMENT'
+  | 'CUSTOMER_LIFE_CYCLE';
 
 export interface FieldOpsCustomerListRequest {
   sellerWorkspaceId: string;
@@ -394,4 +402,59 @@ export interface UpdateBeatPlanResponse {
   updatedDate: string;
   beatPlanScheduleRoutes?: BeatPlanScheduleCustomer[];
   beatPlanScheduleCustomers?: BeatPlanScheduleCustomer[];
+}
+
+export interface GetAllGroupsRequest {
+  sellerWorkspaceId: string;
+  customerGroupTypes: CustomerGroupType[];
+  searchKey?: string;
+  pageSize?: number;
+  pageNo?: number;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface GetAllGroupsResponse {
+  groupType: CustomerGroupType;
+  folders: CustomerGroupFilter[];
+  rootCustomerGroups: CustomerGroupListItem[];
+  supportsHierarchy: boolean;
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+}
+
+export interface CustomerGroupListItem {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: null;
+  emojiId: string;
+  isActive: boolean;
+  isExistingChannel?: boolean;
+  isAutomatic: boolean;
+  isDefaultLifeCycle: boolean;
+  customerCount: number;
+  segmentLastRefreshedAt: string;
+  customerGroupRules?: CustomerGroupRules[];
+}
+
+export interface CustomerGroupRules {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  segmentId: string;
+  groupId: string;
+  metricPeriod: string;
+  operator: string;
+  metricValue: string;
+  sequence: number;
+  groupOperator: string;
+  metricId: string;
+  query: string;
 }

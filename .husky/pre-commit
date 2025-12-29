@@ -1,3 +1,5 @@
+export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
 RED='\033[0;31m'
 NC='\033[0m' # No Color
 
