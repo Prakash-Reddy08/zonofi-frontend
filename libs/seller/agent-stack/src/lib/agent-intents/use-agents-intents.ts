@@ -57,7 +57,7 @@ export const useAgentsIntents = () => {
     if (updateCustomIntentResponse?.isSuccess) {
       toast.success('Intent saved successfully');
     } else if (updateCustomIntentResponse?.isError) {
-      toast.error(updateCustomIntentResponse?.error as any).message;
+      toast.error('Error while saving intent');
     }
   }, [updateCustomIntentResponse]);
 
