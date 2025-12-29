@@ -38,6 +38,7 @@ export const AgentIntentsDrawer = ({
               colors={{
                 fill: '#000',
               }}
+              style={{ cursor: 'pointer' }}
               onClick={() => setDrawerState(false)}
             />
           </div>
