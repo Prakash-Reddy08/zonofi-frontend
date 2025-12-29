@@ -30,9 +30,6 @@ import {
 
 export const FieldOpsRouteDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const [showSearch, setShowSearch] = useState<boolean>(false);
 
   const customerData = useAppSelector(getExtraDetails);
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
@@ -47,6 +44,9 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
     fieldOpsCustomer,
     onSelectItem,
     onClickCustomer,
+    showSearch,
+    setShowSearch,
+    resetAll,
   } = useCustomerRouteDetails();
 
   return (
@@ -72,7 +72,7 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
           {
             icon: SVGS.SearchWhite,
             onPress: () => {
-              setShowSearch((prev) => !prev);
+              setShowSearch(true);
             },
           },
           {
@@ -101,24 +101,28 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
           message="No Active Customers Found"
         />
       ) : (
-        fieldOpsCustomer?.map((customer, index) => (
-          <CustomerListCard
-            customer={{
-              id: customer?.customerId,
-              customerName: customer?.name,
-              companyName: customer?.companyName,
-              phone: customer?.phone,
-            }}
-            onCheckboxToggle={onSelectItem}
-            onCustomerSelect={onClickCustomer}
-            isFirst={index === 0}
-            isLast={index === fieldOpsCustomer.length - 1}
-            titleKey="customerName"
-            fallbackKeys={['companyName']}
-            selectionMode={showCheckboxes}
-            downloadStatus={customerProfileDownloadStatus(customer.customerId)}
-          />
-        ))
+        <div className="field-ops-customers-content">
+          {fieldOpsCustomer?.map((customer, index) => (
+            <CustomerListCard
+              customer={{
+                id: customer?.customerId,
+                customerName: customer?.name,
+                companyName: customer?.companyName,
+                phone: customer?.phone,
+              }}
+              onCheckboxToggle={onSelectItem}
+              onCustomerSelect={onClickCustomer}
+              isFirst={index === 0}
+              isLast={index === fieldOpsCustomer.length - 1}
+              titleKey="customerName"
+              fallbackKeys={['companyName']}
+              selectionMode={showCheckboxes}
+              downloadStatus={customerProfileDownloadStatus(
+                customer.customerId
+              )}
+            />
+          ))}
+        </div>
       )}
       {selectedCustomerIds?.length > 0 && (
         <div className="field-ops-customers-button">
