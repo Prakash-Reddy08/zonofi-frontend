@@ -17,6 +17,7 @@ import {
   APP_TYPE,
   getAppState,
   getExtraDetails,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -113,6 +114,12 @@ export const useInvoiceList = ({
 
   const onInvoiceItemPress = (invoice: Invoice) => {
     dispatch(updateSelectedItemsMap(invoice));
+    dispatch(
+      updateExtraDetails({
+        customerName: invoice?.customerName,
+        customerId: invoice?.inviteId,
+      })
+    );
     if (!selectInvoice) {
       const baseRouteToNavigate =
         appState === APP_TYPE.FIELDS_OPS
