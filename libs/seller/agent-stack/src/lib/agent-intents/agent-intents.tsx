@@ -71,7 +71,7 @@ export const AgentIntents: React.FC = () => {
                   const addNewIntent = {
                     id: 'new',
                     title: '',
-                    type: 'Default',
+                    type: 'custom',
                     description: '',
                   };
                   if (!intentslist?.some((item) => item.id === 'new')) {
