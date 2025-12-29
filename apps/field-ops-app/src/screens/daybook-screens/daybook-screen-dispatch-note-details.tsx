@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { ScreenWrapper } from '../layout';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -21,18 +21,19 @@ export const DaybookScreenDispatchNoteDetails: React.FC = () => {
 
   const { dispatchNoteDetails, isLoading } = useDispatchNoteDetails();
 
-  const handleDownloadDispatchDetails = async () => {
+  const handleDownloadDispatchDetails = useCallback(async () => {
     if (dispatchNoteDetails) {
       const url = dispatchNoteDetails?.docs?.[0]?.url;
       if (url) {
         const blobObj = await createBlobObj(url);
+        const fileType = blobObj.type;
+        const fileName = `${customerDetails?.customerName ?? ''}_dispatch_details.${fileType.split('/')[1]}`;
         if (blobObj) {
-          const fileName = `${customerDetails?.customerName ?? ''}_dispatch_details.pdf`;
           handleDownload(blobObj, fileName);
         }
       }
     }
-  };
+  }, [customerDetails, dispatchNoteDetails]);
 
   return (
     <ScreenWrapper
