@@ -22,7 +22,7 @@ import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { OrderInfoCard } from './order-info-card';
 import { OrderDiscountLevel, OrderStatusEnum } from '../../constants';
 import { useOrderDetailsApi, useOrderDetailsInfo } from '../hooks';
-import { SVGS } from '../../assets';
+import { PNGS, SVGS } from '../../assets';
 import { ProductLineCard } from '../order-line-card';
 import { OrderNoteDisplay } from '../order-note';
 import { TouchableOpacity } from '../../common';
@@ -194,7 +194,7 @@ export const OrderDetailsScreenContent: React.FC<
               </>
             ) : (
               <EmptyStateView
-                imageSrc={SVGS.NoProductIcon}
+                imageSrc={PNGS.NoOrdersFound}
                 message="No Products found"
               />
             )}
