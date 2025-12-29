@@ -12,7 +12,6 @@ import {
   showToast,
   TreeFilterKeys,
   TreeFilterMap,
-  TreeFilterOption,
   TreeInputData,
   updateExtraDetails,
   updateSelectedItemSingleSelection,
@@ -22,6 +21,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { useNavigate } from 'react-router-dom';
+import { initializeTreeData, searchTreeDataByLabel } from '../../helper';
 
 export const useAssignRoutes = () => {
   const navigate = useNavigate();
@@ -41,44 +41,21 @@ export const useAssignRoutes = () => {
 
   const [showSearch, setShowSearch] = useState(false);
   const [routesData, setRoutesData] = useState<Partial<TreeFilterMap>>();
+  const [copyRoutesData, setCopyRoutesData] =
+    useState<Partial<TreeFilterMap>>();
 
   const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
   const [assignRouteToCustomer, assignRouteToCustomerResponse] =
     useAssignRouteToCustomerMutation();
-
-  const initializeTreeData = (
-    treeData: TreeFilterOption | undefined,
-    assignedRouteIds: string[]
-  ): TreeFilterOption | undefined => {
-    if (!treeData?.value) return treeData;
-
-    const updateValue = (value: TreeInputData[]): TreeInputData[] =>
-      value.map((tree) => {
-        const hasChildren = !!tree.data?.length;
-        const isAssigned = assignedRouteIds.includes(tree.id);
-        const localAssigned = selectedRouteId.includes(tree.id);
-        return {
-          ...tree,
-          selected: hasChildren || isAssigned || localAssigned,
-          ...(isAssigned ? { isDisable: true } : {}),
-          data: tree.data ? updateValue(tree.data) : undefined,
-        };
-      });
-    return {
-      ...treeData,
-      value: updateValue(treeData.value),
-    };
-  };
 
   useEffect(() => {
     if (workspace?.id) {
       getAllRoutes({
         sellerWorkspaceId: workspace?.id,
         customerGroupTypes: ['ROUTE'],
-        ...(searchKey && searchKey.length > 2 ? { searchKey } : {}),
       });
     }
-  }, [searchKey]);
+  }, []);
 
   useEffect(() => {
     if (allRoutesResponse.isSuccess && allRoutesResponse.data) {
@@ -87,15 +64,49 @@ export const useAssignRoutes = () => {
       });
       const updatedRoutesTree = initializeTreeData(
         data?.treeFilter?.Routes,
-        assignedRouteIds
+        assignedRouteIds,
+        selectedRouteId
+      );
+
+      const updatedTree = {
+        ...data?.treeFilter,
+        Routes: updatedRoutesTree,
+      };
+
+      setRoutesData(updatedTree);
+      setCopyRoutesData(updatedTree);
+    }
+  }, [allRoutesResponse]);
+
+  useEffect(() => {
+    if (!copyRoutesData?.Routes?.value) return;
+    if (!searchKey || searchKey.length < 3) {
+      const updatedRoutesTree = initializeTreeData(
+        copyRoutesData?.Routes,
+        assignedRouteIds,
+        selectedRouteId
       );
 
       setRoutesData({
-        ...data?.treeFilter,
+        ...copyRoutesData,
         Routes: updatedRoutesTree,
       });
+      return;
     }
-  }, [allRoutesResponse]);
+
+    const filteredTree = searchTreeDataByLabel(
+      copyRoutesData.Routes.value,
+      searchKey
+    );
+
+    setRoutesData({
+      ...copyRoutesData,
+      Routes: {
+        ...copyRoutesData.Routes,
+        value: filteredTree,
+      },
+    });
+  }, [searchKey, copyRoutesData]);
 
   const handleAssignRouteById = () => {
     if (
