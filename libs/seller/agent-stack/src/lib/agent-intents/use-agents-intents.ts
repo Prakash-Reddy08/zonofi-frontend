@@ -56,6 +56,7 @@ export const useAgentsIntents = () => {
   useEffect(() => {
     if (updateCustomIntentResponse?.isSuccess) {
       toast.success('Intent saved successfully');
+      getCustomIntentsListFn();
       setInputList({
         id: '',
         title: '',
@@ -79,15 +80,20 @@ export const useAgentsIntents = () => {
     });
   };
 
-  useEffect(() => {
+  const getCustomIntentsListFn = () => {
     getCustomIntents({
       sellerWorkspaceId: workspaceId,
     });
+  };
+
+  useEffect(() => {
+    getCustomIntentsListFn();
   }, []);
 
   useEffect(() => {
     if (deleteCustomIntentResponse?.isSuccess) {
       toast.success('Intent deleted successfully');
+      getCustomIntentsListFn();
     } else if (deleteCustomIntentResponse?.isError) {
       toast.error('Error while deleting intent');
     }
@@ -206,8 +212,6 @@ Classify the intent as query`,
       setIntentLists([...dummyIntents, ...customIntentList]);
     }
   }, [getCustomIntentsResponse]);
-
-  console.log('intentslist', intentslist);
 
   const [warningModal, setWarningModal] = useState({
     open: false,
