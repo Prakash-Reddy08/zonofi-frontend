@@ -10,6 +10,7 @@ import {
 } from '@zonofi/zo-components';
 import { SHARED_PNGS, SHARED_SVGS, WarningModal } from '@zonofi/shared';
 import { Button } from '@mui/material';
+import { AgentIntentsDrawer } from './agent-intent-drawer';
 
 export const AgentIntents: React.FC = () => {
   const {
@@ -29,6 +30,8 @@ export const AgentIntents: React.FC = () => {
     updateIntent,
     setIntentLists,
     updateNewIntentState,
+    drawerState,
+    setDrawerState,
   } = useAgentsIntents();
   return (
     <>
@@ -68,7 +71,7 @@ export const AgentIntents: React.FC = () => {
                   const addNewIntent = {
                     id: 'new',
                     title: '',
-                    type: 'Default',
+                    type: 'custom',
                     description: '',
                   };
                   if (!intentslist?.some((item) => item.id === 'new')) {
@@ -121,7 +124,11 @@ export const AgentIntents: React.FC = () => {
           {intentslist
             ?.filter((each) => each?.id && each.id !== '')
             .map((each) => {
-              if (each?.id === inputList?.id) {
+              if (
+                each?.id === inputList?.id &&
+                !drawerState &&
+                each?.type !== 'Default'
+              ) {
                 return (
                   <div className="agent-intents-container-body-edit">
                     <span className="agent-intents-container-body-edit-title primary-font-semibold">
@@ -225,59 +232,79 @@ export const AgentIntents: React.FC = () => {
                         {each?.description}
                       </span>
                     </div>
-                    {each?.type !== 'Default' && (
-                      <div>
-                        <KebabMenu
-                          options={[
-                            {
-                              icon: SHARED_SVGS.EditIconNew,
-                              text: 'Edit',
-                              size: 20,
-                              className: 'custom-kabab-option',
-                              nativeID: 'generic-table-cell-text',
-                              onClick: () => {
-                                setInputList(each);
-                              },
-                              fontColor: 'black',
-                            },
-                            {
-                              icon: SHARED_SVGS?.DeleteIconNew,
-                              size: 20,
-                              text: 'Delete',
-                              className: 'delete-kebab-option',
-                              nativeID: 'generic-table-cell-text',
-                              onClick: () => {
-                                setWarningModal({
-                                  open: true,
-                                  heading: `Delete Beat Plan`,
-                                  description: `Are you sure you want to delete  beat plan?`,
+                    <div>
+                      <KebabMenu
+                        options={[
+                          ...(each?.type !== 'Default'
+                            ? [
+                                {
+                                  icon: SHARED_SVGS.EditIconNew,
+                                  text: 'Edit',
+                                  size: 20,
+                                  className: 'custom-kabab-option',
+                                  nativeID: 'generic-table-cell-text',
                                   onClick: () => {
-                                    deleteIntent();
+                                    setInputList(each);
                                   },
-                                  varient: 'delete',
-                                });
-                              },
-                              fontColor: '#DD360C',
+                                  fontColor: 'black',
+                                },
+                                {
+                                  icon: SHARED_SVGS?.DeleteIconNew,
+                                  size: 20,
+                                  text: 'Delete',
+                                  className: 'delete-kebab-option',
+                                  nativeID: 'generic-table-cell-text',
+                                  onClick: () => {
+                                    setWarningModal({
+                                      open: true,
+                                      heading: `Delete Beat Plan`,
+                                      description: `Are you sure you want to delete  beat plan?`,
+                                      onClick: () => {
+                                        deleteIntent();
+                                      },
+                                      varient: 'delete',
+                                    });
+                                  },
+                                  fontColor: '#DD360C',
+                                },
+                              ]
+                            : []),
+                          {
+                            icon: SHARED_SVGS.ViewEyeNew,
+                            text: 'View',
+                            size: 20,
+                            className: 'custom-kabab-option',
+                            nativeID: 'generic-table-cell-text',
+                            onClick: () => {
+                              setInputList(each);
+                              setDrawerState(true);
                             },
-                          ]}
-                          styles={{ width: '104px' }}
-                          anchorOrigin={{
-                            vertical: 'bottom',
-                            horizontal: 'right',
-                          }}
-                          transformOrigin={{
-                            vertical: 'top',
-                            horizontal: 'right',
-                          }}
-                        />
-                      </div>
-                    )}
+                            fontColor: 'black',
+                          },
+                        ]}
+                        styles={{ width: '104px' }}
+                        anchorOrigin={{
+                          vertical: 'bottom',
+                          horizontal: 'right',
+                        }}
+                        transformOrigin={{
+                          vertical: 'top',
+                          horizontal: 'right',
+                        }}
+                      />
+                    </div>
                   </div>
                 );
               }
               return null;
             })}
         </div>
+        <AgentIntentsDrawer
+          drawerState={drawerState}
+          setDrawerState={setDrawerState}
+          inputList={inputList}
+        />
+
         <WarningModal
           open={warningModal?.open}
           onClose={() => setWarningModal({ ...warningModal, open: false })}

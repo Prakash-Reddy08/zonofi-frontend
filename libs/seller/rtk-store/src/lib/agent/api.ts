@@ -80,7 +80,7 @@ export const agentApi = Api.injectEndpoints({
         url: `hub/bot/api/v1/custom-intents/${params.sellerWorkspaceId}`,
         method: 'POST',
         params,
-        body: { body },
+        body: body,
       }),
     }),
     deleteCustomIntent: builder.mutation<any, any>({

@@ -26,6 +26,7 @@ import {
   getAvailableCustomersCount,
   updateBeatPlanScheduleIds,
   updateCurrentCustomer,
+  removeSearchKey,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -233,6 +234,10 @@ export const useFieldOpsCustomers = () => {
           },
         ],
         onItemPress: ({ id }: { id: string }) => {
+          if (selectedTab !== Number(id)) {
+            dispatch(removeSearchKey());
+            setShowSearch(false);
+          }
           setSelectedTab(Number(id));
           setSearchParams(`?tab=${id}`);
         },
@@ -416,13 +421,6 @@ export const useFieldOpsCustomers = () => {
     completed,
     availableCustomersCount,
   ]);
-
-  const onCustomerSelect = (
-    customerId: string,
-    customerName: string,
-    companyName: string,
-    mobile?: string
-  ) => {};
 
   return {
     showCalender,

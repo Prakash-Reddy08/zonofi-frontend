@@ -1,0 +1,112 @@
+name: Build and Publish Turnover Schemes Web App
+
+on:
+  workflow_dispatch:
+    inputs:
+      pod:
+        type: choice
+        description: 'Pod for deployment'
+        required: true
+        options:
+          - zono-digital
+        default: zono-digital
+      env:
+        type: choice
+        description: 'Environment for deployment'
+        required: true
+        options:
+          - qa
+          - prod
+        default: qa
+
+jobs:
+  build-and-publish:
+    name: ${{inputs.pod}}-Turnover-Schemes-Web-App-${{inputs.env}}
+    runs-on: ubuntu-latest
+    environment: ${{'zono-digital'}}-${{ github.event.inputs.env}}
+
+    steps:
+      - name: Print Environment
+        run: echo ${{ github.event.inputs.env }}
+
+      - name: Check Branch for PROD Deployment
+        if: github.event.inputs.env == 'prod' && !startsWith(github.ref, 'refs/tags/')
+        run: |
+          echo "Error: Production deployments are only allowed with tags"
+          exit 1
+
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Free disk space on runner
+        run: |
+          echo "Disk before cleanup:"
+          df -h
+
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+
+          echo "Disk after cleanup:"
+          df -h
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
+          aws-region: ap-south-1
+
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '24.8.0'
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Install node modules
+        run: |
+          yarn install
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: ADD project.json files
+        run: |
+          node scripts/run-${{ github.event.inputs.env }}-project-configuration-script.js ${{ github.event.inputs.pod }}
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Build Turnover Schemes
+        run: |
+          yarn nx reset
+          yarn build-turnover-schemes-web-app-${{ github.event.inputs.pod == 'pharmConnect' && 'pharma' || 'zono-digital' }}:${{ github.event.inputs.env }}
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Publish PharmConnect DEV
+        if: github.event.inputs.env == 'dev' && github.event.inputs.pod == 'pharmConnect'
+        run: |
+          yarn publish-turnover-schemes-web-app-pharma:dev
+      - name: Publish PharmConnect QA
+        if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'pharmConnect'
+        run: |
+          yarn publish-turnover-schemes-web-app-pharma:qa
+      - name: Publish PharmConnect UAT
+        if: github.event.inputs.env == 'uat' && github.event.inputs.pod == 'pharmConnect'
+        run: |
+          yarn publish-turnover-schemes-web-app-pharma:uat
+      - name: Publish PharmConnect PROD
+        if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'pharmConnect'
+        run: |
+          yarn publish-turnover-schemes-web-app-pharma:prod
+      - name: Publish Zono Digital QA
+        if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'zono-digital'
+        run: |
+          yarn publish-turnover-schemes-web-app-${{ github.event.inputs.pod  }}:qa
+      - name: Publish Zono Digital PROD
+        if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'zono-digital'
+        run: |
+          yarn publish-turnover-schemes-web-app-${{ github.event.inputs.pod  }}:prod
+
