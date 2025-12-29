@@ -28,6 +28,7 @@ import {
   getSelectedItemIds,
   getSendInvoiceType,
   getShowSearchWindow,
+  removeSearchKey,
   updateIsSelectedAll,
   updateSendInvoiceType,
   updateShowSearchWindow,
@@ -167,7 +168,12 @@ export const useDaybookScreen = () => {
           className={`daybook-navigation-tab ${
             selectedTab === idx ? 'active' : ''
           }`}
-          onClick={() => navigate(tab.route)}
+          onClick={() => {
+            dispatch(removeSearchKey());
+            setShowSearch(false);
+            setShowFilter(false);
+            navigate(tab.route);
+          }}
         >
           {tab.title}
         </div>
