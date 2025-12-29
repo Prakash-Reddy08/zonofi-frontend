@@ -53,12 +53,19 @@ export const AssignRoutesScreen: React.FC = () => {
           {isPageLoading ? (
             <ListSkeleton height={60} className="assign-route-list--loader" />
           ) : (
-            <TreeFilterItem
-              data={routesData?.Routes as TreeFilterOption}
-              onItemPress={(id) =>
-                onFilterTreeItemPress(TreeFilterKeys.Routes, id)
-              }
-            />
+            <>
+              <div className="assign-route-list__heading font-semibold">
+                {'Assign Route'}
+              </div>
+              <div className="assign-route-tree-view">
+                <TreeFilterItem
+                  data={routesData?.Routes as TreeFilterOption}
+                  onItemPress={(id) =>
+                    onFilterTreeItemPress(TreeFilterKeys.Routes, id)
+                  }
+                />
+              </div>
+            </>
           )}
         </div>
         {selectedRouteId?.length > 0 && (
