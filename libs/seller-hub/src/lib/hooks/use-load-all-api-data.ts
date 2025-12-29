@@ -41,52 +41,62 @@ export const useLoadAllApiData = <T>({
   const [versionNo, setVersionNo] = useState<string | undefined>(uuidv4());
   const [completed, setCompleted] = useState<boolean>(false);
 
-  const combinedDeps = [sellerWorkspaceId, ...dependencies];
+  const combinedDeps = useMemo(
+    () => [sellerWorkspaceId, ...dependencies],
+    [sellerWorkspaceId, ...dependencies]
+  );
 
   useEffect(() => {
     resetAll();
   }, [...combinedDeps]);
 
   useEffect(() => {
+    if (searchText && searchText.trim().length > 0) return;
     setIsPageLoading(true);
     fetchDataApiCall({ pageNo, maxPageSize });
-  }, [pageNo, versionNo]);
+  }, [pageNo, versionNo, searchText]);
 
   useEffect(() => {
-    if (!isLoading && !isError && apiResponseData) {
-      setData((prevData) => {
-        const merged =
-          pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
-
-        if (
-          paginationMeta &&
-          paginationMeta.totalCount &&
-          merged.length === paginationMeta.totalCount
-        ) {
-          setCompleted(true);
-        }
-
-        return uniqBy(merged, uniqueKey as string);
-      });
-
-      if (
-        paginationMeta &&
-        paginationMeta?.endRecord < paginationMeta.totalCount
-      ) {
-        setPageNo((prev) => prev + 1);
-      }
-
+    if (isLoading || isError) {
       setIsPageLoading(false);
-    } else if (isError) {
-      setIsPageLoading(false);
+      return;
     }
-  }, [apiResponseData, isLoading, isError, versionNo]);
 
-  useEffect(() => {
-    if (searchText && searchedData) {
+    if (!apiResponseData || apiResponseData.length === 0) {
+      setIsPageLoading(false);
+      return;
+    }
+
+    setData((prevData) => {
+      const merged =
+        pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
+
+      return uniqBy(merged, uniqueKey as string);
+    });
+
+    const isSearching = Boolean(searchText && searchText.trim().length > 0);
+
+    // Only auto-paginate when NOT searching and more data exists
+    if (
+      !isSearching &&
+      !completed &&
+      paginationMeta &&
+      paginationMeta.endRecord < paginationMeta.totalCount
+    ) {
+      setPageNo((prev) => prev + 1);
+    } else {
       setCompleted(true);
     }
-  }, [searchText]);
+
+    setIsPageLoading(false);
+  }, [
+    apiResponseData,
+    isLoading,
+    isError,
+    paginationMeta,
+    searchText,
+    completed,
+  ]);
 
   const resetAll = () => {
     setVersionNo(uuidv4());
@@ -107,9 +117,12 @@ export const useLoadAllApiData = <T>({
     filters,
   });
 
+  const memoizedFilteredData = useMemo(() => filteredData, [filteredData]);
+  const memoizedRawData = useMemo(() => data, [data]);
+
   return {
-    data: filteredData,
-    raw: data,
+    data: memoizedFilteredData,
+    raw: memoizedRawData,
     isPageLoading,
     resetAll,
     completed,
