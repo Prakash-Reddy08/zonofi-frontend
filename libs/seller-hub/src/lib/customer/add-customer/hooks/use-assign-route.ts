@@ -11,6 +11,7 @@ import {
   showToast,
   TreeFilterKeys,
   TreeFilterMap,
+  TreeFilterOption,
   TreeInputData,
   updateExtraDetails,
   useAppSelector,
@@ -19,6 +20,29 @@ import {
 } from '@zonofi/zono-money-store';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { useNavigate } from 'react-router-dom';
+
+const initializeTreeData = (
+  treeData: TreeFilterOption | undefined,
+  assignedRouteIds: string[]
+): TreeFilterOption | undefined => {
+  if (!treeData?.value) return treeData;
+
+  const updateValue = (value: TreeInputData[]): TreeInputData[] =>
+    value.map((node) => {
+      const hasChildren = !!node.data?.length;
+      const isAssigned = assignedRouteIds.includes(node.id);
+      return {
+        ...node,
+        selected: hasChildren || isAssigned,
+        ...(isAssigned ? { isDisable: true } : {}),
+        data: node.data ? updateValue(node.data) : undefined,
+      };
+    });
+  return {
+    ...treeData,
+    value: updateValue(treeData.value),
+  };
+};
 
 export const useAssignRoutes = () => {
   const navigate = useNavigate();
@@ -30,7 +54,9 @@ export const useAssignRoutes = () => {
   const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
   const assignedRouteIds = useMemo(
     () =>
-      beatPlanInfo?.beatPlanScheduleRoutes?.map((item) => item.routeId) ?? [],
+      beatPlanInfo?.beatPlanScheduleRoutes
+        ?.map((item) => item.routeId)
+        .filter((id): id is string => id !== undefined) ?? [],
     [beatPlanInfo]
   );
 
@@ -56,7 +82,15 @@ export const useAssignRoutes = () => {
       const data = getTreeMappingFilters({
         routes: allRoutesResponse.data?.[0]?.folders,
       });
-      setRoutesData(data?.treeFilter);
+      const updatedRoutesTree = initializeTreeData(
+        data?.treeFilter?.Routes,
+        assignedRouteIds
+      );
+
+      setRoutesData({
+        ...data?.treeFilter,
+        Routes: updatedRoutesTree,
+      });
     }
   }, [allRoutesResponse]);
 
@@ -111,8 +145,8 @@ export const useAssignRoutes = () => {
     const filters = routesData?.[filterKey];
     if (!filters?.value) return;
 
-    const updateTree = (nodes: TreeInputData[]): TreeInputData[] => {
-      return nodes.map((item) => {
+    const updateTree = (value: TreeInputData[]): TreeInputData[] => {
+      return value.map((item) => {
         if (item.id === itemId) {
           return {
             ...item,

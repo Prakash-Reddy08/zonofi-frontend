@@ -78,8 +78,8 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
     const filters = treeFilter?.[filterKey];
     if (!filters?.value) return;
 
-    const updateTree = (nodes: TreeInputData[]): TreeInputData[] => {
-      return nodes.map((item) => {
+    const updateTree = (value: TreeInputData[]): TreeInputData[] => {
+      return value.map((item) => {
         if (item.id === itemId) {
           return {
             ...item,

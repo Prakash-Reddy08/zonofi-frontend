@@ -54,7 +54,6 @@ export const AssignRoutesScreen: React.FC = () => {
             <ListSkeleton height={60} className="assign-route-list--loader" />
           ) : (
             <TreeFilterItem
-              filterKey={TreeFilterKeys.Routes}
               data={routesData?.Routes as TreeFilterOption}
               onItemPress={(id) =>
                 onFilterTreeItemPress(TreeFilterKeys.Routes, id)

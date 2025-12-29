@@ -49,8 +49,9 @@ export interface SortOption {
 export interface FilterValue {
   id: string;
   label: string;
-  isDefault?: boolean;
   selected: boolean;
+  isDefault?: boolean;
+  isDisable?: boolean;
 }
 
 export type SortOptionsMap = {
