@@ -2,8 +2,10 @@ import React from 'react';
 import { useDispatchNoteList } from '../hooks/use-dispatch-note-list';
 import {
   APP_TYPE,
+  dispatch,
   getAppState,
   getSearchKey,
+  updateExtraDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useScroll } from '../../hooks';
@@ -109,6 +111,12 @@ export const DispatchNoteListContent: React.FC<
             isDisable={false}
             showDeletion={false}
             onDispatchNotePress={() => {
+              dispatch(
+                updateExtraDetails({
+                  customerName: dispatchNote?.customerName ?? '',
+                  customerId: dispatchNote?.inviteId ?? '',
+                })
+              );
               navigate(
                 `${FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS.replace(':dispatchNoteId', dispatchNote.id)}?dispatchDocNo=${dispatchNote.dispatchDocNumber}&dispatchStatus=${dispatchNote?.status}`
               );
