@@ -41,7 +41,6 @@ export const OrderDetailsScreenContent: React.FC<
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
-  console.log('orderId: ', orderId, Number(orderNumId));
   const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
 
@@ -271,7 +270,7 @@ export const OrderDetailsScreenContent: React.FC<
                 spinnerColor={'white'}
               />
             )}
-            {orderStatus === OrderStatusEnum.APPROVED && (
+            {/*{orderStatus === OrderStatusEnum.APPROVED && (
               <CommonButton
                 text="Upload Invoice"
                 onPress={() => {
@@ -288,7 +287,7 @@ export const OrderDetailsScreenContent: React.FC<
                   //   );
                 }}
               />
-            )}
+            )}*/}
           </div>
         </div>
       )}

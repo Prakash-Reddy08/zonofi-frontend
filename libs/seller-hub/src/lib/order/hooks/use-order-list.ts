@@ -71,7 +71,7 @@ export const useOrderList = () => {
   );
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
-  console.log('pathname ; ', pathname);
+  console.log('lastPath : ', lastPath);
 
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
@@ -125,6 +125,10 @@ export const useOrderList = () => {
       message: 'No orders to fulfil',
     },
     orders: {
+      image: SVGS.NoFulfillOrder,
+      message: 'No orders found',
+    },
+    order: {
       image: SVGS.NoFulfillOrder,
       message: 'No orders found',
     },

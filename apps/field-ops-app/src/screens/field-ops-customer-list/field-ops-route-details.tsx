@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './field-ops-customer-list.scss';
 import {
   SVGS as HubSVGS,
@@ -24,16 +24,17 @@ import {
   getExtraDetails,
   getSelectedItemIds,
   getWorkspace,
+  removeSearchKey,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
 export const FieldOpsRouteDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedTab = searchParams.get('selectedTab');
+
+  const [showSearch, setShowSearch] = useState<boolean>(false);
 
   const customerData = useAppSelector(getExtraDetails);
-  const workspace = useAppSelector(getWorkspace);
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
@@ -71,7 +72,7 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
           {
             icon: SVGS.SearchWhite,
             onPress: () => {
-              // setIsSearchOpen((prev) => !prev);
+              setShowSearch((prev) => !prev);
             },
           },
           {
@@ -83,51 +84,41 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
           },
         ],
         search: {
-          enabled: false,
+          enabled: showSearch,
           onSearchAction: () => {
-            // setIsSearchOpen((prev) => !prev);
+            dispatch(removeSearchKey());
+            setShowSearch((prev) => !prev);
           },
         },
       }}
-      childrenClassName="field-ops-customers-list"
+      childrenClassName={`field-ops-customers-list`}
     >
       {isPageLoading ? (
         <CustomerSkeleton />
+      ) : fieldOpsCustomer?.length === 0 ? (
+        <EmptyStateView
+          imageSrc={HubSVGS.NoCustomer}
+          message="No Active Customers Found"
+        />
       ) : (
-        <div className={`field-ops-customers-content`}>
-          {fieldOpsCustomer?.length === 0 ? (
-            <EmptyStateView
-              imageSrc={HubSVGS.NoCustomer}
-              message="No Active Customers Found"
-            />
-          ) : (
-            <VirtualizedList<CustomerGroupMember>
-              data={fieldOpsCustomer}
-              getItemKey={(customer) => customer.customerId}
-              renderItem={(customer, index, customerCardRef) => (
-                <CustomerListCard
-                  customer={{
-                    id: customer?.customerId,
-                    customerName: customer?.name,
-                    companyName: customer?.companyName,
-                    phone: customer?.phone,
-                  }}
-                  onCheckboxToggle={onSelectItem}
-                  onCustomerSelect={onClickCustomer}
-                  isFirst={index === 0}
-                  isLast={index === fieldOpsCustomer.length - 1}
-                  titleKey="customerName"
-                  fallbackKeys={['companyName']}
-                  selectionMode={showCheckboxes}
-                  downloadStatus={customerProfileDownloadStatus(
-                    customer.customerId
-                  )}
-                  customerCardRef={customerCardRef}
-                />
-              )}
-            />
-          )}
-        </div>
+        fieldOpsCustomer?.map((customer, index) => (
+          <CustomerListCard
+            customer={{
+              id: customer?.customerId,
+              customerName: customer?.name,
+              companyName: customer?.companyName,
+              phone: customer?.phone,
+            }}
+            onCheckboxToggle={onSelectItem}
+            onCustomerSelect={onClickCustomer}
+            isFirst={index === 0}
+            isLast={index === fieldOpsCustomer.length - 1}
+            titleKey="customerName"
+            fallbackKeys={['companyName']}
+            selectionMode={showCheckboxes}
+            downloadStatus={customerProfileDownloadStatus(customer.customerId)}
+          />
+        ))
       )}
       {selectedCustomerIds?.length > 0 && (
         <div className="field-ops-customers-button">
