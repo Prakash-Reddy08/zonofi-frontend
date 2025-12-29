@@ -15,6 +15,7 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  Tooltip,
 } from '@zonofi/shared';
 import './dispatch-note-screen.scss';
 import useDispatchNote from './hooks/useDispatchNote';
@@ -22,6 +23,7 @@ import GetString from './components/getString';
 import moment from 'moment';
 import GetStatus from './components/getStatus';
 import { DispatchNoteDetailDrawer } from '../dispatch-note-detail-drawer/dispatch-note-detail-drawer';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
 export const DispatchNoteTableScreen = () => {
   const { theme } = useContext(ThemeContext);
@@ -51,8 +53,18 @@ export const DispatchNoteTableScreen = () => {
   const getColumnData = () => {
     return dispatchNoteData.map((item) => ({
       awbLrDocketNo: {
-        title: <GetString text={item.dispatchDocNumber} fontColor="#2C9AD9" />,
-        isHyperLink: true,
+        title: (
+          <GetString
+            text={item.dispatchDocNumber}
+            fontColor="#32A7E8"
+            style={{
+              textDecoration: 'underline',
+              textDecorationColor: '#32A7E8',
+              cursor: 'pointer',
+            }}
+          />
+        ),
+        isHyperLink: false,
         navigate: () => {
           onOpenDrawer(item.id);
         },
@@ -63,12 +75,45 @@ export const DispatchNoteTableScreen = () => {
           fontColor="#414854"
         />
       ),
-      customer: <GetString text={item.customerName || '-'} showAvatar={true} />,
+      // customer: <GetString text={item.customerName || '-'} showAvatar={true} />,
+      customer: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <ZoAvatar
+            title={item.customerName ?? ''}
+            shape="round"
+            variant={AvatarSizeVariants.LARGE}
+          />
+
+          {/* <Tooltip
+            title={item.customerName ?? '-'}
+            componentsProps={{
+              tooltip: {
+                sx: { fontSize: '12px', padding: '5px 10px' },
+              },
+            }}
+          > */}
+          <span
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: '16px',
+              color: '#454545',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              maxWidth: 180,
+              display: 'inline-block',
+            }}
+          >
+            {item.customerName ?? '-'}
+          </span>
+          {/* </Tooltip> */}
+        </div>
+      ),
       transporter: <GetString text={item.transporterName || '-'} />,
       vehicleDetails: (
         <div className="vehicledetails-container">
           <span className="vehicledetails-container-title">
-            {item?.driverName ?? '-'}
+            {item?.driverName || '-'}
           </span>
           {(item?.driverPhone && item?.vehicleNumber) ||
           !item?.transporterName ? (
@@ -82,13 +127,18 @@ export const DispatchNoteTableScreen = () => {
                 </span>
               )}
               <span className="vehicledetails-container-below-vehicleno primary-font-regular">
-                {item?.driverPhone ? `+91 ${item.driverPhone}` : '-'}
+                {item?.driverPhone ? `+91 ${item.driverPhone}` : ''}
               </span>
             </span>
           ) : (
-            <span className="vehicledetails-container-below-vehicleno primary-font-regular">
-              -
-            </span>
+            item?.driverName && (
+              <span
+                className="vehicledetails-container-below-vehicleno primary-font-regular"
+                style={{ color: '#000' }}
+              >
+                -
+              </span>
+            )
           )}
         </div>
       ),
@@ -219,7 +269,7 @@ export const DispatchNoteTableScreen = () => {
             }}
             columns={columns}
             data={getColumnData() || []}
-            wrapperClassName={'fixActionColumn'}
+            wrapperClassName={'fixActionColumn dispatch-data-table'}
           />
         )}
       </div>
