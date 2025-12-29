@@ -10,6 +10,8 @@ import {
   useCustomerRouteDetails,
   VirtualizedList,
   FIELD_OPS_ROUTES,
+  useNetworkContext,
+  useCatalogDownlaodForCustomer,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import { SVGS } from '../../assets';
@@ -17,6 +19,7 @@ import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CustomerGroupMember,
+  allCustomerCatalogDownloadStatus,
   clearExtraDetails,
   clearSelectedItemIds,
   dispatch,
@@ -31,10 +34,15 @@ import {
 export const FieldOpsRouteDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
+  const { networkStatus } = useNetworkContext();
+
   const customerData = useAppSelector(getExtraDetails);
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
+  );
+  const allCatalogsDownloaded = useAppSelector(
+    allCustomerCatalogDownloadStatus
   );
 
   const {
@@ -48,6 +56,8 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
     setShowSearch,
     resetAll,
   } = useCustomerRouteDetails();
+
+  const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
 
   return (
     <ScreenWrapper
@@ -79,7 +89,10 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
             icon: <DownloadIcon color="#ffffff" />,
             onPress: () => {
               setShowCheckboxes(!showCheckboxes);
-              dispatch(clearSelectedItemIds());
+              if (networkStatus && !allCatalogsDownloaded) {
+                setShowCheckboxes(!showCheckboxes);
+                dispatch(clearSelectedItemIds());
+              }
             },
           },
         ],
@@ -128,7 +141,13 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
         <div className="field-ops-customers-button">
           <CommonButton
             text="Download Products"
-            onPress={() => {}}
+            onPress={() => {
+              downloadCatalogForCustomers({
+                customerIds: selectedCustomerIds,
+                setShowCheckboxes,
+                totalCustomers: selectedCustomerIds.length,
+              });
+            }}
             spinnerStyle="field-ops-customers-button-view-spinner"
             loading={false}
             spinnerColor={'white'}
