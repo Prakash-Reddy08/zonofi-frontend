@@ -255,14 +255,14 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       onChange('selectedDocType', 'Invoice');
       const reader = new FileReader();
       reader.onload = (e) => {
-        const dataUri = e.target?.result as string;
+      const dataUri = e.target?.result as string;
         if (dataUri) {
           onChange('uri', dataUri);
         }
       };
       reader.onerror = (error) => {
-        console.error('Error reading file:', error);
-        setFileError('Failed to process file');
+      console.error('Error reading file:', error);
+      setFileError('Failed to process file');
       };
       reader.readAsDataURL(file);
     }
