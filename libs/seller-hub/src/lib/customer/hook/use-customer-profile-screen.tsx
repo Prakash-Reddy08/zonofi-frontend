@@ -122,7 +122,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Orders',
-        icon: SVGS.OrderIcon_,
+        icon: SVGS.OrdersIcon_,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_ORDER.replace(
