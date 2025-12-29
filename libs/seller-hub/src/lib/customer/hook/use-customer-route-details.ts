@@ -1,9 +1,12 @@
 import {
   addCatalogDownloadItems,
+  clearSelectedItemIds,
   CustomerGroupMember,
   dispatch,
+  getIsSelectedAll,
   getSearchKey,
   getWorkspaceId,
+  updateIsSelectedAll,
   updateSelectedItemIds,
   useAppSelector,
   useLazyGetGroupMembersQuery,
@@ -20,6 +23,7 @@ export const useCustomerRouteDetails = () => {
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const isSelectedAll = useAppSelector(getIsSelectedAll);
 
   const [getRouteCustomerListAPI, getRouteCustomerListResponse] =
     useLazyGetGroupMembersQuery();
@@ -79,6 +83,23 @@ export const useCustomerRouteDetails = () => {
     navigate(
       `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
     );
+  };
+
+  const handleToggleSelectAll = useCallback(() => {
+    const next = !isSelectedAll;
+    dispatch(updateIsSelectedAll(next));
+    if (next) {
+      const allCustomerIds =
+        fieldOpsCustomer?.map((customer) => customer?.id) ?? [];
+      dispatch(updateSelectedItemIds(allCustomerIds));
+    } else {
+      dispatch(clearSelectedItemIds());
+    }
+  }, [fieldOpsCustomer, completed, isSelectedAll]);
+
+  const handleClearSelection = () => {
+    dispatch(clearSelectedItemIds());
+    setShowCheckboxes(false);
   };
 
   const customerIds = useMemo(
