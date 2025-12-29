@@ -1,4 +1,37 @@
+import { digitCounts } from '@zonofi/i18n';
 import { TreeFilterOption, TreeInputData } from '@zonofi/zono-money-store';
+
+interface FormValidationParams {
+  formData: Record<string, string>;
+  requiredFields: string[];
+  selectedCountryCode: string;
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const isValidEmail = (email?: string) => {
+  if (!email) return true;
+  return EMAIL_REGEX.test(email.trim());
+};
+
+export const validateAddCustomerForm = ({
+  formData,
+  requiredFields,
+  selectedCountryCode,
+}: FormValidationParams): boolean => {
+  const hasRequiredFields = requiredFields.every(
+    (key) => formData[key]?.toString().trim().length > 0
+  );
+  if (!hasRequiredFields) return false;
+
+  const expectedMobileLength = digitCounts[selectedCountryCode] || 10;
+  const isValidMobile = formData.mobileNumber?.length === expectedMobileLength;
+  if (!isValidMobile) return false;
+
+  const isEmailValid = isValidEmail(formData.emailId);
+  if (!isEmailValid) return false;
+
+  return true;
+};
 
 export const initializeTreeData = (
   treeData: TreeFilterOption | undefined,
