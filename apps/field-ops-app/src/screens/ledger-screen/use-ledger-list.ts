@@ -81,7 +81,7 @@ export const useLedgerList = () => {
           ...(appliedStatus &&
             appliedStatus?.length > 0 &&
             appliedStatus !== 'all' && {
-              filter: JSON.stringify({ transactionType: [appliedStatus] }),
+              filter: JSON.stringify({ erpTransactionType: [appliedStatus] }),
             }),
         });
     },
