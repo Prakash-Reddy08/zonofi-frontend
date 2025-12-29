@@ -6,6 +6,8 @@ import {
   FetchCustomerProfileResponse,
   FieldOpsCustomerListRequest,
   FieldOpsCustomerListResponse,
+  GetAllGroupsRequest,
+  GetAllGroupsResponse,
   GetGroupMembersRequest,
   GetGroupMembersResponse,
   GetScheduleRequest,
@@ -138,6 +140,22 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getAllGroups: builder.query<GetAllGroupsResponse[], GetAllGroupsRequest>({
+      query(arg) {
+        const { customerGroupTypes, ...otherParams } = arg;
+        const params = customerGroupTypes
+          ?.map((item) => `customerGroupTypes[]=${item}`)
+          ?.join('&');
+        return {
+          url: `/hub/orgs/api/customer-group?${params}`,
+          method: 'GET',
+          params: {
+            ...otherParams,
+            random: Math.random(),
+          },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -151,4 +169,5 @@ export const {
   useAssignRouteToCustomerMutation,
   useLazyGetBeatPlanInfoQuery,
   useUpdateBeatPlanMutation,
+  useLazyGetAllGroupsQuery,
 } = FieldOpsApi;

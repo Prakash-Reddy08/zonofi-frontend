@@ -293,5 +293,5 @@ export const SVGS = {
   PaymentsIcon,
   InvoicesIcon,
   LedgerIcon,
-  OrderIcon_,
+  OrdersIcon_,
 };

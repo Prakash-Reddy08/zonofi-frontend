@@ -24,6 +24,7 @@ export const TreeNodeItem: React.FC<TreeNodeItemProps> = ({
       <TouchableOpacity
         onPress={() => onItemPress(data?.id, hasChildren)}
         className={`tree-data-item__view ${hasChildren ? '' : 'gap-view'}`}
+        disabled={data?.isDisable}
       >
         {hasChildren ? (
           <>
