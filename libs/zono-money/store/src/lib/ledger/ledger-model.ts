@@ -7,7 +7,10 @@ export interface CustomerLedgerResponse {
   responseStatus: string;
   divisionData: DivisionData[];
   creditLimit: number;
-  transactionTypes?: Array<keyof typeof TransactionTypes>;
+  erpTransactionTypes?: Array<{
+    type: keyof typeof TransactionTypes;
+    name: TransactionTypes[keyof TransactionTypes];
+  }>;
 }
 
 export interface PartyAccountBook {
