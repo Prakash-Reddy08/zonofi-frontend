@@ -87,7 +87,7 @@ export const agentApi = Api.injectEndpoints({
       query: (args) => ({
         url: `hub/bot/api/v1/custom-intents/${args.sellerWorkspaceId}`,
         method: 'DELETE',
-        body: { sellerWorkspaceId: args.sellerWorkspaceId },
+        body: { workspaceId: args.sellerWorkspaceId, id: args?.id },
       }),
     }),
     getCustomIntents: builder.query<customIntentsResponse[], AudienceRequest>({

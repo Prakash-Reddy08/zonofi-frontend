@@ -174,7 +174,7 @@ export const AgentIntents: React.FC = () => {
                               heading: `Delete Intent`,
                               description: `Do you want to delete this intent?`,
                               onClick: () => {
-                                deleteIntent();
+                                deleteIntent(each?.id);
                               },
                               varient: 'delete',
                             });
@@ -268,7 +268,7 @@ export const AgentIntents: React.FC = () => {
                                       heading: `Delete Intent`,
                                       description: `Do you want to delete this intent?`,
                                       onClick: () => {
-                                        deleteIntent();
+                                        deleteIntent(each?.id);
                                       },
                                       varient: 'delete',
                                     });
@@ -284,7 +284,9 @@ export const AgentIntents: React.FC = () => {
                             className: 'custom-kabab-option',
                             nativeID: 'generic-table-cell-text',
                             onClick: () => {
-                              setInputList(each);
+                              setInputList((prev) => {
+                                return each;
+                              });
                               setDrawerState(true);
                             },
                             fontColor: 'black',
