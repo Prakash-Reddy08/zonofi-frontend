@@ -1,14 +1,11 @@
 import React from 'react';
-import {
-  dispatch,
-  updateSelectedItemSingleSelection,
-} from '@zonofi/zono-money-store';
+import { TreeFilterOption, TreeFilterKeys } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../layout';
 import {
   CommonButton,
   ListSkeleton,
   NetworkStatus,
-  RouteListCard,
+  TreeFilterItem,
   useAssignRoutes,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
@@ -16,7 +13,7 @@ import './assign-routes-screen.scss';
 
 export const AssignRoutesScreen: React.FC = () => {
   const {
-    routeData,
+    routesData,
     isPageLoading,
     showSearch,
     setShowSearch,
@@ -24,6 +21,7 @@ export const AssignRoutesScreen: React.FC = () => {
     isLoading,
     customerName,
     selectedRouteId,
+    onFilterTreeItemPress,
   } = useAssignRoutes();
 
   return (
@@ -55,21 +53,23 @@ export const AssignRoutesScreen: React.FC = () => {
           {isPageLoading ? (
             <ListSkeleton height={60} className="assign-route-list--loader" />
           ) : (
-            routeData?.map((route, index) => (
-              <RouteListCard
-                route={{
-                  id: route?.routeId,
-                  name: route?.route?.name,
-                  numberOfCustomers: route?.route?.customerCount ?? 0,
-                }}
-                isFirst={index === 0}
-                isLast={index === routeData?.length - 1}
-                selectionMode={true}
-                onCheckboxToggle={(id) =>
-                  dispatch(updateSelectedItemSingleSelection(id))
-                }
-              />
-            ))
+            <>
+              <div className="assign-route-list__heading font-semibold">
+                {'Assign Route'}
+              </div>
+              <div className="assign-route-tree-view">
+                <TreeFilterItem
+                  data={routesData?.Routes as TreeFilterOption}
+                  onItemPress={(id, hasChildren) =>
+                    onFilterTreeItemPress(
+                      TreeFilterKeys.Routes,
+                      id,
+                      hasChildren
+                    )
+                  }
+                />
+              </div>
+            </>
           )}
         </div>
         {selectedRouteId?.length > 0 && (

@@ -978,15 +978,15 @@ export interface NewCustomerPayload {
 }
 
 export interface CustomerFiltersResponse {
-  routes: CustomerGroupFilter[];
-  customerSegment: CustomerGroupFilter[];
-  divisions: {
+  routes?: CustomerGroupFilter[];
+  customerSegment?: CustomerGroupFilter[];
+  divisions?: {
     id: string;
     name: string;
   }[];
-  cfa: CfaData[];
-  dynamicSegment: CustomerGroupFilter[];
-  customerLifeCycleGroups: CustomerGroupFilter[];
+  cfa?: CfaData[];
+  dynamicSegment?: CustomerGroupFilter[];
+  customerLifeCycleGroups?: CustomerGroupFilter[];
 }
 
 export interface CustomerGroupFilter {

@@ -34,18 +34,13 @@ export const useAssignBeatPlan = () => {
       ? (beatPlanInfo.beatPlanScheduleRoutes ?? [])
       : (beatPlanInfo.beatPlanScheduleCustomers ?? []);
 
-    const maxVisitOrder = existingSchedules.reduce(
-      (max, s) => Math.max(max, s.visitOrder ?? 0),
-      0
-    );
-
     const newSchedule = {
       beatPlanId: beatPlanInfo.id,
       ...(isRouteBeatPlan
         ? { routeId: customerDetails?.routeCustomerGroup?.routeId }
         : { customerId: customerDetails?.customerId }),
       teamMemberId: inviteId,
-      visitOrder: maxVisitOrder + 1,
+      visitOrder: 1,
       scheduleDate: null,
       scheduleStatus: null,
       dayName: null,
