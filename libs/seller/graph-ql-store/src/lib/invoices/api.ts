@@ -11,7 +11,7 @@ export const InvoicesApi = Api.injectEndpoints({
         return {
           url: 'turnover-schemes/graphql',
           operation: 'query',
-          params: arg,
+          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
           request: arg.query,
         };
       },
