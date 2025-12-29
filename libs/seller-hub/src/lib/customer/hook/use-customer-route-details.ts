@@ -90,7 +90,7 @@ export const useCustomerRouteDetails = () => {
     dispatch(updateIsSelectedAll(next));
     if (next) {
       const allCustomerIds =
-        fieldOpsCustomer?.map((customer) => customer?.id) ?? [];
+        fieldOpsCustomer?.map((customer) => customer?.customerId) ?? [];
       dispatch(updateSelectedItemIds(allCustomerIds));
     } else {
       dispatch(clearSelectedItemIds());
@@ -124,5 +124,7 @@ export const useCustomerRouteDetails = () => {
     getRouteCustomerListResponse,
     showSearch,
     setShowSearch,
+    handleToggleSelectAll,
+    handleClearSelection,
   };
 };

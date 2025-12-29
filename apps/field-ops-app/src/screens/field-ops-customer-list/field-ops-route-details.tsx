@@ -12,6 +12,7 @@ import {
   FIELD_OPS_ROUTES,
   useNetworkContext,
   useCatalogDownlaodForCustomer,
+  SelectAllToggleInHeader,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import { SVGS } from '../../assets';
@@ -55,6 +56,8 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
     showSearch,
     setShowSearch,
     resetAll,
+    handleToggleSelectAll,
+    handleClearSelection,
   } = useCustomerRouteDetails();
 
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
@@ -105,6 +108,14 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
         },
       }}
       childrenClassName={`field-ops-customers-list`}
+      {...(showCheckboxes && {
+        selectCheckbox: (
+          <SelectAllToggleInHeader
+            handleToggleSelectAll={handleToggleSelectAll}
+            handleClearSelection={handleClearSelection}
+          />
+        ),
+      })}
     >
       {isPageLoading ? (
         <CustomerSkeleton />
