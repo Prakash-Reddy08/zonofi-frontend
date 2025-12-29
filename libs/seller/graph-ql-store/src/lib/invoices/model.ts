@@ -1,8 +1,8 @@
 import type { QueryResult } from '../graphql-generated';
 
-export interface TurnoverInvoicesRequest
-  extends Record<string, string | number | boolean | null | undefined> {
+export interface TurnoverInvoicesRequest {
   sellerWorkspaceId: string;
+  query: any;
 }
 
 export type TurnoverInvoicesResponse = QueryResult<{
