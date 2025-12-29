@@ -5,7 +5,6 @@ import CheckinIcon from './checkin-icon.svg';
 import CreditLimit from './credit-limit.svg';
 import DownloadIcon from './download-icon.svg';
 import FirmDetailsIcon from './firm-details.svg';
-import OrdersIcon from './orders-icon.svg';
 import OutstandingAmount from './outstanding-amount.svg';
 import ProductsIcon from './products-icon.svg';
 import TopRated from './top-rated.svg';
@@ -17,6 +16,10 @@ import ClockOutIcon from './clock-out.svg';
 import ClockInIcon from './clock-In.svg';
 import UserIcon from './user-icon.svg';
 import PencilIcon from './pencil-icon.svg';
+import InvoicesIcon from './invoices-icon.svg';
+import LedgerIcon from './ledger-icon.svg';
+import OrdersIcon from './orders-icon.svg';
+import PaymentsIcon from './payments-icon.svg';
 
 export const SVGS = {
   UserIcon,
@@ -38,4 +41,7 @@ export const SVGS = {
   ClockOutIcon,
   ClockInIcon,
   PencilIcon,
+  PaymentsIcon,
+  InvoicesIcon,
+  LedgerIcon,
 };
