@@ -40,9 +40,7 @@ export const RouteListCard: React.FC<RouteListCardProps> = ({
         isLast ? 'last-card' : ''
       }`}
       onClick={() =>
-        selectionMode
-          ? onCheckboxToggle?.(route?.id)
-          : onClick?.(route, route?.beatPlanId)
+        selectionMode ? onCheckboxToggle?.(route?.id) : onClick?.(route)
       }
     >
       {selectionMode && (
