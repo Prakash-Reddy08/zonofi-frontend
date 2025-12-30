@@ -144,7 +144,9 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
   TurnoverSchemeDetailsDrawerProps
 > = ({ open, schemeId, onClose, onClickEdit, onClickDelete }) => {
   const { theme } = useContext(ThemeContext);
-  const { summary, rules, slabs } = useTurnoverSchemeDetailsDrawer();
+  const { summary, rules, slabs, isLoading } = useTurnoverSchemeDetailsDrawer({
+    schemeId,
+  });
   const [selectedTab, setSelectedTab] = useState(0);
 
   const tabs = useMemo(

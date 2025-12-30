@@ -43,6 +43,8 @@ export const TurnoverSchemeDetails: React.FC = () => {
     turnOverSchemeSummaryDetails,
     turnOverSchemeCustomers,
     turnOverSchemeInvoices,
+    isLoading,
+    schemeId,
     selectedTab,
     handleTabChange,
     invoiceFilter,
@@ -212,7 +214,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
 
       <TurnoverSchemeDetailsDrawer
         open={isSchemeDetailsDrawerOpen}
-        schemeId={turnOverSchemeSummaryDetails?.schemeCode}
+        schemeId={schemeId}
         onClose={() => setIsSchemeDetailsDrawerOpen(false)}
         onClickEdit={() => {}}
         onClickDelete={() => {}}
