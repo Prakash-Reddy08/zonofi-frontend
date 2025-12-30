@@ -22,6 +22,7 @@ import {
   getSearchParameter,
   getShowSearchWindow,
   getSearchKey,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -101,6 +102,15 @@ export const useOrderList = () => {
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
+    dispatch(
+      updateExtraDetails({
+        customerName:
+          order?.customerName?.length > 0
+            ? order?.customerName
+            : order?.customerFirmName,
+        customerId: order?.customerId,
+      })
+    );
     const baseRouteToNavigate =
       appState === APP_TYPE.FIELDS_OPS
         ? FIELD_OPS_ROUTES

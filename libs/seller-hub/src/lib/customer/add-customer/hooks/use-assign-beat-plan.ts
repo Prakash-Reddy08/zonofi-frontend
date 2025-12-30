@@ -67,16 +67,25 @@ export const useAssignBeatPlan = () => {
 
   const onCreateAndAssignBeatPlan = () => {
     if (!workspace?.id || !beatPlanInfo?.id) return;
-    const beatPlanSchedules = buildBeatPlanSchedules();
-    if (!beatPlanSchedules.length) return;
+    if (beatPlanInfo.beatType === BeatPlanTypeEnum.Routes) {
+      dispatch(clearSelectedItemIds());
+      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
 
-    updateBeatPlanApi({
-      sellerWorkspaceId: workspace.id,
-      beatPlanId: beatPlanInfo.id,
-      body: {
-        beatPlanSchedules,
-      },
-    });
+      setTimeout(() => {
+        addCustomerModalGroupRef?.current?.openSuccessModal();
+      }, 100);
+    } else {
+      const beatPlanSchedules = buildBeatPlanSchedules();
+      if (!beatPlanSchedules.length) return;
+
+      updateBeatPlanApi({
+        sellerWorkspaceId: workspace.id,
+        beatPlanId: beatPlanInfo.id,
+        body: {
+          beatPlanSchedules,
+        },
+      });
+    }
   };
 
   useEffect(() => {
