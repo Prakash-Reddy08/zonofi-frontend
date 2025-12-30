@@ -158,6 +158,8 @@ export const genqlBaseQuery: BaseQueryFn<
         })
       : getClient();
 
+    console.log('args.request', args.request);
+
     const data =
       args.operation === 'mutation'
         ? await client.mutation(args.request as any)

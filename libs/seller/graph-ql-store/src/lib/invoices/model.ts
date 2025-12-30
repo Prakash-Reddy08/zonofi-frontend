@@ -1,8 +1,12 @@
-import type { QueryResult } from '../graphql-generated';
+import type {
+  query_root,
+  query_rootGenqlSelection,
+  QueryResult,
+} from '../graphql-generated';
 
 export interface TurnoverInvoicesRequest {
   sellerWorkspaceId: string;
-  query: any;
+  query: query_rootGenqlSelection;
 }
 
 export type TurnoverInvoicesResponse = QueryResult<{

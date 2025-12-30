@@ -8,6 +8,7 @@ export const InvoicesApi = Api.injectEndpoints({
       TurnoverInvoicesRequest
     >({
       query: (arg) => {
+        console.log('arg47', arg.query);
         return {
           url: 'turnover-schemes/graphql',
           operation: 'query',
