@@ -32,6 +32,8 @@ interface TurnoverPendingInvoicesProps {
 
 const getPendingInvoiceStatusClass = (status: TurnOverPendingInvoiceStatus) => {
   switch (status) {
+    case 'Pending':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
     case 'Distributor/CFA Not Found':
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
     case 'Buyer Not Found':
@@ -65,6 +67,7 @@ export const TurnoverPendingInvoices: React.FC<
     setDateSelectionRange,
     openCalender,
     setOpenCalender,
+    isLoading,
   } = useTurnoverPendingInvoices();
 
   const columns = useReactTableCell(turnOverPendingConfig as any);
@@ -221,7 +224,7 @@ export const TurnoverPendingInvoices: React.FC<
               onCancelSearch: onClearSearch,
               searchData: [],
               showSearchCard: false,
-              isLoading: false,
+              isLoading: isLoading,
               showEnterIcon: true,
               placeholderText: 'Search by Invoice, Buyer, Distributor',
             }}
