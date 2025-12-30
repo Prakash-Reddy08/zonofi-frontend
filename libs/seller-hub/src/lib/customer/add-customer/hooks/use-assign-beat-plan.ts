@@ -8,9 +8,11 @@ import {
   ErrorVariants,
   getExtraDetails,
   getNonPeriodicBeatPlanInfo,
+  getPeriodicBeatPlanInfo,
   getUserData,
   getWorkspace,
   showToast,
+  updatePeriodicBeatPlanInfo,
   useAppSelector,
   useCreateBeatPlanByCustomerMutation,
   useUpdateBeatPlanMutation,
@@ -22,7 +24,8 @@ export const useAssignBeatPlan = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const customerDetails = useAppSelector(getExtraDetails);
-  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const nonPeriodicBeatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const periodicBeatPlanInfo = useAppSelector(getPeriodicBeatPlanInfo);
   const inviteId = useAppSelector(getUserData)?.inviteId;
 
   const [updateBeatPlanApi, updateBeatPlanApiResponse] =
@@ -32,6 +35,7 @@ export const useAssignBeatPlan = () => {
 
   const handleSuccess = () => {
     dispatch(clearSelectedItemIds());
+    dispatch(updatePeriodicBeatPlanInfo(undefined));
     navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
 
     setTimeout(() => {
@@ -51,15 +55,16 @@ export const useAssignBeatPlan = () => {
   };
 
   const buildBeatPlanSchedules = () => {
-    if (!beatPlanInfo || !customerDetails || !inviteId) return [];
+    if (!nonPeriodicBeatPlanInfo || !customerDetails || !inviteId) return [];
 
-    const isRouteBeatPlan = beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes;
+    const isRouteBeatPlan =
+      nonPeriodicBeatPlanInfo?.beatType === BeatPlanTypeEnum.Routes;
     const existingSchedules = isRouteBeatPlan
-      ? (beatPlanInfo.beatPlanScheduleRoutes ?? [])
-      : (beatPlanInfo.beatPlanScheduleCustomers ?? []);
+      ? (nonPeriodicBeatPlanInfo.beatPlanScheduleRoutes ?? [])
+      : (nonPeriodicBeatPlanInfo.beatPlanScheduleCustomers ?? []);
 
     const newSchedule = {
-      beatPlanId: beatPlanInfo.id,
+      beatPlanId: nonPeriodicBeatPlanInfo.id,
       ...(isRouteBeatPlan
         ? { routeId: customerDetails?.routeCustomerGroup?.routeId }
         : { customerId: customerDetails?.customerId }),
@@ -91,8 +96,8 @@ export const useAssignBeatPlan = () => {
 
   const onCreateAndAssignBeatPlan = () => {
     if (!workspace?.id) return;
-    if (beatPlanInfo?.id) {
-      if (beatPlanInfo.beatType === BeatPlanTypeEnum.Routes) {
+    if (nonPeriodicBeatPlanInfo?.id) {
+      if (nonPeriodicBeatPlanInfo.beatType === BeatPlanTypeEnum.Routes) {
         handleSuccess();
       } else {
         const beatPlanSchedules = buildBeatPlanSchedules();
@@ -100,33 +105,37 @@ export const useAssignBeatPlan = () => {
 
         updateBeatPlanApi({
           sellerWorkspaceId: workspace.id,
-          beatPlanId: beatPlanInfo.id,
+          beatPlanId: nonPeriodicBeatPlanInfo.id,
           body: {
             beatPlanSchedules,
           },
         });
       }
     } else {
-      createBeatPlanByCustomer({
-        sellerWorkspaceId: workspace.id,
-        body: {
-          planName: '',
-          startDate: null,
-          endDate: null,
-          isPeriodic: false,
-          frequency: null,
-          beatType: BeatPlanTypeEnum.Customers,
-          status: BeatPlanStatus.Active,
-          beatPlanSchedules: [
-            {
-              routeId: null,
-              customerId: customerDetails?.customerId,
-              teamMemberId: inviteId as string,
-              visitOrder: 1,
-            },
-          ],
-        },
-      });
+      if (periodicBeatPlanInfo === BeatPlanTypeEnum.Routes) {
+        handleSuccess();
+      } else if (periodicBeatPlanInfo === BeatPlanTypeEnum.Customers) {
+        createBeatPlanByCustomer({
+          sellerWorkspaceId: workspace.id,
+          body: {
+            planName: '',
+            startDate: null,
+            endDate: null,
+            isPeriodic: false,
+            frequency: null,
+            beatType: BeatPlanTypeEnum.Customers,
+            status: BeatPlanStatus.Active,
+            beatPlanSchedules: [
+              {
+                routeId: null,
+                customerId: customerDetails?.customerId,
+                teamMemberId: inviteId as string,
+                visitOrder: 1,
+              },
+            ],
+          },
+        });
+      }
     }
   };
 
@@ -155,10 +164,14 @@ export const useAssignBeatPlan = () => {
     navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
   };
 
+  const isBeatPlanByRoute =
+    (nonPeriodicBeatPlanInfo?.beatType ?? periodicBeatPlanInfo) ===
+    BeatPlanTypeEnum.Routes;
+
   return {
     customerName: workspace?.spaceName,
     customerDetails,
-    isBeatPlanByRoute: beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes,
+    isBeatPlanByRoute: isBeatPlanByRoute,
     isloading:
       updateBeatPlanApiResponse?.isLoading ||
       createBeatPlanByCustomerResponse?.isLoading,

@@ -1,5 +1,6 @@
 import { RootState } from '../root/root-types';
 import {
+  BeatPlanTypeEnum,
   FieldOpsCustomerListData,
   NonPeriodicBeatPlanInfoResponse,
 } from './field-ops-model';
@@ -10,11 +11,13 @@ export const FIELD_OPS_FEATURE_KEY = 'fieldOpsSlice';
 export interface FieldOpsInitialState {
   fieldOpsCustomerList: FieldOpsCustomerListData[];
   nonPeriodicBeatPlanInfo: NonPeriodicBeatPlanInfoResponse | undefined;
+  periodicBeatPlanType: BeatPlanTypeEnum | undefined;
 }
 
 export const initialFieldOpsInviteState: FieldOpsInitialState = {
   fieldOpsCustomerList: [],
   nonPeriodicBeatPlanInfo: undefined,
+  periodicBeatPlanType: undefined,
 };
 
 export const fieldOpsSlice = createSlice({
@@ -33,13 +36,22 @@ export const fieldOpsSlice = createSlice({
     ) => {
       state.nonPeriodicBeatPlanInfo = action.payload;
     },
+    updatePeriodicBeatPlanInfo: (
+      state,
+      action: PayloadAction<BeatPlanTypeEnum | undefined>
+    ) => {
+      state.periodicBeatPlanType = action.payload;
+    },
   },
 });
 
 export const fieldOpsReducer = fieldOpsSlice.reducer;
 
-export const { updateFieldOpsCustomerList, updateNonPeriodicBeatPlanInfo } =
-  fieldOpsSlice.actions;
+export const {
+  updateFieldOpsCustomerList,
+  updateNonPeriodicBeatPlanInfo,
+  updatePeriodicBeatPlanInfo,
+} = fieldOpsSlice.actions;
 
 export const getFieldOpsState = (rootState: RootState): FieldOpsInitialState =>
   rootState[FIELD_OPS_FEATURE_KEY];
@@ -52,4 +64,9 @@ export const getFieldOpsCustomeList = createSelector(
 export const getNonPeriodicBeatPlanInfo = createSelector(
   getFieldOpsState,
   (state) => state.nonPeriodicBeatPlanInfo
+);
+
+export const getPeriodicBeatPlanInfo = createSelector(
+  getFieldOpsState,
+  (state) => state.periodicBeatPlanType
 );
