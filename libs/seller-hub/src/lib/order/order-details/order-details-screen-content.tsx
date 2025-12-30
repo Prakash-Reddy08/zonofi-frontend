@@ -22,7 +22,7 @@ import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { OrderInfoCard } from './order-info-card';
 import { OrderDiscountLevel, OrderStatusEnum } from '../../constants';
 import { useOrderDetailsApi, useOrderDetailsInfo } from '../hooks';
-import { SVGS } from '../../assets';
+import { PNGS, SVGS } from '../../assets';
 import { ProductLineCard } from '../order-line-card';
 import { OrderNoteDisplay } from '../order-note';
 import { TouchableOpacity } from '../../common';
@@ -41,7 +41,6 @@ export const OrderDetailsScreenContent: React.FC<
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
-  console.log('orderId: ', orderId, Number(orderNumId));
   const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
 
@@ -147,7 +146,7 @@ export const OrderDetailsScreenContent: React.FC<
             {poDetailsData?.orderState && (
               <StatusBadge
                 status={getOrderStatusText(poDetailsData?.orderState ?? '')}
-                style={getOrderStatusStyle(poDetailsData?.status ?? '')}
+                style={getOrderStatusStyle(poDetailsData?.orderState ?? '')}
               />
             )}
             <span className="order-details-summary-card-heading font-semibold">
@@ -170,7 +169,7 @@ export const OrderDetailsScreenContent: React.FC<
             ) : poDetailsData?.lines?.length ? (
               <>
                 <span className="order-details-product-card-title font-semibold">
-                  {`${poDetailsData?.lines.length} Products`}
+                  {`${poDetailsData?.lines.length < 10 ? `0${poDetailsData?.lines.length}` : `${poDetailsData?.lines.length}`} Products`}
                 </span>
 
                 <div className="order-details-products-wrapper">
@@ -195,7 +194,7 @@ export const OrderDetailsScreenContent: React.FC<
               </>
             ) : (
               <EmptyStateView
-                imageSrc={SVGS.NoProductIcon}
+                imageSrc={PNGS.NoOrdersFound}
                 message="No Products found"
               />
             )}
@@ -271,7 +270,7 @@ export const OrderDetailsScreenContent: React.FC<
                 spinnerColor={'white'}
               />
             )}
-            {orderStatus === OrderStatusEnum.APPROVED && (
+            {/*{orderStatus === OrderStatusEnum.APPROVED && (
               <CommonButton
                 text="Upload Invoice"
                 onPress={() => {
@@ -288,7 +287,7 @@ export const OrderDetailsScreenContent: React.FC<
                   //   );
                 }}
               />
-            )}
+            )}*/}
           </div>
         </div>
       )}

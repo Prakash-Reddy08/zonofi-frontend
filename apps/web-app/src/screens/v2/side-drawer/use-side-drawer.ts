@@ -60,9 +60,9 @@ export const useSideDrawer = () => {
           dispatch(updateIsSideDrawerOpen(false));
           let orderId = location.pathname?.split('/')?.[2];
           if (location.pathname.includes(WEBROUTES.ORDER) && orderId) {
-            window.location.href = `/seller/order/details/${orderId}`;
+            window.location.href = `/seller/order/details/${orderId}?source=external`;
           } else {
-            window.location.href = '/seller/login';
+            window.location.href = '/seller/login?source=external';
           }
         },
       },

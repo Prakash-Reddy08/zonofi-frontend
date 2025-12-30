@@ -12,7 +12,6 @@ import { GetWaGroupMessagesResponse } from '../waha/model';
 import { ChannelTypeEnum } from '../channel/model';
 import { UnreadMessageCount } from '../utils/helpers/interfaces';
 import { getGroupMessageBoundryTimestamps } from './getGroupMessageBoundryTimestamps';
-import { insertSorted } from './sort-and-insert-message';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
@@ -133,23 +132,16 @@ export const msgSlice = createSlice({
 
       if (index !== -1) {
         const old = existingChannel[index];
-        const oldTime = old.displayTimetoken;
 
         existingChannel[index] = {
           ...old,
           ...message,
         };
-
-        const newTime = existingChannel[index].displayTimetoken;
-
-        if (oldTime !== newTime) {
-          existingChannel.sort(
-            (a, b) => Number(a.timetoken) - Number(b.timetoken)
-          );
-        }
       } else {
-        insertSorted(existingChannel, message as MessageEnvelope);
+        existingChannel.push(message as MessageEnvelope);
       }
+
+      existingChannel.sort((a, b) => Number(a.timetoken) - Number(b.timetoken));
 
       state.messages[channel] = existingChannel;
     },

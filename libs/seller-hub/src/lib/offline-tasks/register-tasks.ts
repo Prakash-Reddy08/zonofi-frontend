@@ -25,7 +25,7 @@ const checkInHandler: TaskHandler<OfflineTaskType.CHECK_IN> = async (
   const response = await dispatch(
     tripApi.endpoints.tripCheckin.initiate(checkInPayload)
   ).unwrap();
-  ctx.checkInId = response.id;
+  ctx['checkInId'] = response.id;
   return response;
 };
 
@@ -41,7 +41,9 @@ const checkOutHandler: TaskHandler<OfflineTaskType.CHECK_OUT> = async (
     customer?.customerId ?? '',
     ctx
   );
-  dispatch(tripApi.endpoints.tripCheckout.initiate(checkOutPayload)).unwrap();
+  await dispatch(
+    tripApi.endpoints.tripCheckout.initiate(checkOutPayload)
+  ).unwrap();
   ctx.checkInId = undefined;
 };
 
@@ -49,11 +51,14 @@ registerTask(OfflineTaskType.CHECK_OUT, checkOutHandler);
 
 const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
   payload = {},
-  customer
+  customer,
+  ctx
 ) => {
+  console.log('context updated by checkIn : ', ctx);
   const customerId = customer?.customerId ?? '';
   const orderPayload = convertOrderPayload(customerId);
   let response: AddItemToActiveOrderResponse | undefined = undefined;
+  if (!orderPayload || orderPayload?.lines.length === 0) return;
   if (!payload.itemsSynced) {
     response = await dispatch(
       OrderApi.endpoints.addItemToActiveOrder.initiate({
@@ -71,17 +76,14 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
 
   const poFileId =
     response?.orders?.[0]?.pofileId || orderPayload?.poFileId || '';
-  dispatch(
+  await dispatch(
     OrderApi.endpoints.checkoutOrders.initiate({
       customerId,
       sellerWorkspaceId: orderPayload?.sellerWorkspaceId || '',
       poFileIds: [poFileId],
     })
-  )
-    .unwrap()
-    .then(() => {
-      dispatch(clearCartByCustomer(customerId));
-    });
+  ).unwrap();
+  dispatch(clearCartByCustomer(customerId));
 };
 
 registerTask(OfflineTaskType.PLACE_ORDER, placeOrderHandler);

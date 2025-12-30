@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PaginationMeta } from '../types';
 import { uniqBy } from 'lodash';
 import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
@@ -82,11 +82,11 @@ export const useLoadAllApiData = <T>({
     }
   }, [apiResponseData, isLoading, isError, versionNo]);
 
-  useEffect(() => {
-    if (searchText && searchedData) {
-      setCompleted(true);
-    }
-  }, [searchText]);
+  // useEffect(() => {
+  //   if (searchText && searchedData) {
+  //     setCompleted(true);
+  //   }
+  // }, [searchText]);
 
   const resetAll = () => {
     setVersionNo(uuidv4());

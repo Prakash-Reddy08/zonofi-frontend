@@ -1,8 +1,7 @@
-import { createRef } from 'react';
+import React from 'react';
 import { ScreenWrapper } from '../../layout';
 import {
   AddCustomerModalGroup,
-  AddCustomerModalGroupRef,
   CommonButton,
   CountryListModal,
   NetworkStatus,
@@ -65,7 +64,6 @@ const commonSx = {
 };
 
 export const AddCustomerScreen: React.FC = () => {
-  const addCustomerModalGroupRef = createRef<AddCustomerModalGroupRef>();
   const navigate = useNavigate();
   const {
     formData,
@@ -80,13 +78,12 @@ export const AddCustomerScreen: React.FC = () => {
     onLocationSelect,
     onAddCustomerPress,
     isFormValid,
-    customerSuccessDetails,
     loading,
     addressDetails,
     customerDetails,
     customerName,
-    hasDefaultCfas,
-    hasDefaultDivision,
+    onUseLocationModal,
+    addCustomerModalGroupRef,
   } = useAddCustomer();
 
   return (
@@ -232,9 +229,7 @@ export const AddCustomerScreen: React.FC = () => {
 
               <TouchableOpacity
                 className="add-customer-details-container__location-view"
-                onPress={() =>
-                  addCustomerModalGroupRef?.current?.openLocationModal()
-                }
+                onPress={onUseLocationModal}
               >
                 <img src={SVGS.CurrentLocation} />
                 <span className="add-customer-details-container__location-text font-semibold">
@@ -247,11 +242,7 @@ export const AddCustomerScreen: React.FC = () => {
       </ScreenWrapper>
       <div className="add-customer-button-view">
         <CommonButton
-          text={
-            hasDefaultCfas && hasDefaultDivision
-              ? 'Add Customer'
-              : 'Save & Next'
-          }
+          text={'Save & Next'}
           onPress={onAddCustomerPress}
           spinnerColor={'white'}
           disabled={!isFormValid}
@@ -261,7 +252,6 @@ export const AddCustomerScreen: React.FC = () => {
       </div>
       <AddCustomerModalGroup
         ref={addCustomerModalGroupRef}
-        customerData={customerSuccessDetails}
         onLocationSelect={onLocationSelect}
       />
       <CountryListModal

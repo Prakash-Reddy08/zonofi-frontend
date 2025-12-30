@@ -1,4 +1,5 @@
 import {
+  createBlobObj,
   FIELD_OPS_ROUTES,
   handleShare,
   InvoiceActions,
@@ -7,7 +8,7 @@ import {
   useInvoiceDownload,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ScreenWrapper } from '../layout';
 import {
@@ -17,8 +18,6 @@ import {
   dispatch,
   getExtraDetails,
   getSelectedItems,
-  updateIsSelectedAll,
-  updateSelectedItemsMap,
   updateSendInvoiceType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -32,13 +31,9 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
 
   const customerDetails = useAppSelector(getExtraDetails);
 
-  const { invoiceDocBlob, handleInvoiceDownload } = useInvoiceDownload(
-    invoiceId!
-  );
+  const { handleInvoiceDownload } = useInvoiceDownload(invoiceId!);
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
-
-  const [invoiceDetails, setInvoiceDetails] = useState<Invoice>();
 
   const onInvoicePress = useCallback(() => {
     if (selectedItemsMap) {
@@ -48,19 +43,49 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
   }, [selectedItemsMap]);
 
   const onPaymentRequest = useCallback(() => {
-    console.log(
-      'updating redux state with current invoiceDetails : ',
-      invoiceDetails
+    if (selectedItemsMap) {
+      updateRange(appliedDateRange);
+      navigate(FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST);
+    }
+  }, [selectedItemsMap]);
+
+  const allowShareAndDownload = useMemo(() => {
+    return (
+      invoiceId &&
+      selectedItemsMap[invoiceId] &&
+      selectedItemsMap[invoiceId].docs &&
+      selectedItemsMap[invoiceId].docs.length > 0
     );
-    dispatch(updateSelectedItemsMap(invoiceDetails));
-    updateRange(appliedDateRange);
-    navigate(FIELD_OPS_ROUTES.SEND_PAYMENT_REQUEST);
-  }, [invoiceDetails]);
+  }, [invoiceId, selectedItemsMap]);
+
+  const onShareInvoice = allowShareAndDownload
+    ? useCallback(async () => {
+        if (
+          invoiceId &&
+          selectedItemsMap[invoiceId] &&
+          selectedItemsMap[invoiceId].docs &&
+          selectedItemsMap[invoiceId].docs.length > 0
+        ) {
+          const invoiceDocUrl = selectedItemsMap[invoiceId].docs[0]?.url;
+          let invoiceBlob: Blob | undefined;
+          if (invoiceDocUrl) {
+            invoiceBlob = await createBlobObj(invoiceDocUrl);
+            if (invoiceBlob) {
+              handleShare(
+                invoiceBlob,
+                `invoice_${invoiceId}_${Date.now().toString()}.pdf`
+              );
+            }
+          }
+        }
+      }, [invoiceId, selectedItemsMap])
+    : undefined;
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Invoice Details',
+        subtitle: customerDetails?.customerName ?? '',
         leftIcon: {
           onPress: () => {
             dispatch(clearSelectedItemsMap());
@@ -74,23 +99,30 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
             icon: <NetworkStatus />,
             allowCustomStyle: true,
           },
-          {
-            icon: <DownloadIcon color="#ffffff" />,
-            onPress: handleInvoiceDownload,
-          },
+          ...(allowShareAndDownload
+            ? [
+                {
+                  icon: <DownloadIcon color="#ffffff" />,
+                  onPress: () => {
+                    if (
+                      selectedItemsMap &&
+                      invoiceId &&
+                      selectedItemsMap[invoiceId]
+                    ) {
+                      handleInvoiceDownload(
+                        selectedItemsMap[invoiceId]?.docs?.[0]?.url
+                      );
+                    }
+                  },
+                },
+              ]
+            : []),
           {
             icon: (
               <InvoiceActions
                 onInvoicePress={onInvoicePress}
                 onPaymentRequest={onPaymentRequest}
-                onShareInvoice={() => {
-                  if (invoiceDocBlob) {
-                    handleShare(
-                      invoiceDocBlob,
-                      `invoice_${customerDetails?.customerName ? `${customerDetails.customerName}_` : ''}${invoiceId}_${Date.now().toString()}.pdf`
-                    );
-                  }
-                }}
+                onShareInvoice={onShareInvoice}
               />
             ),
           },
@@ -98,7 +130,7 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
       }}
       disableScroll={true}
     >
-      <InvoiceDetailsScreenContent updateInvoiceDetails={setInvoiceDetails} />
+      <InvoiceDetailsScreenContent />
     </ScreenWrapper>
   );
 };

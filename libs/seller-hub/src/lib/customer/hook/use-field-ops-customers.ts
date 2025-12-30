@@ -26,12 +26,13 @@ import {
   getAvailableCustomersCount,
   updateBeatPlanScheduleIds,
   updateCurrentCustomer,
+  removeSearchKey,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../../constants';
-import { useNotificationToast } from '../../notification';
-import { ChipFilterSection, DisplayNotificationObject } from '../../types';
+import { NotificationData, useNotificationToast } from '../../notification';
+import { ChipFilterSection } from '../../types';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 import { customApiQueue } from '../../queue/request';
 import { searchComponents } from '../../components/search/search';
@@ -156,21 +157,17 @@ export const useFieldOpsCustomers = () => {
     );
   };
 
-  const displayNotification = useCallback(
-    (payload: { title: string; body: string }) => {
-      const data = payload as unknown as DisplayNotificationObject;
+  const displayNotification = useCallback((data: NotificationData) => {
+    onShowToast({
+      body: data.body,
+      title: data.title,
+      type: 'download',
+    });
 
-      onShowToast({
-        body: data.body,
-        title: data.title,
-      });
-
-      setTimeout(() => {
-        onCloseToast();
-      }, 8000);
-    },
-    []
-  );
+    setTimeout(() => {
+      onCloseToast();
+    }, 8000);
+  }, []);
 
   const fetchFieldOpsCustomerList = useCallback(
     (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
@@ -237,6 +234,10 @@ export const useFieldOpsCustomers = () => {
           },
         ],
         onItemPress: ({ id }: { id: string }) => {
+          if (selectedTab !== Number(id)) {
+            dispatch(removeSearchKey());
+            setShowSearch(false);
+          }
           setSelectedTab(Number(id));
           setSearchParams(`?tab=${id}`);
         },
@@ -387,10 +388,7 @@ export const useFieldOpsCustomers = () => {
 
       displayNotification({
         title: 'Downloading : Customer Profiles',
-        body:
-          `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? 'all' : 'remaining'} ` +
-          fieldOpsCustomerListForProfileDownload?.length +
-          ` customer${fieldOpsCustomerListForProfileDownload?.length === 1 ? '' : 's'}.`,
+        body: `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? `all ${fieldOpsCustomer?.length} customers` : `remaining ${fieldOpsCustomerListForProfileDownload?.length} customer${fieldOpsCustomerListForProfileDownload?.length > 1 ? 's' : ''}`}.`,
       });
 
       profileCalls?.length > 0 &&
@@ -402,7 +400,7 @@ export const useFieldOpsCustomers = () => {
               title: 'Download Success',
               body:
                 'Successfully downloaded profiles for all ' +
-                totalCustomers +
+                profileCalls?.length +
                 ' customers.',
             });
 
@@ -420,13 +418,6 @@ export const useFieldOpsCustomers = () => {
     completed,
     availableCustomersCount,
   ]);
-
-  const onCustomerSelect = (
-    customerId: string,
-    customerName: string,
-    companyName: string,
-    mobile?: string
-  ) => {};
 
   return {
     showCalender,

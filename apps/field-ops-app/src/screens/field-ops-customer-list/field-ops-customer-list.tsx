@@ -40,7 +40,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
-  const activityCount = useMemo(() => offlineQueue.getSize(), []);
+  const activityCount = offlineQueue.getSize();
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
   );
@@ -168,11 +168,8 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             message="No Active Customers Found"
           />
         ) : selectedTab === 0 ? (
-          <VirtualizedList<FieldOpsCustomerListData>
-            data={fieldOpsCustomer}
-            getItemKey={(customer) => customer.id}
-            itemClassName="field-ops-customer-list-card"
-            renderItem={(customer, index, customerCardRef) => (
+          <div className="field-ops-customers-content">
+            {fieldOpsCustomer.map((customer, index) => (
               <CustomerListCard
                 customer={{
                   id: customer?.id,
@@ -189,10 +186,9 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                 fallbackKeys={['companyName']}
                 selectionMode={showCheckboxes}
                 downloadStatus={customerProfileDownloadStatus(customer?.id)}
-                customerCardRef={customerCardRef}
               />
-            )}
-          />
+            ))}
+          </div>
         ) : (
           <div className="field-ops-route-list">
             {routeData?.map((route, index) => (

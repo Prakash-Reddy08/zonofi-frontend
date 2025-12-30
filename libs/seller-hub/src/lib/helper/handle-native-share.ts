@@ -16,10 +16,40 @@ export const handleShare = async (
 ) => {
   try {
     const blob = blobObj;
-    const file = new File([blob], title ?? 'product_cataloge.pdf', {
-      type: 'application/pdf',
+
+    let fileExtension = 'pdf';
+    let mimeType = 'application/pdf';
+
+    if (
+      blob.type === 'application/zip' ||
+      blob.type === 'application/x-zip-compressed'
+    ) {
+      fileExtension = 'zip';
+      mimeType = blob.type;
+    } else if (blob.type.startsWith('application/pdf')) {
+      fileExtension = 'pdf';
+      mimeType = 'application/pdf';
+    } else if (blob.type) {
+      const typeMatch = blob.type.match(/\/(\w+)$/);
+      if (typeMatch) {
+        fileExtension = typeMatch[1];
+      }
+      mimeType = blob.type;
+    }
+
+    const baseName = title || 'shared_file';
+    const safeBaseName = baseName
+      .replace(/[^\w\s.-]/gi, '_')
+      .replace(/\s+/g, '_');
+    let fileName = `${safeBaseName}.${fileExtension}`;
+    if (fileName.split('.')?.length > 2) {
+      fileName = safeBaseName;
+    }
+
+    const file = new File([blob], fileName, {
+      type: mimeType,
     });
-    // Check file sharing support
+
     let canShareFiles = false;
     if (navigator.canShare) {
       try {
@@ -29,7 +59,6 @@ export const handleShare = async (
       }
     }
     if (canShareFiles) {
-      // Share the actual file
       await navigator.share({
         title: title
           ? title
@@ -48,14 +77,10 @@ export const handleShare = async (
 export const handleShareV2 = (file: File, onSuccess?: () => void) => {
   if (!file) return;
 
-  // 1. Feature detection
   if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
     console.error('Cannot share file:', file);
     return;
   }
-
-  // 2. DO NOT make this function async.
-  // 3. DO NOT await anything before the share call.
   navigator
     .share({
       files: [file],

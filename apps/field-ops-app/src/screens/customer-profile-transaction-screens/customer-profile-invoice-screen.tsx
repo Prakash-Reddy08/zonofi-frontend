@@ -8,6 +8,7 @@ import {
   NetworkStatus,
   SelectAllToggleInHeader,
   useCustomDateRange,
+  useCustomNavigate,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
 import {
@@ -23,6 +24,7 @@ import {
   FilterRoute,
   DateRangeState,
   getSendInvoiceType,
+  removeSearchKey,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../layout';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -74,6 +76,8 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
     }
   }, [isSelectedAll, invoiceData]);
 
+  const { onBack } = useCustomNavigate();
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -81,11 +85,13 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
         subtitle: customerDetails?.customerName ?? '',
         leftIcon: {
           onPress: () => {
+            setShowSearch(false);
             dispatch(clearSelectedItemsMap());
             dispatch(clearSelectedItemIds());
             dispatch(updateSendInvoiceType(''));
             dispatch(updateIsSelectedAll(false));
-            navigate(-1);
+            dispatch(removeSearchKey());
+            onBack();
           },
         },
         rightIcons: [

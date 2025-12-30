@@ -1,22 +1,18 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   DisplayNotificationObject,
   FIELD_OPS_ROUTES,
-  SELLER_WEBAPP_ROUTES,
   SVGS,
+  useCustomNavigate,
   useNetworkContext,
   useNotificationToast,
 } from '@zonofi/seller-hub';
 import {
-  Address,
-  dispatch,
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
   getCheckInInfo,
   getClockInInfo,
   getExtraDetails,
-  OfflineEvent,
-  updateCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -25,7 +21,7 @@ import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 import { isEmpty } from 'lodash';
 
 export const useCustomerProfileScreen = () => {
-  const navigate = useNavigate();
+  const { onBack, navigate } = useCustomNavigate();
   const { customerId } = useParams();
 
   const [showCheckOutModal, setShowCheckOutModal] = useState(false);
@@ -34,6 +30,7 @@ export const useCustomerProfileScreen = () => {
   );
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
+
   const { networkStatus: isOnline } = useNetworkContext();
   const customerDetails = useAppSelector(getExtraDetails);
 
@@ -125,7 +122,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Orders',
-        icon: SVGS.OrderIcon,
+        icon: SVGS.OrdersIcon_,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_ORDER.replace(
@@ -137,7 +134,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Payments',
-        icon: SVGS.SendPayment,
+        icon: SVGS.PaymentsIcon,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT.replace(
@@ -149,7 +146,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Invoices',
-        icon: SVGS.OrderIcon,
+        icon: SVGS.InvoicesIcon,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(
@@ -161,7 +158,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Ledger',
-        icon: SVGS.ProductsIcon,
+        icon: SVGS.LedgerIcon,
         onClick: () => {
           const routeToNavigate = FIELD_OPS_ROUTES.LEDGER_LIST.replace(
             ':customerId',
@@ -195,16 +192,6 @@ export const useCustomerProfileScreen = () => {
     ],
     [catalogDownloaded, customerId, customerDetails, isOnline, customerProfile]
   );
-
-  const onBack = () => {
-    if (new URL(document.referrer).hostname === window.location.hostname) {
-      navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-    } else {
-      navigate(-1);
-    }
-  };
-
-  console.log('customerProfile', customerProfile);
 
   return {
     address: customerProfile?.physicalAddress || '',

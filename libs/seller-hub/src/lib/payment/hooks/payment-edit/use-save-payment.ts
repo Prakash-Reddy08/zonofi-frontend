@@ -13,13 +13,12 @@ import {
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/zono-money-store';
-import { PaymentModeType, SELLER_WEBAPP_ROUTES } from '../../../constants';
+import { PaymentModeType } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
-import { sanitizeValue } from '../../../helper';
+import { sanitizeValue, useCustomNavigate } from '../../../helper';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
-import { useNavigate } from 'react-router-dom';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 const getPaymentModeKey = (value: string) => {
@@ -44,7 +43,7 @@ export const useSavePayment = ({
   uploadedMedia,
   setSaveLoader,
 }: UseSavePaymentProps) => {
-  const navigate = useNavigate();
+  const { onBack } = useCustomNavigate();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
@@ -122,11 +121,7 @@ export const useSavePayment = ({
         type: ErrorVariants.SUCCESS,
       })
     );
-    if (new URL(document.referrer).hostname === window.location.hostname) {
-      navigate(SELLER_WEBAPP_ROUTES.CONVERSATION_LIST);
-    } else {
-      navigate(-1);
-    }
+    onBack();
   };
 
   useEffect(() => {

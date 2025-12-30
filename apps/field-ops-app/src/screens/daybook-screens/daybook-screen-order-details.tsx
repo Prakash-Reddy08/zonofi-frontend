@@ -2,7 +2,9 @@ import {
   PoOrderDetailsResponse,
   ProductCardVariant,
   dispatch,
+  getExtraDetails,
   updateExtraDetails,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../layout';
 import { useState } from 'react';
@@ -26,8 +28,11 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
+
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
+
+  const customerDetails = useAppSelector(getExtraDetails);
 
   const onAddComponentPress = () => {
     dispatch(
@@ -103,6 +108,7 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Order Details',
+        subtitle: customerDetails?.customerName,
         rightIcons: [
           {
             icon: <NetworkStatus />,

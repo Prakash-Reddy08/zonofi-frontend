@@ -61,8 +61,6 @@ export const Templates: React.FC<TemplatesProps> = ({
 
   const workspace = useAppSelector(getWorkspace);
 
-  console.log('CHECK480', templateData);
-
   const noTemplateView = () => {
     return (
       <div className="campaign-template-empty-state-wrapper">
@@ -193,7 +191,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       >
         <div className="campaign-template-list-item-header-content">
           <TexWithTruncate
-            title={template?.campaignTitle}
+            title={template?.campaignTitle ?? ''}
             fontStyle={'semibold'}
             color="#fff"
             fontSize={12}
@@ -296,7 +294,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       >
         <div className="campaign-template-list-item-header-content">
           <TexWithTruncate
-            title={template?.campaignTitle}
+            title={template?.campaignTitle ?? ''}
             fontStyle={'semibold'}
             color="#fff"
             fontSize={12}
@@ -385,6 +383,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       <TemplateHeader
         setSelectedTemplate={setSelectedTemplate}
         selectedTemplate={selectedTemplate}
+        selectedCampaignTemplate={selectedTemplate_}
         templates={templates}
         isTemplatesLoading={isTemplatesLoading}
         languagePopup={languagePopup}

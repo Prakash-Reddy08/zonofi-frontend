@@ -42,6 +42,7 @@ import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
 import {
   AddCfaScreen,
   AddCustomerScreen,
+  AssignBeatPlanScreen,
   AssignRoutesScreen,
   CustomerCheckInScreen,
   CustomerListScreen,
@@ -56,6 +57,7 @@ import { CustomerProfilePaymentDetailsScreen } from '../screens/customer-profile
 import { CustomerProfilePaymentScreen } from '../screens/customer-profile-transaction-screens/customer-profile-payment-screen';
 import { CustomerProfileDispatchNoteScreen } from '../screens/customer-profile-transaction-screens/customer-profile-dispatch-note-screen';
 import { SyncActivityScreen } from '../screens/sync-screen/sync-activity-screen';
+import { DaybookScreenReplaceProducts } from '../screens/field-ops-customer-list/daybook-screen-replace-products';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -204,10 +206,14 @@ export const AppNavigator: React.FC = () => {
               element={<AddCfaScreen />}
             />
             <Route
+              path={`${FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN}`}
+              element={<AssignBeatPlanScreen />}
+            />
+
+            <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT_DETAILS}
               element={<CustomerProfilePaymentDetailsScreen />}
             />
-
             <Route
               path={`${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN}`}
               element={<CustomerCheckInScreen />}
@@ -317,6 +323,11 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={FIELD_OPS_ROUTES.PREVIEW_LEDGER_PDF}
               element={<FieldOpsPreviewLedgerScreen />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.ORDER_DETAILS_REPLACE_PRODUCT}
+              element={<DaybookScreenReplaceProducts />}
             />
 
             <Route
