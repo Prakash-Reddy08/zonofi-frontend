@@ -11,6 +11,10 @@ import { useDispatchNoteDetails } from './hooks/useDispatchDetails';
 import { Docs } from '@zonofi/seller-rtk-store';
 import { PaymentProof } from '@zonofi/commerce-common';
 
+interface dispatchSelectedInvoice {
+  name: string;
+  id: string;
+}
 export interface DispatchNoteDetailState {
   dispatchId: string;
   status: string;
@@ -29,7 +33,7 @@ export interface DispatchNoteDetailState {
   customerMaster: boolean;
   deliveryTerms: string;
   selectedOrder: { orderId: string; refOrderNumber: string }[];
-  selectedInvoice: string[];
+  selectedInvoice: dispatchSelectedInvoice[];
   docs: Docs | null;
   url: string;
   file: File | null;
@@ -113,26 +117,31 @@ export const DispatchNoteDetailDrawer = (
           value={tabs}
           onChange={handleChange}
           sx={{
+            backgroundColor: '#fff',
+            px: 2,
+            borderBottom: '1px solid #d9d9d9',
+            mb: 2,
+
             '& .MuiTab-root': {
               textTransform: 'none',
-              fontWeight: 500,
-              color: '#6b7280', // inactive color
+              fontWeight: 400,
+              color: '#454545', // inactive color
             },
             '& .MuiTab-root.Mui-selected': {
-              color: '#1976d2', // active color
+              color: '#32A7E8', // active color
               fontWeight: 600,
             },
             '& .MuiTabs-indicator': {
-              backgroundColor: '#1976d2', // underline
+              backgroundColor: '#32A7E8', // underline
               height: 3,
             },
           }}
         >
-          <Tab label="Proof" />
-          <Tab label="Details" />
+          <Tab label="Document" />
+          <Tab label="Dispatch Note" />
         </Tabs>
         {tabs === 0 ? (
-          <span>
+          <span className="payment-proof-document">
             {!dispatchNoteDetails?.url ? (
               <span className="primary-font-regular dispatch-no-data">
                 No data found
