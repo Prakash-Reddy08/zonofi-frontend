@@ -1,6 +1,12 @@
 import React from 'react';
+import { Provider as ReduxProvider } from 'react-redux';
 import { AppNavigator } from './navigation/app-navigator';
 import { PersistGate } from 'redux-persist/integration/react';
+import {
+  GraphQLReduxContext,
+  persistor as graphQLPersistor,
+  store as graphQLStore,
+} from '@zonofi/graph-ql-store';
 import './app.scss';
 
 const App: React.FC = () => {
@@ -11,7 +17,12 @@ const App: React.FC = () => {
         display: 'flex',
       }}
     >
-      <AppNavigator />
+      {/* GraphQL store provider for standalone development */}
+      <ReduxProvider store={graphQLStore} context={GraphQLReduxContext}>
+        <PersistGate loading={null} persistor={graphQLPersistor}>
+          <AppNavigator />
+        </PersistGate>
+      </ReduxProvider>
     </div>
   );
 };

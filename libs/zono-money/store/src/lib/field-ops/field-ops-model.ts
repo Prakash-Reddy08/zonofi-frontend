@@ -458,3 +458,31 @@ export interface CustomerGroupRules {
   metricId: string;
   query: string;
 }
+
+export interface CreateBeatPlanByCustomerRequest {
+  body: {
+    planName: string;
+    startDate: string | null;
+    endDate: string | null;
+    isPeriodic: boolean;
+    frequency: BeatPlanFrequency | null;
+    beatType: BeatPlanTypeEnum;
+    status: BeatPlanStatus;
+    beatPlanSchedules: BeatPlanSchedule[];
+  };
+  sellerWorkspaceId: string;
+}
+
+export interface CreateBeatPlanByCustomerResponse {
+  planName: string;
+  workspaceId: string;
+  startDate: string;
+  endDate: string;
+  frequency: BeatPlanFrequency;
+  beatType: BeatPlanType;
+  status: BeatPlanStatus;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  beatPlanScheduleCustomers: BeatPlanScheduleCustomer[];
+}

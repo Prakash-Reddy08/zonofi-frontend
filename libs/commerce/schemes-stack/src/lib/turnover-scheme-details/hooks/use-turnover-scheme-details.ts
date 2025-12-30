@@ -1,5 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useParams } from 'react-router-dom';
+import {
+  useLazyGetTurnoverSchemeByIdQuery,
+  TurnoverSchemeData,
+} from '@zonofi/graph-ql-store';
+import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 import { turnoverSchemeCustomerConfig } from '../configs/turnover-scheme-customers';
 import { turnoverSchemeInvoicesConfig } from '../configs/turnover-scheme-invoices';
@@ -72,43 +79,110 @@ export type TurnoverSchemeInvoiceFilter =
   | 'approved'
   | 'rejected';
 
-export const useTurnoverSchemeDetails = () => {
-  const turnOverSchemeSummaryDetails: TurnOverSchemeSummaryDetails = {
-    schemeName: 'Summer 20',
-    status: 'Active',
-    schemeCode: 'Scmo1',
-    startDate: '19/01/2025',
-    endDate: '20/02/2025',
-    durationLabel: '(30 days)',
+// Helper to determine scheme status based on dates
+const getSchemeStatus = (
+  startDate: string,
+  endDate?: string | null
+): 'Active' | 'Expired' | 'Upcoming' => {
+  const now = moment();
+  const start = moment(startDate);
+  const end = endDate ? moment(endDate) : null;
+
+  if (start.isAfter(now)) return 'Upcoming';
+  if (end && end.isBefore(now)) return 'Expired';
+  return 'Active';
+};
+
+// Helper to calculate duration between dates
+const getDurationLabel = (
+  startDate: string,
+  endDate?: string | null
+): string => {
+  if (!endDate) return '';
+  const start = moment(startDate);
+  const end = moment(endDate);
+  const days = end.diff(start, 'days');
+  return `(${days} days)`;
+};
+
+// Transform API scheme data to summary details
+const transformToSummaryDetails = (
+  scheme: TurnoverSchemeData | null
+): TurnOverSchemeSummaryDetails | null => {
+  if (!scheme) return null;
+
+  const slabs: TurnOverSchemeSlab[] =
+    scheme.turnover_scheme_slabs?.map((slab, index) => ({
+      slabId: `slab-${index + 1}` as 'slab-1' | 'slab-2' | 'slab-3',
+      slabName: `Slab ${index + 1}`,
+      reachAmount: slab.value || 0,
+      rewardTitle: `Reward: ${slab.reward || 0}`,
+    })) || [];
+
+  return {
+    schemeName: scheme.name,
+    status: getSchemeStatus(scheme.start_date, scheme.end_date),
+    schemeCode: scheme.code,
+    startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
+    endDate: scheme.end_date
+      ? moment(scheme.end_date).format('DD/MM/YYYY')
+      : '-',
+    durationLabel: getDurationLabel(scheme.start_date, scheme.end_date),
     kpis: {
-      totalCustomers: 16,
-      totalInvoices: 12,
-      totalInvoicesAmount: 200000,
-      ourProductsAmount: 103343,
-      contributionSKUs: 12,
-      totalContributionAmount: 40000,
+      totalCustomers: 0, // This would come from aggregated data
+      totalInvoices: 0,
+      totalInvoicesAmount: 0,
+      ourProductsAmount: 0,
+      contributionSKUs: slabs.length,
+      totalContributionAmount: slabs.reduce(
+        (acc, slab) => acc + slab.reachAmount,
+        0
+      ),
     },
-    slabs: [
-      {
-        slabId: 'slab-1',
-        slabName: 'Slab 1',
-        reachAmount: 40000,
-        rewardTitle: 'Apple TV',
-      },
-      {
-        slabId: 'slab-2',
-        slabName: 'Slab 2',
-        reachAmount: 60000,
-        rewardTitle: 'Samsung Washing Machine',
-      },
-      {
-        slabId: 'slab-3',
-        slabName: 'Slab 3',
-        reachAmount: 100000,
-        rewardTitle: 'Trip to Malaysia',
-      },
-    ],
+    slabs,
   };
+};
+
+export const useTurnoverSchemeDetails = () => {
+  const { id: schemeId } = useParams<{ id: string }>();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  // GraphQL API hook
+  const [fetchSchemeDetails, { data: schemeData, isLoading: isSchemeLoading }] =
+    useLazyGetTurnoverSchemeByIdQuery();
+
+  // Fetch scheme details when schemeId changes
+  useEffect(() => {
+    if (schemeId && workspaceId) {
+      fetchSchemeDetails({
+        sellerWorkspaceId: workspaceId,
+        schemeId,
+      });
+    }
+  }, [schemeId, workspaceId, fetchSchemeDetails]);
+
+  // Transform API data to summary details
+  const turnOverSchemeSummaryDetails = useMemo(() => {
+    return (
+      transformToSummaryDetails(schemeData as TurnoverSchemeData | null) || {
+        schemeName: '-',
+        status: 'Active' as const,
+        schemeCode: '-',
+        startDate: '-',
+        endDate: '-',
+        durationLabel: '',
+        kpis: {
+          totalCustomers: 0,
+          totalInvoices: 0,
+          totalInvoicesAmount: 0,
+          ourProductsAmount: 0,
+          contributionSKUs: 0,
+          totalContributionAmount: 0,
+        },
+        slabs: [],
+      }
+    );
+  }, [schemeData]);
 
   const turnOverSchemeCustomers: TurnOverSchemeCustomer[] = [
     {
@@ -349,6 +423,9 @@ export const useTurnoverSchemeDetails = () => {
     turnOverSchemeSummaryDetails,
     turnOverSchemeCustomers,
     turnOverSchemeInvoices,
+    // Loading state
+    isLoading: isSchemeLoading,
+    schemeId,
     // UI state + derived values (moved from component)
     selectedTab,
     handleTabChange,

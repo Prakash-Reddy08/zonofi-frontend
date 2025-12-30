@@ -10,6 +10,7 @@ import {
   getDivisionsByCfaId,
   getNewCustomerPayload,
   getNonPeriodicBeatPlanInfo,
+  getPeriodicBeatPlanInfo,
   getSearchKey,
   getSelectedCfas,
   getWorkspace,
@@ -42,7 +43,8 @@ export const useAddCFAs = () => {
   const selectedCfas = useAppSelector(getSelectedCfas);
   const newCustomerPayload = useAppSelector(getNewCustomerPayload);
   const cfaPayload = useAppSelector(getCfaPayload);
-  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const nonPeriodicBeatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const periodicBeatPlanInfo = useAppSelector(getPeriodicBeatPlanInfo);
 
   const [cfasData, setCfasData] = useState<CfaData[]>([]);
   const [showSearch, setShowSearch] = useState(false);
@@ -145,8 +147,10 @@ export const useAddCFAs = () => {
         })
       );
 
+      const beatType =
+        nonPeriodicBeatPlanInfo?.beatType ?? periodicBeatPlanInfo;
       navigate(
-        beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes
+        beatType === BeatPlanTypeEnum.Routes
           ? FIELD_OPS_ROUTES.ASSIGN_ROUTES
           : FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN
       );

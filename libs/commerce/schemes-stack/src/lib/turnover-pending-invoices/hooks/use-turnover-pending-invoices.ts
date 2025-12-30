@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
 
 export type TurnOverPendingInvoiceStatus =
+  | 'Pending'
   | 'Product Not Found'
   | 'Parsing Failed'
   | 'Duplicate Invoice'
@@ -29,35 +30,6 @@ export type TurnOverPendingInvoiceListItem = {
   invoiceAmount: number;
 };
 
-const DUMMY_TURNOVER_PENDING_INVOICES: TurnOverPendingInvoiceListItem[] = [
-  {
-    id: 'inv-001-agra',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Agra Chemicals Pvt Ltd',
-    submittedOn: '19/08/25',
-    status: 'Product Not Found',
-    distributorName: 'Agra Chemicals Pvt Ltd',
-    distributorContactName: 'Nisha Patel',
-    buyerName: 'Reyansh Patel',
-    invoiceSkus: 26,
-    invoiceAmount: 83800,
-  },
-  {
-    id: 'inv-001-rehan',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Rehan Singh',
-    submittedOn: '19/08/25',
-    status: 'Parsing Failed',
-    distributorName: 'Haldirams Foods Ltd',
-    distributorContactName: 'Saanvi Sharma',
-    buyerName: 'Pari Khan',
-    invoiceSkus: 9,
-    invoiceAmount: 82900,
-  },
-];
-
 export const useTurnoverPendingInvoices = () => {
   // CustomHeader uses a shared search key; we “apply” it on Enter.
   const searchText = useAppSelector(getSearchKey) || '';
@@ -70,41 +42,6 @@ export const useTurnoverPendingInvoices = () => {
   const [getTurnoverInvoices, getTurnoverInvoicesResponse] =
     useLazyGetTurnoverInvoicesQuery();
 
-  const invoices = getTurnoverInvoicesResponse?.data;
-
-  console.log('invoices', invoices);
-
-  const fetchPendingInvoices = (searchText?: string) => {
-    getTurnoverInvoices({
-      sellerWorkspaceId: workspaceId,
-      query: {
-        turnoverinvoice: {
-          id: true,
-          invoice_number: true,
-          turnoverinvoice_lines: {
-            id: true,
-          },
-          ...(searchText
-            ? {
-                __args: {
-                  where: {
-                    invoice_number: {
-                      _ilike: `%${searchText}%`,
-                    },
-                    submittedby: { _ilike: `%${searchText}%` },
-                  },
-                },
-              }
-            : {}),
-          __args: {
-            limit: pageSize,
-            offset: pageNo,
-          },
-        },
-      },
-    });
-  };
-
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(7, 'days').format()),
     endDate: new Date(moment().format()),
@@ -115,7 +52,6 @@ export const useTurnoverPendingInvoices = () => {
   const [openCalender, setOpenCalender] = useState(false);
 
   const handleKeyEnter = () => {
-    fetchPendingInvoices(searchText.trim());
     setAppliedSearch(searchText.trim());
     setPageNo(1);
   };
@@ -126,38 +62,109 @@ export const useTurnoverPendingInvoices = () => {
   };
 
   useEffect(() => {
-    fetchPendingInvoices();
-  }, [pageNo, pageSize]);
-
-  const filteredList = useMemo(() => {
-    const q = appliedSearch.trim().toLowerCase();
-    if (!q) return DUMMY_TURNOVER_PENDING_INVOICES;
-
-    return DUMMY_TURNOVER_PENDING_INVOICES.filter((x) => {
-      return (
-        x.invoiceNumber.toLowerCase().includes(q) ||
-        x.submittedByName.toLowerCase().includes(q) ||
-        x.status.toLowerCase().includes(q) ||
-        x.distributorName.toLowerCase().includes(q) ||
-        x.distributorContactName.toLowerCase().includes(q) ||
-        x.buyerName.toLowerCase().includes(q)
-      );
+    getTurnoverInvoices({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        turnoverinvoice: {
+          turnoverinvoice_lines_aggregate: {
+            aggregate: {
+              count: true,
+            },
+          },
+          status: true,
+          sellername: true,
+          invoice_number: true,
+          id: true,
+          invoice_amount: true,
+          invoice_date: true,
+          submittedby: true,
+          // cfa: true,
+          buyername: true,
+          created_at: true,
+          customerId: true,
+          updated_at: true,
+          __args: {
+            where: {
+              status: { _eq: 'Pending' },
+              ...(searchText
+                ? {
+                    invoice_number: {
+                      _ilike: `%${searchText}%`,
+                    },
+                    submittedby: {
+                      _ilike: `%${searchText}%`,
+                    },
+                    buyername: {
+                      _ilike: `%${searchText}%`,
+                    },
+                  }
+                : {}),
+            },
+            order_by: [{ created_at: 'desc' }],
+            limit: pageSize,
+            offset: (pageNo - 1) * pageSize,
+          },
+        },
+        turnoverinvoice_aggregate: {
+          aggregate: {
+            count: true,
+          },
+        },
+      },
     });
-  }, [appliedSearch]);
-
-  const totalCount = filteredList.length;
-
-  const startRecord = 0;
-  const endRecord = 10;
+  }, [pageNo, pageSize]);
 
   const onSelectPageSize = (size: number) => {
     setPageSize(size);
     setPageNo(1);
   };
 
+  const invoices: TurnOverPendingInvoiceListItem[] = useMemo(() => {
+    return (getTurnoverInvoicesResponse?.data?.data?.turnoverinvoice || []).map(
+      (inv) => {
+        const skuCount =
+          inv.turnoverinvoice_lines_aggregate?.aggregate?.count ?? 0;
+        const invoiceAmount =
+          typeof inv.invoice_amount === 'number'
+            ? inv.invoice_amount
+            : Number(inv.invoice_amount);
+
+        return {
+          id: inv.id,
+          invoiceNumber: inv.invoice_number,
+          invoiceDate: inv.invoice_date
+            ? moment(inv.invoice_date).format('DD/MM/YYYY')
+            : '-',
+          submittedByName: inv.sellername || inv.submittedby,
+          submittedOn: inv.created_at
+            ? moment(inv.created_at).format('DD/MM/YY')
+            : '-',
+          status: (inv.status as TurnOverPendingInvoiceStatus) || 'Pending',
+          distributorName: inv.sellername,
+          distributorContactName: inv.submittedby,
+          buyerName: inv.buyername,
+          invoiceSkus: skuCount,
+          invoiceAmount: Number.isFinite(invoiceAmount) ? invoiceAmount : 0,
+        };
+      }
+    );
+  }, [getTurnoverInvoicesResponse]);
+
+  const totalCount =
+    getTurnoverInvoicesResponse?.data?.data?.turnoverinvoice_aggregate
+      ?.aggregate?.count ?? invoices.length;
+
+  const startRecord = totalCount === 0 ? 0 : (pageNo - 1) * pageSize + 1;
+  const endRecord =
+    totalCount === 0
+      ? 0
+      : Math.min(startRecord + invoices.length - 1, totalCount);
+
+  console.log('invoices', invoices);
+
   return {
     // table list (no JSX)
-    invoices: DUMMY_TURNOVER_PENDING_INVOICES,
+    invoices,
     // search + pagination (for CustomHeader)
     handleKeyEnter,
     onClearSearch,
@@ -174,5 +181,7 @@ export const useTurnoverPendingInvoices = () => {
     setDateSelectionRange,
     openCalender,
     setOpenCalender,
+    isLoading: Boolean(getTurnoverInvoicesResponse?.isLoading),
+    isError: Boolean(getTurnoverInvoicesResponse?.isError),
   };
 };
