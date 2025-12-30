@@ -1,14 +1,8 @@
-import type {
-  query_root,
-  query_rootGenqlSelection,
-  QueryResult,
-} from '../graphql-generated';
-
+import type { query_rootGenqlSelection } from '../graphql-generated';
 export interface TurnoverInvoicesRequest {
   sellerWorkspaceId: string;
   query: query_rootGenqlSelection;
 }
-
 export interface Turnoverinvoice {
   buyername: string;
   cfa: string;
@@ -30,12 +24,10 @@ export interface Turnoverinvoice {
 }
 
 export type TurnoverInvoicesResponse = {
-  data: {
-    turnoverinvoice: Turnoverinvoice[];
-    turnoverinvoice_aggregate?: {
-      aggregate?: {
-        count: number;
-      } | null;
-    };
+  turnoverinvoice: Turnoverinvoice[];
+  turnoverinvoice_aggregate?: {
+    aggregate?: {
+      count: number;
+    } | null;
   };
 };

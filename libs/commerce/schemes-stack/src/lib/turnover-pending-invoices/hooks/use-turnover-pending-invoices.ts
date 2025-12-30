@@ -120,7 +120,7 @@ export const useTurnoverPendingInvoices = () => {
   };
 
   const invoices: TurnOverPendingInvoiceListItem[] = useMemo(() => {
-    return (getTurnoverInvoicesResponse?.data?.data?.turnoverinvoice || []).map(
+    return (getTurnoverInvoicesResponse?.data?.turnoverinvoice || []).map(
       (inv) => {
         const skuCount =
           inv.turnoverinvoice_lines_aggregate?.aggregate?.count ?? 0;
@@ -151,16 +151,14 @@ export const useTurnoverPendingInvoices = () => {
   }, [getTurnoverInvoicesResponse]);
 
   const totalCount =
-    getTurnoverInvoicesResponse?.data?.data?.turnoverinvoice_aggregate
-      ?.aggregate?.count ?? invoices.length;
+    getTurnoverInvoicesResponse?.data?.turnoverinvoice_aggregate?.aggregate
+      ?.count ?? invoices.length;
 
   const startRecord = totalCount === 0 ? 0 : (pageNo - 1) * pageSize + 1;
   const endRecord =
     totalCount === 0
       ? 0
       : Math.min(startRecord + invoices.length - 1, totalCount);
-
-  console.log('invoices', invoices);
 
   return {
     // table list (no JSX)
