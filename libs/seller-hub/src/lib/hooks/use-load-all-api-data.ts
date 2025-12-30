@@ -52,7 +52,7 @@ export const useLoadAllApiData = <T>({
 
   useEffect(() => {
     if (searchText && searchText.trim().length > 0) return;
-    setIsPageLoading(true);
+    // setIsPageLoading(true);
     fetchDataApiCall({ pageNo, maxPageSize });
   }, [pageNo, versionNo, searchText]);
 
