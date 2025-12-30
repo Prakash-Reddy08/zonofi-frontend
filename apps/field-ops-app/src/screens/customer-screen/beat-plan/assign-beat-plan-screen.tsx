@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   useAssignBeatPlan,
 } from '@zonofi/seller-hub';
-import { i18nService } from '@zonofi/i18n';
 import { ReactComponent as Location } from '@zonofi/svg-icons/location.svg';
 import './assign-beat-plan-screen.scss';
 
@@ -40,7 +39,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
       title: customerDetails?.companyName,
       subView: (
         <div className="assign-beat-plan-data-info__sub-title font-regular">
-          {`${customerDetails?.customerName} • +${i18nService.getCurrentDialCode()} ${customerDetails?.mobile}`}
+          {`${customerDetails?.customerName} • +${customerDetails?.mobile}`}
         </div>
       ),
       showEdit: false,
@@ -128,9 +127,9 @@ export const AssignBeatPlanScreen: React.FC = () => {
                 <div className="assign-beat-plan-data-header__heading font-semibold">
                   {'Beat Plan'}
                 </div>
-                <div className="beat-plan-data-view__header-periodic font-regular">
+                {/* <div className="beat-plan-data-view__header-periodic font-regular">
                   {'Non-Periodic'}
-                </div>
+                </div> */}
               </div>
 
               <Divider className="assign-beat-plan-divider" />
@@ -147,7 +146,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
                     </span>
                     {' route and will be added to your '}
                     <span className="font-semibold">
-                      {'today’s beat plan.'}
+                      {'non-periodic route beat plan.'}
                     </span>
                   </>
                 ) : (
@@ -157,7 +156,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
                     </span>
                     {' will be added to your '}
                     <span className="font-semibold">
-                      {'today’s beat plan.'}
+                      {'non-periodic customer beat plan.'}
                     </span>
                   </>
                 )}

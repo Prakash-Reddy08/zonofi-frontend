@@ -223,6 +223,16 @@ export const useAddCustomer = () => {
           ? FIELD_OPS_ROUTES.ASSIGN_ROUTES
           : FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN
       );
+      setTimeout(() => {
+        dispatch(
+          showToast({
+            message: 'Customer Added Successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }, 100);
       setFormData(DEFAULT_FORM_DATA);
     }
 

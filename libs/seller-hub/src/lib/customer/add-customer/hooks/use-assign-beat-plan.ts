@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import {
+  BeatPlanStatus,
   BeatPlanTypeEnum,
   clearSelectedItemIds,
   dispatch,
@@ -11,6 +12,7 @@ import {
   getWorkspace,
   showToast,
   useAppSelector,
+  useCreateBeatPlanByCustomerMutation,
   useUpdateBeatPlanMutation,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
@@ -25,11 +27,33 @@ export const useAssignBeatPlan = () => {
 
   const [updateBeatPlanApi, updateBeatPlanApiResponse] =
     useUpdateBeatPlanMutation();
+  const [createBeatPlanByCustomer, createBeatPlanByCustomerResponse] =
+    useCreateBeatPlanByCustomerMutation();
+
+  const handleSuccess = () => {
+    dispatch(clearSelectedItemIds());
+    navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
+
+    setTimeout(() => {
+      addCustomerModalGroupRef?.current?.openSuccessModal();
+    }, 100);
+  };
+
+  const handleError = () => {
+    dispatch(
+      showToast({
+        message: 'Failed to create the beat plan for the customer',
+        type: ErrorVariants.DANGER,
+        canDisplay: true,
+        responseStatus: 'Error',
+      })
+    );
+  };
 
   const buildBeatPlanSchedules = () => {
     if (!beatPlanInfo || !customerDetails || !inviteId) return [];
 
-    const isRouteBeatPlan = beatPlanInfo.beatType === BeatPlanTypeEnum.Routes;
+    const isRouteBeatPlan = beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes;
     const existingSchedules = isRouteBeatPlan
       ? (beatPlanInfo.beatPlanScheduleRoutes ?? [])
       : (beatPlanInfo.beatPlanScheduleCustomers ?? []);
@@ -66,23 +90,41 @@ export const useAssignBeatPlan = () => {
   };
 
   const onCreateAndAssignBeatPlan = () => {
-    if (!workspace?.id || !beatPlanInfo?.id) return;
-    if (beatPlanInfo.beatType === BeatPlanTypeEnum.Routes) {
-      dispatch(clearSelectedItemIds());
-      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
+    if (!workspace?.id) return;
+    if (beatPlanInfo?.id) {
+      if (beatPlanInfo.beatType === BeatPlanTypeEnum.Routes) {
+        handleSuccess();
+      } else {
+        const beatPlanSchedules = buildBeatPlanSchedules();
+        if (!beatPlanSchedules.length) return;
 
-      setTimeout(() => {
-        addCustomerModalGroupRef?.current?.openSuccessModal();
-      }, 100);
+        updateBeatPlanApi({
+          sellerWorkspaceId: workspace.id,
+          beatPlanId: beatPlanInfo.id,
+          body: {
+            beatPlanSchedules,
+          },
+        });
+      }
     } else {
-      const beatPlanSchedules = buildBeatPlanSchedules();
-      if (!beatPlanSchedules.length) return;
-
-      updateBeatPlanApi({
+      createBeatPlanByCustomer({
         sellerWorkspaceId: workspace.id,
-        beatPlanId: beatPlanInfo.id,
         body: {
-          beatPlanSchedules,
+          planName: '',
+          startDate: null,
+          endDate: null,
+          isPeriodic: false,
+          frequency: null,
+          beatType: BeatPlanTypeEnum.Customers,
+          status: BeatPlanStatus.Active,
+          beatPlanSchedules: [
+            {
+              routeId: null,
+              customerId: customerDetails?.customerId,
+              teamMemberId: inviteId as string,
+              visitOrder: 1,
+            },
+          ],
         },
       });
     }
@@ -90,24 +132,24 @@ export const useAssignBeatPlan = () => {
 
   useEffect(() => {
     if (updateBeatPlanApiResponse.isSuccess && updateBeatPlanApiResponse.data) {
-      dispatch(clearSelectedItemIds());
-      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
-
-      setTimeout(() => {
-        addCustomerModalGroupRef?.current?.openSuccessModal();
-      }, 100);
+      handleSuccess();
     }
     if (updateBeatPlanApiResponse.isError) {
-      dispatch(
-        showToast({
-          message: 'Failed to update the beat plan for the customer',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
+      handleError();
     }
   }, [updateBeatPlanApiResponse]);
+
+  useEffect(() => {
+    if (
+      createBeatPlanByCustomerResponse.isSuccess &&
+      createBeatPlanByCustomerResponse.data
+    ) {
+      handleSuccess();
+    }
+    if (createBeatPlanByCustomerResponse.isError) {
+      handleError();
+    }
+  }, [createBeatPlanByCustomerResponse]);
 
   const onEditRoutePress = () => {
     navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
@@ -117,7 +159,9 @@ export const useAssignBeatPlan = () => {
     customerName: workspace?.spaceName,
     customerDetails,
     isBeatPlanByRoute: beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes,
-    isloading: updateBeatPlanApiResponse?.isLoading,
+    isloading:
+      updateBeatPlanApiResponse?.isLoading ||
+      createBeatPlanByCustomerResponse?.isLoading,
     onCreateAndAssignBeatPlan,
     onEditRoutePress,
   };

@@ -2,6 +2,8 @@ import { zonoApi } from '../api/zonoApi';
 import {
   AddGroupMembersRequest,
   AddGroupMembersResponse,
+  CreateBeatPlanByCustomerRequest,
+  CreateBeatPlanByCustomerResponse,
   FetchCustomerProfileRequest,
   FetchCustomerProfileResponse,
   FieldOpsCustomerListRequest,
@@ -156,6 +158,20 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    createBeatPlanByCustomer: builder.mutation<
+      CreateBeatPlanByCustomerResponse,
+      CreateBeatPlanByCustomerRequest
+    >({
+      query(arg) {
+        const { body, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan`,
+          method: 'POST',
+          params: params,
+          body: body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -170,4 +186,5 @@ export const {
   useLazyGetBeatPlanInfoQuery,
   useUpdateBeatPlanMutation,
   useLazyGetAllGroupsQuery,
+  useCreateBeatPlanByCustomerMutation,
 } = FieldOpsApi;
