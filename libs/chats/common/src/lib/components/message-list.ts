@@ -198,13 +198,36 @@ export const useMessageListCore = ({
   // Grouped messages memo
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(visibleMessages);
-    return Object.entries(gMsgs)
-      .filter(([_, msgList]) =>
-        (msgList as MessageEnvelope[]).some(({ actions }) =>
-          isEmpty(Object.keys(actions?.['deleted'] || {}))
-        )
-      )
-      .flatMap(([k, v]) => [...(v as MessageEnvelope[]), k]);
+    const result: (string | MessageEnvelope)[] = [];
+
+    // day keys: NEWEST → OLDEST for column-reverse
+    const dayKeys = Object.keys(gMsgs)
+      .map(Number)
+      .sort((a, b) => b - a);
+
+    for (const dayKey of dayKeys) {
+      const messages = gMsgs[dayKey] as MessageEnvelope[];
+
+      let hasVisibleMessages = false;
+
+      // messages are stored OLDEST → NEWEST
+      // iterate backwards for DOM NEWEST → OLDEST
+      for (let i = messages.length - 1; i >= 0; i--) {
+        const msg = messages[i];
+
+        if (isEmpty(Object.keys(msg.actions?.['deleted'] || {}))) {
+          result.push(msg);
+          hasVisibleMessages = true;
+        }
+      }
+
+      // push day separator LAST in DOM
+      if (hasVisibleMessages) {
+        result.push(String(dayKey));
+      }
+    }
+
+    return result;
   }, [visibleMessages]);
 
   // Scroll handlers

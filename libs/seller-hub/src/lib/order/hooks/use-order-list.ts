@@ -22,6 +22,7 @@ import {
   getSearchParameter,
   getShowSearchWindow,
   getSearchKey,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -71,7 +72,7 @@ export const useOrderList = () => {
   );
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
-  console.log('pathname ; ', pathname);
+  console.log('lastPath : ', lastPath);
 
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
@@ -101,6 +102,15 @@ export const useOrderList = () => {
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
+    dispatch(
+      updateExtraDetails({
+        customerName:
+          order?.customerName?.length > 0
+            ? order?.customerName
+            : order?.customerFirmName,
+        customerId: order?.customerId,
+      })
+    );
     const baseRouteToNavigate =
       appState === APP_TYPE.FIELDS_OPS
         ? FIELD_OPS_ROUTES
@@ -125,6 +135,10 @@ export const useOrderList = () => {
       message: 'No orders to fulfil',
     },
     orders: {
+      image: SVGS.NoFulfillOrder,
+      message: 'No orders found',
+    },
+    order: {
       image: SVGS.NoFulfillOrder,
       message: 'No orders found',
     },

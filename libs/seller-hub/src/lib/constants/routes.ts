@@ -99,4 +99,6 @@ export const FIELD_OPS_ROUTES = {
   CUSTOMER_PROFILE_DISPATCH_NOTE:
     '/customers/profile/:customerId/dispatch-note',
   SYNC: '/sync',
+  ORDER_DETAILS_REPLACE_PRODUCT:
+    '/daybook/orders/details/:orderId/replace-product',
 };

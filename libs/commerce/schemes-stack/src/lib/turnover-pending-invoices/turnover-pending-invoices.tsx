@@ -5,6 +5,8 @@ import {
   AllInclusiveTable,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -106,7 +108,11 @@ export const TurnoverPendingInvoices: React.FC<
               type="button"
               className="turnover-pending-invoices-invoice-link"
               onClick={() => {
-                navigate(`/admin/turnover-schemes/invoices/${inv.id}`);
+                navigate(
+                  PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                    inv.id
+                  )
+                );
               }}
             >
               <GetString

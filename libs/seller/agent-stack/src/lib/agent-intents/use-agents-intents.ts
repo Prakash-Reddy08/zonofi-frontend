@@ -46,16 +46,23 @@ export const useAgentsIntents = () => {
     setIntentLists((prev) => prev.filter((item) => item.id !== 'new'));
   };
 
-  const deleteIntent = () => {
+  const deleteIntent = (id: string) => {
     if (inputList.id === 'new') {
       updateNewIntentState();
       return;
     }
-    deleteCustomIntent({ sellerWorkspaceId: workspaceId });
+    deleteCustomIntent({ sellerWorkspaceId: workspaceId, id: id });
   };
   useEffect(() => {
     if (updateCustomIntentResponse?.isSuccess) {
       toast.success('Intent saved successfully');
+      getCustomIntentsListFn();
+      setInputList({
+        id: '',
+        title: '',
+        type: '',
+        description: '',
+      });
     } else if (updateCustomIntentResponse?.isError) {
       toast.error('Error while saving intent');
     }
@@ -73,15 +80,20 @@ export const useAgentsIntents = () => {
     });
   };
 
-  useEffect(() => {
+  const getCustomIntentsListFn = () => {
     getCustomIntents({
       sellerWorkspaceId: workspaceId,
     });
+  };
+
+  useEffect(() => {
+    getCustomIntentsListFn();
   }, []);
 
   useEffect(() => {
     if (deleteCustomIntentResponse?.isSuccess) {
       toast.success('Intent deleted successfully');
+      getCustomIntentsListFn();
     } else if (deleteCustomIntentResponse?.isError) {
       toast.error('Error while deleting intent');
     }
@@ -200,8 +212,6 @@ Classify the intent as query`,
       setIntentLists([...dummyIntents, ...customIntentList]);
     }
   }, [getCustomIntentsResponse]);
-
-  console.log('intentslist', intentslist);
 
   const [warningModal, setWarningModal] = useState({
     open: false,

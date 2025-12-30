@@ -21,6 +21,7 @@ import { camelCase, startCase } from 'lodash';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { appendCountryCode } from '@zonofi/common/functions';
 import { addCustomerModalGroupRef } from '../modals';
+import { validateAddCustomerForm } from '../../helper';
 
 const DEFAULT_FORM_DATA = {
   country: 'IN',
@@ -133,10 +134,12 @@ export const useAddCustomer = () => {
 
   const isFormValid = useMemo(
     () =>
-      requiredFields.every(
-        (key) => formData[key]?.toString().trim().length > 0
-      ),
-    [formData, requiredFields]
+      validateAddCustomerForm({
+        formData,
+        requiredFields,
+        selectedCountryCode: selectedCountry.code,
+      }),
+    [formData, requiredFields, selectedCountry.code]
   );
 
   useEffect(() => {
