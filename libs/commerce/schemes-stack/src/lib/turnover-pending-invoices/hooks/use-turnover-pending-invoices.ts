@@ -1,7 +1,12 @@
-import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getSearchKey,
+  useAppSelector,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
 
 export type TurnOverPendingInvoiceStatus =
   | 'Product Not Found'
@@ -51,123 +56,6 @@ const DUMMY_TURNOVER_PENDING_INVOICES: TurnOverPendingInvoiceListItem[] = [
     invoiceSkus: 9,
     invoiceAmount: 82900,
   },
-  {
-    id: 'inv-001-amrit',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Amrit Pal',
-    submittedOn: '19/08/25',
-    status: 'Duplicate Invoice',
-    distributorName: 'Durables India Pvt Ltd',
-    distributorContactName: 'Atharv Reddy',
-    buyerName: 'Meera Bhat',
-    invoiceSkus: 8,
-    invoiceAmount: 92100,
-  },
-  {
-    id: 'inv-001-federal',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Federal Mogul Goetze India Ltd',
-    submittedOn: '19/08/25',
-    status: 'Parsing Failed',
-    distributorName: 'Federal Mogul Goetze India Ltd',
-    distributorContactName: 'Phone',
-    buyerName: 'Saanvi Chopra',
-    invoiceSkus: 14,
-    invoiceAmount: 88500,
-  },
-  {
-    id: 'inv-001-santosh',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Santosh K',
-    submittedOn: '19/08/25',
-    status: 'Buyer Not Found',
-    distributorName: 'Emami Agrotech Ltd',
-    distributorContactName: 'Diya Singh',
-    buyerName: 'Pari Malhotra',
-    invoiceSkus: 28,
-    invoiceAmount: 90300,
-  },
-  {
-    id: 'inv-001-chaitanya',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Chaitanya',
-    submittedOn: '19/08/25',
-    status: 'Duplicate Invoice',
-    distributorName: 'Kwality Limited',
-    distributorContactName: 'Meera Verma',
-    buyerName: 'Om Nair',
-    invoiceSkus: 13,
-    invoiceAmount: 93100,
-  },
-  {
-    id: 'inv-001-jindal',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Jindal Stainless Ltd',
-    submittedOn: '19/08/25',
-    status: 'Product Not Found',
-    distributorName: 'Jindal Stainless Ltd',
-    distributorContactName: 'Aditi Nair',
-    buyerName: 'Radhika Basu',
-    invoiceSkus: 15,
-    invoiceAmount: 95000,
-  },
-  {
-    id: 'inv-001-abc',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'ABC Suppliers',
-    submittedOn: '19/08/25',
-    status: 'Distributor/CFA Not Found',
-    distributorName: 'Orchid Pharma Ltd',
-    distributorContactName: 'Atharv Singh',
-    buyerName: 'Navya Mehta',
-    invoiceSkus: 7,
-    invoiceAmount: 95800,
-  },
-  {
-    id: 'inv-001-alkem',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Alkem Laboratories Ltd',
-    submittedOn: '19/08/25',
-    status: 'Duplicate Invoice',
-    distributorName: 'Alkem Laboratories Ltd',
-    distributorContactName: 'Vihaan Singh',
-    buyerName: 'Ishaan Reddy',
-    invoiceSkus: 12,
-    invoiceAmount: 56000,
-  },
-  {
-    id: 'inv-001-rehan-2',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Rehan Singh',
-    submittedOn: '19/08/25',
-    status: 'Product Not Found',
-    distributorName: 'ITC Limited',
-    distributorContactName: 'Tara Patel',
-    buyerName: 'Ira Khan',
-    invoiceSkus: 19,
-    invoiceAmount: 49500,
-  },
-  {
-    id: 'inv-001-britannia',
-    invoiceNumber: 'INV001',
-    invoiceDate: '10/11/2025',
-    submittedByName: 'Britannia Industries',
-    submittedOn: '19/08/25',
-    status: 'Duplicate Invoice',
-    distributorName: 'Britannia Industries',
-    distributorContactName: 'Vivaan Nair',
-    buyerName: 'Kabir Patel',
-    invoiceSkus: 27,
-    invoiceAmount: 39700,
-  },
 ];
 
 export const useTurnoverPendingInvoices = () => {
@@ -178,6 +66,44 @@ export const useTurnoverPendingInvoices = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const navigate = useNavigate();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getTurnoverInvoices, getTurnoverInvoicesResponse] =
+    useLazyGetTurnoverInvoicesQuery();
+
+  const invoices = getTurnoverInvoicesResponse?.data;
+
+  console.log('invoices', invoices);
+
+  const fetchPendingInvoices = (searchText?: string) => {
+    getTurnoverInvoices({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        turnoverinvoice: {
+          id: true,
+          turnoverinvoice_lines: {
+            id: true,
+            invoice_number: true,
+          },
+          ...(searchText
+            ? {
+                __args: {
+                  where: {
+                    invoice_number: {
+                      _ilike: `%${searchText}%`,
+                    },
+                    submittedby: { _ilike: `%${searchText}%` },
+                  },
+                },
+              }
+            : {}),
+          __args: {
+            limit: pageSize,
+            offset: pageNo,
+          },
+        },
+      },
+    });
+  };
 
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(7, 'days').format()),
@@ -189,6 +115,7 @@ export const useTurnoverPendingInvoices = () => {
   const [openCalender, setOpenCalender] = useState(false);
 
   const handleKeyEnter = () => {
+    fetchPendingInvoices(searchText.trim());
     setAppliedSearch(searchText.trim());
     setPageNo(1);
   };
@@ -199,12 +126,8 @@ export const useTurnoverPendingInvoices = () => {
   };
 
   useEffect(() => {
-    // If user clears the input, also clear applied search.
-    if (!searchText?.trim()) {
-      setAppliedSearch('');
-      setPageNo(1);
-    }
-  }, [searchText]);
+    fetchPendingInvoices();
+  }, [pageNo, pageSize]);
 
   const filteredList = useMemo(() => {
     const q = appliedSearch.trim().toLowerCase();
