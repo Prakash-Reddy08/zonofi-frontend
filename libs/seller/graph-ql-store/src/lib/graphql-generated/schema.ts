@@ -604,6 +604,7 @@ export interface turnoverinvoice {
   buyername: Scalars['String'];
   cfa: Scalars['String'] | null;
   created_at: Scalars['timestamp'] | null;
+  customerId: Scalars['String'] | null;
   id: Scalars['uuid'];
   invoice_amount: Scalars['numeric'];
   invoice_date: Scalars['date'] | null;
@@ -653,9 +654,9 @@ export interface turnoverinvoice_avg_fields {
 
 /** unique or primary key constraints on table "turnoverinvoice" */
 export type turnoverinvoice_constraint =
+  | 'turnoverinvoice_customerId_key'
   | 'turnoverinvoice_invoice_number_workspaceId_key'
-  | 'turnoverinvoice_pkey'
-  | 'turnoverinvoice_turnoverinvoicenumber_key';
+  | 'turnoverinvoice_pkey';
 
 /** columns and relationships of "turnoverinvoice_details" */
 export interface turnoverinvoice_details {
@@ -663,7 +664,7 @@ export interface turnoverinvoice_details {
   created_at: Scalars['timestamp'] | null;
   distributordetails: Scalars['json'] | null;
   id: Scalars['uuid'];
-  invoice_number: Scalars['String'];
+  invoice_id: Scalars['uuid'];
   /** An object relationship */
   turnoverinvoice: turnoverinvoice;
   updated_at: Scalars['timestamp'] | null;
@@ -687,14 +688,14 @@ export interface turnoverinvoice_details_aggregate_fields {
 
 /** unique or primary key constraints on table "turnoverinvoice_details" */
 export type turnoverinvoice_details_constraint =
-  | 'turnoverinvoice_details_pkey'
-  | 'turnoverinvoice_details_turnoverinvoicenumber_key';
+  | 'turnoverinvoice_details_invoice_id_key'
+  | 'turnoverinvoice_details_pkey';
 
 /** aggregate max on columns */
 export interface turnoverinvoice_details_max_fields {
   created_at: Scalars['timestamp'] | null;
   id: Scalars['uuid'] | null;
-  invoice_number: Scalars['String'] | null;
+  invoice_id: Scalars['uuid'] | null;
   updated_at: Scalars['timestamp'] | null;
   __typename: 'turnoverinvoice_details_max_fields';
 }
@@ -703,7 +704,7 @@ export interface turnoverinvoice_details_max_fields {
 export interface turnoverinvoice_details_min_fields {
   created_at: Scalars['timestamp'] | null;
   id: Scalars['uuid'] | null;
-  invoice_number: Scalars['String'] | null;
+  invoice_id: Scalars['uuid'] | null;
   updated_at: Scalars['timestamp'] | null;
   __typename: 'turnoverinvoice_details_min_fields';
 }
@@ -723,7 +724,7 @@ export type turnoverinvoice_details_select_column =
   | 'created_at'
   | 'distributordetails'
   | 'id'
-  | 'invoice_number'
+  | 'invoice_id'
   | 'updated_at';
 
 /** update columns of table "turnoverinvoice_details" */
@@ -732,7 +733,7 @@ export type turnoverinvoice_details_update_column =
   | 'created_at'
   | 'distributordetails'
   | 'id'
-  | 'invoice_number'
+  | 'invoice_id'
   | 'updated_at';
 
 /** columns and relationships of "turnoverinvoice_line" */
@@ -741,7 +742,7 @@ export interface turnoverinvoice_line {
   discount: Scalars['numeric'] | null;
   hsh: Scalars['String'] | null;
   id: Scalars['uuid'];
-  invoice_number: Scalars['String'];
+  invoice_id: Scalars['uuid'];
   price: Scalars['numeric'];
   product_name: Scalars['String'];
   quantity: Scalars['Int'];
@@ -799,7 +800,7 @@ export interface turnoverinvoice_line_max_fields {
   discount: Scalars['numeric'] | null;
   hsh: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
-  invoice_number: Scalars['String'] | null;
+  invoice_id: Scalars['uuid'] | null;
   price: Scalars['numeric'] | null;
   product_name: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
@@ -818,7 +819,7 @@ export interface turnoverinvoice_line_min_fields {
   discount: Scalars['numeric'] | null;
   hsh: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
-  invoice_number: Scalars['String'] | null;
+  invoice_id: Scalars['uuid'] | null;
   price: Scalars['numeric'] | null;
   product_name: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
@@ -846,7 +847,7 @@ export type turnoverinvoice_line_select_column =
   | 'discount'
   | 'hsh'
   | 'id'
-  | 'invoice_number'
+  | 'invoice_id'
   | 'price'
   | 'product_name'
   | 'quantity'
@@ -899,7 +900,7 @@ export type turnoverinvoice_line_update_column =
   | 'discount'
   | 'hsh'
   | 'id'
-  | 'invoice_number'
+  | 'invoice_id'
   | 'price'
   | 'product_name'
   | 'quantity'
@@ -943,6 +944,7 @@ export interface turnoverinvoice_max_fields {
   buyername: Scalars['String'] | null;
   cfa: Scalars['String'] | null;
   created_at: Scalars['timestamp'] | null;
+  customerId: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
   invoice_amount: Scalars['numeric'] | null;
   invoice_date: Scalars['date'] | null;
@@ -961,6 +963,7 @@ export interface turnoverinvoice_min_fields {
   buyername: Scalars['String'] | null;
   cfa: Scalars['String'] | null;
   created_at: Scalars['timestamp'] | null;
+  customerId: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
   invoice_amount: Scalars['numeric'] | null;
   invoice_date: Scalars['date'] | null;
@@ -988,6 +991,7 @@ export type turnoverinvoice_select_column =
   | 'buyername'
   | 'cfa'
   | 'created_at'
+  | 'customerId'
   | 'id'
   | 'invoice_amount'
   | 'invoice_date'
@@ -1028,6 +1032,7 @@ export type turnoverinvoice_update_column =
   | 'buyername'
   | 'cfa'
   | 'created_at'
+  | 'customerId'
   | 'id'
   | 'invoice_amount'
   | 'invoice_date'
@@ -2877,6 +2882,7 @@ export interface turnoverinvoiceGenqlSelection {
   buyername?: boolean | number;
   cfa?: boolean | number;
   created_at?: boolean | number;
+  customerId?: boolean | number;
   id?: boolean | number;
   invoice_amount?: boolean | number;
   invoice_date?: boolean | number;
@@ -2971,6 +2977,7 @@ export interface turnoverinvoice_bool_exp {
   buyername?: String_comparison_exp | null;
   cfa?: String_comparison_exp | null;
   created_at?: timestamp_comparison_exp | null;
+  customerId?: String_comparison_exp | null;
   id?: uuid_comparison_exp | null;
   invoice_amount?: numeric_comparison_exp | null;
   invoice_date?: date_comparison_exp | null;
@@ -3007,7 +3014,7 @@ export interface turnoverinvoice_detailsGenqlSelection {
     | boolean
     | number;
   id?: boolean | number;
-  invoice_number?: boolean | number;
+  invoice_id?: boolean | number;
   /** An object relationship */
   turnoverinvoice?: turnoverinvoiceGenqlSelection;
   updated_at?: boolean | number;
@@ -3049,7 +3056,7 @@ export interface turnoverinvoice_details_bool_exp {
   created_at?: timestamp_comparison_exp | null;
   distributordetails?: json_comparison_exp | null;
   id?: uuid_comparison_exp | null;
-  invoice_number?: String_comparison_exp | null;
+  invoice_id?: uuid_comparison_exp | null;
   turnoverinvoice?: turnoverinvoice_bool_exp | null;
   updated_at?: timestamp_comparison_exp | null;
 }
@@ -3060,7 +3067,7 @@ export interface turnoverinvoice_details_insert_input {
   created_at?: Scalars['timestamp'] | null;
   distributordetails?: Scalars['json'] | null;
   id?: Scalars['uuid'] | null;
-  invoice_number?: Scalars['String'] | null;
+  invoice_id?: Scalars['uuid'] | null;
   turnoverinvoice?: turnoverinvoice_obj_rel_insert_input | null;
   updated_at?: Scalars['timestamp'] | null;
 }
@@ -3069,7 +3076,7 @@ export interface turnoverinvoice_details_insert_input {
 export interface turnoverinvoice_details_max_fieldsGenqlSelection {
   created_at?: boolean | number;
   id?: boolean | number;
-  invoice_number?: boolean | number;
+  invoice_id?: boolean | number;
   updated_at?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
@@ -3079,7 +3086,7 @@ export interface turnoverinvoice_details_max_fieldsGenqlSelection {
 export interface turnoverinvoice_details_min_fieldsGenqlSelection {
   created_at?: boolean | number;
   id?: boolean | number;
-  invoice_number?: boolean | number;
+  invoice_id?: boolean | number;
   updated_at?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
@@ -3115,7 +3122,7 @@ export interface turnoverinvoice_details_order_by {
   created_at?: order_by | null;
   distributordetails?: order_by | null;
   id?: order_by | null;
-  invoice_number?: order_by | null;
+  invoice_id?: order_by | null;
   turnoverinvoice?: turnoverinvoice_order_by | null;
   updated_at?: order_by | null;
 }
@@ -3131,7 +3138,7 @@ export interface turnoverinvoice_details_set_input {
   created_at?: Scalars['timestamp'] | null;
   distributordetails?: Scalars['json'] | null;
   id?: Scalars['uuid'] | null;
-  invoice_number?: Scalars['String'] | null;
+  invoice_id?: Scalars['uuid'] | null;
   updated_at?: Scalars['timestamp'] | null;
 }
 
@@ -3149,7 +3156,7 @@ export interface turnoverinvoice_details_stream_cursor_value_input {
   created_at?: Scalars['timestamp'] | null;
   distributordetails?: Scalars['json'] | null;
   id?: Scalars['uuid'] | null;
-  invoice_number?: Scalars['String'] | null;
+  invoice_id?: Scalars['uuid'] | null;
   updated_at?: Scalars['timestamp'] | null;
 }
 
@@ -3171,6 +3178,7 @@ export interface turnoverinvoice_insert_input {
   buyername?: Scalars['String'] | null;
   cfa?: Scalars['String'] | null;
   created_at?: Scalars['timestamp'] | null;
+  customerId?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
   invoice_amount?: Scalars['numeric'] | null;
   invoice_date?: Scalars['date'] | null;
@@ -3190,7 +3198,7 @@ export interface turnoverinvoice_lineGenqlSelection {
   discount?: boolean | number;
   hsh?: boolean | number;
   id?: boolean | number;
-  invoice_number?: boolean | number;
+  invoice_id?: boolean | number;
   price?: boolean | number;
   product_name?: boolean | number;
   quantity?: boolean | number;
@@ -3301,7 +3309,7 @@ export interface turnoverinvoice_line_bool_exp {
   discount?: numeric_comparison_exp | null;
   hsh?: String_comparison_exp | null;
   id?: uuid_comparison_exp | null;
-  invoice_number?: String_comparison_exp | null;
+  invoice_id?: uuid_comparison_exp | null;
   price?: numeric_comparison_exp | null;
   product_name?: String_comparison_exp | null;
   quantity?: Int_comparison_exp | null;
@@ -3329,7 +3337,7 @@ export interface turnoverinvoice_line_insert_input {
   discount?: Scalars['numeric'] | null;
   hsh?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
-  invoice_number?: Scalars['String'] | null;
+  invoice_id?: Scalars['uuid'] | null;
   price?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
@@ -3349,7 +3357,7 @@ export interface turnoverinvoice_line_max_fieldsGenqlSelection {
   discount?: boolean | number;
   hsh?: boolean | number;
   id?: boolean | number;
-  invoice_number?: boolean | number;
+  invoice_id?: boolean | number;
   price?: boolean | number;
   product_name?: boolean | number;
   quantity?: boolean | number;
@@ -3369,7 +3377,7 @@ export interface turnoverinvoice_line_max_order_by {
   discount?: order_by | null;
   hsh?: order_by | null;
   id?: order_by | null;
-  invoice_number?: order_by | null;
+  invoice_id?: order_by | null;
   price?: order_by | null;
   product_name?: order_by | null;
   quantity?: order_by | null;
@@ -3387,7 +3395,7 @@ export interface turnoverinvoice_line_min_fieldsGenqlSelection {
   discount?: boolean | number;
   hsh?: boolean | number;
   id?: boolean | number;
-  invoice_number?: boolean | number;
+  invoice_id?: boolean | number;
   price?: boolean | number;
   product_name?: boolean | number;
   quantity?: boolean | number;
@@ -3407,7 +3415,7 @@ export interface turnoverinvoice_line_min_order_by {
   discount?: order_by | null;
   hsh?: order_by | null;
   id?: order_by | null;
-  invoice_number?: order_by | null;
+  invoice_id?: order_by | null;
   price?: order_by | null;
   product_name?: order_by | null;
   quantity?: order_by | null;
@@ -3442,7 +3450,7 @@ export interface turnoverinvoice_line_order_by {
   discount?: order_by | null;
   hsh?: order_by | null;
   id?: order_by | null;
-  invoice_number?: order_by | null;
+  invoice_id?: order_by | null;
   price?: order_by | null;
   product_name?: order_by | null;
   quantity?: order_by | null;
@@ -3467,7 +3475,7 @@ export interface turnoverinvoice_line_set_input {
   discount?: Scalars['numeric'] | null;
   hsh?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
-  invoice_number?: Scalars['String'] | null;
+  invoice_id?: Scalars['uuid'] | null;
   price?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
@@ -3547,7 +3555,7 @@ export interface turnoverinvoice_line_stream_cursor_value_input {
   discount?: Scalars['numeric'] | null;
   hsh?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
-  invoice_number?: Scalars['String'] | null;
+  invoice_id?: Scalars['uuid'] | null;
   price?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
@@ -3646,6 +3654,7 @@ export interface turnoverinvoice_max_fieldsGenqlSelection {
   buyername?: boolean | number;
   cfa?: boolean | number;
   created_at?: boolean | number;
+  customerId?: boolean | number;
   id?: boolean | number;
   invoice_amount?: boolean | number;
   invoice_date?: boolean | number;
@@ -3665,6 +3674,7 @@ export interface turnoverinvoice_min_fieldsGenqlSelection {
   buyername?: boolean | number;
   cfa?: boolean | number;
   created_at?: boolean | number;
+  customerId?: boolean | number;
   id?: boolean | number;
   invoice_amount?: boolean | number;
   invoice_date?: boolean | number;
@@ -3708,6 +3718,7 @@ export interface turnoverinvoice_order_by {
   buyername?: order_by | null;
   cfa?: order_by | null;
   created_at?: order_by | null;
+  customerId?: order_by | null;
   id?: order_by | null;
   invoice_amount?: order_by | null;
   invoice_date?: order_by | null;
@@ -3732,6 +3743,7 @@ export interface turnoverinvoice_set_input {
   buyername?: Scalars['String'] | null;
   cfa?: Scalars['String'] | null;
   created_at?: Scalars['timestamp'] | null;
+  customerId?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
   invoice_amount?: Scalars['numeric'] | null;
   invoice_date?: Scalars['date'] | null;
@@ -3778,6 +3790,7 @@ export interface turnoverinvoice_stream_cursor_value_input {
   buyername?: Scalars['String'] | null;
   cfa?: Scalars['String'] | null;
   created_at?: Scalars['timestamp'] | null;
+  customerId?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
   invoice_amount?: Scalars['numeric'] | null;
   invoice_date?: Scalars['date'] | null;
@@ -4891,17 +4904,16 @@ export const enumTurnoverSchemeUpdateColumn = {
 };
 
 export const enumTurnoverinvoiceConstraint = {
+  turnoverinvoice_customerId_key: 'turnoverinvoice_customerId_key' as const,
   turnoverinvoice_invoice_number_workspaceId_key:
     'turnoverinvoice_invoice_number_workspaceId_key' as const,
   turnoverinvoice_pkey: 'turnoverinvoice_pkey' as const,
-  turnoverinvoice_turnoverinvoicenumber_key:
-    'turnoverinvoice_turnoverinvoicenumber_key' as const,
 };
 
 export const enumTurnoverinvoiceDetailsConstraint = {
+  turnoverinvoice_details_invoice_id_key:
+    'turnoverinvoice_details_invoice_id_key' as const,
   turnoverinvoice_details_pkey: 'turnoverinvoice_details_pkey' as const,
-  turnoverinvoice_details_turnoverinvoicenumber_key:
-    'turnoverinvoice_details_turnoverinvoicenumber_key' as const,
 };
 
 export const enumTurnoverinvoiceDetailsSelectColumn = {
@@ -4909,7 +4921,7 @@ export const enumTurnoverinvoiceDetailsSelectColumn = {
   created_at: 'created_at' as const,
   distributordetails: 'distributordetails' as const,
   id: 'id' as const,
-  invoice_number: 'invoice_number' as const,
+  invoice_id: 'invoice_id' as const,
   updated_at: 'updated_at' as const,
 };
 
@@ -4918,7 +4930,7 @@ export const enumTurnoverinvoiceDetailsUpdateColumn = {
   created_at: 'created_at' as const,
   distributordetails: 'distributordetails' as const,
   id: 'id' as const,
-  invoice_number: 'invoice_number' as const,
+  invoice_id: 'invoice_id' as const,
   updated_at: 'updated_at' as const,
 };
 
@@ -4931,7 +4943,7 @@ export const enumTurnoverinvoiceLineSelectColumn = {
   discount: 'discount' as const,
   hsh: 'hsh' as const,
   id: 'id' as const,
-  invoice_number: 'invoice_number' as const,
+  invoice_id: 'invoice_id' as const,
   price: 'price' as const,
   product_name: 'product_name' as const,
   quantity: 'quantity' as const,
@@ -4948,7 +4960,7 @@ export const enumTurnoverinvoiceLineUpdateColumn = {
   discount: 'discount' as const,
   hsh: 'hsh' as const,
   id: 'id' as const,
-  invoice_number: 'invoice_number' as const,
+  invoice_id: 'invoice_id' as const,
   price: 'price' as const,
   product_name: 'product_name' as const,
   quantity: 'quantity' as const,
@@ -4965,6 +4977,7 @@ export const enumTurnoverinvoiceSelectColumn = {
   buyername: 'buyername' as const,
   cfa: 'cfa' as const,
   created_at: 'created_at' as const,
+  customerId: 'customerId' as const,
   id: 'id' as const,
   invoice_amount: 'invoice_amount' as const,
   invoice_date: 'invoice_date' as const,
@@ -4981,6 +4994,7 @@ export const enumTurnoverinvoiceUpdateColumn = {
   buyername: 'buyername' as const,
   cfa: 'cfa' as const,
   created_at: 'created_at' as const,
+  customerId: 'customerId' as const,
   id: 'id' as const,
   invoice_amount: 'invoice_amount' as const,
   invoice_date: 'invoice_date' as const,

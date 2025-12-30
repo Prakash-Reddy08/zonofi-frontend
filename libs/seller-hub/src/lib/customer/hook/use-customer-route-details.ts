@@ -107,8 +107,6 @@ export const useCustomerRouteDetails = () => {
           updateCustomerProfileDownloadStatus({
             customerId: customerId,
             status: true,
-            companyName: companyName,
-            ...(mobile && { mobile: mobile }),
           })
         );
       })
@@ -122,6 +120,8 @@ export const useCustomerRouteDetails = () => {
       updateExtraDetails({
         customerId: customerId,
         customerName: customerName ?? '',
+        companyName: companyName,
+        ...(mobile && { mobile: mobile }),
       })
     );
     navigate(
