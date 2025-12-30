@@ -152,7 +152,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
                         periodicBeatPlanInfo === BeatPlanTypeEnum.Routes
                           ? 'periodic'
                           : 'non-periodic'
-                      }route beat plan.`}
+                      } route beat plan.`}
                     </span>
                   </>
                 ) : (
