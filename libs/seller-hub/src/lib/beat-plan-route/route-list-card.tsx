@@ -10,6 +10,7 @@ interface Route {
   id: string;
   name: string;
   numberOfCustomers?: number;
+  beatPlanId?: string;
 }
 
 interface RouteListCardProps {
@@ -39,7 +40,9 @@ export const RouteListCard: React.FC<RouteListCardProps> = ({
         isLast ? 'last-card' : ''
       }`}
       onClick={() =>
-        selectionMode ? onCheckboxToggle?.(route?.id) : onClick?.(route)
+        selectionMode
+          ? onCheckboxToggle?.(route?.id)
+          : onClick?.(route, route?.beatPlanId)
       }
     >
       {selectionMode && (
