@@ -102,7 +102,7 @@ export const usePaymentList = () => {
         includeSettlement: true,
         ...(customerId && { inviteIds: customerId }),
         ...(appliedStatus?.length ? { status: appliedStatus.join(',') } : {}),
-        ...(doctype?.length ? { docType: doctype.join(',') } : {}),
+        ...(doctype?.length ? { doctype: doctype.join(',') } : {}),
         ...(paymentMode?.length ? { paymentMode: paymentMode.join(',') } : {}),
         ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
         ...params,

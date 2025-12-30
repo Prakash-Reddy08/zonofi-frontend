@@ -3,9 +3,14 @@ import {
   clearSelectedItemIds,
   CustomerGroupMember,
   dispatch,
+  FieldOpsCustomerListData,
+  getCatalogDownloadStatus,
+  getCustomerProfileSyncStatusForCustomer,
   getIsSelectedAll,
   getSearchKey,
   getWorkspaceId,
+  updateCustomerProfileDownloadStatus,
+  updateExtraDetails,
   updateIsSelectedAll,
   updateSelectedItemIds,
   useAppSelector,
@@ -15,15 +20,30 @@ import { FIELD_OPS_ROUTES } from '../../constants';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLoadAllApiData } from '../../hooks';
+import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
+import {
+  NotificationData,
+  useNotificationToast,
+} from '@zonofi/seller-hub/notification';
+import { customApiQueue } from '@zonofi/seller-hub/queue/request';
 
 export const useCustomerRouteDetails = () => {
   const navigate = useNavigate();
   const { routeId } = useParams();
   const groupId = routeId;
 
+  const { fetchProfileLowPriority, fetchProfileHighPriority } =
+    useCustomerProfileFetcher();
+
+  const { onShowToast, onCloseToast } = useNotificationToast();
+
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
+  const customerProfileSyncStatus = useAppSelector(
+    getCustomerProfileSyncStatusForCustomer
+  );
+  const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
 
   const [getRouteCustomerListAPI, getRouteCustomerListResponse] =
     useLazyGetGroupMembersQuery();
@@ -43,17 +63,9 @@ export const useCustomerRouteDetails = () => {
     [sellerWorkspaceId, groupId]
   );
 
-  const paginationMeta = useMemo(
-    () => ({
-      startRecord: getRouteCustomerListResponse?.data?.startRecord || 0,
-      endRecord: getRouteCustomerListResponse?.data?.endRecord || 0,
-      totalCount: getRouteCustomerListResponse?.data?.totalCount || 0,
-    }),
-    [
-      getRouteCustomerListResponse?.data?.startRecord,
-      getRouteCustomerListResponse?.data?.endRecord,
-      getRouteCustomerListResponse?.data?.totalCount,
-    ]
+  const memoizedRouteCustomerList = useMemo(
+    () => getRouteCustomerListResponse?.data?.customerGroupMembers ?? [],
+    [getRouteCustomerListResponse?.data?.customerGroupMembers]
   );
 
   const {
@@ -63,14 +75,17 @@ export const useCustomerRouteDetails = () => {
     isPageLoading,
   } = useLoadAllApiData<CustomerGroupMember>({
     fetchDataApiCall: fetchFieldOpsCustomerList,
-    apiResponseData:
-      getRouteCustomerListResponse?.data?.customerGroupMembers ?? [],
+    apiResponseData: memoizedRouteCustomerList,
     isLoading: getRouteCustomerListResponse.isLoading,
     isError: getRouteCustomerListResponse.isError,
     maxPageSize: 100,
-    dependencies: [],
+    dependencies: [groupId],
     uniqueKey: 'id',
-    paginationMeta,
+    paginationMeta: {
+      startRecord: getRouteCustomerListResponse?.data?.startRecord || 0,
+      endRecord: getRouteCustomerListResponse?.data?.endRecord || 0,
+      totalCount: getRouteCustomerListResponse?.data?.totalCount || 0,
+    },
     searchText: searchKey,
     searchPaths: ['name'],
   });
@@ -79,7 +94,36 @@ export const useCustomerRouteDetails = () => {
     dispatch(updateSelectedItemIds(id));
   };
 
-  const onClickCustomer = (customerId: string) => {
+  const onClickCustomer = (
+    customerId: string,
+    customerName: string,
+    companyName: string,
+    mobile?: string
+  ) => {
+    customApiQueue.cancelTaskById(customerId);
+    fetchProfileHighPriority(customerId)
+      .then(() => {
+        dispatch(
+          updateCustomerProfileDownloadStatus({
+            customerId: customerId,
+            status: true,
+            companyName: companyName,
+            ...(mobile && { mobile: mobile }),
+          })
+        );
+      })
+      .catch((err) => {
+        console.error(
+          'Error fetching customer profile (bulk sync): ' + customerId,
+          err
+        );
+      });
+    dispatch(
+      updateExtraDetails({
+        customerId: customerId,
+        customerName: customerName ?? '',
+      })
+    );
     navigate(
       `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`
     );
@@ -107,11 +151,86 @@ export const useCustomerRouteDetails = () => {
     [fieldOpsCustomer]
   );
 
-  useEffect(() => {
-    if (!completed || customerIds.length === 0) return;
+  const allCustomerProfilesSynced = useMemo(() => {
+    if (fieldOpsCustomer && fieldOpsCustomer.length > 0) {
+      return fieldOpsCustomer.every((customer) =>
+        customerProfileSyncStatus(customer.customerId)
+      );
+    }
+    return false;
+  }, [fieldOpsCustomer, customerProfileSyncStatus]);
 
-    dispatch(addCatalogDownloadItems(customerIds));
-  }, [completed, customerIds]);
+  const displayNotification = useCallback((data: NotificationData) => {
+    onShowToast({
+      body: data.body,
+      title: data.title,
+      type: 'download',
+    });
+
+    setTimeout(() => {
+      onCloseToast();
+    }, 8000);
+  }, []);
+
+  useEffect(() => {
+    if (
+      completed &&
+      fieldOpsCustomer?.length > 0 &&
+      !allCustomerProfilesSynced
+    ) {
+      dispatch(
+        addCatalogDownloadItems(
+          fieldOpsCustomer?.map((customer) => customer?.id) || []
+        )
+      );
+    }
+  }, [completed, fieldOpsCustomer]);
+
+  useEffect(() => {
+    if (!isPageLoading && completed && !allCustomerProfilesSynced) {
+      let fieldOpsRouteCustomerListForProfileDownload =
+        Object.entries(catalogDownloadStatusMap)
+          .filter(([_, value]) => {
+            return value.profile === false;
+          })
+          ?.map(([key, _]) => ({
+            id: key,
+          })) ?? [];
+
+      if (fieldOpsRouteCustomerListForProfileDownload?.length === 0) {
+        fieldOpsRouteCustomerListForProfileDownload = fieldOpsCustomer;
+      }
+
+      // LOW PRIORITY fetch queue
+      const profileCalls = fieldOpsRouteCustomerListForProfileDownload.map(
+        (customer) =>
+          fetchProfileLowPriority(customer.id)
+            .then(() => {
+              dispatch(
+                updateCustomerProfileDownloadStatus({
+                  customerId: customer.id,
+                  status: true,
+                })
+              );
+            })
+            .catch((err) => {
+              console.error(
+                'Error fetching customer profile (bulk sync): ' + customer.id,
+                err
+              );
+            })
+      );
+
+      profileCalls?.length > 0 &&
+        Promise.all(profileCalls)
+          .then(() => {
+            console.log('Fetched Customer Profile Data for route : ', groupId);
+          })
+          .catch((err) => {
+            console.error('Error fetching one or more profiles: ', err);
+          });
+    }
+  }, [fieldOpsCustomer, allCustomerProfilesSynced, isPageLoading, completed]);
 
   return {
     fieldOpsCustomer,

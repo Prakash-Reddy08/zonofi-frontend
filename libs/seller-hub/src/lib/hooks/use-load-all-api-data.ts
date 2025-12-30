@@ -82,11 +82,11 @@ export const useLoadAllApiData = <T>({
     }
   }, [apiResponseData, isLoading, isError, versionNo]);
 
-  useEffect(() => {
-    if (searchText && searchedData) {
-      setCompleted(true);
-    }
-  }, [searchText]);
+  // useEffect(() => {
+  //   if (searchText && searchedData) {
+  //     setCompleted(true);
+  //   }
+  // }, [searchText]);
 
   const resetAll = () => {
     setVersionNo(uuidv4());

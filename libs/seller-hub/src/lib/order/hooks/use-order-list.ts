@@ -30,7 +30,7 @@ import {
   SortDirection,
 } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
-import { SVGS } from '../../assets';
+import { PNGS, SVGS } from '../../assets';
 import { searchCriterias, statusMap } from '../constants';
 import { shallowEqual } from 'react-redux';
 import { getOrderStatusText, getTextFromRange } from '../../helper';
@@ -123,23 +123,23 @@ export const useOrderList = () => {
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {
     submitted: {
-      image: SVGS.NoAcceptOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No Orders Found',
     },
     draft: {
-      image: SVGS.NoDraftOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No Draft Orders Found',
     },
     accepted: {
-      image: SVGS.NoFulfillOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No orders to fulfil',
     },
     orders: {
-      image: SVGS.NoFulfillOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No orders found',
     },
     order: {
-      image: SVGS.NoFulfillOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No orders found',
     },
   };
