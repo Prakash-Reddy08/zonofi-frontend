@@ -32,15 +32,45 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
 }) => {
   return (
     <div className="quantity-editor-card">
+      {!isUndefined(price) && (
+        <span className="quantity-editor-container-text font-medium">
+          {`${getFormattedAmount((quantity ?? 1) * Number(price))}`}
+        </span>
+      )}
       <div className="quantity-editor-container">
         {!hideQuantity && (
+          // <div className="quantity-editor-controls">
+          //   <TouchableOpacity
+          //     className="quantity-editor-minus"
+          //     onPress={onMinusPress}
+          //     disabled={disable}
+          //   >
+          //     <img src={SVGS.MinusIcon} />
+          //   </TouchableOpacity>
+
+          //   <input
+          //     type="text"
+          //     className="quantity-editor-input font-semibold"
+          //     value={quantity?.toString()}
+          //     onChange={(e) => onQuantityChange?.(Number(e.target.value))}
+          //     onBlur={onInputBlur}
+          //     inputMode="numeric"
+          //   />
+
+          //   <TouchableOpacity
+          //     className="quantity-editor-plus"
+          //     onPress={onPlusPress}
+          //   >
+          //     <img src={SVGS.PlusIcon} />
+          //   </TouchableOpacity>
+          // </div>
           <div className="quantity-editor-controls">
             <TouchableOpacity
-              className="quantity-editor-minus"
+              className=""
               onPress={onMinusPress}
               disabled={disable}
             >
-              <img src={SVGS.MinusIcon} />
+              <img src={SVGS.minusBlueIcon} />
             </TouchableOpacity>
 
             <input
@@ -52,11 +82,8 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
               inputMode="numeric"
             />
 
-            <TouchableOpacity
-              className="quantity-editor-plus"
-              onPress={onPlusPress}
-            >
-              <img src={SVGS.PlusIcon} />
+            <TouchableOpacity className="" onPress={onPlusPress}>
+              <img src={SVGS.addBlueIcon} />
             </TouchableOpacity>
           </div>
         )}
@@ -70,11 +97,6 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
           </TouchableOpacity>
         )}
       </div>
-      {!isUndefined(price) && (
-        <span className="quantity-editor-container-text font-medium">
-          {`Total: ${getFormattedAmount((quantity ?? 1) * Number(price))}`}
-        </span>
-      )}
     </div>
   );
 };

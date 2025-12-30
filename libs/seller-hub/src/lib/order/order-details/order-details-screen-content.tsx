@@ -146,7 +146,7 @@ export const OrderDetailsScreenContent: React.FC<
             {poDetailsData?.orderState && (
               <StatusBadge
                 status={getOrderStatusText(poDetailsData?.orderState ?? '')}
-                style={getOrderStatusStyle(poDetailsData?.status ?? '')}
+                style={getOrderStatusStyle(poDetailsData?.orderState ?? '')}
               />
             )}
             <span className="order-details-summary-card-heading font-semibold">
@@ -169,7 +169,7 @@ export const OrderDetailsScreenContent: React.FC<
             ) : poDetailsData?.lines?.length ? (
               <>
                 <span className="order-details-product-card-title font-semibold">
-                  {`${poDetailsData?.lines.length} Products`}
+                  {`${poDetailsData?.lines.length < 10 ? `0${poDetailsData?.lines.length}` : `${poDetailsData?.lines.length}`} Products`}
                 </span>
 
                 <div className="order-details-products-wrapper">
