@@ -36,21 +36,6 @@ export const TurnoverSchemesScreen: React.FC = () => {
     return 'schemes';
   }, [location.pathname]);
 
-  useEffect(() => {
-    getTurnoverInvoices({
-      sellerWorkspaceId: workspaceId,
-      query: {
-        turnoverinvoice: {
-          id: true,
-          turnoverinvoice_lines: {
-            id: true,
-            invoice_number: true,
-          },
-        },
-      },
-    });
-  }, []);
-
   const handleFilterChange = (filter: ChipFilterType) => {
     switch (filter) {
       case 'pending-invoices':

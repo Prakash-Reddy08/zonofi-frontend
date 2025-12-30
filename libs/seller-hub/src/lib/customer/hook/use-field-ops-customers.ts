@@ -388,10 +388,7 @@ export const useFieldOpsCustomers = () => {
 
       displayNotification({
         title: 'Downloading : Customer Profiles',
-        body:
-          `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? 'all' : 'remaining'} ` +
-          fieldOpsCustomerListForProfileDownload?.length +
-          ` customer${fieldOpsCustomerListForProfileDownload?.length === 1 ? '' : 's'}.`,
+        body: `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? `all ${fieldOpsCustomer?.length} customers` : `remaining ${fieldOpsCustomerListForProfileDownload?.length} customer${fieldOpsCustomerListForProfileDownload?.length > 1 ? 's' : ''}`}.`,
       });
 
       profileCalls?.length > 0 &&
@@ -403,7 +400,7 @@ export const useFieldOpsCustomers = () => {
               title: 'Download Success',
               body:
                 'Successfully downloaded profiles for all ' +
-                totalCustomers +
+                profileCalls?.length +
                 ' customers.',
             });
 
