@@ -141,10 +141,12 @@ import PaymentTransaction from './payment-transaction.svg';
 import ArrowRightBlackFill from './arrow-right-black.svg';
 import DownloadNotification from './download-notification.svg';
 import SyncFailNotification from './sync-fail-notification.svg';
-import ArrowDownBlackFill from './arrow-down-black-fill.svg';
+import PaymentsIcon from './payments-icon.svg';
+import InvoicesIcon from './invoices-icon.svg';
+import LedgerIcon from './ledger-icon.svg';
+import OrdersIcon_ from './orders-icon.svg';
 
 export const SVGS = {
-  ArrowDownBlackFill,
   ArrowRightBlackFill,
   CustomersTree,
   CheckboxBlack,
@@ -288,4 +290,8 @@ export const SVGS = {
   PaymentTransaction,
   DownloadNotification,
   SyncFailNotification,
+  PaymentsIcon,
+  InvoicesIcon,
+  LedgerIcon,
+  OrdersIcon_,
 };

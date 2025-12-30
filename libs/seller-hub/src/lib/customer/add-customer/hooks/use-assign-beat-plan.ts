@@ -34,18 +34,13 @@ export const useAssignBeatPlan = () => {
       ? (beatPlanInfo.beatPlanScheduleRoutes ?? [])
       : (beatPlanInfo.beatPlanScheduleCustomers ?? []);
 
-    const maxVisitOrder = existingSchedules.reduce(
-      (max, s) => Math.max(max, s.visitOrder ?? 0),
-      0
-    );
-
     const newSchedule = {
       beatPlanId: beatPlanInfo.id,
       ...(isRouteBeatPlan
         ? { routeId: customerDetails?.routeCustomerGroup?.routeId }
         : { customerId: customerDetails?.customerId }),
       teamMemberId: inviteId,
-      visitOrder: maxVisitOrder + 1,
+      visitOrder: 1,
       scheduleDate: null,
       scheduleStatus: null,
       dayName: null,
@@ -72,16 +67,25 @@ export const useAssignBeatPlan = () => {
 
   const onCreateAndAssignBeatPlan = () => {
     if (!workspace?.id || !beatPlanInfo?.id) return;
-    const beatPlanSchedules = buildBeatPlanSchedules();
-    if (!beatPlanSchedules.length) return;
+    if (beatPlanInfo.beatType === BeatPlanTypeEnum.Routes) {
+      dispatch(clearSelectedItemIds());
+      navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
 
-    updateBeatPlanApi({
-      sellerWorkspaceId: workspace.id,
-      beatPlanId: beatPlanInfo.id,
-      body: {
-        beatPlanSchedules,
-      },
-    });
+      setTimeout(() => {
+        addCustomerModalGroupRef?.current?.openSuccessModal();
+      }, 100);
+    } else {
+      const beatPlanSchedules = buildBeatPlanSchedules();
+      if (!beatPlanSchedules.length) return;
+
+      updateBeatPlanApi({
+        sellerWorkspaceId: workspace.id,
+        beatPlanId: beatPlanInfo.id,
+        body: {
+          beatPlanSchedules,
+        },
+      });
+    }
   };
 
   useEffect(() => {

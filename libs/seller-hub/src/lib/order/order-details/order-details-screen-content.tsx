@@ -22,7 +22,7 @@ import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { OrderInfoCard } from './order-info-card';
 import { OrderDiscountLevel, OrderStatusEnum } from '../../constants';
 import { useOrderDetailsApi, useOrderDetailsInfo } from '../hooks';
-import { SVGS } from '../../assets';
+import { PNGS, SVGS } from '../../assets';
 import { ProductLineCard } from '../order-line-card';
 import { OrderNoteDisplay } from '../order-note';
 import { TouchableOpacity } from '../../common';
@@ -41,7 +41,6 @@ export const OrderDetailsScreenContent: React.FC<
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
-  console.log('orderId: ', orderId, Number(orderNumId));
   const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
 
@@ -195,7 +194,7 @@ export const OrderDetailsScreenContent: React.FC<
               </>
             ) : (
               <EmptyStateView
-                imageSrc={SVGS.NoProductIcon}
+                imageSrc={PNGS.NoOrdersFound}
                 message="No Products found"
               />
             )}
@@ -271,7 +270,7 @@ export const OrderDetailsScreenContent: React.FC<
                 spinnerColor={'white'}
               />
             )}
-            {orderStatus === OrderStatusEnum.APPROVED && (
+            {/*{orderStatus === OrderStatusEnum.APPROVED && (
               <CommonButton
                 text="Upload Invoice"
                 onPress={() => {
@@ -288,7 +287,7 @@ export const OrderDetailsScreenContent: React.FC<
                   //   );
                 }}
               />
-            )}
+            )}*/}
           </div>
         </div>
       )}

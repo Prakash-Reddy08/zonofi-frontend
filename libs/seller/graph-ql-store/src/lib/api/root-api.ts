@@ -106,7 +106,7 @@ async function buildAuthHeaders(
   }
 
   // Genql fetcher already sets Content-Type, but keeping it explicit is fine.
-  headers['content-type'] = 'application/json';
+  // headers['content-type'] = 'application/json';
 
   if (!extra) return headers;
 

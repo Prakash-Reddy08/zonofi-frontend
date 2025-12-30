@@ -124,7 +124,6 @@
       "@zonofi/seller-jtbd-stack/*": ["libs/seller/jtbd-stack/src/lib/*"],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
       "@zonofi/graph-ql-store": ["libs/seller/graph-ql-store/src/index.ts"],
-      // "@zonofi/seller-graph-ql-store": ["libs/seller/graph-ql-store/src/index.ts"],
       "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
@@ -172,7 +171,6 @@
       ],
       "commerce/Module": ["apps/commerce-web-app/src/remote-entry.ts"],
       "comms/Module": ["apps/comms-web-app/src/remote-entry.ts"],
-
       "super_admin/Module": ["apps/super-admin-web-app/src/remote-entry.ts"],
       "support/Module": ["apps/support-web-app/src/remote-entry.ts"]
     }

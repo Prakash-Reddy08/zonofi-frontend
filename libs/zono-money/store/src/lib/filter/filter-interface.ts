@@ -13,6 +13,7 @@ export enum FilterRoute {
   Ledger = 'Ledger',
   Dispatch = 'Dispatch',
   Customer = 'Customer',
+  Route = 'Route',
 }
 
 export enum SortOptionKey {
@@ -48,8 +49,9 @@ export interface SortOption {
 export interface FilterValue {
   id: string;
   label: string;
-  isDefault?: boolean;
   selected: boolean;
+  isDefault?: boolean;
+  isDisable?: boolean;
 }
 
 export type SortOptionsMap = {
@@ -97,6 +99,7 @@ export interface AppliedFilters {
     direction: SortDirection;
   };
   listFilter?: Partial<Record<ListFilterKey, string[]>>;
+  treeFilter?: Partial<Record<TreeFilterKeys, string[]>>;
 }
 
 export type AppliedFilterState = {

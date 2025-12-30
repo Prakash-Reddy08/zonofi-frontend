@@ -13,7 +13,8 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   TURNOVER_SCHEMES_DETAILS: '/admin/turnover-schemes/details/:id',
   TURNOVER_CUSTOMERS_DETAILS: '/admin/turnover-schemes/customer/details/:id',
   TURNOVER_SCHEMES_INVOICES: '/admin/turnover-schemes/invoices',
-  TURNOVER_SCHEMES_INVOICE_DETAILS: '/admin/turnover-schemes/invoices/:id',
+  TURNOVER_SCHEMES_INVOICE_DETAILS:
+    '/admin/turnover-schemes/invoices/details/:id',
   TURNOVER_SCHEMES_CUSTOMERS: '/admin/turnover-schemes/customers',
   CREATE_TURNOVER_SCHEME: '/admin/turnover-schemes/create',
   ORDERS_LIST: '/admin/sales/orders',
@@ -77,5 +78,5 @@ export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
   TURNOVER_CUSTOMERS_DETAILS: (id: any) =>
     `/admin/turnover-schemes/customer/details/${id}`,
   TURNOVER_SCHEMES_INVOICE_DETAILS: (id: any) =>
-    `/admin/turnover-schemes/invoices/${id}`,
+    `/admin/turnover-schemes/invoices/details/${id}`,
 };

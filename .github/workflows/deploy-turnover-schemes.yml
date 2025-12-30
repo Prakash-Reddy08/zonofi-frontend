@@ -38,6 +38,18 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
 
+      - name: Free disk space on runner
+        run: |
+          echo "Disk before cleanup:"
+          df -h
+
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+
+          echo "Disk after cleanup:"
+          df -h
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:
@@ -54,14 +66,6 @@ jobs:
         id: yarn-cache-dir-path
         run: echo "::set-output name=dir::$(yarn cache dir)"
 
-      - name: Cache dependencies
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-
       - name: Install node modules
         run: |
           yarn install
@@ -77,6 +81,7 @@ jobs:
       - name: Build Turnover Schemes
         run: |
           yarn nx reset
+          rm -rf node_modules/.cache/tsbuildinfo
           yarn build-turnover-schemes-web-app-${{ github.event.inputs.pod == 'pharmConnect' && 'pharma' || 'zono-digital' }}:${{ github.event.inputs.env }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'

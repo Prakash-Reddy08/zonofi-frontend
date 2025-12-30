@@ -1,9 +1,12 @@
 import {
   addCatalogDownloadItems,
+  clearSelectedItemIds,
   CustomerGroupMember,
   dispatch,
+  getIsSelectedAll,
   getSearchKey,
   getWorkspaceId,
+  updateIsSelectedAll,
   updateSelectedItemIds,
   useAppSelector,
   useLazyGetGroupMembersQuery,
@@ -20,32 +23,37 @@ export const useCustomerRouteDetails = () => {
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const isSelectedAll = useAppSelector(getIsSelectedAll);
 
   const [getRouteCustomerListAPI, getRouteCustomerListResponse] =
     useLazyGetGroupMembersQuery();
 
   const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const [showSearch, setShowSearch] = useState<boolean>(false);
 
   const fetchFieldOpsCustomerList = useCallback(
-    (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
+    (params: { pageNo: number; maxPageSize: number }) => {
       getRouteCustomerListAPI({
-        sellerWorkspaceId: sellerWorkspaceId,
-        pageNo: params.refresh ? 1 : params.pageNo,
+        sellerWorkspaceId,
+        pageNo: params.pageNo,
         pageSize: params.maxPageSize,
         groupId: groupId || '',
       });
     },
-    []
+    [sellerWorkspaceId, groupId]
   );
 
-  const memoizedCustomersList = useMemo(
-    () => getRouteCustomerListResponse?.data?.customerGroupMembers ?? [],
-    [getRouteCustomerListResponse?.data?.customerGroupMembers]
-  );
-
-  const totalCustomers = useMemo(
-    () => getRouteCustomerListResponse?.data?.totalCount ?? 0,
-    [getRouteCustomerListResponse?.data?.totalCount]
+  const paginationMeta = useMemo(
+    () => ({
+      startRecord: getRouteCustomerListResponse?.data?.startRecord || 0,
+      endRecord: getRouteCustomerListResponse?.data?.endRecord || 0,
+      totalCount: getRouteCustomerListResponse?.data?.totalCount || 0,
+    }),
+    [
+      getRouteCustomerListResponse?.data?.startRecord,
+      getRouteCustomerListResponse?.data?.endRecord,
+      getRouteCustomerListResponse?.data?.totalCount,
+    ]
   );
 
   const {
@@ -55,17 +63,14 @@ export const useCustomerRouteDetails = () => {
     isPageLoading,
   } = useLoadAllApiData<CustomerGroupMember>({
     fetchDataApiCall: fetchFieldOpsCustomerList,
-    apiResponseData: memoizedCustomersList,
+    apiResponseData:
+      getRouteCustomerListResponse?.data?.customerGroupMembers ?? [],
     isLoading: getRouteCustomerListResponse.isLoading,
     isError: getRouteCustomerListResponse.isError,
     maxPageSize: 100,
-    uniqueKey: 'id',
     dependencies: [],
-    paginationMeta: {
-      startRecord: getRouteCustomerListResponse?.data?.startRecord || 0,
-      endRecord: getRouteCustomerListResponse?.data?.endRecord || 0,
-      totalCount: getRouteCustomerListResponse?.data?.totalCount || 0,
-    },
+    uniqueKey: 'id',
+    paginationMeta,
     searchText: searchKey,
     searchPaths: ['name'],
   });
@@ -80,15 +85,33 @@ export const useCustomerRouteDetails = () => {
     );
   };
 
-  useEffect(() => {
-    if (fieldOpsCustomer.length > 0 && completed) {
-      dispatch(
-        addCatalogDownloadItems(
-          fieldOpsCustomer.map((customer) => customer.customerId)
-        )
-      );
+  const handleToggleSelectAll = useCallback(() => {
+    const next = !isSelectedAll;
+    dispatch(updateIsSelectedAll(next));
+    if (next) {
+      const allCustomerIds =
+        fieldOpsCustomer?.map((customer) => customer?.customerId) ?? [];
+      dispatch(updateSelectedItemIds(allCustomerIds));
+    } else {
+      dispatch(clearSelectedItemIds());
     }
-  }, [fieldOpsCustomer]);
+  }, [fieldOpsCustomer, completed, isSelectedAll]);
+
+  const handleClearSelection = () => {
+    dispatch(clearSelectedItemIds());
+    setShowCheckboxes(false);
+  };
+
+  const customerIds = useMemo(
+    () => fieldOpsCustomer.map((c) => c.customerId),
+    [fieldOpsCustomer]
+  );
+
+  useEffect(() => {
+    if (!completed || customerIds.length === 0) return;
+
+    dispatch(addCatalogDownloadItems(customerIds));
+  }, [completed, customerIds]);
 
   return {
     fieldOpsCustomer,
@@ -99,5 +122,9 @@ export const useCustomerRouteDetails = () => {
     showCheckboxes,
     setShowCheckboxes,
     getRouteCustomerListResponse,
+    showSearch,
+    setShowSearch,
+    handleToggleSelectAll,
+    handleClearSelection,
   };
 };
