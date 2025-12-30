@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
@@ -19,6 +19,11 @@ import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { ZoButton } from '@zonofi/zo-components';
 import { PRINCIPAL_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
+import {
+  useLazyGetTurnoverSchemesQuery,
+  TurnoverSchemeData,
+} from '@zonofi/graph-ql-store';
+import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
@@ -41,112 +46,45 @@ interface TurnoverScheme {
   contributionAmount: number;
 }
 
-const dummyData: TurnoverScheme[] = [
-  {
-    id: '1',
-    schemeCode: 'WINTER 30',
-    schemeName: '288394032',
-    startDate: '15/12/2024',
-    endDate: '15/01/2025',
-    status: 'Active',
-    customers: 42,
-    totalInvoices: 68,
-    invoicesAmount: 85430,
-    contributionSKUs: 19,
-    contributionAmount: 61250,
-  },
-  {
-    id: '2',
-    schemeCode: 'SPRING 15',
-    schemeName: '288394033',
-    startDate: '01/03/2025',
-    endDate: '31/03/2025',
-    status: 'Active',
-    customers: 35,
-    totalInvoices: 52,
-    invoicesAmount: 45820,
-    contributionSKUs: 12,
-    contributionAmount: 32150,
-  },
-  {
-    id: '3',
-    schemeCode: 'MONSOON 25',
-    schemeName: '288394034',
-    startDate: '10/06/2025',
-    endDate: '10/08/2025',
-    status: 'Expired',
-    customers: 56,
-    totalInvoices: 89,
-    invoicesAmount: 72350,
-    contributionSKUs: 21,
-    contributionAmount: 48920,
-  },
-  {
-    id: '4',
-    schemeCode: 'FESTIVAL 50',
-    schemeName: '288394035',
-    startDate: '20/09/2025',
-    endDate: '20/10/2025',
-    status: 'Active',
-    customers: 63,
-    totalInvoices: 95,
-    invoicesAmount: 98760,
-    contributionSKUs: 25,
-    contributionAmount: 67840,
-  },
-  {
-    id: '5',
-    schemeCode: 'NEWYEAR 40',
-    schemeName: '288394036',
-    startDate: '15/12/2024',
-    endDate: '05/01/2025',
-    status: 'Active',
-    customers: 28,
-    totalInvoices: 44,
-    invoicesAmount: 52140,
-    contributionSKUs: 15,
-    contributionAmount: 38670,
-  },
-  {
-    id: '6',
-    schemeCode: 'HARVEST 35',
-    schemeName: '288394037',
-    startDate: '01/11/2024',
-    endDate: '30/11/2024',
-    status: 'Expired',
-    customers: 41,
-    totalInvoices: 65,
-    invoicesAmount: 68250,
-    contributionSKUs: 18,
-    contributionAmount: 45320,
-  },
-  {
-    id: '7',
-    schemeCode: 'MEGA 60',
-    schemeName: '288394038',
-    startDate: '10/02/2025',
-    endDate: '10/03/2025',
-    status: 'Active',
-    customers: 72,
-    totalInvoices: 105,
-    invoicesAmount: 112450,
-    contributionSKUs: 28,
-    contributionAmount: 78920,
-  },
-  {
-    id: '8',
-    schemeCode: 'CLEARANCE 55',
-    schemeName: '288394039',
-    startDate: '05/04/2025',
-    endDate: '25/04/2025',
-    status: 'Active',
-    customers: 33,
-    totalInvoices: 48,
-    invoicesAmount: 41280,
-    contributionSKUs: 11,
-    contributionAmount: 28450,
-  },
-];
+// Helper to determine scheme status based on dates
+const getSchemeStatus = (
+  startDate: string,
+  endDate?: string | null
+): string => {
+  const now = moment();
+  const start = moment(startDate);
+  const end = endDate ? moment(endDate) : null;
+
+  if (start.isAfter(now)) return 'Upcoming';
+  if (end && end.isBefore(now)) return 'Expired';
+  return 'Active';
+};
+
+// Transform API data to component format
+const transformSchemeData = (
+  schemes: TurnoverSchemeData[]
+): TurnoverScheme[] => {
+  return schemes.map((scheme) => ({
+    id: scheme.id,
+    schemeCode: scheme.code,
+    schemeName: scheme.name,
+    startDate: moment(scheme.start_date).format('DD/MM/YYYY'),
+    endDate: scheme.end_date
+      ? moment(scheme.end_date).format('DD/MM/YYYY')
+      : '-',
+    status: getSchemeStatus(scheme.start_date, scheme.end_date),
+    // These fields need to come from aggregated data or related tables
+    customers: 0,
+    totalInvoices: 0,
+    invoicesAmount: 0,
+    contributionSKUs: scheme.turnover_scheme_slabs?.length || 0,
+    contributionAmount:
+      scheme.turnover_scheme_slabs?.reduce(
+        (acc, slab) => acc + (slab.value || 0),
+        0
+      ) || 0,
+  }));
+};
 
 const columnConfig: any = {
   schemes: {
@@ -190,15 +128,78 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   onFilterChange,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
-  const [startRecord, setStartRecord] = useState(0);
-  const [endRecord, setEndRecord] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [popup, setPopup] = useState(false);
+  const [searchText, setSearchText] = useState('');
   const navigate = useNavigate();
+
+  // GraphQL API hook
+  const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
+    useLazyGetTurnoverSchemesQuery();
+
+  // Fetch schemes on mount and when workspace changes
+  useEffect(() => {
+    if (workspaceId) {
+      fetchSchemes({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          turnover_scheme: {
+            __args: {
+              where: {
+                workspace_id: { _eq: workspaceId },
+              },
+              order_by: [{ created_at: 'desc' }],
+            },
+            id: true,
+            code: true,
+            name: true,
+            description: true,
+            start_date: true,
+            end_date: true,
+            group_operator: true,
+            workspace_id: true,
+            scheme_rule: true,
+            created_at: true,
+            updated_at: true,
+            turnover_scheme_slabs: {
+              id: true,
+              value: true,
+              reward: true,
+            },
+          },
+          turnover_scheme_aggregate: {
+            __args: {
+              where: {
+                workspace_id: { _eq: workspaceId },
+              },
+            },
+            aggregate: {
+              count: true,
+            },
+          },
+        },
+      });
+    }
+  }, [workspaceId, fetchSchemes]);
+
+  // Transform API data to display format
+  const schemes = useMemo(() => {
+    if (!schemesResponse?.turnover_scheme) return [];
+    return transformSchemeData(
+      schemesResponse.turnover_scheme as TurnoverSchemeData[]
+    );
+  }, [schemesResponse]);
+
+  // Calculate pagination
+  const totalCount =
+    schemesResponse?.turnover_scheme_aggregate?.aggregate?.count ||
+    schemes.length;
+  const startRecord = totalCount === 0 ? 0 : (pageNo - 1) * pageSize + 1;
+  const endRecord = Math.min(totalCount, pageNo * pageSize);
 
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(7, 'days').format()),
@@ -460,11 +461,35 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         <AppliedSmartFilterView />
       </div>
       <div style={{ flex: 1, overflow: 'auto' }}>
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(dummyData)}
-          wrapperClassName="turnover-schemes-table"
-        />
+        {isLoading || isFetching ? (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: '200px',
+            }}
+          >
+            <span>Loading schemes...</span>
+          </div>
+        ) : schemes.length === 0 ? (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: '200px',
+            }}
+          >
+            <span>No schemes found</span>
+          </div>
+        ) : (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(schemes)}
+            wrapperClassName="turnover-schemes-table"
+          />
+        )}
       </div>
     </div>
   );
