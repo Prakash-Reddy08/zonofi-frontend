@@ -1,10 +1,10 @@
 .dispatch-note-detail {
   flex: 1;
-  padding: 16px;
+  padding: 0px;
   background-color: #eeeff2;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0px;
   width: 550px;
   overflow: hidden;
 
@@ -22,8 +22,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #cfd3d8;
+    padding: 16px 16px 4px;
+    background-color: #fff;
   }
 
   &-id-status {
@@ -58,15 +58,40 @@
   gap: 16px;
   margin-bottom: 16px;
 }
+
 .dispatch-no-data {
   display: flex;
   width: 100%;
   justify-content: center;
   margin-top: 40px;
 }
+
 .dispatch-note-detail-details-section {
   display: flex;
   flex-direction: column;
   flex: 1;
   overflow: scroll;
+  padding: 0px 10px 0 16px;
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: start;
+  gap: 8px;
+}
+
+.payment-proof-document {
+  margin: 0 0 0 16px;
+  width: 98%;
+  box-sizing: border-box;
+  display: flex;
+
+  .payment-proof {
+    padding: 16px;
+    width: 90%;
+    border: 1px solid #d9d9d9;
+    gap: 0;
+
+    .payment-proof-body-image-container {
+      margin: 0;
+    }
+  }
 }
