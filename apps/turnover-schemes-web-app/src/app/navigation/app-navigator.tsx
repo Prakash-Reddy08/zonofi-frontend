@@ -10,6 +10,7 @@ import {
   InvoiceDetailsScreen,
   TurnoverSchemeDetailsScreen,
   TurnoverCustomerDetailsScreen,
+  TurnoverInvoiceDetailsScreen,
 } from '../screens';
 
 export const AppNavigator: React.FC = () => {
@@ -21,10 +22,6 @@ export const AppNavigator: React.FC = () => {
     {
       path: CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
       element: <TurnoverSchemesScreen />,
-    },
-    {
-      path: '/admin/turnover-schemes/invoices/:id',
-      element: <InvoiceDetailsScreen />,
     },
     {
       path: CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
@@ -39,8 +36,12 @@ export const AppNavigator: React.FC = () => {
       element: <TurnoverSchemesScreen />,
     },
     {
-      path: '/admin/turnover-schemes/invoices/:id',
-      element: <InvoiceDetailsScreen />,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICE_DETAILS,
+      element: <TurnoverInvoiceDetailsScreen />,
+    },
+    {
+      path: CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICE_DETAILS,
+      element: <TurnoverInvoiceDetailsScreen />,
     },
     {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
