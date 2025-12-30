@@ -55,7 +55,6 @@ export const FieldOpsRouteDetailsScreen: React.FC = () => {
     onClickCustomer,
     showSearch,
     setShowSearch,
-    resetAll,
     handleToggleSelectAll,
     handleClearSelection,
   } = useCustomerRouteDetails();
