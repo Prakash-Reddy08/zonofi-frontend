@@ -81,6 +81,7 @@ jobs:
       - name: Build Turnover Schemes
         run: |
           yarn nx reset
+          rm -rf node_modules/.cache/tsbuildinfo
           yarn build-turnover-schemes-web-app-${{ github.event.inputs.pod == 'pharmConnect' && 'pharma' || 'zono-digital' }}:${{ github.event.inputs.env }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'

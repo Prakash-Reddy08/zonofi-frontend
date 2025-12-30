@@ -1,8 +1,9 @@
-import { SelectedTemplate } from '@zonofi/seller-rtk-store';
+import { CampaignTemplate, SelectedTemplate } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
   CustomSearchComponent,
   SHARED_SVGS,
+  TexWithTruncate,
   globalStyles,
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
@@ -13,6 +14,7 @@ import React from 'react';
 interface TemplateHeaderProps {
   setSelectedTemplate: React.Dispatch<React.SetStateAction<SelectedTemplate>>;
   selectedTemplate: SelectedTemplate;
+  selectedCampaignTemplate?: CampaignTemplate;
   templates: SelectedTemplate[];
   isTemplatesLoading: boolean;
   setLanguagePopup: React.Dispatch<React.SetStateAction<boolean>>;
@@ -28,6 +30,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
   templates,
   setSelectedTemplate,
   selectedTemplate,
+  selectedCampaignTemplate,
   isTemplatesLoading,
   languagePopup,
   setLanguagePopup,
@@ -51,6 +54,92 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
       text: 'Hindi',
     },
   ];
+
+  const selectedTemplateTypeLabel = (() => {
+    const productView = selectedCampaignTemplate?.productView;
+    if (productView === 'LIST') return 'One Frame';
+
+    const isCustomNonCarousel =
+      productView === 'CUSTOM' &&
+      !selectedCampaignTemplate?.template?.components?.some(
+        (x: any) => x?.type === 'CAROUSEL'
+      );
+    if (isCustomNonCarousel) return 'Custom';
+
+    if (productView) return 'Carousel';
+    return '';
+  })();
+
+  const selectedTemplatePreviewText = (
+    selectedCampaignTemplate?.templateDescription ?? ''
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const renderSelectedTemplatePreview = () => {
+    if (!selectedCampaignTemplate) return null;
+    const fallbackLabel = selectedTemplate ? `${selectedTemplate}` : '';
+    const shouldRender =
+      Boolean(selectedCampaignTemplate) || Boolean(fallbackLabel);
+    if (!shouldRender && !selectedTemplate) return null;
+
+    return (
+      <div className="campaign-template-selected-preview">
+        <div className="campaign-template-selected-preview-inner">
+          <div className="campaign-template-selected-preview-title-row">
+            <TexWithTruncate
+              title={
+                selectedCampaignTemplate?.campaignTitle ?? 'Selected Template'
+              }
+              fontStyle={'semibold'}
+              color="#000"
+              fontSize={12}
+              truncateValue={28}
+            />
+
+            {selectedTemplateTypeLabel ? (
+              <div
+                className={`campaign-template-selected-preview-badge ${
+                  selectedTemplateTypeLabel === 'One Frame'
+                    ? 'campaign-template-selected-preview-badge-oneframe'
+                    : selectedTemplateTypeLabel === 'Custom'
+                      ? 'campaign-template-selected-preview-badge-custom'
+                      : 'campaign-template-selected-preview-badge-carousel'
+                }`}
+              >
+                <GetString
+                  text={selectedTemplateTypeLabel}
+                  fontSize="10px"
+                  fontColor={
+                    selectedTemplateTypeLabel === 'Custom' ? '#000' : '#fff'
+                  }
+                />
+              </div>
+            ) : fallbackLabel ? (
+              <div className="campaign-template-selected-preview-badge campaign-template-selected-preview-badge-oneframe">
+                <GetString
+                  text={fallbackLabel}
+                  fontSize="10px"
+                  fontColor="#fff"
+                />
+              </div>
+            ) : null}
+          </div>
+
+          {selectedTemplatePreviewText ? (
+            <div className="campaign-template-selected-preview-body">
+              {selectedTemplatePreviewText}
+            </div>
+          ) : fallbackLabel ? (
+            <div className="campaign-template-selected-preview-body">
+              {`Filter: ${fallbackLabel}`}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div
       className="campaign-template-header"
@@ -68,21 +157,33 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
           fontSize="20px"
           style={globalStyles.mB12}
         />
-        {showTemplateSelectWarning ? (
-          <CampaignWarningMsgToastToast
-            message={'Please select a template to proceed to the Details step'}
-            onClickAction={() => {
-              setShowTemplateSelectWarning &&
-                setShowTemplateSelectWarning(false);
-            }}
-          />
-        ) : null}
+        <div className="campaign-template-header-top-right">
+          {showTemplateSelectWarning ? (
+            <CampaignWarningMsgToastToast
+              message={
+                'Please select a template to proceed to the Details step'
+              }
+              onClickAction={() => {
+                setShowTemplateSelectWarning &&
+                  setShowTemplateSelectWarning(false);
+              }}
+            />
+          ) : null}
+        </div>
       </div>
 
-      <div className="campaign-template-header-right">
+      <div
+        className="campaign-template-header-right"
+        style={{
+          ...(selectedCampaignTemplate
+            ? { marginTop: -50 }
+            : { marginTop: -15 }),
+        }}
+      >
         <div style={globalStyles.displayFlex}>
           {templates?.map((template) => (
             <div
+              key={template}
               className={`campaign-template-button primary-font-regular ${
                 selectedTemplate === template
                   ? 'campaign-template-button-selected'
@@ -96,14 +197,13 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
             </div>
           ))}
         </div>
-
+        {renderSelectedTemplatePreview()}
         <div style={{ ...globalStyles.displayFlex }}>
           <CustomSearchComponent
             handleKeyEnter={handleKeyEnter}
             placeholderText={'Search by template name'}
             searchActiveScreen={'CampaignTemplates'}
           />
-
           <div
             style={{ cursor: 'pointer', ...globalStyles.mL8, minWidth: '90px' }}
           >

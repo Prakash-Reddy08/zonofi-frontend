@@ -106,7 +106,7 @@ async function buildAuthHeaders(
   }
 
   // Genql fetcher already sets Content-Type, but keeping it explicit is fine.
-  headers['content-type'] = 'application/json';
+  // headers['content-type'] = 'application/json';
 
   if (!extra) return headers;
 
@@ -157,6 +157,8 @@ export const genqlBaseQuery: BaseQueryFn<
           headers: async () => buildAuthHeaders(args.headers),
         })
       : getClient();
+
+    console.log('args.request', args.request);
 
     const data =
       args.operation === 'mutation'
