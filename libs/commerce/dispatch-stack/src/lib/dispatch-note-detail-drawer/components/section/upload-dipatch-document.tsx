@@ -64,6 +64,12 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
             ]}
           /> */}
           <HeaderWithIcon
+            heading={{ text: 'Number of boxes', icon: SHARED_SVGS.Assets }}
+            subHead={[{ text: dispatchNoteDetails.totalBox ?? 'N/A' }]}
+          />
+        </div>
+        <div className="flex-coln">
+          <HeaderWithIcon
             heading={{
               text: 'Dispatch Date',
               icon: SHARED_SVGS.CalendarIcon,
@@ -74,12 +80,6 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
                 text: dispatchNoteDetails.dispatchDate || 'N/A',
               },
             ]}
-          />
-        </div>
-        <div className="flex-coln">
-          <HeaderWithIcon
-            heading={{ text: 'Number of boxes', icon: SHARED_SVGS.Assets }}
-            subHead={[{ text: dispatchNoteDetails.totalBox ?? 'N/A' }]}
           />
           <HeaderWithIcon
             heading={{

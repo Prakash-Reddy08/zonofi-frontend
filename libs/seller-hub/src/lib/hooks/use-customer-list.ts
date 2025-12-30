@@ -24,8 +24,13 @@ import {
   FiltersPayload,
   buildTreeValueMap,
   TreeFilterKeys,
+  getNonPeriodicBeatPlanInfo,
+  useLazyGetRouteScheduleQuery,
+  getUserData,
+  updatePeriodicBeatPlanInfo,
+  BeatPlanTypeEnum,
 } from '@zonofi/zono-money-store';
-import { debounce } from 'lodash';
+import { debounce, isEmpty, isNull, isUndefined } from 'lodash';
 import { usePaginatedList } from './use-paginated-list';
 import { onClickBackToWhatsapp } from '../helper';
 import { useNavigate } from 'react-router-dom';
@@ -99,6 +104,8 @@ export const useCustomerList = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, waConfig } = inviteDetails || {};
   const clockInInfo = useAppSelector(getClockInInfo);
+  const nonPeriodicBeatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const teamMemberId = useAppSelector(getUserData).inviteId;
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Customer),
     shallowEqual
@@ -111,6 +118,7 @@ export const useCustomerList = () => {
   const [getCustomerFiltersApi] = useLazyGetCustomerFilterQuery();
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
+  const [getFieldOpsRouteListAPI] = useLazyGetRouteScheduleQuery();
 
   useEffect(() => {
     if (sellerWorkspaceId && appType === APP_TYPE.FIELDS_OPS) {
@@ -130,6 +138,28 @@ export const useCustomerList = () => {
       });
     }
   }, [sellerWorkspaceId, appType]);
+
+  useEffect(() => {
+    if (
+      isUndefined(nonPeriodicBeatPlanInfo) ||
+      isNull(nonPeriodicBeatPlanInfo)
+    ) {
+      getFieldOpsRouteListAPI({
+        sellerWorkspaceId: sellerWorkspaceId,
+        teamMemberId: teamMemberId ?? '',
+        pageNo: 1,
+        pageSize: 100,
+      })
+        .unwrap()
+        .then((data) => {
+          if (isEmpty(data) || isUndefined(data)) {
+            dispatch(updatePeriodicBeatPlanInfo(BeatPlanTypeEnum.Customers));
+          } else {
+            dispatch(updatePeriodicBeatPlanInfo(BeatPlanTypeEnum.Routes));
+          }
+        });
+    }
+  }, [nonPeriodicBeatPlanInfo]);
 
   const debouncedFunction = useMemo(
     () =>

@@ -145,6 +145,9 @@ import PaymentsIcon from './payments-icon.svg';
 import InvoicesIcon from './invoices-icon.svg';
 import LedgerIcon from './ledger-icon.svg';
 import OrdersIcon_ from './orders-icon.svg';
+import ReplaceBlueIcon from './Replace.svg';
+import addBlueIcon from './addblue.svg';
+import minusBlueIcon from './minusblue.svg';
 
 export const SVGS = {
   ArrowRightBlackFill,
@@ -294,4 +297,7 @@ export const SVGS = {
   InvoicesIcon,
   LedgerIcon,
   OrdersIcon_,
+  ReplaceBlueIcon,
+  addBlueIcon,
+  minusBlueIcon,
 };

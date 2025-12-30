@@ -154,6 +154,29 @@ export const useSchemeRules = () => {
     const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
       return groups.map((group) => {
         if (group.id === groupId) {
+          // If the group has sub-groups, add the rule to the first sub-group instead
+          if (group.subGroups && group.subGroups.length > 0) {
+            const updatedSubGroups = [...group.subGroups];
+            updatedSubGroups[0] = {
+              ...updatedSubGroups[0],
+              rules: [
+                ...updatedSubGroups[0].rules,
+                {
+                  id: uuidv4(),
+                  ruleType: 'Categories',
+                  selectedValue: '',
+                  selectedCategories: [],
+                  selectedSegments: [],
+                  selectedProducts: [],
+                },
+              ],
+            };
+            return {
+              ...group,
+              subGroups: updatedSubGroups,
+            };
+          }
+          // Otherwise, add to the group's rules
           return {
             ...group,
             rules: [
@@ -335,8 +358,26 @@ export const useSchemeRules = () => {
         if (group.id === parentGroupId) {
           const subGroups = group.subGroups || [];
           const subGroupOperators = group.subGroupOperators || [];
+          const existingRules = group.rules || [];
+
+          // If this is the first sub-group and there are existing rules, wrap them in a sub-group
+          let newSubGroups = [...subGroups];
+          let newSubGroupOperators = [...subGroupOperators];
+
+          if (subGroups.length === 0 && existingRules.length > 0) {
+            // Wrap existing rules into the first sub-group (x.1)
+            const firstSubGroup: SchemeRuleGroup = {
+              id: uuidv4(),
+              name: `${group.name}.1`,
+              groupOperator: group.groupOperator, // Preserve the parent's operator
+              rules: existingRules,
+            };
+            newSubGroups.push(firstSubGroup);
+            newSubGroupOperators.push('ANY'); // Default operator between sub-groups
+          }
+
           // Calculate the next subgroup number (1-based index)
-          const nextSubGroupNumber = subGroups.length + 1;
+          const nextSubGroupNumber = newSubGroups.length + 1;
           const newSubGroup: SchemeRuleGroup = {
             id: uuidv4(),
             name: `${group.name}.${nextSubGroupNumber}`,
@@ -352,10 +393,14 @@ export const useSchemeRules = () => {
               },
             ],
           };
+          newSubGroups.push(newSubGroup);
+          newSubGroupOperators.push('ANY');
+
           return {
             ...group,
-            subGroups: [...subGroups, newSubGroup],
-            subGroupOperators: [...subGroupOperators, 'ANY'],
+            rules: [], // Clear parent rules since they're now in sub-groups
+            subGroups: newSubGroups,
+            subGroupOperators: newSubGroupOperators,
           };
         }
         if (group.subGroups && group.subGroups.length > 0) {
