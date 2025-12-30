@@ -219,19 +219,32 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
               </span>
 
               {canEditLine && (
-                <TouchableOpacity
-                  className="order-details-product-info-replace"
-                  onPress={() =>
-                    onReplacePress?.(
-                      lineItem,
-                      lineItem?.productVariantId
-                        ? ProductCardVariant.ORDER_REPLACE
-                        : ProductCardVariant.ORDER_MAP
-                    )
-                  }
-                >
-                  <img src={SVGS.ReplaceIcon} />
-                </TouchableOpacity>
+                <div className="order-details-product-info-right">
+                  <TouchableOpacity className="order-details-product-info-right-replace">
+                    <img src={SVGS.DiscountIcon} width={24} height={24} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    className="order-details-product-info-right-replace"
+                    onPress={() =>
+                      onReplacePress?.(
+                        lineItem,
+                        lineItem?.productVariantId
+                          ? ProductCardVariant.ORDER_REPLACE
+                          : ProductCardVariant.ORDER_MAP
+                      )
+                    }
+                  >
+                    <img src={SVGS.ReplaceBlueIcon} />
+                  </TouchableOpacity>
+                  {lineItem?.productVariantId && (
+                    <TouchableOpacity
+                      className="quantity-editor-remove"
+                      onPress={() => onRemovePress?.(lineItem)}
+                    >
+                      <img src={SVGS.DeleteIcon} width={24} height={24} />
+                    </TouchableOpacity>
+                  )}
+                </div>
               )}
             </div>
             {!lineItem?.productVariantId && (
@@ -340,9 +353,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 onPlusPress={onPlusPress}
                 onRemovePress={() => onRemovePress?.(lineItem)}
                 disable={inputState.quantity <= productMOQ}
-                showRemoveLine={
-                  lineItem?.productVariantId ? showRemoveLine : false
-                }
+                showRemoveLine={false}
                 hideQuantity={!lineItem?.productVariantId}
               />
             </div>
