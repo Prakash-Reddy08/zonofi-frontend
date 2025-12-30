@@ -11,6 +11,7 @@ import {
 } from '@zonofi/seller-hub';
 import { ReactComponent as Location } from '@zonofi/svg-icons/location.svg';
 import './assign-beat-plan-screen.scss';
+import { BeatPlanTypeEnum } from '@zonofi/zono-money-store';
 
 export const AssignBeatPlanScreen: React.FC = () => {
   const {
@@ -20,6 +21,7 @@ export const AssignBeatPlanScreen: React.FC = () => {
     isloading,
     onCreateAndAssignBeatPlan,
     onEditRoutePress,
+    periodicBeatPlanInfo,
   } = useAssignBeatPlan();
 
   const beatPlanSections = [
@@ -146,7 +148,11 @@ export const AssignBeatPlanScreen: React.FC = () => {
                     </span>
                     {' route and will be added to your '}
                     <span className="font-semibold">
-                      {'non-periodic route beat plan.'}
+                      {`${
+                        periodicBeatPlanInfo === BeatPlanTypeEnum.Routes
+                          ? 'periodic'
+                          : 'non-periodic'
+                      }route beat plan.`}
                     </span>
                   </>
                 ) : (

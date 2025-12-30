@@ -177,5 +177,6 @@ export const useAssignBeatPlan = () => {
       createBeatPlanByCustomerResponse?.isLoading,
     onCreateAndAssignBeatPlan,
     onEditRoutePress,
+    periodicBeatPlanInfo,
   };
 };
