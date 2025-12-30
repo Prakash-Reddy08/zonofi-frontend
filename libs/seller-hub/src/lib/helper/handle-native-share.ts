@@ -107,8 +107,9 @@ export const handleDownload = async (
 ) => {
   try {
     const blob = blobObj;
+    const fileType = blob.type;
     const file = new File([blob], title ?? 'product_cataloge.pdf', {
-      type: 'application/pdf',
+      type: fileType ?? 'application/pdf',
     });
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
