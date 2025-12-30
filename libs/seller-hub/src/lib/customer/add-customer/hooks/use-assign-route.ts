@@ -1,120 +1,75 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  clearSelectedItemIds,
   dispatch,
   ErrorVariants,
   getExtraDetails,
-  getNonPeriodicBeatPlanInfo,
   getSearchKey,
   getSelectedItemIds,
-  getTreeMappingFilters,
+  getUserData,
   getWorkspace,
+  RouteScheduleResponse,
   showToast,
-  TreeFilterKeys,
-  TreeFilterMap,
-  TreeInputData,
   updateExtraDetails,
-  updateSelectedItemSingleSelection,
   useAppSelector,
   useAssignRouteToCustomerMutation,
-  useLazyGetAllGroupsQuery,
+  useLazyGetRouteScheduleQuery,
 } from '@zonofi/zono-money-store';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { useNavigate } from 'react-router-dom';
-import { initializeTreeData, searchTreeDataByLabel } from '../../helper';
+import { useLoadAllApiData } from '../../../hooks';
 
 export const useAssignRoutes = () => {
   const navigate = useNavigate();
 
   const customerDetails = useAppSelector(getExtraDetails);
+  const teamMemberId = useAppSelector(getUserData).inviteId;
   const workspace = useAppSelector(getWorkspace);
-  const searchKey = useAppSelector(getSearchKey);
-  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
-  const assignedRouteIds = useMemo(
-    () =>
-      beatPlanInfo?.beatPlanScheduleRoutes
-        ?.map((item) => item.routeId)
-        .filter((id): id is string => id !== undefined) ?? [],
-    [beatPlanInfo]
-  );
   const selectedRouteId = useAppSelector(getSelectedItemIds);
+  const searchKey = useAppSelector(getSearchKey);
 
   const [showSearch, setShowSearch] = useState(false);
-  const [routesData, setRoutesData] = useState<Partial<TreeFilterMap>>();
-  const [copyRoutesData, setCopyRoutesData] =
-    useState<Partial<TreeFilterMap>>();
 
-  const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
+  const [getFieldOpsRouteListAPI, getFieldOpsRouteListAPIResponse] =
+    useLazyGetRouteScheduleQuery();
   const [assignRouteToCustomer, assignRouteToCustomerResponse] =
     useAssignRouteToCustomerMutation();
 
-  useEffect(() => {
-    if (workspace?.id) {
-      getAllRoutes({
-        sellerWorkspaceId: workspace?.id,
-        customerGroupTypes: ['ROUTE'],
-      });
-    }
-  }, []);
+  const fetchFieldOpsRouteList = useCallback(
+    (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
+      if (workspace?.id) {
+        getFieldOpsRouteListAPI({
+          sellerWorkspaceId: workspace?.id,
+          teamMemberId: teamMemberId ?? '',
+          pageNo: params.refresh ? 1 : params.pageNo,
+          pageSize: params.maxPageSize,
+        });
+      }
+    },
+    []
+  );
 
-  useEffect(() => {
-    if (allRoutesResponse.isSuccess && allRoutesResponse.data) {
-      const data = getTreeMappingFilters({
-        routes: allRoutesResponse.data?.[0]?.folders,
-      });
-      const updatedRoutesTree = initializeTreeData(
-        data?.treeFilter?.Routes,
-        assignedRouteIds,
-        selectedRouteId
-      );
-
-      const updatedTree = {
-        ...data?.treeFilter,
-        Routes: updatedRoutesTree,
-      };
-
-      setRoutesData(updatedTree);
-      setCopyRoutesData(updatedTree);
-    }
-  }, [allRoutesResponse]);
-
-  useEffect(() => {
-    if (!copyRoutesData?.Routes?.value) return;
-    if (!searchKey || searchKey.length < 3) {
-      const updatedRoutesTree = initializeTreeData(
-        copyRoutesData?.Routes,
-        assignedRouteIds,
-        selectedRouteId
-      );
-
-      setRoutesData({
-        ...copyRoutesData,
-        Routes: updatedRoutesTree,
-      });
-      return;
-    }
-
-    const filteredTree = searchTreeDataByLabel(
-      copyRoutesData.Routes.value,
-      searchKey
-    );
-
-    setRoutesData({
-      ...copyRoutesData,
-      Routes: {
-        ...copyRoutesData.Routes,
-        value: filteredTree,
-      },
+  const { data: routeData, isPageLoading } =
+    useLoadAllApiData<RouteScheduleResponse>({
+      fetchDataApiCall: fetchFieldOpsRouteList,
+      apiResponseData: getFieldOpsRouteListAPIResponse?.data ?? [],
+      isLoading: getFieldOpsRouteListAPIResponse.isLoading,
+      isError: getFieldOpsRouteListAPIResponse.isError,
+      uniqueKey: 'routeId',
+      maxPageSize: 100,
+      dependencies: [searchKey],
+      paginationMeta: undefined,
+      searchText: searchKey,
+      searchPaths: ['route.name'],
     });
-  }, [searchKey, copyRoutesData]);
 
   const handleAssignRouteById = () => {
     if (
+      !selectedRouteId?.length ||
       !customerDetails?.customerId ||
-      !workspace?.id ||
-      !selectedRouteId?.length
+      !workspace?.id
     )
       return;
+
     assignRouteToCustomer({
       body: {
         customerIds: [customerDetails.customerId],
@@ -154,57 +109,14 @@ export const useAssignRoutes = () => {
     }
   }, [assignRouteToCustomerResponse]);
 
-  const onFilterTreeItemPress = (
-    filterKey: TreeFilterKeys,
-    itemId: string,
-    hasChildren?: boolean
-  ) => {
-    const filters = routesData?.[filterKey];
-    if (!filters?.value) return;
-
-    const updateTree = (value: TreeInputData[]): TreeInputData[] => {
-      return value.map((item) => {
-        if (item.id === itemId && hasChildren) {
-          dispatch(clearSelectedItemIds());
-          return {
-            ...item,
-            selected: !item.selected,
-          };
-        }
-        if (!item.data?.length) {
-          if (item.isDisable) return item;
-          dispatch(updateSelectedItemSingleSelection(itemId));
-          return {
-            ...item,
-            selected: item.id === itemId,
-          };
-        }
-
-        return {
-          ...item,
-          data: updateTree(item?.data as TreeInputData[]),
-        };
-      });
-    };
-
-    setRoutesData({
-      ...routesData,
-      [filterKey]: {
-        ...filters,
-        value: updateTree(filters.value),
-      },
-    });
-  };
-
   return {
-    routesData,
+    routeData,
+    isPageLoading,
     showSearch,
     setShowSearch,
     handleAssignRouteById,
-    isPageLoading: allRoutesResponse.isLoading || allRoutesResponse.isFetching,
     isLoading: assignRouteToCustomerResponse.isLoading,
     customerName: workspace?.spaceName,
-    onFilterTreeItemPress,
     selectedRouteId,
   };
 };
