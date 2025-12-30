@@ -39,7 +39,7 @@ export const AgentIntents: React.FC = () => {
         <div className="agent-intents-container-header">
           <CustomHeader
             left={['heading']}
-            right={['search', 'other', 'break', 'pagination']}
+            right={['other']}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,
@@ -287,6 +287,7 @@ export const AgentIntents: React.FC = () => {
                               setInputList((prev) => {
                                 return each;
                               });
+
                               setDrawerState(true);
                             },
                             fontColor: 'black',
@@ -311,7 +312,15 @@ export const AgentIntents: React.FC = () => {
         </div>
         <AgentIntentsDrawer
           drawerState={drawerState}
-          setDrawerState={setDrawerState}
+          onClose={() => {
+            setDrawerState(false);
+            setInputList({
+              id: '',
+              title: '',
+              type: '',
+              description: '',
+            });
+          }}
           inputList={inputList}
         />
 

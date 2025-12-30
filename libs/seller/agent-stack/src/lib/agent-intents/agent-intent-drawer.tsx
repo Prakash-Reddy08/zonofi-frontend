@@ -5,19 +5,19 @@ import { IntentListType } from './interface';
 
 interface AgentIntentDrawer {
   drawerState: boolean;
-  setDrawerState: (state: boolean) => void;
+  onClose: () => void;
   inputList: IntentListType;
 }
 export const AgentIntentsDrawer = ({
   drawerState,
-  setDrawerState,
+  onClose,
   inputList,
 }: AgentIntentDrawer) => {
   return (
     <Drawer
       open={drawerState}
       onClose={() => {
-        setDrawerState(false);
+        onClose();
       }}
       anchor="right"
       PaperProps={{
@@ -39,7 +39,7 @@ export const AgentIntentsDrawer = ({
                 fill: '#000',
               }}
               style={{ cursor: 'pointer' }}
-              onClick={() => setDrawerState(false)}
+              onClick={() => onClose()}
             />
           </div>
         </div>
@@ -55,7 +55,7 @@ export const AgentIntentsDrawer = ({
             </div>
             <div className="agent-intents-drawer-body-container-each">
               <span className="agent-intents-drawer-body-container-each-title primary-font-regular">
-                Intent Prompt
+                Prompt
               </span>
               <span className="agent-intents-drawer-body-container-each-prompt primary-font-semibold">
                 {inputList?.description}
