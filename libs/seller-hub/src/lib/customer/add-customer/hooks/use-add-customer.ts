@@ -8,6 +8,7 @@ import {
   getHasDefaultCfas,
   getHasDefaultDivision,
   getNonPeriodicBeatPlanInfo,
+  getPeriodicBeatPlanInfo,
   getWorkspace,
   showToast,
   updateExtraDetails,
@@ -102,7 +103,8 @@ export const useAddCustomer = () => {
   const workspace = useAppSelector(getWorkspace);
   const hasDefaultCfas = useAppSelector(getHasDefaultCfas);
   const hasDefaultDivision = useAppSelector(getHasDefaultDivision);
-  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const nonPeriodicBeatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const periodicBeatPlanInfo = useAppSelector(getPeriodicBeatPlanInfo);
 
   const [formData, setFormData] =
     useState<Record<string, string>>(DEFAULT_FORM_DATA);
@@ -218,12 +220,25 @@ export const useAddCustomer = () => {
         })
       );
 
+      const beatType =
+        nonPeriodicBeatPlanInfo?.beatType ?? periodicBeatPlanInfo;
       navigate(
-        beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes
+        beatType === BeatPlanTypeEnum.Routes
           ? FIELD_OPS_ROUTES.ASSIGN_ROUTES
           : FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN
       );
-      setFormData(DEFAULT_FORM_DATA);
+
+      setTimeout(() => {
+        setFormData(DEFAULT_FORM_DATA);
+        dispatch(
+          showToast({
+            message: 'Customer Added Successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }, 100);
     }
 
     if (createCustomerResponse.isError) {

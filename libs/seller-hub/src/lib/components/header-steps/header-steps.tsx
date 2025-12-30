@@ -3,6 +3,7 @@ import './header-steps.scss';
 import {
   BeatPlanTypeEnum,
   getNonPeriodicBeatPlanInfo,
+  getPeriodicBeatPlanInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
@@ -44,18 +45,21 @@ interface HeaderWithStepsProps {
 export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   currentStep = 0,
 }) => {
-  const beatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const nonPeriodicBeatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const periodicBeatPlanInfo = useAppSelector(getPeriodicBeatPlanInfo);
+
+  const beatType = nonPeriodicBeatPlanInfo?.beatType ?? periodicBeatPlanInfo;
 
   const steps = useMemo(
     () => [
       { id: 1, label: 'Add Customer' },
       { id: 2, label: 'Assign CFAs' },
-      ...(beatPlanInfo?.beatType === BeatPlanTypeEnum.Routes
+      ...(beatType === BeatPlanTypeEnum.Routes
         ? [{ id: 3, label: 'Assign Routes' }]
         : []),
       { id: 4, label: 'Beat Plans' },
     ],
-    [beatPlanInfo?.beatType]
+    [beatType]
   );
 
   return (
