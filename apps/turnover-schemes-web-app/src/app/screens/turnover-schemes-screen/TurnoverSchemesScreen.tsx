@@ -23,9 +23,6 @@ export const TurnoverSchemesScreen: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [getTurnoverInvoices, turnoverInvoicesResponse] =
-    useLazyGetTurnoverInvoicesQuery();
-
   const selectedChipFilter = useMemo<ChipFilterType>(() => {
     const path = location.pathname;
     if (path.includes('/invoices')) {
