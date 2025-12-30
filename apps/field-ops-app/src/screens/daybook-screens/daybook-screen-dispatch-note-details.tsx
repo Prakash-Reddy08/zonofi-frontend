@@ -27,6 +27,7 @@ export const DaybookScreenDispatchNoteDetails: React.FC = () => {
       if (url) {
         const blobObj = await createBlobObj(url);
         const fileType = blobObj.type;
+        console.log('fileType : ', fileType);
         const fileName = `${customerDetails?.customerName ?? ''}_dispatch_details.${fileType.split('/')[1]}`;
         if (blobObj) {
           handleDownload(blobObj, fileName);

@@ -55,7 +55,9 @@
   &-header {
     display: flex;
     flex-direction: row;
-    align-items: center;
+    align-items: start;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   &-title {
@@ -73,9 +75,10 @@
     color: #8c8c8c;
     margin-top: 2px;
   }
-
-  &-replace {
-    padding: 4px 8px;
+  &-right {
+    &-replace {
+      padding: 0px 4px 8px 4px;
+    }
   }
 }
 
@@ -107,6 +110,7 @@
 
   &-title {
     font-size: 14px;
+
     color: #8c8c8c;
   }
 

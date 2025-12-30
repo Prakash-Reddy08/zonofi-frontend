@@ -80,9 +80,9 @@ export const useTurnoverPendingInvoices = () => {
       query: {
         turnoverinvoice: {
           id: true,
+          invoice_number: true,
           turnoverinvoice_lines: {
             id: true,
-            invoice_number: true,
           },
           ...(searchText
             ? {

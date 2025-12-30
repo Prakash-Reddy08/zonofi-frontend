@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Hoverable, SHARED_SVGS } from '@zonofi/shared';
 import {
@@ -12,9 +12,12 @@ import { SchemeSlabsSection } from './components/scheme-slabs-section';
 import { SchemeAttachmentsSection } from './components/scheme-attachments-section';
 import './create-turnover-scheme-screen.scss';
 import dayjs from 'dayjs';
+import { useCreateTurnoverSchemeMutation } from '@zonofi/graph-ql-store';
+import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
 export const CreateTurnoverSchemeScreen: React.FC = () => {
   const navigate = useNavigate();
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [schemeData, setSchemeData] = useState({
     schemeName: '',
     schemeCode: '',
@@ -33,10 +36,27 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   const slabsRef = useRef<{ getSlabs: () => any[] }>(null);
   const attachmentsRef = useRef<{ getAttachments: () => any[] }>(null);
 
+  // GraphQL mutation hook
+  const [createTurnoverScheme, { isLoading, isSuccess, isError, error }] =
+    useCreateTurnoverSchemeMutation();
+
   // Callback to notify parent when child components change
   const handleChildComponentChange = useCallback(() => {
     setChildComponentsVersion((prev) => prev + 1);
   }, []);
+
+  // Handle success/error states
+  useEffect(() => {
+    if (isSuccess) {
+      console.log('✅ Scheme created successfully!');
+      // Navigate back or show success message
+      navigate(-1);
+    }
+    if (isError) {
+      console.error('❌ Failed to create scheme:', error);
+      // You can add toast notification here
+    }
+  }, [isSuccess, isError, error, navigate]);
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -220,64 +240,100 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     return true;
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     // Collect all form data
     const rulesState = rulesRef.current?.getRulesState();
     const slabs = slabsRef.current?.getSlabs() || [];
     const attachments = attachmentsRef.current?.getAttachments() || [];
 
-    // Build the payload
+    // Build the scheme_rule from rules state
+    const schemeRule = {
+      ruleGroups:
+        rulesState?.ruleGroups?.map((group: any) => ({
+          name: group.name,
+          groupOperator: group.groupOperator,
+          rules: group.rules.map((rule: any) => {
+            const ruleData: any = {
+              ruleType: rule.ruleType,
+            };
+
+            if (rule.ruleType === 'Categories' && rule.selectedCategories) {
+              ruleData.categoryIds = rule.selectedCategories;
+            } else if (
+              rule.ruleType === 'Customer Segments' &&
+              rule.selectedSegments
+            ) {
+              ruleData.segmentIds = rule.selectedSegments;
+            } else if (
+              rule.ruleType === 'Product/SKU' &&
+              rule.selectedProducts
+            ) {
+              ruleData.productVariantIds = rule.selectedProducts;
+            }
+
+            return ruleData;
+          }),
+        })) || [],
+      groupOperators: rulesState?.groupOperators || [],
+    };
+
+    // Format dates to YYYY-MM-DD
+    const formatDate = (date: string) => {
+      if (!date) return undefined;
+      return dayjs(date).format('YYYY-MM-DD');
+    };
+
+    // Build slabs for the API
+    const formattedSlabs = slabs
+      .filter((slab: any) => slab.amount && slab.reward)
+      .map((slab: any) => ({
+        value: parseFloat(slab.amount) || 0,
+        reward: parseFloat(slab.reward) || 0,
+      }));
+
+    // Build the payload for API
     const payload = {
       schemeName: schemeData.schemeName,
       schemeCode: schemeData.schemeCode,
       description: schemeData.description,
       fromDate: schemeData.fromDate,
       toDate: schemeData.toDate,
-      rules: {
-        ruleGroups:
-          rulesState?.ruleGroups?.map((group: any) => ({
-            name: group.name,
-            groupOperator: group.groupOperator,
-            rules: group.rules.map((rule: any) => {
-              const ruleData: any = {
-                ruleType: rule.ruleType,
-              };
-
-              if (rule.ruleType === 'Categories' && rule.selectedCategories) {
-                ruleData.categoryIds = rule.selectedCategories;
-              } else if (
-                rule.ruleType === 'Customer Segments' &&
-                rule.selectedSegments
-              ) {
-                ruleData.segmentIds = rule.selectedSegments;
-              } else if (
-                rule.ruleType === 'Product/SKU' &&
-                rule.selectedProducts
-              ) {
-                ruleData.productVariantIds = rule.selectedProducts;
-              }
-
-              return ruleData;
-            }),
-          })) || [],
-        groupOperators: rulesState?.groupOperators || [],
-      },
-      slabs: slabs
-        .filter((slab: any) => slab.amount && slab.reward)
-        .map((slab: any) => ({
-          amount: parseFloat(slab.amount) || 0,
-          reward: slab.reward,
-          rewardType: slab.rewardType || '',
-        })),
+      rules: schemeRule,
+      slabs: formattedSlabs,
       attachments: attachments.map((attachment: any) => ({
         fileName: attachment.name,
         fileType: attachment.type,
-        // Note: File objects can't be serialized in JSON, so we just include metadata
       })),
     };
 
+    // Set for JSON view (optional - for debugging)
     setJsonPayload(payload);
-    setShowJsonView(true);
+
+    // Call the GraphQL API
+    console.log('🚀 Creating turnover scheme with payload:', payload);
+
+    try {
+      await createTurnoverScheme({
+        sellerWorkspaceId: workspaceId,
+        input: {
+          code: schemeData.schemeCode,
+          name: schemeData.schemeName,
+          description: schemeData.description || undefined,
+          start_date: formatDate(schemeData.fromDate) || '',
+          end_date: formatDate(schemeData.toDate),
+          group_operator: rulesState?.groupOperators?.[0] || 'AND',
+          workspace_id: workspaceId,
+          scheme_rule: schemeRule,
+          slabs: formattedSlabs,
+        },
+      }).unwrap();
+
+      console.log('✅ Scheme created successfully!');
+    } catch (err) {
+      console.error('❌ Failed to create scheme:', err);
+      // Optionally show JSON view on error for debugging
+      setShowJsonView(true);
+    }
   };
 
   const handleChange = (key: string, value: string) => {
@@ -315,17 +371,17 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         <div className="create-turnover-scheme-header-right">
           <DualButton
             secondary={{
-              text: 'Save',
+              text: isLoading ? 'Saving...' : 'Save',
               onClick: handleSave,
               styles: {
                 padding: '12px 32px',
                 width: 194,
-                backgroundColor: '#32A7E8',
+                backgroundColor: isLoading ? '#87CEEB' : '#32A7E8',
                 color: '#fff',
               },
               font: 'semibold',
               borderRadius: '4px',
-              disabled: !isFormValid(),
+              disabled: !isFormValid() || isLoading,
             }}
             primary={{
               text: 'Cancel',

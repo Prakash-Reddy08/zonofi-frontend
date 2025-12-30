@@ -28,12 +28,14 @@ const Header = (props: HeaderProps) => {
           style={{
             ...theme.fontConfig.semiBold,
             fontSize: '16px',
-            color: '#1D1D22',
+            color: '#000',
+            fontWeight: 500,
           }}
         >
-          {dispatchNoteDetails.awbLrDocketNumber}
+          {/* {dispatchNoteDetails.awbLrDocketNumber} */}
+          Dispatch Details
         </span>
-        <GetStatus
+        {/* <GetStatus
           text={dispatchNoteDetails.status}
           bgColor={
             getColor(dispatchNoteDetails.status.toLocaleUpperCase()).bgColor
@@ -41,15 +43,15 @@ const Header = (props: HeaderProps) => {
           fontColor={
             getColor(dispatchNoteDetails.status.toLocaleUpperCase()).fontColor
           }
-        />
+        /> */}
       </div>
       <div>
         <img
           alt="cross-icon"
-          src={SHARED_SVGS.CrossIcon}
+          src={SHARED_SVGS.CloseIconNew}
           onClick={() => props.onClose()}
-          width="24px"
-          height="24px"
+          width="20px"
+          height="20px"
           style={{
             cursor: 'pointer',
           }}
