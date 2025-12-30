@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PaginationMeta } from '../types';
 import { uniqBy } from 'lodash';
 import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
@@ -41,62 +41,52 @@ export const useLoadAllApiData = <T>({
   const [versionNo, setVersionNo] = useState<string | undefined>(uuidv4());
   const [completed, setCompleted] = useState<boolean>(false);
 
-  const combinedDeps = useMemo(
-    () => [sellerWorkspaceId, ...dependencies],
-    [sellerWorkspaceId, ...dependencies]
-  );
+  const combinedDeps = [sellerWorkspaceId, ...dependencies];
 
   useEffect(() => {
     resetAll();
   }, [...combinedDeps]);
 
   useEffect(() => {
-    if (searchText && searchText.trim().length > 0) return;
-    // setIsPageLoading(true);
+    setIsPageLoading(true);
     fetchDataApiCall({ pageNo, maxPageSize });
-  }, [pageNo, versionNo, searchText]);
+  }, [pageNo, versionNo]);
 
   useEffect(() => {
-    if (isLoading || isError) {
+    if (!isLoading && !isError && apiResponseData) {
+      setData((prevData) => {
+        const merged =
+          pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
+
+        if (
+          paginationMeta &&
+          paginationMeta.totalCount &&
+          merged.length === paginationMeta.totalCount
+        ) {
+          setCompleted(true);
+        }
+
+        return uniqBy(merged, uniqueKey as string);
+      });
+
+      if (
+        paginationMeta &&
+        paginationMeta?.endRecord < paginationMeta.totalCount
+      ) {
+        setPageNo((prev) => prev + 1);
+      }
+
       setIsPageLoading(false);
-      return;
-    }
-
-    if (!apiResponseData || apiResponseData.length === 0) {
+    } else if (isError) {
       setIsPageLoading(false);
-      return;
     }
+  }, [apiResponseData, isLoading, isError, versionNo]);
 
-    setData((prevData) => {
-      const merged =
-        pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
-
-      return uniqBy(merged, uniqueKey as string);
-    });
-
-    const isSearching = Boolean(searchText && searchText.trim().length > 0);
-
-    // Only auto-paginate when NOT searching and more data exists
-    if (
-      !isSearching &&
-      !completed &&
-      paginationMeta &&
-      paginationMeta.endRecord < paginationMeta.totalCount
-    ) {
-      setPageNo((prev) => prev + 1);
-    } else {
+  useEffect(() => {
+    if (searchText && searchedData) {
       setCompleted(true);
     }
-
-    setIsPageLoading(false);
-  }, [
-    apiResponseData,
-    isLoading,
-    isError,
-    paginationMeta,
-    searchText,
-    completed,
-  ]);
+  }, [searchText]);
 
   const resetAll = () => {
     setVersionNo(uuidv4());
@@ -117,12 +107,9 @@ export const useLoadAllApiData = <T>({
     filters,
   });
 
-  const memoizedFilteredData = useMemo(() => filteredData, [filteredData]);
-  const memoizedRawData = useMemo(() => data, [data]);
-
   return {
-    data: memoizedFilteredData,
-    raw: memoizedRawData,
+    data: filteredData,
+    raw: data,
     isPageLoading,
     resetAll,
     completed,

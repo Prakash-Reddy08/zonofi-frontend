@@ -1,0 +1,11 @@
+.invoice-status-chip {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 16px;
+
+  &.pending-chip {
+    background-color: #ffebc2;
+    color: #734d00;
+  }
+}
