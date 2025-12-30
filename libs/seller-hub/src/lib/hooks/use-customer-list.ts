@@ -122,19 +122,29 @@ export const useCustomerList = () => {
 
   useEffect(() => {
     if (sellerWorkspaceId && appType === APP_TYPE.FIELDS_OPS) {
-      Promise.all([
+      Promise.allSettled([
         fetchCFAsList({ workspaceId: sellerWorkspaceId }).unwrap(),
         fetchDivisionsAPI({ workspaceId: sellerWorkspaceId }).unwrap(),
         getBeatPlanInfoApi({ sellerWorkspaceId }).unwrap(),
         getCustomerFiltersApi({ sellerWorkspaceId }),
-      ]).then(([cfasData, divisionsData, beatPlanData]) => {
-        dispatch(updateHasDefaultCfas(cfasData.cfas.some((c) => c.isDefault)));
-        dispatch(
-          updateHasDefaultDivisions(
-            divisionsData.divisions.some((d) => d.isDefault)
-          )
-        );
-        dispatch(updateNonPeriodicBeatPlanInfo(beatPlanData));
+      ]).then((results) => {
+        const [cfasResult, divisionsResult, beatPlanResult] = results;
+
+        if (cfasResult.status === 'fulfilled') {
+          dispatch(
+            updateHasDefaultCfas(cfasResult.value.cfas.some((c) => c.isDefault))
+          );
+        }
+        if (divisionsResult.status === 'fulfilled') {
+          dispatch(
+            updateHasDefaultDivisions(
+              divisionsResult.value.divisions.some((d) => d.isDefault)
+            )
+          );
+        }
+        if (beatPlanResult.status === 'fulfilled') {
+          dispatch(updateNonPeriodicBeatPlanInfo(beatPlanResult.value));
+        }
       });
     }
   }, [sellerWorkspaceId, appType]);
