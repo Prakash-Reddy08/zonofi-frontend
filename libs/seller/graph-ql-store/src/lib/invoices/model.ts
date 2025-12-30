@@ -1,26 +1,33 @@
-import type {
-  query_root,
-  query_rootGenqlSelection,
-  QueryResult,
-} from '../graphql-generated';
-
+import type { query_rootGenqlSelection } from '../graphql-generated';
 export interface TurnoverInvoicesRequest {
   sellerWorkspaceId: string;
   query: query_rootGenqlSelection;
 }
-
-export type TurnoverInvoicesResponse = QueryResult<{
-  turnoverinvoice: {
-    id: true;
-    invoice_number: true;
-    invoice_amount: true;
-    submittedby: true;
-    turnoverinvoice_lines: {
-      id: true;
-      invoice_number: true;
-      product_name: true;
-      quantity: true;
-      totalamount: true;
-    };
+export interface Turnoverinvoice {
+  buyername: string;
+  cfa: string;
+  created_at: string;
+  customerId: string;
+  id: string;
+  invoice_amount: number;
+  invoice_date: string;
+  invoice_number: string;
+  sellername: string;
+  status: string;
+  submittedby: string;
+  turnoverinvoice_lines_aggregate?: {
+    aggregate?: {
+      count: number;
+    } | null;
   };
-}>;
+  updated_at: string;
+}
+
+export type TurnoverInvoicesResponse = {
+  turnoverinvoice: Turnoverinvoice[];
+  turnoverinvoice_aggregate?: {
+    aggregate?: {
+      count: number;
+    } | null;
+  };
+};
