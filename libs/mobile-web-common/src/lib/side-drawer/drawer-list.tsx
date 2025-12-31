@@ -14,8 +14,13 @@ export const DrawerList: React.FC<DrawerListProps> = ({
 }) => {
   return (
     <div className="side-drawer-list">
-      {items.map((item) => (
-        <DrawerItem {...item} onPress={onItemPress} onClose={onClose} />
+      {items.map((item, index) => (
+        <DrawerItem
+          key={index}
+          {...item}
+          onPress={onItemPress}
+          onClose={onClose}
+        />
       ))}
     </div>
   );
