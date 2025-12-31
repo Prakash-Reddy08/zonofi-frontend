@@ -29,6 +29,10 @@ import {
   getUserData,
   updatePeriodicBeatPlanInfo,
   BeatPlanTypeEnum,
+  getHasDefaultCfas,
+  getHasDefaultDivision,
+  removeSearchKey,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty, isNull, isUndefined } from 'lodash';
 import { usePaginatedList } from './use-paginated-list';
@@ -111,6 +115,8 @@ export const useCustomerList = () => {
     shallowEqual
   );
   const { filters } = useAppSelector(getFilterByRoute(FilterRoute.Customer));
+  const hasDefaultCfas = useAppSelector(getHasDefaultCfas);
+  const hasDefaultDivisons = useAppSelector(getHasDefaultDivision);
 
   const [fetchCFAsList] = useLazyGetCfaListQuery();
   const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
@@ -242,6 +248,27 @@ export const useCustomerList = () => {
     }
   };
 
+  const onAddRoutePress = () => {
+    const customer = customerData?.[0];
+    if (!customer) return;
+
+    dispatch(
+      updateExtraDetails({
+        customerId: customer?.id || '',
+        customerName: customer?.name || '',
+        companyName: customer?.companyName || '',
+        mobile: customer?.mobile || customer?.telephone || '',
+      })
+    );
+    dispatch(removeSearchKey());
+    setShowSearch(false);
+    if (!hasDefaultCfas || !hasDefaultDivisons) {
+      navigate(FIELD_OPS_ROUTES.ADD_CFA);
+      return;
+    }
+    navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
+  };
+
   return {
     customerData,
     lastItemRef,
@@ -257,5 +284,6 @@ export const useCustomerList = () => {
     onAddCustomerPress,
     showSearch,
     setShowSearch,
+    onAddRoutePress,
   };
 };

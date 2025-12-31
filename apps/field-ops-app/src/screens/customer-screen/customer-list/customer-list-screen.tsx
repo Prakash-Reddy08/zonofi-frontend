@@ -34,13 +34,20 @@ export const CustomerListScreen: React.FC = () => {
     onAddCustomerPress,
     showSearch,
     setShowSearch,
+    onAddRoutePress,
   } = useCustomerList();
 
-  const AddCustomerButton = () => (
+  const AddActionButton = ({
+    label,
+    onPress,
+  }: {
+    label: string;
+    onPress: () => void;
+  }) => (
     <div className="customer-bottom-view">
-      <TouchableOpacity className="add-view" onPress={onAddCustomerPress}>
+      <TouchableOpacity className="add-view" onPress={onPress}>
         <img src={SVGS.AddCircle} />
-        <div className="add-view__text font-semibold">{'Add Customer'}</div>
+        <div className="add-view__text font-semibold">{label}</div>
       </TouchableOpacity>
     </div>
   );
@@ -100,7 +107,10 @@ export const CustomerListScreen: React.FC = () => {
                     {'No results that match your search'}
                   </div>
                 </>
-                <AddCustomerButton />
+                <AddActionButton
+                  label="Add Customer"
+                  onPress={onAddCustomerPress}
+                />
               </div>
             </>
           ) : (
@@ -132,7 +142,20 @@ export const CustomerListScreen: React.FC = () => {
                 {isEndOfList && <EndListView />}
               </div>
 
-              {isEndOfList && showSearch && searchKey && <AddCustomerButton />}
+              {isEndOfList &&
+              showSearch &&
+              searchKey &&
+              customerData?.length === 1 ? (
+                <AddActionButton
+                  label="Assign Routes"
+                  onPress={onAddRoutePress}
+                />
+              ) : (
+                <AddActionButton
+                  label="Add Customer"
+                  onPress={onAddCustomerPress}
+                />
+              )}
             </>
           )}
         </div>
@@ -140,7 +163,7 @@ export const CustomerListScreen: React.FC = () => {
       <AddCustomerModalGroup ref={addCustomerModalGroupRef} />
       {!showSearch && (
         <div className="customer-floating-view">
-          <AddCustomerButton />
+          <AddActionButton label="Add Customer" onPress={onAddCustomerPress} />
         </div>
       )}
     </>
