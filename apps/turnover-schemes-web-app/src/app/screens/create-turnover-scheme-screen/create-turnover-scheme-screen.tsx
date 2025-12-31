@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Hoverable, SHARED_SVGS } from '@zonofi/shared';
 import {
   DualButton,
@@ -12,12 +12,35 @@ import { SchemeSlabsSection } from './components/scheme-slabs-section';
 import { SchemeAttachmentsSection } from './components/scheme-attachments-section';
 import './create-turnover-scheme-screen.scss';
 import dayjs from 'dayjs';
-import { useCreateTurnoverSchemeMutation } from '@zonofi/graph-ql-store';
-import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  useCreateTurnoverSchemeMutation,
+  useUpdateTurnoverSchemeMutation,
+  useLazyGetTurnoverSchemeByIdQuery,
+} from '@zonofi/graph-ql-store';
+import {
+  useAppSelector,
+  getWorkspaceId,
+  dispatch,
+  updateActionToastData,
+  updateActionToastDataVisibility,
+  getActionToastData,
+  MultiToastType,
+} from '@zonofi/seller-rtk-store';
+import { MultiToast } from '@zonofi/seller-design-system';
 
 export const CreateTurnoverSchemeScreen: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const actionToastData = useAppSelector(getActionToastData);
+
+  // Edit and clone mode detection
+  const editSchemeId = searchParams.get('edit');
+  const cloneSchemeId = searchParams.get('clone');
+  const isEditMode = !!editSchemeId;
+  const isCloneMode = !!cloneSchemeId;
+  const schemeIdToLoad = editSchemeId || cloneSchemeId;
+
   const [schemeData, setSchemeData] = useState({
     schemeName: '',
     schemeCode: '',
@@ -29,6 +52,11 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   const [showJsonView, setShowJsonView] = useState(false);
   const [jsonPayload, setJsonPayload] = useState<any>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
+
+  // Initial data for child components (used in edit mode)
+  const [initialRulesData, setInitialRulesData] = useState<any>(null);
+  const [initialSlabsData, setInitialSlabsData] = useState<any[]>([]);
 
   // State to force re-render when child components change
   const [childComponentsVersion, setChildComponentsVersion] = useState(0);
@@ -38,27 +66,83 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   const slabsRef = useRef<{ getSlabs: () => any[] }>(null);
   const attachmentsRef = useRef<{ getAttachments: () => any[] }>(null);
 
-  // GraphQL mutation hook
-  const [createTurnoverScheme, { isLoading, isSuccess, isError, error }] =
+  // GraphQL mutation hooks
+  const [createTurnoverScheme, { isLoading: isCreating }] =
     useCreateTurnoverSchemeMutation();
+  const [updateTurnoverScheme, { isLoading: isUpdating }] =
+    useUpdateTurnoverSchemeMutation();
+  const [
+    fetchSchemeById,
+    { data: schemeDetails, isLoading: isFetchingScheme },
+  ] = useLazyGetTurnoverSchemeByIdQuery();
+
+  const isLoading = isCreating || isUpdating;
+
+  // Fetch scheme details when in edit or clone mode
+  useEffect(() => {
+    if ((isEditMode || isCloneMode) && schemeIdToLoad && workspaceId) {
+      fetchSchemeById({
+        sellerWorkspaceId: workspaceId,
+        schemeId: schemeIdToLoad,
+      });
+    }
+  }, [isEditMode, isCloneMode, schemeIdToLoad, workspaceId, fetchSchemeById]);
+
+  // Populate form with fetched scheme data
+  useEffect(() => {
+    if (schemeDetails && (isEditMode || isCloneMode) && !isDataLoaded) {
+      // Set basic scheme data
+      // For clone mode, append " (Copy)" to the name and generate a new code
+      const schemeName = isCloneMode
+        ? `${schemeDetails.name || ''} (Copy)`
+        : schemeDetails.name || '';
+      const schemeCode = isCloneMode
+        ? `${schemeDetails.code || ''}_COPY_${Date.now()}`
+        : schemeDetails.code || '';
+
+      setSchemeData({
+        schemeName,
+        schemeCode,
+        description: schemeDetails.description || '',
+        fromDate: schemeDetails.start_date
+          ? dayjs(schemeDetails.start_date).format('YYYY-MM-DD')
+          : '',
+        toDate: schemeDetails.end_date
+          ? dayjs(schemeDetails.end_date).format('YYYY-MM-DD')
+          : '',
+        sortOrder: schemeDetails.sort_order?.toString() || '',
+      });
+
+      // Set initial rules data from scheme_rule
+      if (schemeDetails.scheme_rule) {
+        setInitialRulesData(schemeDetails.scheme_rule);
+      }
+
+      // Set initial slabs data
+      if (
+        schemeDetails.turnover_scheme_slabs &&
+        schemeDetails.turnover_scheme_slabs.length > 0
+      ) {
+        const formattedSlabs = schemeDetails.turnover_scheme_slabs.map(
+          (slab, index) => ({
+            id: slab.id || String(index + 1),
+            amount: slab.value?.toString() || '',
+            reward: slab.reward?.toString() || '',
+            rewardType: '',
+            isRewardDropdownOpen: false,
+          })
+        );
+        setInitialSlabsData(formattedSlabs);
+      }
+
+      setIsDataLoaded(true);
+    }
+  }, [schemeDetails, isEditMode, isDataLoaded]);
 
   // Callback to notify parent when child components change
   const handleChildComponentChange = useCallback(() => {
     setChildComponentsVersion((prev) => prev + 1);
   }, []);
-
-  // Handle success/error states
-  useEffect(() => {
-    if (isSuccess) {
-      console.log('✅ Scheme created successfully!');
-      // Navigate back or show success message
-      navigate(-1);
-    }
-    if (isError) {
-      console.error('❌ Failed to create scheme:', error);
-      // You can add toast notification here
-    }
-  }, [isSuccess, isError, error, navigate]);
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -163,6 +247,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             selectedCategories: rule.selectedCategories,
             selectedSegments: rule.selectedSegments,
             selectedProducts: rule.selectedProducts,
+            repeatFrequency: rule.repeatFrequency,
           });
 
           let ruleValid = false;
@@ -178,6 +263,13 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             ruleValid =
               rule.selectedProducts && rule.selectedProducts.length > 0;
             console.log(`      Products rule valid:`, ruleValid);
+          } else if (rule.ruleType === 'Repeat Frequency') {
+            ruleValid =
+              rule.repeatFrequency &&
+              String(rule.repeatFrequency).trim() !== '' &&
+              !isNaN(Number(rule.repeatFrequency)) &&
+              Number(rule.repeatFrequency) > 0;
+            console.log(`      Repeat Frequency rule valid:`, ruleValid);
           } else {
             console.log(`      Unknown rule type:`, rule.ruleType);
           }
@@ -274,6 +366,11 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
               rule.selectedProducts
             ) {
               ruleData.productVariantIds = rule.selectedProducts;
+            } else if (
+              rule.ruleType === 'Repeat Frequency' &&
+              rule.repeatFrequency
+            ) {
+              ruleData.repeatFrequency = rule.repeatFrequency;
             }
 
             return ruleData;
@@ -316,37 +413,118 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     setJsonPayload(payload);
 
     // Call the GraphQL API
-    console.log('🚀 Creating turnover scheme with payload:', payload);
+    const actionText = isEditMode
+      ? 'Updating'
+      : isCloneMode
+        ? 'Cloning'
+        : 'Creating';
+    console.log(`🚀 ${actionText} turnover scheme with payload:`, payload);
 
     try {
-      await createTurnoverScheme({
-        sellerWorkspaceId: workspaceId,
-        input: {
-          code: schemeData.schemeCode,
-          name: schemeData.schemeName,
-          description: schemeData.description || undefined,
-          start_date: formatDate(schemeData.fromDate) || '',
-          end_date: formatDate(schemeData.toDate),
-          group_operator: rulesState?.groupOperators?.[0] || 'AND',
-          workspace_id: workspaceId,
-          scheme_rule: schemeRule,
-          slabs: formattedSlabs,
-          sort_order: schemeData.sortOrder
-            ? parseInt(schemeData.sortOrder, 10)
-            : undefined,
-        },
-      }).unwrap();
+      if (isEditMode && editSchemeId && !isCloneMode) {
+        // Update existing scheme
+        await updateTurnoverScheme({
+          sellerWorkspaceId: workspaceId,
+          input: {
+            id: editSchemeId,
+            code: schemeData.schemeCode,
+            name: schemeData.schemeName,
+            description: schemeData.description || undefined,
+            start_date: formatDate(schemeData.fromDate) || '',
+            end_date: formatDate(schemeData.toDate),
+            group_operator: rulesState?.groupOperators?.[0] || 'AND',
+            scheme_rule: schemeRule,
+          },
+        }).unwrap();
 
-      console.log('✅ Scheme created successfully!');
+        console.log('✅ Scheme updated successfully!');
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Success',
+            description: 'Scheme updated successfully',
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      } else {
+        // Create new scheme
+        await createTurnoverScheme({
+          sellerWorkspaceId: workspaceId,
+          input: {
+            code: schemeData.schemeCode,
+            name: schemeData.schemeName,
+            description: schemeData.description || undefined,
+            start_date: formatDate(schemeData.fromDate) || '',
+            end_date: formatDate(schemeData.toDate),
+            group_operator: rulesState?.groupOperators?.[0] || 'AND',
+            workspace_id: workspaceId,
+            scheme_rule: schemeRule,
+            slabs: formattedSlabs,
+            sort_order: schemeData.sortOrder
+              ? parseInt(schemeData.sortOrder, 10)
+              : undefined,
+          },
+        }).unwrap();
+
+        console.log('✅ Scheme created successfully!');
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Success',
+            description: 'Scheme created successfully',
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }
+
+      // Auto-hide toast after 3 seconds
+      setTimeout(() => {
+        dispatch(
+          updateActionToastData({
+            visibility: false,
+            title: '',
+            description: '',
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }, 3000);
+
+      // Navigate back
+      navigate(-1);
     } catch (err: any) {
-      console.error('❌ Failed to create scheme:', err);
+      const errorAction = isEditMode
+        ? 'update'
+        : isCloneMode
+          ? 'clone'
+          : 'create';
+      console.error(`❌ Failed to ${errorAction} scheme:`, err);
       // Extract error message
       const message =
         err?.data?.message ||
         err?.message ||
         err?.error ||
-        'Failed to create scheme. Please try again.';
+        `Failed to ${errorAction} scheme. Please try again.`;
       setErrorMessage(message);
+      // Show error toast
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: message,
+          type: MultiToastType.ERROR,
+        })
+      );
+      // Auto-hide toast after 3 seconds
+      setTimeout(() => {
+        dispatch(
+          updateActionToastData({
+            visibility: false,
+            title: '',
+            description: '',
+            type: MultiToastType.ERROR,
+          })
+        );
+      }, 3000);
     }
   };
 
@@ -377,7 +555,13 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             )}
           </Hoverable>
           <GetString
-            text="Create Scheme"
+            text={
+              isEditMode
+                ? 'Edit Scheme'
+                : isCloneMode
+                  ? 'Clone Scheme'
+                  : 'Create Scheme'
+            }
             fontSize="16px"
             fontStyle="semibold"
           />
@@ -452,8 +636,46 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         </div>
       )}
 
+      {/* Loading State for Edit/Clone Mode */}
+      {isFetchingScheme && (isEditMode || isCloneMode) && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '40px',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          <div
+            style={{
+              width: '40px',
+              height: '40px',
+              border: '4px solid #f3f3f3',
+              borderTop: '4px solid #32A7E8',
+              borderRadius: '50%',
+              animation: 'spin 1s linear infinite',
+            }}
+          />
+          <GetString
+            text="Loading scheme details..."
+            fontSize="14px"
+            fontColor="#8C8C8C"
+          />
+          <style>
+            {`
+              @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+              }
+            `}
+          </style>
+        </div>
+      )}
+
       {/* Content */}
-      {showJsonView ? (
+      {!isFetchingScheme && showJsonView && (
         <div className="create-turnover-scheme-content">
           <div className="json-view-container">
             <div className="json-view-header">
@@ -473,7 +695,9 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             </pre>
           </div>
         </div>
-      ) : (
+      )}
+
+      {!isFetchingScheme && !showJsonView && (
         <div className="create-turnover-scheme-content">
           {/* Scheme Details Card */}
           <div className="scheme-details-card">
@@ -633,12 +857,14 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           <SchemeRulesSection
             ref={rulesRef}
             onChange={handleChildComponentChange}
+            initialData={initialRulesData}
           />
 
           {/* Scheme Slabs Card */}
           <SchemeSlabsSection
             ref={slabsRef}
             onChange={handleChildComponentChange}
+            initialSlabs={initialSlabsData}
           />
 
           {/* Scheme Attachments Card */}
@@ -647,6 +873,22 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             onChange={handleChildComponentChange}
           />
         </div>
+      )}
+
+      {/* Toast Notification */}
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
       )}
     </div>
   );

@@ -68,13 +68,15 @@ export interface SchemeSlabsSectionRef {
 
 export interface SchemeSlabsSectionProps {
   onChange?: () => void;
+  initialSlabs?: Slab[];
 }
 
 export const SchemeSlabsSection = forwardRef<
   SchemeSlabsSectionRef,
   SchemeSlabsSectionProps
 >((props, ref) => {
-  const { onChange } = props;
+  const { onChange, initialSlabs } = props;
+  const [isInitialized, setIsInitialized] = useState(false);
   const [slabs, setSlabs] = useState<Slab[]>([
     {
       id: '1',
@@ -84,6 +86,14 @@ export const SchemeSlabsSection = forwardRef<
       isRewardDropdownOpen: false,
     },
   ]);
+
+  // Initialize with initial slabs when editing
+  useEffect(() => {
+    if (initialSlabs && initialSlabs.length > 0 && !isInitialized) {
+      setSlabs(initialSlabs);
+      setIsInitialized(true);
+    }
+  }, [initialSlabs, isInitialized]);
   const dropdownRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [dropdownPositions, setDropdownPositions] = useState<{
     [key: string]: { top: number; left: number; width: number };

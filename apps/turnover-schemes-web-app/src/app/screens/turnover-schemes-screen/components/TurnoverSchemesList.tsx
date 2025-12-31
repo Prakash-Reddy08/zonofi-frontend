@@ -1,4 +1,10 @@
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, {
+  useContext,
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+} from 'react';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
@@ -17,13 +23,29 @@ import Icon from 'react-native-easy-icon';
 import { TurnoverChipFilters } from '@zonofi/commerce-schemes-stack';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { ZoButton } from '@zonofi/zo-components';
+import { KebabMenu } from '@zonofi/zo-components';
 import { PRINCIPAL_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
 import {
   useLazyGetTurnoverSchemesQuery,
   TurnoverSchemeData,
+  useDeleteTurnoverSchemeMutation,
 } from '@zonofi/graph-ql-store';
-import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getWorkspaceId,
+  getAppliedFilters,
+  getSearchKey,
+  ListInputItemOptions,
+  getSelectedFilterIds,
+  SiftScreenEnum,
+  dispatch,
+  updateActionToastData,
+  updateActionToastDataVisibility,
+  getActionToastData,
+  MultiToastType,
+} from '@zonofi/seller-rtk-store';
+import { Dialog, Button } from '@mui/material';
+import { MultiToast } from '@zonofi/seller-design-system';
 
 type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
 
@@ -39,6 +61,7 @@ interface TurnoverScheme {
   startDate: string;
   endDate: string;
   status: string;
+  validityDays: number | null;
   customers: number;
   totalInvoices: number;
   invoicesAmount: number;
@@ -51,13 +74,25 @@ const getSchemeStatus = (
   startDate: string,
   endDate?: string | null
 ): string => {
-  const now = moment();
-  const start = moment(startDate);
-  const end = endDate ? moment(endDate) : null;
+  const now = moment().startOf('day');
+  const start = moment(startDate).startOf('day');
+  const end = endDate ? moment(endDate).endOf('day') : null;
 
   if (start.isAfter(now)) return 'Upcoming';
-  if (end && end.isBefore(now)) return 'Expired';
+  // Only mark as expired if the end date has completely passed (after end of day)
+  if (end && end.isBefore(moment())) return 'Expired';
   return 'Active';
+};
+
+// Helper to calculate days between two dates
+const calculateValidityDays = (
+  startDate: string,
+  endDate?: string | null
+): number | null => {
+  if (!endDate) return null;
+  const start = moment(startDate).startOf('day');
+  const end = moment(endDate).startOf('day');
+  return end.diff(start, 'days') + 1; // Include both start and end days
 };
 
 // Transform API data to component format
@@ -73,6 +108,7 @@ const transformSchemeData = (
       ? moment(scheme.end_date).format('DD/MM/YYYY')
       : '-',
     status: getSchemeStatus(scheme.start_date, scheme.end_date),
+    validityDays: calculateValidityDays(scheme.start_date, scheme.end_date),
     // These fields need to come from aggregated data or related tables
     customers: 0,
     totalInvoices: 0,
@@ -129,30 +165,118 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const searchKey = useAppSelector(getSearchKey);
+  const actionToastData = useAppSelector(getActionToastData);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [popup, setPopup] = useState(false);
-  const [searchText, setSearchText] = useState('');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [schemeToDelete, setSchemeToDelete] = useState<TurnoverScheme | null>(
+    null
+  );
   const navigate = useNavigate();
 
-  // GraphQL API hook
+  // GraphQL API hooks
   const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
     useLazyGetTurnoverSchemesQuery();
+  const [deleteTurnoverScheme, { isLoading: isDeleting }] =
+    useDeleteTurnoverSchemeMutation();
 
-  // Fetch schemes on mount and when workspace changes
-  useEffect(() => {
-    if (workspaceId) {
+  // Get selected status filter
+  const getSelectedStatusFilter = useCallback(() => {
+    const selectedIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.schemeActiveStatus
+    );
+    return selectedIds;
+  }, [appliedFilters]);
+
+  // Build GraphQL where clause based on filters
+  const buildWhereClause = useCallback(() => {
+    const where: Record<string, any> = {
+      workspace_id: { _eq: workspaceId },
+    };
+
+    // Add search filter
+    if (searchKey && searchKey.trim()) {
+      where._or = [
+        { name: { _ilike: `%${searchKey.trim()}%` } },
+        { code: { _ilike: `%${searchKey.trim()}%` } },
+      ];
+    }
+
+    // Add status filter based on date logic
+    const selectedStatus = getSelectedStatusFilter();
+    if (selectedStatus.length > 0) {
+      const now = moment().format('YYYY-MM-DD');
+      const statusConditions: any[] = [];
+
+      selectedStatus.forEach((status) => {
+        if (status === 'ACTIVE') {
+          // Active: start_date <= now AND (end_date >= now OR end_date is null)
+          statusConditions.push({
+            _and: [
+              { start_date: { _lte: now } },
+              {
+                _or: [
+                  { end_date: { _gte: now } },
+                  { end_date: { _is_null: true } },
+                ],
+              },
+            ],
+          });
+        } else if (status === 'EXPIRED') {
+          // Expired: end_date < now
+          statusConditions.push({
+            end_date: { _lt: now },
+          });
+        } else if (status === 'COMING_SOON' || status === 'UPCOMING') {
+          // Upcoming: start_date > now
+          statusConditions.push({
+            start_date: { _gt: now },
+          });
+        }
+      });
+
+      if (statusConditions.length > 0) {
+        if (where._or) {
+          // If search is applied, combine with _and
+          where._and = [{ _or: where._or }, { _or: statusConditions }];
+          delete where._or;
+        } else {
+          where._or = statusConditions;
+        }
+      }
+    }
+
+    return where;
+  }, [workspaceId, searchKey, getSelectedStatusFilter]);
+
+  // Fetch schemes with pagination, search, and filters
+  const fetchSchemesData = useCallback(
+    (resetPage = false) => {
+      if (!workspaceId) return;
+
+      const currentPage = resetPage ? 1 : pageNo;
+      if (resetPage) {
+        setPageNo(1);
+      }
+
+      const offset = (currentPage - 1) * pageSize;
+      const whereClause = buildWhereClause();
+
       fetchSchemes({
         sellerWorkspaceId: workspaceId,
         query: {
           turnover_scheme: {
             __args: {
-              where: {
-                workspace_id: { _eq: workspaceId },
-              },
+              where: whereClause,
               order_by: [{ created_at: 'desc' }],
+              limit: pageSize,
+              offset: offset,
             },
             id: true,
             code: true,
@@ -173,9 +297,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           },
           turnover_scheme_aggregate: {
             __args: {
-              where: {
-                workspace_id: { _eq: workspaceId },
-              },
+              where: whereClause,
             },
             aggregate: {
               count: true,
@@ -183,8 +305,24 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           },
         },
       });
-    }
-  }, [workspaceId, fetchSchemes]);
+    },
+    [workspaceId, pageNo, pageSize, buildWhereClause, fetchSchemes]
+  );
+
+  // Fetch schemes on mount and when dependencies change
+  useEffect(() => {
+    fetchSchemesData();
+  }, [workspaceId, pageNo, pageSize]);
+
+  // Re-fetch when filters change
+  useEffect(() => {
+    fetchSchemesData(true);
+  }, [appliedFilters]);
+
+  // Re-fetch when search key changes (including when cleared)
+  useEffect(() => {
+    fetchSchemesData(true);
+  }, [searchKey, fetchSchemesData]);
 
   // Transform API data to display format
   const schemes = useMemo(() => {
@@ -217,6 +355,60 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     setSortDirection,
     SHARED_SVGS.SortIcon
   );
+
+  // Handle delete scheme
+  const handleDeleteClick = (scheme: TurnoverScheme) => {
+    setSchemeToDelete(scheme);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!schemeToDelete || !workspaceId) return;
+
+    try {
+      await deleteTurnoverScheme({
+        sellerWorkspaceId: workspaceId,
+        schemeId: schemeToDelete.id,
+      }).unwrap();
+
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          type: 'success' as MultiToastType,
+          title: 'Success',
+          description: 'Scheme deleted successfully',
+        })
+      );
+
+      setDeleteDialogOpen(false);
+      setSchemeToDelete(null);
+      // Refresh the list
+      fetchSchemesData(true);
+    } catch (error: any) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          type: 'error' as MultiToastType,
+          title: 'Error',
+          description: error?.data?.message || 'Failed to delete scheme',
+        })
+      );
+    }
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false);
+    setSchemeToDelete(null);
+  };
+
+  // Handle clone scheme
+  const handleCloneClick = (scheme: TurnoverScheme) => {
+    // Navigate to create screen with clone parameter
+    // The create screen will fetch the scheme details automatically
+    navigate(
+      `${CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME}?clone=${scheme.id}`
+    );
+  };
 
   const getRowCellDataMap = (data: TurnoverScheme[]) => {
     return data.map((item) => {
@@ -270,14 +462,20 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              to {item.endDate} (30 days)
+              to {item.endDate}
+              {item.validityDays !== null && ` (${item.validityDays} days)`}
             </div>
           </div>
         ),
         status: (
           <div
             style={{
-              backgroundColor: item.status === 'Active' ? '#D6F5E8' : '#FFE8E5',
+              backgroundColor:
+                item.status === 'Active'
+                  ? '#D6F5E8'
+                  : item.status === 'Upcoming'
+                    ? '#FFF3E0'
+                    : '#FFE8E5',
               paddingLeft: 8,
               paddingRight: 8,
               paddingTop: 4,
@@ -290,7 +488,12 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             <span
               style={{
                 fontSize: 14,
-                color: item.status === 'Active' ? '#2ABB7F' : '#DD360C',
+                color:
+                  item.status === 'Active'
+                    ? '#2ABB7F'
+                    : item.status === 'Upcoming'
+                      ? '#F57C00'
+                      : '#DD360C',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -355,10 +558,47 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         ),
         actions: (
           <div style={{ display: 'flex', flexDirection: 'row', gap: 8 }}>
-            <img
-              src={SHARED_SVGS.DotmenuIcon}
-              alt="actions"
-              style={{ cursor: 'pointer', width: 20, height: 20 }}
+            <KebabMenu
+              options={[
+                {
+                  text: 'View Details',
+                  icon: SHARED_SVGS.blackEyeSvg,
+                  onClick: () =>
+                    navigate(
+                      PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_DETAILS(
+                        item.id
+                      )
+                    ),
+                },
+                { isDivider: true },
+                {
+                  text: 'Edit Scheme',
+                  icon: SHARED_SVGS.EditIcon,
+                  onClick: () =>
+                    navigate(
+                      `${CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME}?edit=${item.id}`
+                    ),
+                },
+                {
+                  text: 'Clone Scheme',
+                  icon: SHARED_SVGS.CloneIcon,
+                  onClick: () => handleCloneClick(item),
+                },
+                { isDivider: true },
+                {
+                  text: 'Delete Scheme',
+                  icon: SHARED_SVGS.DeleteIcon,
+                  onClick: () => handleDeleteClick(item),
+                },
+              ]}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
             />
           </div>
         ),
@@ -424,6 +664,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               onFilterChange={onFilterChange}
             />,
           ]}
+          SiftScreenType={SiftScreenEnum.TURNOVER_SCHEMES}
           pagination={{
             startRecord: startRecord,
             endRecord: endRecord,
@@ -435,7 +676,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             setPageSize: setPageSize,
           }}
           filter={{
-            listInputItemOptions: [],
+            listInputItemOptions: [ListInputItemOptions.schemeActiveStatus],
             stringInputItemOptions: [],
           }}
           columnsFilter={{
@@ -443,13 +684,14 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             setColumns: () => {},
           }}
           search={{
-            handleKeyEnter: () => {},
+            handleKeyEnter: () => fetchSchemesData(true),
             renderSearchCard: () => null,
-            searchData: [],
+            searchData: schemes,
             showSearchCard: false,
-            isLoading: false,
+            isLoading: isLoading || isFetching,
             showEnterIcon: true,
             placeholderText: 'Search by Scheme Name, Scheme Code',
+            onCancelSearch: () => fetchSchemesData(true),
           }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
@@ -491,6 +733,99 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           />
         )}
       </div>
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={handleDeleteCancel}
+        PaperProps={{
+          sx: {
+            borderRadius: '8px',
+            padding: '24px',
+            minWidth: '400px',
+          },
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '18px',
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: theme.text.primary,
+            }}
+          >
+            Delete Scheme
+          </div>
+          <div
+            style={{
+              fontSize: '14px',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.secondary,
+            }}
+          >
+            Are you sure you want to delete{' '}
+            <span style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
+              {schemeToDelete?.schemeName}
+            </span>
+            ? This action cannot be undone.
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              marginTop: '8px',
+            }}
+          >
+            <Button
+              onClick={handleDeleteCancel}
+              disabled={isDeleting}
+              sx={{
+                textTransform: 'none',
+                color: theme.text.secondary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              variant="contained"
+              sx={{
+                textTransform: 'none',
+                backgroundColor: '#DD360C',
+                '&:hover': {
+                  backgroundColor: '#C02E0A',
+                },
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+      {/* Toast Notification */}
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </div>
   );
 };
