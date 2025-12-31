@@ -30,6 +30,7 @@ export interface CreateTurnoverSchemeInput {
   workspace_id: string;
   scheme_rule?: Record<string, any>;
   slabs: TurnoverSchemeSlabInput[];
+  sort_order?: number;
 }
 
 /**
@@ -111,6 +112,7 @@ export interface TurnoverSchemeData {
   group_operator?: string | null;
   workspace_id: string;
   scheme_rule?: Record<string, any> | null;
+  sort_order?: number | null;
   created_at?: string | null;
   updated_at?: string | null;
   turnover_scheme_slabs: TurnoverSchemeSlab[];
@@ -164,6 +166,7 @@ export const TURNOVER_SCHEME_FIELDS = {
   group_operator: true,
   workspace_id: true,
   scheme_rule: true,
+  sort_order: true,
   created_at: true,
   updated_at: true,
   turnover_scheme_slabs: {
