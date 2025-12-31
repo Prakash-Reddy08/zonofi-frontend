@@ -33,6 +33,7 @@ import {
   getHasDefaultDivision,
   removeSearchKey,
   updateExtraDetails,
+  getPeriodicBeatPlanInfo,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty, isNull, isUndefined } from 'lodash';
 import { usePaginatedList } from './use-paginated-list';
@@ -109,6 +110,7 @@ export const useCustomerList = () => {
   const { seller, waConfig } = inviteDetails || {};
   const clockInInfo = useAppSelector(getClockInInfo);
   const nonPeriodicBeatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const periodicBeatPlanInfo = useAppSelector(getPeriodicBeatPlanInfo);
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const appliedFilters = useAppSelector(
     getAppliedFilters(FilterRoute.Customer),
@@ -249,6 +251,7 @@ export const useCustomerList = () => {
   };
 
   const onAddRoutePress = () => {
+    const beatType = nonPeriodicBeatPlanInfo?.beatType ?? periodicBeatPlanInfo;
     const customer = customerData?.[0];
     if (!customer) return;
 
@@ -266,7 +269,11 @@ export const useCustomerList = () => {
       navigate(FIELD_OPS_ROUTES.ADD_CFA);
       return;
     }
-    navigate(FIELD_OPS_ROUTES.ASSIGN_ROUTES);
+    navigate(
+      beatType === BeatPlanTypeEnum.Routes
+        ? FIELD_OPS_ROUTES.ASSIGN_ROUTES
+        : FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN
+    );
   };
 
   return {
@@ -285,5 +292,6 @@ export const useCustomerList = () => {
     showSearch,
     setShowSearch,
     onAddRoutePress,
+    beatType: nonPeriodicBeatPlanInfo?.beatType ?? periodicBeatPlanInfo,
   };
 };

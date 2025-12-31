@@ -15,6 +15,7 @@ import {
 import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
+  BeatPlanTypeEnum,
   FilterRoute,
   getWorkspace,
   useAppSelector,
@@ -35,6 +36,7 @@ export const CustomerListScreen: React.FC = () => {
     showSearch,
     setShowSearch,
     onAddRoutePress,
+    beatType,
   } = useCustomerList();
 
   const AddActionButton = ({
@@ -147,7 +149,11 @@ export const CustomerListScreen: React.FC = () => {
               searchKey &&
               customerData?.length === 1 ? (
                 <AddActionButton
-                  label="Assign Routes"
+                  label={
+                    beatType === BeatPlanTypeEnum.Routes
+                      ? 'Assign Routes'
+                      : 'Assign Beat Plan'
+                  }
                   onPress={onAddRoutePress}
                 />
               ) : (
