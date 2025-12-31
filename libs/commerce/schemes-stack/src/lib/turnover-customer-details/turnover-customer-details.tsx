@@ -7,7 +7,6 @@ import { GetString, KebabMenu } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
 
 import {
   TurnOverCustomerInvoice,
