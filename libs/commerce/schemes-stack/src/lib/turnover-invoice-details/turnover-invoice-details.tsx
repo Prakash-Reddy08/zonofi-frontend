@@ -4,6 +4,7 @@ import {
   SHARED_SVGS,
 } from '@zonofi/shared';
 import React, { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTurnoverInvoiceDetails } from './hooks';
 import { ZoButton, ZoInputTextArea, ZoTooltip } from '@zonofi/zo-components';
 import './turnover-invoice-details.scss';
@@ -16,7 +17,21 @@ import {
 } from './components';
 import Menu from '@mui/material/Menu';
 
+// Helper to format currency with Rupee symbol and decimals
+const formatCurrency = (
+  amount: string | number
+): { main: string; decimal: string } => {
+  const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+  const formatted = numAmount.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const [main, decimal] = formatted.split('.');
+  return { main, decimal: `.${decimal}` };
+};
+
 export const TurnoverInvoiceDetails: React.FC = () => {
+  const navigate = useNavigate();
   const {
     buyerDetails,
     closeRejectPopup,
@@ -36,6 +51,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     updateItem,
     navigate,
   } = useTurnoverInvoiceDetails();
+
+  const handleBack = () => {
+    navigate(-1);
+  };
+
+  const handleFirmClick = (firmName: string, type: 'distributor' | 'buyer') => {
+    // TODO: Navigate to firm details page
+    console.log(`Navigate to ${type} details:`, firmName);
+  };
 
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
@@ -110,8 +134,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         <div className="turnover-invoice-details-header-left">
           <img
             src={SHARED_SVGS.LeftArrowIcon}
-            alt=""
+            alt="back"
             className="left-arrow-icon"
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && handleBack()}
             onClick={() => {
               navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
             }}
@@ -136,16 +163,19 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <div className="header-right-separator" />
           <ZoTooltip
             title={
-              <ul>
+              <ul className="view-invoice-tooltip-list">
                 <li className="primary-font-regular">
-                  Open in a new tab with a click.
+                  Opens in a new tab with a click.
                 </li>
                 <li className="primary-font-regular">
-                  Right-click and choose Split view to see pages side by side.
+                  Navigate between invoice light view to see pages side by side.
                 </li>
               </ul>
             }
             hideIcon={true}
+            arrowDirection="bottom"
+            theme="light"
+            tooltipStyle={{ maxWidth: '320px' }}
           >
             <a className="view-invoice-btn" href={''} target="_blank">
               <span className="view-invoice-btn-text primary-font-regular">
@@ -177,9 +207,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <span className="summary-card-body-item-key primary-font-semibold">
                 Firm Name:
               </span>
-              <span className="summary-card-body-item-value primary-font-regular">
+              <button
+                className="summary-card-body-item-value summary-card-firm-link primary-font-regular"
+                onClick={() =>
+                  handleFirmClick(distributorDetails?.name, 'distributor')
+                }
+              >
                 {distributorDetails?.name}
-              </span>
+              </button>
             </div>
             <div className="summary-card-body-item">
               <span className="summary-card-body-item-key primary-font-semibold">
@@ -248,9 +283,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <span className="summary-card-body-item-key primary-font-semibold">
                 Firm Name:
               </span>
-              <span className="summary-card-body-item-value primary-font-regular">
+              <button
+                className="summary-card-body-item-value summary-card-firm-link primary-font-regular"
+                onClick={() => handleFirmClick(buyerDetails?.name, 'buyer')}
+              >
                 {buyerDetails?.name}
-              </span>
+              </button>
             </div>
             <div className="summary-card-body-item">
               <span className="summary-card-body-item-key primary-font-semibold">
@@ -307,7 +345,13 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   Total Invoice Amount
                 </span>
                 <span className="amount-container-item-text primary-font-bold">
-                  {summary?.totalAmount}
+                  <span className="rupee-symbol">₹</span>
+                  <span className="amount-main">
+                    {formatCurrency(summary?.totalAmount).main}
+                  </span>
+                  <span className="amount-decimal">
+                    {formatCurrency(summary?.totalAmount).decimal}
+                  </span>
                 </span>
               </div>
               <div className="amount-container-item">
@@ -315,22 +359,39 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   Our Products Amount
                 </span>
                 <span className="amount-container-item-text primary-font-bold">
-                  {summary?.productsAmount}
+                  <span className="rupee-symbol">₹</span>
+                  <span className="amount-main">
+                    {formatCurrency(summary?.productsAmount).main}
+                  </span>
+                  <span className="amount-decimal">
+                    {formatCurrency(summary?.productsAmount).decimal}
+                  </span>
                 </span>
               </div>
             </div>
           </div>
           <div className="contribution-amount">
             <span className="contribution-amount-header primary-font-semibold">
-              Contribution amount
+              Contribution Amount
             </span>
-            <span className="contribution-amount-content primary-font-bold">
-              {summary?.contributedAmount}
-            </span>
+            <div className="contribution-amount-content primary-font-bold">
+              <span className="contribution-rupee">₹</span>
+              <span className="contribution-main">
+                {formatCurrency(summary?.contributedAmount).main}
+              </span>
+              <span className="contribution-decimal">
+                {formatCurrency(summary?.contributedAmount).decimal}
+              </span>
+            </div>
           </div>
         </div>
       </div>
       <div className="turnover-invoice-details-table">
+        <div className="turnover-invoice-details-table-title">
+          <span className="table-section-title primary-font-bold">
+            Invoice Details
+          </span>
+        </div>
         <div className="turnover-invoice-details-table-header">
           <CustomHeader
             left={['heading']}

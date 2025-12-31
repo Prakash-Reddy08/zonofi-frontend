@@ -57,6 +57,7 @@ export const AssignRoutesScreen: React.FC = () => {
           ) : (
             routeData?.map((route, index) => (
               <RouteListCard
+                key={route?.id}
                 route={{
                   id: route?.routeId,
                   name: route?.route?.name,

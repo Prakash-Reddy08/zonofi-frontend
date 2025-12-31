@@ -831,7 +831,7 @@ const Customers: React.FC = () => {
     {
       tabName: 'Customers',
       tabIcon: SHARED_SVGS.CustomersTabIconComponent,
-      tabWidth: 145,
+      tabWidth: 135,
     },
     {
       tabName: 'Groups',

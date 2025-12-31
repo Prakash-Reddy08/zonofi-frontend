@@ -78,6 +78,7 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
                   group_operator: arg.input.group_operator,
                   workspace_id: arg.input.workspace_id,
                   scheme_rule: arg.input.scheme_rule,
+                  sort_order: arg.input.sort_order,
                   turnover_scheme_slabs: {
                     data: arg.input.slabs.map((slab) => ({
                       value: slab.value,
