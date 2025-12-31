@@ -1,4 +1,8 @@
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  CFA_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTurnoverInvoiceDetails } from './hooks';
@@ -45,6 +49,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     setPageSize,
     summary,
     updateItem,
+    navigate,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -131,15 +136,19 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             src={SHARED_SVGS.LeftArrowIcon}
             alt="back"
             className="left-arrow-icon"
-            onClick={handleBack}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && handleBack()}
+            onClick={() => {
+              navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
+            }}
           />
           <span className="invoice-name primary-font-semibold">
-            {invoiceObj?.name}
+            {invoiceObj?.name ?? '-'}
           </span>
-          <InvoiceStatusChip status={InvoiceStatusEnum.PAYMENT_PENDING} />
+          <InvoiceStatusChip
+            status={invoiceObj?.status ?? InvoiceStatusEnum.PAYMENT_PENDING}
+          />
         </div>
         <div className="turnover-invoice-details-header-right">
           <div className="submitted-by">
@@ -147,7 +156,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               Submitted by:
             </span>
             <span className="submitted-by-name primary-font-regular">
-              {invoiceObj.submittedBy}; {invoiceObj.submittedDate}
+              {invoiceObj?.submittedBy ?? '-'};{' '}
+              {invoiceObj?.submittedDate ?? '-'}
             </span>
           </div>
           <div className="header-right-separator" />
