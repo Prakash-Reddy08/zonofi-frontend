@@ -7,7 +7,8 @@ import { useCustomerContact } from './use-customer-contact';
 import { CustomerContactDrawer } from '../customer-contact-drawer/customer-contact-drawer';
 
 export const CustomerContact: React.FC = () => {
-  const { contactsList, customerContactDrawer } = useCustomerContact();
+  const { contactsList, customerContactDrawer, setCustomerContactDrawer } =
+    useCustomerContact();
   return (
     <div className="customer-contact-container ">
       <div className="customer-contact-container-header">
@@ -16,7 +17,9 @@ export const CustomerContact: React.FC = () => {
         </span>
         <ZoButton
           label={'Add Contact'}
-          onClick={() => {}}
+          onClick={() => {
+            setCustomerContactDrawer(true);
+          }}
           startIcon={<img src={SHARED_SVGS.AddCircle} width={20} height={20} />}
           className="customer-contact-container-header-button primary-font-semibold"
         />
@@ -84,7 +87,12 @@ export const CustomerContact: React.FC = () => {
           </div>
         ))}
       </div>
-      <CustomerContactDrawer open={customerContactDrawer} onClose={() => {}} />
+      <CustomerContactDrawer
+        open={customerContactDrawer}
+        onClose={() => {
+          setCustomerContactDrawer(false);
+        }}
+      />
     </div>
   );
 };

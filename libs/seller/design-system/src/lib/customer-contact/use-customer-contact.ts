@@ -37,5 +37,6 @@ export const useCustomerContact = () => {
   return {
     contactsList,
     customerContactDrawer,
+    setCustomerContactDrawer,
   };
 };
