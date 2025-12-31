@@ -17,6 +17,7 @@ import {
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { useNavigate } from 'react-router-dom';
 import { useLoadAllApiData } from '../../../hooks';
+import { isEmpty } from 'lodash';
 
 export const useAssignRoutes = () => {
   const navigate = useNavigate();
@@ -80,21 +81,43 @@ export const useAssignRoutes = () => {
   };
 
   useEffect(() => {
-    if (assignRouteToCustomerResponse.isSuccess) {
-      dispatch(
-        updateExtraDetails({
-          ...customerDetails,
-          routeCustomerGroup: {
-            routeId: assignRouteToCustomerResponse?.data?.customerGroup?.id,
-            routeName: assignRouteToCustomerResponse?.data?.customerGroup?.name,
-            customerGroupMembersCount:
-              assignRouteToCustomerResponse?.data?.customerGroup
-                ?.CustomerGroupMembers.length || 0,
-          },
-        })
-      );
-      navigate(FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN);
-      return;
+    if (
+      assignRouteToCustomerResponse.isSuccess &&
+      assignRouteToCustomerResponse.data
+    ) {
+      if (
+        assignRouteToCustomerResponse.data?.customerGroup &&
+        isEmpty(assignRouteToCustomerResponse.data?.errorCustomers)
+      ) {
+        dispatch(
+          updateExtraDetails({
+            ...customerDetails,
+            routeCustomerGroup: {
+              routeId: assignRouteToCustomerResponse?.data?.customerGroup?.id,
+              routeName:
+                assignRouteToCustomerResponse?.data?.customerGroup?.name,
+              customerGroupMembersCount:
+                assignRouteToCustomerResponse?.data?.customerGroup
+                  ?.CustomerGroupMembers.length || 0,
+            },
+          })
+        );
+        navigate(FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN);
+        return;
+      } else {
+        dispatch(
+          showToast({
+            message: 'This customer is already assigned to another route',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+
+        setTimeout(() => {
+          navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
+        }, 100);
+      }
     }
 
     if (assignRouteToCustomerResponse.isError) {

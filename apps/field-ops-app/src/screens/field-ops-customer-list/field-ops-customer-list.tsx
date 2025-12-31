@@ -171,6 +171,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
           <div className="field-ops-customers-content">
             {fieldOpsCustomer.map((customer, index) => (
               <CustomerListCard
+                key={customer?.id}
                 customer={{
                   id: customer?.id,
                   customerName: customer?.name,

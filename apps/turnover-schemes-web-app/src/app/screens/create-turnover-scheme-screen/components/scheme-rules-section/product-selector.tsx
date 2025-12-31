@@ -5,7 +5,7 @@ import React, {
   useMemo,
   useCallback,
 } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Search, Loader2 } from 'lucide-react';
 import { SHARED_SVGS, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import {
@@ -14,7 +14,6 @@ import {
   getWorkspaceId,
   ProductVariants,
 } from '@zonofi/seller-rtk-store';
-import Icon from 'react-native-easy-icon';
 
 interface ProductSelectorProps {
   selectedProducts: string[]; // Array of productVariantIds as strings
@@ -265,10 +264,13 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
     return (
       <div className="form-field product-selector">
         <span className="primary-font-regular">Choose Products</span>
-        <div className="product-select">
-          <span className="placeholder primary-font-regular">
-            Loading products...
-          </span>
+        <div className="product-select" style={{ cursor: 'wait' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Loader2 size={16} color="#32A7E8" className="spin-animation" />
+            <span className="placeholder primary-font-regular">
+              Loading products...
+            </span>
+          </div>
         </div>
       </div>
     );
@@ -320,12 +322,7 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
                   marginRight: '8px',
                 }}
               >
-                <Icon
-                  type="antdesign"
-                  name="search"
-                  size={20}
-                  color="#8c8c8c"
-                />
+                <Search size={20} color="#8c8c8c" />
               </div>
               <input
                 type="text"
@@ -405,7 +402,16 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
           {/* Product List */}
           <div className="product-list">
             {isProductsLoading ? (
-              <div className="product-loading primary-font-regular">
+              <div
+                className="product-loading primary-font-regular"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                }}
+              >
+                <Loader2 size={24} color="#32A7E8" className="spin-animation" />
                 Loading products...
               </div>
             ) : products.length === 0 ? (

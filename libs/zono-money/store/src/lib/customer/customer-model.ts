@@ -532,6 +532,7 @@ export interface Route {
 }
 
 export interface CustomerData {
+  telephone?: string;
   invitedWorkspaceId?: string;
   teamMemberId?: string;
   id: string;

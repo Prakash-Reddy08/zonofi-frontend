@@ -9,10 +9,12 @@ import {
   ListSkeleton,
   NetworkStatus,
   RouteListCard,
+  SVGS,
   useAssignRoutes,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import './assign-routes-screen.scss';
+import { isEmpty } from 'lodash';
 
 export const AssignRoutesScreen: React.FC = () => {
   const {
@@ -26,6 +28,7 @@ export const AssignRoutesScreen: React.FC = () => {
     selectedRouteId,
   } = useAssignRoutes();
 
+  console.log('i am here in assign routes', routeData);
   return (
     <ScreenWrapper
       headerProps={{
@@ -54,6 +57,16 @@ export const AssignRoutesScreen: React.FC = () => {
         <div className="assign-route-list">
           {isPageLoading ? (
             <ListSkeleton height={60} className="assign-route-list--loader" />
+          ) : isEmpty(routeData) ? (
+            <div className="no-assign-route-list">
+              <img src={SVGS.NoAssignRoutes} />
+              <div className="no-assign-route-list__heading font-semibold">
+                {'No Routes Found'}
+              </div>
+              <div className="no-assign-route-list__sub-heading font-regular">
+                {'You don’t have any routes yet. Create a new route.'}
+              </div>
+            </div>
           ) : (
             routeData?.map((route, index) => (
               <RouteListCard

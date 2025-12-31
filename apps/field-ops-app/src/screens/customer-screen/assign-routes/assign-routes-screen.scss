@@ -46,3 +46,24 @@
   border-radius: 8px;
   background-color: #fff;
 }
+
+.no-assign-route-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+  border-radius: 8px;
+  flex: 1;
+
+  &__heading {
+    font-size: 16px;
+    color: #262626;
+  }
+
+  &__sub-heading {
+    font-size: 14px;
+    color: #595959;
+    margin-top: 4px;
+  }
+}
