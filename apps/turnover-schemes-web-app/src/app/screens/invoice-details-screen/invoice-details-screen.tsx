@@ -5,23 +5,12 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   AllInclusiveTable,
-  LightTooltip,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ZoButton } from '@zonofi/zo-components';
 import { InputText } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import './invoice-details-screen.scss';
-
-// Helper to format currency with Rupee symbol and decimals
-const formatCurrency = (amount: number): { main: string; decimal: string } => {
-  const formatted = amount.toLocaleString('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  const [main, decimal] = formatted.split('.');
-  return { main, decimal: `.${decimal}` };
-};
 
 interface InvoiceItem {
   id: string;
@@ -454,12 +443,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
   }, [invoiceData.items, theme]);
 
   const handleBack = () => {
-    navigate(-1);
-  };
-
-  const handleFirmClick = (firmName: string, type: 'distributor' | 'buyer') => {
-    // TODO: Navigate to firm details page
-    console.log(`Navigate to ${type} details:`, firmName);
+    navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
   };
 
   const handleReject = () => {
@@ -550,29 +534,12 @@ export const InvoiceDetailsScreen: React.FC = () => {
               {invoiceData.submittedBy}; {invoiceData.submittedOn}
             </span>
           </div>
-          <LightTooltip
-            placement="bottom"
-            title={
-              <div className="invoice-view-tooltip">
-                <ul className="invoice-view-tooltip__list">
-                  <li>Opens in a new tab with a click</li>
-                  <li>
-                    Navigate between invoice light view to see pages side by
-                    side
-                  </li>
-                </ul>
-              </div>
-            }
-          >
-            <span>
-              <ZoButton
-                label="View Invoice"
-                variant="primary"
-                onClick={() => {}}
-                startIcon={<SHARED_SVGS.External_Link width={16} height={16} />}
-              />
-            </span>
-          </LightTooltip>
+          <ZoButton
+            label="View Invoice"
+            variant="primary"
+            onClick={() => {}}
+            startIcon={<SHARED_SVGS.External_Link width={16} height={16} />}
+          />
         </div>
       </div>
 
@@ -621,17 +588,9 @@ export const InvoiceDetailsScreen: React.FC = () => {
                 <div
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  <button
-                    className="invoice-details-field-value invoice-details-firm-link"
-                    onClick={() =>
-                      handleFirmClick(
-                        invoiceData.distributor.firmName,
-                        'distributor'
-                      )
-                    }
-                  >
+                  <span className="invoice-details-field-value">
                     {invoiceData.distributor.firmName}
-                  </button>
+                  </span>
                   <span
                     style={{
                       backgroundColor: '#D6E8FF',
@@ -742,14 +701,9 @@ export const InvoiceDetailsScreen: React.FC = () => {
                 <div
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  <button
-                    className="invoice-details-field-value invoice-details-firm-link"
-                    onClick={() =>
-                      handleFirmClick(invoiceData.buyer.firmName, 'buyer')
-                    }
-                  >
+                  <span className="invoice-details-field-value">
                     {invoiceData.buyer.firmName}
-                  </button>
+                  </span>
                   <span
                     style={{
                       backgroundColor: '#D6E8FF',
@@ -812,70 +766,76 @@ export const InvoiceDetailsScreen: React.FC = () => {
           </div>
 
           {/* Summary */}
-          <div className="invoice-details-card invoice-details-card--summary">
+          <div className="invoice-details-card">
             <div className="invoice-details-card-header">
-              <span className="invoice-details-section-title">SUMMARY</span>
+              <span
+                style={{
+                  fontSize: '12px',
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                  textTransform: 'uppercase',
+                }}
+              >
+                SUMMARY
+              </span>
             </div>
-            <div className="invoice-details-card-body invoice-details-summary-body">
+            <div className="invoice-details-card-body">
               <div className="invoice-details-summary-row">
                 <div className="invoice-details-summary-item">
                   <span className="invoice-details-summary-label">
                     Total Invoice Amount
                   </span>
-                  <span className="invoice-details-summary-value invoice-details-summary-value--amount">
-                    <span className="invoice-details-rupee-symbol">₹</span>
-                    <span className="invoice-details-amount-main">
+                  <span className="invoice-details-summary-value">
+                    ₹
+                    {invoiceData.summary.totalInvoiceAmount.toLocaleString(
+                      'en-IN',
                       {
-                        formatCurrency(invoiceData.summary.totalInvoiceAmount)
-                          .main
+                        minimumFractionDigits: 2,
                       }
-                    </span>
-                    <span className="invoice-details-amount-decimal">
-                      {
-                        formatCurrency(invoiceData.summary.totalInvoiceAmount)
-                          .decimal
-                      }
-                    </span>
+                    )}
                   </span>
                 </div>
                 <div className="invoice-details-summary-item">
                   <span className="invoice-details-summary-label">
                     Our Products Amount
                   </span>
-                  <span className="invoice-details-summary-value invoice-details-summary-value--amount">
-                    <span className="invoice-details-rupee-symbol">₹</span>
-                    <span className="invoice-details-amount-main">
+                  <span className="invoice-details-summary-value">
+                    ₹
+                    {invoiceData.summary.ourProductsAmount.toLocaleString(
+                      'en-IN',
                       {
-                        formatCurrency(invoiceData.summary.ourProductsAmount)
-                          .main
+                        minimumFractionDigits: 2,
                       }
-                    </span>
-                    <span className="invoice-details-amount-decimal">
-                      {
-                        formatCurrency(invoiceData.summary.ourProductsAmount)
-                          .decimal
-                      }
-                    </span>
+                    )}
                   </span>
                 </div>
               </div>
-              <div className="invoice-details-contribution-box">
-                <span className="invoice-details-summary-label">
-                  Contribution Amount
-                </span>
-                <div className="invoice-details-contribution-amount">
-                  <span className="invoice-details-contribution-rupee">₹</span>
-                  <span className="invoice-details-contribution-main">
-                    {
-                      formatCurrency(invoiceData.summary.contributionAmount)
-                        .main
-                    }
+              <div
+                style={{
+                  backgroundColor: '#D6F5E8',
+                  padding: '12px',
+                  borderRadius: '4px',
+                  marginTop: '12px',
+                }}
+              >
+                <div className="invoice-details-summary-item">
+                  <span className="invoice-details-summary-label">
+                    Contribution Amount
                   </span>
-                  <span className="invoice-details-contribution-decimal">
-                    {
-                      formatCurrency(invoiceData.summary.contributionAmount)
-                        .decimal
-                    }
+                  <span
+                    style={{
+                      fontSize: '20px',
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: '#2ABB7F',
+                    }}
+                  >
+                    ₹
+                    {invoiceData.summary.contributionAmount.toLocaleString(
+                      'en-IN',
+                      {
+                        minimumFractionDigits: 2,
+                      }
+                    )}
                   </span>
                 </div>
               </div>
@@ -885,11 +845,6 @@ export const InvoiceDetailsScreen: React.FC = () => {
 
         {/* Invoice Items Table */}
         <div className="invoice-details-table-section">
-          <div className="invoice-details-table-section-header">
-            <span className="invoice-details-section-title">
-              INVOICE DETAILS
-            </span>
-          </div>
           <div className="invoice-details-table-header">
             <span
               style={{

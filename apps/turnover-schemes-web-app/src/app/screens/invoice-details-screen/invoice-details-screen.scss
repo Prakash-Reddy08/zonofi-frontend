@@ -47,13 +47,8 @@
 .invoice-details-card {
   background-color: #ffffff;
   border: 1px solid #eeeff2;
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, 0.25);
-}
-
-.invoice-details-card--summary {
-  padding: 16px 16px 16px 16px;
+  border-radius: 4px;
+  padding: 20px;
 }
 
 .invoice-details-card-header {
@@ -67,15 +62,6 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.invoice-details-section-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: #262626;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  font-family: 'Segoe UI', sans-serif;
 }
 
 .invoice-details-field {
@@ -96,34 +82,6 @@
   font-family: 'Segoe UI', sans-serif;
 }
 
-// Firm name hyperlink styles
-.invoice-details-firm-link {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  color: #32a7e8;
-  text-decoration: underline;
-  font-size: 14px;
-  font-family: 'Segoe UI', sans-serif;
-  text-align: left;
-
-  &:hover {
-    color: #1a8fcc;
-    text-decoration: underline;
-  }
-
-  &:focus {
-    outline: 2px solid #32a7e8;
-    outline-offset: 2px;
-  }
-}
-
-// Summary section styles
-.invoice-details-summary-body {
-  gap: 30px;
-}
-
 .invoice-details-summary-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -133,16 +91,13 @@
 .invoice-details-summary-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px 0;
+  gap: 4px;
 }
 
 .invoice-details-summary-label {
   font-size: 12px;
   color: #8c8c8c;
   font-family: 'Segoe UI', sans-serif;
-  font-weight: 600;
-  line-height: 16px;
 }
 
 .invoice-details-summary-value {
@@ -152,83 +107,11 @@
   font-weight: 600;
 }
 
-.invoice-details-summary-value--amount {
-  display: flex;
-  align-items: baseline;
-}
-
-.invoice-details-rupee-symbol {
-  font-size: 20px;
-  font-weight: 700;
-  color: #262626;
-  line-height: 28px;
-}
-
-.invoice-details-amount-main {
-  font-size: 20px;
-  font-weight: 700;
-  color: #262626;
-  line-height: 28px;
-}
-
-.invoice-details-amount-decimal {
-  font-size: 16px;
-  font-weight: 400;
-  color: #262626;
-  line-height: 22px;
-}
-
-// Contribution amount box
-.invoice-details-contribution-box {
-  background-color: #eaf8f2;
-  padding: 8px 12px;
-  border-radius: 8px;
-  height: 80px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-}
-
-.invoice-details-contribution-amount {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.invoice-details-contribution-rupee {
-  font-size: 32px;
-  font-weight: 600;
-  color: #262626;
-  line-height: 40px;
-}
-
-.invoice-details-contribution-main {
-  font-size: 32px;
-  font-weight: 600;
-  color: #262626;
-  line-height: 40px;
-}
-
-.invoice-details-contribution-decimal {
-  font-size: 14px;
-  font-weight: 400;
-  color: #262626;
-  line-height: 20px;
-}
-
-// Table section styles
 .invoice-details-table-section {
   background-color: #ffffff;
   border: 1px solid #eeeff2;
   border-radius: 4px;
   padding: 16px;
-}
-
-.invoice-details-table-section-header {
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid #eeeff2;
 }
 
 .invoice-details-table-header {
@@ -283,33 +166,5 @@
   padding: 12px 16px;
   border-top: 1px solid #eeeff2;
   background-color: #ffffff;
-}
-
-// View Invoice Tooltip styles
-.invoice-view-tooltip {
-  padding: 12px 16px;
-  min-width: 280px;
-  max-width: 320px;
-  background-color: #fff;
-  border-radius: 8px;
-  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-.invoice-view-tooltip__list {
-  margin: 0;
-  padding: 0 0 0 16px;
-  list-style-type: disc;
-  color: #595959;
-  font-size: 13px;
-  line-height: 1.6;
-  font-family: 'Segoe UI', sans-serif;
-
-  li {
-    margin-bottom: 4px;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
 }
 
