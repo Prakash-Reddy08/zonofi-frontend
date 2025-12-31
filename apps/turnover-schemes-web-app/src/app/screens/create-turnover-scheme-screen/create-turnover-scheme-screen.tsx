@@ -28,6 +28,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   });
   const [showJsonView, setShowJsonView] = useState(false);
   const [jsonPayload, setJsonPayload] = useState<any>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // State to force re-render when child components change
   const [childComponentsVersion, setChildComponentsVersion] = useState(0);
@@ -242,6 +243,9 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   };
 
   const handleSave = async () => {
+    // Clear any previous error
+    setErrorMessage(null);
+
     // Collect all form data
     const rulesState = rulesRef.current?.getRulesState();
     const slabs = slabsRef.current?.getSlabs() || [];
@@ -299,6 +303,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       description: schemeData.description,
       fromDate: schemeData.fromDate,
       toDate: schemeData.toDate,
+      sortOrder: schemeData.sortOrder,
       rules: schemeRule,
       slabs: formattedSlabs,
       attachments: attachments.map((attachment: any) => ({
@@ -326,14 +331,22 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           workspace_id: workspaceId,
           scheme_rule: schemeRule,
           slabs: formattedSlabs,
+          sort_order: schemeData.sortOrder
+            ? parseInt(schemeData.sortOrder, 10)
+            : undefined,
         },
       }).unwrap();
 
       console.log('✅ Scheme created successfully!');
-    } catch (err) {
+    } catch (err: any) {
       console.error('❌ Failed to create scheme:', err);
-      // Optionally show JSON view on error for debugging
-      setShowJsonView(true);
+      // Extract error message
+      const message =
+        err?.data?.message ||
+        err?.message ||
+        err?.error ||
+        'Failed to create scheme. Please try again.';
+      setErrorMessage(message);
     }
   };
 
@@ -401,6 +414,43 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           />
         </div>
       </div>
+
+      {/* Error Banner */}
+      {errorMessage && (
+        <div
+          className="error-banner"
+          style={{
+            backgroundColor: '#FEE2E2',
+            border: '1px solid #EF4444',
+            borderRadius: '8px',
+            padding: '12px 16px',
+            margin: '16px 24px 0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ color: '#DC2626', fontSize: '14px' }}>❌</span>
+            <span style={{ color: '#DC2626', fontSize: '14px' }}>
+              {errorMessage}
+            </span>
+          </div>
+          <button
+            onClick={() => setErrorMessage(null)}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: '#DC2626',
+              fontSize: '18px',
+              padding: '0',
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       {/* Content */}
       {showJsonView ? (
