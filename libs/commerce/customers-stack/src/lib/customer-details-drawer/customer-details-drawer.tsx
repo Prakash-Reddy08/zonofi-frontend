@@ -78,7 +78,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [customerDetails, setCustomerDetails] = useState<any>({});
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedTab, setSelectedTab] = useState(0);
+  const [selectedTab, setSelectedTab] = useState(2);
 
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);

@@ -1,0 +1,107 @@
+.customer-contact-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 0 0;
+  padding: 16px;
+  background-color: #ecf2f7;
+  &-header{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    &-title {
+    color: #8c8c8c;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0px;
+  }
+  &-button{
+    display: flex;
+    justify-content: center;
+    align-content: center;
+    border-radius: 4px;
+    width: 24%;
+    color: #32a7e8;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0px;
+    height: 20px;
+    background-color: transparent;
+    &:hover{
+      background-color: transparent;
+
+    }
+  }
+  }
+
+  
+  &-card {
+    display: flex;
+    padding: 32px 0px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    align-self: stretch;
+    background-color: #FFF;
+    &-desc {
+      color: #262626;
+      line-height: 20px;
+      letter-spacing: 0px;
+      font-size: 14px;
+    }
+    &-button {
+      background-color: #ebf6fd;
+      border-radius: '4px';
+      color: #32a7e8;
+      font-size: 14px;
+      line-height: 20px;
+      letter-spacing: 0px;
+      &:hover{
+        background-color: #ebf6fd;
+      }
+    }
+  }
+}
+
+.customer-contact-list{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  &-each{
+    display: flex;
+    padding: 12px 8px 8px 12px;
+    align-items: center;
+    gap: 4px;
+    align-self: stretch;
+    border-radius: 8px;
+    border-bottom: 1px solid #D9D9D9;
+    background-color: #FFF;
+    justify-content: space-between;
+    &-left{
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        &-details{
+          display: flex;
+          flex-direction: column;
+          &-name{
+            color: #000;
+            font-size: 14px;
+            line-height: 20px;
+            letter-spacing: 0px;
+
+          }
+          &-mobile{
+            color: #8c8c8c;
+            font-size: 12px;
+            line-height: 16px;
+            letter-spacing: 0px;
+          }
+        }
+  }
+  }
+}
