@@ -24,6 +24,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     description: '',
     fromDate: '',
     toDate: '',
+    sortOrder: '',
   });
   const [showJsonView, setShowJsonView] = useState(false);
   const [jsonPayload, setJsonPayload] = useState<any>(null);
@@ -497,62 +498,82 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
                 </div>
               </div>
 
-              {/* Row 3: Scheme Validity */}
-              <div className="scheme-details-card-validity">
-                <div className="validity-label">
-                  <span>Scheme Validity</span>
-                  <span className="required-asterisk">*</span>
+              {/* Row 3: Scheme Validity & Sort Order */}
+              <div className="scheme-details-card-row scheme-validity-row">
+                <div className="scheme-details-card-validity">
+                  <div className="validity-label">
+                    <span>Scheme Validity</span>
+                    <span className="required-asterisk">*</span>
+                  </div>
+                  <div className="validity-dates-row">
+                    <div className="form-field">
+                      <ZoDatePicker
+                        label={'From date'}
+                        disablePast
+                        error={false}
+                        onChange={(val) => {
+                          handleChange('fromDate', val);
+                        }}
+                        isRequired={false}
+                        value={schemeData.fromDate ?? ''}
+                        placeholder="DD/MM/YYYY"
+                        endAdornment={getImageIcon(
+                          SHARED_SVGS.CalendarIcon,
+                          '0px',
+                          '15px'
+                        )}
+                        height={38}
+                        inputFieldProps={{ padding: '8px 10px' }}
+                        dateFeildStyleProps={{ padding: '8px 10px' }}
+                        hideLabelWhenValueOrOpen={true}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <ZoDatePicker
+                        label={'To date'}
+                        disablePast
+                        error={false}
+                        onChange={(val) => {
+                          handleChange('toDate', val);
+                        }}
+                        minDate={
+                          schemeData.fromDate
+                            ? dayjs(schemeData.fromDate)
+                            : undefined
+                        }
+                        height={38}
+                        isRequired={false}
+                        value={schemeData.toDate ?? ''}
+                        placeholder="DD/MM/YYYY"
+                        endAdornment={getImageIcon(
+                          SHARED_SVGS.CalendarIcon,
+                          '0px',
+                          '15px'
+                        )}
+                        inputFieldProps={{ padding: '8px 10px' }}
+                        dateFeildStyleProps={{ padding: '8px 10px' }}
+                        hideLabelWhenValueOrOpen={true}
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div className="scheme-details-card-row">
-                  <div className="form-field">
-                    <ZoDatePicker
-                      label={'From date'}
-                      disablePast
-                      error={false}
-                      onChange={(val) => {
-                        handleChange('fromDate', val);
-                      }}
-                      isRequired={false}
-                      value={schemeData.fromDate ?? ''}
-                      placeholder="DD/MM/YYYY"
-                      endAdornment={getImageIcon(
-                        SHARED_SVGS.CalendarIcon,
-                        '0px',
-                        '15px'
-                      )}
-                      height={38}
-                      inputFieldProps={{ padding: '8px 10px' }}
-                      dateFeildStyleProps={{ padding: '8px 10px' }}
-                      hideLabelWhenValueOrOpen={true}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <ZoDatePicker
-                      label={'To date'}
-                      disablePast
-                      error={false}
-                      onChange={(val) => {
-                        handleChange('toDate', val);
-                      }}
-                      minDate={
-                        schemeData.fromDate
-                          ? dayjs(schemeData.fromDate)
-                          : undefined
-                      }
-                      height={38}
-                      isRequired={false}
-                      value={schemeData.toDate ?? ''}
-                      placeholder="DD/MM/YYYY"
-                      endAdornment={getImageIcon(
-                        SHARED_SVGS.CalendarIcon,
-                        '0px',
-                        '15px'
-                      )}
-                      inputFieldProps={{ padding: '8px 10px' }}
-                      dateFeildStyleProps={{ padding: '8px 10px' }}
-                      hideLabelWhenValueOrOpen={true}
-                    />
-                  </div>
+                <div className="form-field sort-order-field">
+                  <ZoInputText
+                    name="Sort Order"
+                    title="Sort Order"
+                    value={schemeData.sortOrder}
+                    inputFieldProps={{
+                      name: 'Sort Order',
+                      value: schemeData.sortOrder,
+                      onChange: (e) =>
+                        handleChange('sortOrder', e.target.value),
+                      type: 'number',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                  />
                 </div>
               </div>
             </div>
