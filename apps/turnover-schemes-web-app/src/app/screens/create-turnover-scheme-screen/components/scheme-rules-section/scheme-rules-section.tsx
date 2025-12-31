@@ -260,7 +260,11 @@ export const SchemeRulesSection = forwardRef<
 
                                 <div className="scheme-rule-fields">
                                   <ZoSelect
-                                    customZoContainerStyle={{ width: '50%' }}
+                                    customZoContainerStyle={{
+                                      flex: '0 0 169px',
+                                      minWidth: '169px',
+                                      maxWidth: '169px',
+                                    }}
                                     title=""
                                     value={rule.ruleType}
                                     options={[
@@ -297,7 +301,7 @@ export const SchemeRulesSection = forwardRef<
                                       });
                                     }}
                                     customInputStyle={{
-                                      width: '169px',
+                                      width: '100%',
                                       height: '36px',
                                       backgroundColor: '#fff',
                                       border: '1px solid #d9d9d9',
@@ -571,47 +575,6 @@ export const SchemeRulesSection = forwardRef<
               0,
               groupIndex,
               schemeRulesState.ruleGroups.length
-            )}
-
-            {groupIndex < schemeRulesState.ruleGroups.length - 1 && (
-              <div className="scheme-rule-group-divider-container">
-                <div className="scheme-rule-group-divider" />
-                <div className="scheme-rule-group-operator">
-                  <ZoSelect
-                    title=""
-                    value={schemeRulesState.groupOperators[groupIndex] || 'ANY'}
-                    options={[
-                      { label: 'ANY', value: 'ANY' },
-                      { label: 'ALL', value: 'ALL' },
-                    ]}
-                    placeholder=""
-                    onSelectValue={(selectedValue) => {
-                      updateGroupOperatorBetweenGroups(
-                        groupIndex,
-                        selectedValue as 'ANY' | 'ALL'
-                      );
-                    }}
-                    selectInputStyle={{
-                      fontSize: '12px',
-                      fontFamily: 'Segoe-UI-SemiBold',
-                      paddingRight: '0px',
-                      border: 'none',
-                    }}
-                    customInputStyle={{
-                      width: '108px',
-                      height: '36px',
-                      backgroundColor: '#CEEAF9',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      paddingRight: '0px',
-                      border: 'none',
-                      borderColor: 'transparent',
-                    }}
-                    fontSize={12}
-                    required={true}
-                  />
-                </div>
-              </div>
             )}
           </React.Fragment>
         ))}

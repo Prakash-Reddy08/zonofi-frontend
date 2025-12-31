@@ -206,25 +206,8 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
           {selectedCategories.length > 0 ? (
             <div className="category-tags">
               {selectedCategories.map((categoryId) => (
-                // <span key={categoryId} className="category-tag">
-                //   {getCategoryName(categoryId)}
-                //   <button
-                //     type="button"
-                //     onClick={(e) => handleRemoveCategory(categoryId, e)}
-                //     className="remove-category"
-                //   >
-                //     <X size={14} />
-                //   </button>
-                // </span>
-                // getTagItem(
-                //   getCategoryName(categoryId),
-                //   17,
-                //   false,
-                //   true,
-                //   () => handleRemoveCategory(categoryId),
-                //   SHARED_SVGS.CloseIconSmall
-                // )
                 <TagItem
+                  key={categoryId}
                   mainText={_.startCase(
                     _.toLower(getCategoryName(categoryId) || '')
                   )}
