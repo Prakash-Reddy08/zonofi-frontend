@@ -116,7 +116,7 @@ export const useAssignRoutes = () => {
 
         setTimeout(() => {
           navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
-        }, 100);
+        }, 200);
       }
     }
 
