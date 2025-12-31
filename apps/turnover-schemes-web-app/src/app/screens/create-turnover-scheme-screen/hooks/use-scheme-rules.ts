@@ -5,11 +5,16 @@ import _ from 'lodash';
 
 export interface SchemeRule {
   id: string;
-  ruleType: 'Categories' | 'Product/SKU' | 'Customer Segments';
+  ruleType:
+    | 'Categories'
+    | 'Product/SKU'
+    | 'Customer Segments'
+    | 'Repeat Frequency';
   selectedValue: string;
   selectedCategories?: string[]; // For Categories rule type - array of category IDs
   selectedSegments?: string[]; // For Customer Segments rule type - array of segment IDs
   selectedProducts?: string[]; // For Product/SKU rule type - array of product variant IDs
+  repeatFrequency?: string; // For Repeat Frequency rule type
 }
 
 export interface SchemeRuleGroup {
@@ -38,8 +43,9 @@ const initialSchemeRulesState: SchemeRulesState = {
           ruleType: 'Categories',
           selectedValue: '',
           selectedCategories: [],
-          selectedSegments: [],
-          selectedProducts: [],
+          selectedSegments: undefined,
+          selectedProducts: undefined,
+          repeatFrequency: undefined,
         },
       ],
     },
@@ -71,6 +77,14 @@ export const mockCustomerSegments = [
   { label: 'VIP Customers', value: 'vip' },
 ];
 
+export const repeatFrequencyOptions = [
+  { label: 'Daily', value: 'daily' },
+  { label: 'Weekly', value: 'weekly' },
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Quarterly', value: 'quarterly' },
+  { label: 'Yearly', value: 'yearly' },
+];
+
 export const useSchemeRules = () => {
   const [schemeRulesState, setSchemeRulesState] = useState<SchemeRulesState>(
     initialSchemeRulesState
@@ -86,6 +100,7 @@ export const useSchemeRules = () => {
   };
 
   const addRuleGroup = () => {
+    // New groups start with Categories as the first available type
     const newGroup: SchemeRuleGroup = {
       id: uuidv4(),
       name: `Group ${schemeRulesState.ruleGroups.length + 1}`,
@@ -96,8 +111,9 @@ export const useSchemeRules = () => {
           ruleType: 'Categories',
           selectedValue: '',
           selectedCategories: [],
-          selectedSegments: [],
-          selectedProducts: [],
+          selectedSegments: undefined,
+          selectedProducts: undefined,
+          repeatFrequency: undefined,
         },
       ],
     };
@@ -150,6 +166,29 @@ export const useSchemeRules = () => {
     }));
   };
 
+  // Helper function to get the first available rule type for a group
+  const getFirstAvailableRuleType = (
+    existingRules: SchemeRule[]
+  ): SchemeRule['ruleType'] => {
+    const allRuleTypes: SchemeRule['ruleType'][] = [
+      'Categories',
+      'Product/SKU',
+      'Customer Segments',
+      'Repeat Frequency',
+    ];
+    const usedRuleTypes = existingRules
+      .filter((rule) => rule.ruleType)
+      .map((rule) => rule.ruleType);
+
+    // Find the first rule type that's not already used
+    const availableType = allRuleTypes.find(
+      (type) => !usedRuleTypes.includes(type)
+    );
+
+    // Return the first available type, or 'Categories' if all are used (shouldn't happen normally)
+    return availableType || 'Categories';
+  };
+
   const addRule = (groupId: string) => {
     const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
       return groups.map((group) => {
@@ -157,17 +196,26 @@ export const useSchemeRules = () => {
           // If the group has sub-groups, add the rule to the first sub-group instead
           if (group.subGroups && group.subGroups.length > 0) {
             const updatedSubGroups = [...group.subGroups];
+            const targetSubGroup = updatedSubGroups[0];
+            const firstAvailableType = getFirstAvailableRuleType(
+              targetSubGroup.rules
+            );
             updatedSubGroups[0] = {
-              ...updatedSubGroups[0],
+              ...targetSubGroup,
               rules: [
-                ...updatedSubGroups[0].rules,
+                ...targetSubGroup.rules,
                 {
                   id: uuidv4(),
-                  ruleType: 'Categories',
+                  ruleType: firstAvailableType,
                   selectedValue: '',
-                  selectedCategories: [],
-                  selectedSegments: [],
-                  selectedProducts: [],
+                  selectedCategories:
+                    firstAvailableType === 'Categories' ? [] : undefined,
+                  selectedSegments:
+                    firstAvailableType === 'Customer Segments' ? [] : undefined,
+                  selectedProducts:
+                    firstAvailableType === 'Product/SKU' ? [] : undefined,
+                  repeatFrequency:
+                    firstAvailableType === 'Repeat Frequency' ? '' : undefined,
                 },
               ],
             };
@@ -177,17 +225,23 @@ export const useSchemeRules = () => {
             };
           }
           // Otherwise, add to the group's rules
+          const firstAvailableType = getFirstAvailableRuleType(group.rules);
           return {
             ...group,
             rules: [
               ...group.rules,
               {
                 id: uuidv4(),
-                ruleType: 'Categories',
+                ruleType: firstAvailableType,
                 selectedValue: '',
-                selectedCategories: [],
-                selectedSegments: [],
-                selectedProducts: [],
+                selectedCategories:
+                  firstAvailableType === 'Categories' ? [] : undefined,
+                selectedSegments:
+                  firstAvailableType === 'Customer Segments' ? [] : undefined,
+                selectedProducts:
+                  firstAvailableType === 'Product/SKU' ? [] : undefined,
+                repeatFrequency:
+                  firstAvailableType === 'Repeat Frequency' ? '' : undefined,
               },
             ],
           };
@@ -378,6 +432,7 @@ export const useSchemeRules = () => {
 
           // Calculate the next subgroup number (1-based index)
           const nextSubGroupNumber = newSubGroups.length + 1;
+          // For new sub-group, start with Categories as the first rule type
           const newSubGroup: SchemeRuleGroup = {
             id: uuidv4(),
             name: `${group.name}.${nextSubGroupNumber}`,
@@ -388,8 +443,9 @@ export const useSchemeRules = () => {
                 ruleType: 'Categories',
                 selectedValue: '',
                 selectedCategories: [],
-                selectedSegments: [],
-                selectedProducts: [],
+                selectedSegments: undefined,
+                selectedProducts: undefined,
+                repeatFrequency: undefined,
               },
             ],
           };
@@ -551,6 +607,8 @@ export const useSchemeRules = () => {
         return mockProducts;
       case 'Customer Segments':
         return mockCustomerSegments;
+      case 'Repeat Frequency':
+        return repeatFrequencyOptions;
       default:
         return [];
     }
@@ -572,6 +630,7 @@ export const useSchemeRules = () => {
 
   return {
     schemeRulesState,
+    setSchemeRulesState,
     onChange,
     addRuleGroup,
     deleteRuleGroup,

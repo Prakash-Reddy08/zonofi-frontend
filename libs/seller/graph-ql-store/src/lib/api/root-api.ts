@@ -31,15 +31,7 @@ type GenqlClientOptions = Parameters<typeof createGenqlClient>[0];
 
 export type GenqlBaseQueryArgs =
   | {
-      /**
-       * Optional URL suffix to append to HASURA_GRAPHQL_ENDPOINT.
-       * If absolute (http/https), it will be used as-is.
-       */
       url?: string;
-      /**
-       * Optional query params to append to the resolved URL.
-       * Example: { sellerWorkspaceId: '...' }
-       */
       params?: any;
       operation: 'query';
       request: Parameters<Client['query']>[0];
@@ -47,15 +39,7 @@ export type GenqlBaseQueryArgs =
       headers?: HeadersInit;
     }
   | {
-      /**
-       * Optional URL suffix to append to HASURA_GRAPHQL_ENDPOINT.
-       * If absolute (http/https), it will be used as-is.
-       */
       url?: string;
-      /**
-       * Optional query params to append to the resolved URL.
-       * Example: { sellerWorkspaceId: '...' }
-       */
       params?: any;
       operation: 'mutation';
       request: Parameters<Client['mutation']>[0];
@@ -96,21 +80,14 @@ async function buildAuthHeaders(
 
   const accessToken = getToken(store.getState() as RootState);
   if (accessToken) {
-    // Match existing codebase convention (lowercase key).
     headers['authorization'] = `Bearer ${accessToken}`;
   }
 
-  // Include admin secret if provided via runtime config (optional).
   if (HASURA_ADMIN_SECRET) {
     headers['x-hasura-admin-secret'] = HASURA_ADMIN_SECRET;
   }
 
-  // Genql fetcher already sets Content-Type, but keeping it explicit is fine.
-  // headers['content-type'] = 'application/json';
-
   if (!extra) return headers;
-
-  // Normalize HeadersInit into a plain object (best-effort).
   if (extra instanceof Headers) {
     extra.forEach((v: string, k: string) => (headers[k] = v));
     return headers;
@@ -157,8 +134,6 @@ export const genqlBaseQuery: BaseQueryFn<
           headers: async () => buildAuthHeaders(args.headers),
         })
       : getClient();
-
-    console.log('args.request', args.request);
 
     const data =
       args.operation === 'mutation'

@@ -1,4 +1,9 @@
-import { TurnoverInvoicesRequest, TurnoverInvoicesResponse } from './model';
+import {
+  TurnoverInvoicesRequest,
+  TurnoverInvoicesResponse,
+  TurnoverInvoicesDetailsResponse,
+  TurnoverInvoicesDetailsRequest,
+} from './model';
 import { Api } from '../api/root-api';
 
 export const InvoicesApi = Api.injectEndpoints({
@@ -8,7 +13,20 @@ export const InvoicesApi = Api.injectEndpoints({
       TurnoverInvoicesRequest
     >({
       query: (arg) => {
-        console.log('arg47', arg.query);
+        return {
+          url: 'turnover-schemes/graphql',
+          operation: 'query',
+          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
+          request: arg.query,
+        };
+      },
+    }),
+
+    getTurnoverInvoicesDetails: builder.query<
+      TurnoverInvoicesDetailsResponse,
+      TurnoverInvoicesDetailsRequest
+    >({
+      query: (arg) => {
         return {
           url: 'turnover-schemes/graphql',
           operation: 'query',
@@ -20,5 +38,9 @@ export const InvoicesApi = Api.injectEndpoints({
   }),
 });
 
-export const { useGetTurnoverInvoicesQuery, useLazyGetTurnoverInvoicesQuery } =
-  InvoicesApi;
+export const {
+  useGetTurnoverInvoicesQuery,
+  useLazyGetTurnoverInvoicesQuery,
+  useGetTurnoverInvoicesDetailsQuery,
+  useLazyGetTurnoverInvoicesDetailsQuery,
+} = InvoicesApi;
