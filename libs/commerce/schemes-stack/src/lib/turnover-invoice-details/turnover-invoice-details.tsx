@@ -31,7 +31,6 @@ const formatCurrency = (
 };
 
 export const TurnoverInvoiceDetails: React.FC = () => {
-  const navigate = useNavigate();
   const {
     buyerDetails,
     closeRejectPopup,
