@@ -14,7 +14,14 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
   open,
   onClose,
 }) => {
-  const { inputFiledsList, communicationTag } = useCustomerContactDrawer();
+  const {
+    inputFields,
+    communicationTags,
+    handleChange,
+    toggleCommunicationTag,
+    addContactFn,
+  } = useCustomerContactDrawer({ onClose });
+  console.log(communicationTags, 'label');
   return (
     <Drawer
       open={open}
@@ -27,7 +34,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
       <div className="customer-contact-drawer">
         <div className="customer-contact-drawer-header">
           <div className="customer-contact-drawer-header-left">
-            <ChevronLeft size={24} />
+            <ChevronLeft size={24} onClick={() => onClose()} />
             <div className="customer-contact-drawer-header-left-container">
               <span className="customer-contact-drawer-header-left-container-title primary-font-semibold">
                 Add as Customer Contact
@@ -42,6 +49,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
             className="customer-contact-drawer-header-right"
             width={20}
             height={20}
+            onClick={() => {
+              onClose();
+            }}
           />
         </div>
         <div className="customer-contact-drawer-body">
@@ -55,16 +65,28 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
               </span>
             </div>
             <div className="customer-contact-drawer-body-details-list">
-              {inputFiledsList?.map((each) => (
-                <div className="customer-contact-drawer-body-details-list-each">
+              {inputFields?.map((each, index) => (
+                <div
+                  className="customer-contact-drawer-body-details-list-each"
+                  key={index}
+                >
                   <ZoInputText
                     name={each?.label}
                     value={each?.value}
                     title={each?.label}
+                    error={each?.error}
+                    helperText={each?.error ? each?.message : ''}
+                    helperTextProps={{
+                      style: {
+                        color: 'red',
+                      },
+                    }}
                     inputFieldProps={{
                       name: 'Name',
                       value: each.value,
-                      onChange: (e) => {},
+                      onChange: (e) => {
+                        handleChange(index, e?.target?.value);
+                      },
                       style: {
                         width: '48%',
                       },
@@ -94,9 +116,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
               </span>
             </div>
             <div className="customer-contact-drawer-body-communication-list">
-              {communicationTag?.map((each) => (
+              {communicationTags?.map((each, index) => (
                 <div
-                  key={each?.text}
+                  key={index}
                   className="customer-contact-drawer-body-communication-list-each"
                 >
                   <img
@@ -115,7 +137,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                   </div>
                   <ZoSwitch
                     checked={each?.status}
-                    onClick={() => {}}
+                    onClick={() => {
+                      toggleCommunicationTag(index);
+                    }}
                     color="#2ABB7F"
                   />
                 </div>
@@ -153,24 +177,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
               shape="squared"
               startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
               onClick={() => {
-                // if (isTourActive) {
-                //   if (currentTourStepIndex === 4) {
-                //     dispatch(updateActiveTourTooltipIndex(6));
-                //   }
-                //   if ([8, 9].includes(currentTourStepIndex)) {
-                //     onCancel();
-                //     dispatch(
-                //       updateActiveTourTooltipIndex(currentTourStepIndex + 2)
-                //     );
-                //     dispatch(updateShowChecklistCompletionModal(1));
-                //   }
-                //   const checklistItemId = tourDataFromFirebase?.find(
-                //     (tour) => tour.order === activeChecklistItemIndex
-                //   )?.id;
-                //   checklistItemId && updateTourProgress(checklistItemId);
-                // } else {
-                //   onCancel();
-                // }
+                onClose();
               }}
             />
           </div>
@@ -178,21 +185,14 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
             <ZoButton
               className="customer-details-add-customer-button font-semiBold"
               style={{ width: '100%' }}
-              label={
-                'Add Contact'
-                // isLoading
-                //   ? 'Adding...'
-                //   : isEdit
-                //     ? 'Update Customer'
-                //     : 'Add Customer'
-              }
+              label={'Add Contact'}
               variant="primary"
               size="medium"
               shape="squared"
               startIcon={<Check size={20} />}
               isLoading={false}
               onClick={() => {
-                // submitForm();
+                addContactFn();
               }}
             />
           </div>

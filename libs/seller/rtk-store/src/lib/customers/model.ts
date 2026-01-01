@@ -1,3 +1,4 @@
+import { CustomerContactDetailsProps } from '../customer-contact';
 import { Cfa } from '../products';
 
 interface DropdownInputProps {
@@ -1067,6 +1068,7 @@ export interface CreateCustomerRequest {
   priceListCode?: string;
   customAttributes?: Record<string, string | string[] | number>;
   isArchive?: boolean;
+  contacts?: CustomerContactDetailsProps[];
 }
 
 export interface CreateCusomerBlukRequest {

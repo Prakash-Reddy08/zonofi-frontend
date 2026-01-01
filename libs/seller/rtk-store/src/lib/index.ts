@@ -68,3 +68,4 @@ export * from './conversations';
 export * from './date';
 export * from './common';
 export * from './pdf-template';
+export * from './customer-contact';

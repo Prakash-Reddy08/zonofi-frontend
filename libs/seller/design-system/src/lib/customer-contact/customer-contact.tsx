@@ -5,6 +5,11 @@ import { KebabMenu, ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useCustomerContact } from './use-customer-contact';
 import { CustomerContactDrawer } from '../customer-contact-drawer/customer-contact-drawer';
+import {
+  CustomerContactDetailsProps,
+  dispatch,
+  updateEditCustomersContact,
+} from '@zonofi/seller-rtk-store';
 
 export const CustomerContact: React.FC = () => {
   const { contactsList, customerContactDrawer, setCustomerContactDrawer } =
@@ -24,69 +29,82 @@ export const CustomerContact: React.FC = () => {
           className="customer-contact-container-header-button primary-font-semibold"
         />
       </div>
+      {contactsList?.length === 0 ? (
+        <div className="customer-contact-container-card">
+          <img src={Z_SVGS.CustomerContact} width={80} height={80} />
+          <span className="customer-contact-container-card-desc primary-font-regular">
+            {' '}
+            No contacts added yet would you like to add now?
+          </span>
 
-      {/* <div className="customer-contact-container-card">
-        <img src={Z_SVGS.CustomerContact} width={80} height={80} />
-        <span className="customer-contact-container-card-desc primary-font-regular">
-          {' '}
-          No contacts added yet would you like to add now?
-        </span>
-        <ZoButton
-          onClick={() => {}}
-          label="Add Contact"
-          // style={{
-          //   backgroundColor: '#EBF6FD',
-          //   borderRadius: 4,
-          //   color: '#32A7E8',
-          // }}
-          className="customer-contact-container-card-button primary-font-semibold"
-          startIcon={<img src={SHARED_SVGS.AddBlueIcon} />}
-        />
-      </div> */}
-      <div className="customer-contact-list">
-        {contactsList?.map((each) => (
-          <div key={each?.id} className="customer-contact-list-each">
-            <div className="customer-contact-list-each-left">
-              <ZoAvatar title={each.name} />
-              <div className="customer-contact-list-each-details">
-                <span className="customer-contact-list-each-details-name primary-font-regular">
-                  {each?.name}
-                </span>
-                <span className="customer-contact-list-each-details-mobile primary-font-regular">
-                  {each?.mobile}
-                </span>
-              </div>
-            </div>
-            <span className="customer-contact-list-each-right">
-              {' '}
-              <KebabMenu
-                options={[
-                  {
-                    icon: SHARED_SVGS.EditBlackIcon,
-                    text: 'Edit',
-                    onClick: () => {},
-                    fontColor: 'black',
-                  },
-                  {
-                    icon: SHARED_SVGS.DeleteIcon,
-                    text: 'Remove',
-                    onClick: () => {},
-                    fontColor: 'black',
-                  },
-                ]}
-                anchorOrigin={{
-                  vertical: 'bottom',
-                  horizontal: 'right',
-                }}
-                transformOrigin={{
-                  vertical: 'top',
-                  horizontal: 'right',
+          <ZoButton
+            onClick={() => {}}
+            label="Add Contact"
+            // style={{
+            //   backgroundColor: '#EBF6FD',
+            //   borderRadius: 4,
+            //   color: '#32A7E8',
+            // }}
+            className="customer-contact-container-card-button primary-font-semibold"
+            startIcon={
+              <img
+                src={SHARED_SVGS.AddBlueIcon}
+                onClick={() => {
+                  setCustomerContactDrawer(true);
                 }}
               />
-            </span>
-          </div>
-        ))}
-      </div>
+            }
+          />
+        </div>
+      ) : (
+        <div className="customer-contact-list">
+          {contactsList?.map((each: CustomerContactDetailsProps) => (
+            <div key={each?.id} className="customer-contact-list-each">
+              <div className="customer-contact-list-each-left">
+                <ZoAvatar title={each.profileName} />
+                <div className="customer-contact-list-each-details">
+                  <span className="customer-contact-list-each-details-name primary-font-regular">
+                    {each?.displayName}
+                  </span>
+                  <span className="customer-contact-list-each-details-mobile primary-font-regular">
+                    {each?.mobile}
+                  </span>
+                </div>
+              </div>
+              <span className="customer-contact-list-each-right">
+                {' '}
+                <KebabMenu
+                  options={[
+                    {
+                      icon: SHARED_SVGS.EditBlackIcon,
+                      text: 'Edit',
+                      onClick: async () => {
+                        await dispatch(updateEditCustomersContact(each));
+                        setCustomerContactDrawer(true);
+                      },
+                      fontColor: 'black',
+                    },
+                    {
+                      icon: SHARED_SVGS.DeleteIcon,
+                      text: 'Remove',
+                      onClick: () => {},
+                      fontColor: 'black',
+                    },
+                  ]}
+                  anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'right',
+                  }}
+                  transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'right',
+                  }}
+                />
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
       <CustomerContactDrawer
         open={customerContactDrawer}
         onClose={() => {

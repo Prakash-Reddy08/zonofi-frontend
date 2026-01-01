@@ -25,6 +25,7 @@ import {
   updateTourProgress,
   useUpdateGroupMembersMutation,
   CustomerSearchCFA,
+  getCustomerContactData,
 } from '@zonofi/seller-rtk-store';
 import {
   AttributeOptionValue,
@@ -89,6 +90,7 @@ export const useCustomerAddDrawerV2 = ({
     show: false,
     message: '',
   });
+  const getCustomersContactData = useAppSelector(getCustomerContactData);
 
   // Add form state at drawer level
   const [formData, setFormData] = useState<CompleteCustomerFormData>({
@@ -635,6 +637,7 @@ export const useCustomerAddDrawerV2 = ({
         ...(filterCFAData &&
           filterCFAData.length > 0 && { cfa: filterCFAData }),
         customAttributes: customAttributes,
+        contacts: getCustomersContactData,
       };
 
       newCustomer = cleanObject(newCustomer);
