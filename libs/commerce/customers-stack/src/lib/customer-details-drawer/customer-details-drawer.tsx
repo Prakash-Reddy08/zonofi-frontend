@@ -35,7 +35,7 @@ import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
 import { CustomFieldsView } from './common';
 import { TailSpin } from 'react-loader-spinner';
-import { MultiToast } from '@zonofi/seller-design-system';
+import { GrowCustomerContacts, MultiToast } from '@zonofi/seller-design-system';
 export interface CustomerDetailsDrawer {
   open: boolean;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
@@ -180,6 +180,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           handleGetCustomerDetails={handleGetCustomerDetails}
         />
       ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab focused={focus} text="Contact" />
+      ),
+      tabView: <GrowCustomerContacts />,
     },
     {
       tabOption: (focus: boolean) => (

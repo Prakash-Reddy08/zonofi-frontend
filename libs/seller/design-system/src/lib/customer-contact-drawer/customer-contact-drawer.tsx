@@ -7,11 +7,13 @@ import { useCustomerContactDrawer } from './use-customer-contact-drawer';
 import { ZoButton, ZoInputText, ZoSwitch } from '@zonofi/zo-components';
 interface CustomerContactDrawerProps {
   open: boolean;
+  module: string;
   onClose: () => void;
 }
 
 export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
   open,
+  module,
   onClose,
 }) => {
   const {
@@ -33,14 +35,18 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
       <div className="customer-contact-drawer">
         <div className="customer-contact-drawer-header">
           <div className="customer-contact-drawer-header-left">
-            <ChevronLeft size={24} onClick={() => onClose()} />
+            {module === 'customer' && (
+              <ChevronLeft size={24} onClick={() => onClose()} />
+            )}
             <div className="customer-contact-drawer-header-left-container">
               <span className="customer-contact-drawer-header-left-container-title primary-font-semibold">
                 Add as Customer Contact
               </span>
-              <span className="customer-contact-drawer-header-left-container-nav primary-font-regular">
-                Contacts /Add new Customer /Customer list
-              </span>
+              {module === 'customer' && (
+                <span className="customer-contact-drawer-header-left-container-nav primary-font-regular">
+                  Contacts /Add new Customer /Customer list
+                </span>
+              )}
             </div>
           </div>
           <img

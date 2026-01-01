@@ -695,6 +695,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             </div>
           </div>
           <CustomerContactDrawer
+            module="comms"
             open={openCustomerContactDrawer}
             onClose={() => {
               setOpenCustomerContactDrawer(false);

@@ -112,6 +112,7 @@ export const CustomerContact: React.FC = () => {
         </div>
       )}
       <CustomerContactDrawer
+        module="customer"
         open={customerContactDrawer}
         onClose={() => {
           setCustomerContactDrawer(false);

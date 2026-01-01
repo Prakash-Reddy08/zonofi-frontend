@@ -115,6 +115,7 @@ export const GrowCustomerContacts: React.FC = () => {
         </div>
       )}
       <CustomerContactDrawer
+        module="grow"
         open={customerContactDrawer}
         onClose={() => {
           setCustomerContactDrawer(false);

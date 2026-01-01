@@ -13,8 +13,7 @@ import Invoice from './icons/invoice.svg?component';
 import Ledger from './icons/Ledger.svg?component';
 import Info from './icons/Info.svg?component';
 import Notes from './icons/notepad.svg?component';
-import { CustomerContact } from '@zonofi/seller-design-system';
-import { GrowCustomerContacts } from './tabs/grow-customer-contacts/grow-customer-contacts';
+import { GrowCustomerContacts } from '@zonofi/seller-design-system';
 
 export const GrowCustomerDetailsExtraInfo: React.FC<{
   customerData: CustomerSearchResponse;
