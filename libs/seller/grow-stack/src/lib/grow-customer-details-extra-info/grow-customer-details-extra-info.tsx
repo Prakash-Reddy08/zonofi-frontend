@@ -14,6 +14,7 @@ import Ledger from './icons/Ledger.svg?component';
 import Info from './icons/Info.svg?component';
 import Notes from './icons/notepad.svg?component';
 import { CustomerContact } from '@zonofi/seller-design-system';
+import { GrowCustomerContacts } from './tabs/grow-customer-contacts/grow-customer-contacts';
 
 export const GrowCustomerDetailsExtraInfo: React.FC<{
   customerData: CustomerSearchResponse;
@@ -112,7 +113,7 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
           isLoadingSave={isLoadingSave}
         />
       )}
-      {value === 1 && <CustomerContact />}
+      {value === 1 && <GrowCustomerContacts />}
       {value === 2 && <GrowCustomerOrders />}
       {value === 3 && <GrowCustomerInvoices />}
       {value === 4 && <GrowCustomerLedgers />}

@@ -18,16 +18,20 @@ export const CustomerContact: React.FC = () => {
     <div className="customer-contact-container ">
       <div className="customer-contact-container-header">
         <span className="customer-contact-container-header-title primary-font-semibold">
-          Contact
+          Contact ({contactsList?.length})
         </span>
-        <ZoButton
-          label={'Add Contact'}
-          onClick={() => {
-            setCustomerContactDrawer(true);
-          }}
-          startIcon={<img src={SHARED_SVGS.AddCircle} width={20} height={20} />}
-          className="customer-contact-container-header-button primary-font-semibold"
-        />
+        {contactsList?.length > 0 && (
+          <ZoButton
+            label={'Add Contact'}
+            onClick={() => {
+              setCustomerContactDrawer(true);
+            }}
+            startIcon={
+              <img src={SHARED_SVGS.AddCircle} width={20} height={20} />
+            }
+            className="customer-contact-container-header-button primary-font-semibold"
+          />
+        )}
       </div>
       {contactsList?.length === 0 ? (
         <div className="customer-contact-container-card">
@@ -38,7 +42,9 @@ export const CustomerContact: React.FC = () => {
           </span>
 
           <ZoButton
-            onClick={() => {}}
+            onClick={() => {
+              setCustomerContactDrawer(true);
+            }}
             label="Add Contact"
             // style={{
             //   backgroundColor: '#EBF6FD',
@@ -62,11 +68,11 @@ export const CustomerContact: React.FC = () => {
             <div key={each?.id} className="customer-contact-list-each">
               <div className="customer-contact-list-each-left">
                 <ZoAvatar title={each.profileName} />
-                <div className="customer-contact-list-each-details">
-                  <span className="customer-contact-list-each-details-name primary-font-regular">
+                <div className="customer-contact-list-each-left-details">
+                  <span className="customer-contact-list-each-left-details-name primary-font-regular">
                     {each?.displayName}
                   </span>
-                  <span className="customer-contact-list-each-details-mobile primary-font-regular">
+                  <span className="customer-contact-list-each-left-details-mobile primary-font-regular">
                     {each?.mobile}
                   </span>
                 </div>
@@ -85,10 +91,10 @@ export const CustomerContact: React.FC = () => {
                       fontColor: 'black',
                     },
                     {
-                      icon: SHARED_SVGS.DeleteIcon,
+                      icon: SHARED_SVGS.RemoveMinusRedIcon,
                       text: 'Remove',
                       onClick: () => {},
-                      fontColor: 'black',
+                      fontColor: '#DD360C',
                     },
                   ]}
                   anchorOrigin={{

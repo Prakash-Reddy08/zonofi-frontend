@@ -21,7 +21,6 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     toggleCommunicationTag,
     addContactFn,
   } = useCustomerContactDrawer({ onClose });
-  console.log(communicationTags, 'label');
   return (
     <Drawer
       open={open}
@@ -72,6 +71,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                 >
                   <ZoInputText
                     name={each?.label}
+                    inputVariant={
+                      each?.label === 'Mobile Number' ? 'phone' : 'default'
+                    }
                     value={each?.value}
                     title={each?.label}
                     error={each?.error}
