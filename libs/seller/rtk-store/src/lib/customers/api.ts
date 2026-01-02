@@ -804,7 +804,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/hub/orgs/api/customer-attributes/`,
+          url: `/hub/orgs/api/customers/contacts`,
           method: 'POST',
           body: args.body,
           params: args.params,
