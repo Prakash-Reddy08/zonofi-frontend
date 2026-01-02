@@ -176,10 +176,13 @@ export const SchemeSlabsSection = forwardRef<
     getSlabs: () => slabs,
   }));
 
-  // Notify parent when slabs state changes
+  // Notify parent when slabs state changes - debounced to prevent excessive re-renders
   useEffect(() => {
     if (onChange) {
-      onChange();
+      const timeoutId = setTimeout(() => {
+        onChange();
+      }, 100);
+      return () => clearTimeout(timeoutId);
     }
   }, [slabs, onChange]);
 

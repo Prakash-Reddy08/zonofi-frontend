@@ -133,6 +133,13 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
     }
   }, [debouncedSearchQuery, allProducts]);
 
+  // Reset products when dropdown closes to prevent stale data
+  useEffect(() => {
+    if (!isOpen) {
+      setProducts([]);
+    }
+  }, [isOpen]);
+
   // Update select all state
   useEffect(() => {
     if (products.length > 0) {
@@ -258,23 +265,7 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
     return product?.sku || '';
   };
 
-  const isLoading = externalLoading || isProductsLoading;
-
-  if (isLoading && !isOpen) {
-    return (
-      <div className="form-field product-selector">
-        <span className="primary-font-regular">Choose Products</span>
-        <div className="product-select" style={{ cursor: 'wait' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Loader2 size={16} color="#32A7E8" className="spin-animation" />
-            <span className="placeholder primary-font-regular">
-              Loading products...
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const isLoading = externalLoading || (isProductsLoading && isOpen);
 
   return (
     <div className="form-field product-selector" ref={dropdownRef}>
@@ -401,7 +392,7 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
 
           {/* Product List */}
           <div className="product-list">
-            {isProductsLoading ? (
+            {isProductsLoading && allProducts.length === 0 ? (
               <div
                 className="product-loading primary-font-regular"
                 style={{
@@ -414,7 +405,13 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
                 <Loader2 size={24} color="#32A7E8" className="spin-animation" />
                 Loading products...
               </div>
-            ) : products.length === 0 ? (
+            ) : !isProductsLoading &&
+              products.length === 0 &&
+              allProducts.length === 0 ? (
+              <div className="product-empty primary-font-regular">
+                No products found
+              </div>
+            ) : products.length === 0 && debouncedSearchQuery ? (
               <div className="product-empty primary-font-regular">
                 No products found
               </div>

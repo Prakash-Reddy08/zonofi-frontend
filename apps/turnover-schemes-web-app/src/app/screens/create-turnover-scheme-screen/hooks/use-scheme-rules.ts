@@ -9,13 +9,17 @@ export interface SchemeRule {
     | 'Categories'
     | 'Product/SKU'
     | 'Customer Segments'
-    | 'Repeat Frequency';
+    | 'Repeat Frequency'
+    | ''; // Empty string for unselected rule type
   selectedValue: string;
   selectedCategories?: string[]; // For Categories rule type - array of category IDs
   selectedSegments?: string[]; // For Customer Segments rule type - array of segment IDs
   selectedProducts?: string[]; // For Product/SKU rule type - array of product variant IDs
   repeatFrequency?: string; // For Repeat Frequency rule type
 }
+
+// Maximum number of rules allowed per group
+export const MAX_RULES_PER_GROUP = 5;
 
 export interface SchemeRuleGroup {
   id: string;
@@ -197,25 +201,25 @@ export const useSchemeRules = () => {
           if (group.subGroups && group.subGroups.length > 0) {
             const updatedSubGroups = [...group.subGroups];
             const targetSubGroup = updatedSubGroups[0];
-            const firstAvailableType = getFirstAvailableRuleType(
-              targetSubGroup.rules
-            );
+
+            // Check if max rules limit is reached
+            if (targetSubGroup.rules.length >= MAX_RULES_PER_GROUP) {
+              return group; // Don't add more rules
+            }
+
+            // Add new rule with empty ruleType - user will select from dropdown
             updatedSubGroups[0] = {
               ...targetSubGroup,
               rules: [
                 ...targetSubGroup.rules,
                 {
                   id: uuidv4(),
-                  ruleType: firstAvailableType,
+                  ruleType: '', // Empty - user will select
                   selectedValue: '',
-                  selectedCategories:
-                    firstAvailableType === 'Categories' ? [] : undefined,
-                  selectedSegments:
-                    firstAvailableType === 'Customer Segments' ? [] : undefined,
-                  selectedProducts:
-                    firstAvailableType === 'Product/SKU' ? [] : undefined,
-                  repeatFrequency:
-                    firstAvailableType === 'Repeat Frequency' ? '' : undefined,
+                  selectedCategories: undefined,
+                  selectedSegments: undefined,
+                  selectedProducts: undefined,
+                  repeatFrequency: undefined,
                 },
               ],
             };
@@ -224,24 +228,25 @@ export const useSchemeRules = () => {
               subGroups: updatedSubGroups,
             };
           }
-          // Otherwise, add to the group's rules
-          const firstAvailableType = getFirstAvailableRuleType(group.rules);
+
+          // Check if max rules limit is reached
+          if (group.rules.length >= MAX_RULES_PER_GROUP) {
+            return group; // Don't add more rules
+          }
+
+          // Otherwise, add to the group's rules with empty ruleType - user will select from dropdown
           return {
             ...group,
             rules: [
               ...group.rules,
               {
                 id: uuidv4(),
-                ruleType: firstAvailableType,
+                ruleType: '', // Empty - user will select
                 selectedValue: '',
-                selectedCategories:
-                  firstAvailableType === 'Categories' ? [] : undefined,
-                selectedSegments:
-                  firstAvailableType === 'Customer Segments' ? [] : undefined,
-                selectedProducts:
-                  firstAvailableType === 'Product/SKU' ? [] : undefined,
-                repeatFrequency:
-                  firstAvailableType === 'Repeat Frequency' ? '' : undefined,
+                selectedCategories: undefined,
+                selectedSegments: undefined,
+                selectedProducts: undefined,
+                repeatFrequency: undefined,
               },
             ],
           };
