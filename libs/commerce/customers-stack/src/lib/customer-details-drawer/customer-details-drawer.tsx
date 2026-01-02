@@ -123,6 +123,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         profileName: item.profileName,
         communicationPreferences: item.communicationPreferences ?? [],
         isPlatForm: data?.telephone === item?.mobile ? true : false,
+        new: false,
       }));
       dispatch(addAllCustomerContacts(customerContactList));
       setCustomerDetails({

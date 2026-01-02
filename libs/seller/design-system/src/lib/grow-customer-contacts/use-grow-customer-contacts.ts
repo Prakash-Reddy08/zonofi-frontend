@@ -6,7 +6,7 @@ import {
   useAppSelector,
   useLazyDeleteCustomerContactQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 export const useGrowCustomerContacts = () => {
   const [customerContactDrawer, setCustomerContactDrawer] = useState<{
@@ -20,26 +20,28 @@ export const useGrowCustomerContacts = () => {
 
   const [customerDeleteRequest, customerDeleteResponse] =
     useLazyDeleteCustomerContactQuery();
+  const contactIdRef = useRef<string>('');
 
   const getCustomerContactsDetails = useAppSelector(getCustomerContactData);
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const deleteContact = async (id: string) => {
-    if (id)
+  const deleteContact = async (id: string, isNew: boolean) => {
+    if (!isNew) {
+      contactIdRef.current = id;
       customerDeleteRequest({
         id,
         params: {
           sellerWorkspaceId: workspaceId,
         },
       });
-    else dispatch(removeCustomerContacts(id));
-
-    contactId = id;
+    } else dispatch(removeCustomerContacts(id));
   };
 
   useEffect(() => {
     if (customerDeleteResponse?.isSuccess) {
-      if (contactId) dispatch(removeCustomerContacts(contactId));
+      if (contactId) dispatch(removeCustomerContacts(contactIdRef.current));
+      contactIdRef.current = '';
     }
   }, [customerDeleteResponse]);
 

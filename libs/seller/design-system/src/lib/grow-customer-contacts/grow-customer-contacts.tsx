@@ -127,7 +127,7 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                         icon: SHARED_SVGS.RemoveMinusRedIcon,
                         text: 'Remove',
                         onClick: () => {
-                          deleteContact(each?.id);
+                          deleteContact(each?.id, each?.new ?? true);
                         },
                         fontColor: '#DD360C',
                       },
