@@ -47,6 +47,7 @@ import { simulatorSlice } from '../simulator/slice';
 import { conversationSlice } from '../conversations';
 import { dateStateSlice } from '../date';
 import { commonDataSlice } from '../common';
+import { customerContactSlice } from '../customer-contact';
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
@@ -56,6 +57,7 @@ const appReducer = combineReducers({
   [tableConfigSlice.name]: tableConfigSlice.reducer,
   [userViewPreferenceSlice.name]: userViewPreferenceSlice.reducer,
   [tourSlice.name]: tourSlice.reducer,
+  [customerContactSlice.name]: customerContactSlice.reducer,
   [toastSlice.name]: toastSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,
   [invoiceSlice.name]: invoiceSlice.reducer,

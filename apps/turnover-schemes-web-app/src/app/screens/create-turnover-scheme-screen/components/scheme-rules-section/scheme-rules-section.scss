@@ -420,10 +420,21 @@
   font-weight: 600;
   line-height: 20px;
   color: #32a7e8;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, opacity 0.2s;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background-color: rgba(50, 167, 232, 0.05);
+  }
+
+  &:disabled,
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    color: #a0a0a0;
+
+    &:hover {
+      background-color: transparent;
+    }
   }
 
   img {

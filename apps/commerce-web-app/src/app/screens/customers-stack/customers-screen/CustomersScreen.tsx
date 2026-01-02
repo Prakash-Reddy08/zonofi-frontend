@@ -71,6 +71,7 @@ import {
   useGetIsUserPermitted,
   DeleteStatusEnum,
   useLazyDataFlushQuery,
+  clearCustomerContacts,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -259,6 +260,11 @@ const Customers: React.FC = () => {
 
     setOpenAddActionModal(true);
   };
+  useEffect(() => {
+    if (!isCustomerDetailsDrawerOpen) {
+      dispatch(clearCustomerContacts());
+    }
+  }, [isCustomerDetailsDrawerOpen]);
 
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
   const [popup, setPopup] = useState<boolean>(false);
@@ -319,6 +325,11 @@ const Customers: React.FC = () => {
   useEffect(() => {
     getPreferences();
   }, []);
+  useEffect(() => {
+    if (!isOpenDrawer?.open) {
+      dispatch(clearCustomerContacts());
+    }
+  }, [isOpenDrawer]);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {

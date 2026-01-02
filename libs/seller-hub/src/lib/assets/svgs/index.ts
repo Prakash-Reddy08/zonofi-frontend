@@ -148,9 +148,11 @@ import OrdersIcon_ from './orders-icon.svg';
 import ReplaceBlueIcon from './Replace.svg';
 import addBlueIcon from './addblue.svg';
 import minusBlueIcon from './minusblue.svg';
+import NoAssignRoutes from './no-assign-routes.svg';
 
 export const SVGS = {
   ArrowRightBlackFill,
+  NoAssignRoutes,
   CustomersTree,
   CheckboxBlack,
   CfasIcon,

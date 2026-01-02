@@ -53,6 +53,8 @@ import {
   OutstandingCustomersResponse,
   OutstandingCustomerRequest,
   CustomerFilters,
+  DeleteCustomerContactsRequest,
+  DeleteCustomerContactsResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -768,6 +770,17 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteCustomerContact: builder.query<
+      DeleteCustomerContactsResponse,
+      DeleteCustomerContactsRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customers/contacts/${args.id}`,
+          method: 'DELETE',
+        };
+      },
+    }),
     getCustomerOutstanding: builder.mutation<
       OutstandingCustomersResponse[],
       OutstandingCustomerRequest
@@ -832,6 +845,7 @@ export const {
   useCreateAttributeMutation,
   useUpdateAttributeMutation,
   useLazyDeleteAttributeQuery,
+  useLazyDeleteCustomerContactQuery,
   useLazyFetchAllAttributesQuery,
   useLazyFetchSingleAttributeQuery,
   useGetCustomerOutstandingMutation,

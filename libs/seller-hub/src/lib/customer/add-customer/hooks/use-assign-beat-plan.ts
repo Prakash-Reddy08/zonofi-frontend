@@ -54,6 +54,19 @@ export const useAssignBeatPlan = () => {
     );
   };
 
+  const isCustomerAlreadyInBeatPlan = () => {
+    if (
+      !nonPeriodicBeatPlanInfo?.beatPlanScheduleCustomers ||
+      !customerDetails?.customerId
+    ) {
+      return false;
+    }
+
+    return nonPeriodicBeatPlanInfo.beatPlanScheduleCustomers.some(
+      (schedule) => schedule.customerId === customerDetails.customerId
+    );
+  };
+
   const buildBeatPlanSchedules = () => {
     if (!nonPeriodicBeatPlanInfo || !customerDetails || !inviteId) return [];
 
@@ -99,7 +112,24 @@ export const useAssignBeatPlan = () => {
     if (nonPeriodicBeatPlanInfo?.id) {
       if (nonPeriodicBeatPlanInfo.beatType === BeatPlanTypeEnum.Routes) {
         handleSuccess();
-      } else {
+      } else if (
+        nonPeriodicBeatPlanInfo.beatType === BeatPlanTypeEnum.Customers
+      ) {
+        if (isCustomerAlreadyInBeatPlan()) {
+          dispatch(
+            showToast({
+              message: 'Customer already exists in this beat plan',
+              type: ErrorVariants.DANGER,
+              canDisplay: true,
+              responseStatus: 'Error',
+            })
+          );
+
+          setTimeout(() => {
+            navigate(FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST);
+          }, 200);
+          return;
+        }
         const beatPlanSchedules = buildBeatPlanSchedules();
         if (!beatPlanSchedules.length) return;
 

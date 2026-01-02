@@ -64,7 +64,10 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   // Refs for child components
   const rulesRef = useRef<{ getRulesState: () => any }>(null);
   const slabsRef = useRef<{ getSlabs: () => any[] }>(null);
-  const attachmentsRef = useRef<{ getAttachments: () => any[] }>(null);
+  const attachmentsRef = useRef<{
+    getAttachments: () => any[];
+    uploadAttachments: (entityId: string) => Promise<string[]>;
+  }>(null);
 
   // GraphQL mutation hooks
   const [createTurnoverScheme, { isLoading: isCreating }] =
@@ -387,11 +390,21 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
     // Build slabs for the API
     const formattedSlabs = slabs
-      .filter((slab: any) => slab.amount && slab.reward)
-      .map((slab: any) => ({
-        value: parseFloat(slab.amount) || 0,
-        reward: parseFloat(slab.reward) || 0,
-      }));
+      .filter((slab: any) => slab.amount && (slab.reward || slab.rewardType))
+      .map((slab: any) => {
+        // If reward is a number, parse it; otherwise use 0 and store the text separately
+        const rewardValue =
+          slab.reward && !isNaN(Number(slab.reward))
+            ? parseFloat(slab.reward)
+            : 0;
+        return {
+          value: parseFloat(slab.amount) || 0,
+          reward: rewardValue,
+          rewardText:
+            slab.reward && isNaN(Number(slab.reward)) ? slab.reward : undefined,
+          rewardType: slab.rewardType || undefined,
+        };
+      });
 
     // Build the payload for API
     const payload = {
@@ -423,7 +436,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     try {
       if (isEditMode && editSchemeId && !isCloneMode) {
         // Update existing scheme
-        await updateTurnoverScheme({
+        const updateResponse = await updateTurnoverScheme({
           sellerWorkspaceId: workspaceId,
           input: {
             id: editSchemeId,
@@ -437,6 +450,39 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           },
         }).unwrap();
 
+        // Upload attachments after scheme update
+        const updatedSchemeId =
+          updateResponse?.update_turnover_scheme_by_pk?.id ||
+          updateResponse?.update_turnover_scheme?.returning?.[0]?.id ||
+          editSchemeId;
+        if (
+          updatedSchemeId &&
+          attachments.length > 0 &&
+          attachmentsRef.current?.uploadAttachments
+        ) {
+          const documentUrls =
+            await attachmentsRef.current.uploadAttachments(updatedSchemeId);
+
+          // Update scheme with document URL(s) in fileUrl column
+          if (documentUrls.length > 0) {
+            // If multiple URLs, join them with comma; otherwise use single URL
+            const fileUrl = documentUrls.join(',');
+            await updateTurnoverScheme({
+              sellerWorkspaceId: workspaceId,
+              input: {
+                id: updatedSchemeId,
+                fileUrl: fileUrl,
+              } as any, // Type assertion needed until TypeScript types refresh
+            }).unwrap();
+            console.log(
+              '✅ Updated scheme with document URL(s) in fileUrl column'
+            );
+          }
+        }
+
+        // Note: Slabs update needs to be handled separately via a different mutation
+        // as UpdateTurnoverSchemeInput doesn't support slabs field
+
         console.log('✅ Scheme updated successfully!');
         dispatch(
           updateActionToastData({
@@ -448,7 +494,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         );
       } else {
         // Create new scheme
-        await createTurnoverScheme({
+        const createResponse = await createTurnoverScheme({
           sellerWorkspaceId: workspaceId,
           input: {
             code: schemeData.schemeCode,
@@ -465,6 +511,34 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
               : undefined,
           },
         }).unwrap();
+
+        // Upload attachments after scheme creation
+        const schemeId =
+          createResponse?.insert_turnover_scheme?.returning?.[0]?.id;
+        if (
+          schemeId &&
+          attachments.length > 0 &&
+          attachmentsRef.current?.uploadAttachments
+        ) {
+          const documentUrls =
+            await attachmentsRef.current.uploadAttachments(schemeId);
+
+          // Update scheme with document URL(s) in fileUrl column
+          if (documentUrls.length > 0) {
+            // If multiple URLs, join them with comma; otherwise use single URL
+            const fileUrl = documentUrls.join(',');
+            await updateTurnoverScheme({
+              sellerWorkspaceId: workspaceId,
+              input: {
+                id: schemeId,
+                fileUrl: fileUrl,
+              } as any, // Type assertion needed until TypeScript types refresh
+            }).unwrap();
+            console.log(
+              '✅ Updated scheme with document URL(s) in fileUrl column'
+            );
+          }
+        }
 
         console.log('✅ Scheme created successfully!');
         dispatch(
@@ -869,7 +943,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
           {/* Scheme Attachments Card */}
           <SchemeAttachmentsSection
-            ref={attachmentsRef}
+            ref={attachmentsRef as any}
             onChange={handleChildComponentChange}
           />
         </div>

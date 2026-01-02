@@ -1,14 +1,28 @@
 import React, { useState } from 'react';
 import './turnover-scheme-details.scss';
 
-import { AllInclusiveTable, Avatar, SHARED_SVGS } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  Avatar,
+  SHARED_SVGS,
+  CFA_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  SiftScreenEnum,
+  useAppSelector,
+  getWorkspaceId,
+  dispatch,
+  updateActionToastData,
+  MultiToastType,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { KebabMenu } from '@zonofi/zo-components';
-
+import { useNavigate } from 'react-router-dom';
+import { useDeleteTurnoverSchemeMutation } from '@zonofi/graph-ql-store';
+import { Dialog, Button } from '@mui/material';
 import { TurnoverSchemeDetailsHeader } from './turnover-scheme-details-header';
 import {
   useTurnoverSchemeDetails,
@@ -68,6 +82,59 @@ export const TurnoverSchemeDetails: React.FC = () => {
   } = useTurnoverSchemeDetails();
   const [isSchemeDetailsDrawerOpen, setIsSchemeDetailsDrawerOpen] =
     useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const navigate = useNavigate();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [deleteTurnoverScheme, { isLoading: isDeleting }] =
+    useDeleteTurnoverSchemeMutation();
+
+  const handleEdit = (id?: number | string) => {
+    if (id) {
+      navigate(`${CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME}?edit=${id}`);
+    }
+  };
+
+  const handleDeleteClick = (id?: number | string) => {
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!schemeId || !workspaceId) return;
+
+    try {
+      await deleteTurnoverScheme({
+        sellerWorkspaceId: workspaceId,
+        schemeId: String(schemeId),
+      }).unwrap();
+
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          type: 'success' as MultiToastType,
+          title: 'Success',
+          description: 'Scheme deleted successfully',
+        })
+      );
+
+      setDeleteDialogOpen(false);
+      setIsSchemeDetailsDrawerOpen(false);
+      // Navigate back to schemes list
+      window.history.back();
+    } catch (error: any) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          type: 'error' as MultiToastType,
+          title: 'Error',
+          description: error?.data?.message || 'Failed to delete scheme',
+        })
+      );
+    }
+  };
 
   const getCustomersTableData = (customers: TurnOverSchemeCustomer[]) => {
     return customers.map((cust) => {
@@ -216,9 +283,88 @@ export const TurnoverSchemeDetails: React.FC = () => {
         open={isSchemeDetailsDrawerOpen}
         schemeId={schemeId}
         onClose={() => setIsSchemeDetailsDrawerOpen(false)}
-        onClickEdit={() => {}}
-        onClickDelete={() => {}}
+        onClickEdit={handleEdit}
+        onClickDelete={handleDeleteClick}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={handleDeleteCancel}
+        PaperProps={{
+          sx: {
+            borderRadius: '8px',
+            padding: '24px',
+            minWidth: '400px',
+          },
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '18px',
+              fontFamily: 'Segoe-UI-SemiBold',
+              color: '#101828',
+            }}
+          >
+            Delete Scheme
+          </div>
+          <div
+            style={{
+              fontSize: '14px',
+              fontFamily: 'Segoe-UI-Regular',
+              color: '#667085',
+            }}
+          >
+            Are you sure you want to delete{' '}
+            <span style={{ fontFamily: 'Segoe-UI-SemiBold' }}>
+              {turnOverSchemeSummaryDetails.schemeName}
+            </span>
+            ? This action cannot be undone.
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              marginTop: '8px',
+            }}
+          >
+            <Button
+              onClick={handleDeleteCancel}
+              disabled={isDeleting}
+              sx={{
+                textTransform: 'none',
+                color: '#667085',
+                fontFamily: 'Segoe-UI-Regular',
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              variant="contained"
+              sx={{
+                textTransform: 'none',
+                backgroundColor: '#DD360C',
+                fontFamily: 'Segoe-UI-SemiBold',
+                '&:hover': {
+                  backgroundColor: '#C02E0A',
+                },
+              }}
+            >
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
 
       <div className="turnover-scheme-details-summary-card">
         <div className="turnover-scheme-details-kpi-row">
