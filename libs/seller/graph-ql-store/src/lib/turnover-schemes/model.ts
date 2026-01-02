@@ -14,7 +14,7 @@ import type {
  */
 export interface TurnoverSchemeSlabInput {
   value: number;
-  reward: number;
+  reward: string;
 }
 
 /**
@@ -96,7 +96,7 @@ export interface GetTurnoverSchemeByIdRequest {
 export interface TurnoverSchemeSlab {
   id: string;
   value: number;
-  reward: number;
+  reward: string;
   scheme_id?: string;
 }
 

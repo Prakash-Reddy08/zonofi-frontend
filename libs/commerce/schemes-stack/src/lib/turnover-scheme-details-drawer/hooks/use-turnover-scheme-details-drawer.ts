@@ -247,7 +247,7 @@ const transformToDrawerData = (
       slabId: `slab-${index + 1}` as 'slab-1' | 'slab-2' | 'slab-3',
       slabName: `Slab ${index + 1}`,
       reachAmount: slab.value || 0,
-      rewardTitle: `Reward: ${slab.reward || 0}`,
+      rewardTitle: `Reward: ${slab.reward || ''}`,
     })) || [];
 
   // Parse fileUrl - it can be a comma-separated string of URLs
