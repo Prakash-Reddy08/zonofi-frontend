@@ -507,7 +507,8 @@
 .scheme-rule-value-selector .category-selector {
   position: relative;
 
-  span {
+  // Only hide the direct child span (the label), not nested spans like placeholder
+  > span {
     font-size: 14px;
     line-height: 20px;
     color: #454545;

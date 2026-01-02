@@ -391,20 +391,10 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     // Build slabs for the API
     const formattedSlabs = slabs
       .filter((slab: any) => slab.amount && (slab.reward || slab.rewardType))
-      .map((slab: any) => {
-        // If reward is a number, parse it; otherwise use 0 and store the text separately
-        const rewardValue =
-          slab.reward && !isNaN(Number(slab.reward))
-            ? parseFloat(slab.reward)
-            : 0;
-        return {
-          value: parseFloat(slab.amount) || 0,
-          reward: rewardValue,
-          rewardText:
-            slab.reward && isNaN(Number(slab.reward)) ? slab.reward : undefined,
-          rewardType: slab.rewardType || undefined,
-        };
-      });
+      .map((slab: any) => ({
+        value: parseFloat(slab.amount) || 0,
+        reward: slab.reward || '',
+      }));
 
     // Build the payload for API
     const payload = {

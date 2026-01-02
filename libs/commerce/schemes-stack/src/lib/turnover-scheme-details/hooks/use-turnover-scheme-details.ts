@@ -117,7 +117,7 @@ const transformToSummaryDetails = (
       slabId: `slab-${index + 1}` as 'slab-1' | 'slab-2' | 'slab-3',
       slabName: `Slab ${index + 1}`,
       reachAmount: slab.value || 0,
-      rewardTitle: `Reward: ${slab.reward || 0}`,
+      rewardTitle: `Reward: ${slab.reward || ''}`,
     })) || [];
 
   return {
