@@ -1086,7 +1086,7 @@ export interface CreateCustomerRequest {
   priceListCode?: string;
   customAttributes?: Record<string, string | string[] | number>;
   isArchive?: boolean;
-  contacts?: CustomerContactDetailsProps[];
+  contacts?: any[];
 }
 
 export interface CreateCusomerBlukRequest {

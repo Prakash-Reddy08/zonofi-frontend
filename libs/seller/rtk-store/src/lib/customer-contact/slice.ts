@@ -15,6 +15,7 @@ export interface CustomerContactDetailsProps {
   profileName: string;
   communicationPreferences: string[];
   isPlatForm?: boolean;
+  new?: boolean;
 }
 
 interface customerContactState {
@@ -39,22 +40,24 @@ export const customerContactSlice = createSlice({
   name: CUSTOMER_CONTACT,
   initialState,
   reducers: {
-    addEditCustomersContact(
+    addCustomersContact(
       state,
       action: PayloadAction<CustomerContactDetailsProps>
     ) {
-      if (action?.payload?.id) {
-        state.customerContactDetails = state.customerContactDetails.map(
-          (each) => {
-            return each?.id === action?.payload?.id ? action?.payload : each;
-          }
-        );
-      } else {
-        state.customerContactDetails = [
-          ...state?.customerContactDetails,
-          action.payload,
-        ];
-      }
+      state.customerContactDetails = [
+        ...state?.customerContactDetails,
+        action.payload,
+      ];
+    },
+    editCustomersContact(
+      state,
+      action: PayloadAction<CustomerContactDetailsProps>
+    ) {
+      state.customerContactDetails = state.customerContactDetails.map(
+        (each) => {
+          return each?.id === action?.payload?.id ? action?.payload : each;
+        }
+      );
     },
     addAllCustomerContacts(
       state,
@@ -101,7 +104,8 @@ export const customerContactSlice = createSlice({
 ======================= */
 
 export const {
-  addEditCustomersContact,
+  editCustomersContact,
+  addCustomersContact,
   updateEditCustomersContact,
   clearActiveCustomerContact,
   clearCustomerContacts,

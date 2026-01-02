@@ -279,6 +279,7 @@ export const useGrowCustomerDetailsScreen = () => {
             getCustomerDetailsAPIResponse?.data?.telephone === item?.mobile
               ? true
               : false,
+          new: false,
         }));
       dispatch(addAllCustomerContacts(customerContactList));
       setCustomerData({
