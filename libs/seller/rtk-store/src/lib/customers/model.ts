@@ -1430,6 +1430,23 @@ export interface CreateAttributeRequest {
 
 export interface CreateAttributeResponse {}
 
+export interface createCustomerContactRequest {
+  body: {
+    mobile: string;
+    workspaceId: string;
+    email: string;
+    displayName: string;
+    profileName: string;
+    communicationPreferences: string[];
+    inviteId: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface createCustomerContactResponse {}
+
 export interface DeleteAttributeRequest {
   id: string;
   params: {

@@ -33,7 +33,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     customerSelection,
     setCustomerSelection,
     options,
-  } = useCustomerContactDrawer({ onClose, open });
+    searchText,
+    setSearchText,
+  } = useCustomerContactDrawer({ onClose, open, module });
   return (
     <Drawer
       open={open?.isOpen}
@@ -100,6 +102,10 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                     value: category.title,
                   }))}
                   isSearch={true}
+                  callBackSearch={(e) => {
+                    setSearchText(e);
+                  }}
+                  searchText={searchText}
                 />
               </div>
             )}
@@ -117,12 +123,19 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                     value={each?.value}
                     title={each?.label}
                     error={each?.error}
-                    helperText={each?.error ? each?.message : ''}
+                    helperText={
+                      each?.error
+                        ? each?.message
+                        : each?.helperText
+                          ? each?.helperText
+                          : ''
+                    }
                     helperTextProps={{
                       style: {
-                        color: 'red',
+                        color: each?.error ? 'red' : '',
                       },
                     }}
+                    showIcon={true}
                     inputFieldProps={{
                       name: 'Name',
                       value: each.value,
