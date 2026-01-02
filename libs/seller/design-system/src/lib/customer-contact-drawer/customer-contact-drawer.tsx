@@ -4,7 +4,12 @@ import React from 'react';
 import './customer-contact-drawer.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useCustomerContactDrawer } from './use-customer-contact-drawer';
-import { ZoButton, ZoInputText, ZoSwitch } from '@zonofi/zo-components';
+import {
+  ZoButton,
+  ZoInputText,
+  ZoSelect,
+  ZoSwitch,
+} from '@zonofi/zo-components';
 interface CustomerContactDrawerProps {
   open: {
     isOpen: boolean;
@@ -25,6 +30,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     handleChange,
     toggleCommunicationTag,
     addContactFn,
+    customerSelection,
+    setCustomerSelection,
+    options,
   } = useCustomerContactDrawer({ onClose, open });
   return (
     <Drawer
@@ -72,6 +80,29 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                 Fill in the key details to create the contact.
               </span>
             </div>
+            {module === 'comms' && (
+              <div>
+                <ZoSelect
+                  title="To which customer would you like to tag this contact?"
+                  value={customerSelection.name}
+                  placeholder="Select Customer"
+                  onSelectValue={(val: string) => {
+                    const findOption = options?.find(
+                      (each) => each?.title === val
+                    );
+                    setCustomerSelection({
+                      id: findOption?.id ?? '',
+                      name: findOption?.title ?? '',
+                    });
+                  }}
+                  options={options.map((category) => ({
+                    label: category.title,
+                    value: category.title,
+                  }))}
+                  isSearch={true}
+                />
+              </div>
+            )}
             <div className="customer-contact-drawer-body-details-list">
               {inputFields?.map((each, index) => (
                 <div

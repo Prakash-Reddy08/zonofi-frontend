@@ -6,6 +6,7 @@ import {
   getActiveCustomerContactDetails,
   useLazyFindCustomerContactQuery,
   getWorkspaceId,
+  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState, useCallback, useEffect } from 'react';
@@ -20,6 +21,13 @@ interface UseCustomerContactDrawerProps {
   };
 }
 
+interface customersOptions {
+  id: string;
+  companyName: string;
+  mobile: string;
+  title: string;
+}
+
 export const useCustomerContactDrawer = ({
   onClose,
   open,
@@ -28,6 +36,16 @@ export const useCustomerContactDrawer = ({
     getActiveCustomerContactDetails
   );
   const [activeId, setActiveId] = useState<string>('');
+  const [customerSelection, setCustomerSelection] = useState<{
+    id: string;
+    name: string;
+  }>({
+    id: '',
+    name: '',
+  });
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+  const [searchText, setSearchText] = useState<string>('');
   const inputFiledsList = [
     {
       label: 'Display Name',
@@ -82,6 +100,8 @@ export const useCustomerContactDrawer = ({
     useLazyFindCustomerContactQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const [options, setOptions] = useState<customersOptions[]>([]);
+
   useEffect(() => {
     if (!activecustomerContactDetails?.id || open?.status === 'new') {
       setInputFields(inputFiledsList);
@@ -134,6 +154,34 @@ export const useCustomerContactDrawer = ({
 
     setCommunicationTags(updatedCommunicationTags);
   }, [open]);
+
+  useEffect(() => {
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      // ...(eventType === 'keyEnter' && cfaView ? { includeOrderCount: 1 } : {}),
+      searchKey: searchText,
+      includeTeamCustomersMapping: true,
+    };
+    fetchCustomerSearchList(payloadObj);
+  }, [searchText]);
+
+  useEffect(() => {
+    if (customerSearchListRes?.isSuccess) {
+      const customersList = customerSearchListRes?.data?.customers?.map(
+        (each) => {
+          return {
+            id: each?.id ?? '',
+            companyName: each?.companyName ?? '',
+            mobile: each?.mobile ?? '',
+            title: each?.name ?? '',
+          };
+        }
+      );
+      setOptions(customersList ?? []);
+    }
+  }, [customerSearchListRes]);
 
   useEffect(() => {
     const handleSuccess = async () => {
@@ -218,5 +266,8 @@ export const useCustomerContactDrawer = ({
     handleChange,
     toggleCommunicationTag,
     addContactFn,
+    customerSelection,
+    setCustomerSelection,
+    options,
   };
 };

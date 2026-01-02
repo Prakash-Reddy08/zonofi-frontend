@@ -178,7 +178,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         console.log('onClick Event');
 
         setOpenCustomerContactDrawer({
-          isOpen: false,
+          isOpen: true,
           status: 'new',
         });
       },
