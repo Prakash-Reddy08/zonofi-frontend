@@ -1,9 +1,14 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   useLazyGetTurnoverSchemeByIdQuery,
   TurnoverSchemeData,
 } from '@zonofi/graph-ql-store';
-import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getWorkspaceId,
+  useGetCategoriesMutation,
+  useLazyGetAllGroupsQuery,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
 export type TurnoverSchemeDetailsDrawerStatus =
@@ -65,6 +70,7 @@ export type TurnoverSchemeDetailsDrawerData = {
   summary: TurnoverSchemeDetailsDrawerSummary;
   rules: TurnoverSchemeDetailsDrawerRules;
   slabs: TurnoverSchemeDetailsDrawerSlab[];
+  fileUrls?: string[];
   isLoading?: boolean;
 };
 
@@ -73,12 +79,13 @@ const getSchemeStatus = (
   startDate: string,
   endDate?: string | null
 ): TurnoverSchemeDetailsDrawerStatus => {
-  const now = moment();
-  const start = moment(startDate);
-  const end = endDate ? moment(endDate) : null;
+  const now = moment().startOf('day');
+  const start = moment(startDate).startOf('day');
+  const end = endDate ? moment(endDate).endOf('day') : null;
 
   if (start.isAfter(now)) return 'Upcoming';
-  if (end && end.isBefore(now)) return 'Expired';
+  // Only mark as expired if the end date has completely passed (after end of day)
+  if (end && end.isBefore(moment())) return 'Expired';
   return 'Active';
 };
 
@@ -91,13 +98,69 @@ const getValidityLabel = (
   if (!endDate) return `${start} - Ongoing`;
 
   const end = moment(endDate).format('DD/MM/YYYY');
-  const days = moment(endDate).diff(moment(startDate), 'days');
+  const startMoment = moment(startDate).startOf('day');
+  const endMoment = moment(endDate).startOf('day');
+  const days = endMoment.diff(startMoment, 'days') + 1; // Include both start and end days
   return `${start} - ${end} (${days} days)`;
 };
 
-// Transform scheme_rule to rules format
+// Helper to get category name by ID
+const getCategoryName = (
+  categoryId: string | number,
+  categories: Array<{ id: number; name: string }>
+): string => {
+  const category = categories.find(
+    (cat) => String(cat.id) === String(categoryId)
+  );
+  return category?.name || String(categoryId);
+};
+
+// Helper to get segment name by ID (recursively search in folders and groups)
+const getSegmentName = (
+  segmentId: string,
+  folders?: any[],
+  groups?: any[]
+): string => {
+  // Search in root groups first
+  if (groups) {
+    const group = groups.find((g) => g.id === segmentId);
+    if (group) return group.name;
+  }
+
+  // Recursively search in folders
+  const searchInFolders = (folderList: any[]): string | null => {
+    for (const folder of folderList) {
+      // Check customerGroups in this folder
+      if (folder.customerGroups) {
+        const group = folder.customerGroups.find(
+          (g: any) => g.id === segmentId
+        );
+        if (group) return group.name;
+      }
+
+      // Recursively search in subFolders
+      if (folder.subFolders && folder.subFolders.length > 0) {
+        const found = searchInFolders(folder.subFolders);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  if (folders) {
+    const found = searchInFolders(folders);
+    if (found) return found;
+  }
+
+  return segmentId;
+};
+
+// Transform scheme_rule to rules format with ID resolution
 const transformSchemeRule = (
-  schemeRule: any
+  schemeRule: any,
+  categories: Array<{ id: number; name: string }> = [],
+  segmentFolders: any[] = [],
+  segmentGroups: any[] = []
 ): TurnoverSchemeDetailsDrawerRules => {
   if (!schemeRule || !schemeRule.ruleGroups) {
     return { headerLogic: 'ALL', groups: [] };
@@ -111,9 +174,29 @@ const transformSchemeRule = (
           let label: TurnoverSchemeDetailsDrawerRuleRowLabel =
             rule.ruleType || 'Unknown';
 
-          if (rule.categoryIds) values = rule.categoryIds;
-          else if (rule.segmentIds) values = rule.segmentIds;
-          else if (rule.productVariantIds) values = rule.productVariantIds;
+          // Check ruleType first to handle Repeat Frequency correctly
+          if (rule.ruleType === 'Repeat Frequency' && rule.repeatFrequency) {
+            // Handle Repeat Frequency rule
+            values = [rule.repeatFrequency];
+          } else if (rule.categoryIds && rule.categoryIds.length > 0) {
+            // Resolve category IDs to names
+            values = rule.categoryIds.map((id: string | number) =>
+              getCategoryName(id, categories)
+            );
+          } else if (rule.segmentIds && rule.segmentIds.length > 0) {
+            // Resolve segment IDs to names
+            values = rule.segmentIds.map((id: string) =>
+              getSegmentName(id, segmentFolders, segmentGroups)
+            );
+          } else if (
+            rule.productVariantIds &&
+            rule.productVariantIds.length > 0
+          ) {
+            // For product variants, we'll show IDs for now (can be enhanced later with product API)
+            values = rule.productVariantIds.map((id: string | number) =>
+              String(id)
+            );
+          }
 
           return {
             id: `group-${groupIndex}-rule-${ruleIndex}`,
@@ -140,7 +223,10 @@ const transformSchemeRule = (
 
 // Transform API data to drawer format
 const transformToDrawerData = (
-  scheme: TurnoverSchemeData | null
+  scheme: TurnoverSchemeData | null,
+  categories: Array<{ id: number; name: string }> = [],
+  segmentFolders: any[] = [],
+  segmentGroups: any[] = []
 ): TurnoverSchemeDetailsDrawerData => {
   if (!scheme) {
     return {
@@ -164,6 +250,14 @@ const transformToDrawerData = (
       rewardTitle: `Reward: ${slab.reward || 0}`,
     })) || [];
 
+  // Parse fileUrl - it can be a comma-separated string of URLs
+  const fileUrls: string[] = scheme.fileUrl
+    ? scheme.fileUrl
+        .split(',')
+        .map((url) => url.trim())
+        .filter((url) => url.length > 0)
+    : [];
+
   return {
     summary: {
       schemeName: scheme.name,
@@ -172,8 +266,14 @@ const transformToDrawerData = (
       description: scheme.description || '-',
       validityLabel: getValidityLabel(scheme.start_date, scheme.end_date),
     },
-    rules: transformSchemeRule(scheme.scheme_rule),
+    rules: transformSchemeRule(
+      scheme.scheme_rule,
+      categories,
+      segmentFolders,
+      segmentGroups
+    ),
     slabs,
+    fileUrls,
   };
 };
 
@@ -191,6 +291,18 @@ export const useTurnoverSchemeDetailsDrawer = (
   const [fetchSchemeDetails, { data: schemeData, isLoading }] =
     useLazyGetTurnoverSchemeByIdQuery();
 
+  // Category fetching
+  const [listCategoriesAPI, listCategoriesAPIResponse] =
+    useGetCategoriesMutation();
+  const [categories, setCategories] = useState<
+    Array<{ id: number; name: string }>
+  >([]);
+
+  // Customer Segments fetching
+  const [getAllGroups, getAllGroupsResponse] = useLazyGetAllGroupsQuery();
+  const [segmentFolders, setSegmentFolders] = useState<any[]>([]);
+  const [segmentGroups, setSegmentGroups] = useState<any[]>([]);
+
   // Fetch scheme details when schemeId changes
   useEffect(() => {
     if (schemeId && workspaceId) {
@@ -198,16 +310,65 @@ export const useTurnoverSchemeDetailsDrawer = (
         sellerWorkspaceId: workspaceId,
         schemeId: String(schemeId),
       });
+
+      // Fetch categories and segments for ID resolution
+      listCategoriesAPI({
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        toplevelOnly: false,
+        includeProductCount: true,
+      });
+
+      getAllGroups({
+        sellerWorkspaceId: workspaceId,
+        customerGroupTypes: ['SEGMENT'],
+      });
     }
-  }, [schemeId, workspaceId, fetchSchemeDetails]);
+  }, [
+    schemeId,
+    workspaceId,
+    fetchSchemeDetails,
+    listCategoriesAPI,
+    getAllGroups,
+  ]);
+
+  // Update categories when response changes
+  useEffect(() => {
+    if (listCategoriesAPIResponse?.data?.individualCategories) {
+      const formattedCategories =
+        listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
+          id: cat.id,
+          name: cat.name,
+        }));
+      setCategories(formattedCategories);
+    }
+  }, [listCategoriesAPIResponse]);
+
+  // Update segments when response changes
+  useEffect(() => {
+    if (getAllGroupsResponse?.isSuccess && getAllGroupsResponse?.data) {
+      const segmentData = getAllGroupsResponse.data.find(
+        (x) => x?.groupType === 'SEGMENT'
+      );
+      if (segmentData) {
+        setSegmentFolders(segmentData.folders || []);
+        setSegmentGroups(segmentData.rootCustomerGroups || []);
+      }
+    }
+  }, [getAllGroupsResponse]);
 
   // Transform API data to drawer format
   const drawerData = useMemo(() => {
-    return transformToDrawerData(schemeData as TurnoverSchemeData | null);
-  }, [schemeData]);
+    return transformToDrawerData(
+      schemeData as TurnoverSchemeData | null,
+      categories,
+      segmentFolders,
+      segmentGroups
+    );
+  }, [schemeData, categories, segmentFolders, segmentGroups]);
 
   return {
     ...drawerData,
-    isLoading,
+    isLoading: isLoading || listCategoriesAPIResponse.isLoading,
   };
 };
