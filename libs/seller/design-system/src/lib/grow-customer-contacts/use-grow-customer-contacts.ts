@@ -5,8 +5,13 @@ import {
 import React, { useState, useEffect } from 'react';
 
 export const useGrowCustomerContacts = () => {
-  const [customerContactDrawer, setCustomerContactDrawer] =
-    useState<boolean>(false);
+  const [customerContactDrawer, setCustomerContactDrawer] = useState<{
+    isOpen: boolean;
+    status: string;
+  }>({
+    isOpen: false,
+    status: 'new',
+  });
 
   const getCustomerContactsDetails = useAppSelector(getCustomerContactData);
 

@@ -14,6 +14,7 @@ export interface CustomerContactDetailsProps {
   displayName: string;
   profileName: string;
   communicationPreferences: string[];
+  isPlatForm?: boolean;
 }
 
 interface customerContactState {
@@ -30,6 +31,7 @@ const initialState: customerContactState = {
     displayName: '',
     profileName: '',
     communicationPreferences: [],
+    isPlatForm: false,
   },
 };
 
@@ -54,6 +56,23 @@ export const customerContactSlice = createSlice({
         ];
       }
     },
+    addAllCustomerContacts(
+      state,
+      action: PayloadAction<CustomerContactDetailsProps[]>
+    ) {
+      state.customerContactDetails = action.payload;
+    },
+    clearActiveCustomerContact(state) {
+      state.activeCustomerContactDetails = {
+        id: '',
+        mobile: '',
+        email: '',
+        displayName: '',
+        profileName: '',
+        communicationPreferences: [],
+        isPlatForm: false,
+      };
+    },
     updateEditCustomersContact(
       state,
       action: PayloadAction<CustomerContactDetailsProps>
@@ -62,6 +81,17 @@ export const customerContactSlice = createSlice({
     },
     clearCustomerContacts(state) {
       state.customerContactDetails = [];
+    },
+    removeCustomerContacts(state, action: PayloadAction<string>) {
+      state.customerContactDetails = state.customerContactDetails.filter(
+        (contact) => contact.id !== action.payload
+      );
+
+      // Optional: clear active contact if it was deleted
+      if (state.activeCustomerContactDetails.id === action.payload) {
+        state.activeCustomerContactDetails =
+          initialState.activeCustomerContactDetails;
+      }
     },
   },
 });
@@ -73,7 +103,10 @@ export const customerContactSlice = createSlice({
 export const {
   addEditCustomersContact,
   updateEditCustomersContact,
+  clearActiveCustomerContact,
   clearCustomerContacts,
+  addAllCustomerContacts,
+  removeCustomerContacts,
 } = customerContactSlice.actions;
 
 /* =======================
