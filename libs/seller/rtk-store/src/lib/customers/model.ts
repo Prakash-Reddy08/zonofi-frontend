@@ -1441,7 +1441,21 @@ export interface DeleteAttributeResponse {}
 
 export interface DeleteCustomerContactsRequest {
   id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
 }
+
+export interface findCustomerContactRequest {
+  params: {
+    phone: string;
+    workspaceId: string;
+    contactId?: string;
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface findCustomerContactResponse {}
 
 export interface DeleteCustomerContactsResponse {}
 

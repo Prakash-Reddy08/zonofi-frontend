@@ -19,8 +19,12 @@ interface GrowCustomerContactsProps {
 export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
   module = 'grow',
 }) => {
-  const { contactsList, customerContactDrawer, setCustomerContactDrawer } =
-    useGrowCustomerContacts();
+  const {
+    contactsList,
+    customerContactDrawer,
+    setCustomerContactDrawer,
+    deleteContact,
+  } = useGrowCustomerContacts();
   return (
     <div className="grow-customer-contact-container">
       {contactsList?.length > 0 && module === 'grow' && (
@@ -122,7 +126,9 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                       {
                         icon: SHARED_SVGS.RemoveMinusRedIcon,
                         text: 'Remove',
-                        onClick: () => {},
+                        onClick: () => {
+                          deleteContact(each?.id);
+                        },
                         fontColor: '#DD360C',
                       },
                     ]}

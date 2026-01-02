@@ -55,6 +55,8 @@ import {
   CustomerFilters,
   DeleteCustomerContactsRequest,
   DeleteCustomerContactsResponse,
+  findCustomerContactRequest,
+  findCustomerContactResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -778,6 +780,19 @@ export const customersApi = Api.injectEndpoints({
         return {
           url: `/hub/orgs/api/customers/contacts/${args.id}`,
           method: 'DELETE',
+          params: args.params,
+        };
+      },
+    }),
+    findCustomerContact: builder.query<
+      findCustomerContactResponse,
+      findCustomerContactRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customers/contacts/find-by-phone`,
+          method: 'GET',
+          params: args.params,
         };
       },
     }),
@@ -849,4 +864,5 @@ export const {
   useLazyFetchAllAttributesQuery,
   useLazyFetchSingleAttributeQuery,
   useGetCustomerOutstandingMutation,
+  useLazyFindCustomerContactQuery,
 } = customersApi;

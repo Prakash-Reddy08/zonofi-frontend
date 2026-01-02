@@ -4,9 +4,13 @@ import {
   addEditCustomersContact,
   useAppSelector,
   getActiveCustomerContactDetails,
+  useLazyFindCustomerContactQuery,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState, useCallback, useEffect } from 'react';
+import { toast } from 'react-toastify';
+import { i18nService } from '@zonofi/i18n';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
@@ -23,6 +27,7 @@ export const useCustomerContactDrawer = ({
   const activecustomerContactDetails = useAppSelector(
     getActiveCustomerContactDetails
   );
+  const [activeId, setActiveId] = useState<string>('');
   const inputFiledsList = [
     {
       label: 'Display Name',
@@ -73,8 +78,16 @@ export const useCustomerContactDrawer = ({
   const [communicationTags, setCommunicationTags] =
     useState(communicationTagList);
 
+  const [findCustomerContact, findCustomerContactResponse] =
+    useLazyFindCustomerContactQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   useEffect(() => {
-    if (!activecustomerContactDetails?.id || open?.status === 'new') return;
+    if (!activecustomerContactDetails?.id || open?.status === 'new') {
+      setInputFields(inputFiledsList);
+      setCommunicationTags(communicationTagList);
+      return;
+    }
 
     // ✅ Update input fields
     const updatedInputFields = inputFiledsList.map((field) => {
@@ -109,6 +122,7 @@ export const useCustomerContactDrawer = ({
     });
 
     setInputFields(updatedInputFields);
+    setActiveId(activecustomerContactDetails?.id ?? '');
 
     // ✅ Update communication tags
     const updatedCommunicationTags = communicationTagList.map((tag) => ({
@@ -119,7 +133,34 @@ export const useCustomerContactDrawer = ({
     }));
 
     setCommunicationTags(updatedCommunicationTags);
-  }, [activecustomerContactDetails]);
+  }, [open]);
+
+  useEffect(() => {
+    const handleSuccess = async () => {
+      const communicationPreferences = communicationTags
+        .filter((tag) => tag?.status)
+        .map((tag) => tag?.text);
+
+      const customerContact: CustomerContactDetailsProps = {
+        id: activeId,
+        displayName: inputFields[0]?.value ?? '',
+        profileName: inputFields[1]?.value ?? '',
+        mobile: `${i18nService.getCurrentDialCode()}${inputFields[2]?.value ?? ''}`,
+        email: inputFields[3]?.value ?? '',
+        communicationPreferences,
+        isPlatForm: false,
+      };
+
+      await dispatch(addEditCustomersContact(customerContact));
+      toast.success('Added Successfully');
+      onClose();
+    };
+    if (findCustomerContactResponse?.isSuccess) {
+      handleSuccess();
+    } else if (findCustomerContactResponse?.isError) {
+      toast.error('Mobile number already exists.');
+    }
+  }, [findCustomerContactResponse]);
 
   // ✅ Update input field value
   const handleChange = useCallback((index, newValue) => {
@@ -161,22 +202,14 @@ export const useCustomerContactDrawer = ({
     setInputFields(updatedFields);
     // ❌ stop dispatch if validation fails
     if (hasError) return;
-    const communicationPreferences = communicationTags
-      .filter((tag) => tag?.status)
-      .map((tag) => tag?.text);
-
-    // ✅ dispatch only if valid
-    const customerContact: CustomerContactDetailsProps = {
-      id: '',
-      displayName: updatedFields[0]?.value ?? '',
-      profileName: updatedFields[1]?.value ?? '',
-      mobile: updatedFields[2]?.value ?? '',
-      email: updatedFields[3]?.value ?? '',
-      communicationPreferences,
-      isPlatForm: false,
-    };
-    await dispatch(addEditCustomersContact(customerContact));
-    onClose();
+    findCustomerContact({
+      params: {
+        phone: `${i18nService.getCurrentDialCode()}${updatedFields[2]?.value ?? ''}`,
+        workspaceId: workspaceId,
+        sellerWorkspaceId: workspaceId,
+        ...(activeId ? { contactId: activeId } : {}),
+      },
+    });
   };
 
   return {

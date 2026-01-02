@@ -1,6 +1,7 @@
 import {
   dispatch,
   getCustomerContactData,
+  getWorkspaceId,
   removeCustomerContacts,
   useAppSelector,
   useLazyDeleteCustomerContactQuery,
@@ -21,9 +22,16 @@ export const useCustomerContact = () => {
     useLazyDeleteCustomerContactQuery();
 
   const getCustomerContactsDetails = useAppSelector(getCustomerContactData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const deleteContact = async (id: string) => {
-    if (id) customerDeleteRequest({ id });
+    if (id)
+      customerDeleteRequest({
+        id,
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
     else dispatch(removeCustomerContacts(id));
 
     contactId = id;
