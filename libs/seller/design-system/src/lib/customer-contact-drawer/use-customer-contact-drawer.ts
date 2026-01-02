@@ -242,7 +242,7 @@ export const useCustomerContactDrawer = ({
             displayName: customerContact?.displayName,
             profileName: customerContact?.profileName,
             communicationPreferences: communicationPreferences,
-            inviteId: activeId,
+            inviteId: customerSelection?.id,
           },
           params: {
             sellerWorkspaceId: workspaceId,
