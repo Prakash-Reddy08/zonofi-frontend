@@ -61,6 +61,8 @@ export const useGroupThreadDetails = ({
   const [selectedDetailsTab, setSelectedDetailsTab] = useState<number>(0);
 
   const { getChannelDetails } = useGetChannelDetails({});
+  const [openCustomerContactDrawer, setOpenCustomerContactDrawer] =
+    useState(false);
 
   const subTypeLabels: Record<string, string> = {
     null: 'Thread',
@@ -319,5 +321,7 @@ export const useGroupThreadDetails = ({
     subTypeError,
     channel,
     existenChannelSubType: channel?.channelSubType,
+    setOpenCustomerContactDrawer,
+    openCustomerContactDrawer,
   };
 };

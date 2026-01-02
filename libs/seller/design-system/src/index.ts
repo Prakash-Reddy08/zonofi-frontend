@@ -73,3 +73,7 @@ export * from './lib/individual-product-customer-deletion/components/individual-
 export * from './lib/trigger-toast-msg/triggr-toast-msg';
 
 export * from './lib/select-item-tag/select-item-tag';
+
+export * from './lib/customer-contact/customer-contact';
+
+export * from './lib/grow-customer-contacts';
