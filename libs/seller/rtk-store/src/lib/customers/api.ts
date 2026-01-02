@@ -57,6 +57,8 @@ import {
   DeleteCustomerContactsResponse,
   findCustomerContactRequest,
   findCustomerContactResponse,
+  createCustomerContactRequest,
+  createCustomerContactResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -796,6 +798,19 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    createCustomerContact: builder.mutation<
+      createCustomerContactResponse,
+      createCustomerContactRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
     getCustomerOutstanding: builder.mutation<
       OutstandingCustomersResponse[],
       OutstandingCustomerRequest
@@ -865,4 +880,5 @@ export const {
   useLazyFetchSingleAttributeQuery,
   useGetCustomerOutstandingMutation,
   useLazyFindCustomerContactQuery,
+  useCreateCustomerContactMutation,
 } = customersApi;

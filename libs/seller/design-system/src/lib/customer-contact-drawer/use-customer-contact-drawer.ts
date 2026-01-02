@@ -7,6 +7,7 @@ import {
   useLazyFindCustomerContactQuery,
   getWorkspaceId,
   useLazyGetCustomerListSearchQuery,
+  useCreateCustomerContactMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState, useCallback, useEffect } from 'react';
@@ -19,6 +20,7 @@ interface UseCustomerContactDrawerProps {
     isOpen: boolean;
     status: string;
   };
+  module: string;
 }
 
 interface customersOptions {
@@ -31,6 +33,7 @@ interface customersOptions {
 export const useCustomerContactDrawer = ({
   onClose,
   open,
+  module,
 }: UseCustomerContactDrawerProps) => {
   const activecustomerContactDetails = useAppSelector(
     getActiveCustomerContactDetails
@@ -45,6 +48,9 @@ export const useCustomerContactDrawer = ({
   });
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+
+  const [addCustomerContact, addCustomerContactResponse] =
+    useCreateCustomerContactMutation();
   const [searchText, setSearchText] = useState<string>('');
   const inputFiledsList = [
     {
@@ -53,6 +59,7 @@ export const useCustomerContactDrawer = ({
       value: '',
       error: false,
       message: 'Please enter displayName',
+      helperText: 'Shown across lists, invoices, and WhatsApp.',
     },
     {
       label: 'Profile Name',
@@ -60,6 +67,7 @@ export const useCustomerContactDrawer = ({
       value: '',
       error: false,
       message: 'Please enter profile name',
+      helperText: 'Internal label for search and tagging.',
     },
     {
       label: 'Mobile Number',
@@ -67,8 +75,16 @@ export const useCustomerContactDrawer = ({
       value: '',
       error: false,
       message: 'Please enter mobile number',
+      helperText: '',
     },
-    { label: 'Email', required: false, value: '', error: false, message: '' },
+    {
+      label: 'Email',
+      required: false,
+      value: '',
+      error: false,
+      message: '',
+      helperText: '',
+    },
   ];
 
   const communicationTagList = [
@@ -156,15 +172,21 @@ export const useCustomerContactDrawer = ({
   }, [open]);
 
   useEffect(() => {
-    const payloadObj = {
-      workspaceId: workspaceId,
-      includeCustomerGroupAssignments: 1,
-      includeWorkspaceMembers: 1,
-      // ...(eventType === 'keyEnter' && cfaView ? { includeOrderCount: 1 } : {}),
-      searchKey: searchText,
-      includeTeamCustomersMapping: true,
+    const handler = setTimeout(() => {
+      const payloadObj = {
+        workspaceId: workspaceId,
+        includeCustomerGroupAssignments: 1,
+        includeWorkspaceMembers: 1,
+        searchKey: searchText,
+        includeTeamCustomersMapping: true,
+      };
+
+      fetchCustomerSearchList(payloadObj);
+    }, 500); // debounce delay (ms)
+
+    return () => {
+      clearTimeout(handler); // cleanup on every searchText change
     };
-    fetchCustomerSearchList(payloadObj);
   }, [searchText]);
 
   useEffect(() => {
@@ -184,6 +206,13 @@ export const useCustomerContactDrawer = ({
   }, [customerSearchListRes]);
 
   useEffect(() => {
+    if (addCustomerContactResponse?.isSuccess) {
+      toast.success('Added Successfully');
+      onClose();
+    }
+  }, [addCustomerContactResponse]);
+
+  useEffect(() => {
     const handleSuccess = async () => {
       const communicationPreferences = communicationTags
         .filter((tag) => tag?.status)
@@ -198,10 +227,28 @@ export const useCustomerContactDrawer = ({
         communicationPreferences,
         isPlatForm: false,
       };
-
-      await dispatch(addEditCustomersContact(customerContact));
-      toast.success('Added Successfully');
-      onClose();
+      if (module !== 'comms') {
+        // For Customer drawer and Grow
+        await dispatch(addEditCustomersContact(customerContact));
+        toast.success('Added Successfully');
+        onClose();
+      } else {
+        // For Comms
+        addCustomerContact({
+          body: {
+            mobile: customerContact?.mobile,
+            workspaceId: workspaceId,
+            email: customerContact?.email,
+            displayName: customerContact?.displayName,
+            profileName: customerContact?.profileName,
+            communicationPreferences: communicationPreferences,
+            inviteId: activeId,
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      }
     };
     if (findCustomerContactResponse?.isSuccess) {
       handleSuccess();
@@ -269,5 +316,7 @@ export const useCustomerContactDrawer = ({
     customerSelection,
     setCustomerSelection,
     options,
+    setSearchText,
+    searchText,
   };
 };
