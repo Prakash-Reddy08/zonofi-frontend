@@ -6,7 +6,10 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { useCustomerContactDrawer } from './use-customer-contact-drawer';
 import { ZoButton, ZoInputText, ZoSwitch } from '@zonofi/zo-components';
 interface CustomerContactDrawerProps {
-  open: boolean;
+  open: {
+    isOpen: boolean;
+    status: string;
+  };
   module: string;
   onClose: () => void;
 }
@@ -22,10 +25,10 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     handleChange,
     toggleCommunicationTag,
     addContactFn,
-  } = useCustomerContactDrawer({ onClose });
+  } = useCustomerContactDrawer({ onClose, open });
   return (
     <Drawer
-      open={open}
+      open={open?.isOpen}
       onClose={onClose}
       anchor="right"
       PaperProps={{

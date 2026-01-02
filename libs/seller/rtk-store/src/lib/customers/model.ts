@@ -843,6 +843,23 @@ export interface customerDetailTeamMemberResponse {
   userType: string;
   roles: string[];
 }
+
+export interface customerContactsList {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  email: string;
+  mobile: string;
+  inviteId: string;
+  displayName: string;
+  profileName: string;
+  workspaceId: string;
+  userId?: string;
+  communicationPreferences: string[];
+  isActive: boolean;
+  isArchive: boolean;
+}
+
 export interface CustomerSearchResponse {
   [x: string]: any;
   id: string;
@@ -902,6 +919,7 @@ export interface CustomerSearchResponse {
   attributeValues?: Record<string, string | string[]>;
   importSource?: string;
   customerLifeCycleGroups: CustomerLifeCycleGroups[];
+  contact: customerContactsList[];
 }
 
 export interface CustomerPriceList {
@@ -1420,6 +1438,12 @@ export interface DeleteAttributeRequest {
 }
 
 export interface DeleteAttributeResponse {}
+
+export interface DeleteCustomerContactsRequest {
+  id: string;
+}
+
+export interface DeleteCustomerContactsResponse {}
 
 export enum DataTypeEnum {
   Text = 'text',

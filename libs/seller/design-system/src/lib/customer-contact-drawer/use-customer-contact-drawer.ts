@@ -10,10 +10,15 @@ import { useState, useCallback, useEffect } from 'react';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
+  open: {
+    isOpen: boolean;
+    status: string;
+  };
 }
 
 export const useCustomerContactDrawer = ({
   onClose,
+  open,
 }: UseCustomerContactDrawerProps) => {
   const activecustomerContactDetails = useAppSelector(
     getActiveCustomerContactDetails
@@ -69,7 +74,7 @@ export const useCustomerContactDrawer = ({
     useState(communicationTagList);
 
   useEffect(() => {
-    if (!activecustomerContactDetails?.id) return;
+    if (!activecustomerContactDetails?.id || open?.status === 'new') return;
 
     // ✅ Update input fields
     const updatedInputFields = inputFiledsList.map((field) => {
@@ -168,6 +173,7 @@ export const useCustomerContactDrawer = ({
       mobile: updatedFields[2]?.value ?? '',
       email: updatedFields[3]?.value ?? '',
       communicationPreferences,
+      isPlatForm: false,
     };
     await dispatch(addEditCustomersContact(customerContact));
     onClose();

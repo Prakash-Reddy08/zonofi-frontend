@@ -176,7 +176,11 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       icon: SHARED_SVGS.AddCustomerIcon,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
         console.log('onClick Event');
-        setOpenCustomerContactDrawer(true);
+
+        setOpenCustomerContactDrawer({
+          isOpen: false,
+          status: 'new',
+        });
       },
       showFor: ['nonPlatform'],
     },
@@ -698,7 +702,10 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
             module="comms"
             open={openCustomerContactDrawer}
             onClose={() => {
-              setOpenCustomerContactDrawer(false);
+              setOpenCustomerContactDrawer({
+                isOpen: false,
+                status: 'new',
+              });
             }}
           />
         </div>
