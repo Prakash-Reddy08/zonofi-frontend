@@ -7,7 +7,20 @@ import {
   SHARED_SVGS,
   TexWithTruncate,
 } from '@zonofi/shared';
-import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
+import {
+  DualButton,
+  GetStatus,
+  GetString,
+  ZoButton,
+  ZoInputText,
+  ZoInputTextArea,
+} from '@zonofi/zo-components';
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+} from '@mui/material';
 import {
   CampaignActionType,
   dispatch,
@@ -31,7 +44,7 @@ import { useFooter } from '../hooks/useFooter';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -97,6 +110,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     location?.pathname?.split('/')?.at(-1) === 'campaigns'
       ? (campaignData?.selectedCampaignId ?? '')
       : location?.pathname?.split('/')?.at(-1);
+  const [params] = useSearchParams();
+  const journeyId = params?.get('journeyId');
+  const isJourneyFlow = Boolean(journeyId);
+  const [isJourneyCampaignModalOpen, setIsJourneyCampaignModalOpen] =
+    React.useState(false);
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
@@ -146,7 +164,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     </Hoverable>
   );
   return (
-    <div className="create-campaign-header">
+    <div
+      className={`create-campaign-header ${
+        isJourneyFlow ? 'create-campaign-header--journey' : ''
+      }`}
+    >
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -158,7 +180,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <>
             <div className="create-campaign-header-back-icon-header">
-              {currentStep === 'Template' ? (
+              {currentStep === 'Templates' ? (
                 renderColseIcon()
               ) : (
                 <img
@@ -169,7 +191,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   onClick={() => {
                     if (!isSendCampaignLoading) {
                       onClick && onClick();
-                      if (currentStep === 'Details') {
+                      if (
+                        currentStep === 'Details' ||
+                        currentStep === 'Designer'
+                      ) {
                         setActionType &&
                           setActionType(CampaignActionType.TEMPLATE_VIEW);
                       }
@@ -181,11 +206,31 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 />
               )}
 
-              <GetString
-                text={campaignId ? 'Edit Campaign' : 'Create Campaign'}
-                fontSize="16px"
-                fontStyle="semibold"
-              />
+              {isJourneyFlow ? (
+                <div className="create-campaign-header-journey-title">
+                  <TexWithTruncate
+                    title={campaignData?.campaignName ?? '-'}
+                    truncateValue={40}
+                    fontSize={16}
+                    fontStyle="semibold"
+                  />
+                  <img
+                    src={SHARED_SVGS.EditIconBlack}
+                    alt="edit"
+                    width={18}
+                    height={18}
+                    className="create-campaign-header-journey-edit-icon"
+                    onClick={() => setIsJourneyCampaignModalOpen(true)}
+                    style={{ cursor: 'pointer' }}
+                  />
+                </div>
+              ) : (
+                <GetString
+                  text={campaignId ? 'Edit Campaign' : 'Create Campaign'}
+                  fontSize="16px"
+                  fontStyle="semibold"
+                />
+              )}
             </div>
             <ScreenStepper
               steps={steps ?? []}
@@ -305,29 +350,31 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   isLoading: isSendCampaignLoading,
                   loadingText: '...please wait',
                   text:
-                    currentStep === 'Template'
+                    currentStep === 'Templates'
                       ? 'Next'
                       : currentStep === 'Details'
                         ? 'Next'
-                        : currentStep === 'Products'
+                        : currentStep === 'Designer'
                           ? 'Next'
-                          : currentStep === 'Audience'
+                          : currentStep === 'Products'
                             ? 'Next'
-                            : currentStep === 'Settings'
-                              ? campaignData.scheduleEnable
-                                ? 'Schedule Campaign'
+                            : currentStep === 'Audience'
+                              ? 'Next'
+                              : currentStep === 'Settings'
+                                ? campaignData.scheduleEnable
+                                  ? 'Schedule Campaign'
+                                  : campaignData?.audienceType === 'ctwa' ||
+                                      campaignData?.audienceType === 'events'
+                                    ? 'Activate Campaign'
+                                    : isEditFlow
+                                      ? 'Save'
+                                      : 'Publish Campaign'
                                 : campaignData?.audienceType === 'ctwa' ||
                                     campaignData?.audienceType === 'events'
                                   ? 'Activate Campaign'
                                   : isEditFlow
                                     ? 'Save'
-                                    : 'Publish Campaign'
-                              : campaignData?.audienceType === 'ctwa' ||
-                                  campaignData?.audienceType === 'events'
-                                ? 'Activate Campaign'
-                                : isEditFlow
-                                  ? 'Save'
-                                  : 'Publish Campaign',
+                                    : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
                       onClickPublish(false);
@@ -342,7 +389,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                             ? true
                             : false
                         );
-                    } else if (currentStep === 'Template') {
+                    } else if (currentStep === 'Templates') {
                       if (
                         (campaignId &&
                           selectedTemplate?.template?.id !==
@@ -471,6 +518,87 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           getCustomerDetailsIsError={false}
         />
       )}
+
+      <Dialog
+        open={isJourneyCampaignModalOpen}
+        onClose={() => setIsJourneyCampaignModalOpen(false)}
+        PaperProps={{
+          className: 'journey-campaign-dialog-paper',
+        }}
+      >
+        <DialogTitle className="journey-campaign-dialog-title">
+          <GetString
+            text="Update Jounery Model"
+            fontSize="16px"
+            fontColor="#000"
+            fontStyle="semibold"
+          />
+        </DialogTitle>
+        <DialogContent className="journey-campaign-dialog-content">
+          <div className="journey-campaign-form">
+            <div className="journey-campaign-form-field">
+              <ZoInputText
+                name="journeyCampaignName"
+                title="Campaign Name"
+                required={true}
+                value={campaignData?.campaignName}
+                placeholder="Enter campaign name"
+                maxLength={60}
+                endAdornment={
+                  <span className="journey-campaign-char-count">
+                    {campaignData?.campaignName?.length ?? 0}/60
+                  </span>
+                }
+                inputFieldProps={{
+                  value: campaignData?.campaignName ?? '',
+                  onChange: (e) => onChange('campaignName', e?.target?.value),
+                }}
+                onBlur={() => {}}
+              />
+            </div>
+
+            <div className="journey-campaign-form-field">
+              <ZoInputTextArea
+                title="Description"
+                required={true}
+                value={campaignData?.campaignDescription}
+                placeholder="Enter description"
+                minRows={5}
+                hideResize={true}
+                charLimit={300}
+                constraintIndicator={`Min 50 • ${campaignData?.campaignDescription?.length ?? 0}/300`}
+                inputTextAreaStyle={{
+                  resize: 'none',
+                }}
+                onChange={(e) =>
+                  onChange('campaignDescription', e?.target?.value)
+                }
+              />
+            </div>
+          </div>
+        </DialogContent>
+        <DialogActions className="journey-campaign-dialog-actions">
+          <ZoButton
+            variant="secondary"
+            label="Cancel"
+            className="journey-campaign-cancel-btn"
+            onClick={() => setIsJourneyCampaignModalOpen(false)}
+          />
+          <ZoButton
+            variant="primary"
+            label="Update"
+            className="journey-campaign-create-btn"
+            disabled={
+              _.isEmpty(campaignData?.campaignName?.trim()) ||
+              (campaignData?.campaignDescription?.trim()?.length ?? 0) < 50
+            }
+            onClick={() => {
+              setIsJourneyCampaignModalOpen(false);
+              onClickPublish(false);
+            }}
+          />
+        </DialogActions>
+      </Dialog>
     </div>
   );
 };
