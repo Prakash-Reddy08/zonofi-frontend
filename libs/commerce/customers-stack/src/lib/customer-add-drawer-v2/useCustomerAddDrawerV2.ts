@@ -26,6 +26,7 @@ import {
   useUpdateGroupMembersMutation,
   CustomerSearchCFA,
   getCustomerContactData,
+  addAllCustomerContacts,
 } from '@zonofi/seller-rtk-store';
 import {
   AttributeOptionValue,
@@ -576,6 +577,17 @@ export const useCustomerAddDrawerV2 = ({
         }
       }
 
+      const contactsDetails = getCustomersContactData?.map((each) => {
+        return {
+          ...(!each?.new ? { id: each?.id } : {}),
+          email: each?.email,
+          mobile: each?.mobile,
+          displayName: each?.displayName,
+          profileName: each?.profileName,
+          communicationPreferences: each?.communicationPreferences,
+        };
+      });
+
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
         phone: processedPhone,
@@ -637,7 +649,7 @@ export const useCustomerAddDrawerV2 = ({
         ...(filterCFAData &&
           filterCFAData.length > 0 && { cfa: filterCFAData }),
         customAttributes: customAttributes,
-        contacts: getCustomersContactData,
+        contacts: contactsDetails,
       };
 
       newCustomer = cleanObject(newCustomer);
@@ -862,6 +874,21 @@ export const useCustomerAddDrawerV2 = ({
           }
         });
       });
+
+      const customerContactList = customerDetailsResponse?.contacts.map(
+        (item) => ({
+          id: item.id,
+          email: item.email,
+          mobile: item.mobile,
+          displayName: item.displayName,
+          profileName: item.profileName,
+          communicationPreferences: item.communicationPreferences ?? [],
+          isPlatForm:
+            customerDetailsResponse?.telephone === item?.mobile ? true : false,
+          new: false,
+        })
+      );
+      dispatch(addAllCustomerContacts(customerContactList));
 
       setFormData({
         ...formData,

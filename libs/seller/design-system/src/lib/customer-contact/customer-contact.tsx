@@ -12,8 +12,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 export const CustomerContact: React.FC = () => {
-  const { contactsList, customerContactDrawer, setCustomerContactDrawer } =
-    useCustomerContact();
+  const {
+    contactsList,
+    customerContactDrawer,
+    setCustomerContactDrawer,
+    deleteContact,
+    showDeletePopup,
+    setShowDeletePopup,
+  } = useCustomerContact();
   return (
     <div className="customer-contact-container ">
       <div className="customer-contact-container-header">
@@ -24,7 +30,10 @@ export const CustomerContact: React.FC = () => {
           <ZoButton
             label={'Add Contact'}
             onClick={() => {
-              setCustomerContactDrawer(true);
+              setCustomerContactDrawer({
+                isOpen: true,
+                status: 'new',
+              });
             }}
             startIcon={
               <img src={SHARED_SVGS.AddCircle} width={20} height={20} />
@@ -43,7 +52,10 @@ export const CustomerContact: React.FC = () => {
 
           <ZoButton
             onClick={() => {
-              setCustomerContactDrawer(true);
+              setCustomerContactDrawer({
+                isOpen: true,
+                status: 'new',
+              });
             }}
             label="Add Contact"
             // style={{
@@ -56,7 +68,10 @@ export const CustomerContact: React.FC = () => {
               <img
                 src={SHARED_SVGS.AddBlueIcon}
                 onClick={() => {
-                  setCustomerContactDrawer(true);
+                  setCustomerContactDrawer({
+                    isOpen: true,
+                    status: 'new',
+                  });
                 }}
               />
             }
@@ -64,7 +79,7 @@ export const CustomerContact: React.FC = () => {
         </div>
       ) : (
         <div className="customer-contact-list">
-          {contactsList?.map((each: CustomerContactDetailsProps) => (
+          {contactsList?.map((each: CustomerContactDetailsProps, index) => (
             <div key={each?.id} className="customer-contact-list-each">
               <div className="customer-contact-list-each-left">
                 <ZoAvatar title={each.profileName} />
@@ -77,36 +92,94 @@ export const CustomerContact: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <span className="customer-contact-list-each-right">
-                {' '}
-                <KebabMenu
-                  options={[
-                    {
-                      icon: SHARED_SVGS.EditBlackIcon,
-                      text: 'Edit',
-                      onClick: async () => {
-                        await dispatch(updateEditCustomersContact(each));
-                        setCustomerContactDrawer(true);
+              {!each?.isPlatForm && (
+                <span className="customer-contact-list-each-right">
+                  {' '}
+                  <KebabMenu
+                    options={[
+                      {
+                        icon: SHARED_SVGS.EditBlackIcon,
+                        text: 'Edit',
+                        onClick: async () => {
+                          await dispatch(updateEditCustomersContact(each));
+                          setCustomerContactDrawer({
+                            isOpen: true,
+                            status: 'edit',
+                          });
+                        },
+                        fontColor: 'black',
                       },
-                      fontColor: 'black',
-                    },
-                    {
-                      icon: SHARED_SVGS.RemoveMinusRedIcon,
-                      text: 'Remove',
-                      onClick: () => {},
-                      fontColor: '#DD360C',
-                    },
-                  ]}
-                  anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'right',
-                  }}
-                  transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'right',
-                  }}
-                />
-              </span>
+                      {
+                        icon: SHARED_SVGS.RemoveMinusRedIcon,
+                        text: 'Remove',
+                        onClick: (e) => {
+                          setShowDeletePopup({
+                            isOpen: true,
+                            index: index,
+                          });
+                        },
+                        fontColor: '#DD360C',
+                      },
+                    ]}
+                    anchorOrigin={{
+                      vertical: 'bottom',
+                      horizontal: 'right',
+                    }}
+                    transformOrigin={{
+                      vertical: 'top',
+                      horizontal: 'right',
+                    }}
+                  />
+                </span>
+              )}
+              {showDeletePopup?.isOpen && showDeletePopup?.index === index && (
+                <div className="deletePopupWrapper">
+                  <div className="deletePopup">
+                    <h4>Remove Contact</h4>
+                    <p>Are you sure you want to remove this contact?</p>
+                    <div className="popupButtons">
+                      <button
+                        className="cancel"
+                        onClick={() =>
+                          setShowDeletePopup({
+                            isOpen: false,
+                            index: 0,
+                          })
+                        }
+                        style={{
+                          padding: '6px 12px',
+                          backgroundColor: '#fff',
+                          border: '1px solid #ccc',
+                          borderRadius: 4,
+                          fontWeight: '600',
+                        }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        className="delete"
+                        onClick={(e) => {
+                          deleteContact(each?.id, each?.new ?? true);
+                          setShowDeletePopup({
+                            isOpen: false,
+                            index: 0,
+                          });
+                        }}
+                        style={{
+                          padding: '6px 12px',
+                          backgroundColor: '#DD360C',
+                          color: '#fff',
+                          border: 'none',
+                          borderRadius: 4,
+                          fontWeight: '600',
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -115,7 +188,10 @@ export const CustomerContact: React.FC = () => {
         module="customer"
         open={customerContactDrawer}
         onClose={() => {
-          setCustomerContactDrawer(false);
+          setCustomerContactDrawer({
+            isOpen: false,
+            status: 'new',
+          });
         }}
       />
     </div>

@@ -1,46 +1,100 @@
 import {
   CustomerContactDetailsProps,
   dispatch,
-  addEditCustomersContact,
   useAppSelector,
   getActiveCustomerContactDetails,
+  useLazyFindCustomerContactQuery,
+  getWorkspaceId,
+  useLazyGetCustomerListSearchQuery,
+  useCreateCustomerContactMutation,
+  addCustomersContact,
+  editCustomersContact,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { toast } from 'react-toastify';
+import { i18nService } from '@zonofi/i18n';
+import { v4 as uuidv4 } from 'uuid';
+import { getPhoneMaxLength } from '@zonofi/common';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
+  open: {
+    isOpen: boolean;
+    status: string;
+  };
+  module: string;
+}
+
+interface customersOptions {
+  id: string;
+  companyName: string;
+  mobile: string;
+  title: string;
+}
+
+interface ValidationResult {
+  error: boolean;
+  message: string;
 }
 
 export const useCustomerContactDrawer = ({
   onClose,
+  open,
+  module,
 }: UseCustomerContactDrawerProps) => {
   const activecustomerContactDetails = useAppSelector(
     getActiveCustomerContactDetails
   );
+  const [activeId, setActiveId] = useState<string>('');
+  const [customerSelection, setCustomerSelection] = useState<{
+    id: string;
+    name: string;
+  }>({
+    id: '',
+    name: '',
+  });
+  const digitMaxCount = getPhoneMaxLength();
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+
+  const [addCustomerContact, addCustomerContactResponse] =
+    useCreateCustomerContactMutation();
+  const hasProcessedResponse = useRef(false);
+  const [searchText, setSearchText] = useState<string>('');
   const inputFiledsList = [
     {
       label: 'Display Name',
       required: true,
       value: '',
       error: false,
-      message: 'Please enter displayName',
+      message: 'Display Name is required',
+      helperText: 'Shown across lists, invoices, and WhatsApp.',
     },
     {
       label: 'Profile Name',
       required: true,
       value: '',
       error: false,
-      message: 'Please enter profile name',
+      message: 'Profile Name is required',
+      helperText: 'Internal label for search and tagging.',
     },
     {
       label: 'Mobile Number',
       required: true,
       value: '',
       error: false,
-      message: 'Please enter mobile number',
+      message: 'Mobile Number is required',
+      helperText: '',
     },
-    { label: 'Email', required: false, value: '', error: false, message: '' },
+    {
+      label: 'Email ID',
+      required: false,
+      value: '',
+      error: false,
+      message: 'Email is required',
+      helperText: '',
+    },
   ];
 
   const communicationTagList = [
@@ -68,8 +122,18 @@ export const useCustomerContactDrawer = ({
   const [communicationTags, setCommunicationTags] =
     useState(communicationTagList);
 
+  const [findCustomerContact, findCustomerContactResponse] =
+    useLazyFindCustomerContactQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [options, setOptions] = useState<customersOptions[]>([]);
+
   useEffect(() => {
-    if (!activecustomerContactDetails?.id) return;
+    if (open?.status === 'new') {
+      setInputFields(inputFiledsList);
+      setCommunicationTags(communicationTagList);
+      return;
+    }
 
     // ✅ Update input fields
     const updatedInputFields = inputFiledsList.map((field) => {
@@ -92,7 +156,7 @@ export const useCustomerContactDrawer = ({
             value: activecustomerContactDetails.mobile || '',
             error: false,
           };
-        case 'Email':
+        case 'Email ID':
           return {
             ...field,
             value: activecustomerContactDetails.email || '',
@@ -103,7 +167,8 @@ export const useCustomerContactDrawer = ({
       }
     });
 
-    setInputFields(updatedInputFields);
+    setInputFields((prev) => [...updatedInputFields]);
+    setActiveId(activecustomerContactDetails?.id ?? '');
 
     // ✅ Update communication tags
     const updatedCommunicationTags = communicationTagList.map((tag) => ({
@@ -113,23 +178,165 @@ export const useCustomerContactDrawer = ({
       ),
     }));
 
-    setCommunicationTags(updatedCommunicationTags);
-  }, [activecustomerContactDetails]);
+    setCommunicationTags((prev) => [...updatedCommunicationTags]);
+  }, [open]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      const payloadObj = {
+        workspaceId: workspaceId,
+        includeCustomerGroupAssignments: 1,
+        includeWorkspaceMembers: 1,
+        searchKey: searchText,
+        includeTeamCustomersMapping: true,
+      };
+
+      fetchCustomerSearchList(payloadObj);
+    }, 500); // debounce delay (ms)
+
+    return () => {
+      clearTimeout(handler); // cleanup on every searchText change
+    };
+  }, [searchText]);
+  useEffect(() => {
+    hasProcessedResponse.current = false;
+  }, [open.isOpen]);
+
+  useEffect(() => {
+    if (customerSearchListRes?.isSuccess) {
+      const customersList = customerSearchListRes?.data?.customers?.map(
+        (each) => {
+          return {
+            id: each?.id ?? '',
+            companyName: each?.companyName ?? '',
+            mobile: each?.mobile ?? '',
+            title: each?.name ?? '',
+          };
+        }
+      );
+      setOptions(customersList ?? []);
+    }
+  }, [customerSearchListRes]);
+
+  useEffect(() => {
+    if (addCustomerContactResponse?.isSuccess) {
+      toast.success('Added Successfully');
+      onClose();
+    }
+  }, [addCustomerContactResponse]);
+
+  useEffect(() => {
+    const handleSuccess = async () => {
+      if (hasProcessedResponse.current) return;
+      hasProcessedResponse.current = true;
+      const communicationPreferences = communicationTags
+        .filter((tag) => tag?.status)
+        .map((tag) => tag?.text);
+
+      const customerContact: CustomerContactDetailsProps = {
+        id: activeId ? activeId : uuidv4(),
+        displayName: inputFields[0]?.value ?? '',
+        profileName: inputFields[1]?.value ?? '',
+        mobile: `${i18nService.getCurrentDialCode()}${inputFields[2]?.value ?? ''}`,
+        email: inputFields[3]?.value ?? '',
+        communicationPreferences,
+        isPlatForm: false,
+        ...(open?.status === 'new' ? { new: true } : {}),
+      };
+      if (module !== 'comms') {
+        // For Customer drawer and Grow
+        if (open?.status !== 'new') {
+          await dispatch(editCustomersContact(customerContact));
+        } else {
+          await dispatch(addCustomersContact(customerContact));
+        }
+
+        toast.success('Added Successfully');
+        onClose();
+      } else {
+        // For Comms
+        addCustomerContact({
+          body: {
+            mobile: customerContact?.mobile,
+            workspaceId: workspaceId,
+            email: customerContact?.email,
+            displayName: customerContact?.displayName,
+            profileName: customerContact?.profileName,
+            communicationPreferences: communicationPreferences,
+            inviteId: customerSelection?.id,
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      }
+    };
+    if (findCustomerContactResponse?.isSuccess) {
+      handleSuccess();
+    } else if (findCustomerContactResponse?.isError) {
+      hasProcessedResponse.current = false;
+      toast.error('Mobile number already exists.');
+    }
+  }, [findCustomerContactResponse?.data]);
+
+  const validationRules: Record<
+    string,
+    (value: string, isEdit: boolean) => ValidationResult
+  > = {
+    'Mobile Number': (val, isEdit) => {
+      if (!val) {
+        return { error: true, message: 'Mobile Number is required' };
+      }
+      return {
+        error: val.length < digitMaxCount,
+        message: 'Invalid Phone Number',
+      };
+    },
+    Email: (val, isEdit) => {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return {
+        error: val.length > 0 && !emailRegex.test(val),
+        message: 'Invalid Email',
+      };
+    },
+  };
 
   // ✅ Update input field value
-  const handleChange = useCallback((index, newValue) => {
-    setInputFields((prev) =>
-      prev?.map((field, i) =>
-        i === index
-          ? {
+  const handleChange = useCallback(
+    (index: number, newValue: string) => {
+      setInputFields((prev) =>
+        prev?.map((field, i) => {
+          if (i !== index) return field;
+
+          // Apply validation rule if exists
+          if (
+            validationRules[field.label] &&
+            (field.label === 'Mobile Number' || field.label === 'Email ID')
+          ) {
+            const isEdit = open?.status !== 'new';
+            const validationResult = validationRules[field.label](
+              newValue,
+              isEdit
+            );
+
+            return {
               ...field,
               value: newValue,
-              error: false, // ✅ clear error
-            }
-          : field
-      )
-    );
-  }, []);
+              error: validationResult.error,
+              message: validationResult.message || field.message,
+            };
+          }
+
+          return {
+            ...field,
+            value: newValue,
+            error: false,
+          };
+        })
+      );
+    },
+    [open?.status]
+  );
 
   // ✅ Toggle communication tag status
   const toggleCommunicationTag = useCallback((index) => {
@@ -153,24 +360,17 @@ export const useCustomerContactDrawer = ({
       return field;
     });
 
-    setInputFields(updatedFields);
+    setInputFields((prev) => [...updatedFields]);
     // ❌ stop dispatch if validation fails
     if (hasError) return;
-    const communicationPreferences = communicationTags
-      .filter((tag) => tag?.status)
-      .map((tag) => tag?.text);
-
-    // ✅ dispatch only if valid
-    const customerContact: CustomerContactDetailsProps = {
-      id: '',
-      displayName: updatedFields[0]?.value ?? '',
-      profileName: updatedFields[1]?.value ?? '',
-      mobile: updatedFields[2]?.value ?? '',
-      email: updatedFields[3]?.value ?? '',
-      communicationPreferences,
-    };
-    await dispatch(addEditCustomersContact(customerContact));
-    onClose();
+    findCustomerContact({
+      params: {
+        phone: `${i18nService.getCurrentDialCode()}${updatedFields[2]?.value ?? ''}`,
+        workspaceId: workspaceId,
+        sellerWorkspaceId: workspaceId,
+        ...(activeId ? { contactId: activeId } : {}),
+      },
+    });
   };
 
   return {
@@ -179,5 +379,10 @@ export const useCustomerContactDrawer = ({
     handleChange,
     toggleCommunicationTag,
     addContactFn,
+    customerSelection,
+    setCustomerSelection,
+    options,
+    setSearchText,
+    searchText,
   };
 };

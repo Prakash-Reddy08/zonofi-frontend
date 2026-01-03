@@ -843,6 +843,23 @@ export interface customerDetailTeamMemberResponse {
   userType: string;
   roles: string[];
 }
+
+export interface customerContactsList {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  email: string;
+  mobile: string;
+  inviteId: string;
+  displayName: string;
+  profileName: string;
+  workspaceId: string;
+  userId?: string;
+  communicationPreferences: string[];
+  isActive: boolean;
+  isArchive: boolean;
+}
+
 export interface CustomerSearchResponse {
   [x: string]: any;
   id: string;
@@ -902,6 +919,7 @@ export interface CustomerSearchResponse {
   attributeValues?: Record<string, string | string[]>;
   importSource?: string;
   customerLifeCycleGroups: CustomerLifeCycleGroups[];
+  contact: customerContactsList[];
 }
 
 export interface CustomerPriceList {
@@ -1068,7 +1086,7 @@ export interface CreateCustomerRequest {
   priceListCode?: string;
   customAttributes?: Record<string, string | string[] | number>;
   isArchive?: boolean;
-  contacts?: CustomerContactDetailsProps[];
+  contacts?: any[];
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1412,6 +1430,23 @@ export interface CreateAttributeRequest {
 
 export interface CreateAttributeResponse {}
 
+export interface createCustomerContactRequest {
+  body: {
+    mobile: string;
+    workspaceId: string;
+    email: string;
+    displayName: string;
+    profileName: string;
+    communicationPreferences: string[];
+    inviteId: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface createCustomerContactResponse {}
+
 export interface DeleteAttributeRequest {
   id: string;
   params: {
@@ -1420,6 +1455,26 @@ export interface DeleteAttributeRequest {
 }
 
 export interface DeleteAttributeResponse {}
+
+export interface DeleteCustomerContactsRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface findCustomerContactRequest {
+  params: {
+    phone: string;
+    workspaceId: string;
+    contactId?: string;
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface findCustomerContactResponse {}
+
+export interface DeleteCustomerContactsResponse {}
 
 export enum DataTypeEnum {
   Text = 'text',

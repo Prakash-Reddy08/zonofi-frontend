@@ -14,6 +14,8 @@ export interface CustomerContactDetailsProps {
   displayName: string;
   profileName: string;
   communicationPreferences: string[];
+  isPlatForm?: boolean;
+  new?: boolean;
 }
 
 interface customerContactState {
@@ -30,6 +32,7 @@ const initialState: customerContactState = {
     displayName: '',
     profileName: '',
     communicationPreferences: [],
+    isPlatForm: false,
   },
 };
 
@@ -37,22 +40,41 @@ export const customerContactSlice = createSlice({
   name: CUSTOMER_CONTACT,
   initialState,
   reducers: {
-    addEditCustomersContact(
+    addCustomersContact(
       state,
       action: PayloadAction<CustomerContactDetailsProps>
     ) {
-      if (action?.payload?.id) {
-        state.customerContactDetails = state.customerContactDetails.map(
-          (each) => {
-            return each?.id === action?.payload?.id ? action?.payload : each;
-          }
-        );
-      } else {
-        state.customerContactDetails = [
-          ...state?.customerContactDetails,
-          action.payload,
-        ];
-      }
+      state.customerContactDetails = [
+        ...state?.customerContactDetails,
+        action.payload,
+      ];
+    },
+    editCustomersContact(
+      state,
+      action: PayloadAction<CustomerContactDetailsProps>
+    ) {
+      state.customerContactDetails = state.customerContactDetails.map(
+        (each) => {
+          return each?.id === action?.payload?.id ? action?.payload : each;
+        }
+      );
+    },
+    addAllCustomerContacts(
+      state,
+      action: PayloadAction<CustomerContactDetailsProps[]>
+    ) {
+      state.customerContactDetails = action.payload;
+    },
+    clearActiveCustomerContact(state) {
+      state.activeCustomerContactDetails = {
+        id: '',
+        mobile: '',
+        email: '',
+        displayName: '',
+        profileName: '',
+        communicationPreferences: [],
+        isPlatForm: false,
+      };
     },
     updateEditCustomersContact(
       state,
@@ -63,6 +85,17 @@ export const customerContactSlice = createSlice({
     clearCustomerContacts(state) {
       state.customerContactDetails = [];
     },
+    removeCustomerContacts(state, action: PayloadAction<string>) {
+      state.customerContactDetails = state.customerContactDetails.filter(
+        (contact) => contact.id !== action.payload
+      );
+
+      // Optional: clear active contact if it was deleted
+      if (state.activeCustomerContactDetails.id === action.payload) {
+        state.activeCustomerContactDetails =
+          initialState.activeCustomerContactDetails;
+      }
+    },
   },
 });
 
@@ -71,9 +104,13 @@ export const customerContactSlice = createSlice({
 ======================= */
 
 export const {
-  addEditCustomersContact,
+  editCustomersContact,
+  addCustomersContact,
   updateEditCustomersContact,
+  clearActiveCustomerContact,
   clearCustomerContacts,
+  addAllCustomerContacts,
+  removeCustomerContacts,
 } = customerContactSlice.actions;
 
 /* =======================

@@ -15,6 +15,7 @@ import {
   getActionToastData,
   updateActionToastDataVisibility,
   updateTourProgress,
+  addAllCustomerContacts,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -114,6 +115,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     const response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {
       let data = response.data;
+      const customerContactList = data?.contacts.map((item) => ({
+        id: item.id,
+        email: item.email,
+        mobile: item.mobile,
+        displayName: item.displayName,
+        profileName: item.profileName,
+        communicationPreferences: item.communicationPreferences ?? [],
+        isPlatForm: data?.telephone === item?.mobile ? true : false,
+        new: false,
+      }));
+      dispatch(addAllCustomerContacts(customerContactList));
       setCustomerDetails({
         customerCode: data?.distributorCode,
         companyName: data?.companyName,
@@ -185,7 +197,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       tabOption: (focus: boolean) => (
         <DrawerTab focused={focus} text="Contact" />
       ),
-      tabView: <GrowCustomerContacts />,
+      tabView: <GrowCustomerContacts module="customerDetails" />,
     },
     {
       tabOption: (focus: boolean) => (

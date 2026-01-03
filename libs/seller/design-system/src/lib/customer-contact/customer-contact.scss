@@ -5,36 +5,34 @@
   flex: 1 0 0;
   padding: 16px;
   background-color: #ecf2f7;
-  &-header{
+  &-header {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     &-title {
-    color: #8c8c8c;
-    font-size: 14px;
-    line-height: 20px;
-    letter-spacing: 0px;
-  }
-  &-button{
-    display: flex;
-    justify-content: center;
-    align-content: center;
-    border-radius: 4px;
-    width: 24%;
-    color: #32a7e8;
-    font-size: 14px;
-    line-height: 20px;
-    letter-spacing: 0px;
-    height: 20px;
-    background-color: transparent;
-    &:hover{
+      color: #8c8c8c;
+      font-size: 14px;
+      line-height: 20px;
+      letter-spacing: 0px;
+    }
+    &-button {
+      display: flex;
+      justify-content: center;
+      align-content: center;
+      border-radius: 4px;
+      width: 24%;
+      color: #32a7e8;
+      font-size: 14px;
+      line-height: 20px;
+      letter-spacing: 0px;
+      height: 20px;
       background-color: transparent;
-
+      &:hover {
+        background-color: transparent;
+      }
     }
   }
-  }
 
-  
   &-card {
     display: flex;
     padding: 32px 0px;
@@ -43,7 +41,7 @@
     align-items: center;
     gap: 8px;
     align-self: stretch;
-    background-color: #FFF;
+    background-color: #fff;
     &-desc {
       color: #262626;
       line-height: 20px;
@@ -58,51 +56,118 @@
       line-height: 20px;
       width: 150px;
       letter-spacing: 0px;
-      &:hover{
+      &:hover {
         background-color: #ebf6fd;
       }
     }
   }
 }
 
-.customer-contact-list{
+.customer-contact-list {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 8px;
   align-self: stretch;
-  &-each{
+  &-each {
     display: flex;
     padding: 12px 8px 8px 12px;
     align-items: center;
     gap: 4px;
     align-self: stretch;
     border-radius: 8px;
-    border-bottom: 1px solid #D9D9D9;
-    background-color: #FFF;
+    border-bottom: 1px solid #d9d9d9;
+    background-color: #fff;
     justify-content: space-between;
-    &-left{
+    &-left {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      &-details {
         display: flex;
-        flex-direction: row;
-        gap: 8px;
-        &-details{
-          display: flex;
-          flex-direction: column;
-          &-name{
-            color: #000;
-            font-size: 14px;
-            line-height: 20px;
-            letter-spacing: 0px;
-
-          }
-          &-mobile{
-            color: #8c8c8c;
-            font-size: 12px;
-            line-height: 16px;
-            letter-spacing: 0px;
-          }
+        flex-direction: column;
+        &-name {
+          color: #000;
+          font-size: 14px;
+          line-height: 20px;
+          letter-spacing: 0px;
         }
+        &-mobile {
+          color: #8c8c8c;
+          font-size: 12px;
+          line-height: 16px;
+          letter-spacing: 0px;
+        }
+      }
+    }
   }
+}
+
+.deletePopupWrapper {
+  position: absolute;
+  width: 100%;
+  right: 0;
+  background-color: white;
+  border: 1px solid #d9d9d9;
+  box-shadow: 0px 2px 12px #ccc;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  z-index: 99;
+  text-align: center;
+  border-radius: 8px;
+  max-width: 388px;
+  margin-top: 4px;
+  font-family: 'Segoe-UI-VF';
+
+  h4 {
+    padding: 0 0 8px;
+    margin: 0;
+    font-size: 14px;
+    color: #000;
+    font-weight: 600;
+  }
+
+  p {
+    font-size: 14px;
+    color: #595959;
+    line-height: 20px;
+    padding: 0 0 16px;
+    margin: 0;
+  }
+
+  .popupButtons {
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    font-family: 'Segoe-UI-VF';
+
+    .cancel {
+      border: 1px solid #32a7e8;
+      border-radius: 4px;
+      padding: 6px 12px;
+      color: #32a7e8;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: capitalize;
+      min-width: 104px;
+    }
+
+    .delete {
+      border: 1px solid #dd360c;
+      background-color: #dd360c;
+      border-radius: 4px;
+      padding: 6px 12px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: capitalize;
+      min-width: 104px;
+    }
   }
 }

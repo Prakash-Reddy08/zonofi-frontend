@@ -260,6 +260,11 @@ const Customers: React.FC = () => {
 
     setOpenAddActionModal(true);
   };
+  useEffect(() => {
+    if (!isCustomerDetailsDrawerOpen) {
+      dispatch(clearCustomerContacts());
+    }
+  }, [isCustomerDetailsDrawerOpen]);
 
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
   const [popup, setPopup] = useState<boolean>(false);

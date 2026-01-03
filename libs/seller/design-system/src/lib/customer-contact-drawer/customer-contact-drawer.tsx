@@ -4,9 +4,17 @@ import React from 'react';
 import './customer-contact-drawer.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useCustomerContactDrawer } from './use-customer-contact-drawer';
-import { ZoButton, ZoInputText, ZoSwitch } from '@zonofi/zo-components';
+import {
+  ZoButton,
+  ZoInputText,
+  ZoSelect,
+  ZoSwitch,
+} from '@zonofi/zo-components';
 interface CustomerContactDrawerProps {
-  open: boolean;
+  open: {
+    isOpen: boolean;
+    status: string;
+  };
   module: string;
   onClose: () => void;
 }
@@ -22,14 +30,19 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     handleChange,
     toggleCommunicationTag,
     addContactFn,
-  } = useCustomerContactDrawer({ onClose });
+    customerSelection,
+    setCustomerSelection,
+    options,
+    searchText,
+    setSearchText,
+  } = useCustomerContactDrawer({ onClose, open, module });
   return (
     <Drawer
-      open={open}
+      open={open?.isOpen}
       onClose={onClose}
       anchor="right"
       PaperProps={{
-        sx: { width: '35%', overflowX: 'hidden', zIndex: 99999999 },
+        sx: { width: '35%', overflowX: 'hidden', zIndex: 999999999 },
       }}
     >
       <div className="customer-contact-drawer">
@@ -69,6 +82,33 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                 Fill in the key details to create the contact.
               </span>
             </div>
+            {module === 'comms' && (
+              <div>
+                <ZoSelect
+                  title="To which customer would you like to tag this contact?"
+                  value={customerSelection.name}
+                  placeholder="Select Customer"
+                  onSelectValue={(val: string) => {
+                    const findOption = options?.find(
+                      (each) => each?.title === val
+                    );
+                    setCustomerSelection({
+                      id: findOption?.id ?? '',
+                      name: findOption?.title ?? '',
+                    });
+                  }}
+                  options={options.map((category) => ({
+                    label: category.title,
+                    value: category.title,
+                  }))}
+                  isSearch={true}
+                  callBackSearch={(e) => {
+                    setSearchText(e);
+                  }}
+                  searchText={searchText}
+                />
+              </div>
+            )}
             <div className="customer-contact-drawer-body-details-list">
               {inputFields?.map((each, index) => (
                 <div
@@ -80,15 +120,25 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                     inputVariant={
                       each?.label === 'Mobile Number' ? 'phone' : 'default'
                     }
+                    inputType={
+                      each?.label === 'Mobile Number' ? 'number' : 'string'
+                    }
                     value={each?.value}
                     title={each?.label}
                     error={each?.error}
-                    helperText={each?.error ? each?.message : ''}
+                    helperText={
+                      each?.error
+                        ? each?.message
+                        : each?.helperText
+                          ? each?.helperText
+                          : ''
+                    }
                     helperTextProps={{
                       style: {
-                        color: 'red',
+                        color: each?.error ? 'red' : '',
                       },
                     }}
+                    showIcon={true}
                     inputFieldProps={{
                       name: 'Name',
                       value: each.value,

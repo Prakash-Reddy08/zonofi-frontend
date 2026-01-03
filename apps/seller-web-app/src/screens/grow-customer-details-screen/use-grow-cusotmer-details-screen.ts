@@ -5,6 +5,7 @@ import {
   CreateCustomerRequest,
   CustomerSearchResponse,
   MultiToastType,
+  addAllCustomerContacts,
   dispatch,
   getWorkspaceId,
   updateActionToastData,
@@ -266,6 +267,21 @@ export const useGrowCustomerDetailsScreen = () => {
 
   useEffect(() => {
     if (getCustomerDetailsAPIResponse?.isSuccess) {
+      const customerContactList =
+        getCustomerDetailsAPIResponse?.data?.contacts.map((item) => ({
+          id: item.id,
+          email: item.email,
+          mobile: item.mobile,
+          displayName: item.displayName,
+          profileName: item.profileName,
+          communicationPreferences: item.communicationPreferences ?? [],
+          isPlatForm:
+            getCustomerDetailsAPIResponse?.data?.telephone === item?.mobile
+              ? true
+              : false,
+          new: false,
+        }));
+      dispatch(addAllCustomerContacts(customerContactList));
       setCustomerData({
         ...getCustomerDetailsAPIResponse?.data,
         stateDetails: {
