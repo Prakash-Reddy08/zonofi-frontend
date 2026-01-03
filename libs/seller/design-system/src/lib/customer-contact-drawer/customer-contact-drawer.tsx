@@ -42,7 +42,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
       onClose={onClose}
       anchor="right"
       PaperProps={{
-        sx: { width: '35%', overflowX: 'hidden', zIndex: 99999999 },
+        sx: { width: '35%', overflowX: 'hidden', zIndex: 999999999 },
       }}
     >
       <div className="customer-contact-drawer">
@@ -119,6 +119,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                     name={each?.label}
                     inputVariant={
                       each?.label === 'Mobile Number' ? 'phone' : 'default'
+                    }
+                    inputType={
+                      each?.label === 'Mobile Number' ? 'number' : 'string'
                     }
                     value={each?.value}
                     title={each?.label}

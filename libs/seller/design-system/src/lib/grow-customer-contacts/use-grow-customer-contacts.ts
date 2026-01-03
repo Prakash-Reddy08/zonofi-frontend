@@ -23,11 +23,13 @@ export const useGrowCustomerContacts = () => {
   const contactIdRef = useRef<string>('');
 
   const getCustomerContactsDetails = useAppSelector(getCustomerContactData);
+  console.log(getCustomerContactsDetails, 'getCustomerContactsDetails');
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const deleteContact = async (id: string, isNew: boolean) => {
     if (!isNew) {
+      // get customer details delete from API
       contactIdRef.current = id;
       customerDeleteRequest({
         id,
@@ -35,10 +37,13 @@ export const useGrowCustomerContacts = () => {
           sellerWorkspaceId: workspaceId,
         },
       });
-    } else dispatch(removeCustomerContacts(id));
+    }
+    // delete from  rtk store (redux)
+    else dispatch(removeCustomerContacts(id));
   };
 
   useEffect(() => {
+    // after delete existen customer delete from rtk store instead of calling Get customer API
     if (customerDeleteResponse?.isSuccess) {
       if (contactId) dispatch(removeCustomerContacts(contactIdRef.current));
       contactIdRef.current = '';
