@@ -154,27 +154,30 @@ export const Campaign: React.FC<CampaignProps> = ({
           : ''
       }`}
     >
-      <div className="create-campaign-title">
-        {currentStep === 'Details'
-          ? 'Campaign Details'
-          : currentStep === 'Products'
-            ? 'Select Products'
-            : currentStep === 'Audience'
-              ? campaignData?.audienceType === 'static'
-                ? 'Choose your audiences'
-                : campaignData?.audienceType === 'dynamic'
-                  ? campaignData?.selectedTab === 0
-                    ? 'Choose your audiences by dynamic segments'
-                    : campaignData?.selectedTab === 1
-                      ? 'Choose your audiences by customer segments'
-                      : 'Choose your audiences by routes'
-                  : campaignData?.audienceType === 'events'
-                    ? 'Events'
-                    : 'Smart Lead Sources'
-              : currentStep === 'Settings'
-                ? 'Preview and publish campaign'
-                : ''}
-      </div>
+      {currentStep !== 'Designer' && (
+        <div className="create-campaign-title">
+          {currentStep === 'Details'
+            ? 'Campaign Details'
+            : currentStep === 'Products'
+              ? 'Select Products'
+              : currentStep === 'Audience'
+                ? campaignData?.audienceType === 'static'
+                  ? 'Choose your audiences'
+                  : campaignData?.audienceType === 'dynamic'
+                    ? campaignData?.selectedTab === 0
+                      ? 'Choose your audiences by dynamic segments'
+                      : campaignData?.selectedTab === 1
+                        ? 'Choose your audiences by customer segments'
+                        : 'Choose your audiences by routes'
+                    : campaignData?.audienceType === 'events'
+                      ? 'Events'
+                      : 'Smart Lead Sources'
+                : currentStep === 'Settings'
+                  ? 'Preview and publish campaign'
+                  : ''}
+        </div>
+      )}
+
       {(currentStep === 'Details' || currentStep === 'Settings') && (
         <div
           style={{
@@ -235,9 +238,7 @@ export const Campaign: React.FC<CampaignProps> = ({
             src={iframeUrl}
             width="100%"
             height="100%"
-            ref={iframeRef}
             className="create-campaign-designer-iframe"
-            bo
           />
         </div>
       )}
