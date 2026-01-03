@@ -17,6 +17,10 @@ export const useCustomerContact = () => {
     status: 'new',
   });
   let contactId = '';
+  const [showDeletePopup, setShowDeletePopup] = useState({
+    isOpen: false,
+    index: 0,
+  });
 
   const [customerDeleteRequest, customerDeleteResponse] =
     useLazyDeleteCustomerContactQuery();
@@ -50,5 +54,7 @@ export const useCustomerContact = () => {
     customerContactDrawer,
     setCustomerContactDrawer,
     deleteContact,
+    showDeletePopup,
+    setShowDeletePopup,
   };
 };
