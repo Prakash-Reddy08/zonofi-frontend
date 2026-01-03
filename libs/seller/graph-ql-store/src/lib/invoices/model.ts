@@ -95,3 +95,9 @@ export interface TurnoverInvoicesDetailsRequest {
   sellerWorkspaceId: string;
   query: query_rootGenqlSelection;
 }
+
+export interface UpdateTurnoverInvoiceResponse {}
+export interface UpdateTurnoverInvoiceRequest {
+  query: query_rootGenqlSelection;
+  sellerWorkspaceId: string;
+}
