@@ -15,6 +15,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
+import { getPhoneMaxLength } from '@zonofi/common';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
@@ -30,6 +31,11 @@ interface customersOptions {
   companyName: string;
   mobile: string;
   title: string;
+}
+
+interface ValidationResult {
+  error: boolean;
+  message: string;
 }
 
 export const useCustomerContactDrawer = ({
@@ -48,6 +54,7 @@ export const useCustomerContactDrawer = ({
     id: '',
     name: '',
   });
+  const digitMaxCount = getPhoneMaxLength();
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
 
@@ -61,7 +68,7 @@ export const useCustomerContactDrawer = ({
       required: true,
       value: '',
       error: false,
-      message: 'Please enter displayName',
+      message: 'Display Name is required',
       helperText: 'Shown across lists, invoices, and WhatsApp.',
     },
     {
@@ -69,7 +76,7 @@ export const useCustomerContactDrawer = ({
       required: true,
       value: '',
       error: false,
-      message: 'Please enter profile name',
+      message: 'Profile Name is required',
       helperText: 'Internal label for search and tagging.',
     },
     {
@@ -77,15 +84,15 @@ export const useCustomerContactDrawer = ({
       required: true,
       value: '',
       error: false,
-      message: 'Please enter mobile number',
+      message: 'Mobile Number is required',
       helperText: '',
     },
     {
-      label: 'Email',
+      label: 'Email ID',
       required: false,
       value: '',
       error: false,
-      message: '',
+      message: 'Email is required',
       helperText: '',
     },
   ];
@@ -118,7 +125,6 @@ export const useCustomerContactDrawer = ({
   const [findCustomerContact, findCustomerContactResponse] =
     useLazyFindCustomerContactQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  console.log(inputFields, 'return the inputFileds');
 
   const [options, setOptions] = useState<customersOptions[]>([]);
 
@@ -150,7 +156,7 @@ export const useCustomerContactDrawer = ({
             value: activecustomerContactDetails.mobile || '',
             error: false,
           };
-        case 'Email':
+        case 'Email ID':
           return {
             ...field,
             value: activecustomerContactDetails.email || '',
@@ -237,7 +243,6 @@ export const useCustomerContactDrawer = ({
         isPlatForm: false,
         ...(open?.status === 'new' ? { new: true } : {}),
       };
-      console.log(customerContact, 'return the customerContact');
       if (module !== 'comms') {
         // For Customer drawer and Grow
         if (open?.status !== 'new') {
@@ -268,31 +273,70 @@ export const useCustomerContactDrawer = ({
     };
     if (findCustomerContactResponse?.isSuccess) {
       handleSuccess();
-      console.log(
-        inputFields,
-        'return the inputFiledsssss',
-        hasProcessedResponse
-      );
     } else if (findCustomerContactResponse?.isError) {
       hasProcessedResponse.current = false;
       toast.error('Mobile number already exists.');
     }
   }, [findCustomerContactResponse?.data]);
 
+  const validationRules: Record<
+    string,
+    (value: string, isEdit: boolean) => ValidationResult
+  > = {
+    'Mobile Number': (val, isEdit) => {
+      if (!val) {
+        return { error: true, message: 'Mobile Number is required' };
+      }
+      return {
+        error: val.length < digitMaxCount,
+        message: 'Invalid Phone Number',
+      };
+    },
+    Email: (val, isEdit) => {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return {
+        error: val.length > 0 && !emailRegex.test(val),
+        message: 'Invalid Email',
+      };
+    },
+  };
+
   // ✅ Update input field value
-  const handleChange = useCallback((index, newValue) => {
-    setInputFields((prev) =>
-      prev?.map((field, i) =>
-        i === index
-          ? {
+  const handleChange = useCallback(
+    (index: number, newValue: string) => {
+      setInputFields((prev) =>
+        prev?.map((field, i) => {
+          if (i !== index) return field;
+
+          // Apply validation rule if exists
+          if (
+            validationRules[field.label] &&
+            (field.label === 'Mobile Number' || field.label === 'Email ID')
+          ) {
+            const isEdit = open?.status !== 'new';
+            const validationResult = validationRules[field.label](
+              newValue,
+              isEdit
+            );
+
+            return {
               ...field,
               value: newValue,
-              error: false, // ✅ clear error
-            }
-          : field
-      )
-    );
-  }, []);
+              error: validationResult.error,
+              message: validationResult.message || field.message,
+            };
+          }
+
+          return {
+            ...field,
+            value: newValue,
+            error: false,
+          };
+        })
+      );
+    },
+    [open?.status]
+  );
 
   // ✅ Toggle communication tag status
   const toggleCommunicationTag = useCallback((index) => {
@@ -304,7 +348,6 @@ export const useCustomerContactDrawer = ({
   }, []);
 
   const addContactFn = async () => {
-    console.log('addContactFn');
     let hasError = false;
     const updatedFields = inputFields?.map((field) => {
       if (field?.required && !field?.value?.trim()) {
