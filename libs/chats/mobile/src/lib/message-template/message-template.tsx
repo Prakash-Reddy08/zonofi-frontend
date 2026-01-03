@@ -26,7 +26,7 @@ import {
 import { View, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Text } from '../text';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
-import { ImageView } from './image-view';
+import { ImageView } from './image-view/image-view';
 import { DocumentView } from './document-view';
 import { ReplyView } from './reply-view';
 import { MessageLabel } from './message-label';
