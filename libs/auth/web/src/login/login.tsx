@@ -13,7 +13,9 @@ import { SVGS } from '../assets';
 import { SignUpContainer } from '../sign-up-container';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { SerializedError } from '@reduxjs/toolkit';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import {
+  useLogin,
   ResendOTPMutationState,
   ResendOTPRequest,
   ResendOTPResponse,
@@ -23,9 +25,7 @@ import {
   UserData,
   VerifyOTPMutationState,
   VerifyOTPRequest,
-} from '../types/interface';
-import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
-import { useLogin } from './hooks/use-login';
+} from '@zonofi/auth-core';
 
 interface SignUpNowProps {
   areApisLoading?: boolean;
