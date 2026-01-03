@@ -223,27 +223,6 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   <TouchableOpacity className="order-details-product-info-right-replace">
                     <img src={SVGS.DiscountIcon} width={24} height={24} />
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    className="order-details-product-info-right-replace"
-                    onPress={() =>
-                      onReplacePress?.(
-                        lineItem,
-                        lineItem?.productVariantId
-                          ? ProductCardVariant.ORDER_REPLACE
-                          : ProductCardVariant.ORDER_MAP
-                      )
-                    }
-                  >
-                    <img src={SVGS.ReplaceBlueIcon} />
-                  </TouchableOpacity>
-                  {lineItem?.productVariantId && (
-                    <TouchableOpacity
-                      className="quantity-editor-remove"
-                      onPress={() => onRemovePress?.(lineItem)}
-                    >
-                      <img src={SVGS.DeleteIcon} width={24} height={24} />
-                    </TouchableOpacity>
-                  )}
                 </div>
               )}
             </div>
@@ -355,10 +334,38 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 disable={inputState.quantity <= productMOQ}
                 showRemoveLine={false}
                 hideQuantity={!lineItem?.productVariantId}
+                baseUOM={lineItem?.productVariant?.baseUOM}
+                additionalUOM={lineItem.productVariant?.additionalUom}
+                packSize={lineItem?.productVariant?.packSize}
               />
             </div>
           )}
         </div>
+      </div>
+      <div className="order-details-product-line-card-actions font-semibold">
+        <TouchableOpacity
+          className="order-details-product-line-card-actions-replace"
+          onPress={() =>
+            onReplacePress?.(
+              lineItem,
+              lineItem?.productVariantId
+                ? ProductCardVariant.ORDER_REPLACE
+                : ProductCardVariant.ORDER_MAP
+            )
+          }
+        >
+          <img src={SVGS.ReplaceBlueIcon} width={20} height={20} />
+          Replace
+        </TouchableOpacity>
+        {lineItem?.productVariantId && (
+          <TouchableOpacity
+            className="order-details-product-line-card-actions-delete"
+            onPress={() => onRemovePress?.(lineItem)}
+          >
+            <img src={SVGS.DeleteIcon} width={20} height={20} />
+            Delete
+          </TouchableOpacity>
+        )}
       </div>
     </div>
   );

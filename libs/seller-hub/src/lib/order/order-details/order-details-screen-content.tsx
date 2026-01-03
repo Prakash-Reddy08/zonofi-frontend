@@ -33,11 +33,20 @@ import './order-details-screen-content.scss';
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
   setOrderData?: (state: PoOrderDetailsResponse) => void;
+  setOpenReplaceProductDrawer?: (val: boolean) => void;
+  setOpenPricelistDrawer?: (val: boolean) => void;
+  selectedPricelistName?: string;
 }
 
 export const OrderDetailsScreenContent: React.FC<
   OrderDetailsScreenContentProps
-> = ({ selectedTab = 0, setOrderData = () => {} }) => {
+> = ({
+  selectedTab = 0,
+  setOrderData = () => {},
+  setOpenReplaceProductDrawer,
+  setOpenPricelistDrawer,
+  selectedPricelistName,
+}) => {
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
@@ -61,6 +70,7 @@ export const OrderDetailsScreenContent: React.FC<
   } = useOrderDetailsApi({
     orderId: orderId,
     appType: APP_TYPE.FIELDS_OPS,
+    setOpenReplaceProductDrawer,
   });
 
   const [showDiscountModal, setShowDiscountModal] = useState(false);
@@ -161,6 +171,23 @@ export const OrderDetailsScreenContent: React.FC<
                 value={item.value}
               />
             ))}
+            <div className="order-details-summary-card-priceList font-semibold">
+              <img src={SVGS.PriceListIcon} width={20} height={20} />
+              Price List:{' '}
+              {selectedPricelistName && (
+                <span className="font-semibold selected">
+                  {selectedPricelistName}
+                </span>
+              )}
+              <span
+                onClick={() => {
+                  setOpenPricelistDrawer?.(true);
+                }}
+                className="font-semibold"
+              >
+                {selectedPricelistName ? 'Replace' : 'Select'}
+              </span>
+            </div>
           </div>
 
           <div className="order-details-product-card">

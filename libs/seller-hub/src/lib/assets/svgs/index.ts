@@ -149,6 +149,7 @@ import ReplaceBlueIcon from './Replace.svg';
 import addBlueIcon from './addblue.svg';
 import minusBlueIcon from './minusblue.svg';
 import NoAssignRoutes from './no-assign-routes.svg';
+import PriceListIcon from './price-list.svg';
 
 export const SVGS = {
   ArrowRightBlackFill,
@@ -302,4 +303,5 @@ export const SVGS = {
   ReplaceBlueIcon,
   addBlueIcon,
   minusBlueIcon,
+  PriceListIcon,
 };

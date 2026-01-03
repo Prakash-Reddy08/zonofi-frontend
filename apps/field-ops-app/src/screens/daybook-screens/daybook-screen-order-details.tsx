@@ -12,6 +12,8 @@ import {
   FIELD_OPS_ROUTES,
   NetworkStatus,
   OrderDetailsScreenContent,
+  ReplaceProductDrawer,
+  SelectPriceListDrawer,
   TouchableOpacity,
 } from '@zonofi/seller-hub';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -31,8 +33,24 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
 
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
+  const [openReplaceProductDrawer, setOpenReplaceProductDrawer] =
+    useState<boolean>(false);
+  const [openPricelistDrawer, setOpenPriceListDrawer] =
+    useState<boolean>(false);
+  const [selectedPricelist, setSelectedPricelist] = useState<{
+    pricelistId: string;
+    pricelistName: string;
+  }>({ pricelistId: undefined, pricelistName: undefined });
+
+  const onCloseReplaceProductDrawer = () => {
+    setOpenReplaceProductDrawer?.(false);
+  };
 
   const customerDetails = useAppSelector(getExtraDetails);
+
+  const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
+    setSelectedPricelist({ pricelistId, pricelistName });
+  };
 
   const onAddComponentPress = () => {
     dispatch(
@@ -105,33 +123,49 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
   );
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Order Details',
-        subtitle: customerDetails?.customerName,
-        rightIcons: [
-          {
-            icon: <NetworkStatus />,
-            allowCustomStyle: true,
-          },
-          ...(orderData?.orderState === 'Approved' ||
-          orderData?.orderState === 'Billed'
-            ? []
-            : [
-                {
-                  icon: <RightAddComponent />,
-                  allowCustomStyle: true,
-                },
-              ]),
-        ],
-      }}
-      tabs={renderTabs(tabs)}
-      disableScroll={true}
-    >
-      <OrderDetailsScreenContent
-        selectedTab={selectedTab}
-        setOrderData={setOrderData}
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Order Details',
+          subtitle: customerDetails?.customerName,
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+            ...(orderData?.orderState === 'Approved' ||
+            orderData?.orderState === 'Billed'
+              ? []
+              : [
+                  {
+                    icon: <RightAddComponent />,
+                    allowCustomStyle: true,
+                  },
+                ]),
+          ],
+        }}
+        tabs={renderTabs(tabs)}
+        disableScroll={true}
+      >
+        <OrderDetailsScreenContent
+          selectedTab={selectedTab}
+          setOrderData={setOrderData}
+          setOpenReplaceProductDrawer={setOpenReplaceProductDrawer}
+          setOpenPricelistDrawer={setOpenPriceListDrawer}
+          selectedPricelistName={selectedPricelist?.pricelistName}
+        />
+      </ScreenWrapper>
+      <ReplaceProductDrawer
+        open={openReplaceProductDrawer}
+        onClose={onCloseReplaceProductDrawer}
       />
-    </ScreenWrapper>
+      <SelectPriceListDrawer
+        isOpen={openPricelistDrawer}
+        onClose={() => setOpenPriceListDrawer(false)}
+        onSelectPricelist={onSelectPricelist}
+        selectedPricelistId={selectedPricelist?.pricelistId}
+        selectedPricelistName={selectedPricelist?.pricelistName}
+      />
+    </>
   );
 };

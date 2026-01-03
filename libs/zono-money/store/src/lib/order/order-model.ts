@@ -326,6 +326,14 @@ export interface POLine {
   erpOrderNumber?: string;
   refOrderNumberL: string;
   orderId: number;
+  productVariant?: {
+    sku?: string;
+    additionalUom?: string;
+    assetUrl?: string;
+    baseUOM?: string;
+    packSize?: numberl;
+    translations?: Record<string, string>[];
+  };
   productVariantId: number;
   unitPrice: string;
   unitPriceWithTax: string;
