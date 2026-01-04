@@ -221,7 +221,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
       detailsDrawerData?.openProductsDrawer ? (
         renderCampaign()
       ) : detailsDrawerData?.openCustomerUploadDrawer ? null : (
-        <div className="create-campaign">
+        <div
+          className="create-campaign"
+          style={{ ...(currentStep === 'Designer' ? { gap: '0px' } : {}) }}
+        >
           <CampaignHeader
             onClose={() => {
               setWarningModal(true);
