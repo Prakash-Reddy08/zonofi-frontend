@@ -575,63 +575,64 @@ const SortableItem: React.FC<SortableItemProps> = ({
                   </Select>
                 </FormControl>
 
-                {isCustomURL && (
-                  <TextField
-                    fullWidth
-                    size="small"
-                    value={customText || item?.text}
-                    onChange={handleTextChange}
-                    InputProps={{
-                      startAdornment: (
-                        <div
-                          style={{
-                            display: 'flex',
-                            gap: '8px',
-                            background: '#ffffff',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <CustomSvg
-                            svg={SHARED_SVGS.link_url}
-                            width={16}
-                            height={16}
-                            colors={{ fill: '#000' }}
-                          />
+                {isCustomURL ||
+                  (isFormURL && (
+                    <TextField
+                      fullWidth
+                      size="small"
+                      value={customText || item?.text}
+                      onChange={handleTextChange}
+                      InputProps={{
+                        startAdornment: (
                           <div
                             style={{
-                              height: '20px',
-                              borderRadius: '4px',
-                              border: '1px solid #D9D9D9',
-                              boxSizing: 'border-box',
-                              width: '1px',
-                              backgroundColor: '#D9D9D9',
+                              display: 'flex',
+                              gap: '8px',
+                              background: '#ffffff',
+                              justifyContent: 'center',
+                              alignItems: 'center',
                             }}
-                          />
-                        </div>
-                      ),
-                    }}
-                    sx={{
-                      '& .MuiInputBase-root': {
-                        display: 'flex',
-                        gap: '6px',
-                        alignItems: 'center',
-                        border: '1px solid #D9D9D9',
-                        padding: '10px 12px',
-                        borderRadius: '6px',
-                        boxSizing: 'border-box',
-                      },
-                      '& .MuiInputBase-input': {
-                        display: 'flex',
-                        alignItems: 'center',
-                        padding: '10px 12px',
-                        boxSizing: 'border-box',
-                        width: '100%',
-                        gap: '6px',
-                      },
-                    }}
-                  />
-                )}
+                          >
+                            <CustomSvg
+                              svg={SHARED_SVGS.link_url}
+                              width={16}
+                              height={16}
+                              colors={{ fill: '#000' }}
+                            />
+                            <div
+                              style={{
+                                height: '20px',
+                                borderRadius: '4px',
+                                border: '1px solid #D9D9D9',
+                                boxSizing: 'border-box',
+                                width: '1px',
+                                backgroundColor: '#D9D9D9',
+                              }}
+                            />
+                          </div>
+                        ),
+                      }}
+                      sx={{
+                        '& .MuiInputBase-root': {
+                          display: 'flex',
+                          gap: '6px',
+                          alignItems: 'center',
+                          border: '1px solid #D9D9D9',
+                          padding: '10px 12px',
+                          borderRadius: '6px',
+                          boxSizing: 'border-box',
+                        },
+                        '& .MuiInputBase-input': {
+                          display: 'flex',
+                          alignItems: 'center',
+                          padding: '10px 12px',
+                          boxSizing: 'border-box',
+                          width: '100%',
+                          gap: '6px',
+                        },
+                      }}
+                    />
+                  ))}
 
                 {isFormURL && (
                   <FormControl
