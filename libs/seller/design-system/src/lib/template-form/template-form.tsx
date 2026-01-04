@@ -17,6 +17,8 @@ import {
   ButtonTypeEnum,
   ButtonURLSubTypeEnum,
   ButtonURLSubTypeDisplayText,
+  useLazyListSurveyFormsQuery,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { GetString, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
@@ -173,11 +175,16 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const [draggableCardItems, setDraggableCardItems] = useState<ButtonType[]>(
     []
   );
+  const [surveyFormList, setSurveyFormList] = useState<any[]>([]);
 
   const templateName = useAppSelector(getTemplateName);
   const templateLanguage = useAppSelector(getTemplateLanguage);
   const templateCategory = useAppSelector(getTemplateCategory);
   const components = useAppSelector(getTemplateComponents);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
+  const [listSurveyFormsAPI, listSurveyFormsAPIResponse] =
+    useLazyListSurveyFormsQuery();
 
   console.log('components', components);
 
@@ -1705,6 +1712,23 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     setUpdatedJson(updatedJsonData);
   }, [templateName, templateLanguage, templateCategory, components]);
 
+  useEffect(() => {
+    listSurveyFormsAPI({
+      params: {
+        pageNo: 1,
+        pageSize: 100,
+        sellerWorkspaceId,
+        workspaceId: sellerWorkspaceId,
+      },
+    })
+      .unwrap()
+      .then((res) => {
+        if (res && res.data) {
+          setSurveyFormList(res.data);
+        }
+      });
+  }, []);
+
   return (
     <>
       <div
@@ -2159,6 +2183,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   handleAddButtonsComponent={handleAddButtonsComponent}
                   items={draggableItems}
                   setItems={handleItemsChange}
+                  surveyFormList={surveyFormList}
                 />
               </>
             ) : (
