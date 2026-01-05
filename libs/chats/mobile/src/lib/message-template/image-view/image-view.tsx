@@ -114,10 +114,7 @@ export const ImageView: React.FC<ImageViewProps> = (props) => {
     <TouchableOpacity
       style={[styles.imageWrapper]}
       disabled={isEmpty(filename)}
-      onPress={(e) => {
-        console.log('onMediaLink("open")');
-        onMediaLink('open');
-      }}
+      onPress={onMediaLink('open')}
       onLongPress={onLongPress}
     >
       <ImageWithAlt
