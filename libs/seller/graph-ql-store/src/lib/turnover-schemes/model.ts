@@ -18,6 +18,13 @@ export interface TurnoverSchemeSlabInput {
 }
 
 /**
+ * Hasura nested insert format for turnover scheme slabs
+ */
+export interface TurnoverSchemeSlabsInsert {
+  data: TurnoverSchemeSlabInput[];
+}
+
+/**
  * Input type for creating a turnover scheme with slabs
  */
 export interface CreateTurnoverSchemeInput {
@@ -26,10 +33,9 @@ export interface CreateTurnoverSchemeInput {
   description?: string;
   start_date: string; // Format: YYYY-MM-DD
   end_date?: string; // Format: YYYY-MM-DD
-  group_operator?: string;
   workspace_id: string;
-  scheme_rule?: Record<string, any>;
-  slabs: TurnoverSchemeSlabInput[];
+  scheme_rule?: Record<string, any>; // JSON Rules Engine format: { "any": [...] } or { "all": [...] }
+  turnover_scheme_slabs: TurnoverSchemeSlabsInsert; // Hasura nested insert format
   sort_order?: number;
 }
 
@@ -43,8 +49,7 @@ export interface UpdateTurnoverSchemeInput {
   description?: string;
   start_date?: string;
   end_date?: string;
-  group_operator?: string;
-  scheme_rule?: Record<string, any>;
+  scheme_rule?: Record<string, any>; // JSON Rules Engine format: { "any": [...] } or { "all": [...] }
   fileUrl?: string;
 }
 
@@ -110,7 +115,6 @@ export interface TurnoverSchemeData {
   description?: string | null;
   start_date: string;
   end_date?: string | null;
-  group_operator?: string | null;
   workspace_id: string;
   scheme_rule?: Record<string, any> | null;
   sort_order?: number | null;
@@ -165,7 +169,6 @@ export const TURNOVER_SCHEME_FIELDS = {
   description: true,
   start_date: true,
   end_date: true,
-  group_operator: true,
   workspace_id: true,
   scheme_rule: true,
   sort_order: true,
