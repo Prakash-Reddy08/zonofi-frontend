@@ -28,4 +28,12 @@ export const turnOverPendingConfig: Record<any, ColumnConfig> = {
     name: 'Invoices Amount',
     alignment: 'flex-end',
   },
+  // contributionSkus: {
+  //   name: "Contribution SKU's",
+  //   alignment: 'flex-start',
+  // },
+  // contributionAmount: {
+  //   name: 'Contribution Amount',
+  //   alignment: 'flex-end',
+  // },
 };
