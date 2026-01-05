@@ -100,16 +100,20 @@ export const useSavePayment = ({
   };
 
   const onSavePayment = async () => {
-    const payload = createPaymentPayload();
+    const paymentPayload = createPaymentPayload();
     if (apptype === APP_TYPE.SELLER_HUB) {
       setSaveLoader(true);
-      await createPaymentTransaction(payload);
+      await createPaymentTransaction(paymentPayload);
     } else if (apptype === APP_TYPE.FIELDS_OPS) {
       await addTaskToQueue({
         type: OfflineTaskType.COLLECT_PAYMENT,
         customer: currentCustomer,
-        payload: payload,
+        payload: {
+          data: paymentPayload,
+          media: uploadedMedia,
+        },
       });
+      onBack();
     }
   };
 
