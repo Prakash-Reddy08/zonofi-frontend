@@ -7,7 +7,7 @@ import {
   logOut,
   persistor,
   store,
-  updateTypebotCustomerId,
+  updatePreviewCustomerId,
   updateTypebotId,
   updateWorkspaceId,
 } from '@zonofi/simulator-store';
@@ -48,7 +48,7 @@ const Simulator = () => {
 
   // const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
   const workspaceId = urlParams?.workspaceId;
-  const typebotCustomerId = urlParams?.customerId;
+  const previewCustomerId = urlParams?.customerId;
   const typebotId = urlParams?.typebotId;
 
   const pubnub = new PubNub({
@@ -70,10 +70,10 @@ const Simulator = () => {
     if (typebotId) {
       dispatch(updateTypebotId(typebotId || ''));
     }
-    if (typebotCustomerId) {
-      dispatch(updateTypebotCustomerId(typebotCustomerId || ''));
+    if (previewCustomerId) {
+      dispatch(updatePreviewCustomerId(previewCustomerId || ''));
     }
-  }, [typebotCustomerId, typebotId, workspaceId]);
+  }, [previewCustomerId, typebotId, workspaceId]);
 
   useEffect(() => {
     if (

@@ -10,7 +10,7 @@ interface SimulatorState {
   gotCustomerDetails?: boolean;
   localhostPort?: string;
   typebotId?: string;
-  typebotCustomerId?: string;
+  previewCustomerId?: string;
   botName?: {
     isEnabled: boolean;
     name: string;
@@ -54,8 +54,8 @@ export const simulatorSlice = createSlice({
     updateTypebotId(state, action: PayloadAction<string>) {
       state.typebotId = action.payload;
     },
-    updateTypebotCustomerId(state, action: PayloadAction<string>) {
-      state.typebotCustomerId = action.payload;
+    updatePreviewCustomerId(state, action: PayloadAction<string>) {
+      state.previewCustomerId = action.payload;
     },
   },
 });
@@ -68,7 +68,7 @@ export const {
   updateGotCustomerDetails,
   updateLocalhostPort,
   updateTypebotId,
-  updateTypebotCustomerId,
+  updatePreviewCustomerId,
 } = simulatorSlice.actions;
 
 export const simulatorSliceState = (rootState: RootState): SimulatorState =>
@@ -134,7 +134,7 @@ export const getTypebotId = createSelector(
   (state) => state.typebotId
 );
 
-export const getTypebotCustomerId = createSelector(
+export const getPreviewCustomerId = createSelector(
   simulatorSliceState,
-  (state) => state.typebotCustomerId
+  (state) => state.previewCustomerId
 );
