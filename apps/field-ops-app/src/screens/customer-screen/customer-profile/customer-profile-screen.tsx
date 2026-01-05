@@ -117,14 +117,20 @@ export const CustomerProfileScreen: React.FC = () => {
   }, [currentCustomer, customerId]);
 
   const onCollectPress = () => {
-    dispatch(
-      updatePaymentCustomerInfo({
-        customerName: customerName,
-        inviteId: customerId,
-      })
-    );
-    dispatch(clearEditPaymentDetails());
-    navigate(FIELD_OPS_ROUTES.COLLECT_PAYMENT);
+    if (isClockedIn) {
+      dispatch(
+        updatePaymentCustomerInfo({
+          customerName: customerName,
+          inviteId: customerId,
+        })
+      );
+      dispatch(clearEditPaymentDetails());
+      navigate(FIELD_OPS_ROUTES.COLLECT_PAYMENT);
+    } else {
+      tripModalGroupRef?.current?.openTripInfoModal(
+        TripInfoTaskType.NOT_CLOCKED_IN
+      );
+    }
   };
 
   return (

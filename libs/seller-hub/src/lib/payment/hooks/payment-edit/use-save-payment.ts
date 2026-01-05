@@ -5,9 +5,11 @@ import {
   dispatch,
   ErrorVariants,
   getAppType,
+  getCurrentCustomer,
   getPaymentCustomerInfo,
   getSelectedItems,
   getWorkspaceId,
+  OfflineTaskType,
   PaymentDetailsMap,
   showToast,
   updateCollectPaymentSuccess,
@@ -22,6 +24,7 @@ import { Dispatch, SetStateAction, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { addTaskToQueue } from '@zonofi/seller-hub/queue/offline';
 
 const getPaymentModeKey = (value: string) => {
   const entry = Object.entries(PaymentModeType).find(
@@ -50,6 +53,7 @@ export const useSavePayment = ({
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
   const apptype = useAppSelector(getAppType);
+  const currentCustomer = useAppSelector(getCurrentCustomer);
 
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
@@ -96,11 +100,16 @@ export const useSavePayment = ({
   };
 
   const onSavePayment = async () => {
+    const payload = createPaymentPayload();
     if (apptype === APP_TYPE.SELLER_HUB) {
       setSaveLoader(true);
-      const payload = createPaymentPayload();
       await createPaymentTransaction(payload);
     } else if (apptype === APP_TYPE.FIELDS_OPS) {
+      await addTaskToQueue({
+        type: OfflineTaskType.COLLECT_PAYMENT,
+        customer: currentCustomer,
+        payload: payload,
+      });
     }
   };
 
