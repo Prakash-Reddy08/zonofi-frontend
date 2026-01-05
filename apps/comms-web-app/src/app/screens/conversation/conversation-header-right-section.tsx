@@ -214,6 +214,7 @@ export const ConversationHeaderRightSection: React.FC<
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.flexRowAlCenter,
+          gap: '4px',
         }}
       >
         {loggedInUser !== 'distributor' && (
@@ -251,10 +252,10 @@ export const ConversationHeaderRightSection: React.FC<
         <AssignTeamMemberDropDown />
         <Tooltip title="Activities">
           <div
-            style={{
-              backgroundColor: isActiveActivities ? '#E8F4FA' : 'transparent',
-              borderColor: isActiveActivities ? '#32A7E8' : 'transparent',
-            }}
+            // style={{
+            //   backgroundColor: isActiveActivities ? '#E8F4FA' : 'transparent',
+            //   borderColor: isActiveActivities ? '#32A7E8' : 'transparent',
+            // }}
             className="conversation-icon-hover-view"
             onClick={() => {
               if (isActiveActivities) {
