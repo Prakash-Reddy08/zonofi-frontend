@@ -23,7 +23,6 @@ export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
   payload,
 }) => {
   const customerCart = getCartByCustomer(store.getState(), customerId);
-
   const navigate = useNavigate();
 
   const getCardImage = () => {
@@ -77,9 +76,6 @@ export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
         );
         break;
       case OfflineTaskType.COLLECT_PAYMENT:
-        navigate(
-          `${FIELD_OPS_ROUTES.PAYMENT_DETAILS.replace(':paymentId', payload?.data?.id)}`
-        );
         break;
       default:
         break;

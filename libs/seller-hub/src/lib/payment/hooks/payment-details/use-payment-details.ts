@@ -5,7 +5,6 @@ import {
   ErrorVariants,
   getCustomerInvite,
   getExtraDetails,
-  getPaymentCustomerInfo,
   getWorkspaceId,
   Invoice,
   PaymentDetailsState,
@@ -89,13 +88,6 @@ export function usePaymentDetails() {
   const isPermittedToAcceptReject = useMemo(() => {
     return paymentDetailsByIdResponse.data?.status === PaymentStatusEnum.SENT;
   }, [paymentDetailsByIdResponse.data?.status]);
-
-  console.log(
-    'paymentCustInfo : ',
-    paymentCustInfo,
-    ' isPermittedToAcceptReject : ',
-    isPermittedToAcceptReject
-  );
 
   const createPaymentPayload = (
     paymentDetails: Record<string, string>,

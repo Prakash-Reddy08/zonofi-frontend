@@ -54,17 +54,13 @@ export const PaymentEditScreenContent: React.FC<
   onSelectInvoices,
 }) => {
   const { paymentId } = useParams();
-
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
 
   const {
     onMediaPress,
     uploadMediaAction,
-    setSelectedMedia,
     selectedMedia,
     setMediaModalVisibility,
-    setActionModalState,
-    setImageParseState,
     saveLoader,
     onSavePayment,
     mediaModalVisibility,
@@ -72,6 +68,7 @@ export const PaymentEditScreenContent: React.FC<
     imageParseState,
     mediaAction,
     renderPaymentFields,
+    onThreeDotPress,
   } = usePaymentEditHandlers({
     paymentDetails,
     setPaymentDetails,
@@ -113,21 +110,7 @@ export const PaymentEditScreenContent: React.FC<
               <MediaItemView
                 key={media.lastModified}
                 media={media}
-                onThreeDotPress={(item) => {
-                  setSelectedMedia(item);
-                  setMediaModalVisibility((prev) => ({
-                    ...prev,
-                    isMediaActionsVisible: true,
-                  }));
-                  setActionModalState({
-                    isActionOptionsVisible: true,
-                    isImagePreviewVisible: false,
-                  });
-                  setImageParseState((prev) => ({
-                    ...prev,
-                    shouldParseImage: false,
-                  }));
-                }}
+                onThreeDotPress={onThreeDotPress}
                 className={`upload-payment-media-pick--bg ${
                   selectedMedia?.lastModified === media.lastModified
                     ? 'upload-payment-media-pick--selected'
