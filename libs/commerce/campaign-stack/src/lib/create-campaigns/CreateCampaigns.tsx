@@ -128,6 +128,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     warningModalTemplate,
     setWarningModalTemplate,
     isCreationPage,
+    isJourneyFlow,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -220,7 +221,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
       detailsDrawerData?.openProductsDrawer ? (
         renderCampaign()
       ) : detailsDrawerData?.openCustomerUploadDrawer ? null : (
-        <div className="create-campaign">
+        <div
+          className="create-campaign"
+          style={{ ...(currentStep === 'Designer' ? { gap: '0px' } : {}) }}
+        >
           <CampaignHeader
             onClose={() => {
               setWarningModal(true);
@@ -258,7 +262,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             setWarningModalTemplate={setWarningModalTemplate}
             isCreationPage={isCreationPage}
           />
-          {currentStep === 'Template' ? (
+          {currentStep === 'Templates' ? (
             <Templates
               setSelectedTemplate_={setSelectedTemplate}
               selectedTemplate_={selectedTemplate}
@@ -283,13 +287,19 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               setShowTemplateSelectWarning={setShowTemplateSelectWarning}
               handleKeyEnter={handleKeyEnter}
               isNoRecords={isNoRecords}
+              isJourneyFlow={isJourneyFlow}
+              setCurrentStep={setCurrentStep}
             />
           ) : (
             <>
               <div
                 className="create-campaign-main-conatiner"
                 style={{
-                  ...(currentStep === 'Details' ? { width: '70%' } : {}),
+                  ...(currentStep === 'Designer'
+                    ? { width: '100%' }
+                    : currentStep === 'Details'
+                      ? { width: '70%' }
+                      : {}),
                 }}
               >
                 {renderCampaign()}

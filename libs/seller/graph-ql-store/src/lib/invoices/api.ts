@@ -3,6 +3,8 @@ import {
   TurnoverInvoicesResponse,
   TurnoverInvoicesDetailsResponse,
   TurnoverInvoicesDetailsRequest,
+  UpdateTurnoverInvoiceResponse,
+  UpdateTurnoverInvoiceRequest,
 } from './model';
 import { Api } from '../api/root-api';
 
@@ -35,6 +37,20 @@ export const InvoicesApi = Api.injectEndpoints({
         };
       },
     }),
+
+    updateTurnoverInvoice: builder.mutation<
+      UpdateTurnoverInvoiceResponse,
+      UpdateTurnoverInvoiceRequest
+    >({
+      query: (arg) => {
+        return {
+          url: 'turnover-schemes/graphql',
+          operation: 'mutation',
+          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
+          request: arg.query,
+        };
+      },
+    }),
   }),
 });
 
@@ -43,4 +59,5 @@ export const {
   useLazyGetTurnoverInvoicesQuery,
   useGetTurnoverInvoicesDetailsQuery,
   useLazyGetTurnoverInvoicesDetailsQuery,
+  useUpdateTurnoverInvoiceMutation,
 } = InvoicesApi;

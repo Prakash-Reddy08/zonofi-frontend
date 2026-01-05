@@ -928,6 +928,9 @@ import CalendarNew from './pngs/calendar-new.png';
 import ParsingLoaderLottie from './lotties/parsing-loader.json';
 import KeyboardShortcut from './svgs/keyboard-shortcuts.svg';
 import CopyGrey from './svgs/copy-grey.svg';
+import LibraryIcon from './svgs/library.svg';
+import LibraryImagePreview from './pngs/library-image.png';
+import CampaignLogoBlackIcon from './svgs/campaign-logo-black.svg';
 import ReplaceBlueIcon from './svgs/replace-blue-icon.svg';
 
 export const SHARED_LOTTIES = {
@@ -970,6 +973,7 @@ export const SHARED_PNGS = {
   NoVisits,
   FileUploadImage,
   TemplateMangerBackground,
+  LibraryImagePreview,
   CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateVideoDefault,
   UploadOrder,
@@ -1848,6 +1852,8 @@ export const SHARED_SVGS = {
   profieIconSvg,
   KeyboardShortcut,
   CopyGrey,
+  LibraryIcon,
+  CampaignLogoBlackIcon,
   ReplaceBlueIcon,
 };
 
