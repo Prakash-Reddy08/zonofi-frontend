@@ -417,12 +417,23 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     };
 
     // Build slabs for the API in Hasura nested insert format
+    // Use Number() to convert string to number without any multiplication/division
     const formattedSlabs = slabs
       .filter((slab: any) => slab.amount && (slab.reward || slab.rewardType))
-      .map((slab: any) => ({
-        value: parseFloat(slab.amount) || 0,
-        reward: slab.reward || '',
-      }));
+      .map((slab: any) => {
+        // Remove any commas from the amount string and convert to number
+        const cleanAmount = String(slab.amount).replace(/,/g, '');
+        const numericValue = Number(cleanAmount);
+        console.log('Slab value conversion:', {
+          original: slab.amount,
+          cleaned: cleanAmount,
+          numeric: numericValue,
+        });
+        return {
+          value: numericValue || 0,
+          reward: slab.reward || '',
+        };
+      });
 
     // Build the payload for API (for debugging view)
     const payload = {
