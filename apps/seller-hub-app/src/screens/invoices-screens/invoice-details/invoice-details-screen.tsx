@@ -90,41 +90,43 @@ export const InvoiceDetailsScreen: React.FC = () => {
     : undefined;
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Invoice Details',
-        rightIcons: [
-          ...(allowShareAndDownload
-            ? [
-                {
-                  icon: <DownloadIcon color="#ffffff" />,
-                  onPress: () => {
-                    if (
-                      selectedItemsMap &&
-                      invoiceId &&
-                      selectedItemsMap[invoiceId]
-                    ) {
-                      handleInvoiceDownload(
-                        selectedItemsMap[invoiceId]?.docs?.[0]?.url
-                      );
-                    }
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Invoice Details',
+          rightIcons: [
+            ...(allowShareAndDownload
+              ? [
+                  {
+                    icon: <DownloadIcon color="#ffffff" />,
+                    onPress: () => {
+                      if (
+                        selectedItemsMap &&
+                        invoiceId &&
+                        selectedItemsMap[invoiceId]
+                      ) {
+                        handleInvoiceDownload(
+                          selectedItemsMap[invoiceId]?.docs?.[0]?.url
+                        );
+                      }
+                    },
                   },
-                },
-              ]
-            : []),
-          {
-            icon: (
-              <InvoiceActions
-                onInvoicePress={onInvoicePress}
-                onPaymentRequest={onPaymentRequest}
-                onShareInvoice={onShareInvoice}
-              />
-            ),
-          },
-        ],
-      }}
-    >
-      <InvoiceDetailsScreenContent />
+                ]
+              : []),
+            {
+              icon: (
+                <InvoiceActions
+                  onInvoicePress={onInvoicePress}
+                  onPaymentRequest={onPaymentRequest}
+                  onShareInvoice={onShareInvoice}
+                />
+              ),
+            },
+          ],
+        }}
+      >
+        <InvoiceDetailsScreenContent />
+      </ScreenWrapper>
       <BottomModal
         children={<SendInvoiceSuccessDrawer />}
         isVisible={showSendInvoiceSuccessModal}
@@ -138,6 +140,6 @@ export const InvoiceDetailsScreen: React.FC = () => {
         showHeader={false}
         showDivider={false}
       />
-    </ScreenWrapper>
+    </>
   );
 };

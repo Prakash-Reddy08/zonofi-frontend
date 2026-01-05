@@ -38,9 +38,9 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
         dispatch(updateEditPaymentDetails(paymentInfo!));
         dispatch(
           updatePaymentCustomerInfo({
-            paymentRefCode: paymentCustInfo?.paymentRefCode,
-            customerName: paymentCustInfo?.customerName,
-            status: paymentCustInfo?.status,
+            paymentRefCode: String(paymentCustomerInfo?.paymentRefCode),
+            customerName: String(paymentCustomerInfo?.customerName),
+            status: String(paymentCustomerInfo?.status),
             createdBy: response?.createdBy,
             inviteId: response?.inviteId,
           })
@@ -49,14 +49,6 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
       },
     },
   ];
-
-  const paymentCustInfo = useMemo(() => {
-    return {
-      paymentRefCode: String(paymentCustomerInfo?.paymentRefCode),
-      customerName: String(paymentCustomerInfo?.customerName),
-      status: String(paymentCustomerInfo?.status),
-    };
-  }, [paymentCustomerInfo]);
 
   const isPermittedToAcceptReject = useMemo(() => {
     return response && response?.status === PaymentStatusEnum.SENT;

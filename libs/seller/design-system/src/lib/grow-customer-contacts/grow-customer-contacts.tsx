@@ -1,0 +1,164 @@
+import React from 'react';
+import './grow-customer-contacts.scss';
+import { KebabMenu, ZoAvatar, ZoButton } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
+
+import {
+  CustomerContactDetailsProps,
+  dispatch,
+  updateEditCustomersContact,
+} from '@zonofi/seller-rtk-store';
+import { useGrowCustomerContacts } from './use-grow-customer-contacts';
+import { CustomerContactDrawer } from 'libs/seller/design-system/src/lib/customer-contact-drawer/customer-contact-drawer';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+
+interface GrowCustomerContactsProps {
+  module?: string;
+  handleGetCustomerDetails?: () => void;
+}
+
+export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
+  module = 'grow',
+  handleGetCustomerDetails,
+}) => {
+  const {
+    contactsList,
+    customerContactDrawer,
+    setCustomerContactDrawer,
+    deleteContact,
+  } = useGrowCustomerContacts();
+  return (
+    <div className="grow-customer-contact-container">
+      {contactsList?.length > 0 && module === 'grow' && (
+        <div className="grow-customer-contact-container-header">
+          <span className="grow-customer-contact-container-header-title primary-font-semibold">
+            Contact ({contactsList?.length})
+          </span>
+          {contactsList?.length > 0 && (
+            <ZoButton
+              label={'Add Contact'}
+              onClick={() => {
+                setCustomerContactDrawer({ isOpen: true, status: 'new' });
+              }}
+              startIcon={
+                <img src={SHARED_SVGS.AddCircle} width={20} height={20} />
+              }
+              className="grow-customer-contact-container-header-button primary-font-semibold"
+            />
+          )}
+        </div>
+      )}
+      {contactsList?.length === 0 ? (
+        <div className="grow-customer-contact-container-card">
+          <img src={Z_SVGS.CustomerContact} width={80} height={80} />
+          <span className="grow-customer-contact-container-card-desc primary-font-regular">
+            {' '}
+            {module === 'customerDetails'
+              ? 'No contacts added yet'
+              : 'No contacts added yet  would you like to add now?}'}
+          </span>
+          {module === 'grow' && (
+            <ZoButton
+              onClick={() => {
+                setCustomerContactDrawer({
+                  isOpen: true,
+                  status: 'new',
+                });
+              }}
+              label="Add Contact"
+              // style={{
+              //   backgroundColor: '#EBF6FD',
+              //   borderRadius: 4,
+              //   color: '#32A7E8',
+              // }}
+              className="grow-customer-contact-container-card-button primary-font-semibold"
+              startIcon={
+                <img
+                  src={SHARED_SVGS.AddBlueIcon}
+                  onClick={() => {
+                    setCustomerContactDrawer({
+                      isOpen: true,
+                      status: 'new',
+                    });
+                  }}
+                />
+              }
+            />
+          )}
+        </div>
+      ) : (
+        <div
+          className="grow-customer-contact-list"
+          style={{ marginTop: module === 'customerDetails' ? 8 : 0 }}
+        >
+          {contactsList?.map((each: CustomerContactDetailsProps) => (
+            <div
+              key={each?.id}
+              className="grow-customer-contact-list-each"
+              style={{ margin: module === 'customerDetails' ? 8 : 0 }}
+            >
+              <div className="grow-customer-contact-list-each-left">
+                <ZoAvatar title={each.profileName} />
+                <div className="grow-customer-contact-list-each-left-details">
+                  <span className="grow-customer-contact-list-each-left-details-name primary-font-regular">
+                    {each?.displayName}
+                  </span>
+                  <span className="grow-customer-contact-list-each-left-details-mobile primary-font-regular">
+                    {each?.mobile}
+                  </span>
+                </div>
+              </div>
+              {!each?.isPlatForm && (
+                <span className="grow-customer-contact-list-each-right">
+                  {' '}
+                  <KebabMenu
+                    options={[
+                      {
+                        icon: SHARED_SVGS.EditBlackIcon,
+                        text: 'Edit',
+                        onClick: async () => {
+                          await dispatch(updateEditCustomersContact(each));
+                          setCustomerContactDrawer({
+                            isOpen: true,
+                            status: 'edit',
+                          });
+                        },
+                        fontColor: 'black',
+                      },
+                      {
+                        icon: SHARED_SVGS.RemoveMinusRedIcon,
+                        text: 'Remove',
+                        onClick: () => {
+                          deleteContact(each?.id, each?.new ?? true);
+                        },
+                        fontColor: '#DD360C',
+                      },
+                    ]}
+                    anchorOrigin={{
+                      vertical: 'bottom',
+                      horizontal: 'right',
+                    }}
+                    transformOrigin={{
+                      vertical: 'top',
+                      horizontal: 'right',
+                    }}
+                  />
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      <CustomerContactDrawer
+        module="grow"
+        open={customerContactDrawer}
+        onClose={() => {
+          setCustomerContactDrawer({
+            isOpen: false,
+            status: 'new',
+          });
+        }}
+      />
+    </div>
+  );
+};

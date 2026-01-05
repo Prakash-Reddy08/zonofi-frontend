@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { isEmpty, isUndefined } from 'lodash';
 import {
   CampaignActionType,
   isOpenDrawerProps,
   CampaignDataProps,
   AdSource,
+  useLazyListMessageBotsQuery,
+  getWorkspaceId,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
@@ -15,11 +18,24 @@ interface FooterProps {
   fileData: fileData;
   error: string;
   actionType: CampaignActionType;
+  isJourneyFlow?: boolean;
+  onChange: (key: string, val: any) => void;
 }
 
 export const useFooter = (props: FooterProps) => {
-  const { campaignData, currentStep, fileData, error, actionType } = props;
+  const {
+    campaignData,
+    currentStep,
+    fileData,
+    error,
+    actionType,
+    isJourneyFlow,
+    onChange,
+  } = props;
   const { customersIds, productsIds } = campaignData;
+
+  const [getBotById, getBotByIdResponse] = useLazyListMessageBotsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [openAddProductDrawer, setOpenAddProductDrawer] =
     useState<isOpenDrawerProps>({
       open: false,
@@ -33,6 +49,8 @@ export const useFooter = (props: FooterProps) => {
 
   const primaryButtonStatus = useMemo(() => {
     switch (currentStep) {
+      case 'Templates':
+        return isJourneyFlow ? !_.isEmpty(campaignData?.botLibraryId) : true;
       case 'Details':
         return (
           _.isEmpty(error) &&
@@ -124,6 +142,27 @@ export const useFooter = (props: FooterProps) => {
           _.isEmpty(campaignData.headerDetails?.headerText))
       : false;
 
+  useEffect(() => {
+    if (getBotByIdResponse?.isSuccess && getBotByIdResponse?.data) {
+      onChange('selectedBot', {
+        botName: getBotByIdResponse?.data?.data?.[0]?.name ?? '',
+        status:
+          getBotByIdResponse?.data?.data?.[0]?.settings?.whatsApp?.isEnabled,
+        triggers:
+          getBotByIdResponse?.data?.data?.[0]?.settings.whatsApp
+            ?.startConditionDescription || '',
+        botId: campaignData?.botLibraryId ?? '',
+      });
+    }
+  }, [getBotByIdResponse]);
+
+  const fetchBotById = (id: string) => {
+    getBotById({
+      sellerWorkspaceId: workspaceId,
+      id: id,
+    });
+  };
+
   return {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -131,5 +170,6 @@ export const useFooter = (props: FooterProps) => {
     setOpenAddProductDrawer,
     primaryButtonStatus,
     isSaveDisabled,
+    fetchBotById,
   };
 };

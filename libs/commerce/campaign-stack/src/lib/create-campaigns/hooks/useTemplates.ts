@@ -7,17 +7,29 @@ import {
   CampaignMessage,
   getSearchKey,
   useGetCampaignCustomTemplatesMutation,
+  useLazyListMessageBotsQuery,
   updateSearchActive,
   updateSearchKey,
   dispatch,
   CampaignActionType,
 } from '@zonofi/seller-rtk-store';
+
+export interface BotLibraryList {
+  id: string;
+  header: string;
+  tag: string[];
+  clone: boolean;
+  icon: string;
+  description: string;
+}
+
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 import _ from 'lodash';
 export const useTemplates = (actionType: CampaignActionType) => {
   const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
     useGetCampaignCustomTemplatesMutation();
+  const [listBotsAPI, listBotsAPIResponse] = useLazyListMessageBotsQuery();
 
   const searchText = useAppSelector(getSearchKey);
 
@@ -50,6 +62,16 @@ export const useTemplates = (actionType: CampaignActionType) => {
     SelectedTemplate.CAROUSEL,
     SelectedTemplate.CUSTOM,
   ];
+
+  useEffect(() => {
+    listBotsAPI({
+      sellerWorkspaceId: workspaceId,
+      includeAdditionalSettings: true,
+      includeAnalytics: true,
+      isPlatForm: true,
+      isTemplate: true,
+    });
+  }, []);
 
   const getCampaignTemplateResponse = (
     templateType: SelectedTemplate,
@@ -219,6 +241,21 @@ export const useTemplates = (actionType: CampaignActionType) => {
     );
   };
 
+  const botLibraryData = {
+    botLibraryList: listBotsAPIResponse?.data?.data?.map((eachBot) => {
+      return {
+        id: eachBot?.id,
+        icon: eachBot?.icon ?? '',
+        header: eachBot?.name ?? '',
+        description: eachBot?.description ?? '',
+        tag: eachBot?.tags ?? [],
+        clone: eachBot?.isClosed,
+      };
+    }),
+    isLoading: listBotsAPIResponse?.isLoading,
+    isError: listBotsAPIResponse?.isError,
+  };
+
   return {
     templateData,
     selectedTemplate_: selectedTemplate,
@@ -234,5 +271,6 @@ export const useTemplates = (actionType: CampaignActionType) => {
     setSelectedLanguage,
     handleKeyEnter,
     getTemplates,
+    botLibraryData,
   };
 };

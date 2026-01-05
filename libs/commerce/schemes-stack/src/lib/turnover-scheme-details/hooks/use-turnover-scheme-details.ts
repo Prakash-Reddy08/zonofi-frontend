@@ -84,12 +84,13 @@ const getSchemeStatus = (
   startDate: string,
   endDate?: string | null
 ): 'Active' | 'Expired' | 'Upcoming' => {
-  const now = moment();
-  const start = moment(startDate);
-  const end = endDate ? moment(endDate) : null;
+  const now = moment().startOf('day');
+  const start = moment(startDate).startOf('day');
+  const end = endDate ? moment(endDate).endOf('day') : null;
 
   if (start.isAfter(now)) return 'Upcoming';
-  if (end && end.isBefore(now)) return 'Expired';
+  // Only mark as expired if the end date has completely passed (after end of day)
+  if (end && end.isBefore(moment())) return 'Expired';
   return 'Active';
 };
 
@@ -99,9 +100,9 @@ const getDurationLabel = (
   endDate?: string | null
 ): string => {
   if (!endDate) return '';
-  const start = moment(startDate);
-  const end = moment(endDate);
-  const days = end.diff(start, 'days');
+  const start = moment(startDate).startOf('day');
+  const end = moment(endDate).startOf('day');
+  const days = end.diff(start, 'days') + 1; // Include both start and end days
   return `(${days} days)`;
 };
 
@@ -116,7 +117,7 @@ const transformToSummaryDetails = (
       slabId: `slab-${index + 1}` as 'slab-1' | 'slab-2' | 'slab-3',
       slabName: `Slab ${index + 1}`,
       reachAmount: slab.value || 0,
-      rewardTitle: `Reward: ${slab.reward || 0}`,
+      rewardTitle: `Reward: ${slab.reward || ''}`,
     })) || [];
 
   return {

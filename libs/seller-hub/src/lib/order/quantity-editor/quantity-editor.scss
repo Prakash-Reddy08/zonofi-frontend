@@ -20,17 +20,22 @@
 
 .quantity-editor-controls {
   display: flex;
-  width: 90px;
+  flex-direction: row;
+  align-items: center;
+  border: 1px solid #000000;
+  border-radius: 8px;
+  overflow: hidden;
   height: 42px;
+}
+
+.quantity-editor-amount-edit {
+  display: flex;
+  width: 90px;
   padding: 8px 10px;
+  height: 100%;
   justify-content: space-between;
   align-items: center;
-  border-radius: 6px;
-  border-top: 1px solid #32a7e8;
-  border-right: 1px solid #32a7e8;
-  border-bottom: 2px solid #32a7e8;
-  border-left: 1px solid #32a7e8;
-  background: #ebf6fd;
+  background: #000000;
   box-sizing: border-box;
 }
 
@@ -66,9 +71,9 @@
 
 .quantity-editor-input {
   background-color: transparent;
-  
+
   font-size: 16px;
-  color: #000;
+  color: #ffffff;
   border: none;
   width: 25px;
   line-height: 22px;
@@ -84,4 +89,22 @@
 
 .quantity-editor-remove {
   padding: 0px 4px 8px 4px;
+}
+
+.product-uom-dropdown {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  padding: 11px 6px;
+  box-sizing: border-box;
+  align-items: center;
+  background-color: #ffffff;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+
+  &-content {
+    font-size: 12px;
+    line-height: 16px;
+    color: #262626;
+  }
 }

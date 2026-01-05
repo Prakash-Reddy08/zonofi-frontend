@@ -64,7 +64,10 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   // Refs for child components
   const rulesRef = useRef<{ getRulesState: () => any }>(null);
   const slabsRef = useRef<{ getSlabs: () => any[] }>(null);
-  const attachmentsRef = useRef<{ getAttachments: () => any[] }>(null);
+  const attachmentsRef = useRef<{
+    getAttachments: () => any[];
+    uploadAttachments: (entityId: string) => Promise<string[]>;
+  }>(null);
 
   // GraphQL mutation hooks
   const [createTurnoverScheme, { isLoading: isCreating }] =
@@ -343,41 +346,69 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     const slabs = slabsRef.current?.getSlabs() || [];
     const attachments = attachmentsRef.current?.getAttachments() || [];
 
-    // Build the scheme_rule from rules state
-    const schemeRule = {
-      ruleGroups:
-        rulesState?.ruleGroups?.map((group: any) => ({
-          name: group.name,
-          groupOperator: group.groupOperator,
-          rules: group.rules.map((rule: any) => {
-            const ruleData: any = {
-              ruleType: rule.ruleType,
-            };
+    // Build the scheme_rule in JSON Rules Engine format
+    // Convert rules to the format: { "any": [...] } or { "all": [...] }
+    const buildSchemeRule = () => {
+      if (!rulesState?.ruleGroups || rulesState.ruleGroups.length === 0) {
+        return { any: [] };
+      }
 
-            if (rule.ruleType === 'Categories' && rule.selectedCategories) {
-              ruleData.categoryIds = rule.selectedCategories;
-            } else if (
-              rule.ruleType === 'Customer Segments' &&
-              rule.selectedSegments
-            ) {
-              ruleData.segmentIds = rule.selectedSegments;
-            } else if (
-              rule.ruleType === 'Product/SKU' &&
-              rule.selectedProducts
-            ) {
-              ruleData.productVariantIds = rule.selectedProducts;
-            } else if (
-              rule.ruleType === 'Repeat Frequency' &&
-              rule.repeatFrequency
-            ) {
-              ruleData.repeatFrequency = rule.repeatFrequency;
-            }
+      // Flatten all rules from all groups into a single array
+      const allRules: any[] = [];
 
-            return ruleData;
-          }),
-        })) || [],
-      groupOperators: rulesState?.groupOperators || [],
+      rulesState.ruleGroups.forEach((group: any) => {
+        group.rules.forEach((rule: any) => {
+          if (
+            rule.ruleType === 'Categories' &&
+            rule.selectedCategories?.length > 0
+          ) {
+            allRules.push({
+              fact: 'categories',
+              operator: 'in',
+              value: rule.selectedCategories.map((id: any) => String(id)),
+            });
+          } else if (
+            rule.ruleType === 'Customer Segments' &&
+            rule.selectedSegments?.length > 0
+          ) {
+            allRules.push({
+              fact: 'customerSegmentIds',
+              operator: 'in',
+              value: rule.selectedSegments.map((id: any) => String(id)),
+            });
+          } else if (
+            rule.ruleType === 'Product/SKU' &&
+            rule.selectedProducts?.length > 0
+          ) {
+            allRules.push({
+              fact: 'sku',
+              operator: 'in',
+              value: rule.selectedProducts.map((id: any) => String(id)),
+            });
+          } else if (
+            rule.ruleType === 'Repeat Frequency' &&
+            rule.repeatFrequency
+          ) {
+            allRules.push({
+              fact: 'repeatFrequency',
+              operator: 'lessThan',
+              value: String(rule.repeatFrequency),
+            });
+          }
+        });
+      });
+
+      // Determine the operator: use first group's operator or default to 'any' (OR)
+      const groupOperator =
+        rulesState.groupOperators?.[0] ||
+        rulesState.ruleGroups[0]?.groupOperator ||
+        'OR';
+      const operatorKey = groupOperator === 'AND' ? 'all' : 'any';
+
+      return { [operatorKey]: allRules };
     };
+
+    const schemeRule = buildSchemeRule();
 
     // Format dates to YYYY-MM-DD
     const formatDate = (date: string) => {
@@ -385,24 +416,38 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       return dayjs(date).format('YYYY-MM-DD');
     };
 
-    // Build slabs for the API
+    // Build slabs for the API in Hasura nested insert format
+    // Use Number() to convert string to number without any multiplication/division
     const formattedSlabs = slabs
-      .filter((slab: any) => slab.amount && slab.reward)
-      .map((slab: any) => ({
-        value: parseFloat(slab.amount) || 0,
-        reward: parseFloat(slab.reward) || 0,
-      }));
+      .filter((slab: any) => slab.amount && (slab.reward || slab.rewardType))
+      .map((slab: any) => {
+        // Remove any commas from the amount string and convert to number
+        const cleanAmount = String(slab.amount).replace(/,/g, '');
+        const numericValue = Number(cleanAmount);
+        console.log('Slab value conversion:', {
+          original: slab.amount,
+          cleaned: cleanAmount,
+          numeric: numericValue,
+        });
+        return {
+          value: numericValue || 0,
+          reward: slab.reward || '',
+        };
+      });
 
-    // Build the payload for API
+    // Build the payload for API (for debugging view)
     const payload = {
-      schemeName: schemeData.schemeName,
-      schemeCode: schemeData.schemeCode,
+      code: schemeData.schemeCode,
+      name: schemeData.schemeName,
       description: schemeData.description,
-      fromDate: schemeData.fromDate,
-      toDate: schemeData.toDate,
-      sortOrder: schemeData.sortOrder,
-      rules: schemeRule,
-      slabs: formattedSlabs,
+      start_date: formatDate(schemeData.fromDate),
+      end_date: formatDate(schemeData.toDate),
+      sort_order: schemeData.sortOrder
+        ? parseInt(schemeData.sortOrder, 10)
+        : undefined,
+      workspace_id: workspaceId,
+      scheme_rule: schemeRule,
+      turnover_scheme_slabs: { data: formattedSlabs },
       attachments: attachments.map((attachment: any) => ({
         fileName: attachment.name,
         fileType: attachment.type,
@@ -423,7 +468,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     try {
       if (isEditMode && editSchemeId && !isCloneMode) {
         // Update existing scheme
-        await updateTurnoverScheme({
+        const updateResponse = await updateTurnoverScheme({
           sellerWorkspaceId: workspaceId,
           input: {
             id: editSchemeId,
@@ -432,10 +477,42 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             description: schemeData.description || undefined,
             start_date: formatDate(schemeData.fromDate) || '',
             end_date: formatDate(schemeData.toDate),
-            group_operator: rulesState?.groupOperators?.[0] || 'AND',
             scheme_rule: schemeRule,
           },
         }).unwrap();
+
+        // Upload attachments after scheme update
+        const updatedSchemeId =
+          updateResponse?.update_turnover_scheme_by_pk?.id ||
+          updateResponse?.update_turnover_scheme?.returning?.[0]?.id ||
+          editSchemeId;
+        if (
+          updatedSchemeId &&
+          attachments.length > 0 &&
+          attachmentsRef.current?.uploadAttachments
+        ) {
+          const documentUrls =
+            await attachmentsRef.current.uploadAttachments(updatedSchemeId);
+
+          // Update scheme with document URL(s) in fileUrl column
+          if (documentUrls.length > 0) {
+            // If multiple URLs, join them with comma; otherwise use single URL
+            const fileUrl = documentUrls.join(',');
+            await updateTurnoverScheme({
+              sellerWorkspaceId: workspaceId,
+              input: {
+                id: updatedSchemeId,
+                fileUrl: fileUrl,
+              } as any, // Type assertion needed until TypeScript types refresh
+            }).unwrap();
+            console.log(
+              '✅ Updated scheme with document URL(s) in fileUrl column'
+            );
+          }
+        }
+
+        // Note: Slabs update needs to be handled separately via a different mutation
+        // as UpdateTurnoverSchemeInput doesn't support slabs field
 
         console.log('✅ Scheme updated successfully!');
         dispatch(
@@ -448,7 +525,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         );
       } else {
         // Create new scheme
-        await createTurnoverScheme({
+        const createResponse = await createTurnoverScheme({
           sellerWorkspaceId: workspaceId,
           input: {
             code: schemeData.schemeCode,
@@ -456,15 +533,42 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             description: schemeData.description || undefined,
             start_date: formatDate(schemeData.fromDate) || '',
             end_date: formatDate(schemeData.toDate),
-            group_operator: rulesState?.groupOperators?.[0] || 'AND',
             workspace_id: workspaceId,
             scheme_rule: schemeRule,
-            slabs: formattedSlabs,
+            turnover_scheme_slabs: { data: formattedSlabs },
             sort_order: schemeData.sortOrder
               ? parseInt(schemeData.sortOrder, 10)
               : undefined,
           },
         }).unwrap();
+
+        // Upload attachments after scheme creation
+        const schemeId =
+          createResponse?.insert_turnover_scheme?.returning?.[0]?.id;
+        if (
+          schemeId &&
+          attachments.length > 0 &&
+          attachmentsRef.current?.uploadAttachments
+        ) {
+          const documentUrls =
+            await attachmentsRef.current.uploadAttachments(schemeId);
+
+          // Update scheme with document URL(s) in fileUrl column
+          if (documentUrls.length > 0) {
+            // If multiple URLs, join them with comma; otherwise use single URL
+            const fileUrl = documentUrls.join(',');
+            await updateTurnoverScheme({
+              sellerWorkspaceId: workspaceId,
+              input: {
+                id: schemeId,
+                fileUrl: fileUrl,
+              } as any, // Type assertion needed until TypeScript types refresh
+            }).unwrap();
+            console.log(
+              '✅ Updated scheme with document URL(s) in fileUrl column'
+            );
+          }
+        }
 
         console.log('✅ Scheme created successfully!');
         dispatch(
@@ -869,7 +973,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
           {/* Scheme Attachments Card */}
           <SchemeAttachmentsSection
-            ref={attachmentsRef}
+            ref={attachmentsRef as any}
             onChange={handleChildComponentChange}
           />
         </div>

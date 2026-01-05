@@ -25,6 +25,8 @@ import { UserType } from './hooks';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { CustomerSelectionDropdown, SubtypeClassification } from './components';
 import { ThreadSummary } from '../thread-summary/thread-summary';
+import { PhoneNumber } from 'libphonenumber-js/mobile';
+import { CustomerContactDrawer } from 'libs/seller/design-system/src/lib/customer-contact-drawer/customer-contact-drawer';
 
 interface GroupThreadDetailsProps {
   onAddCustomer?: (
@@ -111,6 +113,8 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     subTypeLabels,
     subTypeError,
     existenChannelSubType,
+    openCustomerContactDrawer,
+    setOpenCustomerContactDrawer,
   } = useGroupThreadDetails({
     selectedTab,
     setOpenTabContent,
@@ -163,6 +167,20 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
           })
         );
         onAddCustomer?.(id, displayName, phoneNumber);
+      },
+      showFor: ['nonPlatform'],
+    },
+    {
+      id: 'add-as-customer-contact',
+      title: 'Add as Customer Contact',
+      icon: SHARED_SVGS.AddCustomerIcon,
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        console.log('onClick Event');
+
+        setOpenCustomerContactDrawer({
+          isOpen: true,
+          status: 'new',
+        });
       },
       showFor: ['nonPlatform'],
     },
@@ -680,6 +698,16 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               )}
             </div>
           </div>
+          <CustomerContactDrawer
+            module="comms"
+            open={openCustomerContactDrawer}
+            onClose={() => {
+              setOpenCustomerContactDrawer({
+                isOpen: false,
+                status: 'new',
+              });
+            }}
+          />
         </div>
       )}
     </div>

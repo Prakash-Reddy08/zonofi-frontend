@@ -1,11 +1,16 @@
+import { Dispatch, SetStateAction, useEffect } from 'react';
 import {
+  APP_TYPE,
   clearSelectedItemsMap,
   CreatePaymentTransactionRequest,
   dispatch,
   ErrorVariants,
+  getAppType,
+  getCurrentCustomer,
   getPaymentCustomerInfo,
   getSelectedItems,
   getWorkspaceId,
+  OfflineTaskType,
   PaymentDetailsMap,
   showToast,
   updateCollectPaymentSuccess,
@@ -16,10 +21,10 @@ import {
 import { PaymentModeType } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
 import { sanitizeValue, useCustomNavigate } from '../../../helper';
-import { Dispatch, SetStateAction, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { addTaskToQueue } from '../../../queue/offline';
 
 const getPaymentModeKey = (value: string) => {
   const entry = Object.entries(PaymentModeType).find(
@@ -47,6 +52,8 @@ export const useSavePayment = ({
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
+  const apptype = useAppSelector(getAppType);
+  const currentCustomer = useAppSelector(getCurrentCustomer);
 
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
@@ -93,9 +100,21 @@ export const useSavePayment = ({
   };
 
   const onSavePayment = async () => {
-    setSaveLoader(true);
-    const payload = createPaymentPayload();
-    await createPaymentTransaction(payload);
+    const paymentPayload = createPaymentPayload();
+    if (apptype === APP_TYPE.SELLER_HUB) {
+      setSaveLoader(true);
+      await createPaymentTransaction(paymentPayload);
+    } else if (apptype === APP_TYPE.FIELDS_OPS) {
+      await addTaskToQueue({
+        type: OfflineTaskType.COLLECT_PAYMENT,
+        customer: currentCustomer,
+        payload: {
+          data: paymentPayload,
+          media: uploadedMedia,
+        },
+      });
+      onBack();
+    }
   };
 
   const naviagteSuccess = () => {

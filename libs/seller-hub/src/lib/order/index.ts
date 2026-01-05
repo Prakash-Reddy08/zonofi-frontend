@@ -11,4 +11,4 @@ export * from './order-search-result';
 export * from './constants';
 export * from './order-list-screen-content';
 export * from './order-note';
-export * from './replace-product-screen-content/replace-product-screen-content';
+export * from './replace-product';

@@ -7,7 +7,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { ProductCard } from '../product-card/product-card';
 import { SVGS } from '../../assets';
-import { SELLER_WEBAPP_SHARE_ROUTES } from '@zonofi/seller-hub/constants';
+import { SELLER_WEBAPP_SHARE_ROUTES } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 
 interface ViewShareSelectedProps {}

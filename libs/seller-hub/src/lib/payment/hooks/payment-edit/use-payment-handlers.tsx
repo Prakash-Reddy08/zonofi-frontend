@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import {
+  APP_TYPE,
+  getAppType,
   getWorkspaceId,
   PaymentDetailsMap,
   useAppSelector,
@@ -43,6 +45,7 @@ export const usePaymentEditHandlers = ({
   const { paymentId } = useParams();
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const apptype = useAppSelector(getAppType);
 
   const [deleteFile] = useLazyDeleteDocumentQuery();
 
@@ -159,11 +162,13 @@ export const usePaymentEditHandlers = ({
   };
 
   const onMediaPress = (media: FileUploadOutput) => {
-    setSelectedMedia(media);
-    setImageParseState((prev) => ({
-      ...prev,
-      shouldParseImage: true,
-    }));
+    if (apptype === APP_TYPE.SELLER_HUB) {
+      setSelectedMedia(media);
+      setImageParseState((prev) => ({
+        ...prev,
+        shouldParseImage: true,
+      }));
+    }
   };
 
   const onParsePress = (media: FileUploadOutput) => {
@@ -190,12 +195,16 @@ export const usePaymentEditHandlers = ({
         });
       },
     },
-    {
-      icon: SVGS.ParseIcon,
-      text: 'Parse',
-      textClass: 'text-black',
-      onPress: () => onParsePress?.(selectedMedia as FileUploadOutput),
-    },
+    ...(apptype === APP_TYPE.SELLER_HUB
+      ? [
+          {
+            icon: SVGS.ParseIcon,
+            text: 'Parse',
+            textClass: 'text-black',
+            onPress: () => onParsePress?.(selectedMedia as FileUploadOutput),
+          },
+        ]
+      : []),
     {
       icon: SVGS.DeleteIcon,
       text: 'Delete',
@@ -303,18 +312,31 @@ export const usePaymentEditHandlers = ({
     }
   }, [imageParseState.shouldParseImage, selectedMedia]);
 
+  const onThreeDotPress = (item: FileUploadOutput) => {
+    setSelectedMedia(item);
+    setImageParseState((prev) => ({
+      ...prev,
+      shouldParseImage: false,
+    }));
+    setMediaModalVisibility((prev) => ({
+      ...prev,
+      isMediaActionsVisible: true,
+    }));
+    setActionModalState({
+      isActionOptionsVisible: true,
+      isImagePreviewVisible: false,
+    });
+  };
+
   return {
     handleFieldChange,
     handleFileSelect,
     onMediaPress,
     uploadMediaAction,
     mediaAction,
-    setSelectedMedia,
     selectedMedia,
     paymentId,
     setMediaModalVisibility,
-    setActionModalState,
-    setImageParseState,
     saveLoader,
     onSavePayment,
     parseImageFile,
@@ -322,5 +344,6 @@ export const usePaymentEditHandlers = ({
     actionModalState,
     imageParseState,
     renderPaymentFields,
+    onThreeDotPress,
   };
 };

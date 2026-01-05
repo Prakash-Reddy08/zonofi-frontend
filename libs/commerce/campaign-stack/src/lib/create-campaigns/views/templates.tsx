@@ -6,7 +6,7 @@ import {
   CampaignTemplate,
   SelectedTemplate,
 } from '@zonofi/seller-rtk-store';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, ZoButton } from '@zonofi/zo-components';
 import {
   globalStyles,
   SHARED_SVGS,
@@ -36,7 +36,27 @@ interface TemplatesProps {
   handleKeyEnter: (val: string) => void;
   isNoRecords?: boolean;
   fromThreads?: boolean;
+  isJourneyFlow?: boolean;
+  setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
+  botLibraryData?: BotLibraryData;
+  onChange?: (key: string, val: any) => void;
+  botLibraryId?: string;
 }
+
+type BotLibraryItem = {
+  id: string;
+  icon?: any;
+  header: string;
+  description: string;
+  tag?: string[];
+  clone?: boolean;
+};
+
+type BotLibraryData = {
+  botLibraryList?: BotLibraryItem[];
+  isLoading: boolean;
+  isError: boolean;
+};
 
 export const Templates: React.FC<TemplatesProps> = ({
   setSelectedTemplate_,
@@ -56,10 +76,205 @@ export const Templates: React.FC<TemplatesProps> = ({
   isNoRecords,
   fromThreads = false,
   selectedTemplate_,
+  isJourneyFlow = false,
+  setCurrentStep,
+  botLibraryData,
+  onChange,
+  botLibraryId,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const workspace = useAppSelector(getWorkspace);
+  const [journeyActiveTab, setJourneyActiveTab] = React.useState<
+    'All' | 'Default' | 'Custom'
+  >('All');
+
+  const botLibraryList = botLibraryData?.botLibraryList ?? [];
+
+  const getCardType = (item: BotLibraryItem): 'Default' | 'Custom' => {
+    // Temporary mapping until backend provides an explicit type field
+    if (item?.tag?.some((t) => t?.toLowerCase?.() === 'custom'))
+      return 'Custom';
+    if (item?.tag?.some((t) => t?.toLowerCase?.() === 'default'))
+      return 'Default';
+    return item?.clone ? 'Custom' : 'Default';
+  };
+
+  const filteredJourneyTemplates =
+    journeyActiveTab === 'All'
+      ? botLibraryList
+      : botLibraryList.filter((t) => getCardType(t) === journeyActiveTab);
+
+  if (isJourneyFlow) {
+    return (
+      <div className="campaign-template campaign-template--journey">
+        <div className="campaign-template-journey-header">
+          <div className="campaign-template-journey-header-left">
+            <GetString
+              text="Template Library"
+              fontSize="24px"
+              fontStyle="semibold"
+            />
+            <div className="campaign-template-journey-tabs">
+              {(['All', 'Default', 'Custom'] as const).map((tab) => (
+                <div
+                  key={tab}
+                  className={`campaign-template-journey-tab ${
+                    journeyActiveTab === tab
+                      ? 'campaign-template-journey-tab--active'
+                      : ''
+                  }`}
+                  onClick={() => setJourneyActiveTab(tab)}
+                >
+                  <GetString text={tab} fontSize="14px" fontStyle="regular" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <ZoButton
+            variant="secondary"
+            label={'Create Journey'}
+            className="campaign-template-journey-create-btn"
+            startIcon={
+              <img
+                src={SHARED_SVGS.AddCircleBlueOutlined}
+                alt=""
+                style={{ width: 18, height: 18 }}
+              />
+            }
+            onClick={() => {
+              onChange && onChange('isBotEdit', false);
+              setCurrentStep && setCurrentStep('Designer');
+            }}
+          />
+        </div>
+
+        {botLibraryData?.isLoading ? (
+          <div className="campaign-template-journey-cards">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                className="campaign-template-journey-card"
+                style={{ overflow: 'hidden' }}
+              >
+                <Skeleton
+                  animation="wave"
+                  variant="rectangular"
+                  sx={{ height: 150 }}
+                />
+                <div style={{ padding: 16 }}>
+                  <Skeleton
+                    animation="wave"
+                    variant="text"
+                    sx={{ height: 28 }}
+                  />
+                  <Skeleton
+                    animation="wave"
+                    variant="text"
+                    sx={{ height: 22 }}
+                  />
+                  <Skeleton
+                    animation="wave"
+                    variant="text"
+                    sx={{ height: 22 }}
+                  />
+                  <Skeleton
+                    animation="wave"
+                    variant="rectangular"
+                    sx={{
+                      height: 36,
+                      width: 130,
+                      marginTop: 2,
+                      borderRadius: 6,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="campaign-template-journey-cards">
+            {filteredJourneyTemplates.map((card) => {
+              const type = getCardType(card);
+              return (
+                <div
+                  key={card.id}
+                  className={`campaign-template-journey-card ${
+                    botLibraryId === card.id
+                      ? 'campaign-template-journey-card--selected'
+                      : ''
+                  }`}
+                  onClick={() => {
+                    onChange && onChange('isBotEdit', true);
+                    onChange && onChange('botLibraryId', card.id);
+                  }}
+                >
+                  <div className="campaign-template-journey-card-top">
+                    <div
+                      className={`campaign-template-journey-card-badge ${
+                        type === 'Default'
+                          ? 'campaign-template-journey-card-badge--default'
+                          : 'campaign-template-journey-card-badge--custom'
+                      }`}
+                    >
+                      <GetString
+                        text={type}
+                        fontSize="12px"
+                        fontStyle="regular"
+                        fontColor={type === 'Default' ? '#FFFFFF' : '#000000'}
+                      />
+                    </div>
+                    <img
+                      src={SHARED_PNGS.LibraryImagePreview}
+                      alt=""
+                      className="campaign-template-journey-card-illustration"
+                    />
+                  </div>
+
+                  <div className="campaign-template-journey-card-body">
+                    <GetString
+                      text={card.header}
+                      fontSize="16px"
+                      fontStyle="semibold"
+                    />
+                    <GetString
+                      text={card.description}
+                      fontSize="14px"
+                      fontStyle="regular"
+                      fontColor="#5F5F6E"
+                      style={{ marginTop: 6 }}
+                    />
+
+                    <button
+                      className="campaign-template-journey-preview-btn"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                      }}
+                    >
+                      <img
+                        src={SHARED_SVGS.EyeIconBlue}
+                        alt=""
+                        width={18}
+                        height={18}
+                      />
+                      <GetString
+                        text="Preview"
+                        fontSize="14px"
+                        fontStyle="semibold"
+                        fontColor="#32A7E8"
+                      />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const noTemplateView = () => {
     return (

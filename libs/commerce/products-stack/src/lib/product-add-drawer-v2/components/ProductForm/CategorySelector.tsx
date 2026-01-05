@@ -19,6 +19,7 @@ interface CategorySelectorProps {
   onChange: (categories: string[]) => void;
   availableCategories: CategoryOption[];
   isLoading: boolean;
+  placeholder?: string;
 }
 
 // Helper function to build a tree from the flat category list.
@@ -88,6 +89,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
   onChange,
   availableCategories,
   isLoading,
+  placeholder = 'Select categories',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -216,7 +218,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
               ))}
             </div>
           ) : (
-            <span className="placeholder">Select categories</span>
+            <span className="placeholder">{placeholder}</span>
           )}
         </div>
         <ChevronDown

@@ -128,6 +128,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     warningModalTemplate,
     setWarningModalTemplate,
     isCreationPage,
+    isJourneyFlow,
+    botLibraryData,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -220,7 +222,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
       detailsDrawerData?.openProductsDrawer ? (
         renderCampaign()
       ) : detailsDrawerData?.openCustomerUploadDrawer ? null : (
-        <div className="create-campaign">
+        <div
+          className="create-campaign"
+          style={{ ...(currentStep === 'Designer' ? { gap: '0px' } : {}) }}
+        >
           <CampaignHeader
             onClose={() => {
               setWarningModal(true);
@@ -257,8 +262,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             isSendCampaignLoading={isSendCampaignLoading}
             setWarningModalTemplate={setWarningModalTemplate}
             isCreationPage={isCreationPage}
+            isJourneyFlow={isJourneyFlow}
           />
-          {currentStep === 'Template' ? (
+          {currentStep === 'Templates' ? (
             <Templates
               setSelectedTemplate_={setSelectedTemplate}
               selectedTemplate_={selectedTemplate}
@@ -283,13 +289,22 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               setShowTemplateSelectWarning={setShowTemplateSelectWarning}
               handleKeyEnter={handleKeyEnter}
               isNoRecords={isNoRecords}
+              isJourneyFlow={isJourneyFlow}
+              setCurrentStep={setCurrentStep}
+              botLibraryData={botLibraryData}
+              onChange={onChange}
+              botLibraryId={campaignData?.botLibraryId}
             />
           ) : (
             <>
               <div
                 className="create-campaign-main-conatiner"
                 style={{
-                  ...(currentStep === 'Details' ? { width: '70%' } : {}),
+                  ...(currentStep === 'Designer'
+                    ? { width: '100%' }
+                    : currentStep === 'Details'
+                      ? { width: '70%' }
+                      : {}),
                 }}
               >
                 {renderCampaign()}

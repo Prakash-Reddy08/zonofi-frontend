@@ -1,13 +1,18 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
+import { getConfigValue } from '@zonofi/common';
 import {
   CampaignActionType,
   CampaignDataProps,
+  useAppSelector,
+  getWorkspaceId,
+  getRefreshToken,
+  getToken,
 } from '@zonofi/seller-rtk-store';
 import { AudienceType } from '../views/audience-type';
 import Switch from 'react-js-switch';
@@ -94,7 +99,22 @@ export const Campaign: React.FC<CampaignProps> = ({
   setDetailsDrawerData,
   onCloseDrawer,
 }) => {
-  console.log('CHECK484', campaignData?.selectedTab);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+
+  const iframeUrl = useMemo(() => {
+    if (campaignData?.isBotEdit) {
+      return `https://botbuilder${
+        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+      }.zotok.ai/typebots/${campaignData?.botLibraryId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`;
+    } else {
+      return `https://botbuilder${
+        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+      }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`;
+    }
+  }, [campaignData]);
+
   const renderCustomerList = () => (
     <CustomersList
       campaignData={campaignData}
@@ -134,28 +154,37 @@ export const Campaign: React.FC<CampaignProps> = ({
       {renderProductsList()}
     </>
   ) : (
-    <div className="create-campaign-campaign-page">
-      <div className="create-campaign-title">
-        {currentStep === 'Details'
-          ? 'Campaign Details'
-          : currentStep === 'Products'
-            ? 'Select Products'
-            : currentStep === 'Audience'
-              ? campaignData?.audienceType === 'static'
-                ? 'Choose your audiences'
-                : campaignData?.audienceType === 'dynamic'
-                  ? campaignData?.selectedTab === 0
-                    ? 'Choose your audiences by dynamic segments'
-                    : campaignData?.selectedTab === 1
-                      ? 'Choose your audiences by customer segments'
-                      : 'Choose your audiences by routes'
-                  : campaignData?.audienceType === 'events'
-                    ? 'Events'
-                    : 'Smart Lead Sources'
-              : currentStep === 'Settings'
-                ? 'Preview and publish campaign'
-                : ''}
-      </div>
+    <div
+      className={`create-campaign-campaign-page ${
+        currentStep === 'Designer'
+          ? 'create-campaign-campaign-page--designer'
+          : ''
+      }`}
+    >
+      {currentStep !== 'Designer' && (
+        <div className="create-campaign-title">
+          {currentStep === 'Details'
+            ? 'Campaign Details'
+            : currentStep === 'Products'
+              ? 'Select Products'
+              : currentStep === 'Audience'
+                ? campaignData?.audienceType === 'static'
+                  ? 'Choose your audiences'
+                  : campaignData?.audienceType === 'dynamic'
+                    ? campaignData?.selectedTab === 0
+                      ? 'Choose your audiences by dynamic segments'
+                      : campaignData?.selectedTab === 1
+                        ? 'Choose your audiences by customer segments'
+                        : 'Choose your audiences by routes'
+                    : campaignData?.audienceType === 'events'
+                      ? 'Events'
+                      : 'Smart Lead Sources'
+                : currentStep === 'Settings'
+                  ? 'Preview and publish campaign'
+                  : ''}
+        </div>
+      )}
+
       {(currentStep === 'Details' || currentStep === 'Settings') && (
         <div
           style={{
@@ -206,6 +235,17 @@ export const Campaign: React.FC<CampaignProps> = ({
             fileUploaded={fileUploaded}
             openUploadModal={openUploadModal}
             uploadedFileDetails={uploadedFileDetails}
+          />
+        </div>
+      )}
+
+      {currentStep === 'Designer' && (
+        <div className="create-campaign-campaign-page-designer">
+          <iframe
+            src={iframeUrl}
+            width="100%"
+            height="100%"
+            className="create-campaign-designer-iframe"
           />
         </div>
       )}

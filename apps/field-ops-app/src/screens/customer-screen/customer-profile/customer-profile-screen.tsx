@@ -9,6 +9,7 @@ import {
   useNetworkContext,
   tripModalGroupRef,
   Avatar,
+  TouchableOpacity,
 } from '@zonofi/seller-hub';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../../assets/pngs';
@@ -26,6 +27,7 @@ import moment from 'moment';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Address,
+  clearEditPaymentDetails,
   dispatch,
   getCatalogDownloadStatusForCustomer,
   getCurrentCustomer,
@@ -113,6 +115,23 @@ export const CustomerProfileScreen: React.FC = () => {
       );
     }
   }, [currentCustomer, customerId]);
+
+  const onCollectPress = () => {
+    if (isClockedIn) {
+      dispatch(
+        updatePaymentCustomerInfo({
+          customerName: customerName,
+          inviteId: customerId,
+        })
+      );
+      dispatch(clearEditPaymentDetails());
+      navigate(FIELD_OPS_ROUTES.COLLECT_PAYMENT);
+    } else {
+      tripModalGroupRef?.current?.openTripInfoModal(
+        TripInfoTaskType.NOT_CLOCKED_IN
+      );
+    }
+  };
 
   return (
     <ScreenWrapper
@@ -251,6 +270,25 @@ export const CustomerProfileScreen: React.FC = () => {
                 </span>
               </div>
             </div>
+
+            <div className="collect-payment-view">
+              <div className="collect-payment-view__left-content">
+                <img src={SVGS.CollectPaymentIcon} />
+                <div className="collect-payment-view__title font-semibold">
+                  {'Collect Payment'}
+                </div>
+              </div>
+
+              <TouchableOpacity
+                className="collect-payment-view__right-content"
+                onPress={onCollectPress}
+              >
+                <div className="collect-payment-view__title font-semibold text-color ">
+                  {'Collect'}
+                </div>
+              </TouchableOpacity>
+            </div>
+
             <div className="customer-details-latest">
               {hasLatestInvoice && (
                 <div

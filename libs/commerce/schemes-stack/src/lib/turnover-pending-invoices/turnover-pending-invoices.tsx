@@ -9,10 +9,13 @@ import {
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { SiftScreenEnum, ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 import { TurnoverChipFilters } from '../turnover-chip-filters/turnover-chip-filters';
@@ -63,11 +66,11 @@ export const TurnoverPendingInvoices: React.FC<
     startRecord,
     endRecord,
     navigate,
+    isLoading,
     dateSelectionRange,
     setDateSelectionRange,
     openCalender,
     setOpenCalender,
-    isLoading,
   } = useTurnoverPendingInvoices();
 
   const columns = useReactTableCell(turnOverPendingConfig as any);
@@ -170,7 +173,7 @@ export const TurnoverPendingInvoices: React.FC<
         invoiceAmount: getFormattedAmount(inv.invoiceAmount),
       };
     });
-  }, [invoices]);
+  }, [invoices, navigate]);
 
   return (
     <div className="turnover-pending-invoices">
@@ -197,7 +200,7 @@ export const TurnoverPendingInvoices: React.FC<
               pageSize,
             }}
             filter={{
-              listInputItemOptions: [],
+              listInputItemOptions: [ListInputItemOptions.pendingInvoiceStatus],
               stringInputItemOptions: [],
             }}
             columnsFilter={{
@@ -234,20 +237,45 @@ export const TurnoverPendingInvoices: React.FC<
               paddingRight: 0,
             }}
           />
+          <AppliedSmartFilterView />
         </div>
 
         <div className="turnover-pending-invoices-table-wrapper">
-          <AllInclusiveTable
-            columns={columns}
-            data={tableData || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-              fontColor: '#595959',
-            }}
-            wrapperClassName="turnover-pending-invoices-table"
-          />
+          {isLoading ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '200px',
+              }}
+            >
+              <span>Loading invoices...</span>
+            </div>
+          ) : invoices.length === 0 ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '200px',
+              }}
+            >
+              <span>No pending invoices found</span>
+            </div>
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={tableData || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+                fontColor: '#595959',
+              }}
+              wrapperClassName="turnover-pending-invoices-table"
+            />
+          )}
         </div>
       </div>
     </div>

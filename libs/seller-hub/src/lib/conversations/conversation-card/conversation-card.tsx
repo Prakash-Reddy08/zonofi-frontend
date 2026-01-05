@@ -63,7 +63,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
 
   const islockedWidgetChat = useMemo(
-    () => isWidgetChat && chatId === customerId,
+    () => (isWidgetChat && chatId === customerId) || !customerId,
     [isWidgetChat, chatId, customerId]
   );
 
