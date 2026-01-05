@@ -13,7 +13,7 @@ import { isEmpty } from 'lodash';
 import { dispatch } from '@zonofi/zono-money-store';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import { getCurrencySign } from '@zonofi/common/functions/format-amount';
-import { useCustomNavigate } from '@zonofi/seller-hub/helper';
+import { useCustomNavigate } from '../../../helper';
 
 export const useInitializePaymentData = ({
   setPaymentDetails,

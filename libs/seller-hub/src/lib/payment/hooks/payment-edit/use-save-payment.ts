@@ -24,7 +24,7 @@ import { sanitizeValue, useCustomNavigate } from '../../../helper';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
-import { addTaskToQueue } from '@zonofi/seller-hub/queue/offline';
+import { addTaskToQueue } from '../../../queue/offline';
 
 const getPaymentModeKey = (value: string) => {
   const entry = Object.entries(PaymentModeType).find(

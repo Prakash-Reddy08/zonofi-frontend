@@ -56,7 +56,6 @@ export const OrderDetailsScreenContent: React.FC<
   setSelectedLineUOM,
   setSelectedLineId,
   selectedLineUOM,
-  selectedLineUOM,
 }) => {
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();

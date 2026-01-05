@@ -34,7 +34,7 @@ import {
   ProductPriceUpdateMap,
 } from '../../types';
 import moment from 'moment';
-import { useCustomNavigate } from '@zonofi/seller-hub/helper';
+import { useCustomNavigate } from '../../helper';
 
 export const useProductByCustomerList = () => {
   const { orderId } = useParams();
