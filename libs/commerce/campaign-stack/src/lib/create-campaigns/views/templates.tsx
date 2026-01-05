@@ -205,7 +205,10 @@ export const Templates: React.FC<TemplatesProps> = ({
                       ? 'campaign-template-journey-card--selected'
                       : ''
                   }`}
-                  onClick={() => onChange('botLibraryId', card.id)}
+                  onClick={() => {
+                    onChange && onChange('isBotEdit', false);
+                    onChange && onChange('botLibraryId', card.id);
+                  }}
                 >
                   <div className="campaign-template-journey-card-top">
                     <div
