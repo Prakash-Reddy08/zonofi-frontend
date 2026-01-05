@@ -106,7 +106,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   const iframeUrl = campaignData?.isBotEdit
     ? `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${campaignData?.botLibraryId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}`
+      }.zotok.ai/typebots/${campaignData?.botLibraryId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
     : `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
       }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`;
