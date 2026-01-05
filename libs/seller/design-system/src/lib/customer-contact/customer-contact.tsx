@@ -19,6 +19,7 @@ export const CustomerContact: React.FC = () => {
     deleteContact,
     showDeletePopup,
     setShowDeletePopup,
+    dialCode,
   } = useCustomerContact();
   return (
     <div className="customer-contact-container ">

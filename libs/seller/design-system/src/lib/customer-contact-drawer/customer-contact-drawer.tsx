@@ -42,7 +42,11 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
       onClose={onClose}
       anchor="right"
       PaperProps={{
-        sx: { width: '35%', overflowX: 'hidden', zIndex: 999999999 },
+        sx: {
+          width: module === 'comms' ? '28%' : '35%',
+          overflowX: 'hidden',
+          zIndex: 999999999,
+        },
       }}
     >
       <div className="customer-contact-drawer">
@@ -83,7 +87,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
               </span>
             </div>
             {module === 'comms' && (
-              <div>
+              <div style={{ width: '100%' }}>
                 <ZoSelect
                   title="To which customer would you like to tag this contact?"
                   value={customerSelection.name}
@@ -100,6 +104,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                   options={options.map((category) => ({
                     label: category.title,
                     value: category.title,
+                    subValue: category.mobile,
                   }))}
                   isSearch={true}
                   callBackSearch={(e) => {
@@ -117,12 +122,8 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                 >
                   <ZoInputText
                     name={each?.label}
-                    inputVariant={
-                      each?.label === 'Mobile Number' ? 'phone' : 'default'
-                    }
-                    inputType={
-                      each?.label === 'Mobile Number' ? 'number' : 'string'
-                    }
+                    inputVariant={each?.inputVariant}
+                    inputType={each?.inputType}
                     value={each?.value}
                     title={each?.label}
                     error={each?.error}
@@ -141,10 +142,14 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                     showIcon={true}
                     inputFieldProps={{
                       name: 'Name',
-                      value: each.value,
-                      onChange: (e) => {
-                        handleChange(index, e?.target?.value);
-                      },
+                      ...(each?.inputVariant !== 'phone'
+                        ? {
+                            value: each.value,
+                            onChange: (e) => {
+                              handleChange(index, e?.target?.value);
+                            },
+                          }
+                        : {}),
                       style: {
                         width: '48%',
                       },
@@ -158,7 +163,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                       lineHeight: '20px',
                       fontFamily: 'Segoe-UI-VF',
                     }}
-                    onBlur={() => {}}
+                    onBlur={(value) => {
+                      handleChange(index, value);
+                    }}
                   />
                 </div>
               ))}

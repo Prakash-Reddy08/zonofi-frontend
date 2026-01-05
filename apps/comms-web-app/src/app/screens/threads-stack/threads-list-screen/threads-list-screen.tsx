@@ -127,6 +127,11 @@ export const ThreadsListScreen: React.FC = () => {
     // The Redux state is already updated in thread-list-item.tsx
   };
 
+  const identifyCustomer = () => {
+    setIdentifyModal(false);
+    setAddCustomerModal({ open: true, type: 'edit' });
+  };
+
   const setDetailsDrawer = (val: boolean) => {
     setDetailsDrawerState(val);
     dispatch(
@@ -349,7 +354,7 @@ export const ThreadsListScreen: React.FC = () => {
       <IdentificationConfirmationModal
         open={identifyModal}
         onClose={() => setIdentifyModal(false)}
-        onAddCustomer={onAddCustomer}
+        onAddCustomer={identifyCustomer}
       />
       <CustomerAddDrawerV2
         getCustomers={() => {}}

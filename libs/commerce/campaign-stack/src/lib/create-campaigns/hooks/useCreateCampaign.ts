@@ -143,6 +143,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     handleKeyEnter,
     isNoRecords,
     getTemplates,
+    botLibraryData,
   } = useTemplates(actionType);
 
   const cancelUpload = () => {
@@ -1114,11 +1115,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      campaignData?.botEnable &&
+      (campaignData?.botEnable || (journeyId && !_.isEmpty(journeyId))) &&
       campaignData?.selectedBot?.botId &&
       !_.isEmpty(campaignData?.selectedBot?.botId)
     ) {
-      formData.append('botId', campaignData?.selectedBot?.botId);
+      formData.append(
+        'botId',
+        campaignData?.selectedBot?.botId ?? campaignData?.botLibraryId
+      );
     } else if (
       actionType === CampaignActionType.CAMPAIGN_EDIT &&
       getCampaignDetailsResponse?.data?.data?.botId &&
@@ -1445,5 +1449,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     warningModalTemplate,
     setWarningModalTemplate,
     isJourneyFlow: journeyId && !_.isEmpty(journeyId) ? true : false,
+    botLibraryData,
   };
 };

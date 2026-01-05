@@ -15,7 +15,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
-import { getPhoneMaxLength } from '@zonofi/common';
+import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
@@ -60,8 +60,12 @@ export const useCustomerContactDrawer = ({
 
   const [addCustomerContact, addCustomerContactResponse] =
     useCreateCustomerContactMutation();
+  //findCustomerContactResponse  calling twice so using ref handle it
   const hasProcessedResponse = useRef(false);
+
   const [searchText, setSearchText] = useState<string>('');
+
+  //inital inputFiledState
   const inputFiledsList = [
     {
       label: 'Display Name',
@@ -70,6 +74,8 @@ export const useCustomerContactDrawer = ({
       error: false,
       message: 'Display Name is required',
       helperText: 'Shown across lists, invoices, and WhatsApp.',
+      inputVariant: 'default',
+      inputType: 'string',
     },
     {
       label: 'Profile Name',
@@ -78,6 +84,8 @@ export const useCustomerContactDrawer = ({
       error: false,
       message: 'Profile Name is required',
       helperText: 'Internal label for search and tagging.',
+      inputVariant: 'default',
+      inputType: 'string',
     },
     {
       label: 'Mobile Number',
@@ -86,6 +94,8 @@ export const useCustomerContactDrawer = ({
       error: false,
       message: 'Mobile Number is required',
       helperText: '',
+      inputVariant: 'phone',
+      inputType: 'number',
     },
     {
       label: 'Email ID',
@@ -94,9 +104,12 @@ export const useCustomerContactDrawer = ({
       error: false,
       message: 'Email is required',
       helperText: '',
+      inputVariant: 'default',
+      inputType: 'string',
     },
   ];
 
+  //initalCommunicationState
   const communicationTagList = [
     {
       text: 'Order',
@@ -129,11 +142,14 @@ export const useCustomerContactDrawer = ({
   const [options, setOptions] = useState<customersOptions[]>([]);
 
   useEffect(() => {
+    //if drawer is add new contact
     if (open?.status === 'new') {
       setInputFields(inputFiledsList);
       setCommunicationTags(communicationTagList);
       return;
     }
+
+    //else drawer from edit contact
 
     // ✅ Update input fields
     const updatedInputFields = inputFiledsList.map((field) => {
@@ -181,6 +197,7 @@ export const useCustomerContactDrawer = ({
     setCommunicationTags((prev) => [...updatedCommunicationTags]);
   }, [open]);
 
+  //Thread add contact (search for customers invite - useEffect)
   useEffect(() => {
     const handler = setTimeout(() => {
       const payloadObj = {
@@ -195,13 +212,15 @@ export const useCustomerContactDrawer = ({
     }, 500); // debounce delay (ms)
 
     return () => {
-      clearTimeout(handler); // cleanup on every searchText change
+      clearTimeout(handler);
     };
   }, [searchText]);
+
   useEffect(() => {
     hasProcessedResponse.current = false;
   }, [open.isOpen]);
 
+  //Thread customer search useEffect
   useEffect(() => {
     if (customerSearchListRes?.isSuccess) {
       const customersList = customerSearchListRes?.data?.customers?.map(
@@ -222,6 +241,8 @@ export const useCustomerContactDrawer = ({
     if (addCustomerContactResponse?.isSuccess) {
       toast.success('Added Successfully');
       onClose();
+    } else if (addCustomerContactResponse?.isError) {
+      toast.error('Failed to add as contact');
     }
   }, [addCustomerContactResponse]);
 
@@ -237,7 +258,7 @@ export const useCustomerContactDrawer = ({
         id: activeId ? activeId : uuidv4(),
         displayName: inputFields[0]?.value ?? '',
         profileName: inputFields[1]?.value ?? '',
-        mobile: `${i18nService.getCurrentDialCode()}${inputFields[2]?.value ?? ''}`,
+        mobile: inputFields[2]?.value ?? '',
         email: inputFields[3]?.value ?? '',
         communicationPreferences,
         isPlatForm: false,
@@ -277,7 +298,7 @@ export const useCustomerContactDrawer = ({
       hasProcessedResponse.current = false;
       toast.error('Mobile number already exists.');
     }
-  }, [findCustomerContactResponse?.data]);
+  }, [findCustomerContactResponse]);
 
   const validationRules: Record<
     string,
@@ -365,7 +386,7 @@ export const useCustomerContactDrawer = ({
     if (hasError) return;
     findCustomerContact({
       params: {
-        phone: `${i18nService.getCurrentDialCode()}${updatedFields[2]?.value ?? ''}`,
+        phone: `${updatedFields[2]?.value ?? ''}`,
         workspaceId: workspaceId,
         sellerWorkspaceId: workspaceId,
         ...(activeId ? { contactId: activeId } : {}),

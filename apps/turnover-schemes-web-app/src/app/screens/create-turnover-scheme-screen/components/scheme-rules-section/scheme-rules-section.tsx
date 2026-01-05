@@ -94,57 +94,121 @@ export const SchemeRulesSection = forwardRef<
   // Initialize with initial data when editing
   useEffect(() => {
     if (initialData && setSchemeRulesState) {
-      // Transform API format to component format
-      const transformedState: SchemeRulesState = {
-        ruleGroups:
-          initialData.ruleGroups?.map((group: any, groupIndex: number) => ({
-            id: group.id || `group-${groupIndex}`,
-            name: group.name || `Group ${groupIndex + 1}`,
-            groupOperator: group.groupOperator || 'ALL',
-            rules:
-              group.rules?.map((rule: any, ruleIndex: number) => {
-                // Determine rule type based on what data is present
-                let ruleType:
-                  | 'Categories'
-                  | 'Product/SKU'
-                  | 'Customer Segments'
-                  | 'Repeat Frequency' = 'Categories';
-                if (rule.categoryIds && rule.categoryIds.length > 0) {
-                  ruleType = 'Categories';
-                } else if (
-                  rule.productVariantIds &&
-                  rule.productVariantIds.length > 0
-                ) {
-                  ruleType = 'Product/SKU';
-                } else if (rule.segmentIds && rule.segmentIds.length > 0) {
-                  ruleType = 'Customer Segments';
-                } else if (rule.repeatFrequency) {
-                  ruleType = 'Repeat Frequency';
-                } else if (rule.ruleType) {
-                  ruleType = rule.ruleType;
-                }
+      // Check if data is in JSON Rules Engine format (has 'any' or 'all' key)
+      const isJsonRulesEngineFormat = initialData.any || initialData.all;
 
-                return {
-                  id: rule.id || `rule-${groupIndex}-${ruleIndex}`,
-                  ruleType: ruleType,
-                  selectedValue: '',
-                  selectedCategories:
-                    rule.categoryIds ||
-                    (ruleType === 'Categories' ? [] : undefined),
-                  selectedSegments:
-                    rule.segmentIds ||
-                    (ruleType === 'Customer Segments' ? [] : undefined),
-                  selectedProducts:
-                    rule.productVariantIds ||
-                    (ruleType === 'Product/SKU' ? [] : undefined),
-                  repeatFrequency:
-                    rule.repeatFrequency ||
-                    (ruleType === 'Repeat Frequency' ? '' : undefined),
-                };
-              }) || [],
-          })) || [],
-        groupOperators: initialData.groupOperators || [],
-      };
+      let transformedState: SchemeRulesState;
+
+      if (isJsonRulesEngineFormat) {
+        // Parse JSON Rules Engine format: { "any": [...] } or { "all": [...] }
+        const operatorKey = initialData.any ? 'any' : 'all';
+        const rules = initialData[operatorKey] || [];
+        const groupOperator = operatorKey === 'all' ? 'ALL' : 'ANY';
+
+        // Map fact names to rule types
+        const factToRuleType: Record<
+          string,
+          | 'Categories'
+          | 'Product/SKU'
+          | 'Customer Segments'
+          | 'Repeat Frequency'
+        > = {
+          categories: 'Categories',
+          customerSegmentIds: 'Customer Segments',
+          sku: 'Product/SKU',
+          repeatFrequency: 'Repeat Frequency',
+        };
+
+        const transformedRules = rules.map((rule: any, ruleIndex: number) => {
+          const ruleType = factToRuleType[rule.fact] || 'Categories';
+          const values = Array.isArray(rule.value) ? rule.value : [rule.value];
+
+          return {
+            id: `rule-0-${ruleIndex}`,
+            ruleType: ruleType,
+            selectedValue: '',
+            selectedCategories:
+              ruleType === 'Categories'
+                ? values.map((v: any) => Number(v))
+                : undefined,
+            selectedSegments:
+              ruleType === 'Customer Segments' ? values : undefined,
+            selectedProducts:
+              ruleType === 'Product/SKU'
+                ? values.map((v: any) => Number(v))
+                : undefined,
+            repeatFrequency:
+              ruleType === 'Repeat Frequency'
+                ? values[0] || rule.value
+                : undefined,
+          };
+        });
+
+        transformedState = {
+          ruleGroups: [
+            {
+              id: 'group-0',
+              name: 'Group 1',
+              groupOperator: groupOperator,
+              rules: transformedRules,
+            },
+          ],
+          groupOperators: [groupOperator],
+        };
+      } else {
+        // Legacy format with ruleGroups (for backward compatibility)
+        transformedState = {
+          ruleGroups:
+            initialData.ruleGroups?.map((group: any, groupIndex: number) => ({
+              id: group.id || `group-${groupIndex}`,
+              name: group.name || `Group ${groupIndex + 1}`,
+              groupOperator: group.groupOperator || 'ALL',
+              rules:
+                group.rules?.map((rule: any, ruleIndex: number) => {
+                  // Determine rule type based on what data is present
+                  let ruleType:
+                    | 'Categories'
+                    | 'Product/SKU'
+                    | 'Customer Segments'
+                    | 'Repeat Frequency' = 'Categories';
+                  if (rule.categoryIds && rule.categoryIds.length > 0) {
+                    ruleType = 'Categories';
+                  } else if (
+                    rule.productVariantIds &&
+                    rule.productVariantIds.length > 0
+                  ) {
+                    ruleType = 'Product/SKU';
+                  } else if (rule.segmentIds && rule.segmentIds.length > 0) {
+                    ruleType = 'Customer Segments';
+                  } else if (rule.repeatFrequency) {
+                    ruleType = 'Repeat Frequency';
+                  } else if (rule.ruleType) {
+                    ruleType = rule.ruleType;
+                  }
+
+                  return {
+                    id: rule.id || `rule-${groupIndex}-${ruleIndex}`,
+                    ruleType: ruleType,
+                    selectedValue: '',
+                    selectedCategories:
+                      rule.categoryIds ||
+                      (ruleType === 'Categories' ? [] : undefined),
+                    selectedSegments:
+                      rule.segmentIds ||
+                      (ruleType === 'Customer Segments' ? [] : undefined),
+                    selectedProducts:
+                      rule.productVariantIds ||
+                      (ruleType === 'Product/SKU' ? [] : undefined),
+                    repeatFrequency:
+                      rule.repeatFrequency ||
+                      (ruleType === 'Repeat Frequency' ? '' : undefined),
+                  };
+                }) || [],
+            })) || [],
+          groupOperators: initialData.groupOperators || [],
+        };
+      }
+
       setSchemeRulesState(transformedState);
     }
   }, [initialData, setSchemeRulesState]);

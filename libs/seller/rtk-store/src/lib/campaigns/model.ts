@@ -990,6 +990,8 @@ export interface CampaignDataProps {
   productsData?: Product[];
   adSource?: AdSource;
   botEnable?: boolean;
+  botLibraryId?: string;
+  isBotEdit?: boolean;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;

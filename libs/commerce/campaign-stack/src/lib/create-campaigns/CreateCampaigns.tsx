@@ -129,6 +129,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setWarningModalTemplate,
     isCreationPage,
     isJourneyFlow,
+    botLibraryData,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -261,6 +262,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             isSendCampaignLoading={isSendCampaignLoading}
             setWarningModalTemplate={setWarningModalTemplate}
             isCreationPage={isCreationPage}
+            isJourneyFlow={isJourneyFlow}
           />
           {currentStep === 'Templates' ? (
             <Templates
@@ -289,6 +291,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               isNoRecords={isNoRecords}
               isJourneyFlow={isJourneyFlow}
               setCurrentStep={setCurrentStep}
+              botLibraryData={botLibraryData}
+              onChange={onChange}
+              botLibraryId={campaignData?.botLibraryId}
             />
           ) : (
             <>

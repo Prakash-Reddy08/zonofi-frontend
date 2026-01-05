@@ -44,7 +44,7 @@ import { useFooter } from '../hooks/useFooter';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -76,6 +76,7 @@ interface CampaignHeaderProps {
   selectedTemplate?: CampaignTemplate;
   setWarningModalTemplate?: React.Dispatch<React.SetStateAction<boolean>>;
   isCreationPage?: boolean;
+  isJourneyFlow?: boolean;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -104,15 +105,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   selectedTemplate,
   setWarningModalTemplate,
   isCreationPage,
+  isJourneyFlow,
 }) => {
   const location = useLocation();
   const campaignId =
     location?.pathname?.split('/')?.at(-1) === 'campaigns'
       ? (campaignData?.selectedCampaignId ?? '')
       : location?.pathname?.split('/')?.at(-1);
-  const [params] = useSearchParams();
-  const journeyId = params?.get('journeyId');
-  const isJourneyFlow = Boolean(journeyId);
   const [isJourneyCampaignModalOpen, setIsJourneyCampaignModalOpen] =
     React.useState(false);
   const isTourActive = useAppSelector(getIsTourActive);
@@ -126,7 +125,16 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     setOpenAddProductDrawer,
     primaryButtonStatus,
     isSaveDisabled,
-  } = useFooter({ currentStep, campaignData, fileData, error, actionType });
+    fetchBotById,
+  } = useFooter({
+    currentStep,
+    campaignData,
+    fileData,
+    error,
+    actionType,
+    isJourneyFlow,
+    onChange,
+  });
 
   const isEditFlow =
     location?.pathname?.split('/')?.at(-1) === 'campaigns' ? false : true;
@@ -390,24 +398,33 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                             : false
                         );
                     } else if (currentStep === 'Templates') {
-                      if (
-                        (campaignId &&
-                          selectedTemplate?.template?.id !==
-                            currentCampaignTemplateId) ||
-                        (campaignId && isCreationPage)
-                      ) {
-                        setWarningModalTemplate &&
-                          setWarningModalTemplate(true);
-                      } else if (campaignId || selectedTemplate?.template) {
+                      if (isJourneyFlow) {
+                        fetchBotById(campaignData?.botLibraryId ?? '');
                         onButtonClick();
-                        setActionType &&
-                          setActionType(CampaignActionType.CREATE_CAMPAIGN);
+                        onChange('botEnable', true);
+                        onClickPublish(false);
                       } else {
-                        setShowTemplateSelectWarning &&
-                          setShowTemplateSelectWarning(true);
-                        dispatch(updateSearchActive(false));
-                        dispatch(updateSearchKey(''));
+                        if (
+                          (campaignId &&
+                            selectedTemplate?.template?.id !==
+                              currentCampaignTemplateId) ||
+                          (campaignId && isCreationPage)
+                        ) {
+                          setWarningModalTemplate &&
+                            setWarningModalTemplate(true);
+                        } else if (campaignId || selectedTemplate?.template) {
+                          onButtonClick();
+                          setActionType &&
+                            setActionType(CampaignActionType.CREATE_CAMPAIGN);
+                        } else {
+                          setShowTemplateSelectWarning &&
+                            setShowTemplateSelectWarning(true);
+                          dispatch(updateSearchActive(false));
+                          dispatch(updateSearchKey(''));
+                        }
                       }
+                    } else if (currentStep === 'Designer') {
+                      onButtonClick;
                     } else if (currentStep === 'Audience') {
                       onClickPublish(false);
                     } else {

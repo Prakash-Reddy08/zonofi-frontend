@@ -508,5 +508,6 @@ export const useProductByCustomerList = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
+    isReplaceProductLoading: editRemoveOrderResponse?.isLoading || false,
   };
 };

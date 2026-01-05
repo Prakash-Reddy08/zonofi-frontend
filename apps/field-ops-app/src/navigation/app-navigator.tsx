@@ -58,7 +58,7 @@ import { CustomerProfilePaymentDetailsScreen } from '../screens/customer-profile
 import { CustomerProfilePaymentScreen } from '../screens/customer-profile-transaction-screens/customer-profile-payment-screen';
 import { CustomerProfileDispatchNoteScreen } from '../screens/customer-profile-transaction-screens/customer-profile-dispatch-note-screen';
 import { SyncActivityScreen } from '../screens/sync-screen/sync-activity-screen';
-import { DaybookScreenReplaceProducts } from '../screens/field-ops-customer-list/daybook-screen-replace-products';
+import { DaybookScreenReplaceProducts } from '../screens/field-ops-replace-product/field-ops-replace-product';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,

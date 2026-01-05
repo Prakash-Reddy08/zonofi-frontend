@@ -346,41 +346,69 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     const slabs = slabsRef.current?.getSlabs() || [];
     const attachments = attachmentsRef.current?.getAttachments() || [];
 
-    // Build the scheme_rule from rules state
-    const schemeRule = {
-      ruleGroups:
-        rulesState?.ruleGroups?.map((group: any) => ({
-          name: group.name,
-          groupOperator: group.groupOperator,
-          rules: group.rules.map((rule: any) => {
-            const ruleData: any = {
-              ruleType: rule.ruleType,
-            };
+    // Build the scheme_rule in JSON Rules Engine format
+    // Convert rules to the format: { "any": [...] } or { "all": [...] }
+    const buildSchemeRule = () => {
+      if (!rulesState?.ruleGroups || rulesState.ruleGroups.length === 0) {
+        return { any: [] };
+      }
 
-            if (rule.ruleType === 'Categories' && rule.selectedCategories) {
-              ruleData.categoryIds = rule.selectedCategories;
-            } else if (
-              rule.ruleType === 'Customer Segments' &&
-              rule.selectedSegments
-            ) {
-              ruleData.segmentIds = rule.selectedSegments;
-            } else if (
-              rule.ruleType === 'Product/SKU' &&
-              rule.selectedProducts
-            ) {
-              ruleData.productVariantIds = rule.selectedProducts;
-            } else if (
-              rule.ruleType === 'Repeat Frequency' &&
-              rule.repeatFrequency
-            ) {
-              ruleData.repeatFrequency = rule.repeatFrequency;
-            }
+      // Flatten all rules from all groups into a single array
+      const allRules: any[] = [];
 
-            return ruleData;
-          }),
-        })) || [],
-      groupOperators: rulesState?.groupOperators || [],
+      rulesState.ruleGroups.forEach((group: any) => {
+        group.rules.forEach((rule: any) => {
+          if (
+            rule.ruleType === 'Categories' &&
+            rule.selectedCategories?.length > 0
+          ) {
+            allRules.push({
+              fact: 'categories',
+              operator: 'in',
+              value: rule.selectedCategories.map((id: any) => String(id)),
+            });
+          } else if (
+            rule.ruleType === 'Customer Segments' &&
+            rule.selectedSegments?.length > 0
+          ) {
+            allRules.push({
+              fact: 'customerSegmentIds',
+              operator: 'in',
+              value: rule.selectedSegments.map((id: any) => String(id)),
+            });
+          } else if (
+            rule.ruleType === 'Product/SKU' &&
+            rule.selectedProducts?.length > 0
+          ) {
+            allRules.push({
+              fact: 'sku',
+              operator: 'in',
+              value: rule.selectedProducts.map((id: any) => String(id)),
+            });
+          } else if (
+            rule.ruleType === 'Repeat Frequency' &&
+            rule.repeatFrequency
+          ) {
+            allRules.push({
+              fact: 'repeatFrequency',
+              operator: 'lessThan',
+              value: String(rule.repeatFrequency),
+            });
+          }
+        });
+      });
+
+      // Determine the operator: use first group's operator or default to 'any' (OR)
+      const groupOperator =
+        rulesState.groupOperators?.[0] ||
+        rulesState.ruleGroups[0]?.groupOperator ||
+        'OR';
+      const operatorKey = groupOperator === 'AND' ? 'all' : 'any';
+
+      return { [operatorKey]: allRules };
     };
+
+    const schemeRule = buildSchemeRule();
 
     // Format dates to YYYY-MM-DD
     const formatDate = (date: string) => {
@@ -388,7 +416,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       return dayjs(date).format('YYYY-MM-DD');
     };
 
-    // Build slabs for the API
+    // Build slabs for the API in Hasura nested insert format
     const formattedSlabs = slabs
       .filter((slab: any) => slab.amount && (slab.reward || slab.rewardType))
       .map((slab: any) => ({
@@ -396,16 +424,19 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         reward: slab.reward || '',
       }));
 
-    // Build the payload for API
+    // Build the payload for API (for debugging view)
     const payload = {
-      schemeName: schemeData.schemeName,
-      schemeCode: schemeData.schemeCode,
+      code: schemeData.schemeCode,
+      name: schemeData.schemeName,
       description: schemeData.description,
-      fromDate: schemeData.fromDate,
-      toDate: schemeData.toDate,
-      sortOrder: schemeData.sortOrder,
-      rules: schemeRule,
-      slabs: formattedSlabs,
+      start_date: formatDate(schemeData.fromDate),
+      end_date: formatDate(schemeData.toDate),
+      sort_order: schemeData.sortOrder
+        ? parseInt(schemeData.sortOrder, 10)
+        : undefined,
+      workspace_id: workspaceId,
+      scheme_rule: schemeRule,
+      turnover_scheme_slabs: { data: formattedSlabs },
       attachments: attachments.map((attachment: any) => ({
         fileName: attachment.name,
         fileType: attachment.type,
@@ -435,7 +466,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             description: schemeData.description || undefined,
             start_date: formatDate(schemeData.fromDate) || '',
             end_date: formatDate(schemeData.toDate),
-            group_operator: rulesState?.groupOperators?.[0] || 'AND',
             scheme_rule: schemeRule,
           },
         }).unwrap();
@@ -492,10 +522,9 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             description: schemeData.description || undefined,
             start_date: formatDate(schemeData.fromDate) || '',
             end_date: formatDate(schemeData.toDate),
-            group_operator: rulesState?.groupOperators?.[0] || 'AND',
             workspace_id: workspaceId,
             scheme_rule: schemeRule,
-            slabs: formattedSlabs,
+            turnover_scheme_slabs: { data: formattedSlabs },
             sort_order: schemeData.sortOrder
               ? parseInt(schemeData.sortOrder, 10)
               : undefined,
