@@ -401,6 +401,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       if (isJourneyFlow) {
                         fetchBotById(campaignData?.botLibraryId ?? '');
                         onButtonClick();
+                        onChange('botEnable', true);
+                        onClickPublish(false);
                       } else {
                         if (
                           (campaignId &&

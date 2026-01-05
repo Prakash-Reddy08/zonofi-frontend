@@ -1115,11 +1115,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      campaignData?.botEnable &&
+      (campaignData?.botEnable || (journeyId && !_.isEmpty(journeyId))) &&
       campaignData?.selectedBot?.botId &&
       !_.isEmpty(campaignData?.selectedBot?.botId)
     ) {
-      formData.append('botId', campaignData?.selectedBot?.botId);
+      formData.append(
+        'botId',
+        campaignData?.selectedBot?.botId ?? campaignData?.botLibraryId
+      );
     } else if (
       actionType === CampaignActionType.CAMPAIGN_EDIT &&
       getCampaignDetailsResponse?.data?.data?.botId &&
