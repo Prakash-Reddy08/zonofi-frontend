@@ -284,7 +284,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             description: true,
             start_date: true,
             end_date: true,
-            group_operator: true,
             workspace_id: true,
             scheme_rule: true,
             created_at: true,

@@ -162,7 +162,82 @@ const transformSchemeRule = (
   segmentFolders: any[] = [],
   segmentGroups: any[] = []
 ): TurnoverSchemeDetailsDrawerRules => {
-  if (!schemeRule || !schemeRule.ruleGroups) {
+  if (!schemeRule) {
+    return { headerLogic: 'ALL', groups: [] };
+  }
+
+  // Check if data is in JSON Rules Engine format (has 'any' or 'all' key)
+  const isJsonRulesEngineFormat = schemeRule.any || schemeRule.all;
+
+  if (isJsonRulesEngineFormat) {
+    // Parse JSON Rules Engine format: { "any": [...] } or { "all": [...] }
+    const operatorKey = schemeRule.any ? 'any' : 'all';
+    const rules = schemeRule[operatorKey] || [];
+    const headerLogic: TurnoverSchemeRuleLogic =
+      operatorKey === 'all' ? 'ALL' : 'ANY';
+
+    // Map fact names to labels
+    const factToLabel: Record<string, TurnoverSchemeDetailsDrawerRuleRowLabel> =
+      {
+        categories: 'Categories',
+        customerSegmentIds: 'Customer Segments',
+        sku: 'Product/SKU',
+        repeatFrequency: 'Repeat Frequency',
+      };
+
+    const rows: TurnoverSchemeDetailsDrawerRuleRow[] = rules.map(
+      (rule: any, ruleIndex: number) => {
+        const label = factToLabel[rule.fact] || rule.fact || 'Unknown';
+        let values: string[] = [];
+
+        // Get values array
+        const ruleValues = Array.isArray(rule.value)
+          ? rule.value
+          : [rule.value];
+
+        if (rule.fact === 'categories') {
+          // Resolve category IDs to names
+          values = ruleValues.map((id: string | number) =>
+            getCategoryName(id, categories)
+          );
+        } else if (rule.fact === 'customerSegmentIds') {
+          // Resolve segment IDs to names
+          values = ruleValues.map((id: string) =>
+            getSegmentName(id, segmentFolders, segmentGroups)
+          );
+        } else if (rule.fact === 'sku') {
+          // For SKUs, show the IDs for now
+          values = ruleValues.map((id: string | number) => String(id));
+        } else if (rule.fact === 'repeatFrequency') {
+          // Show the repeat frequency value
+          values = [String(rule.value)];
+        } else {
+          values = ruleValues.map(String);
+        }
+
+        return {
+          id: `group-0-rule-${ruleIndex}`,
+          label,
+          values,
+        };
+      }
+    );
+
+    return {
+      headerLogic,
+      groups: [
+        {
+          id: 'group-0',
+          title: 'Group 1',
+          logic: headerLogic,
+          rows,
+        },
+      ],
+    };
+  }
+
+  // Legacy format with ruleGroups (for backward compatibility)
+  if (!schemeRule.ruleGroups) {
     return { headerLogic: 'ALL', groups: [] };
   }
 

@@ -75,16 +75,10 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
                   description: arg.input.description,
                   start_date: arg.input.start_date,
                   end_date: arg.input.end_date,
-                  group_operator: arg.input.group_operator,
                   workspace_id: arg.input.workspace_id,
                   scheme_rule: arg.input.scheme_rule,
                   sort_order: arg.input.sort_order,
-                  turnover_scheme_slabs: {
-                    data: arg.input.slabs.map((slab) => ({
-                      value: slab.value,
-                      reward: slab.reward,
-                    })),
-                  },
+                  turnover_scheme_slabs: arg.input.turnover_scheme_slabs,
                 },
               ],
             },
@@ -111,8 +105,6 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
           setInput.start_date = arg.input.start_date;
         if (arg.input.end_date !== undefined)
           setInput.end_date = arg.input.end_date;
-        if (arg.input.group_operator !== undefined)
-          setInput.group_operator = arg.input.group_operator;
         if (arg.input.scheme_rule !== undefined)
           setInput.scheme_rule = arg.input.scheme_rule;
         if (arg.input.fileUrl !== undefined)
