@@ -8,6 +8,7 @@ import {
   useLazyListMessageBotsQuery,
   getWorkspaceId,
   useAppSelector,
+  useLazyCloneMessageBotsQuery,
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
@@ -33,7 +34,8 @@ export const useFooter = (props: FooterProps) => {
     onChange,
   } = props;
   const { customersIds, productsIds } = campaignData;
-
+  const [cloneMessageBot, cloneMessageBotResponse] =
+    useLazyCloneMessageBotsQuery();
   const [getBotById, getBotByIdResponse] = useLazyListMessageBotsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [openAddProductDrawer, setOpenAddProductDrawer] =
@@ -143,23 +145,27 @@ export const useFooter = (props: FooterProps) => {
       : false;
 
   useEffect(() => {
-    if (getBotByIdResponse?.isSuccess && getBotByIdResponse?.data) {
+    if (cloneMessageBotResponse?.isSuccess) {
+      onChange('botLibraryId', cloneMessageBotResponse?.data?.bot?.id);
+
       onChange('selectedBot', {
-        botName: getBotByIdResponse?.data?.data?.[0]?.name ?? '',
+        botName: cloneMessageBotResponse?.data?.bot?.name ?? '',
         status:
-          getBotByIdResponse?.data?.data?.[0]?.settings?.whatsApp?.isEnabled,
-        triggers:
-          getBotByIdResponse?.data?.data?.[0]?.settings.whatsApp
-            ?.startConditionDescription || '',
-        botId: campaignData?.botLibraryId ?? '',
+          cloneMessageBotResponse?.data?.bot?.settings?.general
+            ?.isBrandingEnabled,
+        triggers: '',
+        botId: campaignData?.selectedBot?.botId ?? '',
       });
     }
-  }, [getBotByIdResponse]);
+  }, [cloneMessageBotResponse]);
 
-  const fetchBotById = (id: string) => {
-    getBotById({
-      sellerWorkspaceId: workspaceId,
-      id: id,
+  const cloneBotAPI = (id) => {
+    cloneMessageBot({
+      templateId: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+      },
     });
   };
 
@@ -170,6 +176,6 @@ export const useFooter = (props: FooterProps) => {
     setOpenAddProductDrawer,
     primaryButtonStatus,
     isSaveDisabled,
-    fetchBotById,
+    cloneBotAPI,
   };
 };
