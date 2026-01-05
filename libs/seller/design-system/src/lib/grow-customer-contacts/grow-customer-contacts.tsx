@@ -14,10 +14,12 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 
 interface GrowCustomerContactsProps {
   module?: string;
+  handleGetCustomerDetails?: () => void;
 }
 
 export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
   module = 'grow',
+  handleGetCustomerDetails,
 }) => {
   const {
     contactsList,

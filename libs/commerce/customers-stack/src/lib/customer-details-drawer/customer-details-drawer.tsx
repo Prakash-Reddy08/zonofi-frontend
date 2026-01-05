@@ -79,7 +79,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [customerDetails, setCustomerDetails] = useState<any>({});
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedTab, setSelectedTab] = useState(2);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
@@ -115,16 +115,18 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     const response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {
       let data = response.data;
-      const customerContactList = data?.contacts.map((item) => ({
-        id: item.id,
-        email: item.email,
-        mobile: item.mobile,
-        displayName: item.displayName,
-        profileName: item.profileName,
-        communicationPreferences: item.communicationPreferences ?? [],
-        isPlatForm: data?.telephone === item?.mobile ? true : false,
-        new: false,
-      }));
+      const customerContactList = data?.contacts
+        ?.filter((item) => response?.data?.telephone !== item?.mobile)
+        .map((item) => ({
+          id: item.id,
+          email: item.email,
+          mobile: item.mobile,
+          displayName: item.displayName,
+          profileName: item.profileName,
+          communicationPreferences: item.communicationPreferences ?? [],
+
+          new: false,
+        }));
       dispatch(addAllCustomerContacts(customerContactList));
       setCustomerDetails({
         customerCode: data?.distributorCode,
