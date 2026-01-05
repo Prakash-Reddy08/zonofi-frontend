@@ -3,6 +3,7 @@ import { CountryObject } from '@zonofi/i18n';
 import {
   axiosWithAuth,
   getConfigValue,
+  messageActionSchema,
   MessageType,
   WidgetMessageEnvelope,
 } from '@zonofi/simulator-common';
@@ -35,7 +36,7 @@ import {
   getChatWidgetTheme,
   updateTheme,
   RegisteredCustomer,
-  getTypebotCustomerId,
+  getPreviewCustomerId,
   getTypebotId,
   getCustomBotName,
   updateCustomBotName,
@@ -169,7 +170,7 @@ export const WidgetContextProvider = ({
   const [simulatorUrlDomain, setSimulatorUrlDomain] = useState<string>('');
   const chatId = useAppSelector(getChatId);
   const customBotName = useAppSelector(getCustomBotName);
-  const typebotCustomerId = useAppSelector(getTypebotCustomerId);
+  const previewCustomerId = useAppSelector(getPreviewCustomerId);
   const typebotId = useAppSelector(getTypebotId);
   const messages = useAppSelector(getAllMessages) as WidgetMessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
@@ -304,12 +305,6 @@ export const WidgetContextProvider = ({
 
   const previewApiCall = (message: string) => {
     const params = new URLSearchParams();
-    if (chatId) {
-      params.set('chatId', chatId);
-    }
-    if (typebotCustomerId) {
-      params.set('customerId', typebotCustomerId);
-    }
     if (workspaceId) {
       params.set('sellerWorkspaceId', workspaceId);
     }
@@ -319,11 +314,15 @@ export const WidgetContextProvider = ({
     const baseUrl = localhostPort
       ? `http://localhost:${localhostPort}`
       : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
-    const url = `${baseUrl}/bot/api/v1/chat/${typebotId}/preview${queryParams}`;
+    const payload = {
+      message: message.startsWith('+') ? message.slice(1, 20) : message,
+      ...(typebotId ? { intent: 'signup', typebotId: typebotId } : {}),
+      ...(previewCustomerId ? { customerId: previewCustomerId } : {}),
+      ...(chatId ? { chatId: chatId } : {}),
+    };
+    const url = `${baseUrl}/bot/api/v1/chat/preview${queryParams}`;
     axios
-      .post(url, {
-        message: message.startsWith('+') ? message.slice(1, 20) : message,
-      })
+      .post(url, payload)
       .then((response) => {
         if (response?.data) {
           dispatch(updateShowTypingIndicator(false));
@@ -399,7 +398,7 @@ export const WidgetContextProvider = ({
 
   const publishChatMessage = (message: string, contextId?: string) => {
     dispatch(updateShowTypingIndicator(true));
-    typebotCustomerId
+    previewCustomerId
       ? previewApiCall(message)
       : gotCustomerDetails
         ? chatApiCall(message, contextId)
