@@ -144,6 +144,8 @@ export interface OrderProduct {
   packSize: number;
   productVariantId: number;
   assetUrl: string;
+  additionalUom?: string;
+  baseUOM?: string;
   facetValues: {
     id: number;
     code: string;
@@ -1209,3 +1211,7 @@ export interface CustomerCart {
   lines: ActiveOrderLine[];
   doCheckout?: boolean;
 }
+
+export type UOM =
+  | { baseUOM: string }
+  | { additionalUOM: string; packSize: number };

@@ -15,9 +15,27 @@
 
   &-heading {
     font-size: 20px;
-    color: #0067FF;
+    color: #0067ff;
     margin-top: 2px;
     margin-bottom: 8px;
+  }
+
+  &-priceList {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    align-items: center;
+    font-size: 14px;
+    line-height: 20px;
+    color: #758195;
+
+    span {
+      color: #0067ff;
+
+      &.selected {
+        color: #000000 !important;
+      }
+    }
   }
 }
 
@@ -49,15 +67,19 @@
 }
 
 .order-details-products-wrapper {
+  display: flex;
+  flex-direction: column;
   padding: 0 12px;
   padding-bottom: 120px;
+  gap: 8px;
 }
 
 .order-details-product-line-card {
+  display: flex;
   padding: 12px;
   background-color: var(--white);
-  border-radius: 12px;
-  margin-bottom: 8px;
+  border-top-left-radius: 12px;
+  border-top-rigth-radius: 12px;
   flex-direction: row;
 }
 

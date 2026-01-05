@@ -26,6 +26,7 @@ import {
   DiscountType,
   SELLER_WEBAPP_ROUTES,
   OrderProductActionType,
+  FIELD_OPS_ROUTES,
 } from '../../constants';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
@@ -34,9 +35,11 @@ import { useCustomNavigate } from '@zonofi/seller-hub/helper';
 export const useOrderDetailsApi = ({
   orderId,
   appType,
+  setOpenReplaceProductDrawer,
 }: {
   orderId: string | number | undefined;
   appType?: APP_TYPE;
+  setOpenReplaceProductDrawer?: (val: boolean) => void;
 }) => {
   const { onBack, navigate } = useCustomNavigate();
   const [lineActionType, setLineActionType] =
@@ -309,9 +312,15 @@ export const useOrderDetailsApi = ({
         orderLineId: lineItem?.orderLineId,
       })
     );
-    if (appType === APP_TYPE.SELLER_HUB) {
-      navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
-    }
+    setOpenReplaceProductDrawer?.(true);
+    // if (appType === APP_TYPE.SELLER_HUB) {
+    //   navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
+    // }
+    // if (appType === APP_TYPE.FIELDS_OPS) {
+    //   navigate(
+    //     `${FIELD_OPS_ROUTES.ORDER_DETAILS_REPLACE_PRODUCT.replace(':orderId', currentOrderId)}?customerId=${poDetailsData?.customerId}`
+    //   );
+    // }
   };
 
   return {
