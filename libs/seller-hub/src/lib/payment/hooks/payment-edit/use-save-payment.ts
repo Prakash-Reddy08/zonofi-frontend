@@ -1,8 +1,10 @@
 import {
+  APP_TYPE,
   clearSelectedItemsMap,
   CreatePaymentTransactionRequest,
   dispatch,
   ErrorVariants,
+  getAppType,
   getPaymentCustomerInfo,
   getSelectedItems,
   getWorkspaceId,
@@ -47,6 +49,7 @@ export const useSavePayment = ({
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
+  const apptype = useAppSelector(getAppType);
 
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
@@ -93,9 +96,12 @@ export const useSavePayment = ({
   };
 
   const onSavePayment = async () => {
-    setSaveLoader(true);
-    const payload = createPaymentPayload();
-    await createPaymentTransaction(payload);
+    if (apptype === APP_TYPE.SELLER_HUB) {
+      setSaveLoader(true);
+      const payload = createPaymentPayload();
+      await createPaymentTransaction(payload);
+    } else if (apptype === APP_TYPE.FIELDS_OPS) {
+    }
   };
 
   const naviagteSuccess = () => {

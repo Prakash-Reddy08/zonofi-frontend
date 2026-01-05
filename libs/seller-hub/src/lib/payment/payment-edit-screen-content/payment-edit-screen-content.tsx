@@ -26,8 +26,6 @@ import { isSaveButtonDisabled } from '../helper';
 import './payment-edit-screen-content.scss';
 
 interface PaymentEditScreenContentProps {
-  showInvoiceModal?: boolean;
-  setShowInvoiceModal?: React.Dispatch<React.SetStateAction<boolean>>;
   paymentDetails: PaymentDetailsMap;
   setPaymentDetails: React.Dispatch<React.SetStateAction<PaymentDetailsMap>>;
   paymentState: {
@@ -42,18 +40,18 @@ interface PaymentEditScreenContentProps {
   >;
   uploadedMedia: FileUploadOutput[];
   setUploadedMedia: React.Dispatch<React.SetStateAction<FileUploadOutput[]>>;
+  onSelectInvoices?: () => void;
 }
 export const PaymentEditScreenContent: React.FC<
   PaymentEditScreenContentProps
 > = ({
-  showInvoiceModal = false,
-  setShowInvoiceModal = () => {},
   paymentDetails,
   setPaymentDetails,
   paymentState,
   setPaymentState,
   uploadedMedia,
   setUploadedMedia,
+  onSelectInvoices,
 }) => {
   const { paymentId } = useParams();
 
@@ -172,7 +170,7 @@ export const PaymentEditScreenContent: React.FC<
           />
           <TouchableOpacity
             className="payment-invoice-content"
-            onPress={() => setShowInvoiceModal(true)}
+            onPress={onSelectInvoices}
           >
             <div className="payment-invoice-content--view">
               <img src={SVGS.InvoiceBlack} alt="invoice back icon" />
@@ -193,7 +191,7 @@ export const PaymentEditScreenContent: React.FC<
                   onDeletePress={(item) =>
                     dispatch(updateSelectedItemsMap(item))
                   }
-                  isDisable
+                  // isDisable
                   showShare={false}
                 />
               ))}
