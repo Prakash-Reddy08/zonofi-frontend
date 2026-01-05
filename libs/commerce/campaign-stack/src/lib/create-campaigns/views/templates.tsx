@@ -39,7 +39,7 @@ interface TemplatesProps {
   isJourneyFlow?: boolean;
   setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
   botLibraryData?: BotLibraryData;
-  onChange: (key: string, val: any) => void;
+  onChange?: (key: string, val: any) => void;
   botLibraryId?: string;
 }
 
@@ -144,7 +144,7 @@ export const Templates: React.FC<TemplatesProps> = ({
               />
             }
             onClick={() => {
-              onChange('isBotEdit', false);
+              onChange && onChange('isBotEdit', false);
               setCurrentStep && setCurrentStep('Designer');
             }}
           />
