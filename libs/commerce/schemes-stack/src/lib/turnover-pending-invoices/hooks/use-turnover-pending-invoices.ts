@@ -100,7 +100,6 @@ export const useTurnoverPendingInvoices = () => {
         { invoice_number: { _ilike: `%${searchText.trim()}%` } },
         { submittedby: { _ilike: `%${searchText.trim()}%` } },
         { buyername: { _ilike: `%${searchText.trim()}%` } },
-        { cfa: { _ilike: `%${searchText.trim()}%` } },
       ];
     }
 
@@ -151,7 +150,6 @@ export const useTurnoverPendingInvoices = () => {
             submittedby: true,
             status: true,
             buyername: true,
-            cfa: true,
             customerId: true,
             sellername: true,
             created_at: true,
@@ -221,22 +219,17 @@ export const useTurnoverPendingInvoices = () => {
           customerId: true,
           updated_at: true,
           __args: {
-            where: {
-              status: { _eq: 'Pending' },
-              ...(searchText
-                ? {
-                    invoice_number: {
-                      _ilike: `%${searchText}%`,
-                    },
-                    submittedby: {
-                      _ilike: `%${searchText}%`,
-                    },
-                    buyername: {
-                      _ilike: `%${searchText}%`,
-                    },
-                  }
-                : {}),
-            },
+            ...(searchText
+              ? {
+                  where: {
+                    _or: [
+                      { invoice_number: { _ilike: `%${searchText}%` } },
+                      { submittedby: { _ilike: `%${searchText}%` } },
+                      { buyername: { _ilike: `%${searchText}%` } },
+                    ],
+                  },
+                }
+              : {}),
             order_by: [{ created_at: 'desc' }],
             limit: pageSize,
             offset: (pageNo - 1) * pageSize,
