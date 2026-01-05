@@ -92,8 +92,8 @@ android {
         applicationId project.config.get("BUNDLE_ID")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 110
-        versionName "2.6.7"
+        versionCode 12
+        versionName "qa-2.6.4"
         resValue "string", "build_config_package", "com.zotok"
         manifestPlaceholders = [
             APP_NAME: appName,
@@ -122,7 +122,7 @@ android {
                 keyAlias 'androiddebugkey'
                 keyPassword 'android'
             }
-        }    
+        }
     }
     buildTypes {
         debug {
@@ -131,11 +131,11 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources false
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-        
+
             proguardFile "${rootProject.projectDir}/../node_modules/detox/android/detox/proguard-rules-app.pro"
         }
     }
@@ -153,11 +153,11 @@ dependencies {
 
     // implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.0.0")
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.0')
-    
+
     implementation platform('com.google.firebase:firebase-bom:32.8.1')
-    
+
     implementation 'com.newrelic.agent.android:android-agent:7.6.4'
-      
+
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
@@ -168,8 +168,8 @@ dependencies {
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
 afterEvaluate {
-    tasks.matching { 
-        it.name.toLowerCase().contains("lint") 
+    tasks.matching {
+        it.name.toLowerCase().contains("lint")
     }.all {
         dependsOn(tasks.named("copyReactNativeVectorIconFonts"))
     }
