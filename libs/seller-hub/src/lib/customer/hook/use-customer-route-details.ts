@@ -1,9 +1,9 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   addCatalogDownloadItems,
   clearSelectedItemIds,
   CustomerGroupMember,
   dispatch,
-  FieldOpsCustomerListData,
   getCatalogDownloadStatus,
   getCustomerProfileSyncStatusForCustomer,
   getIsSelectedAll,
@@ -17,15 +17,11 @@ import {
   useLazyGetGroupMembersQuery,
 } from '@zonofi/zono-money-store';
 import { FIELD_OPS_ROUTES } from '../../constants';
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLoadAllApiData } from '../../hooks';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
-import {
-  NotificationData,
-  useNotificationToast,
-} from '@zonofi/seller-hub/notification';
-import { customApiQueue } from '@zonofi/seller-hub/queue/request';
+import { NotificationData, useNotificationToast } from '../../notification';
+import { customApiQueue } from '../../queue/request';
 
 export const useCustomerRouteDetails = () => {
   const navigate = useNavigate();

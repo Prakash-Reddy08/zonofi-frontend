@@ -1,3 +1,4 @@
+import { CreatePaymentTransactionRequest, FileUploadOutput } from '../payment';
 import { TripCheckInLocation, TripVisitResponse } from '../trip';
 
 export interface OfflineCurrentCustomerMetadata {
@@ -17,11 +18,16 @@ export interface OfflineCheckOutRequest {
   checkInId?: string;
 }
 
+export interface OfflineCollectPaymentRequest {
+  data: CreatePaymentTransactionRequest;
+  media: FileUploadOutput[];
+}
+
 export interface OfflineTaskPayloadMap {
   [OfflineTaskType.CHECK_IN]: TripCheckInLocation;
   [OfflineTaskType.CHECK_OUT]: OfflineCheckOutRequest;
   [OfflineTaskType.PLACE_ORDER]: { itemsSynced?: boolean };
-  [OfflineTaskType.COLLECT_PAYMENT]: void;
+  [OfflineTaskType.COLLECT_PAYMENT]: OfflineCollectPaymentRequest;
 }
 
 export interface OfflineTaskResultMap {

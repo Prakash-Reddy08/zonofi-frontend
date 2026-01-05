@@ -1,12 +1,11 @@
-import { BottomModal } from '@zonofi/seller-hub/components';
+import { useEffect, useState } from 'react';
+import { BottomModal } from '../../components';
 import {
   getWorkspaceId,
-  PriceListResponse,
   Pricing,
   useAppSelector,
   useGetWorkspacePricelistMutation,
 } from '@zonofi/zono-money-store';
-import { useEffect, useState } from 'react';
 import { SelectPriceListDrawerContent } from './select-price-list-drawer-content';
 
 interface SelectPriceListDrawerProps {

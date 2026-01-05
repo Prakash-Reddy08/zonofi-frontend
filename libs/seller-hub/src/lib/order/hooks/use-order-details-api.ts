@@ -26,11 +26,10 @@ import {
   DiscountType,
   SELLER_WEBAPP_ROUTES,
   OrderProductActionType,
-  FIELD_OPS_ROUTES,
 } from '../../constants';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
-import { useCustomNavigate } from '@zonofi/seller-hub/helper';
+import { useCustomNavigate } from '../../helper';
 
 export const useOrderDetailsApi = ({
   orderId,

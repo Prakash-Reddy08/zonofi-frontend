@@ -1,4 +1,5 @@
-import { BottomModal } from '@zonofi/seller-hub/components';
+import React from 'react';
+import { BottomModal } from '../../components';
 import { SelectUOMDrawerContent } from './select-uom-drawer-content';
 import { UOM } from '@zonofi/zono-money-store';
 

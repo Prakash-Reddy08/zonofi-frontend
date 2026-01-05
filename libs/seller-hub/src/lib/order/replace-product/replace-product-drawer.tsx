@@ -1,4 +1,5 @@
-import { BottomModal } from '@zonofi/seller-hub/components';
+import React from 'react';
+import { BottomModal } from '../../components';
 import { ReplaceProductScreenContent } from './replace-product-screen-content';
 
 export const ReplaceProductDrawer: React.FC<{

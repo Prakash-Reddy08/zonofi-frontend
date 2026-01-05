@@ -1,7 +1,6 @@
-import { useParams } from 'react-router-dom';
 import './replace-product-screen-content.scss';
 import { ReplaceProductCard } from './replace-product-card';
-import { useProductByCustomerList } from '@zonofi/seller-hub/product';
+import { useProductByCustomerList } from '../../product';
 
 interface ReplaceProductScreenContentProps {}
 

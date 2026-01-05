@@ -1,4 +1,4 @@
-import { CommonButton, CustomRadio } from '@zonofi/seller-hub/components';
+import { CommonButton, CustomRadio } from '../../components';
 import { Pricing } from '@zonofi/zono-money-store';
 import './price-list-drawer-content.scss';
 import { useState } from 'react';
