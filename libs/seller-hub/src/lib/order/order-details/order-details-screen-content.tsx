@@ -2,8 +2,10 @@ import {
   APP_TYPE,
   OrderDataLine,
   OrderDataSummary,
+  POLine,
   PoOrderDetailsResponse,
   ScreenOrientationType,
+  UOM,
   getOrderStatus,
   getScreenOrientation,
   useAppSelector,
@@ -36,6 +38,10 @@ interface OrderDetailsScreenContentProps {
   setOpenReplaceProductDrawer?: (val: boolean) => void;
   setOpenPricelistDrawer?: (val: boolean) => void;
   selectedPricelistName?: string;
+  setIsUomDrawerOpen?: (val: boolean) => void;
+  setSelectedLineUOM?: (line: POLine) => void;
+  setSelectedLineId?: (id: string) => void;
+  selectedLineUOM?: Record<string, UOM[]>;
 }
 
 export const OrderDetailsScreenContent: React.FC<
@@ -46,6 +52,11 @@ export const OrderDetailsScreenContent: React.FC<
   setOpenReplaceProductDrawer,
   setOpenPricelistDrawer,
   selectedPricelistName,
+  setIsUomDrawerOpen,
+  setSelectedLineUOM,
+  setSelectedLineId,
+  selectedLineUOM,
+  selectedLineUOM,
 }) => {
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();
@@ -200,23 +211,30 @@ export const OrderDetailsScreenContent: React.FC<
                 </span>
 
                 <div className="order-details-products-wrapper">
-                  {poDetailsData?.lines.map((lineItem, index) => (
-                    <ProductLineCard
-                      key={`${lineItem.productVariantId}-${index}`}
-                      lineItem={lineItem}
-                      onRemovePress={onRemovePress}
-                      handleUpdate={handleUpdate}
-                      onLineDiscountRemove={onLineDiscountRemove}
-                      showRemoveLine={poDetailsData?.lines?.length > 1}
-                      onAddingLineDiscount={(data, discountType) => {
-                        setLineDiscountData(data);
-                        setShowDiscountModal(true);
-                        setShowOrderSummary(false);
-                        setOrderDiscountType(discountType);
-                      }}
-                      onReplacePress={onReplacePress}
-                    />
-                  ))}
+                  {poDetailsData?.lines.map((lineItem, index) => {
+                    setSelectedLineUOM?.(lineItem);
+                    return (
+                      <ProductLineCard
+                        key={`${lineItem.productVariantId}-${index}`}
+                        lineItem={lineItem}
+                        onRemovePress={onRemovePress}
+                        handleUpdate={handleUpdate}
+                        onLineDiscountRemove={onLineDiscountRemove}
+                        showRemoveLine={poDetailsData?.lines?.length > 1}
+                        onAddingLineDiscount={(data, discountType) => {
+                          setLineDiscountData(data);
+                          setShowDiscountModal(true);
+                          setShowOrderSummary(false);
+                          setOrderDiscountType(discountType);
+                        }}
+                        onReplacePress={onReplacePress}
+                        setIsUomDrawerOpen={setIsUomDrawerOpen}
+                        setSelectedLineId={setSelectedLineId}
+                        setSelectedLineUOM={setSelectedLineUOM}
+                        selectedLineUOM={selectedLineUOM}
+                      />
+                    );
+                  })}
                 </div>
               </>
             ) : (

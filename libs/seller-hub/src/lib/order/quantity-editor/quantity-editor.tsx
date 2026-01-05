@@ -8,6 +8,7 @@ import { ReactComponent as AddIcon } from '@zonofi/svg-icons/add-plus-icon.svg';
 import { ReactComponent as MinusIcon } from '@zonofi/svg-icons/minus-icon.svg';
 import { ReactComponent as ArrowIconUp } from '@zonofi/svg-icons/arrow_up.svg';
 import { ReactComponent as ArrowIconDown } from '@zonofi/svg-icons/arrow_down.svg';
+import { POLine } from '@zonofi/zono-money-store';
 
 interface QuantityEditorCardProps {
   quantity: number;
@@ -23,6 +24,7 @@ interface QuantityEditorCardProps {
   baseUOM?: string;
   additionalUOM?: string;
   packSize?: number;
+  setSelectedLine?: () => void;
 }
 
 export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
@@ -39,6 +41,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   baseUOM,
   additionalUOM,
   packSize,
+  setSelectedLine,
 }) => {
   const [selectedUom, setSelectedUom] = useState<string | undefined>(baseUOM);
   const [openUomDropdown, setOpenUomDropdown] = useState<boolean>(false);
@@ -101,7 +104,9 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
               </TouchableOpacity>
             </div>
             <TouchableOpacity
-              onPress={() => {}}
+              onPress={() => {
+                setSelectedLine?.();
+              }}
               className="product-uom-dropdown"
             >
               <span className="product-uom-dropdown-content">

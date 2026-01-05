@@ -10,6 +10,7 @@ import {
   POLine,
   ProductCardVariant,
   showToast,
+  UOM,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
@@ -48,6 +49,11 @@ interface ProductLineCardProps {
     discountType: OrderDiscountLevel
   ) => void;
   onReplacePress?: (lineItem: POLine, type: ProductCardVariant) => void;
+  setIsUomDrawerOpen?: (val: boolean) => void;
+  selectedLine?: POLine;
+  setSelectedLineId?: (id: string) => void;
+  setSelectedLineUOM?: (line: POLine) => void;
+  selectedLineUOM?: Record<string, UOM[]>;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -58,6 +64,11 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   showRemoveLine = true,
   onAddingLineDiscount,
   onReplacePress,
+  setIsUomDrawerOpen,
+  selectedLine,
+  setSelectedLineId,
+  setSelectedLineUOM,
+  selectedLineUOM,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
   const orderStatus = useAppSelector(getOrderStatus);
@@ -337,6 +348,11 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 baseUOM={lineItem?.productVariant?.baseUOM}
                 additionalUOM={lineItem.productVariant?.additionalUom}
                 packSize={lineItem?.productVariant?.packSize}
+                setSelectedLine={() => {
+                  setSelectedLineId?.(lineItem?.poFileLineId);
+                  setSelectedLineUOM?.(lineItem);
+                  setIsUomDrawerOpen?.(true);
+                }}
               />
             </div>
           )}

@@ -1,6 +1,8 @@
 import {
+  POLine,
   PoOrderDetailsResponse,
   ProductCardVariant,
+  UOM,
   dispatch,
   getExtraDetails,
   updateExtraDetails,
@@ -14,6 +16,7 @@ import {
   OrderDetailsScreenContent,
   ReplaceProductDrawer,
   SelectPriceListDrawer,
+  SelectUOMDrawer,
   TouchableOpacity,
 } from '@zonofi/seller-hub';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -41,6 +44,41 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
     pricelistId: string;
     pricelistName: string;
   }>({ pricelistId: undefined, pricelistName: undefined });
+  const [selectedUom, setSelectedUom] = useState<string | undefined>();
+  const [isUomDrawerOpen, setIsUomDrawerOpen] = useState<boolean>(false);
+  const [selectedLineId, setSelectedLineId] = useState<string | undefined>();
+  const [selectedLineUOM, setSelectedLineUOM] = useState<Record<string, UOM[]>>(
+    {}
+  );
+  const [selectedUOM, setSelectedUOM] = useState<
+    Record<string, string | undefined>
+  >({});
+
+  const onCloseUomDrawer = () => {
+    setIsUomDrawerOpen(false);
+  };
+
+  const onChangeUom = (uom: string) => {
+    setSelectedUom(uom);
+    setIsUomDrawerOpen(false);
+  };
+
+  const updateUomList = (line: POLine) => {
+    setSelectedLineUOM((prev) => ({
+      ...prev,
+      [line.poFileLineId]: [
+        { baseUOM: line.productVariant?.baseUOM },
+        ...(line.productVariant?.additionalUom
+          ? [
+              {
+                additionalUOM: line.productVariant?.additionalUom,
+                packSize: line.productVariant?.packSize,
+              },
+            ]
+          : []),
+      ],
+    }));
+  };
 
   const onCloseReplaceProductDrawer = () => {
     setOpenReplaceProductDrawer?.(false);
@@ -153,6 +191,8 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
           setOpenReplaceProductDrawer={setOpenReplaceProductDrawer}
           setOpenPricelistDrawer={setOpenPriceListDrawer}
           selectedPricelistName={selectedPricelist?.pricelistName}
+          setIsUomDrawerOpen={setIsUomDrawerOpen}
+          setSelectedLineId={setSelectedLineId}
         />
       </ScreenWrapper>
       <ReplaceProductDrawer
@@ -165,6 +205,13 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
         onSelectPricelist={onSelectPricelist}
         selectedPricelistId={selectedPricelist?.pricelistId}
         selectedPricelistName={selectedPricelist?.pricelistName}
+      />
+      <SelectUOMDrawer
+        onClose={onCloseUomDrawer}
+        open={isUomDrawerOpen}
+        onUomChange={onChangeUom}
+        uomList={selectedLineUOM[selectedLineId]}
+        selectedUOM={selectedUOM[selectedLineId]}
       />
     </>
   );
