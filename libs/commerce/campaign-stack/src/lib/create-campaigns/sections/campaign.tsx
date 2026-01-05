@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
@@ -103,13 +103,17 @@ export const Campaign: React.FC<CampaignProps> = ({
   const token = useAppSelector(getToken);
   const refreshToken = useAppSelector(getRefreshToken);
 
-  const iframeUrl = campaignData?.isBotEdit
-    ? `https://botbuilder${
+  const iframeUrl = useMemo(() => {
+    if (campaignData?.isBotEdit) {
+      return `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${campaignData?.botLibraryId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
-    : `https://botbuilder${
+      }.zotok.ai/typebots/${campaignData?.botLibraryId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`;
+    } else {
+      return `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
       }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`;
+    }
+  }, [campaignData]);
 
   const renderCustomerList = () => (
     <CustomersList
