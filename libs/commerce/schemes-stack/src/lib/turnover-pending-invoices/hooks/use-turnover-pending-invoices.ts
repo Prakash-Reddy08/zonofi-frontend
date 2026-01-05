@@ -153,15 +153,11 @@ export const useTurnoverPendingInvoices = () => {
             customerId: true,
             sellername: true,
             created_at: true,
-            turnoverinvoice_lines: {
-              id: true,
-              product_name: true,
-              quantity: true,
-              totalamount: true,
-            },
-            turnoverinvoice_detail: {
-              buyerdetails: true,
-              distributordetails: true,
+            updated_at: true,
+            turnoverinvoice_lines_aggregate: {
+              aggregate: {
+                count: true,
+              },
             },
           },
           turnoverinvoice_aggregate: {
@@ -189,60 +185,19 @@ export const useTurnoverPendingInvoices = () => {
   }, [appliedFilters]);
 
   const handleKeyEnter = () => {
-    setPageNo(1);
+    fetchPendingInvoices(true);
   };
 
   const onClearSearch = () => {
     fetchPendingInvoices(true);
   };
 
+  // Re-fetch when search text changes
   useEffect(() => {
-    getTurnoverInvoices({
-      sellerWorkspaceId: workspaceId,
-      query: {
-        turnoverinvoice: {
-          turnoverinvoice_lines_aggregate: {
-            aggregate: {
-              count: true,
-            },
-          },
-          status: true,
-          sellername: true,
-          invoice_number: true,
-          id: true,
-          invoice_amount: true,
-          invoice_date: true,
-          submittedby: true,
-          // cfa: true,
-          buyername: true,
-          created_at: true,
-          customerId: true,
-          updated_at: true,
-          __args: {
-            ...(searchText
-              ? {
-                  where: {
-                    _or: [
-                      { invoice_number: { _ilike: `%${searchText}%` } },
-                      { submittedby: { _ilike: `%${searchText}%` } },
-                      { buyername: { _ilike: `%${searchText}%` } },
-                    ],
-                  },
-                }
-              : {}),
-            order_by: [{ created_at: 'desc' }],
-            limit: pageSize,
-            offset: (pageNo - 1) * pageSize,
-          },
-        },
-        turnoverinvoice_aggregate: {
-          aggregate: {
-            count: true,
-          },
-        },
-      },
-    });
-  }, [pageNo, pageSize]);
+    if (searchText) {
+      fetchPendingInvoices(true);
+    }
+  }, [searchText]);
 
   const onSelectPageSize = (size: number) => {
     setPageSize(size);
