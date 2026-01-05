@@ -13,8 +13,8 @@ import type {
  * Input type for creating a turnover scheme slab
  */
 export interface TurnoverSchemeSlabInput {
-  value: number;
-  reward: string;
+  value: number; // The slab amount value (sent as-is, no conversion)
+  reward: string; // Reward description text
 }
 
 /**

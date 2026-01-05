@@ -112,6 +112,7 @@ export enum ListInputItemOptions {
   adSource = 'adSource',
   botTypeList = 'Bot Name',
   accountStatus = 'Account Status',
+  pendingInvoiceStatus = 'Pending Invoice Status',
 }
 
 export enum TreeInputItemOptions {

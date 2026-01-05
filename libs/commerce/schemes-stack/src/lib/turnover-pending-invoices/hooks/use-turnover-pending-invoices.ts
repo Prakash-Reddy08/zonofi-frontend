@@ -2,9 +2,14 @@ import {
   getSearchKey,
   useAppSelector,
   getWorkspaceId,
+  getAppliedFilters,
+  ListInputItemOptions,
+  getSelectedFilterIds,
+  dispatch,
+  addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
 
@@ -30,10 +35,20 @@ export type TurnOverPendingInvoiceListItem = {
   invoiceAmount: number;
 };
 
+// Status filter options
+const PENDING_INVOICE_STATUS_OPTIONS: TurnOverPendingInvoiceStatus[] = [
+  'Pending',
+  'Product Not Found',
+  'Parsing Failed',
+  'Duplicate Invoice',
+  'Buyer Not Found',
+  'Distributor/CFA Not Found',
+];
+
 export const useTurnoverPendingInvoices = () => {
-  // CustomHeader uses a shared search key; we “apply” it on Enter.
+  // CustomHeader uses a shared search key; we "apply" it on Enter.
   const searchText = useAppSelector(getSearchKey) || '';
-  const [appliedSearch, setAppliedSearch] = useState('');
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -51,14 +66,136 @@ export const useTurnoverPendingInvoices = () => {
     useState(defaultInitialDates);
   const [openCalender, setOpenCalender] = useState(false);
 
+  // Initialize status filter options
+  useEffect(() => {
+    const statusInputItems = PENDING_INVOICE_STATUS_OPTIONS.map((status) => ({
+      id: status,
+      value: status,
+      selected: false,
+    }));
+
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.pendingInvoiceStatus,
+        inputItems: statusInputItems,
+      })
+    );
+  }, []);
+
+  // Get selected status filters
+  const getSelectedStatusFilter = useCallback(() => {
+    return getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.pendingInvoiceStatus
+    );
+  }, [appliedFilters]);
+
+  // Build GraphQL where clause based on filters
+  const buildWhereClause = useCallback(() => {
+    const where: Record<string, any> = {};
+
+    // Add search filter
+    if (searchText && searchText.trim()) {
+      where._or = [
+        { invoice_number: { _ilike: `%${searchText.trim()}%` } },
+        { submittedby: { _ilike: `%${searchText.trim()}%` } },
+        { buyername: { _ilike: `%${searchText.trim()}%` } },
+        { cfa: { _ilike: `%${searchText.trim()}%` } },
+      ];
+    }
+
+    // Add status filter
+    const selectedStatus = getSelectedStatusFilter();
+    if (selectedStatus.length > 0) {
+      const statusCondition = { status: { _in: selectedStatus } };
+
+      if (where._or) {
+        // If search is applied, combine with _and
+        where._and = [{ _or: where._or }, statusCondition];
+        delete where._or;
+      } else {
+        where.status = { _in: selectedStatus };
+      }
+    }
+
+    return Object.keys(where).length > 0 ? where : undefined;
+  }, [searchText, getSelectedStatusFilter]);
+
+  // Fetch pending invoices with filters
+  const fetchPendingInvoices = useCallback(
+    (resetPage = false) => {
+      if (!workspaceId) return;
+
+      const currentPage = resetPage ? 1 : pageNo;
+      if (resetPage) {
+        setPageNo(1);
+      }
+
+      const offset = (currentPage - 1) * pageSize;
+      const whereClause = buildWhereClause();
+
+      getTurnoverInvoices({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          turnoverinvoice: {
+            __args: {
+              ...(whereClause && { where: whereClause }),
+              order_by: [{ created_at: 'desc' }],
+              limit: pageSize,
+              offset: offset,
+            },
+            id: true,
+            invoice_number: true,
+            invoice_amount: true,
+            invoice_date: true,
+            submittedby: true,
+            status: true,
+            buyername: true,
+            cfa: true,
+            customerId: true,
+            sellername: true,
+            created_at: true,
+            turnoverinvoice_lines: {
+              id: true,
+              product_name: true,
+              quantity: true,
+              totalamount: true,
+            },
+            turnoverinvoice_detail: {
+              buyerdetails: true,
+              distributordetails: true,
+            },
+          },
+          turnoverinvoice_aggregate: {
+            __args: {
+              ...(whereClause && { where: whereClause }),
+            },
+            aggregate: {
+              count: true,
+            },
+          },
+        },
+      });
+    },
+    [workspaceId, pageNo, pageSize, buildWhereClause, getTurnoverInvoices]
+  );
+
+  // Fetch invoices on mount and when dependencies change
+  useEffect(() => {
+    fetchPendingInvoices();
+  }, [workspaceId, pageNo, pageSize]);
+
+  // Re-fetch when filters change
+  useEffect(() => {
+    fetchPendingInvoices(true);
+  }, [appliedFilters]);
+
   const handleKeyEnter = () => {
-    setAppliedSearch(searchText.trim());
     setPageNo(1);
   };
 
   const onClearSearch = () => {
-    setAppliedSearch('');
-    setPageNo(1);
+    fetchPendingInvoices(true);
   };
 
   useEffect(() => {
@@ -174,7 +311,6 @@ export const useTurnoverPendingInvoices = () => {
     startRecord,
     endRecord,
     navigate,
-    isSearchEntered: Boolean(appliedSearch),
     dateSelectionRange,
     setDateSelectionRange,
     openCalender,
