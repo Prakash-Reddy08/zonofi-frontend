@@ -15,7 +15,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
-import { getPhoneMaxLength } from '@zonofi/common';
+import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
@@ -74,6 +74,8 @@ export const useCustomerContactDrawer = ({
       error: false,
       message: 'Display Name is required',
       helperText: 'Shown across lists, invoices, and WhatsApp.',
+      inputVariant: 'default',
+      inputType: 'string',
     },
     {
       label: 'Profile Name',
@@ -82,6 +84,8 @@ export const useCustomerContactDrawer = ({
       error: false,
       message: 'Profile Name is required',
       helperText: 'Internal label for search and tagging.',
+      inputVariant: 'default',
+      inputType: 'string',
     },
     {
       label: 'Mobile Number',
@@ -90,6 +94,8 @@ export const useCustomerContactDrawer = ({
       error: false,
       message: 'Mobile Number is required',
       helperText: '',
+      inputVariant: 'phone',
+      inputType: 'number',
     },
     {
       label: 'Email ID',
@@ -98,6 +104,8 @@ export const useCustomerContactDrawer = ({
       error: false,
       message: 'Email is required',
       helperText: '',
+      inputVariant: 'default',
+      inputType: 'string',
     },
   ];
 
@@ -250,7 +258,7 @@ export const useCustomerContactDrawer = ({
         id: activeId ? activeId : uuidv4(),
         displayName: inputFields[0]?.value ?? '',
         profileName: inputFields[1]?.value ?? '',
-        mobile: `${i18nService.getCurrentDialCode()}${inputFields[2]?.value ?? ''}`,
+        mobile: inputFields[2]?.value ?? '',
         email: inputFields[3]?.value ?? '',
         communicationPreferences,
         isPlatForm: false,
