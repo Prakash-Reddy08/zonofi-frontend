@@ -103,9 +103,13 @@ export const Campaign: React.FC<CampaignProps> = ({
   const token = useAppSelector(getToken);
   const refreshToken = useAppSelector(getRefreshToken);
 
-  const iframeUrl = `https://botbuilder${
-    getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-  }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`;
+  const iframeUrl = campaignData?.isBotEdit
+    ? `https://botbuilder${
+        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+      }.zotok.ai/typebots/${campaignData?.botLibraryId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}`
+    : `https://botbuilder${
+        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+      }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`;
 
   const renderCustomerList = () => (
     <CustomersList

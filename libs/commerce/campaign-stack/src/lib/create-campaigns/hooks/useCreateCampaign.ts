@@ -143,6 +143,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     handleKeyEnter,
     isNoRecords,
     getTemplates,
+    botLibraryData,
   } = useTemplates(actionType);
 
   const cancelUpload = () => {
@@ -1445,5 +1446,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     warningModalTemplate,
     setWarningModalTemplate,
     isJourneyFlow: journeyId && !_.isEmpty(journeyId) ? true : false,
+    botLibraryData,
   };
 };
