@@ -687,6 +687,116 @@ export interface ListMessageBotsResponse {
     take: number;
   };
 }
+export interface CloneMessageBotsResponse {
+  message: string;
+  bot: {
+    id: string;
+    version: string;
+    createdAt: string;
+    updatedAt: string;
+    icon: string;
+    name: string;
+    description: string | null;
+    folderId: string | null;
+
+    groups: {
+      id: string;
+      title: string;
+      blocks: {
+        id: string;
+        type: string;
+        options: {
+          action?: string;
+          variableId?: string;
+        };
+        outgoingEdgeId?: string;
+      }[];
+      graphCoordinates: {
+        x: number;
+        y: number;
+      };
+    }[];
+
+    events: {
+      id: string;
+      type: string;
+      outgoingEdgeId: string;
+      graphCoordinates: {
+        x: number;
+        y: number;
+      };
+    }[];
+
+    variables: {
+      id: string;
+      name: string;
+      isSessionVariable?: boolean;
+    }[];
+
+    edges: {
+      id: string;
+      to: {
+        groupId: string;
+      };
+      from: {
+        eventId?: string;
+        blockId?: string;
+      };
+    }[];
+
+    tags: string[];
+
+    theme: Record<string, unknown>;
+    selectedThemeTemplateId: string | null;
+
+    settings: {
+      general: {
+        isBrandingEnabled: boolean;
+      };
+      errorMessageBlock: {
+        id: string;
+        type: string;
+        options: {
+          message: {
+            text: {
+              body: {
+                en: string;
+                hi: string;
+              };
+              preview_url: boolean;
+            };
+            type: string;
+          };
+          endSession: boolean;
+          shouldSkip: boolean;
+          dynamicTemplate: boolean;
+          retryMessageContent: {
+            en: string;
+            hi: string;
+          };
+        };
+      };
+    };
+
+    publicId: string | null;
+    customDomain: string | null;
+    workspaceId: string;
+
+    resultsTablePreferences: unknown | null;
+
+    isArchived: boolean;
+    isClosed: boolean;
+    isPlatForm: boolean;
+
+    whatsAppCredentialsId: string | null;
+    riskLevel: string | null;
+    intent: string | null;
+    code: string | null;
+
+    userType: string;
+  };
+  additionalSettingsCopied: number;
+}
 
 export interface ListMessageBotsData {
   id: string;

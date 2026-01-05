@@ -125,7 +125,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     setOpenAddProductDrawer,
     primaryButtonStatus,
     isSaveDisabled,
-    fetchBotById,
+    cloneBotAPI,
   } = useFooter({
     currentStep,
     campaignData,
@@ -399,7 +399,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         );
                     } else if (currentStep === 'Templates') {
                       if (isJourneyFlow) {
-                        fetchBotById(campaignData?.botLibraryId ?? '');
+                        cloneBotAPI(campaignData?.botLibraryId ?? '');
                         onButtonClick();
                         onChange('botEnable', true);
                         onClickPublish(false);
