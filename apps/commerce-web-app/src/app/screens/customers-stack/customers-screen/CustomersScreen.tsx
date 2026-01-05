@@ -326,7 +326,7 @@ const Customers: React.FC = () => {
     getPreferences();
   }, []);
   useEffect(() => {
-    if (!isOpenDrawer?.open) {
+    if (!isOpenDrawer?.open && !isCustomerDetailsDrawerOpen) {
       dispatch(clearCustomerContacts());
     }
   }, [isOpenDrawer]);

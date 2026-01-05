@@ -298,7 +298,7 @@ export const useCustomerContactDrawer = ({
       hasProcessedResponse.current = false;
       toast.error('Mobile number already exists.');
     }
-  }, [findCustomerContactResponse?.data]);
+  }, [findCustomerContactResponse]);
 
   const validationRules: Record<
     string,
@@ -386,7 +386,7 @@ export const useCustomerContactDrawer = ({
     if (hasError) return;
     findCustomerContact({
       params: {
-        phone: `${i18nService.getCurrentDialCode()}${updatedFields[2]?.value ?? ''}`,
+        phone: `${updatedFields[2]?.value ?? ''}`,
         workspaceId: workspaceId,
         sellerWorkspaceId: workspaceId,
         ...(activeId ? { contactId: activeId } : {}),
