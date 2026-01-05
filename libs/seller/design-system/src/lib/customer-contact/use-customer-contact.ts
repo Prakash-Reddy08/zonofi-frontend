@@ -1,3 +1,4 @@
+import { i18nService } from '@zonofi/i18n';
 import {
   dispatch,
   getCustomerContactData,
@@ -30,6 +31,8 @@ export const useCustomerContact = () => {
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const dialCode = i18nService.getCurrentDialCode();
+
   const deleteContact = async (id: string, isNew: boolean) => {
     if (!isNew) {
       contactIdRef.current = id;
@@ -56,5 +59,6 @@ export const useCustomerContact = () => {
     deleteContact,
     showDeletePopup,
     setShowDeletePopup,
+    dialCode,
   };
 };
