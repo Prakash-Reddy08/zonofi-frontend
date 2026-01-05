@@ -206,7 +206,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                       : ''
                   }`}
                   onClick={() => {
-                    onChange && onChange('isBotEdit', false);
+                    onChange && onChange('isBotEdit', true);
                     onChange && onChange('botLibraryId', card.id);
                   }}
                 >
