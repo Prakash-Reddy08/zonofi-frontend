@@ -42,7 +42,11 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
       onClose={onClose}
       anchor="right"
       PaperProps={{
-        sx: { width: '35%', overflowX: 'hidden', zIndex: 999999999 },
+        sx: {
+          width: module === 'comms' ? '28%' : '35%',
+          overflowX: 'hidden',
+          zIndex: 999999999,
+        },
       }}
     >
       <div className="customer-contact-drawer">
@@ -83,7 +87,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
               </span>
             </div>
             {module === 'comms' && (
-              <div>
+              <div style={{ width: '100%' }}>
                 <ZoSelect
                   title="To which customer would you like to tag this contact?"
                   value={customerSelection.name}
@@ -100,6 +104,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                   options={options.map((category) => ({
                     label: category.title,
                     value: category.title,
+                    subValue: category.mobile,
                   }))}
                   isSearch={true}
                   callBackSearch={(e) => {

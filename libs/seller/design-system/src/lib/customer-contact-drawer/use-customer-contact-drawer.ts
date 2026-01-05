@@ -60,8 +60,12 @@ export const useCustomerContactDrawer = ({
 
   const [addCustomerContact, addCustomerContactResponse] =
     useCreateCustomerContactMutation();
+  //findCustomerContactResponse  calling twice so using ref handle it
   const hasProcessedResponse = useRef(false);
+
   const [searchText, setSearchText] = useState<string>('');
+
+  //inital inputFiledState
   const inputFiledsList = [
     {
       label: 'Display Name',
@@ -97,6 +101,7 @@ export const useCustomerContactDrawer = ({
     },
   ];
 
+  //initalCommunicationState
   const communicationTagList = [
     {
       text: 'Order',
@@ -129,11 +134,14 @@ export const useCustomerContactDrawer = ({
   const [options, setOptions] = useState<customersOptions[]>([]);
 
   useEffect(() => {
+    //if drawer is add new contact
     if (open?.status === 'new') {
       setInputFields(inputFiledsList);
       setCommunicationTags(communicationTagList);
       return;
     }
+
+    //else drawer from edit contact
 
     // ✅ Update input fields
     const updatedInputFields = inputFiledsList.map((field) => {
@@ -181,6 +189,7 @@ export const useCustomerContactDrawer = ({
     setCommunicationTags((prev) => [...updatedCommunicationTags]);
   }, [open]);
 
+  //Thread add contact (search for customers invite - useEffect)
   useEffect(() => {
     const handler = setTimeout(() => {
       const payloadObj = {
@@ -195,13 +204,15 @@ export const useCustomerContactDrawer = ({
     }, 500); // debounce delay (ms)
 
     return () => {
-      clearTimeout(handler); // cleanup on every searchText change
+      clearTimeout(handler);
     };
   }, [searchText]);
+
   useEffect(() => {
     hasProcessedResponse.current = false;
   }, [open.isOpen]);
 
+  //Thread customer search useEffect
   useEffect(() => {
     if (customerSearchListRes?.isSuccess) {
       const customersList = customerSearchListRes?.data?.customers?.map(
@@ -222,6 +233,8 @@ export const useCustomerContactDrawer = ({
     if (addCustomerContactResponse?.isSuccess) {
       toast.success('Added Successfully');
       onClose();
+    } else if (addCustomerContactResponse?.isError) {
+      toast.error('Failed to add as contact');
     }
   }, [addCustomerContactResponse]);
 
