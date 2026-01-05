@@ -28,7 +28,7 @@
           letter-spacing: 0px;
         }
         &-nav {
-          color: #8C8C8C;
+          color: #8c8c8c;
           font-size: 12px;
           line-height: 16px;
           letter-spacing: 0px;
@@ -53,6 +53,8 @@
     flex: 1 0 0;
     align-self: stretch;
     background-color: #ecf2f7;
+    overflow-y: auto;
+    padding-bottom: 85px;
     &-details {
       display: flex;
       padding: 16px;
@@ -167,8 +169,8 @@
 
         /* middle children → margin-top & margin-bottom */
         &-each:not(:first-child):not(:last-child) {
-           padding-top: 12px;
-           padding-bottom: 12px;
+          padding-top: 12px;
+          padding-bottom: 12px;
           border-bottom: 1px solid #d9d9d9;
         }
 

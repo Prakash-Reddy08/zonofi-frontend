@@ -122,12 +122,8 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                 >
                   <ZoInputText
                     name={each?.label}
-                    inputVariant={
-                      each?.label === 'Mobile Number' ? 'phone' : 'default'
-                    }
-                    inputType={
-                      each?.label === 'Mobile Number' ? 'number' : 'string'
-                    }
+                    inputVariant={each?.inputVariant}
+                    inputType={each?.inputType}
                     value={each?.value}
                     title={each?.label}
                     error={each?.error}
@@ -146,10 +142,14 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                     showIcon={true}
                     inputFieldProps={{
                       name: 'Name',
-                      value: each.value,
-                      onChange: (e) => {
-                        handleChange(index, e?.target?.value);
-                      },
+                      ...(each?.inputVariant !== 'phone'
+                        ? {
+                            value: each.value,
+                            onChange: (e) => {
+                              handleChange(index, e?.target?.value);
+                            },
+                          }
+                        : {}),
                       style: {
                         width: '48%',
                       },
@@ -163,7 +163,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                       lineHeight: '20px',
                       fontFamily: 'Segoe-UI-VF',
                     }}
-                    onBlur={() => {}}
+                    onBlur={(value) => {
+                      handleChange(index, value);
+                    }}
                   />
                 </div>
               ))}
