@@ -70,7 +70,7 @@ export type TurnoverSchemeDetailsDrawerData = {
   summary: TurnoverSchemeDetailsDrawerSummary;
   rules: TurnoverSchemeDetailsDrawerRules;
   slabs: TurnoverSchemeDetailsDrawerSlab[];
-  fileUrls?: string[];
+  fileNames?: string[];
   isLoading?: boolean;
 };
 
@@ -325,12 +325,12 @@ const transformToDrawerData = (
       rewardTitle: `Reward: ${slab.reward || ''}`,
     })) || [];
 
-  // Parse fileUrl - it can be a comma-separated string of URLs
-  const fileUrls: string[] = scheme.fileUrl
-    ? scheme.fileUrl
+  // Parse fileName - it can be a comma-separated string of file names
+  const fileNames: string[] = scheme.fileName
+    ? scheme.fileName
         .split(',')
-        .map((url) => url.trim())
-        .filter((url) => url.length > 0)
+        .map((name) => name.trim())
+        .filter((name) => name.length > 0)
     : [];
 
   return {
@@ -348,7 +348,7 @@ const transformToDrawerData = (
       segmentGroups
     ),
     slabs,
-    fileUrls,
+    fileNames,
   };
 };
 
