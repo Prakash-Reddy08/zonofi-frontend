@@ -53,7 +53,7 @@ export const PaymentEditScreenContent: React.FC<
   setUploadedMedia,
   onSelectInvoices,
 }) => {
-  const { paymentId } = useParams();
+  const { paymentId = '', customerId = '' } = useParams();
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
 
   const {
@@ -184,7 +184,7 @@ export const PaymentEditScreenContent: React.FC<
       </div>
       <div className="payment-save-button-view">
         <CommonButton
-          text={paymentId ? 'Save' : 'Collect Payment'}
+          text={paymentId || customerId ? 'Save' : 'Collect Payment'}
           onPress={onSavePayment}
           loading={saveLoader}
           spinnerColor={'white'}

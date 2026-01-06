@@ -34,7 +34,7 @@ import { camelCase, startCase } from 'lodash';
 import { RupeeInputField } from '../../components';
 import { QuantityEditorCard } from '../quantity-editor';
 
-interface ProductLineCardProps {
+interface OrderLineCardProps {
   lineItem: POLine;
   handleUpdate: (updatedLine: POLine, type: OrderProductUpdateType) => void;
   onRemovePress?: (lineItem: POLine) => void;
@@ -56,7 +56,7 @@ interface ProductLineCardProps {
   selectedLineUOM?: Record<string, UOM[]>;
 }
 
-export const ProductLineCard: React.FC<ProductLineCardProps> = ({
+export const OrderLineCard: React.FC<OrderLineCardProps> = ({
   lineItem,
   handleUpdate,
   onRemovePress,
@@ -192,30 +192,6 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
       className="order-details-product-line-card-container"
     >
       <div className="order-details-product-line-card">
-        {showImageViaConfig && (
-          <div
-            className={
-              lineItem.productVariant?.assetUrl
-                ? 'order-details-image'
-                : 'order-details-image placeholder-background'
-            }
-          >
-            <img
-              className={
-                lineItem.productVariant?.assetUrl
-                  ? 'order-image'
-                  : 'order-image placeholder-image'
-              }
-              src={
-                lineItem.productVariant?.assetUrl
-                  ? lineItem.productVariant?.assetUrl
-                  : SVGS.EmptyProduct
-              }
-              alt=""
-            />
-          </div>
-        )}
-
         <div className="order-details-product-info">
           <div className="order-details-product-info-container">
             <div className="order-details-product-info-header">
@@ -228,14 +204,6 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   ? lineItem.productVariant?.translations?.[0]?.name
                   : 'Unmapped'}
               </span>
-
-              {canEditLine && (
-                <div className="order-details-product-info-right">
-                  <TouchableOpacity className="order-details-product-info-right-replace">
-                    <img src={SVGS.DiscountIcon} width={24} height={24} />
-                  </TouchableOpacity>
-                </div>
-              )}
             </div>
             {!lineItem?.productVariantId && (
               <span className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
@@ -247,31 +215,6 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
               {lineItem?.promotionNames?.length > 0 && (
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
-
-              {canEditLine &&
-                !lineItem?.lineDiscount?.discount &&
-                lineItem?.productVariantId && (
-                  <AddDiscount
-                    showDot={
-                      lineItem?.promotionNames?.filter(
-                        (name) => name !== 'Inline Discount'
-                      )?.length > 0
-                    }
-                    onPress={() =>
-                      onAddingLineDiscount?.(
-                        {
-                          productVariantId: lineItem?.productVariantId,
-                          price: Number(lineItem?.unitPrice),
-                          newQty: inputState.quantity,
-                          quantity: Number(lineItem?.quantity),
-                          title:
-                            lineItem.productVariant?.translations?.[0]?.name,
-                        },
-                        'item'
-                      )
-                    }
-                  />
-                )}
             </div>
             {lineItem?.lineDiscount?.discount && (
               <div className="order-details-discount-card">
@@ -359,27 +302,46 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
         </div>
       </div>
       <div className="order-details-product-line-card-actions font-semibold">
-        <TouchableOpacity
-          className="order-details-product-line-card-actions-replace"
-          onPress={() =>
-            onReplacePress?.(
-              lineItem,
-              lineItem?.productVariantId
-                ? ProductCardVariant.ORDER_REPLACE
-                : ProductCardVariant.ORDER_MAP
-            )
-          }
-        >
-          <img src={SVGS.ReplaceBlueIcon} width={20} height={20} />
-          Replace
-        </TouchableOpacity>
+        <div className="order-details-product-line-card-actions-left">
+          <div
+            className="order-details-product-line-card-actions-replace"
+            onClick={() =>
+              onReplacePress?.(
+                lineItem,
+                lineItem?.productVariantId
+                  ? ProductCardVariant.ORDER_REPLACE
+                  : ProductCardVariant.ORDER_MAP
+              )
+            }
+          >
+            <img src={SVGS.ReplaceBlueIcon} width={20} height={20} />
+            Replace
+          </div>
+          {canEditLine && lineItem?.productVariantId && (
+            <AddDiscount
+              isEdit={!!lineItem?.lineDiscount?.discount}
+              onPress={() =>
+                onAddingLineDiscount?.(
+                  {
+                    productVariantId: lineItem?.productVariantId,
+                    price: Number(lineItem?.unitPrice),
+                    newQty: inputState.quantity,
+                    quantity: Number(lineItem?.quantity),
+                    title: lineItem.productVariant?.translations?.[0]?.name,
+                  },
+                  'item'
+                )
+              }
+            />
+          )}
+        </div>
         {lineItem?.productVariantId && (
           <TouchableOpacity
             className="order-details-product-line-card-actions-delete"
             onPress={() => onRemovePress?.(lineItem)}
           >
             <img src={SVGS.DeleteIcon} width={20} height={20} />
-            Delete
+            Remove
           </TouchableOpacity>
         )}
       </div>

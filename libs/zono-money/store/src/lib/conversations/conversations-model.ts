@@ -42,6 +42,7 @@ export interface ConversationData {
     registrationStatus: string;
     sessionId: string;
   };
+  customerLifeCyclePaths?: string[];
 }
 
 interface ConversationMetadata {

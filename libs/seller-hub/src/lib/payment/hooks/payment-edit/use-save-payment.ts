@@ -18,7 +18,7 @@ import {
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/zono-money-store';
-import { PaymentModeType } from '../../../constants';
+import { FIELD_OPS_ROUTES, PaymentModeType } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
 import { sanitizeValue, useCustomNavigate } from '../../../helper';
 import { isEmpty } from 'lodash';
@@ -35,7 +35,8 @@ const getPaymentModeKey = (value: string) => {
 
 interface UseSavePaymentProps {
   paymentDetails: PaymentDetailsMap;
-  paymentId: string | undefined;
+  paymentId?: string | undefined;
+  isOfflineUpdate?: boolean;
   paymentType: string;
   uploadedMedia: FileUploadOutput[];
   setSaveLoader: Dispatch<SetStateAction<boolean>>;
@@ -43,12 +44,13 @@ interface UseSavePaymentProps {
 
 export const useSavePayment = ({
   paymentDetails,
-  paymentId,
+  paymentId = '',
+  isOfflineUpdate,
   paymentType,
   uploadedMedia,
   setSaveLoader,
 }: UseSavePaymentProps) => {
-  const { onBack } = useCustomNavigate();
+  const { navigate, onBack } = useCustomNavigate();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
@@ -114,7 +116,12 @@ export const useSavePayment = ({
           selectedInvoices: selectedInvoiceItems,
         },
       });
-      onBack();
+      dispatch(clearSelectedItemsMap());
+      if (isOfflineUpdate) {
+        navigate(FIELD_OPS_ROUTES.SYNC);
+      } else {
+        onBack();
+      }
     }
   };
 

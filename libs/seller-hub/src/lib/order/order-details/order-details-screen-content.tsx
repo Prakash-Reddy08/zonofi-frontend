@@ -6,13 +6,14 @@ import {
   PoOrderDetailsResponse,
   ScreenOrientationType,
   UOM,
+  getAppType,
   getOrderStatus,
   getScreenOrientation,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import {
   CommonButton,
@@ -22,10 +23,14 @@ import {
 } from '../../components';
 import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { OrderInfoCard } from './order-info-card';
-import { OrderDiscountLevel, OrderStatusEnum } from '../../constants';
+import {
+  OrderDiscountLevel,
+  OrderStatusEnum,
+  SELLER_WEBAPP_ROUTES,
+} from '../../constants';
 import { useOrderDetailsApi, useOrderDetailsInfo } from '../hooks';
 import { PNGS, SVGS } from '../../assets';
-import { ProductLineCard } from '../order-line-card';
+import { OrderLineCard } from '../order-line-card';
 import { OrderNoteDisplay } from '../order-note';
 import { TouchableOpacity } from '../../common';
 import { DiscountModal } from '../discount-modal';
@@ -57,7 +62,9 @@ export const OrderDetailsScreenContent: React.FC<
   setSelectedLineId,
   selectedLineUOM,
 }) => {
+  const navigate = useNavigate();
   const { orderId } = useParams();
+  const appType = useAppSelector(getAppType);
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
   const orderStatus = useAppSelector(getOrderStatus);
@@ -77,6 +84,8 @@ export const OrderDetailsScreenContent: React.FC<
     onApplyDiscount,
     onReplacePress,
     isLoading,
+    onNotifyBuyer,
+    notifyBuyerApiResponse,
   } = useOrderDetailsApi({
     orderId: orderId,
     setOpenReplaceProductDrawer,
@@ -212,7 +221,7 @@ export const OrderDetailsScreenContent: React.FC<
                   {poDetailsData?.lines.map((lineItem, index) => {
                     setSelectedLineUOM?.(lineItem);
                     return (
-                      <ProductLineCard
+                      <OrderLineCard
                         key={`${lineItem.productVariantId}-${index}`}
                         lineItem={lineItem}
                         onRemovePress={onRemovePress}
@@ -305,32 +314,47 @@ export const OrderDetailsScreenContent: React.FC<
             )}
 
             {orderStatus === OrderStatusEnum.ADDING_ITEMS && (
-              <CommonButton
-                text="Place Order"
-                onPress={onPlaceOrder}
-                spinnerStyle="accept-button-view-spinner"
-                loading={checkoutApiResponse.isLoading}
-                spinnerColor={'white'}
-              />
+              <>
+                <CommonButton
+                  text="Ask Confirmation"
+                  onPress={onNotifyBuyer}
+                  spinnerColor={'white'}
+                  endIcon={<ArrowRight color="#ffffff" />}
+                  spinnerStyle="accept-button-view-spinner"
+                  loading={notifyBuyerApiResponse.isLoading}
+                  spinnerSize={20}
+                />
+                <CommonButton
+                  text="Checkout"
+                  buttonStyle="accept-button-view"
+                  onPress={onAcceptOrder}
+                  endIcon={<ArrowRight color="#ffffff" />}
+                  spinnerStyle="accept-button-view-spinner"
+                  spinnerColor={'white'}
+                  spinnerSize={20}
+                  loading={checkoutApiResponse.isLoading}
+                />
+              </>
             )}
-            {/*{orderStatus === OrderStatusEnum.APPROVED && (
-              <CommonButton
-                text="Upload Invoice"
-                onPress={() => {
-                  //   navigate(
-                  //     `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
-                  //       poDetailsData?.pofileId
-                  //     }?customerName=${
-                  //       poDetailsData?.customerName || 'N/A'
-                  //     }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
-                  //       poDetailsData?.customerId
-                  //     }&refOrderNo=${
-                  //       poDetailsData?.refOrderNumber
-                  //     }&orderNumId=${orderNumId}`
-                  //   );
-                }}
-              />
-            )}*/}
+            {appType === APP_TYPE.SELLER_HUB &&
+              orderStatus === OrderStatusEnum.APPROVED && (
+                <CommonButton
+                  text="Upload Invoice"
+                  onPress={() => {
+                    navigate(
+                      `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
+                        poDetailsData?.pofileId
+                      }?customerName=${
+                        poDetailsData?.customerName || 'N/A'
+                      }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
+                        poDetailsData?.customerId
+                      }&refOrderNo=${
+                        poDetailsData?.refOrderNumber
+                      }&orderNumId=${orderNumId}`
+                    );
+                  }}
+                />
+              )}
           </div>
         </div>
       )}

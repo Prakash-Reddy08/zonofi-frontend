@@ -1,41 +1,43 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  clearOfflinePaymentDetails,
   dispatch,
   FileUploadOutput,
   getOfflinePaymentDetails,
+  updateEditPaymentDetails,
+  updatePaymentCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../layout';
 import {
   ActionListView,
   BottomModal,
+  FIELD_OPS_ROUTES,
   mapOfflinePaymentDetails,
   NetworkStatus,
   PaymentDetailsCard,
   PaymentInvoiceCard,
   PaymentMediaCard,
   SVGS,
+  TouchableOpacity,
 } from '@zonofi/seller-hub';
 import './offline-payment-details.scss';
 import { isEmpty } from 'lodash';
+import Popup from 'reactjs-popup';
+import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
+import { useNavigate } from 'react-router-dom';
 
 export const OfflinePaymentDetailsScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [isThreeDotPress, setIsThreeDotPress] = useState(false);
   const [showImage, setShowImage] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<FileUploadOutput>();
 
   const paymentDetails = useAppSelector(getOfflinePaymentDetails);
+
   const paymentDetailsList = useMemo(
     () => mapOfflinePaymentDetails(paymentDetails?.data),
     [paymentDetails?.data]
   );
-
-  useEffect(() => {
-    return () => {
-      dispatch(clearOfflinePaymentDetails());
-    };
-  }, []);
 
   const mediaAction = [
     {
@@ -46,6 +48,32 @@ export const OfflinePaymentDetailsScreen: React.FC = () => {
     },
   ];
 
+  const toolTipAction = useMemo(
+    () => [
+      {
+        icon: SVGS.PencilIcon,
+        text: 'Edit',
+        onPress: () => {
+          const paymentInfo = {
+            paymentDetails: paymentDetailsList,
+            paymentMedia: paymentDetails?.media,
+            paymentInvoice: paymentDetails?.selectedInvoices,
+          };
+          dispatch(updateEditPaymentDetails(paymentInfo));
+          dispatch(
+            updatePaymentCustomerInfo({
+              inviteId: paymentDetails?.data?.inviteId,
+            })
+          );
+          navigate(
+            `${FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT}/${paymentDetails?.data?.inviteId}`
+          );
+        },
+      },
+    ],
+    []
+  );
+
   return (
     <>
       <ScreenWrapper
@@ -55,6 +83,36 @@ export const OfflinePaymentDetailsScreen: React.FC = () => {
             {
               icon: <NetworkStatus />,
               allowCustomStyle: true,
+            },
+            {
+              icon: (
+                <Popup
+                  trigger={
+                    <div className="popup-trigger">
+                      <ThreeDot color="#ffffff" />
+                    </div>
+                  }
+                  position="bottom right"
+                  closeOnDocumentClick
+                  nested
+                  arrow={false}
+                >
+                  <div className="tool-tip-view">
+                    {toolTipAction.map((item, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        className="tool-tip-view--content"
+                        onPress={item.onPress}
+                      >
+                        <img src={item.icon} alt="" />
+                        <span className="tool-tip-view--text font-semiBold">
+                          {item.text}
+                        </span>
+                      </TouchableOpacity>
+                    ))}
+                  </div>
+                </Popup>
+              ),
             },
           ],
         }}

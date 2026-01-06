@@ -325,11 +325,11 @@ export const useTurnoverPendingInvoices = (
   };
 
   // Re-fetch when search text changes
-  useEffect(() => {
-    if (searchText) {
-      fetchPendingInvoices(true);
-    }
-  }, [searchText]);
+  // useEffect(() => {
+  //   if (searchText) {
+  //     fetchPendingInvoices(true);
+  //   }
+  // }, [searchText]);
 
   const onSelectPageSize = (size: number) => {
     setPageSize(size);
@@ -389,7 +389,7 @@ export const useTurnoverPendingInvoices = (
           invoiceDate: inv.invoice_date
             ? moment(inv.invoice_date).format('DD/MM/YYYY')
             : '-',
-          submittedByName: inv.sellername || inv.submittedby,
+          submittedByName: inv.submittedby || inv.sellername,
           submittedOn: inv.created_at
             ? moment(inv.created_at).format('DD/MM/YY')
             : '-',
