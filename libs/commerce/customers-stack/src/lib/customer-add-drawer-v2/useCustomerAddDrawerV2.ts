@@ -25,6 +25,8 @@ import {
   updateTourProgress,
   useUpdateGroupMembersMutation,
   CustomerSearchCFA,
+  getCustomerContactData,
+  addAllCustomerContacts,
 } from '@zonofi/seller-rtk-store';
 import {
   AttributeOptionValue,
@@ -89,6 +91,7 @@ export const useCustomerAddDrawerV2 = ({
     show: false,
     message: '',
   });
+  const getCustomersContactData = useAppSelector(getCustomerContactData);
 
   // Add form state at drawer level
   const [formData, setFormData] = useState<CompleteCustomerFormData>({
@@ -574,6 +577,17 @@ export const useCustomerAddDrawerV2 = ({
         }
       }
 
+      const contactsDetails = getCustomersContactData?.map((each) => {
+        return {
+          ...(!each?.new ? { id: each?.id } : {}),
+          email: each?.email,
+          mobile: each?.mobile,
+          displayName: each?.displayName,
+          profileName: each?.profileName,
+          communicationPreferences: each?.communicationPreferences,
+        };
+      });
+
       let newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId || '',
         phone: processedPhone,
@@ -635,6 +649,7 @@ export const useCustomerAddDrawerV2 = ({
         ...(filterCFAData &&
           filterCFAData.length > 0 && { cfa: filterCFAData }),
         customAttributes: customAttributes,
+        contacts: contactsDetails,
       };
 
       newCustomer = cleanObject(newCustomer);
@@ -859,6 +874,20 @@ export const useCustomerAddDrawerV2 = ({
           }
         });
       });
+
+      const customerContactList = customerDetailsResponse?.contacts
+        .filter((item) => customerDetailsResponse?.telephone !== item?.mobile)
+        .map((item) => ({
+          id: item.id,
+          email: item.email,
+          mobile: item.mobile,
+          displayName: item.displayName,
+          profileName: item.profileName,
+          communicationPreferences: item.communicationPreferences ?? [],
+          isPlatForm: false,
+          new: false,
+        }));
+      dispatch(addAllCustomerContacts(customerContactList));
 
       setFormData({
         ...formData,

@@ -53,7 +53,7 @@ export const ShortCutKeyBoardBanner: FC = () => {
           >
             <ChatSVGS.tabIcon />
           </span>
-          <b className="primary-font-regular">Shift</b> to previous
+          <b className="primary-font-regular">Tab</b> to previous
         </span>
 
         {/* Arrow keys */}

@@ -1,0 +1,439 @@
+import {
+  getSearchKey,
+  useAppSelector,
+  getWorkspaceId,
+  getAppliedFilters,
+  ListInputItemOptions,
+  getSelectedFilterIds,
+  dispatch,
+  addListInputItems,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
+
+export type TurnOverInvoiceStatus = 'Pending' | 'Approved' | 'Rejected';
+
+export type TurnOverInvoiceValidationStatus =
+  | 'Parsing the invoice'
+  | 'Parsing Failed'
+  | 'Distributor Not Found'
+  | 'Buyer Not Found'
+  | 'Invoice Data Incomplete'
+  | 'Duplicate Invoice'
+  | 'Products Unmapped'
+  | 'Partially Mapped'
+  | 'Successful';
+
+// Map GraphQL enum values to display names
+const VALIDATION_STATUS_MAP: Record<string, TurnOverInvoiceValidationStatus> = {
+  PARSING_FAILED: 'Parsing Failed',
+  DISTRIBUTOR_NOT_FOUND: 'Distributor Not Found',
+  BUYER_NOT_FOUND: 'Buyer Not Found',
+  INCOMPLETE_DATA: 'Invoice Data Incomplete',
+  UNMAPPED_PRODUCT: 'Products Unmapped',
+  PARTIALLY_MAPPED: 'Partially Mapped',
+  SUCCESSFUL: 'Successful',
+};
+
+// Reverse map for filtering
+const VALIDATION_STATUS_REVERSE_MAP: Record<
+  TurnOverInvoiceValidationStatus,
+  string
+> = {
+  'Parsing the invoice': '', // This might not be in enum, handle separately
+  'Parsing Failed': 'PARSING_FAILED',
+  'Distributor Not Found': 'DISTRIBUTOR_NOT_FOUND',
+  'Buyer Not Found': 'BUYER_NOT_FOUND',
+  'Invoice Data Incomplete': 'INCOMPLETE_DATA',
+  'Duplicate Invoice': '', // This might be a status value, not validation status
+  'Products Unmapped': 'UNMAPPED_PRODUCT',
+  'Partially Mapped': 'PARTIALLY_MAPPED',
+  Successful: 'SUCCESSFUL',
+};
+
+export type TurnOverPendingInvoiceListItem = {
+  id: string;
+  invoiceNumber: string;
+  invoiceDate: string;
+  submittedByName: string;
+  submittedOn: string;
+  status: TurnOverInvoiceStatus;
+  validationStatus: TurnOverInvoiceValidationStatus | null;
+  distributorName: string;
+  distributorContactName: string;
+  buyerName: string;
+  invoiceSkus: number;
+  invoiceAmount: number;
+};
+
+// Status filter options (only Pending/Approved/Rejected)
+const INVOICE_STATUS_OPTIONS: TurnOverInvoiceStatus[] = [
+  'Pending',
+  'Approved',
+  'Rejected',
+];
+
+// Validation status filter options
+const VALIDATION_STATUS_OPTIONS: TurnOverInvoiceValidationStatus[] = [
+  'Parsing the invoice',
+  'Parsing Failed',
+  'Distributor Not Found',
+  'Buyer Not Found',
+  'Invoice Data Incomplete',
+  'Duplicate Invoice',
+  'Products Unmapped',
+  'Partially Mapped',
+  'Successful',
+];
+
+interface UseTurnoverInvoicesOptions {
+  statusFilter?: TurnOverInvoiceStatus[]; // If provided, filter by these statuses
+}
+
+export const useTurnoverPendingInvoices = (
+  options?: UseTurnoverInvoicesOptions
+) => {
+  // CustomHeader uses a shared search key; we "apply" it on Enter.
+  const searchText = useAppSelector(getSearchKey) || '';
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const navigate = useNavigate();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getTurnoverInvoices, getTurnoverInvoicesResponse] =
+    useLazyGetTurnoverInvoicesQuery();
+
+  const defaultInitialDates = {
+    startDate: new Date(moment().subtract(7, 'days').format()),
+    endDate: new Date(moment().format()),
+  };
+
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState(defaultInitialDates);
+  const [openCalender, setOpenCalender] = useState(false);
+
+  // Initialize status filter options (always use Pending/Approved/Rejected, not Locked/Unlocked)
+  useEffect(() => {
+    const statusInputItems = INVOICE_STATUS_OPTIONS.map((status) => ({
+      id: status,
+      value: status,
+      selected: false,
+    }));
+
+    // Always initialize with correct options to override any previous Locked/Unlocked values
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.turnoverInvoiceStatus,
+        inputItems: statusInputItems,
+      })
+    );
+  }, []);
+
+  // Initialize validation status filter options
+  useEffect(() => {
+    const validationStatusInputItems = VALIDATION_STATUS_OPTIONS.map(
+      (status) => ({
+        id: status,
+        value: status,
+        selected: false,
+      })
+    );
+
+    dispatch(
+      addListInputItems({
+        key: ListInputItemOptions.turnoverInvoiceValidationStatus,
+        inputItems: validationStatusInputItems,
+      })
+    );
+  }, []);
+
+  // Get selected status filters
+  const getSelectedStatusFilter = useCallback(() => {
+    return getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverInvoiceStatus
+    );
+  }, [appliedFilters]);
+
+  // Get selected validation status filters
+  const getSelectedValidationStatusFilter = useCallback(() => {
+    return getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverInvoiceValidationStatus
+    );
+  }, [appliedFilters]);
+
+  // Build GraphQL where clause based on filters
+  const buildWhereClause = useCallback(() => {
+    const where: Record<string, any> = {};
+
+    // Add status filter from options (e.g., only 'Pending' for pending invoices)
+    if (options?.statusFilter && options.statusFilter.length > 0) {
+      where.status = { _in: options.statusFilter };
+    }
+
+    // Add search filter
+    if (searchText && searchText.trim()) {
+      const searchCondition = {
+        _or: [
+          { invoice_number: { _ilike: `%${searchText.trim()}%` } },
+          { submittedby: { _ilike: `%${searchText.trim()}%` } },
+          { buyername: { _ilike: `%${searchText.trim()}%` } },
+        ],
+      };
+
+      if (where.status) {
+        where._and = [where.status, searchCondition];
+        delete where.status;
+      } else {
+        Object.assign(where, searchCondition);
+      }
+    }
+
+    // Add status filter from UI
+    const selectedStatus = getSelectedStatusFilter();
+    if (selectedStatus.length > 0) {
+      const statusCondition = { status: { _in: selectedStatus } };
+
+      if (where._and) {
+        where._and.push(statusCondition);
+      } else if (where.status) {
+        // Merge with existing status filter
+        const existingStatuses = Array.isArray(where.status._in)
+          ? where.status._in
+          : [];
+        where.status._in = [
+          ...new Set([...existingStatuses, ...selectedStatus]),
+        ];
+      } else if (where._or) {
+        where._and = [{ _or: where._or }, statusCondition];
+        delete where._or;
+      } else {
+        where.status = { _in: selectedStatus };
+      }
+    }
+
+    // Add validation status filter from UI
+    const selectedValidationStatus = getSelectedValidationStatusFilter();
+    if (selectedValidationStatus.length > 0) {
+      // Map display names to enum values
+      const enumValues = selectedValidationStatus
+        .map(
+          (status) =>
+            VALIDATION_STATUS_REVERSE_MAP[
+              status as TurnOverInvoiceValidationStatus
+            ]
+        )
+        .filter((val) => val !== '');
+
+      if (enumValues.length > 0) {
+        const validationCondition = { validationStatus: { _in: enumValues } };
+
+        if (where._and) {
+          where._and.push(validationCondition);
+        } else if (where._or) {
+          where._and = [{ _or: where._or }, validationCondition];
+          delete where._or;
+        } else {
+          Object.assign(where, validationCondition);
+        }
+      }
+    }
+
+    return Object.keys(where).length > 0 ? where : undefined;
+  }, [
+    searchText,
+    getSelectedStatusFilter,
+    getSelectedValidationStatusFilter,
+    options,
+  ]);
+
+  // Fetch pending invoices with filters
+  const fetchPendingInvoices = useCallback(
+    (resetPage = false) => {
+      if (!workspaceId) return;
+
+      const currentPage = resetPage ? 1 : pageNo;
+      if (resetPage) {
+        setPageNo(1);
+      }
+
+      const offset = (currentPage - 1) * pageSize;
+      const whereClause = buildWhereClause();
+
+      getTurnoverInvoices({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          turnoverinvoice: {
+            __args: {
+              ...(whereClause && { where: whereClause }),
+              order_by: [{ created_at: 'desc' }],
+              limit: pageSize,
+              offset: offset,
+            },
+            id: true,
+            invoice_number: true,
+            invoice_amount: true,
+            invoice_date: true,
+            submittedby: true,
+            status: true,
+            validationStatus: true,
+            buyername: true,
+            customerId: true,
+            sellername: true,
+            created_at: true,
+            updated_at: true,
+            turnoverinvoice_lines_aggregate: {
+              aggregate: {
+                count: true,
+              },
+            },
+          },
+          turnoverinvoice_aggregate: {
+            __args: {
+              ...(whereClause && { where: whereClause }),
+            },
+            aggregate: {
+              count: true,
+            },
+          },
+        },
+      });
+    },
+    [workspaceId, pageNo, pageSize, buildWhereClause, getTurnoverInvoices]
+  );
+
+  // Fetch invoices on mount and when dependencies change
+  useEffect(() => {
+    fetchPendingInvoices();
+  }, [workspaceId, pageNo, pageSize]);
+
+  // Re-fetch when filters change
+  useEffect(() => {
+    fetchPendingInvoices(true);
+  }, [appliedFilters]);
+
+  const handleKeyEnter = () => {
+    fetchPendingInvoices(true);
+  };
+
+  const onClearSearch = () => {
+    fetchPendingInvoices(true);
+  };
+
+  // Re-fetch when search text changes
+  // useEffect(() => {
+  //   if (searchText) {
+  //     fetchPendingInvoices(true);
+  //   }
+  // }, [searchText]);
+
+  const onSelectPageSize = (size: number) => {
+    setPageSize(size);
+    setPageNo(1);
+  };
+
+  const invoices: TurnOverPendingInvoiceListItem[] = useMemo(() => {
+    return (getTurnoverInvoicesResponse?.data?.turnoverinvoice || []).map(
+      (inv) => {
+        const skuCount =
+          inv.turnoverinvoice_lines_aggregate?.aggregate?.count ?? 0;
+        const invoiceAmount =
+          typeof inv.invoice_amount === 'number'
+            ? inv.invoice_amount
+            : Number(inv.invoice_amount);
+
+        // Map validation status enum to display name
+        // Handle both enum values and direct string values
+        let validationStatusDisplay: TurnOverInvoiceValidationStatus | null =
+          null;
+        if (inv.validationStatus) {
+          if (VALIDATION_STATUS_MAP[inv.validationStatus]) {
+            validationStatusDisplay =
+              VALIDATION_STATUS_MAP[inv.validationStatus];
+          } else {
+            // If it's already a display name or an unmapped enum value, use it directly
+            const statusStr = inv.validationStatus as string;
+            if (
+              VALIDATION_STATUS_OPTIONS.includes(
+                statusStr as TurnOverInvoiceValidationStatus
+              )
+            ) {
+              validationStatusDisplay =
+                statusStr as TurnOverInvoiceValidationStatus;
+            } else {
+              // Try to convert enum-style to display name (e.g., "PARSING_FAILED" -> "Parsing Failed")
+              const normalized = statusStr
+                .toLowerCase()
+                .split('_')
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
+              if (
+                VALIDATION_STATUS_OPTIONS.includes(
+                  normalized as TurnOverInvoiceValidationStatus
+                )
+              ) {
+                validationStatusDisplay =
+                  normalized as TurnOverInvoiceValidationStatus;
+              }
+            }
+          }
+        }
+
+        return {
+          id: inv.id,
+          invoiceNumber: inv.invoice_number,
+          invoiceDate: inv.invoice_date
+            ? moment(inv.invoice_date).format('DD/MM/YYYY')
+            : '-',
+          submittedByName: inv.submittedby || inv.sellername,
+          submittedOn: inv.created_at
+            ? moment(inv.created_at).format('DD/MM/YY')
+            : '-',
+          status: (inv.status as TurnOverInvoiceStatus) || 'Pending',
+          validationStatus: validationStatusDisplay,
+          distributorName: inv.sellername,
+          distributorContactName: inv.submittedby,
+          buyerName: inv.buyername,
+          invoiceSkus: skuCount,
+          invoiceAmount: Number.isFinite(invoiceAmount) ? invoiceAmount : 0,
+        };
+      }
+    );
+  }, [getTurnoverInvoicesResponse]);
+
+  const totalCount =
+    getTurnoverInvoicesResponse?.data?.turnoverinvoice_aggregate?.aggregate
+      ?.count ?? invoices.length;
+
+  const startRecord = totalCount === 0 ? 0 : (pageNo - 1) * pageSize + 1;
+  const endRecord =
+    totalCount === 0
+      ? 0
+      : Math.min(startRecord + invoices.length - 1, totalCount);
+
+  return {
+    // table list (no JSX)
+    invoices,
+    // search + pagination (for CustomHeader)
+    handleKeyEnter,
+    onClearSearch,
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPageSize,
+    totalCount,
+    startRecord,
+    endRecord,
+    navigate,
+    dateSelectionRange,
+    setDateSelectionRange,
+    openCalender,
+    setOpenCalender,
+    isLoading: Boolean(getTurnoverInvoicesResponse?.isLoading),
+    isError: Boolean(getTurnoverInvoicesResponse?.isError),
+  };
+};

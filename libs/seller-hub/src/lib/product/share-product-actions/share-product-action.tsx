@@ -1,4 +1,5 @@
-import { SELLER_WEBAPP_SHARE_ROUTES } from '@zonofi/seller-hub/constants';
+import React from 'react';
+import { SELLER_WEBAPP_SHARE_ROUTES } from '../../constants';
 import {
   clearExtraDetails,
   dispatch,
@@ -7,7 +8,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 import './share-product-action.scss';
-import { SVGS } from '@zonofi/seller-hub/assets';
+import { SVGS } from '../../assets';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
 
 export const ShareProductAction: React.FC<{

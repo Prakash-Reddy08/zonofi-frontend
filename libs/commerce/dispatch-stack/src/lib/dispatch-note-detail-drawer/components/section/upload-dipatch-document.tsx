@@ -13,7 +13,7 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
   const { dispatchNoteDetails, getDispatchDocuments } = props;
   return (
     <div className="dispatch-note-detail-box">
-      {dispatchNoteDetails.docs !== null && (
+      {/* {dispatchNoteDetails.docs !== null && (
         <div className="dispatch-note-detail-file">
           <HeaderWithIcon
             heading={{
@@ -37,7 +37,7 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
             src={SHARED_SVGS.DownloadBlue}
           />
         </div>
-      )}
+      )} */}
       <HeaderWithIcon
         heading={{
           text: 'Dispatch details',
@@ -64,6 +64,12 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
             ]}
           /> */}
           <HeaderWithIcon
+            heading={{ text: 'Number of boxes', icon: SHARED_SVGS.Assets }}
+            subHead={[{ text: dispatchNoteDetails.totalBox ?? 'N/A' }]}
+          />
+        </div>
+        <div className="flex-coln">
+          <HeaderWithIcon
             heading={{
               text: 'Dispatch Date',
               icon: SHARED_SVGS.CalendarIcon,
@@ -74,12 +80,6 @@ const UploadDispatchDocument = (props: UploadDispatchDocumentProps) => {
                 text: dispatchNoteDetails.dispatchDate || 'N/A',
               },
             ]}
-          />
-        </div>
-        <div className="flex-coln">
-          <HeaderWithIcon
-            heading={{ text: 'Number of boxes', icon: SHARED_SVGS.Assets }}
-            subHead={[{ text: dispatchNoteDetails.totalBox ?? 'N/A' }]}
           />
           <HeaderWithIcon
             heading={{

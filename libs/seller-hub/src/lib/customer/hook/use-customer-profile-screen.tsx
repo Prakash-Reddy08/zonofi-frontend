@@ -1,43 +1,25 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { useNetworkContext } from '../../network';
+import { useNotificationToast } from '../../notification';
 import {
-  DisplayNotificationObject,
-  FIELD_OPS_ROUTES,
-  SVGS,
-  useNetworkContext,
-  useNotificationToast,
-} from '@zonofi/seller-hub';
-import {
-  Address,
-  dispatch,
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
   getCheckInInfo,
   getClockInInfo,
   getExtraDetails,
-  getOfflineTripEvents,
-  OfflineEvent,
-  updateCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 import { isEmpty } from 'lodash';
-
-const getCurrentlyCheckedInCustomerIds = (offlineEvents: OfflineEvent[]) => {
-  const checkedInIds = new Set<string>();
-  offlineEvents.forEach((e) => {
-    if (e.type === 'checkin') {
-      checkedInIds.add(e.customer_Id);
-    } else if (e.type === 'checkout') {
-      checkedInIds.delete(e.customer_Id);
-    }
-  });
-  return Array.from(checkedInIds);
-};
+import { useCustomNavigate } from '../../helper';
+import { DisplayNotificationObject } from '../../types';
+import { FIELD_OPS_ROUTES } from '../../constants';
+import { SVGS } from '../../assets';
 
 export const useCustomerProfileScreen = () => {
-  const navigate = useNavigate();
+  const { onBack, navigate } = useCustomNavigate();
   const { customerId } = useParams();
 
   const [showCheckOutModal, setShowCheckOutModal] = useState(false);
@@ -46,12 +28,9 @@ export const useCustomerProfileScreen = () => {
   );
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
-  const { networkStatus: isOnline } = useNetworkContext();
-  const offlineEvents = useAppSelector(getOfflineTripEvents);
-  const customerDetails = useAppSelector(getExtraDetails);
 
-  const currentlyCheckedInCustomerIds =
-    getCurrentlyCheckedInCustomerIds(offlineEvents);
+  const { networkStatus: isOnline } = useNetworkContext();
+  const customerDetails = useAppSelector(getExtraDetails);
 
   const catalogDownloaded = catalogDownloadData(customerId ?? '');
   // NEW: priority-based API fetcher
@@ -97,6 +76,11 @@ export const useCustomerProfileScreen = () => {
       });
   }, [customerId]);
 
+  const customerProfile = useMemo(
+    () => customerProfileData?.data?.[0],
+    [customerProfileData?.data?.[0]]
+  );
+
   const modules: {
     moduleName: string;
     icon: string;
@@ -131,26 +115,12 @@ export const useCustomerProfileScreen = () => {
               body: 'Please download product catalog for this customer first.',
             });
           }
-          if (!checkInInfo) {
-            dispatch(
-              updateCustomerInfo({
-                customerAddress: (customerProfileData?.data?.[0]
-                  ?.physicalAddress || '') as Address,
-                customerName:
-                  customerProfileData?.data?.[0]?.customerName?.length > 0
-                    ? customerProfileData?.data?.[0]?.customerName
-                    : (customerDetails?.customerName ??
-                      customerDetails?.companyName ??
-                      ''),
-              })
-            );
-          }
         },
         disabled: !catalogDownloaded && !isOnline,
       },
       {
         moduleName: 'Orders',
-        icon: SVGS.OrderIcon,
+        icon: SVGS.OrdersIcon_,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_ORDER.replace(
@@ -162,7 +132,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Payments',
-        icon: SVGS.SendPayment,
+        icon: SVGS.PaymentsIcon,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT.replace(
@@ -174,7 +144,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Invoices',
-        icon: SVGS.OrderIcon,
+        icon: SVGS.InvoicesIcon,
         onClick: () => {
           navigate(
             FIELD_OPS_ROUTES.CUSTOMER_PROFILE_INVOICE.replace(
@@ -186,7 +156,7 @@ export const useCustomerProfileScreen = () => {
       },
       {
         moduleName: 'Ledger',
-        icon: SVGS.ProductsIcon,
+        icon: SVGS.LedgerIcon,
         onClick: () => {
           const routeToNavigate = FIELD_OPS_ROUTES.LEDGER_LIST.replace(
             ':customerId',
@@ -218,59 +188,46 @@ export const useCustomerProfileScreen = () => {
       //   onClick: () => {},
       // },
     ],
-    [
-      catalogDownloaded,
-      customerId,
-      customerDetails,
-      isOnline,
-      customerProfileData?.data?.[0],
-    ]
+    [catalogDownloaded, customerId, customerDetails, isOnline, customerProfile]
   );
 
-  const onBack = () => navigate(-1);
-
   return {
-    address: customerProfileData?.data?.[0]?.physicalAddress || '',
-    creditLimit: customerProfileData?.data?.[0]?.creditLimit || '',
+    address: customerProfile?.physicalAddress || '',
+    creditLimit: customerProfile?.creditLimit || '',
     customerName:
-      customerProfileData?.data?.[0]?.customerName?.length > 0
-        ? customerProfileData?.data?.[0]?.customerName
+      customerProfile?.customerName?.length > 0
+        ? customerProfile?.customerName
         : (customerDetails?.customerName ?? customerDetails?.companyName ?? ''),
-    lastCheckin: customerProfileData?.data?.[0]?.latestCheckInDate || '',
-    hasLatestInvoice: !isEmpty(customerProfileData?.data?.[0]?.latestInvoice),
+    lastCheckin: customerProfile?.latestCheckInDate || '',
+    hasLatestInvoice: !isEmpty(customerProfile?.latestInvoice),
     latestInvoice: {
-      date: customerProfileData?.data?.[0]?.latestInvoice?.invoiceDate || '',
-      invoiceName:
-        customerProfileData?.data?.[0]?.latestInvoice?.invoiceNumber || '',
-      invoiceValue:
-        customerProfileData?.data?.[0]?.latestInvoice?.totalValue || 0,
-      invoiceId: customerProfileData?.data?.[0]?.latestInvoice?.invoiceId ?? '',
+      date: customerProfile?.latestInvoice?.invoiceDate || '',
+      invoiceName: customerProfile?.latestInvoice?.invoiceNumber || '',
+      invoiceValue: customerProfile?.latestInvoice?.totalValue || 0,
+      invoiceId: customerProfile?.latestInvoice?.invoiceId ?? '',
     },
-    hasLatestPayment: !isEmpty(customerProfileData?.data?.[0]?.latestPayment),
+    hasLatestPayment: !isEmpty(customerProfile?.latestPayment),
     latestPayment: {
-      date: customerProfileData?.data?.[0]?.latestPayment?.paymentDate || '',
-      paymentName:
-        customerProfileData?.data?.[0]?.latestPayment?.paymentCode || '',
-      paymentValue:
-        customerProfileData?.data?.[0]?.latestPayment?.totalValue || 0,
-      paymentId: customerProfileData?.data?.[0]?.latestPayment?.paymentId ?? '',
+      date: customerProfile?.latestPayment?.paymentDate || '',
+      paymentName: customerProfile?.latestPayment?.paymentCode || '',
+      paymentValue: customerProfile?.latestPayment?.totalValue || 0,
+      paymentId: customerProfile?.latestPayment?.paymentId ?? '',
     },
-    hasLatestOrder: !isEmpty(customerProfileData?.data?.[0]?.latestOrder),
+    hasLatestOrder: !isEmpty(customerProfile?.latestOrder),
     latestOrder: {
-      date: customerProfileData?.data?.[0]?.latestOrder?.orderDate ?? '',
-      refOrderNumber:
-        customerProfileData?.data?.[0]?.latestOrder?.refOrderNumber ?? '',
-      totalValue: customerProfileData?.data?.[0]?.latestOrder?.totalValue ?? 0,
-      orderId: customerProfileData?.data?.[0]?.latestOrder?.pofileid ?? '',
+      date: customerProfile?.latestOrder?.orderDate ?? '',
+      refOrderNumber: customerProfile?.latestOrder?.refOrderNumber ?? '',
+      totalValue: customerProfile?.latestOrder?.totalValue ?? 0,
+      orderId: customerProfile?.latestOrder?.pofileid ?? '',
     },
     mobileNumber:
-      `+${customerProfileData?.data?.[0]?.phone?.length > 0 ? customerProfileData?.data?.[0]?.phone : customerDetails?.mobile}` ||
+      `+${customerProfile?.phone?.length > 0 ? customerProfile?.phone : customerDetails?.mobile}` ||
       '',
     modules,
-    outStandingAmount: customerProfileData?.data?.[0]?.outstandingAmount || 0,
+    outStandingAmount: customerProfile?.outstandingAmount || 0,
     onBack,
     lastUpdateAt: customerProfileData?.last_updatedAt,
-    salesRepName: customerProfileData?.data?.[0]?.salesTeamMemberName || '',
+    salesRepName: customerProfile?.salesTeamMemberName || '',
     isClockedIn: clockInInfo?.tripId,
     isOnline,
     isCustomerCheckedIn: checkInInfo?.customerId === customerId,
@@ -278,5 +235,6 @@ export const useCustomerProfileScreen = () => {
     showCheckOutModal,
     alreadyCheckedInCustomerExist:
       checkInInfo?.customerId && checkInInfo?.customerId !== customerId,
+    phone: customerProfile?.phone || '',
   };
 };

@@ -14,6 +14,7 @@ import {
   VirtualizedList,
   ChipFilters,
   useNetworkContext,
+  offlineQueue,
 } from '@zonofi/seller-hub';
 import {
   allCustomerCatalogDownloadStatus,
@@ -21,11 +22,8 @@ import {
   clearSelectedItemsMap,
   dispatch,
   FieldOpsCustomerListData,
-  getAllCustomersCart,
   getCustomerProfileSyncStatusForCustomer,
   getSelectedItemIds,
-  getWorkspace,
-  updateBeatPlanScheduleIds,
   updateIsSelectedAll,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -34,7 +32,7 @@ import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { ReactComponent as CartIcon } from '@zonofi/svg-icons/cart.svg';
 import { ReactComponent as ArrowRightIcon } from '@zonofi/svg-icons/arrow_right.svg';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 export const FieldOpsCustomerListScreen: React.FC = () => {
   const path = useLocation().pathname;
@@ -42,8 +40,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
-  const workspace = useAppSelector(getWorkspace);
-  const cartData = useAppSelector(getAllCustomersCart);
+  const activityCount = offlineQueue.getSize();
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
   );
@@ -55,7 +52,6 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     fieldOpsCustomer,
     isLoading,
     selectedTab,
-    setSelectedTab,
     showCheckboxes,
     setShowCheckboxes,
     tabs,
@@ -65,11 +61,10 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
     isPageLoadingRoute,
     routeData,
     onClickRoute,
-    onCartClick,
+    onActivityClick,
     handleToggleSelectAll,
     handleClearSelection,
     showSearch,
-    setShowSearch,
     searchProp,
   } = useFieldOpsCustomers();
 
@@ -173,12 +168,10 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             message="No Active Customers Found"
           />
         ) : selectedTab === 0 ? (
-          <VirtualizedList<FieldOpsCustomerListData>
-            data={fieldOpsCustomer}
-            getItemKey={(customer) => customer.id}
-            itemClassName="field-ops-customer-list-card"
-            renderItem={(customer, index, customerCardRef) => (
+          <div className="field-ops-customers-content">
+            {fieldOpsCustomer.map((customer, index) => (
               <CustomerListCard
+                key={customer?.id}
                 customer={{
                   id: customer?.id,
                   customerName: customer?.name,
@@ -187,36 +180,16 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                   activity: customer?.activity,
                 }}
                 onCheckboxToggle={onSelectItem}
-                onCustomerSelect={(
-                  customerId,
-                  customerName,
-                  companyName,
-                  mobile
-                ) => {
-                  onClickCustomer?.(
-                    customerId,
-                    customerName,
-                    companyName,
-                    mobile
-                  );
-                  dispatch(
-                    updateBeatPlanScheduleIds({
-                      beatPlanScheduleCustomerId:
-                        customer.beatPlanScheduleCustomerId,
-                      beatPlanScheduleRouteId: customer.beatPlanScheduleRouteId,
-                    })
-                  );
-                }}
+                onCustomerSelect={() => onClickCustomer(customer)}
                 isFirst={index === 0}
                 isLast={index === fieldOpsCustomer.length - 1}
                 titleKey="customerName"
                 fallbackKeys={['companyName']}
                 selectionMode={showCheckboxes}
                 downloadStatus={customerProfileDownloadStatus(customer?.id)}
-                customerCardRef={customerCardRef}
               />
-            )}
-          />
+            ))}
+          </div>
         ) : (
           <div className="field-ops-route-list">
             {routeData?.map((route, index) => (
@@ -235,14 +208,14 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
             ))}
           </div>
         )}
-        {cartData && Object?.keys(cartData)?.length !== 0 ? (
+        {activityCount !== 0 ? (
           <div
             className="field-ops-customers-list-cart-button font-semibold"
-            onClick={onCartClick}
+            onClick={onActivityClick}
           >
             <div className="field-ops-customers-list-cart-button-main">
               <CartIcon />
-              <span>{Object.keys(cartData)?.length} Pending Cart(s)</span>
+              <span>{activityCount} Pending Activities</span>
               <ArrowRightIcon width={13} />
             </div>
           </div>

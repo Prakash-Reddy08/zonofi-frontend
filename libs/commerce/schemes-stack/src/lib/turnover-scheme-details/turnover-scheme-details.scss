@@ -345,22 +345,22 @@
 
 .turnover-scheme-details-invoice-status--approved {
   background: #d6f5e8;
-  color: #135439;
+  color: #135439 !important;
 }
 
 .turnover-scheme-details-invoice-status--rejected {
   background: #ffe8e5;
-  color: #631805;
+  color: #631805 !important;
 }
 
 .turnover-scheme-details-invoice-status--pending {
   background: #fff3d6;
-  color: #7a5a12;
+  color: #7a5a12 !important;
 }
 
 .turnover-scheme-details-invoice-status--pending-duplicate {
   background: #fff3d6;
-  color: #7a5a12;
+  color: #7a5a12 !important;
 }
 
 /* Responsive */

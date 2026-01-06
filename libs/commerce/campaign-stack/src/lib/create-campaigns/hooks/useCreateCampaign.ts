@@ -24,7 +24,7 @@ import {
   CampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
@@ -32,8 +32,6 @@ import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 import { TemMemberListState } from './useTeamMembers';
 import moment from 'moment';
-
-const steps = ['Template', 'Details', 'Products', 'Audience', 'Settings'];
 interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -77,7 +75,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   } = props;
   const location = useLocation();
   const workspace = useAppSelector(getWorkspace);
-  const [currentStep, setCurrentStep] = useState<string>(steps[0]);
+
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [createDraftCampaign, createDraftCampaignResponse] =
     useCreateCampaignMutation();
@@ -106,7 +104,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const actionToastData = useAppSelector(getActionToastData);
   const [teamMembers, setTeamMembers] = useState<TemMemberListState[]>([]);
   const [warningModalTemplate, setWarningModalTemplate] = useState(false);
-
+  const [typebotPreviewDrawerOpen, setTypebotPreviewDrawerOpen] =
+    React.useState(false);
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
@@ -114,6 +113,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
+
+  const [params] = useSearchParams();
+  const journeyId = params?.get('journeyId');
+
+  const steps = journeyId
+    ? ['Templates', 'Designer', 'Audience', 'settings']
+    : ['Templates', 'Details', 'Products', 'Audience', 'Settings'];
+  const [currentStep, setCurrentStep] = useState<string>(steps[0]);
 
   const campaignId =
     actionType === CampaignActionType.CREATE_CAMPAIGN
@@ -137,6 +144,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     handleKeyEnter,
     isNoRecords,
     getTemplates,
+    botLibraryData,
   } = useTemplates(actionType);
 
   const cancelUpload = () => {
@@ -178,7 +186,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const getCampaignDetails = () => {
     getCampaign({
       workspaceId: workspace.id,
-      campaignId,
+      campaignId: journeyId ?? campaignId,
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -270,6 +278,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
+      if (journeyId) {
+        getCampaignDetails();
+      }
       setCurrentStep(steps[0]);
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       if (selectedDraftCampaign) {
@@ -335,6 +346,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           /\*?\{\{(\d)\}\}\*?/g,
           (_, index) => bodyTextValues[index - 1]
         ) ?? '';
+      const campaignDescription_ = journeyId
+        ? (data_?.description ?? '')
+        : (campaignDescription ?? '');
 
       const productList =
         carouselBody?.cards?.map((x) => {
@@ -421,7 +435,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         footerText,
         isfooterIncludes,
         messages,
-        template: campaign,
+        ...(data_?.template ? { template: campaign } : {}),
       });
 
       const dynamicSegmentIds =
@@ -442,7 +456,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       setCampaignData({
         ...campaignData,
         campaignName: data_?.campaignName ?? '',
-        campaignDescription: campaignDescription ?? '',
+        campaignDescription: campaignDescription_ ?? '',
         messages,
         campaignType: data_.type,
         productView: productView,
@@ -548,8 +562,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
     }
   }, [getCampaignDetailsResponse]);
-
-  console.log('campaignData', campaignData);
 
   useEffect(() => {
     let dateError = '';
@@ -694,6 +706,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           (_, index) => bodyTextValues[index - 1]
         ) ?? '';
 
+      const campaignDescription_ = journeyId
+        ? (data_?.description ?? '')
+        : (campaignDescription ?? '');
+
       const productList =
         carouselBody?.cards?.map((x) => {
           const imgUrl =
@@ -745,7 +761,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       setCampaignData({
         ...campaignData,
         campaignName: data_?.name ?? '',
-        campaignDescription: campaignDescription ?? '',
+        campaignDescription: campaignDescription_ ?? '',
         messages,
         campaignType: data_.type,
         productView: productView,
@@ -869,7 +885,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       currentStep === 'Details' ||
-      currentStep === 'Template'
+      currentStep === 'Templates'
     ) {
       // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
       formData.append('name', campaignData?.campaignName);
@@ -903,8 +919,19 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         }
       }
     }
-    if (campaignData?.selectedCampaignId || !_.isEmpty(campaignId)) {
-      formData.append('id', campaignData?.selectedCampaignId || campaignId);
+    if (journeyId) {
+      formData.append('name', campaignData?.campaignName);
+      formData.append('description', campaignData?.campaignDescription);
+    }
+    if (
+      campaignData?.selectedCampaignId ||
+      !_.isEmpty(campaignId) ||
+      journeyId
+    ) {
+      formData.append(
+        'id',
+        campaignData?.selectedCampaignId || campaignId || journeyId
+      );
     } else if (
       campId &&
       !_.isEmpty(campId) &&
@@ -1089,11 +1116,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      campaignData?.botEnable &&
+      (campaignData?.botEnable || (journeyId && !_.isEmpty(journeyId))) &&
       campaignData?.selectedBot?.botId &&
       !_.isEmpty(campaignData?.selectedBot?.botId)
     ) {
-      formData.append('botId', campaignData?.selectedBot?.botId);
+      formData.append(
+        'botId',
+        campaignData?.selectedBot?.botId ?? campaignData?.botLibraryId
+      );
     } else if (
       actionType === CampaignActionType.CAMPAIGN_EDIT &&
       getCampaignDetailsResponse?.data?.data?.botId &&
@@ -1150,7 +1180,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
-      if (currentStep === 'Template') {
+      if (currentStep === 'Templates') {
         setCurrentStep('Details');
       } else if (currentStep === 'Details') {
         setCurrentStep('Products');
@@ -1419,5 +1449,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setTeamMembers,
     warningModalTemplate,
     setWarningModalTemplate,
+    isJourneyFlow: journeyId && !_.isEmpty(journeyId) ? true : false,
+    botLibraryData,
+    typebotPreviewDrawerOpen,
+    setTypebotPreviewDrawerOpen,
   };
 };

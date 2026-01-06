@@ -4,6 +4,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
+  clearAppliedFilter,
   CustomerWorkspace,
   dispatch,
   getAppliedFilters,
@@ -87,6 +88,10 @@ export const SupportUserManageAccessScreen: React.FC = () => {
     setSelectedIds([]);
   }, [searchTerm]);
 
+  React.useEffect(() => {
+    dispatch(clearAppliedFilter());
+  }, []);
+
   const customHeading = () => {
     return (
       <div className="super-admin-manage-access-container">
@@ -116,23 +121,74 @@ export const SupportUserManageAccessScreen: React.FC = () => {
     });
   };
 
+  // const checkboxData = {
+  //   checkboxIcon:
+  //     selectedIds?.length === customersResponse?.data?.workspaces?.length
+  //       ? SHARED_SVGS.CheckBoxBlueSVG
+  //       : selectedIds?.length > 0
+  //         ? SHARED_SVGS.Neutral
+  //         : SHARED_SVGS.CheckBoxDefault,
+  //   handleCheckboxClick: () => {
+  //     if (selectedIds?.length > 0) {
+  //       setSelectedIds([]);
+  //     } else {
+  //       setSelectedIds(
+  //         customersResponse?.data?.workspaces?.map(({ id }) => id) || []
+  //       );
+  //     }
+  //   },
+  // };
   const checkboxData = {
-    checkboxIcon:
-      selectedIds?.length === customersResponse?.data?.workspaces?.length
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : selectedIds?.length > 0
-          ? SHARED_SVGS.Neutral
-          : SHARED_SVGS.CheckBoxDefault,
+    checkboxIcon: (() => {
+      if (selectedIds.length === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      const currentPageIds: string[] =
+        customersResponse?.data?.workspaces?.map(
+          (workspace: { id: string }) => workspace.id
+        ) || [];
+
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        selectedIds.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      if (currentPageSelectedCount === currentPageIds.length) {
+        return SHARED_SVGS.CheckBoxBlueSVG;
+      }
+
+      return SHARED_SVGS.Neutral;
+    })(),
+
     handleCheckboxClick: () => {
-      if (selectedIds?.length > 0) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(
-          customersResponse?.data?.workspaces?.map(({ id }) => id) || []
+      const currentPageIds: string[] =
+        customersResponse?.data?.workspaces?.map(
+          (workspace: { id: string }) => workspace.id
+        ) || [];
+
+      const isAllSelected = currentPageIds.every((id) =>
+        selectedIds.includes(id)
+      );
+
+      if (isAllSelected) {
+        // remove only current page ids
+        setSelectedIds((prev) =>
+          prev.filter((id) => !currentPageIds.includes(id))
         );
+      } else {
+        // add only missing ids
+        setSelectedIds((prev) => [
+          ...prev,
+          ...currentPageIds.filter((id) => !prev.includes(id)),
+        ]);
       }
     },
   };
+
   const columns = useReactTableCell(
     columnConfig,
     () => {},

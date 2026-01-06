@@ -295,7 +295,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         },
       }
     ),
-    notifyToBuyer: builder.mutation<any, NotifyToBuyerRequest>({
+    notifyToBuyer: builder.mutation<void, NotifyToBuyerRequest>({
       query(arg) {
         const { sellerWorkspaceId, ...body } = arg;
         return {

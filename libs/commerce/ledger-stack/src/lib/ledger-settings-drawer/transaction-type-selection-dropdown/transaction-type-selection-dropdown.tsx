@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { TransactionType, TransactionTypeEnum, TxnRow } from '../interface';
+import { TransactionType, TxnRow } from '../interface';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './transaction-type-selection-dropdown.scss';
+import { TransactionTypeEnum } from '@zonofi/seller-rtk-store';
 
 interface TransactionTypeSelectionDropdownProps {
   transactionTypes: TransactionType[];
@@ -28,13 +29,15 @@ export const TransactionTypeSelectionDropdown: React.FC<
   return (
     <div className="transaction-type-selection-dropdown">
       <div
-        className="transaction-type-selection-dropdown-trigger"
-        onClick={handleClick}
+        className={`transaction-type-selection-dropdown-trigger ${!txnRow?.canBeEdited ? 'disabled' : ''}`}
+        onClick={(e) => {
+          if (txnRow?.canBeEdited) handleClick(e);
+        }}
       >
         <div className="dropdown-trigger-left">
           {txnRow?.txnType && (
             <div
-              className={`${txnRow?.txnType === 'CN' ? 'credit-txn-indicator' : 'debit-txn-indicator'} `}
+              className={`${txnRow?.txnType === 'both' ? 'both-txn-indicator' : txnRow?.txnType === 'CN' ? 'credit-txn-indicator' : 'debit-txn-indicator'} `}
             />
           )}
           {txnRow?.type ? (
@@ -74,7 +77,7 @@ export const TransactionTypeSelectionDropdown: React.FC<
           >
             <div className={'transaction-type-menu-item'}>
               <div
-                className={`${transactionType?.txnType === 'CN' ? 'credit-txn-indicator' : 'debit-txn-indicator'}`}
+                className={`${transactionType?.txnType === 'both' ? 'both-txn-indicator' : transactionType?.txnType === 'CN' ? 'credit-txn-indicator' : 'debit-txn-indicator'}`}
                 style={{
                   marginTop: '8px',
                 }}

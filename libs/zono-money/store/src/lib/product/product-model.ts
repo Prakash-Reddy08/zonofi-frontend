@@ -42,6 +42,7 @@ export interface ProductsRequestBody {
   groupByProduct?: boolean;
   schemeType?: string[];
   segmentIds?: string[];
+  priceListId?: string;
 }
 
 export interface CategoryFilterItem {
@@ -164,6 +165,7 @@ export interface ProductVariant {
   hsnCode: string;
   upcCode: string;
   baseUom: string;
+  additionalUom?: string;
   warrentyInformation: string;
   condition: string;
   packSize: number;

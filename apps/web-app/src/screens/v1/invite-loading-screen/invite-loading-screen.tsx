@@ -53,6 +53,8 @@ export const InviteLoadingScreen: React.FC = () => {
   const isMember = searchParams.get('isMember') === 'true';
   const addressParam = searchParams.get('address');
   const notesParam = searchParams.get('notes');
+  const waConfigId = searchParams.get('waConfigId');
+  const typebotId = searchParams.get('typebotId');
 
   const address = JSON.parse(addressParam) as AddressParam;
   const notes = JSON.parse(notesParam);
@@ -192,6 +194,14 @@ export const InviteLoadingScreen: React.FC = () => {
             };
           }
           dispatch(onSuccess(storeData));
+          if (campaignId) {
+            recordEngagement({
+              campaignId: campaignId,
+              customerId: inviteId,
+              sellerWorkspaceId: sellerWorkspaceId,
+              workspaceId: sellerWorkspaceId,
+            });
+          }
           if (target === 'reorder') {
             navigate(`${WEBROUTES.REORDER}/${orderId}`);
           } else if (orderId) {
@@ -199,12 +209,6 @@ export const InviteLoadingScreen: React.FC = () => {
           } else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
           } else if (target === 'campaign' && campaignId) {
-            recordEngagement({
-              campaignId: campaignId,
-              customerId: inviteId,
-              sellerWorkspaceId: sellerWorkspaceId,
-              workspaceId: sellerWorkspaceId,
-            });
             navigate(
               `${WEBROUTES.CAMPAIGN}/${campaignId}${
                 pvIds ? `?pvIds=${pvIds}` : ``
@@ -221,6 +225,13 @@ export const InviteLoadingScreen: React.FC = () => {
             if (formAnswerId) {
               params?.push(`formAnswerId=${formAnswerId}`);
             }
+            if (waConfigId) {
+              params?.push(`waConfigId=${waConfigId}`);
+            }
+            if (typebotId) {
+              params?.push(`typebotId=${typebotId}`);
+            }
+
             navigate(
               `${WEBROUTES.SURVEY_FORM}/${surveyFormId}${
                 params?.length !== 0 ? '?' : ''

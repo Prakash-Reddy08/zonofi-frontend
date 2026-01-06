@@ -95,6 +95,12 @@ export const FIELD_OPS_ROUTES = {
   ADD_CUSTOMER: '/customer/add',
   ADD_CFA: '/customer/add/cfa',
   ASSIGN_ROUTES: '/customer/assign/routes',
+  ASSIGN_BEAT_PLAN: '/customer/assign/beat-plan',
   CUSTOMER_PROFILE_DISPATCH_NOTE:
     '/customers/profile/:customerId/dispatch-note',
+  SYNC: '/sync',
+  ORDER_DETAILS_REPLACE_PRODUCT:
+    '/daybook/orders/details/:orderId/replace-product',
+  OFFLINE_COLLECT_PAYMENT: '/payment/collect',
+  OFFLINE_PAYMENT_DETAILS: '/payments/details/:customerId',
 };

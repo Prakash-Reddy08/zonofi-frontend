@@ -23,6 +23,17 @@
     padding: 16px 0px;
     overflow: hidden;
 
+    &--designer {
+      padding: 0px;
+    }
+
+    &-designer {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
     &-product {
       display: flex;
       flex: 1;
@@ -52,6 +63,17 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    &-journey-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    &-journey-edit-icon {
+      flex: 0 0 auto;
     }
 
     &-upload-preview {
@@ -96,6 +118,14 @@
 
     background-color: #132c45;
   }
+}
+
+.create-campaign-designer-iframe {
+  border: none;
+  outline: none;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .campaign-form {
@@ -295,20 +325,212 @@
   margin-top: 16px;
   flex: 1;
 
+  &--journey {
+    width: 100%;
+  }
+
+  .campaign-template-journey-header {
+    width: 90%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .campaign-template-journey-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .campaign-template-journey-tabs {
+    display: flex;
+    gap: 10px;
+  }
+
+  .campaign-template-journey-tab {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid #d9d9d9;
+    background: #ffffff;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .campaign-template-journey-tab--active {
+    border: 1px solid #32a7e8;
+    background: rgba(50, 167, 232, 0.12);
+  }
+
+  .campaign-template-journey-create-btn {
+    height: 44px;
+    padding: 0px 18px !important;
+    border-radius: 6px !important;
+    border: 1px solid #32a7e8 !important;
+    background: transparent !important;
+    min-width: 110px;
+    max-width: 160px;
+  }
+
+  .campaign-template-journey-cards {
+    width: 90%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .campaign-template-journey-card {
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px solid #d9d9d9;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .campaign-template-journey-card--selected {
+    border: 2px solid #32a7e8;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+  }
+
+  .campaign-template-journey-card-top {
+    position: relative;
+    height: 150px;
+    background: #eef2f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .campaign-template-journey-card-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    border-radius: 6px;
+    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .campaign-template-journey-card-badge--default {
+    background: #8c3cff;
+  }
+
+  .campaign-template-journey-card-badge--custom {
+    background: #d9d9d9;
+  }
+
+  .campaign-template-journey-card-illustration {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+  }
+
+  .campaign-template-journey-card-body {
+    padding: 16px 16px 14px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .campaign-template-journey-preview-btn {
+    margin-top: 14px;
+    width: 130px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid #32a7e8;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
   // background-color: #fff;
   .campaign-template-header {
     display: flex;
     flex-direction: column;
     width: 90%;
+    gap: 10px;
+
+    .campaign-template-header-top-right {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
 
     .campaign-template-header-right {
       display: flex;
       align-items: center;
       width: 100%;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
       margin-bottom: 12px;
+       .campaign-template-selected-preview {
+        width: 300px;
+        max-width: 300px;
+        border-radius: 10px;
+        border: 1.5px solid #32a7e8;
+        background-color: #ffffff;
+        overflow: hidden;
+        box-shadow: 0px 6px 14px rgba(0, 0, 0, 0.08);
+        height: 70px;
+         flex-shrink: 0;
+      }
+
+      .campaign-template-selected-preview-inner {
+        padding: 6px 6px 8px 8px;
+        background-color: #ffffff;
+      }
+
+      .campaign-template-selected-preview-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .campaign-template-selected-preview-badge {
+        border-radius: 4px!important;
+        padding: 2px 8px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .campaign-template-selected-preview-badge-oneframe {
+        border: 1px solid rgba(50, 167, 232, 0.65);
+        background-color: #8c3cff;
+      }
+
+      .campaign-template-selected-preview-badge-custom {
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        background-color: #d9d9d9;
+      }
+
+      .campaign-template-selected-preview-badge-carousel {
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        background-color: #d99100;
+      }
+
+      .campaign-template-selected-preview-body {
+        color: #1f1f1f;
+        font-size: 11px;
+        line-height: 16px;
+        max-height: 28px;
+        overflow: hidden;
+        display: -webkit-box;
+        line-clamp: 3;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        word-break: break-word;
+      }
     }
 
     .campaign-template-button {
@@ -1077,4 +1299,68 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
     }
   }
+}
+
+.journey-campaign-dialog-paper {
+  width: 491px;
+  max-width: 92vw;
+  border-radius: 12px !important;
+  padding: 24px 24px 20px 24px;
+}
+
+.journey-campaign-dialog-title {
+  padding: 0 !important;
+  margin-bottom: 16px !important;
+  font-size: 20px !important;
+  font-family: Segoe-UI-SemiBold !important;
+  color: #000 !important;
+}
+
+.journey-campaign-dialog-content {
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.journey-campaign-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.journey-campaign-form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.journey-campaign-char-count {
+  color: #8c8c8c;
+  font-size: 12px;
+  font-family: Segoe-UI-VF;
+  margin-right: 4px;
+}
+
+.journey-campaign-dialog-actions {
+  padding: 20px 0 0 0 !important;
+  display: flex !important;
+  gap: 16px !important;
+  width: 100% !important;
+  justify-content: space-between !important;
+}
+
+.journey-campaign-cancel-btn,
+.journey-campaign-create-btn {
+  flex: 1 1 0%;
+  width: 100%;
+  height: 48px;
+  border-radius: 8px !important;
+}
+
+.journey-campaign-cancel-btn {
+  border: 1px solid #33a7e8 !important;
+  background: #ffffff !important;
+}
+
+.journey-campaign-create-btn {
+  background: #33a7e8 !important;
+  color: #fff !important;
 }

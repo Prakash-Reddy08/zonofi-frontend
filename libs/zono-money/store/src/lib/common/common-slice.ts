@@ -27,6 +27,13 @@ export interface CommonDataState {
     orderLineId?: number;
     routeName?: string;
     routeId?: string;
+    routeCustomerGroup?: {
+      routeName?: string;
+      customerGroupMembersCount?: number;
+      routeId?: string;
+    };
+    priceListId?: string;
+    orderId?: string;
   };
   sendInvoiceType: string;
   isSelectedAll: boolean;

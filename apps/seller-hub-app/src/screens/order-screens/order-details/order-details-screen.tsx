@@ -5,7 +5,7 @@ import {
   View,
   Text,
   OrderInfoCard,
-  ProductLineCard,
+  OrderLineCard,
   CommonButton,
   useOrderDetailsInfo,
   useOrderDetailsApi,
@@ -19,8 +19,9 @@ import {
   getOrderStatusStyle,
   getOrderStatusText,
   OrderNoteDisplay,
+  useCustomNavigate,
 } from '@zonofi/seller-hub';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   APP_TYPE,
   dispatch,
@@ -32,6 +33,7 @@ import {
   ProductCardVariant,
   ScreenOrientationType,
   updateExtraDetails,
+  updateProductLineItems,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
@@ -46,7 +48,7 @@ interface Tabs {
 }
 
 export const OrderDetailsScreen: React.FC = () => {
-  const navigate = useNavigate();
+  const { navigate, onBack } = useCustomNavigate();
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
@@ -67,7 +69,7 @@ export const OrderDetailsScreen: React.FC = () => {
     currentOrderId,
     onApplyDiscount,
     onReplacePress,
-  } = useOrderDetailsApi({ orderId, appType: APP_TYPE.SELLER_HUB });
+  } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse
@@ -202,6 +204,12 @@ export const OrderDetailsScreen: React.FC = () => {
       <ScreenWrapper
         headerProps={{
           title: 'Order Details',
+          leftIcon: {
+            onPress: () => {
+              dispatch(updateProductLineItems([]));
+              onBack(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+            },
+          },
           ...(poDetailsData?.orderState === 'Approved' ||
           poDetailsData?.orderState === 'Billed'
             ? {}
@@ -256,7 +264,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
                   <View className="order-details-products-wrapper">
                     {poDetailsData?.lines.map((lineItem, index) => (
-                      <ProductLineCard
+                      <OrderLineCard
                         key={`${lineItem.productVariantId}-${index}`}
                         lineItem={lineItem}
                         onRemovePress={onRemovePress}

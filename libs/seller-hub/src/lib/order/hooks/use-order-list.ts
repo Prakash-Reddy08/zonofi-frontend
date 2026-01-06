@@ -22,6 +22,7 @@ import {
   getSearchParameter,
   getShowSearchWindow,
   getSearchKey,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -29,7 +30,7 @@ import {
   SortDirection,
 } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
-import { SVGS } from '../../assets';
+import { PNGS, SVGS } from '../../assets';
 import { searchCriterias, statusMap } from '../constants';
 import { shallowEqual } from 'react-redux';
 import { getOrderStatusText, getTextFromRange } from '../../helper';
@@ -71,7 +72,7 @@ export const useOrderList = () => {
   );
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
-  console.log('pathname ; ', pathname);
+  console.log('lastPath : ', lastPath);
 
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
@@ -101,6 +102,15 @@ export const useOrderList = () => {
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
+    dispatch(
+      updateExtraDetails({
+        customerName:
+          order?.customerName?.length > 0
+            ? order?.customerName
+            : order?.customerFirmName,
+        customerId: order?.customerId,
+      })
+    );
     const baseRouteToNavigate =
       appState === APP_TYPE.FIELDS_OPS
         ? FIELD_OPS_ROUTES
@@ -113,19 +123,23 @@ export const useOrderList = () => {
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {
     submitted: {
-      image: SVGS.NoAcceptOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No Orders Found',
     },
     draft: {
-      image: SVGS.NoDraftOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No Draft Orders Found',
     },
     accepted: {
-      image: SVGS.NoFulfillOrder,
+      image: PNGS.NoOrdersFound,
       message: 'No orders to fulfil',
     },
     orders: {
-      image: SVGS.NoFulfillOrder,
+      image: PNGS.NoOrdersFound,
+      message: 'No orders found',
+    },
+    order: {
+      image: PNGS.NoOrdersFound,
       message: 'No orders found',
     },
   };

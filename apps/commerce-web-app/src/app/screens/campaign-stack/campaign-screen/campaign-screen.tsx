@@ -1,5 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import './campaign-screen.scss';
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+} from '@mui/material';
 import {
   AppliedSiftFilterView,
   CustomHeader,
@@ -21,6 +27,7 @@ import {
   VideoThumbnail,
   WarningModal,
   Tooltip,
+  CustomPopUp,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
@@ -35,6 +42,8 @@ import {
   GetString,
   KebabMenu,
   ZoButton,
+  ZoInputText,
+  ZoInputTextArea,
 } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -46,7 +55,6 @@ import {
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  StringInputItemOptions,
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -59,6 +67,10 @@ export const CampaignScreen: React.FC<{}> = () => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
   const [isHovered, setIsHovered] = useState(false);
+  const [popup, setPopup] = useState(false);
+  const createCampaignMenuRef = useRef<any>(null);
+  const [isJourneyCampaignModalOpen, setIsJourneyCampaignModalOpen] =
+    useState(false);
 
   const {
     columns,
@@ -92,6 +104,11 @@ export const CampaignScreen: React.FC<{}> = () => {
     setViewCampaignGraph,
     setSelectedDraftCampaign,
     selectedDraftCampaign,
+    campaignName,
+    setCampaignName,
+    campaignDescription,
+    setCampaignDescription,
+    createJourneyCampaign,
   } = useCampaingScreen();
 
   const getStatusTag = (status: boolean) => {
@@ -416,18 +433,100 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   const CreateCampaignModule = () => {
     return (
-      <div
-        className="campaign-screen-container-create"
-        onClick={() => setOpenCreateCampaign(true)}
-      >
-        <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" width={18} height={18} />
-        <GetString
-          text="Create Campaign"
-          fontSize="16px"
-          fontColor="#33A7E8"
-          fontStyle="semibold"
-        />
-      </div>
+      <CustomPopUp
+        popupRef={createCampaignMenuRef}
+        event="click"
+        position={['bottom left', 'bottom right']}
+        arrow={false}
+        onOpen={() => setPopup(true)}
+        onClose={() => setPopup(false)}
+        contentStyles={{
+          padding: 0,
+          border: 'none',
+          backgroundColor: 'transparent',
+          zIndex: 100000,
+        }}
+        border={{
+          borderWidth: 1,
+          borderColor: '#D9D9D9',
+          borderRadius: 8,
+          borderStyle: 'solid',
+        }}
+        borderRadius={8}
+        padding={0}
+        containerStyles={{ overflow: 'hidden' }}
+        icon={
+          <div className="campaign-screen-container-create">
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
+              width={18}
+              height={18}
+            />
+            <GetString
+              text="Create Campaign"
+              fontSize="16px"
+              fontColor="#33A7E8"
+              fontStyle="semibold"
+            />
+            <img
+              src={SHARED_SVGS.ArrowDownBlue}
+              alt=""
+              style={{
+                transition: 'transform 0.3s ease',
+                transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
+              }}
+            />
+          </div>
+        }
+        content={
+          <div className="campaign-create-dropdown-menu">
+            <div
+              className="campaign-create-dropdown-item"
+              onClick={() => {
+                createCampaignMenuRef?.current?.close?.();
+                setPopup(false);
+                setOpenCreateCampaign(true);
+              }}
+            >
+              <img
+                className="campaign-create-dropdown-item-icon"
+                src={SHARED_SVGS.CampaignLogoBlackIcon}
+                alt=""
+                style={{ width: '16px', height: '16px' }}
+              />
+              <GetString
+                text="General Campaign"
+                fontSize="14px"
+                fontColor="#000"
+                fontStyle="regular"
+              />
+            </div>
+            <div
+              className="campaign-create-dropdown-item"
+              onClick={() => {
+                createCampaignMenuRef?.current?.close?.();
+                setPopup(false);
+                setCampaignName('');
+                setCampaignDescription('');
+                setIsJourneyCampaignModalOpen(true);
+              }}
+            >
+              <img
+                className="campaign-create-dropdown-item-icon"
+                src={SHARED_SVGS.LibraryIcon}
+                alt=""
+                style={{ width: '16px', height: '16px' }}
+              />
+              <GetString
+                text="Journey Designer"
+                fontSize="14px"
+                fontColor="#000"
+                fontStyle="regular"
+              />
+            </div>
+          </div>
+        }
+      />
     );
   };
 
@@ -686,6 +785,85 @@ export const CampaignScreen: React.FC<{}> = () => {
           />
         )}
       </div>
+
+      <Dialog
+        open={isJourneyCampaignModalOpen}
+        onClose={() => setIsJourneyCampaignModalOpen(false)}
+        PaperProps={{
+          className: 'journey-campaign-dialog-paper',
+        }}
+      >
+        <DialogTitle className="journey-campaign-dialog-title">
+          <GetString
+            text="Create Journey Campaign"
+            fontSize="16px"
+            fontColor="#000"
+            fontStyle="semibold"
+          />
+        </DialogTitle>
+        <DialogContent className="journey-campaign-dialog-content">
+          <div className="journey-campaign-form">
+            <div className="journey-campaign-form-field">
+              <ZoInputText
+                name="journeyCampaignName"
+                title="Campaign Name"
+                required={true}
+                value={campaignName}
+                placeholder="Enter campaign name"
+                maxLength={60}
+                endAdornment={
+                  <span className="journey-campaign-char-count">
+                    {campaignName?.length ?? 0}/60
+                  </span>
+                }
+                inputFieldProps={{
+                  value: campaignName,
+                  onChange: (e) => setCampaignName(e?.target?.value ?? ''),
+                }}
+                onBlur={() => {}}
+              />
+            </div>
+
+            <div className="journey-campaign-form-field">
+              <ZoInputTextArea
+                title="Description"
+                required={true}
+                value={campaignDescription}
+                placeholder="Enter description"
+                minRows={5}
+                hideResize={true}
+                charLimit={300}
+                constraintIndicator={`Min 50 • ${campaignDescription?.length ?? 0}/300`}
+                inputTextAreaStyle={{
+                  resize: 'none',
+                }}
+                onChange={(e) => setCampaignDescription(e?.target?.value ?? '')}
+              />
+            </div>
+          </div>
+        </DialogContent>
+        <DialogActions className="journey-campaign-dialog-actions">
+          <ZoButton
+            variant="secondary"
+            label="Cancel"
+            className="journey-campaign-cancel-btn"
+            onClick={() => setIsJourneyCampaignModalOpen(false)}
+          />
+          <ZoButton
+            variant="primary"
+            label="Create Campaign"
+            className="journey-campaign-create-btn"
+            disabled={
+              _.isEmpty(campaignName?.trim()) ||
+              _.isEmpty(campaignDescription?.trim())
+            }
+            onClick={() => {
+              createJourneyCampaign();
+              setIsJourneyCampaignModalOpen(false);
+            }}
+          />
+        </DialogActions>
+      </Dialog>
 
       {/* <SuccessModal
         open={successModal}

@@ -1,7 +1,8 @@
 import React from 'react';
 import './ledger-settings-drawer.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { Drawer } from '@mui/material';
+import Dialog from '@mui/material/Dialog';
+import Drawer from '@mui/material/Drawer';
 import { height } from '@mui/system';
 import { useLedgerSettingsDrawer } from './use-ledger-settings-drawer';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
@@ -26,9 +27,12 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
   const {
     addRow,
     cancelEdit,
+    cancelDeleteTransactionType,
     deleteRow,
+    deleteTransactionType,
     enterEditMode,
     mode,
+    onDeleteTransactionType,
     onSaveSettings,
     txnRows,
     transactionTypes,
@@ -54,7 +58,7 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
       }}
       anchor="right"
     >
-      <div className="ledger-settings-drawer">
+      <div className="ledger-settings-drawer primary-font-regular">
         <div className="ledger-settings-drawer-header">
           <span className="ledger-settings-drawer-header-text primary-font-semibold">
             Ledger Settings
@@ -81,7 +85,7 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
         <div className="ledger-settings-drawer-body">
           <div className="ledger-settings-drawer-body-info">
             <span className="ledger-settings-drawer-body-info-text primary-font-regular">
-              Map your ledger transaction types with out transaction types.
+              Map your ledger transaction types with Zotok transaction types.
             </span>
             <div className="ledger-settings-drawer-body-info-txn">
               <span className="txn primary-font-regular">
@@ -100,27 +104,36 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
             }`}
           >
             <div className="row header">
-              <span>Your Txn Code</span>
-              <span>Zotok Txn Code</span>
-              <span>Display Name</span>
+              <span className="primary-font-semibold">Your Txn Code</span>
+              <span className="primary-font-semibold">Zotok Txn. Types</span>
+              <span className="primary-font-semibold">
+                Display Name in Ledger
+              </span>
               {mode === 'edit' && <span />}
             </div>
 
             {txnRows.map((txnRow) => (
-              <div className="row" key={txnRow.rowId}>
+              <div className="row primary-font-regular" key={txnRow.rowId}>
                 {mode === 'edit' ? (
                   <ZoInputText
                     name=""
                     onBlur={() => {}}
                     inputFieldProps={{
                       value: txnRow.code,
-                      onChange: (e) =>
-                        updateRow(txnRow.rowId, 'code', e.target.value),
+                      onChange: (e) => {
+                        const value = e.target.value;
+                        const sanitized = value
+                          .toUpperCase()
+                          .replace(/[^A-Z]/g, '')
+                          .slice(0, 5);
+                        updateRow(txnRow.rowId, 'code', sanitized);
+                      },
                       placeholder: 'Code',
                     }}
+                    disabled={!txnRow?.canBeEdited}
                   />
                 ) : (
-                  <span>{txnRow.code}</span>
+                  <span className="primary-font-regular">{txnRow.code}</span>
                 )}
 
                 {mode === 'edit' ? (
@@ -130,12 +143,14 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
                     updateType={updateType}
                   />
                 ) : (
-                  <div className="txntype">
+                  <div className="txntype primary-font-semibold">
                     <div
                       className={
-                        txnRow?.txnType === 'CN'
-                          ? 'credit-txn-indicator'
-                          : 'debit-txn-indicator'
+                        txnRow?.txnType === 'both'
+                          ? 'both-txn-indicator'
+                          : txnRow?.txnType === 'CN'
+                            ? 'credit-txn-indicator'
+                            : 'debit-txn-indicator'
                       }
                       style={{ marginTop: '8px' }}
                     />
@@ -155,17 +170,20 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
                     }}
                   />
                 ) : (
-                  <span>{txnRow.displayName}</span>
+                  <span className="primary-font-regular">
+                    {txnRow.displayName}
+                  </span>
                 )}
 
                 {mode === 'edit' && (
                   <img
                     src={SHARED_SVGS.TrashIconNew}
                     alt="delete"
-                    onClick={() => deleteRow(txnRow.rowId)}
-                    style={{
-                      cursor: 'pointer',
+                    onClick={() => {
+                      txnRow?.canBeEdited &&
+                        deleteRow(txnRow.rowId, txnRow.type);
                     }}
+                    className={`txntype-delete ${!txnRow?.canBeEdited ? 'disabled' : ''}`}
                   />
                 )}
               </div>
@@ -214,6 +232,32 @@ export const LedgerSettingsDrawer: React.FC<LedgerSettingsDrawerProps> = ({
           />
         )}
       </div>
+      <Dialog
+        open={deleteTransactionType?.openDialog}
+        onClose={cancelDeleteTransactionType}
+      >
+        <div className="delete-confirmation-modal">
+          <span className="delete-confirmation-modal-header primary-font-semibold">
+            Are you sure you want to delete this transaction type?
+          </span>
+          <div className="delete-confirmation-modal-buttons">
+            <ZoButton
+              onClick={() => {
+                cancelDeleteTransactionType();
+              }}
+              label={'Cancel'}
+              className="cancel-btn"
+            />
+            <ZoButton
+              onClick={() =>
+                onDeleteTransactionType(deleteTransactionType.transactionTypeId)
+              }
+              label={'Delete'}
+              className="delete-btn"
+            />
+          </div>
+        </div>
+      </Dialog>
     </Drawer>
   );
 };
