@@ -113,6 +113,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
+  const [pendingBotAutoPublish, setPendingBotAutoPublish] = useState<{
+    botId: string;
+    botName: string;
+  } | null>(null);
 
   const [params, setSearchParams] = useSearchParams();
   const journeyId = params?.get('journeyId');
@@ -130,7 +134,38 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     return step && steps.includes(step) ? step : steps[0];
   });
 
-  // If `step` exists in URL, hydrate `currentStep` from it (deep link support).
+  // If other app module sets `localStorage.botDetails`, hydrate selected bot and auto-save once.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('botDetails');
+      if (!raw) return;
+
+      const parsed = JSON.parse(raw) as { botId?: string; botName?: string };
+      const botId = (parsed?.botId ?? '').trim();
+      const botName = (parsed?.botName ?? '').trim();
+
+      if (!botId) return;
+
+      setCampaignData((prev) => ({
+        ...prev,
+        selectedBot: {
+          botName: botName,
+          botId: botId,
+          status: false,
+          triggers: '',
+        },
+      }));
+      setPendingBotAutoPublish({ botId, botName });
+    } catch (_e) {}
+  }, []);
+
+  useEffect(() => {
+    if (!pendingBotAutoPublish?.botId) return;
+    localStorage.removeItem('botDetails');
+    onClickPublish(false);
+    setPendingBotAutoPublish(null);
+  }, [pendingBotAutoPublish]);
+
   useEffect(() => {
     if (!step) return;
     if (!steps.includes(step)) return;
@@ -138,16 +173,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setCurrentStep(step);
   }, [step]);
 
-  // If the available steps change (journey flow vs regular) and currentStep becomes invalid,
-  // reset to the first step.
   useEffect(() => {
     if (steps.includes(currentStep)) return;
     setCurrentStep(steps[0]);
   }, []);
 
-  // Keep the route query param in sync with current step for deep-linking/debugging.
   useEffect(() => {
-    // Avoid redundant navigation loops
     if (params?.get('step') === currentStep) return;
     const nextParams = new URLSearchParams(params);
     nextParams.set('step', currentStep);
@@ -1166,10 +1197,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       campaignData?.selectedBot?.botId &&
       !_.isEmpty(campaignData?.selectedBot?.botId)
     ) {
-      formData.append(
-        'botId',
-        campaignData?.selectedBot?.botId ?? campaignData?.botLibraryId
-      );
+      formData.append('botId', campaignData?.selectedBot?.botId);
     } else if (
       actionType === CampaignActionType.CAMPAIGN_EDIT &&
       getCampaignDetailsResponse?.data?.data?.botId &&
@@ -1496,6 +1524,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     warningModalTemplate,
     setWarningModalTemplate,
     isJourneyFlow: journeyId && !_.isEmpty(journeyId) ? true : false,
+    journeyId,
     botLibraryData,
     typebotPreviewDrawerOpen,
     setTypebotPreviewDrawerOpen,

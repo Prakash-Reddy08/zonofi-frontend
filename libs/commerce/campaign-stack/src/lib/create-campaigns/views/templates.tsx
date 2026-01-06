@@ -52,6 +52,7 @@ interface TemplatesProps {
   setTypebotPreviewDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   typebotPreviewDrawerOpen?: boolean;
   onClickPublish?: (publishedNow: boolean) => Promise<void>;
+  journeyId?: string;
 }
 
 type BotLibraryItem = {
@@ -95,6 +96,7 @@ export const Templates: React.FC<TemplatesProps> = ({
   setTypebotPreviewDrawerOpen,
   typebotPreviewDrawerOpen,
   onClickPublish,
+  journeyId,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -192,8 +194,9 @@ export const Templates: React.FC<TemplatesProps> = ({
               window.open(
                 `https://botbuilder${
                   getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-                }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}`
+                }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`
               );
+              onChange && onChange('botEnable', true);
             }}
           />
         </div>
@@ -769,7 +772,7 @@ export const Templates: React.FC<TemplatesProps> = ({
           window.open(
             `https://botbuilder${
               getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-            }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}`
+            }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`
           );
 
           setTypebotPreviewDrawerOpen && setTypebotPreviewDrawerOpen(false);

@@ -24,6 +24,7 @@ interface FooterProps {
   actionType: CampaignActionType;
   isJourneyFlow?: boolean;
   onChange: (key: string, val: any) => void;
+  journeyId?: string;
 }
 
 export const useFooter = (props: FooterProps) => {
@@ -35,6 +36,7 @@ export const useFooter = (props: FooterProps) => {
     actionType,
     isJourneyFlow,
     onChange,
+    journeyId,
   } = props;
   const { customersIds, productsIds } = campaignData;
   const [cloneMessageBot, cloneMessageBotResponse] =
@@ -162,7 +164,7 @@ export const useFooter = (props: FooterProps) => {
       window.open(
         `https://botbuilder${
           getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}`
+        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`
       );
     }
   }, [cloneMessageBotResponse]);
