@@ -207,7 +207,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         <div className="selected-categories">
           {selectedCategories.length > 0 ? (
             <div className="category-tags">
-              {selectedCategories.map((categoryId) => (
+              {selectedCategories.slice(0, 2).map((categoryId) => (
                 <TagItem
                   key={categoryId}
                   mainText={_.startCase(
@@ -216,6 +216,11 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
                   onDelete={() => handleRemoveCategory(categoryId)}
                 />
               ))}
+              {selectedCategories.length > 2 && (
+                <span className="more-categories primary-font-regular">
+                  +{selectedCategories.length - 2} more
+                </span>
+              )}
             </div>
           ) : (
             <span className="placeholder">{placeholder}</span>

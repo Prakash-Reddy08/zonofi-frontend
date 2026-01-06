@@ -17,6 +17,7 @@ import {
   OrgsDocumentRequest,
   UpdateChatWidgetSettingsResponse,
   UpdateChatWidgetSettingsRequest,
+  GetOrgsDocumentRequest,
 } from './model';
 import { addWorkspace } from './slice';
 
@@ -96,7 +97,21 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
-
+    getWorkspaceDocument: builder.query<
+      {
+        subType: string;
+        url: string;
+      }[],
+      GetOrgsDocumentRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/docs/presignedurl/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
     qrCodeWorkspaceDocuments: builder.mutation<
       { presignedUrl: string },
       DocumentRequest
@@ -230,4 +245,5 @@ export const {
   useFlushChannelDataMutation,
   useUploadOrgsWorkspaceDocumentsMutation,
   useUpdateChatWidgetSettingsMutation,
+  useLazyGetWorkspaceDocumentQuery,
 } = workspaceApi;

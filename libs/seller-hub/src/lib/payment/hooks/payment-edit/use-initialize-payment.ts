@@ -78,19 +78,21 @@ export const useInitializePaymentData = ({
       }
     }
 
-    if (
-      isEmpty(selectedInvoiceItems) &&
-      paymentData?.paymentInvoice?.length > 0
-    ) {
-      paymentData.paymentInvoice.forEach((invoice, index) => {
-        dispatch(updateSelectedItemsMap(invoice));
-      });
-    }
-
     if (paymentData?.paymentMedia?.length > 0) {
       setUploadedMedia(paymentData.paymentMedia);
     }
-  }, [paymentData]);
+  }, [paymentData?.paymentDetails, paymentData?.paymentMedia]);
+
+  useEffect(() => {
+    if (
+      paymentData?.paymentInvoice?.length > 0 &&
+      isEmpty(selectedInvoiceItems)
+    ) {
+      paymentData.paymentInvoice.forEach((invoice) => {
+        dispatch(updateSelectedItemsMap(invoice));
+      });
+    }
+  }, [paymentData?.paymentInvoice, selectedInvoiceItems]);
 
   const handleBackState = () => {
     dispatch(clearSelectedItemsMap());

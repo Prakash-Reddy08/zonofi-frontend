@@ -53,6 +53,9 @@ const getCustomerSlabRingClass = (slabName: string) => {
 };
 
 export const TurnoverSchemeDetails: React.FC = () => {
+  // TODO: Set to false once backend APIs are ready
+  const SHOW_EMPTY_STATE = true;
+
   const {
     turnOverSchemeSummaryDetails,
     turnOverSchemeCustomers,
@@ -467,7 +470,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
               />
               <div className="turnover-scheme-details-slab-desc">
                 <GetString
-                  text={`Reach ${getFormattedAmount(slab.reachAmount)}`}
+                  text={`Reach ${getFormattedAmount(slab.reachAmount * 100)}`}
                   fontSize="14px"
                   fontStyle="regular"
                 />
@@ -513,135 +516,174 @@ export const TurnoverSchemeDetails: React.FC = () => {
       </div>
 
       <div className="turnover-scheme-details-table-card">
-        <div className="turnover-scheme-details-table-header">
-          <CustomHeader
-            left={selectedTab === 'customers' ? ['heading'] : ['other']}
-            right={['search', 'filter', 'calendar', 'break', 'pagination']}
-            heading={{
-              text: selectedTab === 'customers' ? 'Customers' : '',
-              fontSize: 14,
+        {SHOW_EMPTY_STATE ? (
+          <div
+            className="turnover-scheme-details-empty-state"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '80px 24px',
+              minHeight: '400px',
             }}
-            extraJSXElements={[
-              <div className="turnover-scheme-details-invoice-filters">
-                <button
-                  type="button"
-                  className={`turnover-scheme-details-chip ${
-                    invoiceFilter === 'all'
-                      ? 'turnover-scheme-details-chip--active'
-                      : ''
-                  }`}
-                  onClick={() => setInvoiceFilter('all')}
-                >
-                  <GetString text="All" fontSize="14px" fontStyle="semibold" />
-                </button>
-                <button
-                  type="button"
-                  className={`turnover-scheme-details-chip ${
-                    invoiceFilter === 'pending'
-                      ? 'turnover-scheme-details-chip--active'
-                      : ''
-                  }`}
-                  onClick={() => setInvoiceFilter('pending')}
-                >
-                  <GetString
-                    text="Pending Invoices"
-                    fontSize="14px"
-                    fontStyle="semibold"
-                  />
-                </button>
-                <button
-                  type="button"
-                  className={`turnover-scheme-details-chip ${
-                    invoiceFilter === 'approved'
-                      ? 'turnover-scheme-details-chip--active'
-                      : ''
-                  }`}
-                  onClick={() => setInvoiceFilter('approved')}
-                >
-                  <GetString
-                    text="Approved"
-                    fontSize="14px"
-                    fontStyle="semibold"
-                  />
-                </button>
-                <button
-                  type="button"
-                  className={`turnover-scheme-details-chip ${
-                    invoiceFilter === 'rejected'
-                      ? 'turnover-scheme-details-chip--active'
-                      : ''
-                  }`}
-                  onClick={() => setInvoiceFilter('rejected')}
-                >
-                  <GetString
-                    text="Rejected"
-                    fontSize="14px"
-                    fontStyle="semibold"
-                  />
-                </button>
-              </div>,
-            ]}
-            search={{
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: () => <div />,
-              onCancelSearch: onClearSearch,
-              searchData: [],
-              showSearchCard: false,
-              isLoading: false,
-              showEnterIcon: true,
-              placeholderText:
+          >
+            <GetString
+              text={
                 selectedTab === 'customers'
-                  ? 'Search by Customer Name'
-                  : 'Search by Invoice Number',
-              searchActiveScreen:
-                selectedTab === 'customers'
-                  ? 'turnover-scheme-details-customers'
-                  : 'turnover-scheme-details-invoices',
-            }}
-            SiftScreenType={SiftScreenEnum.TURNOVER_SCHEME_DETAILS}
-            filter={{
-              listInputItemOptions: [],
-            }}
-            calendar={{
-              dateSelectionRange: {
-                startDate: dateRange.startDate,
-                endDate: dateRange.endDate,
-              },
-              setDateSelectionRange: (val) => {
-                setDateRange(val);
-              },
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            pagination={{
-              startRecord,
-              endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage,
-              setPageSize: onSelectPageSize,
-              pageSize,
-            }}
-            customHeaderStyles={{
-              paddingLeft: 0,
-              paddingRight: 0,
-            }}
-          />
-        </div>
-        <div className="turnover-scheme-details-table-wrapper">
-          <AllInclusiveTable
-            columns={columns}
-            data={tableData || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-              fontColor: '#595959',
-            }}
-            wrapperClassName="fixActionColumn turnover-scheme-details-table"
-          />
-        </div>
+                  ? 'No customers found'
+                  : 'No invoices found'
+              }
+              fontSize="16px"
+              fontStyle="semibold"
+              fontColor="#595959"
+            />
+            <div style={{ marginTop: '8px' }}>
+              {/* <GetString
+                text="Data will be displayed here once the backend is ready."
+                fontSize="14px"
+                fontStyle="regular"
+                fontColor="#8C8C8C"
+              /> */}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="turnover-scheme-details-table-header">
+              <CustomHeader
+                left={selectedTab === 'customers' ? ['heading'] : ['other']}
+                right={['search', 'filter', 'calendar', 'break', 'pagination']}
+                heading={{
+                  text: selectedTab === 'customers' ? 'Customers' : '',
+                  fontSize: 14,
+                }}
+                extraJSXElements={[
+                  <div className="turnover-scheme-details-invoice-filters">
+                    <button
+                      type="button"
+                      className={`turnover-scheme-details-chip ${
+                        invoiceFilter === 'all'
+                          ? 'turnover-scheme-details-chip--active'
+                          : ''
+                      }`}
+                      onClick={() => setInvoiceFilter('all')}
+                    >
+                      <GetString
+                        text="All"
+                        fontSize="14px"
+                        fontStyle="semibold"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className={`turnover-scheme-details-chip ${
+                        invoiceFilter === 'pending'
+                          ? 'turnover-scheme-details-chip--active'
+                          : ''
+                      }`}
+                      onClick={() => setInvoiceFilter('pending')}
+                    >
+                      <GetString
+                        text="Pending Invoices"
+                        fontSize="14px"
+                        fontStyle="semibold"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className={`turnover-scheme-details-chip ${
+                        invoiceFilter === 'approved'
+                          ? 'turnover-scheme-details-chip--active'
+                          : ''
+                      }`}
+                      onClick={() => setInvoiceFilter('approved')}
+                    >
+                      <GetString
+                        text="Approved"
+                        fontSize="14px"
+                        fontStyle="semibold"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className={`turnover-scheme-details-chip ${
+                        invoiceFilter === 'rejected'
+                          ? 'turnover-scheme-details-chip--active'
+                          : ''
+                      }`}
+                      onClick={() => setInvoiceFilter('rejected')}
+                    >
+                      <GetString
+                        text="Rejected"
+                        fontSize="14px"
+                        fontStyle="semibold"
+                      />
+                    </button>
+                  </div>,
+                ]}
+                search={{
+                  handleKeyEnter: handleKeyEnter,
+                  renderSearchCard: () => <div />,
+                  onCancelSearch: onClearSearch,
+                  searchData: [],
+                  showSearchCard: false,
+                  isLoading: false,
+                  showEnterIcon: true,
+                  placeholderText:
+                    selectedTab === 'customers'
+                      ? 'Search by Customer Name'
+                      : 'Search by Invoice Number',
+                  searchActiveScreen:
+                    selectedTab === 'customers'
+                      ? 'turnover-scheme-details-customers'
+                      : 'turnover-scheme-details-invoices',
+                }}
+                SiftScreenType={SiftScreenEnum.TURNOVER_SCHEME_DETAILS}
+                filter={{
+                  listInputItemOptions: [],
+                }}
+                calendar={{
+                  dateSelectionRange: {
+                    startDate: dateRange.startDate,
+                    endDate: dateRange.endDate,
+                  },
+                  setDateSelectionRange: (val) => {
+                    setDateRange(val);
+                  },
+                  open: openCalender,
+                  setOpen: setOpenCalender,
+                }}
+                pagination={{
+                  startRecord,
+                  endRecord,
+                  totalRecords: totalCount,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage,
+                  setPageSize: onSelectPageSize,
+                  pageSize,
+                }}
+                customHeaderStyles={{
+                  paddingLeft: 0,
+                  paddingRight: 0,
+                }}
+              />
+            </div>
+            <div className="turnover-scheme-details-table-wrapper">
+              <AllInclusiveTable
+                columns={columns}
+                data={tableData || []}
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                  fontColor: '#595959',
+                }}
+                wrapperClassName="fixActionColumn turnover-scheme-details-table"
+              />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

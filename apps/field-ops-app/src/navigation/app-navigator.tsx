@@ -48,6 +48,7 @@ import {
   CustomerListScreen,
   CustomerProfileScreen,
   OfflineCollectPaymentScreen,
+  OfflinePaymentDetailsScreen,
 } from '../screens/customer-screen';
 import { CustomerProfileInvoiceScreen } from '../screens/customer-profile-transaction-screens/customer-profile-invoice-screen';
 import { CustomerProfileInvoiceDetails } from '../screens/customer-profile-transaction-screens/customer-profile-invoice-details';
@@ -317,9 +318,28 @@ export const AppNavigator: React.FC = () => {
             </Route>
 
             <Route
-              path={FIELD_OPS_ROUTES.COLLECT_PAYMENT}
+              path={FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT}
               element={<OfflineCollectPaymentScreen />}
             />
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT}
+              element={<OfflineCollectPaymentScreen />}
+            >
+              <Route
+                path=":customerId"
+                element={<OfflineCollectPaymentScreen />}
+              />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_PAYMENT_DETAILS}
+              element={<OfflinePaymentDetailsScreen />}
+            >
+              <Route
+                path=":customerId"
+                element={<OfflinePaymentDetailsScreen />}
+              />
+            </Route>
 
             <Route
               path={FIELD_OPS_ROUTES.LEDGER_LIST}

@@ -4,11 +4,16 @@ import {
   useAppSelector,
   getWorkspaceId,
   getSearchKey,
+  getUserData,
+  useLazyGetWorkspaceDocumentQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
-import { useLazyGetTurnoverInvoicesDetailsQuery } from '@zonofi/graph-ql-store';
+import {
+  useLazyGetTurnoverInvoicesDetailsQuery,
+  useUpdateTurnoverInvoiceMutation,
+} from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 type UiInvoiceObj = {
@@ -68,7 +73,12 @@ export const useTurnoverInvoiceDetails = () => {
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
     useLazyGetTurnoverInvoicesDetailsQuery();
+  const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
+    useUpdateTurnoverInvoiceMutation();
+  const [getWorkspaceDocumentAPI, getWorkspaceDocumentAPIResponse] =
+    useLazyGetWorkspaceDocumentQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
 
   const searchText = useAppSelector(getSearchKey);
   const location = useLocation();
@@ -80,6 +90,7 @@ export const useTurnoverInvoiceDetails = () => {
   const [localItems, setLocalItems] = useState<
     Record<string, Partial<InvoiceItem>>
   >({});
+  const [rejectReason, setRejectReason] = useState<string>('');
 
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
@@ -92,13 +103,214 @@ export const useTurnoverInvoiceDetails = () => {
 
   const rejectPopupOpen = Boolean(popupAnchor);
 
+  // Helper function to build the invoice details query
+  const buildInvoiceDetailsQuery = useCallback(() => {
+    return {
+      turnoverinvoice: {
+        turnoverinvoice_detail: {
+          buyerdetails: true,
+          id: true,
+          invoice_id: true,
+          turnoverinvoice: {
+            approved_rejected_by: true,
+            buyername: true,
+            created_at: true,
+            customerId: true,
+            id: true,
+            invoice_amount: true,
+            invoice_date: true,
+            invoice_number: true,
+            sellername: true,
+            status: true,
+            submittedby: true,
+            invoice_file: true,
+            turnoverinvoice_lines: {
+              created_at: true,
+              discount: true,
+              hsh: true,
+              id: true,
+              invoice_id: true,
+              price: true,
+              product_name: true,
+              quantity: true,
+              reason: true,
+              skucode: true,
+              scheme_id: true,
+              status: true,
+              totalamount: true,
+              updated_at: true,
+              turnover_scheme: {
+                code: true,
+                name: true,
+              },
+              __args: {
+                where: {
+                  ...(searchText
+                    ? {
+                        product_name: {
+                          _ilike: `%${searchText}%`,
+                        },
+                        skucode: {
+                          _ilike: `%${searchText}%`,
+                        },
+                      }
+                    : {}),
+                },
+                order_by: [{ created_at: 'desc' as const }],
+                limit: pageSize,
+                offset: (pageNo - 1) * pageSize,
+              },
+            },
+            turnoverinvoice_lines_aggregate: {
+              aggregate: {
+                count: true,
+              },
+            },
+          },
+        },
+        __args: {
+          where: {
+            id: {
+              _eq: invoiceId,
+            },
+          },
+        },
+      },
+      turnoverinvoice_details: {
+        id: true,
+        invoice_id: true,
+        buyerdetails: true,
+        distributordetails: true,
+        company_name: true,
+        created_at: true,
+        updated_at: true,
+        __args: {
+          where: {
+            invoice_id: {
+              _eq: invoiceId,
+            },
+          },
+          limit: 1,
+        },
+      },
+    };
+  }, [invoiceId, searchText, pageNo, pageSize]);
+
+  // Helper function to refetch invoice details
+  const refetchInvoiceDetails = useCallback(() => {
+    if (!workspaceId || !invoiceId) return;
+    getTurnoverInvoicesDetails({
+      sellerWorkspaceId: workspaceId,
+      query: buildInvoiceDetailsQuery(),
+    });
+  }, [
+    workspaceId,
+    invoiceId,
+    getTurnoverInvoicesDetails,
+    buildInvoiceDetailsQuery,
+  ]);
+
   const openRejectPopup = (event: React.MouseEvent<HTMLElement>) => {
     setPopupAnchor(event.currentTarget);
   };
 
   const closeRejectPopup = () => {
     setPopupAnchor(null);
+    setRejectReason('');
   };
+
+  const handleApprove = useCallback(async () => {
+    if (!invoiceId || !workspaceId || !userData?.id) {
+      console.error('Missing required data for approval');
+      return;
+    }
+
+    try {
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          update_turnoverinvoice_by_pk: {
+            __args: {
+              pk_columns: {
+                id: invoiceId,
+              },
+              _set: {
+                status: 'Approved',
+                approved_rejected_by: userData.id,
+              },
+            },
+            id: true,
+            status: true,
+            approved_rejected_by: true,
+          },
+        },
+      }).unwrap();
+
+      // Refetch invoice details to get updated data
+      refetchInvoiceDetails();
+    } catch (error) {
+      console.error('Error approving invoice:', error);
+    }
+  }, [
+    invoiceId,
+    workspaceId,
+    userData?.id,
+    updateTurnoverInvoice,
+    refetchInvoiceDetails,
+  ]);
+
+  const handleReject = useCallback(async () => {
+    if (!invoiceId || !workspaceId || !userData?.id) {
+      console.error('Missing required data for rejection');
+      return;
+    }
+
+    if (!rejectReason.trim()) {
+      // You might want to show an error message here
+      console.error('Reject reason is required');
+      return;
+    }
+
+    try {
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          update_turnoverinvoice_by_pk: {
+            __args: {
+              pk_columns: {
+                id: invoiceId,
+              },
+              _set: {
+                status: 'Rejected',
+                approved_rejected_by: userData.id,
+                reason: rejectReason.trim(),
+              },
+            },
+            id: true,
+            status: true,
+            approved_rejected_by: true,
+            reason: true,
+          },
+        },
+      }).unwrap();
+
+      // Close the reject popup and clear reason
+      closeRejectPopup();
+
+      // Refetch invoice details to get updated data
+      refetchInvoiceDetails();
+    } catch (error) {
+      console.error('Error rejecting invoice:', error);
+    }
+  }, [
+    invoiceId,
+    workspaceId,
+    userData?.id,
+    rejectReason,
+    updateTurnoverInvoice,
+    refetchInvoiceDetails,
+    closeRejectPopup,
+  ]);
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('turnoverInvoiceDetailsConfig')
@@ -114,82 +326,9 @@ export const useTurnoverInvoiceDetails = () => {
   );
 
   useEffect(() => {
-    getTurnoverInvoicesDetails({
-      sellerWorkspaceId: workspaceId,
-      query: {
-        turnoverinvoice: {
-          turnoverinvoice_detail: {
-            buyerdetails: true,
-            id: true,
-            invoice_id: true,
-            turnoverinvoice: {
-              approved_rejected_by: true,
-              buyername: true,
-              created_at: true,
-              customerId: true,
-              id: true,
-              invoice_amount: true,
-              invoice_date: true,
-              invoice_number: true,
-              sellername: true,
-              status: true,
-              submittedby: true,
-              turnoverinvoice_lines: {
-                created_at: true,
-                discount: true,
-                hsh: true,
-                id: true,
-                invoice_id: true,
-                price: true,
-                product_name: true,
-                quantity: true,
-                reason: true,
-                skucode: true,
-                scheme_id: true,
-                status: true,
-                totalamount: true,
-                updated_at: true,
-                turnover_scheme: {
-                  code: true,
-                  name: true,
-                },
-                __args: {
-                  where: {
-                    ...(searchText
-                      ? {
-                          product_name: {
-                            _ilike: `%${searchText}%`,
-                          },
-                          skucode: {
-                            _ilike: `%${searchText}%`,
-                          },
-                        }
-                      : {}),
-                  },
-                  order_by: [{ created_at: 'desc' }],
-                  limit: pageSize,
-                  offset: (pageNo - 1) * pageSize,
-                },
-              },
-              turnoverinvoice_lines_aggregate: {
-                aggregate: {
-                  count: true,
-                },
-              },
-            },
-          },
-          __args: {
-            where: {
-              id: {
-                _eq: invoiceId,
-              },
-            },
-          },
-        },
-      },
-    });
+    refetchInvoiceDetails();
   }, [
-    getTurnoverInvoicesDetails,
+    refetchInvoiceDetails,
     invoiceId,
     pageNo,
     pageSize,
@@ -204,6 +343,10 @@ export const useTurnoverInvoiceDetails = () => {
   const apiInvoice = apiDetail?.turnoverinvoice;
 
   const apiLines = apiInvoice?.turnoverinvoice_lines ?? [];
+
+  // Get turnoverinvoice_details data
+  const turnoverInvoiceDetails =
+    getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice_details?.[0];
 
   useEffect(() => {
     // When API updates, replace the base data; keep edits in `localItems` layered on top via `currentInvoicedItems`.
@@ -243,6 +386,15 @@ export const useTurnoverInvoiceDetails = () => {
     });
   }, [apiInvoice, apiLines, pageNo, pageSize]);
 
+  useEffect(() => {
+    if (!apiInvoice?.invoice_file) return;
+    getWorkspaceDocumentAPI({
+      documentType: 'TURNOVER_SCHEMES',
+      subType: 'TURNOVER_INVOICES',
+      entityId: apiInvoice?.invoice_file?.split('.')?.[0],
+      sellerWorkspaceId: workspaceId,
+    });
+  }, [apiInvoice]);
   const invoiceObj: UiInvoiceObj = useMemo(() => {
     const name =
       apiInvoice?.invoice_number ||
@@ -287,27 +439,58 @@ export const useTurnoverInvoiceDetails = () => {
   }, [apiInvoice, invoiceId]);
 
   const distributorDetails: UiPartyDetails = useMemo(() => {
+    const distributorData = turnoverInvoiceDetails?.distributordetails as
+      | {
+          address?: string;
+          gstin?: string;
+          name?: string;
+        }
+      | null
+      | undefined;
+
     return {
-      name: apiInvoice?.sellername ?? '-',
-      address: '-', // not available in current query
-      phone: '-', // not available in current query
-      emailId: '-', // not available in current query
-      gstNumber: '-', // not available in current query
+      name:
+        distributorData?.name ??
+        apiInvoice?.sellername ??
+        turnoverInvoiceDetails?.company_name ??
+        '-',
+      address: distributorData?.address ?? '-',
+      phone: '-', // not available in turnoverinvoice_details
+      emailId: '-', // not available in turnoverinvoice_details
+      gstNumber: distributorData?.gstin ?? '-',
       invoiceNumber: apiInvoice?.invoice_number ?? '-',
       invoiceDate: apiInvoice?.invoice_date ?? '-',
     };
-  }, [apiInvoice]);
+  }, [apiInvoice, turnoverInvoiceDetails]);
 
   const buyerDetails: UiPartyDetails = useMemo(() => {
+    // Prefer data from turnoverinvoice_details table, fallback to existing sources
+    const buyerDataFromDetails = turnoverInvoiceDetails?.buyerdetails as
+      | {
+          address?: string;
+          gstin?: string;
+          name?: string;
+        }
+      | null
+      | undefined;
+
     return {
-      name: apiDetail?.buyerdetails?.name ?? apiInvoice?.buyername ?? '-',
-      address: apiDetail?.buyerdetails?.address ?? '-',
-      phone: '-', // not available in current query
-      emailId: '-', // not available in current query
-      gstNumber: apiDetail?.buyerdetails?.gstin ?? '-',
+      name:
+        buyerDataFromDetails?.name ??
+        apiDetail?.buyerdetails?.name ??
+        apiInvoice?.buyername ??
+        '-',
+      address:
+        buyerDataFromDetails?.address ??
+        apiDetail?.buyerdetails?.address ??
+        '-',
+      phone: '-', // not available in turnoverinvoice_details
+      emailId: '-', // not available in turnoverinvoice_details
+      gstNumber:
+        buyerDataFromDetails?.gstin ?? apiDetail?.buyerdetails?.gstin ?? '-',
       invoiceDate: apiInvoice?.invoice_date ?? '-',
     };
-  }, [apiDetail, apiInvoice]);
+  }, [apiDetail, apiInvoice, turnoverInvoiceDetails]);
 
   const summary: UiSummary = useMemo(() => {
     const invoiceAmount = Number(apiInvoice?.invoice_amount ?? 0);
@@ -375,5 +558,10 @@ export const useTurnoverInvoiceDetails = () => {
     updateItem,
     data,
     navigate,
+    handleApprove,
+    handleReject,
+    rejectReason,
+    setRejectReason,
+    isUpdating: updateTurnoverInvoiceResponse.isLoading,
   };
 };

@@ -1947,9 +1947,16 @@ input timestamp_comparison_exp {
 columns and relationships of "turnover_customer"
 """
 type turnover_customer {
+  company_name: String
+  contribution_amount: numeric
+  customer_id: String
+  customer_name: String
   id: uuid!
+  scheme_count: Int
+  scheme_sku_count: Int
   total_invoice: Int
   total_invoice_amount: Int
+  workspaceId: String
 }
 
 """
@@ -1979,6 +1986,9 @@ type turnover_customer_aggregate_fields {
 
 """aggregate avg on columns"""
 type turnover_customer_avg_fields {
+  contribution_amount: Float
+  scheme_count: Float
+  scheme_sku_count: Float
   total_invoice: Float
   total_invoice_amount: Float
 }
@@ -1990,9 +2000,16 @@ input turnover_customer_bool_exp {
   _and: [turnover_customer_bool_exp!]
   _not: turnover_customer_bool_exp
   _or: [turnover_customer_bool_exp!]
+  company_name: String_comparison_exp
+  contribution_amount: numeric_comparison_exp
+  customer_id: String_comparison_exp
+  customer_name: String_comparison_exp
   id: uuid_comparison_exp
+  scheme_count: Int_comparison_exp
+  scheme_sku_count: Int_comparison_exp
   total_invoice: Int_comparison_exp
   total_invoice_amount: Int_comparison_exp
+  workspaceId: String_comparison_exp
 }
 
 """
@@ -2009,6 +2026,9 @@ enum turnover_customer_constraint {
 input type for incrementing numeric columns in table "turnover_customer"
 """
 input turnover_customer_inc_input {
+  contribution_amount: numeric
+  scheme_count: Int
+  scheme_sku_count: Int
   total_invoice: Int
   total_invoice_amount: Int
 }
@@ -2017,23 +2037,44 @@ input turnover_customer_inc_input {
 input type for inserting data into table "turnover_customer"
 """
 input turnover_customer_insert_input {
+  company_name: String
+  contribution_amount: numeric
+  customer_id: String
+  customer_name: String
   id: uuid
+  scheme_count: Int
+  scheme_sku_count: Int
   total_invoice: Int
   total_invoice_amount: Int
+  workspaceId: String
 }
 
 """aggregate max on columns"""
 type turnover_customer_max_fields {
+  company_name: String
+  contribution_amount: numeric
+  customer_id: String
+  customer_name: String
   id: uuid
+  scheme_count: Int
+  scheme_sku_count: Int
   total_invoice: Int
   total_invoice_amount: Int
+  workspaceId: String
 }
 
 """aggregate min on columns"""
 type turnover_customer_min_fields {
+  company_name: String
+  contribution_amount: numeric
+  customer_id: String
+  customer_name: String
   id: uuid
+  scheme_count: Int
+  scheme_sku_count: Int
   total_invoice: Int
   total_invoice_amount: Int
+  workspaceId: String
 }
 
 """
@@ -2058,9 +2099,16 @@ input turnover_customer_on_conflict {
 
 """Ordering options when selecting data from "turnover_customer"."""
 input turnover_customer_order_by {
+  company_name: order_by
+  contribution_amount: order_by
+  customer_id: order_by
+  customer_name: order_by
   id: order_by
+  scheme_count: order_by
+  scheme_sku_count: order_by
   total_invoice: order_by
   total_invoice_amount: order_by
+  workspaceId: order_by
 }
 
 """primary key columns input for table: turnover_customer"""
@@ -2073,38 +2121,75 @@ select columns of table "turnover_customer"
 """
 enum turnover_customer_select_column {
   """column name"""
+  company_name
+
+  """column name"""
+  contribution_amount
+
+  """column name"""
+  customer_id
+
+  """column name"""
+  customer_name
+
+  """column name"""
   id
+
+  """column name"""
+  scheme_count
+
+  """column name"""
+  scheme_sku_count
 
   """column name"""
   total_invoice
 
   """column name"""
   total_invoice_amount
+
+  """column name"""
+  workspaceId
 }
 
 """
 input type for updating data in table "turnover_customer"
 """
 input turnover_customer_set_input {
+  company_name: String
+  contribution_amount: numeric
+  customer_id: String
+  customer_name: String
   id: uuid
+  scheme_count: Int
+  scheme_sku_count: Int
   total_invoice: Int
   total_invoice_amount: Int
+  workspaceId: String
 }
 
 """aggregate stddev on columns"""
 type turnover_customer_stddev_fields {
+  contribution_amount: Float
+  scheme_count: Float
+  scheme_sku_count: Float
   total_invoice: Float
   total_invoice_amount: Float
 }
 
 """aggregate stddev_pop on columns"""
 type turnover_customer_stddev_pop_fields {
+  contribution_amount: Float
+  scheme_count: Float
+  scheme_sku_count: Float
   total_invoice: Float
   total_invoice_amount: Float
 }
 
 """aggregate stddev_samp on columns"""
 type turnover_customer_stddev_samp_fields {
+  contribution_amount: Float
+  scheme_count: Float
+  scheme_sku_count: Float
   total_invoice: Float
   total_invoice_amount: Float
 }
@@ -2122,13 +2207,23 @@ input turnover_customer_stream_cursor_input {
 
 """Initial value of the column from where the streaming should start"""
 input turnover_customer_stream_cursor_value_input {
+  company_name: String
+  contribution_amount: numeric
+  customer_id: String
+  customer_name: String
   id: uuid
+  scheme_count: Int
+  scheme_sku_count: Int
   total_invoice: Int
   total_invoice_amount: Int
+  workspaceId: String
 }
 
 """aggregate sum on columns"""
 type turnover_customer_sum_fields {
+  contribution_amount: numeric
+  scheme_count: Int
+  scheme_sku_count: Int
   total_invoice: Int
   total_invoice_amount: Int
 }
@@ -2138,13 +2233,34 @@ update columns of table "turnover_customer"
 """
 enum turnover_customer_update_column {
   """column name"""
+  company_name
+
+  """column name"""
+  contribution_amount
+
+  """column name"""
+  customer_id
+
+  """column name"""
+  customer_name
+
+  """column name"""
   id
+
+  """column name"""
+  scheme_count
+
+  """column name"""
+  scheme_sku_count
 
   """column name"""
   total_invoice
 
   """column name"""
   total_invoice_amount
+
+  """column name"""
+  workspaceId
 }
 
 input turnover_customer_updates {
@@ -2160,18 +2276,27 @@ input turnover_customer_updates {
 
 """aggregate var_pop on columns"""
 type turnover_customer_var_pop_fields {
+  contribution_amount: Float
+  scheme_count: Float
+  scheme_sku_count: Float
   total_invoice: Float
   total_invoice_amount: Float
 }
 
 """aggregate var_samp on columns"""
 type turnover_customer_var_samp_fields {
+  contribution_amount: Float
+  scheme_count: Float
+  scheme_sku_count: Float
   total_invoice: Float
   total_invoice_amount: Float
 }
 
 """aggregate variance on columns"""
 type turnover_customer_variance_fields {
+  contribution_amount: Float
+  scheme_count: Float
+  scheme_sku_count: Float
   total_invoice: Float
   total_invoice_amount: Float
 }
@@ -3329,11 +3454,6 @@ unique or primary key constraints on table "turnoverinvoice"
 """
 enum turnoverinvoice_constraint {
   """
-  unique or primary key constraint on columns "invoice_number", "workspaceId"
-  """
-  turnoverinvoice_invoice_number_workspaceId_key
-
-  """
   unique or primary key constraint on columns "id"
   """
   turnoverinvoice_pkey
@@ -3627,7 +3747,7 @@ type turnoverinvoice_line {
   invoice_id: uuid!
   price: numeric!
   product_name: String!
-  product_varient_id: String
+  product_variant_id: String
   quantity: Int!
   reason: String
   scheme_id: uuid
@@ -3738,7 +3858,7 @@ input turnoverinvoice_line_bool_exp {
   invoice_id: uuid_comparison_exp
   price: numeric_comparison_exp
   product_name: String_comparison_exp
-  product_varient_id: String_comparison_exp
+  product_variant_id: String_comparison_exp
   quantity: Int_comparison_exp
   reason: String_comparison_exp
   scheme_id: uuid_comparison_exp
@@ -3781,7 +3901,7 @@ input turnoverinvoice_line_insert_input {
   invoice_id: uuid
   price: numeric
   product_name: String
-  product_varient_id: String
+  product_variant_id: String
   quantity: Int
   reason: String
   scheme_id: uuid
@@ -3802,7 +3922,7 @@ type turnoverinvoice_line_max_fields {
   invoice_id: uuid
   price: numeric
   product_name: String
-  product_varient_id: String
+  product_variant_id: String
   quantity: Int
   reason: String
   scheme_id: uuid
@@ -3823,7 +3943,7 @@ input turnoverinvoice_line_max_order_by {
   invoice_id: order_by
   price: order_by
   product_name: order_by
-  product_varient_id: order_by
+  product_variant_id: order_by
   quantity: order_by
   reason: order_by
   scheme_id: order_by
@@ -3842,7 +3962,7 @@ type turnoverinvoice_line_min_fields {
   invoice_id: uuid
   price: numeric
   product_name: String
-  product_varient_id: String
+  product_variant_id: String
   quantity: Int
   reason: String
   scheme_id: uuid
@@ -3863,7 +3983,7 @@ input turnoverinvoice_line_min_order_by {
   invoice_id: order_by
   price: order_by
   product_name: order_by
-  product_varient_id: order_by
+  product_variant_id: order_by
   quantity: order_by
   reason: order_by
   scheme_id: order_by
@@ -3902,7 +4022,7 @@ input turnoverinvoice_line_order_by {
   invoice_id: order_by
   price: order_by
   product_name: order_by
-  product_varient_id: order_by
+  product_variant_id: order_by
   quantity: order_by
   reason: order_by
   scheme_id: order_by
@@ -3945,7 +4065,7 @@ enum turnoverinvoice_line_select_column {
   product_name
 
   """column name"""
-  product_varient_id
+  product_variant_id
 
   """column name"""
   quantity
@@ -3980,7 +4100,7 @@ input turnoverinvoice_line_set_input {
   invoice_id: uuid
   price: numeric
   product_name: String
-  product_varient_id: String
+  product_variant_id: String
   quantity: Int
   reason: String
   scheme_id: uuid
@@ -4064,7 +4184,7 @@ input turnoverinvoice_line_stream_cursor_value_input {
   invoice_id: uuid
   price: numeric
   product_name: String
-  product_varient_id: String
+  product_variant_id: String
   quantity: Int
   reason: String
   scheme_id: uuid
@@ -4118,7 +4238,7 @@ enum turnoverinvoice_line_update_column {
   product_name
 
   """column name"""
-  product_varient_id
+  product_variant_id
 
   """column name"""
   quantity

@@ -409,6 +409,12 @@ export interface OrgsDocumentRequest {
   };
 }
 
+export interface GetOrgsDocumentRequest {
+  sellerWorkspaceId: string;
+  documentType: string;
+  subType?: string;
+  entityId: string;
+}
 export interface ChatWidgetSettings {
   branding: {
     primaryColor: string;

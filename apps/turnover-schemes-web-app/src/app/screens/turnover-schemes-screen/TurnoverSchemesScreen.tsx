@@ -9,12 +9,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   TurnoverCustomers,
   TurnoverPendingInvoices,
+  TurnoverInvoices,
 } from '@zonofi/commerce-schemes-stack';
 import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
 import './turnover-schemes-screen.scss';
 import { useAppSelector, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
-type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
+type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
 export const TurnoverSchemesScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -25,18 +26,29 @@ export const TurnoverSchemesScreen: React.FC = () => {
 
   const selectedChipFilter = useMemo<ChipFilterType>(() => {
     const path = location.pathname;
+    const searchParams = new URLSearchParams(location.search);
+    const type = searchParams.get('type');
+
     if (path.includes('/invoices')) {
+      if (type === 'invoices') {
+        return 'invoices';
+      }
       return 'pending-invoices';
     } else if (path.includes('/customers')) {
       return 'customers';
     }
     return 'schemes';
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   const handleFilterChange = (filter: ChipFilterType) => {
     switch (filter) {
       case 'pending-invoices':
         navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
+        break;
+      case 'invoices':
+        navigate(
+          `${CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES}?type=invoices`
+        );
         break;
       case 'schemes':
         navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST);
@@ -58,6 +70,13 @@ export const TurnoverSchemesScreen: React.FC = () => {
       case 'pending-invoices':
         return (
           <TurnoverPendingInvoices
+            selectedFilter={selectedChipFilter}
+            onFilterChange={handleFilterChange}
+          />
+        );
+      case 'invoices':
+        return (
+          <TurnoverInvoices
             selectedFilter={selectedChipFilter}
             onFilterChange={handleFilterChange}
           />
