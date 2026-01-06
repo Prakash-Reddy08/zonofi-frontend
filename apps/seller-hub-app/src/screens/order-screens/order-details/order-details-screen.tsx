@@ -5,7 +5,7 @@ import {
   View,
   Text,
   OrderInfoCard,
-  ProductLineCard,
+  OrderLineCard,
   CommonButton,
   useOrderDetailsInfo,
   useOrderDetailsApi,
@@ -264,7 +264,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
                   <View className="order-details-products-wrapper">
                     {poDetailsData?.lines.map((lineItem, index) => (
-                      <ProductLineCard
+                      <OrderLineCard
                         key={`${lineItem.productVariantId}-${index}`}
                         lineItem={lineItem}
                         onRemovePress={onRemovePress}
