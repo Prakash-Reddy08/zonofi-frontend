@@ -323,6 +323,36 @@ export const Templates: React.FC<TemplatesProps> = ({
             })}
           </div>
         )}
+
+        <TypebotPreviewDrawer
+          drawerOpen={typebotPreviewDrawerOpen ?? false}
+          onClose={() =>
+            setTypebotPreviewDrawerOpen && setTypebotPreviewDrawerOpen(false)
+          }
+          botName={cloneMessageBotResponse?.data?.bot?.name ?? ''}
+          botDescription={cloneMessageBotResponse?.data?.bot?.description ?? ''}
+          botId={cloneMessageBotResponse?.data?.bot?.id ?? ''}
+          onUseTemplate={async () => {
+            setCurrentStep && setCurrentStep('Designer');
+            onChange &&
+              onChange('selectedBot', {
+                botName: cloneMessageBotResponse?.data?.bot?.name ?? '',
+                status:
+                  cloneMessageBotResponse?.data?.bot?.settings?.general
+                    ?.isBrandingEnabled,
+                triggers: '',
+                botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
+              });
+            window.open(
+              `https://botbuilder${
+                getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+              }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}`
+            );
+
+            setTypebotPreviewDrawerOpen && setTypebotPreviewDrawerOpen(false);
+            onClickPublish && onClickPublish(false);
+          }}
+        />
       </div>
     );
   }
