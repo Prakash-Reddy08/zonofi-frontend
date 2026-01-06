@@ -74,6 +74,7 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
             quantity,
             operator: 'add',
           })) ?? [],
+        source: 'whatsapp',
       })
     ).unwrap();
   }
