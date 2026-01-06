@@ -85,12 +85,19 @@
         }
       }
       &-list {
-        display: flex;
-        flex-direction: row;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
         gap: 16px;
-        flex-wrap: wrap;
+
         &-each {
-          width: 48%;
+          grid-column: span 1;
+          &.full-width {
+            &:nth-child(1),
+            &:nth-child(2) {
+              grid-column: span 2;
+            }
+          }
         }
       }
     }
