@@ -18,7 +18,7 @@ import {
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/zono-money-store';
-import { PaymentModeType } from '../../../constants';
+import { FIELD_OPS_ROUTES, PaymentModeType } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
 import { sanitizeValue, useCustomNavigate } from '../../../helper';
 import { isEmpty } from 'lodash';
@@ -117,7 +117,11 @@ export const useSavePayment = ({
         },
       });
       dispatch(clearSelectedItemsMap());
-      onBack();
+      if (isOfflineUpdate) {
+        navigate(FIELD_OPS_ROUTES.SYNC);
+      } else {
+        onBack();
+      }
     }
   };
 
