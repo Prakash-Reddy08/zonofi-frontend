@@ -101,6 +101,9 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                       name: findOption?.title ?? '',
                     });
                   }}
+                  customMenuStyles={{
+                    maxHeight: '324px',
+                  }}
                   options={options.map((category) => ({
                     label: category.title,
                     value: category.title,
@@ -117,7 +120,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
             <div className="customer-contact-drawer-body-details-list">
               {inputFields?.map((each, index) => (
                 <div
-                  className="customer-contact-drawer-body-details-list-each"
+                  className={`customer-contact-drawer-body-details-list-each ${module === 'comms' ? 'full-width' : ''}`}
                   key={index}
                 >
                   <ZoInputText
@@ -151,7 +154,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                           }
                         : {}),
                       style: {
-                        width: '48%',
+                        width: '100%',
                       },
                     }}
                     placeholder="Enter"
