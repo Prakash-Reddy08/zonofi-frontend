@@ -109,22 +109,52 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
           setInput.scheme_rule = arg.input.scheme_rule;
         if (arg.input.fileName !== undefined)
           setInput.fileName = arg.input.fileName;
+        if (arg.input.sort_order !== undefined)
+          setInput.sort_order = arg.input.sort_order;
+
+        // Build the mutation request
+        const request: any = {
+          update_turnover_scheme_by_pk: {
+            __args: {
+              pk_columns: {
+                id: arg.input.id,
+              },
+              _set: setInput,
+            },
+            ...TURNOVER_SCHEME_FIELDS,
+          },
+        };
+
+        // If slabs are provided, delete existing slabs and insert new ones
+        if (arg.input.turnover_scheme_slabs) {
+          request.delete_turnover_scheme_slabs = {
+            __args: {
+              where: {
+                scheme_id: {
+                  _eq: arg.input.id,
+                },
+              },
+            },
+            affected_rows: true,
+          };
+
+          request.insert_turnover_scheme_slabs = {
+            __args: {
+              objects: arg.input.turnover_scheme_slabs.data.map((slab) => ({
+                scheme_id: arg.input.id,
+                value: slab.value,
+                reward: slab.reward,
+              })),
+            },
+            affected_rows: true,
+          };
+        }
 
         return {
           url: 'turnover-schemes/graphql',
           operation: 'mutation',
           params: { sellerWorkspaceId: arg.sellerWorkspaceId },
-          request: {
-            update_turnover_scheme_by_pk: {
-              __args: {
-                pk_columns: {
-                  id: arg.input.id,
-                },
-                _set: setInput,
-              },
-              ...TURNOVER_SCHEME_FIELDS,
-            },
-          },
+          request,
         };
       },
     }),
