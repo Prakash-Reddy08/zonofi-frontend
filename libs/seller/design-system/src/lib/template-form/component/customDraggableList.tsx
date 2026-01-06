@@ -153,16 +153,14 @@ const ButtonTypeIcons: Record<ButtonTypeEnum, React.ReactElement> = {
 };
 
 // Add reverse mapping utility
-const DisplayTextToButtonURLSubTypeEnum: Record<
-  ButtonURLSubTypeEnum,
-  ButtonURLSubTypeDisplayText
-> = Object.entries(ButtonURLSubTypeDisplayText).reduce(
-  (acc, [key, value]) => {
-    acc[value] = key as ButtonURLSubTypeEnum;
-    return acc;
-  },
-  {} as Record<string, ButtonURLSubTypeEnum>
-);
+const DisplayTextToButtonURLSubTypeEnum: Record<string, ButtonURLSubTypeEnum> =
+  Object.entries(ButtonURLSubTypeDisplayText).reduce(
+    (acc, [key, value]) => {
+      acc[value] = key as ButtonURLSubTypeEnum;
+      return acc;
+    },
+    {} as Record<string, ButtonURLSubTypeEnum>
+  );
 
 interface SortableItemProps {
   item: UIButtonType;
