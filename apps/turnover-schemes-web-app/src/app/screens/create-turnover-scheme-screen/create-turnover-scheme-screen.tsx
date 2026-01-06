@@ -308,7 +308,9 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     console.log('✅ PASSED: Slabs exist');
 
     console.log('5. Slabs Validation:');
-    const hasValidSlabs = slabs.some((slab: any, index: number) => {
+    // Every slab must be valid (have both amount and reward)
+    // If any slab exists, it must be complete
+    const allSlabsValid = slabs.every((slab: any, index: number) => {
       const amountValid = slab.amount && slab.amount.trim() !== '';
       const rewardValid = slab.reward && slab.reward.trim() !== '';
       const slabValid = amountValid && rewardValid;
@@ -324,13 +326,15 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       return slabValid;
     });
 
-    console.log('  - hasValidSlabs:', hasValidSlabs);
-    if (!hasValidSlabs) {
-      console.log('❌ FAILED: Slabs validation - no valid slabs');
+    console.log('  - allSlabsValid:', allSlabsValid);
+    if (!allSlabsValid) {
+      console.log(
+        '❌ FAILED: Not all slabs are valid - every slab must have both amount and reward'
+      );
       console.log('=== isFormValid Debug End ===');
       return false;
     }
-    console.log('✅ PASSED: Slabs validation');
+    console.log('✅ PASSED: All slabs validation - every slab is complete');
 
     console.log('✅✅✅ FORM IS VALID ✅✅✅');
     console.log('=== isFormValid Debug End ===');

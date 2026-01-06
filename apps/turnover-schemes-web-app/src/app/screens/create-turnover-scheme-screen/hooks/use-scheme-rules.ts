@@ -19,7 +19,7 @@ export interface SchemeRule {
 }
 
 // Maximum number of rules allowed per group
-export const MAX_RULES_PER_GROUP = 5;
+export const MAX_RULES_PER_GROUP = 4;
 
 export interface SchemeRuleGroup {
   id: string;
@@ -266,6 +266,16 @@ export const useSchemeRules = () => {
   };
 
   const deleteRule = (groupId: string, ruleId: string) => {
+    // Prevent deleting the first rule in the first group
+    if (
+      schemeRulesState.ruleGroups.length > 0 &&
+      schemeRulesState.ruleGroups[0].id === groupId &&
+      schemeRulesState.ruleGroups[0].rules.length > 0 &&
+      schemeRulesState.ruleGroups[0].rules[0].id === ruleId
+    ) {
+      return; // Don't allow deleting the first rule in the first group
+    }
+
     const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
       return groups.map((group) => {
         if (group.id === groupId) {

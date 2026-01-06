@@ -583,8 +583,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 { isDivider: true },
                 {
                   text: 'Delete Scheme',
-                  icon: SHARED_SVGS.DeleteIcon,
+                  icon: SHARED_SVGS.DeleteIconNew,
                   onClick: () => handleDeleteClick(item),
+                  fontColor: '#DD360C',
                 },
               ]}
               anchorOrigin={{
