@@ -99,6 +99,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     nonPlatformMembers,
     contacts,
     onRemoveCustomerFromGroup,
+    onDeleteContact,
     onUpdateChannelSubtype,
     profilePic,
     selectedCustomer,
@@ -209,6 +210,22 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         openSalesTeamMemberDrawer?.(displayName ?? '', phoneNumber ?? '');
       },
       showFor: ['nonPlatform'],
+    },
+    {
+      id: 'remove-contact-group',
+      title: 'Remove from group',
+      titleColor: '#DD360C',
+      icon: SHARED_SVGS.CircleMinusRedIcon,
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        setTagCustomerWarningData?.({
+          open: true,
+          content: `Are you sure you want to remove ${displayName} from this group?`,
+          onConfirm: () => {
+            onDeleteContact(id);
+          },
+        });
+      },
+      showFor: ['contact'],
     },
     {
       id: 'remove-from-group',
@@ -699,7 +716,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
 
                     const visibleOptions = MEMBER_MENU_OPTIONS.filter(
                       (opt) =>
-                        opt.showFor.includes(section.type) &&
+                        opt.showFor?.includes(section.type) &&
                         !(
                           channelSubtype === 'CUST' &&
                           opt.id === 'remove-from-group'
