@@ -2,13 +2,15 @@ import './replace-product-screen-content.scss';
 import { ReplaceProductCard } from './replace-product-card';
 import { useProductByCustomerList } from '../../product';
 
-interface ReplaceProductScreenContentProps {}
+interface ReplaceProductScreenContentProps {
+  onClose: () => void;
+}
 
 export const ReplaceProductScreenContent: React.FC<
   ReplaceProductScreenContentProps
-> = () => {
+> = ({ onClose }) => {
   const { productsData, onReplaceProductPress, isReplaceProductLoading } =
-    useProductByCustomerList();
+    useProductByCustomerList({ onReplaceSuccess: onClose });
 
   return (
     <div className="replace-product-screen-content">

@@ -53,6 +53,14 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
     }
   }, [priceListApiResponse]);
 
+  const [selectedPricelist, setSelectedPricelist] = useState<{
+    pricelistId: string | undefined;
+    pricelistName: string | undefined;
+  }>({
+    pricelistId: selectedPricelistId,
+    pricelistName: selectedPricelistName,
+  });
+
   return (
     <BottomModal
       leftText="Close"
@@ -60,17 +68,29 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
       onLeftAction={onClose}
       children={
         <SelectPriceListDrawerContent
-          onSelectPriceList={onSelectPricelist}
-          selectedPricelistId={selectedPricelistId}
-          selectedPricelistName={selectedPricelistName}
+          selectedPricelist={selectedPricelist}
+          setSelectedPricelist={setSelectedPricelist}
           priceList={priceList}
-          onClose={onClose}
         />
       }
       title="Select Pricelist"
       showSearch={true}
       modalContainerStyles={{
         height: '55vh',
+      }}
+      searchPlaceholder={'Search Pricelist'}
+      bottomButton={
+        selectedPricelist?.pricelistId !== undefined &&
+        selectedPricelist?.pricelistName !== undefined
+          ? 'Apply'
+          : undefined
+      }
+      onBottomAction={() => {
+        onSelectPricelist(
+          selectedPricelist?.pricelistId,
+          selectedPricelist?.pricelistName
+        );
+        onClose?.();
       }}
     />
   );
