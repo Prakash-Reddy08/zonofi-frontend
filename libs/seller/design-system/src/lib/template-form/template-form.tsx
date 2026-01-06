@@ -1582,14 +1582,12 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   type: button?.type,
                   text: button?.text,
                   ...(button?.type === ButtonTypeEnum.URL && {
-                    url: !Object.values(ButtonURLSubTypeDisplayText)
-                      ?.filter(
-                        (btnTextPredefined) =>
-                          btnTextPredefined !== 'Custom URL'
-                      )
-                      ?.includes(button?.text)
-                      ? button?.url
-                      : `${getBaseUrl()}/{{1}}`,
+                    url: [
+                      ButtonURLSubTypeEnum.CUSTOM_URL,
+                      ButtonURLSubTypeEnum.SURVEY_FORM,
+                    ].includes(button?._metadata?.urlSubType!)
+                      ? `${getBaseUrl()}/{{1}}`
+                      : button?.url,
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
                     example: [button?.example?.[0] || ''],
@@ -1667,6 +1665,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     if (component?.type === ComponentTypeEnum.BUTTONS) {
                       const validButtons = component?.buttons
                         ?.map((button) => {
+                          console.log('valid  buttons');
                           if (button?.text && !button.text?.trim()) {
                             return null;
                           }
@@ -1674,14 +1673,12 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                             type: button?.type,
                             text: button?.text,
                             ...(button?.type === ButtonTypeEnum.URL && {
-                              url: !Object.values(ButtonURLSubTypeDisplayText)
-                                ?.filter(
-                                  (btnTextPredefined) =>
-                                    btnTextPredefined !== 'Custom URL'
-                                )
-                                ?.includes(button?.text)
-                                ? button?.url
-                                : `${getBaseUrl()}/{{1}}`,
+                              url: [
+                                ButtonURLSubTypeEnum.CUSTOM_URL,
+                                ButtonURLSubTypeEnum.SURVEY_FORM,
+                              ].includes(button?._metadata?.urlSubType!)
+                                ? `${getBaseUrl()}/{{1}}`
+                                : button?.url,
                             }),
                             ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
                               example: [button?.example?.[0] || ''],
