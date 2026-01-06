@@ -5,6 +5,7 @@ const webpack = require('webpack');
 const rnWebAliases = require('../../tools/rn-web-alias');
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
 const { ModuleFederationPlugin } = require('webpack').container;
+const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 
 /**
  * @param {any} options
@@ -17,7 +18,8 @@ module.exports = (options, context) => ({
 
   output: {
     path: path.resolve(context.root, options.outputPath),
-    filename: 'main.js',
+    filename: '[name].[contenthash].js',
+    chunkFilename: '[name].[contenthash].js',
     publicPath: 'auto',
     clean: true,
   },
@@ -167,7 +169,19 @@ module.exports = (options, context) => ({
         'react-dom': { singleton: true, eager: false, requiredVersion: false },
       },
     }),
+    new BundleAnalyzerPlugin({
+      analyzerMode: 'static',
+      openAnalyzer: false,
+      reportFilename: 'report.html',
+    }),
   ],
+
+  optimization: {
+    splitChunks: {
+      chunks: 'all',
+      maxSize: 200000,
+    },
+  },
 
   devServer: {
     historyApiFallback: true,
