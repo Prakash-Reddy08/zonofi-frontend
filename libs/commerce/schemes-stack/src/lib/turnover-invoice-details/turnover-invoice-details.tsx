@@ -56,6 +56,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     rejectReason,
     setRejectReason,
     isUpdating,
+    getWorkspaceDocumentAPIResponse,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -185,7 +186,13 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             theme="light"
             tooltipStyle={{ maxWidth: '320px' }}
           >
-            <a className="view-invoice-btn" href={''} target="_blank">
+            <a
+              className="view-invoice-btn"
+              href={
+                getWorkspaceDocumentAPIResponse?.data?.data?.[0]?.presignedUrl
+              }
+              target="_blank"
+            >
               <span className="view-invoice-btn-text primary-font-regular">
                 View Invoice
               </span>
