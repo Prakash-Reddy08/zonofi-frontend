@@ -3,7 +3,7 @@ import { ReplaceProductCard } from './replace-product-card';
 import { useProductByCustomerList } from '../../product';
 
 interface ReplaceProductScreenContentProps {
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 export const ReplaceProductScreenContent: React.FC<
