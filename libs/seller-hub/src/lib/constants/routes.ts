@@ -101,6 +101,6 @@ export const FIELD_OPS_ROUTES = {
   SYNC: '/sync',
   ORDER_DETAILS_REPLACE_PRODUCT:
     '/daybook/orders/details/:orderId/replace-product',
-  COLLECT_PAYMENT: '/payment/collect',
-  OFFLINE_PAYMENT_DETAILS: 'payments/details/:customerId',
+  OFFLINE_COLLECT_PAYMENT: '/payment/collect',
+  OFFLINE_PAYMENT_DETAILS: '/payments/details/:customerId',
 };
