@@ -316,8 +316,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
 
   // Re-fetch when search key changes (including when cleared)
   useEffect(() => {
+    if (searchKey) return;
     fetchSchemesData(true);
-  }, [searchKey, fetchSchemesData]);
+  }, [fetchSchemesData, searchKey]);
 
   // Transform API data to display format
   const schemes = useMemo(() => {
