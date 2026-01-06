@@ -152,7 +152,7 @@ export const useTurnoverInvoiceDetails = () => {
                       }
                     : {}),
                 },
-                order_by: [{ created_at: 'desc' }] as const,
+                order_by: [{ created_at: 'desc' as const }],
                 limit: pageSize,
                 offset: (pageNo - 1) * pageSize,
               },

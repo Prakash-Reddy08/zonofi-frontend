@@ -114,11 +114,7 @@ const transformSchemeData = (
     totalInvoices: 0,
     invoicesAmount: 0,
     contributionSKUs: scheme.turnover_scheme_slabs?.length || 0,
-    contributionAmount:
-      scheme.turnover_scheme_slabs?.reduce(
-        (acc, slab) => acc + (slab.value || 0),
-        0
-      ) || 0,
+    contributionAmount: 0,
   }));
 };
 

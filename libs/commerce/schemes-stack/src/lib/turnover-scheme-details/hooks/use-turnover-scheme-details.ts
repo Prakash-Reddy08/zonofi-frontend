@@ -134,11 +134,8 @@ const transformToSummaryDetails = (
       totalInvoices: 0,
       totalInvoicesAmount: 0,
       ourProductsAmount: 0,
-      contributionSKUs: slabs.length,
-      totalContributionAmount: slabs.reduce(
-        (acc, slab) => acc + slab.reachAmount,
-        0
-      ),
+      contributionSKUs: 0,
+      totalContributionAmount: 0,
     },
     slabs,
   };
