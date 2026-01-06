@@ -442,9 +442,16 @@ export interface subscription_root {
 
 /** columns and relationships of "turnover_customer" */
 export interface turnover_customer {
+  company_name: Scalars['String'] | null;
+  contribution_amount: Scalars['numeric'] | null;
+  customer_id: Scalars['String'] | null;
+  customer_name: Scalars['String'] | null;
   id: Scalars['uuid'];
+  scheme_count: Scalars['Int'] | null;
+  scheme_sku_count: Scalars['Int'] | null;
   total_invoice: Scalars['Int'] | null;
   total_invoice_amount: Scalars['Int'] | null;
+  workspaceId: Scalars['String'] | null;
   __typename: 'turnover_customer';
 }
 
@@ -473,6 +480,9 @@ export interface turnover_customer_aggregate_fields {
 
 /** aggregate avg on columns */
 export interface turnover_customer_avg_fields {
+  contribution_amount: Scalars['Float'] | null;
+  scheme_count: Scalars['Float'] | null;
+  scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
   total_invoice_amount: Scalars['Float'] | null;
   __typename: 'turnover_customer_avg_fields';
@@ -483,17 +493,31 @@ export type turnover_customer_constraint = 'turnover_customer_pkey';
 
 /** aggregate max on columns */
 export interface turnover_customer_max_fields {
+  company_name: Scalars['String'] | null;
+  contribution_amount: Scalars['numeric'] | null;
+  customer_id: Scalars['String'] | null;
+  customer_name: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
+  scheme_count: Scalars['Int'] | null;
+  scheme_sku_count: Scalars['Int'] | null;
   total_invoice: Scalars['Int'] | null;
   total_invoice_amount: Scalars['Int'] | null;
+  workspaceId: Scalars['String'] | null;
   __typename: 'turnover_customer_max_fields';
 }
 
 /** aggregate min on columns */
 export interface turnover_customer_min_fields {
+  company_name: Scalars['String'] | null;
+  contribution_amount: Scalars['numeric'] | null;
+  customer_id: Scalars['String'] | null;
+  customer_name: Scalars['String'] | null;
   id: Scalars['uuid'] | null;
+  scheme_count: Scalars['Int'] | null;
+  scheme_sku_count: Scalars['Int'] | null;
   total_invoice: Scalars['Int'] | null;
   total_invoice_amount: Scalars['Int'] | null;
+  workspaceId: Scalars['String'] | null;
   __typename: 'turnover_customer_min_fields';
 }
 
@@ -508,12 +532,22 @@ export interface turnover_customer_mutation_response {
 
 /** select columns of table "turnover_customer" */
 export type turnover_customer_select_column =
+  | 'company_name'
+  | 'contribution_amount'
+  | 'customer_id'
+  | 'customer_name'
   | 'id'
+  | 'scheme_count'
+  | 'scheme_sku_count'
   | 'total_invoice'
-  | 'total_invoice_amount';
+  | 'total_invoice_amount'
+  | 'workspaceId';
 
 /** aggregate stddev on columns */
 export interface turnover_customer_stddev_fields {
+  contribution_amount: Scalars['Float'] | null;
+  scheme_count: Scalars['Float'] | null;
+  scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
   total_invoice_amount: Scalars['Float'] | null;
   __typename: 'turnover_customer_stddev_fields';
@@ -521,6 +555,9 @@ export interface turnover_customer_stddev_fields {
 
 /** aggregate stddev_pop on columns */
 export interface turnover_customer_stddev_pop_fields {
+  contribution_amount: Scalars['Float'] | null;
+  scheme_count: Scalars['Float'] | null;
+  scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
   total_invoice_amount: Scalars['Float'] | null;
   __typename: 'turnover_customer_stddev_pop_fields';
@@ -528,6 +565,9 @@ export interface turnover_customer_stddev_pop_fields {
 
 /** aggregate stddev_samp on columns */
 export interface turnover_customer_stddev_samp_fields {
+  contribution_amount: Scalars['Float'] | null;
+  scheme_count: Scalars['Float'] | null;
+  scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
   total_invoice_amount: Scalars['Float'] | null;
   __typename: 'turnover_customer_stddev_samp_fields';
@@ -535,6 +575,9 @@ export interface turnover_customer_stddev_samp_fields {
 
 /** aggregate sum on columns */
 export interface turnover_customer_sum_fields {
+  contribution_amount: Scalars['numeric'] | null;
+  scheme_count: Scalars['Int'] | null;
+  scheme_sku_count: Scalars['Int'] | null;
   total_invoice: Scalars['Int'] | null;
   total_invoice_amount: Scalars['Int'] | null;
   __typename: 'turnover_customer_sum_fields';
@@ -542,12 +585,22 @@ export interface turnover_customer_sum_fields {
 
 /** update columns of table "turnover_customer" */
 export type turnover_customer_update_column =
+  | 'company_name'
+  | 'contribution_amount'
+  | 'customer_id'
+  | 'customer_name'
   | 'id'
+  | 'scheme_count'
+  | 'scheme_sku_count'
   | 'total_invoice'
-  | 'total_invoice_amount';
+  | 'total_invoice_amount'
+  | 'workspaceId';
 
 /** aggregate var_pop on columns */
 export interface turnover_customer_var_pop_fields {
+  contribution_amount: Scalars['Float'] | null;
+  scheme_count: Scalars['Float'] | null;
+  scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
   total_invoice_amount: Scalars['Float'] | null;
   __typename: 'turnover_customer_var_pop_fields';
@@ -555,6 +608,9 @@ export interface turnover_customer_var_pop_fields {
 
 /** aggregate var_samp on columns */
 export interface turnover_customer_var_samp_fields {
+  contribution_amount: Scalars['Float'] | null;
+  scheme_count: Scalars['Float'] | null;
+  scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
   total_invoice_amount: Scalars['Float'] | null;
   __typename: 'turnover_customer_var_samp_fields';
@@ -562,6 +618,9 @@ export interface turnover_customer_var_samp_fields {
 
 /** aggregate variance on columns */
 export interface turnover_customer_variance_fields {
+  contribution_amount: Scalars['Float'] | null;
+  scheme_count: Scalars['Float'] | null;
+  scheme_sku_count: Scalars['Float'] | null;
   total_invoice: Scalars['Float'] | null;
   total_invoice_amount: Scalars['Float'] | null;
   __typename: 'turnover_customer_variance_fields';
@@ -989,9 +1048,7 @@ export interface turnoverinvoice_avg_fields {
 }
 
 /** unique or primary key constraints on table "turnoverinvoice" */
-export type turnoverinvoice_constraint =
-  | 'turnoverinvoice_invoice_number_workspaceId_key'
-  | 'turnoverinvoice_pkey';
+export type turnoverinvoice_constraint = 'turnoverinvoice_pkey';
 
 /** columns and relationships of "turnoverinvoice_details" */
 export interface turnoverinvoice_details {
@@ -1085,7 +1142,7 @@ export interface turnoverinvoice_line {
   invoice_id: Scalars['uuid'];
   price: Scalars['numeric'];
   product_name: Scalars['String'];
-  product_varient_id: Scalars['String'] | null;
+  product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'];
   reason: Scalars['String'] | null;
   scheme_id: Scalars['uuid'] | null;
@@ -1144,7 +1201,7 @@ export interface turnoverinvoice_line_max_fields {
   invoice_id: Scalars['uuid'] | null;
   price: Scalars['numeric'] | null;
   product_name: Scalars['String'] | null;
-  product_varient_id: Scalars['String'] | null;
+  product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
   reason: Scalars['String'] | null;
   scheme_id: Scalars['uuid'] | null;
@@ -1164,7 +1221,7 @@ export interface turnoverinvoice_line_min_fields {
   invoice_id: Scalars['uuid'] | null;
   price: Scalars['numeric'] | null;
   product_name: Scalars['String'] | null;
-  product_varient_id: Scalars['String'] | null;
+  product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
   reason: Scalars['String'] | null;
   scheme_id: Scalars['uuid'] | null;
@@ -1193,7 +1250,7 @@ export type turnoverinvoice_line_select_column =
   | 'invoice_id'
   | 'price'
   | 'product_name'
-  | 'product_varient_id'
+  | 'product_variant_id'
   | 'quantity'
   | 'reason'
   | 'scheme_id'
@@ -1247,7 +1304,7 @@ export type turnoverinvoice_line_update_column =
   | 'invoice_id'
   | 'price'
   | 'product_name'
-  | 'product_varient_id'
+  | 'product_variant_id'
   | 'quantity'
   | 'reason'
   | 'scheme_id'
@@ -2919,9 +2976,16 @@ export interface timestamp_comparison_exp {
 
 /** columns and relationships of "turnover_customer" */
 export interface turnover_customerGenqlSelection {
+  company_name?: boolean | number;
+  contribution_amount?: boolean | number;
+  customer_id?: boolean | number;
+  customer_name?: boolean | number;
   id?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
+  workspaceId?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
@@ -2961,6 +3025,9 @@ export interface turnover_customer_aggregate_fieldsGenqlSelection {
 
 /** aggregate avg on columns */
 export interface turnover_customer_avg_fieldsGenqlSelection {
+  contribution_amount?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
   __typename?: boolean | number;
@@ -2972,38 +3039,69 @@ export interface turnover_customer_bool_exp {
   _and?: turnover_customer_bool_exp[] | null;
   _not?: turnover_customer_bool_exp | null;
   _or?: turnover_customer_bool_exp[] | null;
+  company_name?: String_comparison_exp | null;
+  contribution_amount?: numeric_comparison_exp | null;
+  customer_id?: String_comparison_exp | null;
+  customer_name?: String_comparison_exp | null;
   id?: uuid_comparison_exp | null;
+  scheme_count?: Int_comparison_exp | null;
+  scheme_sku_count?: Int_comparison_exp | null;
   total_invoice?: Int_comparison_exp | null;
   total_invoice_amount?: Int_comparison_exp | null;
+  workspaceId?: String_comparison_exp | null;
 }
 
 /** input type for incrementing numeric columns in table "turnover_customer" */
 export interface turnover_customer_inc_input {
+  contribution_amount?: Scalars['numeric'] | null;
+  scheme_count?: Scalars['Int'] | null;
+  scheme_sku_count?: Scalars['Int'] | null;
   total_invoice?: Scalars['Int'] | null;
   total_invoice_amount?: Scalars['Int'] | null;
 }
 
 /** input type for inserting data into table "turnover_customer" */
 export interface turnover_customer_insert_input {
+  company_name?: Scalars['String'] | null;
+  contribution_amount?: Scalars['numeric'] | null;
+  customer_id?: Scalars['String'] | null;
+  customer_name?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
+  scheme_count?: Scalars['Int'] | null;
+  scheme_sku_count?: Scalars['Int'] | null;
   total_invoice?: Scalars['Int'] | null;
   total_invoice_amount?: Scalars['Int'] | null;
+  workspaceId?: Scalars['String'] | null;
 }
 
 /** aggregate max on columns */
 export interface turnover_customer_max_fieldsGenqlSelection {
+  company_name?: boolean | number;
+  contribution_amount?: boolean | number;
+  customer_id?: boolean | number;
+  customer_name?: boolean | number;
   id?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
+  workspaceId?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
 /** aggregate min on columns */
 export interface turnover_customer_min_fieldsGenqlSelection {
+  company_name?: boolean | number;
+  contribution_amount?: boolean | number;
+  customer_id?: boolean | number;
+  customer_name?: boolean | number;
   id?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
+  workspaceId?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
@@ -3027,9 +3125,16 @@ export interface turnover_customer_on_conflict {
 
 /** Ordering options when selecting data from "turnover_customer". */
 export interface turnover_customer_order_by {
+  company_name?: order_by | null;
+  contribution_amount?: order_by | null;
+  customer_id?: order_by | null;
+  customer_name?: order_by | null;
   id?: order_by | null;
+  scheme_count?: order_by | null;
+  scheme_sku_count?: order_by | null;
   total_invoice?: order_by | null;
   total_invoice_amount?: order_by | null;
+  workspaceId?: order_by | null;
 }
 
 /** primary key columns input for table: turnover_customer */
@@ -3039,13 +3144,23 @@ export interface turnover_customer_pk_columns_input {
 
 /** input type for updating data in table "turnover_customer" */
 export interface turnover_customer_set_input {
+  company_name?: Scalars['String'] | null;
+  contribution_amount?: Scalars['numeric'] | null;
+  customer_id?: Scalars['String'] | null;
+  customer_name?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
+  scheme_count?: Scalars['Int'] | null;
+  scheme_sku_count?: Scalars['Int'] | null;
   total_invoice?: Scalars['Int'] | null;
   total_invoice_amount?: Scalars['Int'] | null;
+  workspaceId?: Scalars['String'] | null;
 }
 
 /** aggregate stddev on columns */
 export interface turnover_customer_stddev_fieldsGenqlSelection {
+  contribution_amount?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
   __typename?: boolean | number;
@@ -3054,6 +3169,9 @@ export interface turnover_customer_stddev_fieldsGenqlSelection {
 
 /** aggregate stddev_pop on columns */
 export interface turnover_customer_stddev_pop_fieldsGenqlSelection {
+  contribution_amount?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
   __typename?: boolean | number;
@@ -3062,6 +3180,9 @@ export interface turnover_customer_stddev_pop_fieldsGenqlSelection {
 
 /** aggregate stddev_samp on columns */
 export interface turnover_customer_stddev_samp_fieldsGenqlSelection {
+  contribution_amount?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
   __typename?: boolean | number;
@@ -3078,13 +3199,23 @@ export interface turnover_customer_stream_cursor_input {
 
 /** Initial value of the column from where the streaming should start */
 export interface turnover_customer_stream_cursor_value_input {
+  company_name?: Scalars['String'] | null;
+  contribution_amount?: Scalars['numeric'] | null;
+  customer_id?: Scalars['String'] | null;
+  customer_name?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
+  scheme_count?: Scalars['Int'] | null;
+  scheme_sku_count?: Scalars['Int'] | null;
   total_invoice?: Scalars['Int'] | null;
   total_invoice_amount?: Scalars['Int'] | null;
+  workspaceId?: Scalars['String'] | null;
 }
 
 /** aggregate sum on columns */
 export interface turnover_customer_sum_fieldsGenqlSelection {
+  contribution_amount?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
   __typename?: boolean | number;
@@ -3102,6 +3233,9 @@ export interface turnover_customer_updates {
 
 /** aggregate var_pop on columns */
 export interface turnover_customer_var_pop_fieldsGenqlSelection {
+  contribution_amount?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
   __typename?: boolean | number;
@@ -3110,6 +3244,9 @@ export interface turnover_customer_var_pop_fieldsGenqlSelection {
 
 /** aggregate var_samp on columns */
 export interface turnover_customer_var_samp_fieldsGenqlSelection {
+  contribution_amount?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
   __typename?: boolean | number;
@@ -3118,6 +3255,9 @@ export interface turnover_customer_var_samp_fieldsGenqlSelection {
 
 /** aggregate variance on columns */
 export interface turnover_customer_variance_fieldsGenqlSelection {
+  contribution_amount?: boolean | number;
+  scheme_count?: boolean | number;
+  scheme_sku_count?: boolean | number;
   total_invoice?: boolean | number;
   total_invoice_amount?: boolean | number;
   __typename?: boolean | number;
@@ -4275,7 +4415,7 @@ export interface turnoverinvoice_lineGenqlSelection {
   invoice_id?: boolean | number;
   price?: boolean | number;
   product_name?: boolean | number;
-  product_varient_id?: boolean | number;
+  product_variant_id?: boolean | number;
   quantity?: boolean | number;
   reason?: boolean | number;
   scheme_id?: boolean | number;
@@ -4387,7 +4527,7 @@ export interface turnoverinvoice_line_bool_exp {
   invoice_id?: uuid_comparison_exp | null;
   price?: numeric_comparison_exp | null;
   product_name?: String_comparison_exp | null;
-  product_varient_id?: String_comparison_exp | null;
+  product_variant_id?: String_comparison_exp | null;
   quantity?: Int_comparison_exp | null;
   reason?: String_comparison_exp | null;
   scheme_id?: uuid_comparison_exp | null;
@@ -4416,7 +4556,7 @@ export interface turnoverinvoice_line_insert_input {
   invoice_id?: Scalars['uuid'] | null;
   price?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
-  product_varient_id?: Scalars['String'] | null;
+  product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
   reason?: Scalars['String'] | null;
   scheme_id?: Scalars['uuid'] | null;
@@ -4437,7 +4577,7 @@ export interface turnoverinvoice_line_max_fieldsGenqlSelection {
   invoice_id?: boolean | number;
   price?: boolean | number;
   product_name?: boolean | number;
-  product_varient_id?: boolean | number;
+  product_variant_id?: boolean | number;
   quantity?: boolean | number;
   reason?: boolean | number;
   scheme_id?: boolean | number;
@@ -4458,7 +4598,7 @@ export interface turnoverinvoice_line_max_order_by {
   invoice_id?: order_by | null;
   price?: order_by | null;
   product_name?: order_by | null;
-  product_varient_id?: order_by | null;
+  product_variant_id?: order_by | null;
   quantity?: order_by | null;
   reason?: order_by | null;
   scheme_id?: order_by | null;
@@ -4477,7 +4617,7 @@ export interface turnoverinvoice_line_min_fieldsGenqlSelection {
   invoice_id?: boolean | number;
   price?: boolean | number;
   product_name?: boolean | number;
-  product_varient_id?: boolean | number;
+  product_variant_id?: boolean | number;
   quantity?: boolean | number;
   reason?: boolean | number;
   scheme_id?: boolean | number;
@@ -4498,7 +4638,7 @@ export interface turnoverinvoice_line_min_order_by {
   invoice_id?: order_by | null;
   price?: order_by | null;
   product_name?: order_by | null;
-  product_varient_id?: order_by | null;
+  product_variant_id?: order_by | null;
   quantity?: order_by | null;
   reason?: order_by | null;
   scheme_id?: order_by | null;
@@ -4534,7 +4674,7 @@ export interface turnoverinvoice_line_order_by {
   invoice_id?: order_by | null;
   price?: order_by | null;
   product_name?: order_by | null;
-  product_varient_id?: order_by | null;
+  product_variant_id?: order_by | null;
   quantity?: order_by | null;
   reason?: order_by | null;
   scheme_id?: order_by | null;
@@ -4560,7 +4700,7 @@ export interface turnoverinvoice_line_set_input {
   invoice_id?: Scalars['uuid'] | null;
   price?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
-  product_varient_id?: Scalars['String'] | null;
+  product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
   reason?: Scalars['String'] | null;
   scheme_id?: Scalars['uuid'] | null;
@@ -4641,7 +4781,7 @@ export interface turnoverinvoice_line_stream_cursor_value_input {
   invoice_id?: Scalars['uuid'] | null;
   price?: Scalars['numeric'] | null;
   product_name?: Scalars['String'] | null;
-  product_varient_id?: Scalars['String'] | null;
+  product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
   reason?: Scalars['String'] | null;
   scheme_id?: Scalars['uuid'] | null;
@@ -6343,15 +6483,29 @@ export const enumTurnoverCustomerConstraint = {
 };
 
 export const enumTurnoverCustomerSelectColumn = {
+  company_name: 'company_name' as const,
+  contribution_amount: 'contribution_amount' as const,
+  customer_id: 'customer_id' as const,
+  customer_name: 'customer_name' as const,
   id: 'id' as const,
+  scheme_count: 'scheme_count' as const,
+  scheme_sku_count: 'scheme_sku_count' as const,
   total_invoice: 'total_invoice' as const,
   total_invoice_amount: 'total_invoice_amount' as const,
+  workspaceId: 'workspaceId' as const,
 };
 
 export const enumTurnoverCustomerUpdateColumn = {
+  company_name: 'company_name' as const,
+  contribution_amount: 'contribution_amount' as const,
+  customer_id: 'customer_id' as const,
+  customer_name: 'customer_name' as const,
   id: 'id' as const,
+  scheme_count: 'scheme_count' as const,
+  scheme_sku_count: 'scheme_sku_count' as const,
   total_invoice: 'total_invoice' as const,
   total_invoice_amount: 'total_invoice_amount' as const,
+  workspaceId: 'workspaceId' as const,
 };
 
 export const enumTurnoverInvoiceValidationStatusConstraint = {
@@ -6433,8 +6587,6 @@ export const enumTurnoverSchemeUpdateColumn = {
 };
 
 export const enumTurnoverinvoiceConstraint = {
-  turnoverinvoice_invoice_number_workspaceId_key:
-    'turnoverinvoice_invoice_number_workspaceId_key' as const,
   turnoverinvoice_pkey: 'turnoverinvoice_pkey' as const,
 };
 
@@ -6476,7 +6628,7 @@ export const enumTurnoverinvoiceLineSelectColumn = {
   invoice_id: 'invoice_id' as const,
   price: 'price' as const,
   product_name: 'product_name' as const,
-  product_varient_id: 'product_varient_id' as const,
+  product_variant_id: 'product_variant_id' as const,
   quantity: 'quantity' as const,
   reason: 'reason' as const,
   scheme_id: 'scheme_id' as const,
@@ -6494,7 +6646,7 @@ export const enumTurnoverinvoiceLineUpdateColumn = {
   invoice_id: 'invoice_id' as const,
   price: 'price' as const,
   product_name: 'product_name' as const,
-  product_varient_id: 'product_varient_id' as const,
+  product_variant_id: 'product_variant_id' as const,
   quantity: 'quantity' as const,
   reason: 'reason' as const,
   scheme_id: 'scheme_id' as const,

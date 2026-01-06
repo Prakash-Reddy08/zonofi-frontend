@@ -467,7 +467,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
               />
               <div className="turnover-scheme-details-slab-desc">
                 <GetString
-                  text={`Reach ${getFormattedAmount(slab.reachAmount)}`}
+                  text={`Reach ${getFormattedAmount(slab.reachAmount * 100)}`}
                   fontSize="14px"
                   fontStyle="regular"
                 />

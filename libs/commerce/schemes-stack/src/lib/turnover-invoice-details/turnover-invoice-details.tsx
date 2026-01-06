@@ -51,6 +51,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     summary,
     updateItem,
     navigate,
+    handleApprove,
+    handleReject,
+    rejectReason,
+    setRejectReason,
+    isUpdating,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -441,8 +446,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 <ZoInputTextArea
                   onChange={(
                     e: React.ChangeEvent<HTMLTextAreaElement>
-                  ): void => {}}
-                  placeholder="Enter"
+                  ): void => {
+                    setRejectReason(e.target.value);
+                  }}
+                  value={rejectReason}
+                  placeholder="Enter reason for rejection"
                   minRows={3}
                   inputTextAreaStyle={{
                     resize: 'none',
@@ -451,14 +459,16 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               </div>
               <div className="reject-popup-buttons">
                 <ZoButton
-                  onClick={() => {}}
+                  onClick={handleReject}
                   className="reject-btn"
                   label={'Reject'}
+                  disabled={isUpdating || !rejectReason.trim()}
                 />
                 <ZoButton
                   onClick={closeRejectPopup}
                   className="cancel-btn"
                   label={'Cancel'}
+                  disabled={isUpdating}
                 />
               </div>
             </div>
@@ -468,12 +478,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             label={'Reject'}
             className="reject-btn"
             startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} alt="" />}
+            disabled={isUpdating}
           />
           <ZoButton
-            onClick={() => {}}
+            onClick={handleApprove}
             label={'Approve'}
             className="approve-btn"
             startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
+            disabled={isUpdating}
           />
         </div>
       )}
