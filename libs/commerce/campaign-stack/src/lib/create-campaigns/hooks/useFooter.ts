@@ -9,9 +9,12 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyCloneMessageBotsQuery,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 interface FooterProps {
   campaignData: CampaignDataProps;
@@ -36,8 +39,9 @@ export const useFooter = (props: FooterProps) => {
   const { customersIds, productsIds } = campaignData;
   const [cloneMessageBot, cloneMessageBotResponse] =
     useLazyCloneMessageBotsQuery();
-  const [getBotById, getBotByIdResponse] = useLazyListMessageBotsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const [openAddProductDrawer, setOpenAddProductDrawer] =
     useState<isOpenDrawerProps>({
       open: false,
@@ -146,20 +150,24 @@ export const useFooter = (props: FooterProps) => {
 
   useEffect(() => {
     if (cloneMessageBotResponse?.isSuccess) {
-      onChange('botLibraryId', cloneMessageBotResponse?.data?.bot?.id);
-
+      onChange('botLibraryId', '');
       onChange('selectedBot', {
         botName: cloneMessageBotResponse?.data?.bot?.name ?? '',
         status:
           cloneMessageBotResponse?.data?.bot?.settings?.general
             ?.isBrandingEnabled,
         triggers: '',
-        botId: campaignData?.selectedBot?.botId ?? '',
+        botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
       });
+      window.open(
+        `https://botbuilder${
+          getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
+      );
     }
   }, [cloneMessageBotResponse]);
 
-  const cloneBotAPI = (id) => {
+  const cloneBotAPI = (id: string) => {
     cloneMessageBot({
       templateId: id,
       params: {

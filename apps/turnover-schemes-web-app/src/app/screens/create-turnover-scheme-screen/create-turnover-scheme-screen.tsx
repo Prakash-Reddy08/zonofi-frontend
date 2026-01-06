@@ -494,19 +494,24 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           const documentUrls =
             await attachmentsRef.current.uploadAttachments(updatedSchemeId);
 
-          // Update scheme with document URL(s) in fileUrl column
+          // Update scheme with fileName(s) in fileName column
           if (documentUrls.length > 0) {
-            // If multiple URLs, join them with comma; otherwise use single URL
-            const fileUrl = documentUrls.join(',');
+            // Extract filenames from URLs and join with comma if multiple
+            const fileNames = documentUrls.map((url) => {
+              // Extract filename from URL (last part after /)
+              const parts = url.split('/');
+              return parts[parts.length - 1] || url;
+            });
+            const fileName = fileNames.join(',');
             await updateTurnoverScheme({
               sellerWorkspaceId: workspaceId,
               input: {
                 id: updatedSchemeId,
-                fileUrl: fileUrl,
+                fileName: fileName,
               } as any, // Type assertion needed until TypeScript types refresh
             }).unwrap();
             console.log(
-              '✅ Updated scheme with document URL(s) in fileUrl column'
+              '✅ Updated scheme with fileName(s) in fileName column'
             );
           }
         }
@@ -553,19 +558,24 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           const documentUrls =
             await attachmentsRef.current.uploadAttachments(schemeId);
 
-          // Update scheme with document URL(s) in fileUrl column
+          // Update scheme with fileName(s) in fileName column
           if (documentUrls.length > 0) {
-            // If multiple URLs, join them with comma; otherwise use single URL
-            const fileUrl = documentUrls.join(',');
+            // Extract filenames from URLs and join with comma if multiple
+            const fileNames = documentUrls.map((url) => {
+              // Extract filename from URL (last part after /)
+              const parts = url.split('/');
+              return parts[parts.length - 1] || url;
+            });
+            const fileName = fileNames.join(',');
             await updateTurnoverScheme({
               sellerWorkspaceId: workspaceId,
               input: {
                 id: schemeId,
-                fileUrl: fileUrl,
+                fileName: fileName,
               } as any, // Type assertion needed until TypeScript types refresh
             }).unwrap();
             console.log(
-              '✅ Updated scheme with document URL(s) in fileUrl column'
+              '✅ Updated scheme with fileName(s) in fileName column'
             );
           }
         }

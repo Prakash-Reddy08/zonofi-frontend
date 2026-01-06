@@ -16,6 +16,8 @@ import {
   ParsingStatusChip,
 } from './components';
 import Menu from '@mui/material/Menu';
+import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
 // Helper to format currency with Rupee symbol and decimals
 const formatCurrency = (
@@ -156,7 +158,9 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
             <span className="submitted-by-name primary-font-regular">
               {invoiceObj?.submittedBy ?? '-'};{' '}
-              {invoiceObj?.submittedDate ?? '-'}
+              {invoiceObj?.submittedDate
+                ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+                : '-'}
             </span>
           </div>
           <div className="header-right-separator" />
@@ -344,12 +348,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   Total Invoice Amount
                 </span>
                 <span className="amount-container-item-text primary-font-bold">
-                  <span className="rupee-symbol">₹</span>
                   <span className="amount-main">
-                    {formatCurrency(summary?.totalAmount).main}
-                  </span>
-                  <span className="amount-decimal">
-                    {formatCurrency(summary?.totalAmount).decimal}
+                    {getFormattedAmount(Number(summary?.totalAmount))}
                   </span>
                 </span>
               </div>

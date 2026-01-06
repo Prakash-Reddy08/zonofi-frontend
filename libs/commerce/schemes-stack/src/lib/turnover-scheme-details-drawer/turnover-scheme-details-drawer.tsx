@@ -144,7 +144,7 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
   TurnoverSchemeDetailsDrawerProps
 > = ({ open, schemeId, onClose, onClickEdit, onClickDelete }) => {
   const { theme } = useContext(ThemeContext);
-  const { summary, rules, slabs, fileUrls, isLoading } =
+  const { summary, rules, slabs, fileNames, isLoading } =
     useTurnoverSchemeDetailsDrawer({
       schemeId,
     });
@@ -420,7 +420,7 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
             </div>
           ) : (
             <div className="turnover-scheme-details-drawer__documents">
-              {fileUrls && fileUrls.length > 0 ? (
+              {fileNames && fileNames.length > 0 ? (
                 <div className="turnover-scheme-details-drawer__card">
                   <div className="turnover-scheme-details-drawer__card-title">
                     <GetString
@@ -438,12 +438,9 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
                     />
                   </div>
                   <div className="turnover-scheme-details-drawer__documents-list">
-                    {fileUrls.map((url, index) => {
-                      // Extract filename from URL or use a default name
-                      const urlParts = url.split('/');
-                      const filename =
-                        urlParts[urlParts.length - 1] ||
-                        `Document ${index + 1}`;
+                    {fileNames.map((fileName, index) => {
+                      // Use filename directly or use a default name
+                      const filename = fileName || `Document ${index + 1}`;
                       // Get file extension
                       const ext = filename.includes('.')
                         ? filename.split('.').pop()?.toUpperCase() || 'FILE'
@@ -456,7 +453,7 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
                         <div
                           key={index}
                           className="turnover-scheme-details-drawer__document-item"
-                          onClick={() => window.open(url, '_blank')}
+                          // onClick={() => window.open(url, '_blank')}
                           style={{
                             cursor: 'pointer',
                             padding: '12px 16px',

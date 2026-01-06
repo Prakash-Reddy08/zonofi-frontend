@@ -1,11 +1,17 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { TemplateHeader } from '../sections/template-header';
 import {
   getWorkspace,
   useAppSelector,
   CampaignTemplate,
   SelectedTemplate,
+  CampaignDataProps,
+  getToken,
+  getWorkspaceId,
+  getRefreshToken,
+  useLazyCloneMessageBotsQuery,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 import { GetString, ZoButton } from '@zonofi/zo-components';
 import {
   globalStyles,
@@ -17,6 +23,8 @@ import {
 import _ from 'lodash';
 import { processProductText, processText } from './mobile-preview';
 import { Skeleton } from '@mui/material';
+import { TypebotPreviewDrawer } from './typebot-preview-drawer';
+import { useFooter } from '../hooks/useFooter';
 
 interface TemplatesProps {
   setSelectedTemplate_?: React.Dispatch<CampaignTemplate>;
@@ -40,7 +48,10 @@ interface TemplatesProps {
   setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
   botLibraryData?: BotLibraryData;
   onChange?: (key: string, val: any) => void;
-  botLibraryId?: string;
+  campaignData?: CampaignDataProps;
+  setTypebotPreviewDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
+  typebotPreviewDrawerOpen?: boolean;
+  onClickPublish?: (publishedNow: boolean) => Promise<void>;
 }
 
 type BotLibraryItem = {
@@ -80,11 +91,16 @@ export const Templates: React.FC<TemplatesProps> = ({
   setCurrentStep,
   botLibraryData,
   onChange,
-  botLibraryId,
+  campaignData,
+  setTypebotPreviewDrawerOpen,
+  typebotPreviewDrawerOpen,
+  onClickPublish,
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const workspace = useAppSelector(getWorkspace);
+  const [cloneMessageBot, cloneMessageBotResponse] =
+    useLazyCloneMessageBotsQuery();
+
   const [journeyActiveTab, setJourneyActiveTab] = React.useState<
     'All' | 'Default' | 'Custom'
   >('All');
@@ -98,6 +114,34 @@ export const Templates: React.FC<TemplatesProps> = ({
     if (item?.tag?.some((t) => t?.toLowerCase?.() === 'default'))
       return 'Default';
     return item?.clone ? 'Custom' : 'Default';
+  };
+
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  useEffect(() => {
+    if (cloneMessageBotResponse?.isSuccess) {
+      onChange &&
+        onChange('selectedBot', {
+          botName: cloneMessageBotResponse?.data?.bot?.name ?? '',
+          status:
+            cloneMessageBotResponse?.data?.bot?.settings?.general
+              ?.isBrandingEnabled,
+          triggers: '',
+          botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
+        });
+    }
+  }, [cloneMessageBotResponse]);
+
+  const cloneBotAPI = (id: string) => {
+    cloneMessageBot({
+      templateId: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+      },
+    });
   };
 
   const filteredJourneyTemplates =
@@ -144,8 +188,12 @@ export const Templates: React.FC<TemplatesProps> = ({
               />
             }
             onClick={() => {
-              onChange && onChange('isBotEdit', false);
               setCurrentStep && setCurrentStep('Designer');
+              window.open(
+                `https://botbuilder${
+                  getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+                }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
+              );
             }}
           />
         </div>
@@ -201,7 +249,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                 <div
                   key={card.id}
                   className={`campaign-template-journey-card ${
-                    botLibraryId === card.id
+                    campaignData?.botLibraryId === card.id
                       ? 'campaign-template-journey-card--selected'
                       : ''
                   }`}
@@ -251,6 +299,9 @@ export const Templates: React.FC<TemplatesProps> = ({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
+                        cloneBotAPI(card.id);
+                        setTypebotPreviewDrawerOpen &&
+                          setTypebotPreviewDrawerOpen(true);
                       }}
                     >
                       <img
@@ -666,6 +717,35 @@ export const Templates: React.FC<TemplatesProps> = ({
           </div>
         </div>
       )}
+      <TypebotPreviewDrawer
+        drawerOpen={typebotPreviewDrawerOpen ?? false}
+        onClose={() =>
+          setTypebotPreviewDrawerOpen && setTypebotPreviewDrawerOpen(false)
+        }
+        botName={cloneMessageBotResponse?.data?.bot?.name ?? ''}
+        botDescription={cloneMessageBotResponse?.data?.bot?.description ?? ''}
+        botId={cloneMessageBotResponse?.data?.bot?.id ?? ''}
+        onUseTemplate={async () => {
+          setCurrentStep && setCurrentStep('Designer');
+          onChange &&
+            onChange('selectedBot', {
+              botName: cloneMessageBotResponse?.data?.bot?.name ?? '',
+              status:
+                cloneMessageBotResponse?.data?.bot?.settings?.general
+                  ?.isBrandingEnabled,
+              triggers: '',
+              botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
+            });
+          window.open(
+            `https://botbuilder${
+              getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+            }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
+          );
+
+          setTypebotPreviewDrawerOpen && setTypebotPreviewDrawerOpen(false);
+          onClickPublish && onClickPublish(false);
+        }}
+      />
     </div>
   );
 };

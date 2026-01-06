@@ -107,8 +107,8 @@ export const TurnoverSchemesApi = Api.injectEndpoints({
           setInput.end_date = arg.input.end_date;
         if (arg.input.scheme_rule !== undefined)
           setInput.scheme_rule = arg.input.scheme_rule;
-        if (arg.input.fileUrl !== undefined)
-          setInput.fileUrl = arg.input.fileUrl;
+        if (arg.input.fileName !== undefined)
+          setInput.fileName = arg.input.fileName;
 
         return {
           url: 'turnover-schemes/graphql',
