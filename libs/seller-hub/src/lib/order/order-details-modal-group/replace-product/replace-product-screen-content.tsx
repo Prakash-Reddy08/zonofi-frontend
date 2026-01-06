@@ -1,6 +1,6 @@
 import './replace-product-screen-content.scss';
 import { ReplaceProductCard } from './replace-product-card';
-import { useProductByCustomerList } from '../../product';
+import { useProductByCustomerList } from '../../../product';
 
 interface ReplaceProductScreenContentProps {
   onClose?: () => void;

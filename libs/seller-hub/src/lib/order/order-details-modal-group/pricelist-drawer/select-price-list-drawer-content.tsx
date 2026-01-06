@@ -1,7 +1,7 @@
-import { CommonButton, CustomRadio } from '../../components';
+import { CustomRadio } from '../../../components';
 import { Pricing } from '@zonofi/zono-money-store';
 import './price-list-drawer-content.scss';
-import { Dispatch, SetStateAction, useState } from 'react';
+import { Dispatch, SetStateAction } from 'react';
 
 interface SelectPriceListDrawerContentProps {
   priceList?: Pricing[];

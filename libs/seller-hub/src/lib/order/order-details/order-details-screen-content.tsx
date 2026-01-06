@@ -33,14 +33,14 @@ import { PNGS, SVGS } from '../../assets';
 import { OrderLineCard } from '../order-line-card';
 import { OrderNoteDisplay } from '../order-note';
 import { TouchableOpacity } from '../../common';
-import { DiscountModal } from '../discount-modal';
 import { useScroll } from '../../hooks';
 import './order-details-screen-content.scss';
+import { DiscountModal } from '../order-details-modal-group/discount-modal';
+import { OrderDetailsModalGroup } from '../order-details-modal-group/order-details-modal-group';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
   setOrderData?: (state: PoOrderDetailsResponse) => void;
-  setOpenReplaceProductDrawer?: (val: boolean) => void;
   setOpenPricelistDrawer?: (val: boolean) => void;
   selectedPricelistName?: string;
   setIsUomDrawerOpen?: (val: boolean) => void;
@@ -54,10 +54,8 @@ export const OrderDetailsScreenContent: React.FC<
 > = ({
   selectedTab = 0,
   setOrderData = () => {},
-  setOpenReplaceProductDrawer,
   setOpenPricelistDrawer,
   selectedPricelistName,
-  setIsUomDrawerOpen,
   setSelectedLineUOM,
   setSelectedLineId,
   selectedLineUOM,
@@ -69,6 +67,22 @@ export const OrderDetailsScreenContent: React.FC<
   const orderNumId = searchParams.get('orderId');
   const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
+  const [showDiscountModal, setShowDiscountModal] = useState(false);
+  const [openReplaceProductDrawer, setOpenReplaceProductDrawer] =
+    useState<boolean>(false);
+  const [openPricelistDrawer, setOpenPriceListDrawer] =
+    useState<boolean>(false);
+  const [isUomDrawerOpen, setIsUomDrawerOpen] = useState<boolean>(false);
+  const [selectedPricelist, setSelectedPricelist] = useState<
+    | {
+        pricelistId: string;
+        pricelistName: string;
+      }
+    | undefined
+  >(undefined);
+  const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
+    setSelectedPricelist({ pricelistId, pricelistName });
+  };
 
   const {
     poDetailsData,
@@ -91,13 +105,18 @@ export const OrderDetailsScreenContent: React.FC<
     setOpenReplaceProductDrawer,
   });
 
-  const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showOrderSummary, setShowOrderSummary] = useState(false);
   const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
   const [orderLineDiscountData, setOrderLineDiscountData] =
     useState<OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
+  const [selectedUom, setSelectedUom] = useState<string | undefined>();
+  const onChangeUom = (uom: string) => {
+    setSelectedUom(uom);
+    setIsUomDrawerOpen(false);
+  };
+  const [uomList, setUomList] = useState<UOM[]>([]);
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse
@@ -239,6 +258,7 @@ export const OrderDetailsScreenContent: React.FC<
                         setSelectedLineId={setSelectedLineId}
                         setSelectedLineUOM={setSelectedLineUOM}
                         selectedLineUOM={selectedLineUOM}
+                        setUomList={setUomList}
                       />
                     );
                   })}
@@ -254,7 +274,6 @@ export const OrderDetailsScreenContent: React.FC<
         </div>
       ) : (
         <OrderNoteDisplay
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           orderNoteData={poDetailsData?.notes as Record<string, any>}
           customerId={poDetailsData?.customerId}
           shippingAddress={poDetailsData?.shippingAddress}
@@ -367,6 +386,35 @@ export const OrderDetailsScreenContent: React.FC<
         orderSummary={orderLineDiscountData}
         orderLevelDiscount={poDetailsData?.orderDiscount}
         isOrderSummary={showOrderSummary}
+      />
+      <OrderDetailsModalGroup
+        discount={{
+          open: showDiscountModal,
+          onClose: () => setShowDiscountModal(false),
+          onApply: onApplyDiscount,
+          data: lineDiscountData as OrderDataLine,
+          orderDiscountType: orderDiscountType as OrderDiscountLevel,
+          orderSummary: orderLineDiscountData,
+          orderLevelDiscount: poDetailsData?.orderDiscount,
+          isOrderSummary: showOrderSummary,
+        }}
+        replaceProduct={{
+          open: openReplaceProductDrawer,
+          onClose: () => setOpenReplaceProductDrawer(false),
+        }}
+        pricelist={{
+          open: openPricelistDrawer,
+          onClose: () => setOpenPriceListDrawer(false),
+          onSelectPricelist: onSelectPricelist,
+          selectedPriceList: selectedPricelist,
+        }}
+        uom={{
+          open: isUomDrawerOpen,
+          onClose: () => setIsUomDrawerOpen(false),
+          onUomChange: onChangeUom,
+          selectedUOM: selectedUom,
+          uomList: uomList,
+        }}
       />
     </>
   );

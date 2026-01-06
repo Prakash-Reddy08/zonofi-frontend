@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CommonButton, CustomRadio } from '../../components';
+import { CommonButton, CustomRadio } from '../../../components';
 import './select-uom-drawer-content.scss';
 import { UOM } from '@zonofi/zono-money-store';
 

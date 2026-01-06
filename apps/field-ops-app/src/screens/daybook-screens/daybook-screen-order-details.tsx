@@ -14,9 +14,6 @@ import {
   FIELD_OPS_ROUTES,
   NetworkStatus,
   OrderDetailsScreenContent,
-  ReplaceProductDrawer,
-  SelectPriceListDrawer,
-  SelectUOMDrawer,
   TouchableOpacity,
 } from '@zonofi/seller-hub';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -189,31 +186,12 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
         <OrderDetailsScreenContent
           selectedTab={selectedTab}
           setOrderData={setOrderData}
-          setOpenReplaceProductDrawer={setOpenReplaceProductDrawer}
           setOpenPricelistDrawer={setOpenPriceListDrawer}
           selectedPricelistName={selectedPricelist?.pricelistName}
           setIsUomDrawerOpen={setIsUomDrawerOpen}
           setSelectedLineId={setSelectedLineId}
         />
       </ScreenWrapper>
-      <ReplaceProductDrawer
-        open={openReplaceProductDrawer}
-        onClose={onCloseReplaceProductDrawer}
-      />
-      <SelectPriceListDrawer
-        isOpen={openPricelistDrawer}
-        onClose={() => setOpenPriceListDrawer(false)}
-        onSelectPricelist={onSelectPricelist}
-        selectedPricelistId={selectedPricelist?.pricelistId}
-        selectedPricelistName={selectedPricelist?.pricelistName}
-      />
-      <SelectUOMDrawer
-        onClose={onCloseUomDrawer}
-        open={isUomDrawerOpen}
-        onUomChange={onChangeUom}
-        uomList={selectedLineUOM[selectedLineId]}
-        selectedUOM={selectedUOM[selectedLineId]}
-      />
     </>
   );
 };

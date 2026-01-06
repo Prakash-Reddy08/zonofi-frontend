@@ -30,7 +30,7 @@ import {
   getFormattedAmount,
   toMajorCurrency,
 } from '@zonofi/common/functions/format-amount';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import { RupeeInputField } from '../../components';
 import { QuantityEditorCard } from '../quantity-editor';
 
@@ -54,6 +54,7 @@ interface OrderLineCardProps {
   setSelectedLineId?: (id: string) => void;
   setSelectedLineUOM?: (line: POLine) => void;
   selectedLineUOM?: Record<string, UOM[]>;
+  setUomList: (val: UOM[]) => void;
 }
 
 export const OrderLineCard: React.FC<OrderLineCardProps> = ({
@@ -69,14 +70,10 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
   setSelectedLineId,
   setSelectedLineUOM,
   selectedLineUOM,
+  setUomList,
 }) => {
-  const catalogueConfig = useAppSelector(getCatalogConfig);
   const orderStatus = useAppSelector(getOrderStatus);
 
-  const showImageViaConfig = useMemo(
-    () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig]
-  );
   const productMOQ = useMemo(() => lineItem?.MOQ || 1, [lineItem]);
 
   const [editState, setEditState] = useState({ price: false, quantity: false });
@@ -95,6 +92,19 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
       quantity: Number(lineItem?.quantity),
     });
   }, [lineItem?.quantity, lineItem?.unitPrice]);
+
+  useEffect(() => {
+    const base = lineItem.productVariant.baseUOM;
+    const additional = lineItem.productVariant.additionalUom;
+    const uomList: UOM[] = [];
+    if (base && !isEmpty(base)) uomList.push({ baseUOM: base });
+    if (additional && !isEmpty(additional))
+      uomList.push({
+        additionalUOM: additional,
+        packSize: lineItem.productVariant.packSize,
+      });
+    setUomList(uomList);
+  }, [lineItem]);
 
   const onMinusPresss = () => {
     if (Number(lineItem?.quantity) - productMOQ >= productMOQ) {
