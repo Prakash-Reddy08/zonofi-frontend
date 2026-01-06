@@ -192,7 +192,7 @@ export const Templates: React.FC<TemplatesProps> = ({
               window.open(
                 `https://botbuilder${
                   getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-                }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
+                }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}`
               );
             }}
           />
@@ -739,7 +739,7 @@ export const Templates: React.FC<TemplatesProps> = ({
           window.open(
             `https://botbuilder${
               getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-            }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
+            }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}`
           );
 
           setTypebotPreviewDrawerOpen && setTypebotPreviewDrawerOpen(false);

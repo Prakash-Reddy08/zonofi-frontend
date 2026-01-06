@@ -162,7 +162,7 @@ export const useFooter = (props: FooterProps) => {
       window.open(
         `https://botbuilder${
           getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
+        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}`
       );
     }
   }, [cloneMessageBotResponse]);
