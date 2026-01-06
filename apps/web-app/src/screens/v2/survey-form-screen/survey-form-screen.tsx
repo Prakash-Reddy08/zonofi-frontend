@@ -158,6 +158,9 @@ export const SurveyFormScreen: React.FC = () => {
       }
       if (waConfigId && typebotId) {
         startBotSessionAPI({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
           body: {
             typebotId,
             phone: inviteData?.buyer?.phone,

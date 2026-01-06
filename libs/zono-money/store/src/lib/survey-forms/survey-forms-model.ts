@@ -117,6 +117,9 @@ export interface Choice {
 }
 
 export interface StartBotSessionRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
   body: {
     typebotId: string;
     bot?: {
