@@ -48,6 +48,12 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
       subHeading: 'You need to check in before performing any other actions.',
       buttonText: `Check In`,
     },
+    [TripInfoTaskType.NOT_SYNCED]: {
+      image: SVGS.CartBlue,
+      heading: 'Sync Pending',
+      subHeading: 'You have pending sync items, sync before logout',
+      buttonText: `Go to Sync`,
+    },
   };
 
   const config = tripInfoConfig?.[type];

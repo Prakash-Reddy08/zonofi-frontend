@@ -19,7 +19,6 @@ export interface TripState {
     beatPlanScheduleCustomerId: string | null;
     beatPlanScheduleRouteId: string | null;
   };
-  offlineEvents: OfflineEvent[];
 }
 
 export const initialTripState: TripState = {
@@ -35,7 +34,6 @@ export const initialTripState: TripState = {
   },
   checkInInfo: undefined,
   customerInfo: undefined,
-  offlineEvents: [],
 };
 
 export const tripSlice = createSlice({
@@ -82,15 +80,6 @@ export const tripSlice = createSlice({
         state.checkInInfo = undefined;
       }
     },
-    addOfflineEvents(state, action: PayloadAction<OfflineEvent>) {
-      state.offlineEvents.push(action.payload);
-    },
-    clearFirstOfflineEvents(state) {
-      state.offlineEvents.shift();
-    },
-    clearAllOfflineEvents(state) {
-      state.offlineEvents = [];
-    },
   },
 });
 
@@ -102,9 +91,6 @@ export const {
   updateBeatPlanScheduleIds,
   updateCheckInInfo,
   updateCustomerInfo,
-  addOfflineEvents,
-  clearFirstOfflineEvents,
-  clearAllOfflineEvents,
 } = tripSlice.actions;
 
 export const getTripState = (rootState: RootState): TripState =>
@@ -133,9 +119,4 @@ export const getCustomerInfo = createSelector(
 export const getBeatPlanScheduleIds = createSelector(
   getTripState,
   (state) => state.beatPlanScheduleIds
-);
-
-export const getOfflineTripEvents = createSelector(
-  getTripState,
-  (state) => state.offlineEvents ?? []
 );
