@@ -8,7 +8,7 @@ export const ReplaceProductDrawer: React.FC<{
 }> = ({ open, onClose }) => {
   return (
     <BottomModal
-      children={<ReplaceProductScreenContent />}
+      children={<ReplaceProductScreenContent onClose={onClose} />}
       onLeftAction={() => {
         onClose();
       }}

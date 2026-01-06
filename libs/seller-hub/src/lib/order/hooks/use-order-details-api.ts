@@ -33,11 +33,9 @@ import { useCustomNavigate } from '../../helper';
 
 export const useOrderDetailsApi = ({
   orderId,
-  appType,
   setOpenReplaceProductDrawer,
 }: {
   orderId: string | number | undefined;
-  appType?: APP_TYPE;
   setOpenReplaceProductDrawer?: (val: boolean) => void;
 }) => {
   const { onBack, navigate } = useCustomNavigate();
@@ -309,17 +307,10 @@ export const useOrderDetailsApi = ({
         poFileId: poDetailsData?.pofileId,
         poFileLineId: lineItem?.poFileLineId,
         orderLineId: lineItem?.orderLineId,
+        orderId: lineItem?.orderId?.toString(),
       })
     );
     setOpenReplaceProductDrawer?.(true);
-    // if (appType === APP_TYPE.SELLER_HUB) {
-    //   navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
-    // }
-    // if (appType === APP_TYPE.FIELDS_OPS) {
-    //   navigate(
-    //     `${FIELD_OPS_ROUTES.ORDER_DETAILS_REPLACE_PRODUCT.replace(':orderId', currentOrderId)}?customerId=${poDetailsData?.customerId}`
-    //   );
-    // }
   };
 
   return {

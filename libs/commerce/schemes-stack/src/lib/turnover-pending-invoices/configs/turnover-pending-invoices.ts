@@ -13,6 +13,10 @@ export const turnOverPendingConfig: Record<any, ColumnConfig> = {
     name: 'Status',
     isComponent: true,
   },
+  validationStatus: {
+    name: 'Validation Status',
+    isComponent: true,
+  },
   distributorCfa: {
     name: 'Distributor/CFA',
     isComponent: true,

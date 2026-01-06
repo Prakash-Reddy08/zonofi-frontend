@@ -79,7 +79,6 @@ export const OrderDetailsScreenContent: React.FC<
     isLoading,
   } = useOrderDetailsApi({
     orderId: orderId,
-    appType: APP_TYPE.FIELDS_OPS,
     setOpenReplaceProductDrawer,
   });
 
