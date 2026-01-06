@@ -42,6 +42,7 @@ export interface ProductsRequestBody {
   groupByProduct?: boolean;
   schemeType?: string[];
   segmentIds?: string[];
+  priceListId?: string;
 }
 
 export interface CategoryFilterItem {

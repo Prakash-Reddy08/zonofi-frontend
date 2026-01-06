@@ -98,6 +98,7 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
         customerId: orderData?.customerId ?? '',
         variantType: ProductCardVariant.ORDER_ADD,
         poFileId: orderData?.pofileId,
+        priceListId: selectedPricelist?.pricelistId,
       })
     );
     navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderNumId}`);

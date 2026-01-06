@@ -113,6 +113,8 @@ export enum ListInputItemOptions {
   botTypeList = 'Bot Name',
   accountStatus = 'Account Status',
   pendingInvoiceStatus = 'Pending Invoice Status',
+  turnoverInvoiceStatus = 'Status',
+  turnoverInvoiceValidationStatus = 'Validation Status',
 }
 
 export enum TreeInputItemOptions {

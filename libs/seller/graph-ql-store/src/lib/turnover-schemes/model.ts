@@ -50,7 +50,7 @@ export interface UpdateTurnoverSchemeInput {
   start_date?: string;
   end_date?: string;
   scheme_rule?: Record<string, any>; // JSON Rules Engine format: { "any": [...] } or { "all": [...] }
-  fileUrl?: string;
+  fileName?: string;
 }
 
 /**
@@ -120,7 +120,7 @@ export interface TurnoverSchemeData {
   sort_order?: number | null;
   created_at?: string | null;
   updated_at?: string | null;
-  fileUrl?: string | null;
+  fileName?: string | null;
   turnover_scheme_slabs: TurnoverSchemeSlab[];
 }
 
@@ -174,7 +174,7 @@ export const TURNOVER_SCHEME_FIELDS = {
   sort_order: true,
   created_at: true,
   updated_at: true,
-  fileUrl: true,
+  fileName: true,
   turnover_scheme_slabs: {
     id: true,
     value: true,

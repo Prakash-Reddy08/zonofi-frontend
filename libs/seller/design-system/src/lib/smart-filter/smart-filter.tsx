@@ -416,6 +416,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.turnoverInvoiceStatus:
+            // Don't initialize here - let the hook handle it to support different options per page
+            // This case exists to prevent it from falling back to customerStatus
+            break;
           case ListInputItemOptions.onboardingStatus:
             dispatch(
               addListInputItems({

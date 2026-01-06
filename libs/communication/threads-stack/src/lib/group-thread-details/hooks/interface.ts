@@ -1,4 +1,10 @@
-export type UserType = 'customer' | 'member' | 'sales' | 'cfa' | 'guest';
+export type UserType =
+  | 'customer'
+  | 'member'
+  | 'sales'
+  | 'cfa'
+  | 'guest'
+  | 'contact';
 
 export interface SelectedCustomer {
   id: string;

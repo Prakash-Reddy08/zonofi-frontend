@@ -8,9 +8,13 @@ import {
   useLazyListMessageBotsQuery,
   getWorkspaceId,
   useAppSelector,
+  useLazyCloneMessageBotsQuery,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 interface FooterProps {
   campaignData: CampaignDataProps;
@@ -33,9 +37,11 @@ export const useFooter = (props: FooterProps) => {
     onChange,
   } = props;
   const { customersIds, productsIds } = campaignData;
-
-  const [getBotById, getBotByIdResponse] = useLazyListMessageBotsQuery();
+  const [cloneMessageBot, cloneMessageBotResponse] =
+    useLazyCloneMessageBotsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const [openAddProductDrawer, setOpenAddProductDrawer] =
     useState<isOpenDrawerProps>({
       open: false,
@@ -143,23 +149,31 @@ export const useFooter = (props: FooterProps) => {
       : false;
 
   useEffect(() => {
-    if (getBotByIdResponse?.isSuccess && getBotByIdResponse?.data) {
+    if (cloneMessageBotResponse?.isSuccess) {
+      onChange('botLibraryId', '');
       onChange('selectedBot', {
-        botName: getBotByIdResponse?.data?.data?.[0]?.name ?? '',
+        botName: cloneMessageBotResponse?.data?.bot?.name ?? '',
         status:
-          getBotByIdResponse?.data?.data?.[0]?.settings?.whatsApp?.isEnabled,
-        triggers:
-          getBotByIdResponse?.data?.data?.[0]?.settings.whatsApp
-            ?.startConditionDescription || '',
-        botId: campaignData?.botLibraryId ?? '',
+          cloneMessageBotResponse?.data?.bot?.settings?.general
+            ?.isBrandingEnabled,
+        triggers: '',
+        botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
       });
+      window.open(
+        `https://botbuilder${
+          getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
+      );
     }
-  }, [getBotByIdResponse]);
+  }, [cloneMessageBotResponse]);
 
-  const fetchBotById = (id: string) => {
-    getBotById({
-      sellerWorkspaceId: workspaceId,
-      id: id,
+  const cloneBotAPI = (id: string) => {
+    cloneMessageBot({
+      templateId: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+      },
     });
   };
 
@@ -170,6 +184,6 @@ export const useFooter = (props: FooterProps) => {
     setOpenAddProductDrawer,
     primaryButtonStatus,
     isSaveDisabled,
-    fetchBotById,
+    cloneBotAPI,
   };
 };

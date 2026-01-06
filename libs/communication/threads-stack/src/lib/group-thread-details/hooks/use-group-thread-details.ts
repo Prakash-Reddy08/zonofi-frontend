@@ -308,6 +308,7 @@ export const useGroupThreadDetails = ({
     description: channel?.description,
     groupName: channel?.channelName || '',
     nonPlatformMembers: channel?.nonPlatformMembers || [],
+    contacts: channel?.contacts || [],
     onRemoveCustomerFromGroup,
     onUpdateChannelSubtype,
     profilePic: channel?.profilePic,

@@ -21,7 +21,7 @@ import {
 } from './hooks/use-turnover-customers';
 import { useNavigate } from 'react-router-dom';
 
-type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
+type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
 interface TurnoverCustomersProps {
   selectedFilter: ChipFilterType;

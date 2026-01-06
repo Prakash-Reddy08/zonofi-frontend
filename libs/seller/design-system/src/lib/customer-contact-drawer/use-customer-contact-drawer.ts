@@ -9,6 +9,7 @@ import {
   useCreateCustomerContactMutation,
   addCustomersContact,
   editCustomersContact,
+  triggerCustomerSave,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -16,6 +17,7 @@ import { toast } from 'react-toastify';
 import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
 import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
+import { isEmpty } from 'lodash';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
@@ -266,21 +268,32 @@ export const useCustomerContactDrawer = ({
       };
       if (module !== 'comms') {
         // For Customer drawer and Grow
-        if (open?.status !== 'new') {
+        if (open?.status !== 'new' && !isEmpty(customerContact?.displayName)) {
           await dispatch(editCustomersContact(customerContact));
-        } else {
-          await dispatch(addCustomersContact(customerContact));
-        }
+          toast.success('Added Successfully');
+          onClose();
+        } else if (!isEmpty(customerContact?.displayName)) {
+          // update the new customer to rtk store
 
-        toast.success('Added Successfully');
-        onClose();
+          await dispatch(addCustomersContact(customerContact));
+
+          // directly calling onSave fn from useGrowCustomer-details-screen.ts
+          if (module === 'grow') {
+            await dispatch(triggerCustomerSave());
+          }
+
+          toast.success('Added Successfully');
+          onClose();
+        }
       } else {
         // For Comms
         addCustomerContact({
           body: {
             mobile: customerContact?.mobile,
             workspaceId: workspaceId,
-            email: customerContact?.email,
+            ...(customerContact?.email
+              ? { email: customerContact?.email }
+              : {}),
             displayName: customerContact?.displayName,
             profileName: customerContact?.profileName,
             communicationPreferences: communicationPreferences,

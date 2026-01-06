@@ -8,6 +8,7 @@ import {
   useLazyDeleteCustomerContactQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useState, useEffect, useRef } from 'react';
+import { toast } from 'react-toastify';
 
 export const useCustomerContact = () => {
   const [customerContactDrawer, setCustomerContactDrawer] = useState<{
@@ -47,8 +48,9 @@ export const useCustomerContact = () => {
 
   useEffect(() => {
     if (customerDeleteResponse?.isSuccess) {
-      if (contactId) dispatch(removeCustomerContacts(contactIdRef.current));
+      dispatch(removeCustomerContacts(contactIdRef.current));
       contactIdRef.current = '';
+      toast.success('removed successfully');
     }
   }, [customerDeleteResponse]);
 

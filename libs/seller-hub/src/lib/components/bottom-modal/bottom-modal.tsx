@@ -24,6 +24,7 @@ export interface BottomModalProps {
   modalChildrenStyles?: CSSProperties;
   footerStyle?: CSSProperties;
   showSearch?: boolean;
+  searchPlaceholder?: string;
 }
 
 export const BottomModal: React.FC<BottomModalProps> = ({
@@ -43,6 +44,7 @@ export const BottomModal: React.FC<BottomModalProps> = ({
   modalChildrenStyles = {},
   footerStyle = {},
   showSearch = false,
+  searchPlaceholder = 'Search',
 }) => {
   if (!isVisible) return null;
 
@@ -68,12 +70,14 @@ export const BottomModal: React.FC<BottomModalProps> = ({
               {title}
             </span>
 
-            {rightText && (
+            {rightText ? (
               <TouchableOpacity onPress={onRightAction}>
                 <span className="modal-header-view-text font-semibold">
                   {rightText}
                 </span>
               </TouchableOpacity>
+            ) : (
+              <div style={{ width: 30 }} />
             )}
           </div>
         )}
@@ -84,7 +88,7 @@ export const BottomModal: React.FC<BottomModalProps> = ({
             <div className="modal-header-search-divider" />
             <input
               type="text"
-              placeholder="Search Product Name"
+              placeholder={searchPlaceholder}
               className="modal-header-search-input"
               onChange={(e) => dispatch(updateSearchKey(e.target.value))}
             />

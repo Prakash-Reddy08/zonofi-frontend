@@ -236,18 +236,22 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   }, [teamMembersResponse]);
 
   return (
-    <div style={{ position: 'relative', marginRight: '8px' }}>
+    <div style={{ position: 'relative' }}>
       {viewportWidth ? (
         <Tooltip title="Assign Member">
-          <SHARED_SVGS.AddMember
-            style={{ height: 32, width: 32, marginTop: 5, cursor: 'pointer' }}
-            color="#808285"
-            onClick={() => {
-              setShowDropDown(!showDropDown);
-              setAssigne({ assign: 0, removed: 0 });
-              setSearchText('');
-            }}
-          />
+          <div
+            className={`addhoverIcon ${showDropDown ? 'addhoverIcon--active' : ''}`}
+          >
+            <SHARED_SVGS.AddMember
+              style={{ height: 32, width: 32, cursor: 'pointer' }}
+              color="#808285"
+              onClick={() => {
+                setShowDropDown(!showDropDown);
+                setAssigne({ assign: 0, removed: 0 });
+                setSearchText('');
+              }}
+            />
+          </div>
         </Tooltip>
       ) : (
         <div
@@ -318,7 +322,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
             }}
             onBlur={() => {}}
             inputFieldProps={{
-              style: { padding: '0px 8px' },
+              style: { padding: '0px 8px', height: '32px' },
               onChange: (e) => {
                 setSearchText(e.target.value);
                 searchTeamMember(e.target.value);

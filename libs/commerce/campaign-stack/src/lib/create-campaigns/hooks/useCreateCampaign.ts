@@ -104,7 +104,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const actionToastData = useAppSelector(getActionToastData);
   const [teamMembers, setTeamMembers] = useState<TemMemberListState[]>([]);
   const [warningModalTemplate, setWarningModalTemplate] = useState(false);
-
+  const [typebotPreviewDrawerOpen, setTypebotPreviewDrawerOpen] =
+    React.useState(false);
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
@@ -1450,5 +1451,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setWarningModalTemplate,
     isJourneyFlow: journeyId && !_.isEmpty(journeyId) ? true : false,
     botLibraryData,
+    typebotPreviewDrawerOpen,
+    setTypebotPreviewDrawerOpen,
   };
 };
