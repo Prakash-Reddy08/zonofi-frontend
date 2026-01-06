@@ -322,6 +322,16 @@ export const AppNavigator: React.FC = () => {
               element={<OfflineCollectPaymentScreen />}
             />
             <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT}
+              element={<OfflineCollectPaymentScreen />}
+            >
+              <Route
+                path=":customerId"
+                element={<OfflineCollectPaymentScreen />}
+              />
+            </Route>
+
+            <Route
               path={FIELD_OPS_ROUTES.OFFLINE_PAYMENT_DETAILS}
               element={<OfflinePaymentDetailsScreen />}
             >

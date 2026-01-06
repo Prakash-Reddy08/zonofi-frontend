@@ -12,8 +12,10 @@ import {
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../layout';
 import { SelectInvoicesModal } from '../../select-invoices';
+import { useParams } from 'react-router-dom';
 
 export const OfflineCollectPaymentScreen: React.FC = () => {
+  const { customerId } = useParams();
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
 
   const [showInvoiceModal, setShowInvoiceModal] = useState<boolean>(false);
@@ -39,7 +41,7 @@ export const OfflineCollectPaymentScreen: React.FC = () => {
     <>
       <ScreenWrapper
         headerProps={{
-          title: 'Collect Payment',
+          title: customerId ? 'Edit payment' : 'Collect Payment',
           subtitle: paymentCustomerInfo?.customerName,
           leftIcon: {
             onPress: handleBackState,
