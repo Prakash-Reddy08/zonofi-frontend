@@ -4,7 +4,6 @@ import {
   ClockInInfo,
   CustomerInfo,
   FieldAutomationConfig,
-  OfflineEvent,
 } from './trip-model';
 import { RootState } from '../root/root-types';
 
