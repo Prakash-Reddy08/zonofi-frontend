@@ -389,10 +389,20 @@ export const useTurnoverInvoiceDetails = () => {
   useEffect(() => {
     if (!apiInvoice?.invoice_file) return;
     getWorkspaceDocumentAPI({
-      documentType: 'TURNOVER_SCHEMES',
-      subType: 'TURNOVER_INVOICES',
-      entityId: apiInvoice?.invoice_file?.split('.')?.[0],
-      sellerWorkspaceId: workspaceId,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        request: [
+          {
+            suffix: apiInvoice?.invoice_file,
+            action: 'view',
+            subType: 'turnover_invoices',
+            documentType: 'turnover_schemes',
+            type: 'file',
+          },
+        ],
+      },
     });
   }, [apiInvoice]);
   const invoiceObj: UiInvoiceObj = useMemo(() => {
@@ -563,5 +573,6 @@ export const useTurnoverInvoiceDetails = () => {
     rejectReason,
     setRejectReason,
     isUpdating: updateTurnoverInvoiceResponse.isLoading,
+    getWorkspaceDocumentAPIResponse,
   };
 };
