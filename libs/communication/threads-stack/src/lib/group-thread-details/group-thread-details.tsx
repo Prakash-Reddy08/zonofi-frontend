@@ -262,7 +262,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       items: contacts,
       getUserType: () => 'contact' as const,
       mapProps: (c: any) => ({
-        id: c.inviteId || '',
+        id: c.id || '',
         avatar: c.avatar || '',
         name: c.displayName || c.profileName || '',
         phone: c.mobile || '',
