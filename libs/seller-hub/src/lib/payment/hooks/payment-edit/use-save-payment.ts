@@ -114,6 +114,7 @@ export const useSavePayment = ({
           selectedInvoices: selectedInvoiceItems,
         },
       });
+      dispatch(clearSelectedItemsMap());
       onBack();
     }
   };

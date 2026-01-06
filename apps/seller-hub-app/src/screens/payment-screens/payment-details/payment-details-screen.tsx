@@ -106,7 +106,6 @@ export const PaymentDetailsScreen: React.FC = () => {
           ],
         }),
       }}
-      disableScroll={true}
     >
       <PaymentDetailsScreenContent
         setPaymentInfo={setPaymentInfo}
