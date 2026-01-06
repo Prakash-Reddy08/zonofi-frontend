@@ -63,6 +63,7 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
       query(arg) {
         return {
           url: `/hub/bot/api/v1/start-bot-session`,
+          params: arg.params,
           body: arg.body,
           method: 'POST',
         };
