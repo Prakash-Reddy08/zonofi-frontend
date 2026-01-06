@@ -377,7 +377,7 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
                             <span>
                               <GetString
                                 text={getFormattedAmount(
-                                  slab.reachAmount
+                                  slab.reachAmount * 100
                                 ).replace(/^₹\s?/, '')}
                                 fontSize="14px"
                                 fontStyle="regular"
