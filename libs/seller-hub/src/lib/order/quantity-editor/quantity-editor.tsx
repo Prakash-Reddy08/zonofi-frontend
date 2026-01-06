@@ -55,31 +55,6 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
       )}
       <div className="quantity-editor-container">
         {!hideQuantity && (
-          // <div className="quantity-editor-controls">
-          //   <TouchableOpacity
-          //     className="quantity-editor-minus"
-          //     onPress={onMinusPress}
-          //     disabled={disable}
-          //   >
-          //     <img src={SVGS.MinusIcon} />
-          //   </TouchableOpacity>
-
-          //   <input
-          //     type="text"
-          //     className="quantity-editor-input font-semibold"
-          //     value={quantity?.toString()}
-          //     onChange={(e) => onQuantityChange?.(Number(e.target.value))}
-          //     onBlur={onInputBlur}
-          //     inputMode="numeric"
-          //   />
-
-          //   <TouchableOpacity
-          //     className="quantity-editor-plus"
-          //     onPress={onPlusPress}
-          //   >
-          //     <img src={SVGS.PlusIcon} />
-          //   </TouchableOpacity>
-          // </div>
           <div className="quantity-editor-controls">
             <div className="quantity-editor-amount-edit">
               <TouchableOpacity
