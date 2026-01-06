@@ -69,7 +69,7 @@ export const OrderDetailsScreen: React.FC = () => {
     currentOrderId,
     onApplyDiscount,
     onReplacePress,
-  } = useOrderDetailsApi({ orderId, appType: APP_TYPE.SELLER_HUB });
+  } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse
