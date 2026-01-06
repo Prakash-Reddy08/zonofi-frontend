@@ -1,3 +1,4 @@
+import { Invoice } from '../invoice';
 import { CreatePaymentTransactionRequest, FileUploadOutput } from '../payment';
 import { TripCheckInLocation, TripVisitResponse } from '../trip';
 
@@ -21,6 +22,7 @@ export interface OfflineCheckOutRequest {
 export interface OfflineCollectPaymentRequest {
   data: CreatePaymentTransactionRequest;
   media: FileUploadOutput[];
+  selectedInvoices?: Invoice[];
 }
 
 export interface OfflineTaskPayloadMap {
