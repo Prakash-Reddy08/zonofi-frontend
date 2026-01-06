@@ -238,6 +238,13 @@
   &__value-chip--plus {
     background: #f2f4f7;
     border-color: #eaecf0;
+    
+    &.turnover-scheme-details-drawer__value-chip--ellipsis {
+      max-width: 60px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
   }
 
   &__value-chip--ellipsis {
