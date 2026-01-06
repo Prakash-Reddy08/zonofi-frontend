@@ -25,6 +25,7 @@ import { FIELD_OPS_ROUTES, SELLER_WEBAPP_ROUTES } from '../../constants';
 import { StatusClassMap } from '../hooks/get-conversation-list';
 import { TagsKey } from '../contstants';
 import { ConversationTags } from '../conversation-tags/conversation-tags';
+import { hash } from '@zonofi/common';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
@@ -51,9 +52,10 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     customerId,
     chatId,
     isWidgetChat,
+    customerLifeCyclePaths = [],
   } = item;
 
-  const { assignedTo = [], tags = [], customerType } = metadata ?? {};
+  const { assignedTo = [], tags = [] } = metadata ?? {};
 
   const navigate = useNavigate();
 
@@ -152,25 +154,15 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         <div className="conversation-customer">
           <div className="conversation-customer-details font-semibold">
             {customerName}
-            {/* <div className={`classification-tag new`}>
-              New
-              <KeyboardArrowDownIcon fontSize="small" />
-            </div> */}
           </div>
           <div className="conversation-customer-last-message font-regular conversation-last-message-clamp">
             {summary ?? lastMessage}
           </div>
         </div>
-        {(tags.length > 0 || customerType) && (
+        {(tags.length > 0 || customerLifeCyclePaths.length > 0) && (
           <div className="conversation-tags">
-            {customerType && (
-              <div
-                className={`conversation-tags-${customerType} font-semibold`}
-              >
-                {startCase(camelCase(customerType))}
-              </div>
-            )}
             <ConversationTags
+              customerLifeCyclePaths={customerLifeCyclePaths}
               tags={tags}
               findTagType={findTagType}
               visibleCount={2}
