@@ -126,7 +126,7 @@ export const CustomerProfileScreen: React.FC = () => {
           })
         );
         dispatch(clearEditPaymentDetails());
-        navigate(FIELD_OPS_ROUTES.COLLECT_PAYMENT);
+        navigate(FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT);
       } else {
         if (alreadyCheckedInCustomerExist) {
           tripModalGroupRef?.current?.openTripInfoModal(

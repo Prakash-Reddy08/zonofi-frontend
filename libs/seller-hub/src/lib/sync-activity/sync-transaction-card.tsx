@@ -1,8 +1,10 @@
 import React from 'react';
 import {
+  dispatch,
   getCartByCustomer,
   OfflineTaskType,
   store,
+  updateOfflinePaymentDetails,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../assets';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
@@ -76,6 +78,10 @@ export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
         );
         break;
       case OfflineTaskType.COLLECT_PAYMENT:
+        dispatch(updateOfflinePaymentDetails(payload));
+        navigate(
+          `${FIELD_OPS_ROUTES.OFFLINE_PAYMENT_DETAILS.replace(':customerId', customerId)}`
+        );
         break;
       default:
         break;

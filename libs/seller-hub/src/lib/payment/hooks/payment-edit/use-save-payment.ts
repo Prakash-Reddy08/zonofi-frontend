@@ -111,6 +111,7 @@ export const useSavePayment = ({
         payload: {
           data: paymentPayload,
           media: uploadedMedia,
+          selectedInvoices: selectedInvoiceItems,
         },
       });
       onBack();

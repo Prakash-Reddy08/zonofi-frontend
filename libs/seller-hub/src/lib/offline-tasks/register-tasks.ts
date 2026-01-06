@@ -59,7 +59,6 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
   customer,
   ctx
 ) => {
-  console.log('context updated by checkIn : ', ctx);
   const customerId = customer?.customerId ?? '';
   const orderPayload = convertOrderPayload(customerId);
   let response: AddItemToActiveOrderResponse | undefined = undefined;
