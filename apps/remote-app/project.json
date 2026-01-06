@@ -1,0 +1,39 @@
+{
+  "name": "remote-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/remote-app/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "my-plugin:webpack-build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "main": "apps/remote-app/src/main.tsx",
+        "outputPath": "dist/apps/remote-app",
+        "webpackConfig": "apps/remote-app/webpack.config.js",
+        "tsConfig": "apps/remote-app/tsconfig.app.json",
+        "mode": "production"
+      }
+    },
+    "serve": {
+      "executor": "my-plugin:webpack-serve",
+      "options": {
+        "webpackConfig": "apps/remote-app/webpack.config.js",
+        "port": 4201
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "serve-static": {
+      "executor": "@nx/web:file-server",
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "remote-app:build",
+        "spa": true
+      }
+    }
+  }
+}

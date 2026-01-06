@@ -4,6 +4,7 @@ const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const webpack = require('webpack');
 const rnWebAliases = require('../../tools/rn-web-alias');
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
+const { ModuleFederationPlugin } = require('webpack').container;
 
 /**
  * @param {any} options
@@ -17,7 +18,7 @@ module.exports = (options, context) => ({
   output: {
     path: path.resolve(context.root, options.outputPath),
     filename: 'main.js',
-    publicPath: '/',
+    publicPath: 'auto',
     clean: true,
   },
 
@@ -154,6 +155,16 @@ module.exports = (options, context) => ({
         process.stdout.write(
           `\r🛠  Webpack ${percent}% ${message} ${args.join(' ')}`
         );
+      },
+    }),
+    new ModuleFederationPlugin({
+      name: 'test',
+      remotes: {
+        remote_app: 'remote_app@http://localhost:4201/remoteEntry.js',
+      },
+      shared: {
+        react: { singleton: true, eager: false, requiredVersion: false },
+        'react-dom': { singleton: true, eager: false, requiredVersion: false },
       },
     }),
   ],

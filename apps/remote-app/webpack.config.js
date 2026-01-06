@@ -1,0 +1,185 @@
+const path = require('path');
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
+const webpack = require('webpack');
+const rnWebAliases = require('../../tools/rn-web-alias');
+const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
+const { ModuleFederationPlugin } = require('webpack').container;
+
+/**
+ * @param {any} options
+ * @param {import('@nx/devkit').ExecutorContext} context
+ */
+module.exports = (options, context) => ({
+  mode: options.mode,
+
+  entry: path.resolve(context.root, options.main),
+
+  output: {
+    path: path.resolve(context.root, options.outputPath),
+    filename: 'main.js',
+    publicPath: 'auto',
+    clean: true,
+  },
+
+  module: {
+    rules: [
+      // 🔴 ESM compatibility (RN / async-storage / expo libs)
+      {
+        test: /\.m?js$/,
+        resolve: {
+          fullySpecified: false,
+        },
+      },
+
+      // 🔴 SVG support
+      {
+        test: /\.svg$/,
+        oneOf: [
+          // Import as React Component with ?component query
+          // Usage: import Icon from './icon.svg?component'
+          {
+            resourceQuery: /component/,
+            use: [
+              {
+                loader: '@svgr/webpack',
+                options: {
+                  typescript: true,
+                  ext: 'tsx',
+                  ref: true,
+                  svgoConfig: {
+                    plugins: [
+                      {
+                        name: 'preset-default',
+                        params: {
+                          overrides: {
+                            removeViewBox: false,
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            ],
+          },
+          // Default: Import as URL/asset for images
+          // Usage: import Icon from './icon.svg'
+          {
+            type: 'asset/resource',
+            generator: {
+              filename: 'assets/svgs/[name].[contenthash][ext]',
+            },
+          },
+        ],
+      },
+
+      {
+        test: /\.(png|jpe?g|gif|webp|ico|bmp)$/i,
+        type: 'asset/resource',
+        generator: {
+          filename: 'assets/images/[name][hash][ext]',
+        },
+      },
+
+      // 🔴 SCSS / CSS
+      {
+        test: /\.(scss|sass|css)$/,
+        use: [
+          'style-loader',
+          {
+            loader: 'css-loader',
+            options: {
+              importLoaders: 1,
+              sourceMap: true,
+            },
+          },
+          {
+            loader: 'sass-loader',
+            options: {
+              sourceMap: true,
+            },
+          },
+        ],
+      },
+
+      // TS / TSX
+      {
+        test: /\.[jt]sx?$/,
+        exclude: /node_modules/,
+        use: {
+          loader: 'ts-loader',
+          options: {
+            transpileOnly: true,
+            configFile: path.resolve(context.root, options.tsConfig),
+            getCustomTransformers: () => ({
+              before: [require('react-refresh-typescript')()],
+            }),
+          },
+        },
+      },
+    ],
+  },
+
+  resolve: {
+    extensions: ['.tsx', '.ts', '.js'],
+    alias: {
+      ...rnWebAliases(context.root),
+    },
+    plugins: [
+      new TsconfigPathsPlugin({
+        configFile: path.resolve(context.root, options.tsConfig),
+      }),
+    ],
+  },
+
+  plugins: [
+    new webpack.DefinePlugin({
+      __DEV__: true,
+      'process.env.VERSION': JSON.stringify(process.env.VERSION),
+    }),
+    new HtmlWebpackPlugin({
+      template: path.resolve(context.root, 'apps/remote-app/src/index.html'),
+    }),
+    new webpack.IgnorePlugin({
+      checkResource(resource) {
+        return false;
+      },
+    }),
+    new webpack.HotModuleReplacementPlugin(),
+    new ReactRefreshWebpackPlugin(),
+    new webpack.ProgressPlugin({
+      percentBy: 'entries',
+      handler(percentage, message, ...args) {
+        const percent = Math.round(percentage * 100);
+        process.stdout.write(
+          `\r🛠  Webpack ${percent}% ${message} ${args.join(' ')}`
+        );
+      },
+    }),
+    new ModuleFederationPlugin({
+      name: 'remote_app',
+      filename: 'remoteEntry.js',
+      exposes: {
+        './Module': path.resolve(
+          context.root,
+          'apps/remote-app/src/remote-entry.ts'
+        ),
+      },
+      shared: {
+        react: { singleton: true, eager: false, requiredVersion: false },
+        'react-dom': { singleton: true, eager: false, requiredVersion: false },
+      },
+    }),
+  ],
+
+  devServer: {
+    historyApiFallback: true,
+    hot: true,
+    port: 4201,
+    liveReload: false, // 🔴 disable full reload fallback
+    client: {
+      overlay: false,
+    },
+  },
+});

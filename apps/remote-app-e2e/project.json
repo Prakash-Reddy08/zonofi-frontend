@@ -1,0 +1,20 @@
+{
+  "name": "remote-app-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/remote-app-e2e/src",
+  "tags": [],
+  "implicitDependencies": ["remote-app"],
+  "targets": {
+    "e2e": {
+      "executor": "@nx/playwright:playwright",
+      "outputs": ["{workspaceRoot}/dist/.playwright/apps/remote-app-e2e"],
+      "options": {
+        "config": "apps/remote-app-e2e/playwright.config.ts"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

@@ -8,6 +8,10 @@ import { ZoInputText } from '@zonofi/zo-components';
 import { Spinner } from '@zonofi/commerce-common';
 import { ButtonPayload } from '@zonofi/chats-common';
 
+import React, { Suspense, lazy } from 'react';
+
+const RemoteApp = lazy(() => import('remote_app/Module'));
+
 export function App() {
   console.log('SHARED_SVGS.BulbIcon: ', SHARED_SVGS.BulbIcon);
   const x: AvailableApps = {
@@ -24,6 +28,9 @@ export function App() {
   console.log('y: ', y);
   return (
     <div>
+      <Suspense fallback={<div>Loading remote…</div>}>
+        <RemoteApp />
+      </Suspense>
       {getFormattedAmount(2340000)}
       <Spinner />
       <Tag text="Hello" variant={StatusVariants.ERROR} />
