@@ -152,7 +152,7 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
           <div className="pn-header__right">
             {rightSection}
             <span
-              className="pn-header__right__button"
+              className="pn-header__right__button hoverIcon"
               onClick={() => dispatch(updateShortCut(true))}
             >
               <Tooltip title="Keyboard">
@@ -165,7 +165,10 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
               </Tooltip>
             </span>
 
-            <span onClick={onOpenDetails} className="pn-header__right__button">
+            <span
+              onClick={onOpenDetails}
+              className="pn-header__right__button hoverIcon"
+            >
               <Tooltip title="Info">
                 <ChatSVGS.InfoIcon
                   style={{ transform: 'translateY(2px)' }}

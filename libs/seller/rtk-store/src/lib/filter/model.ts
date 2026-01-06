@@ -112,6 +112,9 @@ export enum ListInputItemOptions {
   adSource = 'adSource',
   botTypeList = 'Bot Name',
   accountStatus = 'Account Status',
+  pendingInvoiceStatus = 'Pending Invoice Status',
+  turnoverInvoiceStatus = 'Status',
+  turnoverInvoiceValidationStatus = 'Validation Status',
 }
 
 export enum TreeInputItemOptions {
@@ -317,6 +320,11 @@ export enum SiftScreenEnum {
   SEARCH_SELECT_PRODCUTS = 'SEARCH_SELECT_PRODUCTS',
   PRINCIPAL_ORDER_SCREEN = 'PRINCIPAL_ORDER_SCREEN',
   PRINCIPAL_INVOICE_SCREEN = 'PRINCIPAL_INVOICE_SCREEN',
+  TURNOVER_CUSTOMERS = 'TURNOVER_CUSTOMERS',
+  TURNOVER_SCHEMES = 'TURNOVER_SCHEMES',
+  TURNOVER_SCHEME_DETAILS = 'TURNOVER_SCHEME_DETAILS',
+  TURNOVER_CUSTOMER_DETAILS = 'TURNOVER_CUSTOMER_DETAILS',
+  TURNOVER_PENDING_INVOICES = 'TURNOVER_PENDING_INVOICES',
 }
 
 type SiftScreenValueType = {

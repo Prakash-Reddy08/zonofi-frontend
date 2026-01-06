@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
@@ -133,28 +133,37 @@ export const Campaign: React.FC<CampaignProps> = ({
       {renderProductsList()}
     </>
   ) : (
-    <div className="create-campaign-campaign-page">
-      <div className="create-campaign-title">
-        {currentStep === 'Details'
-          ? 'Campaign Details'
-          : currentStep === 'Products'
-            ? 'Select Products'
-            : currentStep === 'Audience'
-              ? campaignData?.audienceType === 'static'
-                ? 'Choose your audiences'
-                : campaignData?.audienceType === 'dynamic'
-                  ? campaignData?.selectedTab === 0
-                    ? 'Choose your audiences by dynamic segments'
-                    : campaignData?.selectedTab === 1
-                      ? 'Choose your audiences by customer segments'
-                      : 'Choose your audiences by routes'
-                  : campaignData?.audienceType === 'events'
-                    ? 'Events'
-                    : 'Smart Lead Sources'
-              : currentStep === 'Settings'
-                ? 'Preview and publish campaign'
-                : ''}
-      </div>
+    <div
+      className={`create-campaign-campaign-page ${
+        currentStep === 'Designer'
+          ? 'create-campaign-campaign-page--designer'
+          : ''
+      }`}
+    >
+      {currentStep !== 'Designer' && (
+        <div className="create-campaign-title">
+          {currentStep === 'Details'
+            ? 'Campaign Details'
+            : currentStep === 'Products'
+              ? 'Select Products'
+              : currentStep === 'Audience'
+                ? campaignData?.audienceType === 'static'
+                  ? 'Choose your audiences'
+                  : campaignData?.audienceType === 'dynamic'
+                    ? campaignData?.selectedTab === 0
+                      ? 'Choose your audiences by dynamic segments'
+                      : campaignData?.selectedTab === 1
+                        ? 'Choose your audiences by customer segments'
+                        : 'Choose your audiences by routes'
+                    : campaignData?.audienceType === 'events'
+                      ? 'Events'
+                      : 'Smart Lead Sources'
+                : currentStep === 'Settings'
+                  ? 'Preview and publish campaign'
+                  : ''}
+        </div>
+      )}
+
       {(currentStep === 'Details' || currentStep === 'Settings') && (
         <div
           style={{

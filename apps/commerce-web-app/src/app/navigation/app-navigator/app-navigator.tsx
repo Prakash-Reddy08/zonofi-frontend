@@ -4,8 +4,6 @@ import {
   OrderScreen,
   OrderDetailsScreen,
   SchemesScreen,
-  TurnoverSchemesScreen,
-  CreateTurnoverSchemeScreen,
   InvoicesScreen,
   LedgerScreen,
   ProductsScreen,
@@ -377,28 +375,7 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-      {useRoutes(
-        [
-          CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
-          CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
-          CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
-          PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
-          PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
-          PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
-        ].map((path) => ({
-          path,
-          element: permissionWrapper([], TurnoverSchemesScreen),
-        }))
-      )}
-      {useRoutes(
-        [
-          CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
-          PRINCIPAL_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
-        ].map((path) => ({
-          path,
-          element: permissionWrapper([], CreateTurnoverSchemeScreen),
-        }))
-      )}
+
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.INVOICES_LIST,

@@ -284,39 +284,6 @@ export const Analytics: React.FC<AnalyticsProps> = ({
               id: 'ERROR,ERROR',
             },
           ]}
-          // formattedKey
-          // :
-          // "SENT"
-          // key
-          // :
-          // "MESSAGE_SENT"
-          // 1
-          // :
-          // {key: "MESSAGE_SEEN", formattedKey: "IMPRESSIONS"}
-          // formattedKey
-          // :
-          // "IMPRESSIONS"
-          // key
-          // :
-          // "MESSAGE_SEEN"
-          // 2
-          // :
-          // {key: "ENGAGED", formattedKey: "ENGAGED"}
-          // formattedKey
-          // :
-          // "ENGAGED"
-          // key
-          // :
-          // "ENGAGED"
-          // 3
-          // :
-          // {key: "ERROR", formattedKey: "ERROR"}
-          // formattedKey
-          // :
-          // "ERROR"
-          // key
-          // :
-          // "ERROR"
           navigateToCampaignCustomers={(status: string) => {
             setSelectedTab && setSelectedTab('Customers Stats');
             setSelectedStatusFilter && setSelectedStatusFilter(status);

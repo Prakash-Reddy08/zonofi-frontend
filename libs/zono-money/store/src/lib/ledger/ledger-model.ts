@@ -7,7 +7,10 @@ export interface CustomerLedgerResponse {
   responseStatus: string;
   divisionData: DivisionData[];
   creditLimit: number;
-  transactionTypes?: Array<keyof typeof TransactionTypes>;
+  erpTransactionTypes?: Array<{
+    type: keyof typeof TransactionTypes;
+    name: TransactionTypes[keyof TransactionTypes];
+  }>;
 }
 
 export interface PartyAccountBook {
@@ -31,6 +34,8 @@ export interface PartyAccountBook {
   isProvisional?: boolean;
   type?: string;
   month?: string;
+  transactionTypeName?: string;
+  erpTransactionType?: string;
 }
 
 interface DivisionData {

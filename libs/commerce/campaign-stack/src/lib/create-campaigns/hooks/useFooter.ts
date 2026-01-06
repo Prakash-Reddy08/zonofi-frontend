@@ -1,13 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { isEmpty, isUndefined } from 'lodash';
 import {
   CampaignActionType,
   isOpenDrawerProps,
   CampaignDataProps,
   AdSource,
+  useLazyListMessageBotsQuery,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyCloneMessageBotsQuery,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 interface FooterProps {
   campaignData: CampaignDataProps;
@@ -15,11 +22,26 @@ interface FooterProps {
   fileData: fileData;
   error: string;
   actionType: CampaignActionType;
+  isJourneyFlow?: boolean;
+  onChange: (key: string, val: any) => void;
 }
 
 export const useFooter = (props: FooterProps) => {
-  const { campaignData, currentStep, fileData, error, actionType } = props;
+  const {
+    campaignData,
+    currentStep,
+    fileData,
+    error,
+    actionType,
+    isJourneyFlow,
+    onChange,
+  } = props;
   const { customersIds, productsIds } = campaignData;
+  const [cloneMessageBot, cloneMessageBotResponse] =
+    useLazyCloneMessageBotsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const [openAddProductDrawer, setOpenAddProductDrawer] =
     useState<isOpenDrawerProps>({
       open: false,
@@ -33,6 +55,8 @@ export const useFooter = (props: FooterProps) => {
 
   const primaryButtonStatus = useMemo(() => {
     switch (currentStep) {
+      case 'Templates':
+        return isJourneyFlow ? !_.isEmpty(campaignData?.botLibraryId) : true;
       case 'Details':
         return (
           _.isEmpty(error) &&
@@ -124,6 +148,35 @@ export const useFooter = (props: FooterProps) => {
           _.isEmpty(campaignData.headerDetails?.headerText))
       : false;
 
+  useEffect(() => {
+    if (cloneMessageBotResponse?.isSuccess) {
+      onChange('botLibraryId', '');
+      onChange('selectedBot', {
+        botName: cloneMessageBotResponse?.data?.bot?.name ?? '',
+        status:
+          cloneMessageBotResponse?.data?.bot?.settings?.general
+            ?.isBrandingEnabled,
+        triggers: '',
+        botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
+      });
+      window.open(
+        `https://botbuilder${
+          getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
+      );
+    }
+  }, [cloneMessageBotResponse]);
+
+  const cloneBotAPI = (id: string) => {
+    cloneMessageBot({
+      templateId: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+      },
+    });
+  };
+
   return {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -131,5 +184,6 @@ export const useFooter = (props: FooterProps) => {
     setOpenAddProductDrawer,
     primaryButtonStatus,
     isSaveDisabled,
+    cloneBotAPI,
   };
 };

@@ -9,16 +9,16 @@ import { orderDataSlice } from '../order/order-slice';
 import { dateStateSlice } from '../date/date-slice';
 import { productSlice } from '../product/product-slice';
 import { paymentSlice } from '../payment/payment-slice';
-import { commonDataSlice } from '../common/common-slice';
 import { tourSlice } from '../tour/tour-slice';
 import { conversationSlice } from '../conversations/conversations-slice';
 import { fieldOpsSlice } from '../field-ops';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { tripSlice } from '../trip/trip-slice';
 import { configSlice } from '../config/config.slice';
+import { offlineQueueSlice } from '../offline-queue';
 
 const persistConfig = {
-  key: `root-${process.env[getConfigValue('APP_ID')]}`,
+  key: `root-${getConfigValue('APP_ID')}`,
   storage: localAppStorage,
   whitelist: [
     'zonoAPI',
@@ -28,18 +28,24 @@ const persistConfig = {
     dateStateSlice.name,
     productSlice.name,
     paymentSlice.name,
-    commonDataSlice.name,
     tourSlice.name,
     conversationSlice.name,
     fieldOpsSlice.name,
     tripSlice.name,
     configSlice.name,
+    offlineQueueSlice.name,
   ],
 };
 
 const rootReducer = (state: any, action: any) => {
   if (action.type === 'userAuth/logOut') {
-    return appReducer(undefined, action);
+    const updatedState = Object.fromEntries(
+      Object.entries(state)?.map(([key, val]) => {
+        if (key === 'app') return [key, val];
+        else return [key, undefined];
+      })
+    );
+    return appReducer(updatedState, action);
   }
   return appReducer(state, action);
 };

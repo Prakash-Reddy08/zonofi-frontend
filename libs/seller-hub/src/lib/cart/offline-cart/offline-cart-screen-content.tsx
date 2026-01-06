@@ -1,14 +1,14 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable prefer-const */
 import {
   ErrorVariants,
   Line,
+  OfflineTaskType,
   ProductCardVariant,
   ProductVariant,
   addBulkItemsToCart,
   clearCartByCustomer,
   dispatch,
   getCartByCustomer,
+  getCurrentCustomer,
   getWorkspaceId,
   removeItemFromCart,
   showToast,
@@ -26,10 +26,12 @@ import { useEffect, useMemo } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import { useNetworkContext } from '../../network';
 import { CartSyncAndCheckout } from '../cart-footer-button/cart-sync-and-checkout';
+import { addTaskToQueue, removeTaskFromQueue } from '../../queue/offline';
 
 export const OfflineCartScreenContent: React.FC = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
+  const currentCustomer = useAppSelector(getCurrentCustomer);
 
   const { networkStatus } = useNetworkContext();
 
@@ -42,6 +44,23 @@ export const OfflineCartScreenContent: React.FC = () => {
     useAddItemToActiveOrderMutation();
   const [cartCheckoutAPI, cartCheckoutAPIResponse] =
     useCheckoutOrdersMutation();
+
+  const addToOffline = async () => {
+    await addTaskToQueue({
+      type: OfflineTaskType.PLACE_ORDER,
+      customer: currentCustomer,
+      payload: {},
+    });
+  };
+
+  useEffect(() => {
+    if (!cartData || cartData.lines.length === 0) {
+      removeTaskFromQueue({
+        type: OfflineTaskType.PLACE_ORDER,
+        customerId: currentCustomer?.customerId!,
+      });
+    }
+  }, [cartData]);
 
   const onProductRemoveAndUpdate = (
     productVariant: ProductVariant,
@@ -71,6 +90,7 @@ export const OfflineCartScreenContent: React.FC = () => {
         })
       );
     }
+    addToOffline();
   };
 
   const orderSummary = useMemo(() => {
@@ -105,7 +125,7 @@ export const OfflineCartScreenContent: React.FC = () => {
     [cartData]
   );
 
-  const onClickSync = () => {
+  const onClickSync = async () => {
     let lines: Line[] =
       cartData?.lines?.map((i) => {
         return {
@@ -122,6 +142,11 @@ export const OfflineCartScreenContent: React.FC = () => {
           lines: lines,
         });
     }
+    await addTaskToQueue({
+      type: OfflineTaskType.PLACE_ORDER,
+      customer: currentCustomer,
+      payload: { itemsSynced: true },
+    });
   };
 
   const onClickCheckout = () => {

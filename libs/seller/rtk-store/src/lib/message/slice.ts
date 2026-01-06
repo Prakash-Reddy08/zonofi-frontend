@@ -113,78 +113,37 @@ export const msgSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.msgPagination[channelId] = pagination;
     },
-    upsertMessage(
-      state,
-      action: PayloadAction<
-        Partial<MessageEnvelope & { insertAtTop?: boolean }>
-      >
-    ) {
+    upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
       const message = action.payload;
-      if (!message || !message.channel || !message.message) {
-        return;
-      }
+      if (!message?.channel || !message?.message) return;
+
       const { channel, message: messagePayload } = message;
 
-      if (!(channel.includes('_inbound_v1') && !messagePayload?.isZoey)) {
-        const start = performance.now();
-        const existingChannel = JSON.parse(
-          JSON.stringify(state.messages[channel] || [])
-        ) as MessageEnvelope[];
-        const end = performance.now();
+      message.displayTimetoken =
+        messagePayload.eventTimestamp ?? message.timetoken;
 
-        if (messagePayload._id) {
-          // Update existing message
-          const startFindingIdx = performance.now();
+      const existingChannel = state.messages[channel] ?? [];
 
-          const existingMessageIndex = existingChannel.findIndex(
-            ({ message: msg }) => {
-              return msg._id === messagePayload._id;
-            }
-          );
-          const endFindingIdx = performance.now();
-          if (existingMessageIndex !== -1) {
-            const oldMessage = {
-              ...existingChannel[existingMessageIndex],
-            };
-            const oldMedia = Object.fromEntries(
-              oldMessage?.message?.media?.map((x, index) => {
-                const media = { ...x };
-                return [media?._id || index.toString(), media];
-              }) || []
-            );
-            const media: Media[] =
-              message.message?.media?.map((item, index) => ({
-                ...oldMedia?.[item?._id || index.toString()],
-                ...item,
-              })) || [];
-            if (media.length) {
-              message.message.media = media;
-            }
-            existingChannel[existingMessageIndex] = {
-              ...oldMessage,
-              ...message,
-            };
-          } else {
-            // Insert new message
-            existingChannel.push(message as MessageEnvelope);
-          }
-        } else {
-          // Insert new message without _id
-          const newMessage = {
-            ...message,
-            message: { ...messagePayload, _id: uuidv4() },
-          } as MessageEnvelope;
-          existingChannel.push(newMessage);
-        }
+      if (!messagePayload._id) return;
 
-        // Sort messages based on timetoken
-        const startSorting = performance.now();
-        existingChannel.sort(
-          (a, b) => Number(a.timetoken) - Number(b.timetoken)
-        );
-        const endSorting = performance.now();
-        state.messages[channel] = existingChannel;
+      const index = existingChannel.findIndex(
+        ({ message: msg }) => msg._id === messagePayload._id
+      );
+
+      if (index !== -1) {
+        const old = existingChannel[index];
+
+        existingChannel[index] = {
+          ...old,
+          ...message,
+        };
+      } else {
+        existingChannel.push(message as MessageEnvelope);
       }
+
+      existingChannel.sort((a, b) => Number(a.timetoken) - Number(b.timetoken));
+
+      state.messages[channel] = existingChannel;
     },
     updateUnreadMessageCount(
       state,

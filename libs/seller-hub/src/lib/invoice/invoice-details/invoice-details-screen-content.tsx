@@ -16,14 +16,7 @@ export interface InvoiceDetailsScreenContentProps {
 export const InvoiceDetailsScreenContent: React.FC<
   InvoiceDetailsScreenContentProps
 > = ({ updateInvoiceDetails = () => {} }) => {
-  const { invoiceDetails, invoiceDetailsRes } = useInvoiceDetails();
-
-  useEffect(() => {
-    if (invoiceDetailsRes?.isSuccess && invoiceDetailsRes?.data) {
-      updateInvoiceDetails(invoiceDetailsRes?.data);
-      dispatch(updateSelectedItemsMap(invoiceDetailsRes?.data));
-    }
-  }, [invoiceDetailsRes]);
+  const { invoiceDetailsRes } = useInvoiceDetails();
 
   return invoiceDetailsRes?.isLoading ? (
     <ListSkeleton />

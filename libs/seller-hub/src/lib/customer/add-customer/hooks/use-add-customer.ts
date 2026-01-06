@@ -1,26 +1,28 @@
-import { createRef, RefObject, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CountryObject, i18nService } from '@zonofi/i18n';
 import {
+  BeatPlanTypeEnum,
   dispatch,
   ErrorVariants,
   FormattedLocation,
   getHasDefaultCfas,
   getHasDefaultDivision,
+  getNonPeriodicBeatPlanInfo,
+  getPeriodicBeatPlanInfo,
   getWorkspace,
   showToast,
-  updateHasDefaultCfas,
-  updateHasDefaultDivisions,
+  updateExtraDetails,
+  updateNewCustomerPayload,
   useAppSelector,
   useCreateNewCustomerMutation,
   useLazyGetAllStatesQuery,
-  useLazyGetCfaListQuery,
-  useLazyGetDivisionsQuery,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
 import { FIELD_OPS_ROUTES } from '../../../constants';
 import { appendCountryCode } from '@zonofi/common/functions';
-import { AddCustomerModalGroupRef } from '../../../types';
+import { addCustomerModalGroupRef } from '../modals';
+import { validateAddCustomerForm } from '../../helper';
 
 const DEFAULT_FORM_DATA = {
   country: 'IN',
@@ -96,13 +98,13 @@ const addressDetails = [
   },
 ];
 
-export const useAddCustomer = (
-  addCustomerModalGroupRef: RefObject<AddCustomerModalGroupRef>
-) => {
+export const useAddCustomer = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const hasDefaultCfas = useAppSelector(getHasDefaultCfas);
   const hasDefaultDivision = useAppSelector(getHasDefaultDivision);
+  const nonPeriodicBeatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const periodicBeatPlanInfo = useAppSelector(getPeriodicBeatPlanInfo);
 
   const [formData, setFormData] =
     useState<Record<string, string>>(DEFAULT_FORM_DATA);
@@ -111,9 +113,6 @@ export const useAddCustomer = (
     { label: string; value: string }[]
   >([]);
   const [showCountryListModal, setShowCountryListModal] = useState(false);
-  const [customerSuccessDetails, setCustomerSuccessDetails] = useState<
-    Record<string, string>
-  >({});
   const [selectedCountry, setSelectedCountry] = useState<CountryObject>({
     name: 'India',
     flag: '🇮🇳',
@@ -124,8 +123,6 @@ export const useAddCustomer = (
   });
 
   const [getStates] = useLazyGetAllStatesQuery();
-  const [fetchCFAsList] = useLazyGetCfaListQuery();
-  const [fetchDivisionsAPI] = useLazyGetDivisionsQuery();
   const [createCustomer, createCustomerResponse] =
     useCreateNewCustomerMutation();
 
@@ -139,27 +136,13 @@ export const useAddCustomer = (
 
   const isFormValid = useMemo(
     () =>
-      requiredFields.every(
-        (key) => formData[key]?.toString().trim().length > 0
-      ),
-    [formData, requiredFields]
+      validateAddCustomerForm({
+        formData,
+        requiredFields,
+        selectedCountryCode: selectedCountry.code,
+      }),
+    [formData, requiredFields, selectedCountry.code]
   );
-
-  useEffect(() => {
-    if (!workspace?.id) return;
-
-    Promise.all([
-      fetchCFAsList({ workspaceId: workspace.id }).unwrap(),
-      fetchDivisionsAPI({ workspaceId: workspace.id }).unwrap(),
-    ]).then(([cfasData, divisionsData]) => {
-      dispatch(updateHasDefaultCfas(cfasData.cfas.some((c) => c.isDefault)));
-      dispatch(
-        updateHasDefaultDivisions(
-          divisionsData.divisions.some((d) => d.isDefault)
-        )
-      );
-    });
-  }, [workspace?.id]);
 
   useEffect(() => {
     (async () => {
@@ -174,11 +157,6 @@ export const useAddCustomer = (
   }, []);
 
   const onAddCustomerPress = () => {
-    if (!hasDefaultCfas || !hasDefaultDivision) {
-      navigate(FIELD_OPS_ROUTES.ADD_CFA);
-      return;
-    }
-
     const fullAddress = [
       formData.address,
       formData.city,
@@ -187,6 +165,22 @@ export const useAddCustomer = (
     ]
       .filter(Boolean)
       .join(', ');
+
+    dispatch(
+      updateNewCustomerPayload({
+        mobileNumber: formData.mobileNumber,
+        customerName: formData.customerName,
+        firmName: formData.firmName,
+        customerCode: formData.customerCode,
+        emailId: formData?.emailId || '',
+        address: fullAddress,
+        isSameAddress: isSameAddress,
+      })
+    );
+    if (!hasDefaultCfas || !hasDefaultDivision) {
+      navigate(FIELD_OPS_ROUTES.ADD_CFA);
+      return;
+    }
 
     createCustomer({
       senderWorkspaceId: workspace?.id,
@@ -212,18 +206,39 @@ export const useAddCustomer = (
   };
 
   useEffect(() => {
-    if (createCustomerResponse.isSuccess) {
-      const data = createCustomerResponse.data?.data?.customerDetails;
+    if (createCustomerResponse.isSuccess && createCustomerResponse.data?.data) {
+      dispatch(
+        updateExtraDetails({
+          customerId: createCustomerResponse.data?.data?.inviteId || '',
+          customerName:
+            createCustomerResponse.data?.data?.customerDetails?.name || '',
+          companyName:
+            createCustomerResponse.data?.data?.customerDetails?.companyName ||
+            '',
+          mobile:
+            createCustomerResponse.data?.data?.customerDetails?.telephone || '',
+        })
+      );
 
-      addCustomerModalGroupRef?.current?.openSuccessModal();
-      setCustomerSuccessDetails({
-        firmName: data?.companyName,
-        customerName: data?.name,
-        mobile: data?.telephone,
-        address: data?.physicalAddress?.address1 as string,
-      });
+      const beatType =
+        nonPeriodicBeatPlanInfo?.beatType ?? periodicBeatPlanInfo;
+      navigate(
+        beatType === BeatPlanTypeEnum.Routes
+          ? FIELD_OPS_ROUTES.ASSIGN_ROUTES
+          : FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN
+      );
 
-      setFormData(DEFAULT_FORM_DATA);
+      setTimeout(() => {
+        setFormData(DEFAULT_FORM_DATA);
+        dispatch(
+          showToast({
+            message: 'Customer Added Successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }, 100);
     }
 
     if (createCustomerResponse.isError) {
@@ -261,6 +276,10 @@ export const useAddCustomer = (
     setShowCountryListModal(false);
   };
 
+  const onUseLocationModal = () => {
+    addCustomerModalGroupRef?.current?.openLocationModal();
+  };
+
   return {
     formData,
     handleChange,
@@ -274,9 +293,11 @@ export const useAddCustomer = (
     onLocationSelect,
     onAddCustomerPress,
     isFormValid,
-    customerSuccessDetails,
     loading: createCustomerResponse.isLoading,
     addressDetails,
     customerDetails,
+    customerName: workspace?.spaceName,
+    onUseLocationModal,
+    addCustomerModalGroupRef,
   };
 };

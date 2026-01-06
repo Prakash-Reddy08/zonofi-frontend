@@ -18,6 +18,11 @@ import {
   addItemToCart,
   removeItemFromCart,
   updateItemInCart,
+  OfflineTaskType,
+  getCurrentCustomer,
+  getCartByCustomer,
+  getCustomerInfo,
+  OfflineCurrentCustomerMetadata,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { FilterConfig, useLoadAllApiData } from '../../hooks';
@@ -30,9 +35,12 @@ import {
   PriceUpdatedProduct,
   ProductPriceUpdateMap,
 } from '../../types';
+import { addTaskToQueue, removeTaskFromQueue } from '../../queue/offline';
 
 export const useCustomerProductListForCart = () => {
   const { customerId } = useParams();
+  const previousCustomer = useAppSelector(getCustomerInfo);
+  const currentCustomer = useAppSelector(getCurrentCustomer);
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -42,6 +50,9 @@ export const useCustomerProductListForCart = () => {
   );
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();
+  const customerCart = useAppSelector((state) =>
+    getCartByCustomer(state, customerId!)
+  );
 
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -217,19 +228,49 @@ export const useCustomerProductListForCart = () => {
     filters: filterParams,
   });
 
-  const onAddProductToCart = (product: ProductVariant) => {
-    lastActionRef.current = 'addToCart';
-    const orderLineForCart: ActiveOrderLine = {
+  const createOrderLine = (
+    product: ProductVariant,
+    qty: number
+  ): ActiveOrderLine => {
+    return {
       sku: product?.sku,
       skuName: product?.name,
       divisionId: product?.division?.[0]?.divisionId,
       description: product?.shortDescription,
       unitPrice: product?.price?.toString(),
       productVariantId: product?.productVariantId,
-      quantity: product?.minOrderQty ?? 1,
+      quantity: qty,
       linePrice: product?.price?.toString(),
       minOrderQty: product?.minOrderQty || 1,
     };
+  };
+
+  const addToOffline = async () => {
+    await addTaskToQueue({
+      type: OfflineTaskType.PLACE_ORDER,
+      customer:
+        (previousCustomer as OfflineCurrentCustomerMetadata | undefined) ??
+        currentCustomer,
+      payload: {},
+      onSuccess: showProductAddedToCardToast,
+    });
+  };
+
+  useEffect(() => {
+    if (!customerCart || customerCart.lines.length === 0) {
+      removeTaskFromQueue({
+        type: OfflineTaskType.PLACE_ORDER,
+        customerId: currentCustomer?.customerId!,
+      });
+    }
+  }, [customerCart]);
+
+  const onAddProductToCart = (product: ProductVariant) => {
+    lastActionRef.current = 'addToCart';
+    const orderLineForCart: ActiveOrderLine = createOrderLine(
+      product,
+      product.minOrderQty ?? 1
+    );
 
     const itemToAddInCart = {
       customerId: customerId!,
@@ -239,25 +280,14 @@ export const useCustomerProductListForCart = () => {
     };
     console.log('itemToAddInCart: ', itemToAddInCart);
     dispatch(addItemToCart(itemToAddInCart));
-
-    showProductAddedToCardToast();
+    addToOffline();
   };
 
   const onProductRemoveAndUpdate = (
     product: ProductVariant,
     type: OrderProductActionType
   ) => {
-    const line = {
-      sku: product?.sku,
-      skuName: product?.name,
-      divisionId: product?.division?.[0]?.divisionId,
-      description: product?.shortDescription,
-      unitPrice: product?.price?.toString(),
-      productVariantId: product?.productVariantId,
-      quantity: product?.newQty ?? product?.quantity,
-      linePrice: product?.price?.toString(),
-      minOrderQty: product?.minOrderQty || 1,
-    };
+    const line = createOrderLine(product, product?.newQty ?? product?.quantity);
     lastActionRef.current = 'updateOrRemove';
     if (type === OrderProductActionType.REMOVE) {
       dispatch(
@@ -269,6 +299,7 @@ export const useCustomerProductListForCart = () => {
     } else if (type === OrderProductActionType.EDIT) {
       dispatch(updateItemInCart({ customerId: customerId!, line: line }));
     }
+    addToOffline();
   };
 
   const onReplaceProductPress = (product: ProductVariant) => {};

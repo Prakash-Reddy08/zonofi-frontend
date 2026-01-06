@@ -611,6 +611,7 @@ import ToggleOnActive from './svgs/ToggleOnActive_Icon.svg';
 import ToggleOffDeActive from './svgs/ToggleOffDeactivate_Icon.svg';
 import ViewEye from './svgs/view-eye.svg';
 import ViewEyeNew from './svgs/ViewNew_Icon.svg';
+import EyeIconBlue from './svgs/eye-icon-blue.svg';
 import NoDynamicSegements from './pngs/no-dynamic-segments.png';
 import dynamicSegment from './svgs/dynamic-segment.svg?component';
 import FilterIconLarge from './pngs/filter-icon.png';
@@ -891,6 +892,7 @@ import EmptyApiKeys from './pngs/empty-api-keys.png';
 import CrossIconCircleBlue from './svgs/cross-icon-circle-blue.svg';
 import ConnectIconWhite from './svgs/connect-white.svg';
 import EditIconBlue from './svgs/edit-icon-blue.svg';
+import StarIconNew from './svgs/star-icon-new.svg';
 import profieIconSvg from './svgs/profileIcon.svg';
 
 import AdSourceSquareIcon from './svgs/adsource-square-icon.svg';
@@ -924,6 +926,12 @@ import searchThreadCUST from './svgs/search-thread-cust.svg';
 import EditBlackIcon from './svgs/editPencilIconBlack.svg';
 import CalendarNew from './pngs/calendar-new.png';
 import ParsingLoaderLottie from './lotties/parsing-loader.json';
+import KeyboardShortcut from './svgs/keyboard-shortcuts.svg';
+import CopyGrey from './svgs/copy-grey.svg';
+import LibraryIcon from './svgs/library.svg';
+import LibraryImagePreview from './pngs/library-image.png';
+import CampaignLogoBlackIcon from './svgs/campaign-logo-black.svg';
+import ReplaceBlueIcon from './svgs/replace-blue-icon.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -965,6 +973,7 @@ export const SHARED_PNGS = {
   NoVisits,
   FileUploadImage,
   TemplateMangerBackground,
+  LibraryImagePreview,
   CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateVideoDefault,
   UploadOrder,
@@ -1594,6 +1603,7 @@ export const SHARED_SVGS = {
   Deliverd,
   Sent,
   StartIcon,
+  StarIconNew,
   SettingsBlack,
   SettingsIconComponent,
   ExternalBlack,
@@ -1637,6 +1647,7 @@ export const SHARED_SVGS = {
   ToggleOffDeActive,
   ViewEye,
   ViewEyeNew,
+  EyeIconBlue,
   CloseIconSmallGrey,
   Filter,
   CustomersIconNew,
@@ -1839,6 +1850,11 @@ export const SHARED_SVGS = {
   searchThreadCUST,
   EditBlackIcon,
   profieIconSvg,
+  KeyboardShortcut,
+  CopyGrey,
+  LibraryIcon,
+  CampaignLogoBlackIcon,
+  ReplaceBlueIcon,
 };
 
 export * from './svgs/sidebar-icons';

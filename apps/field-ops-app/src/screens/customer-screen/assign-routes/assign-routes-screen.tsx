@@ -1,132 +1,104 @@
+import React from 'react';
 import {
   dispatch,
-  getExtraDetails,
-  getSelectedItemIds,
-  getUserData,
-  getWorkspaceId,
-  RouteScheduleResponse,
   updateSelectedItemSingleSelection,
-  useAppSelector,
-  useAssignRouteToCustomerMutation,
-  useLazyGetRouteScheduleQuery,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../layout';
 import {
   CommonButton,
-  EmptyStateView,
+  ListSkeleton,
+  NetworkStatus,
   RouteListCard,
-  useLoadAllApiData,
-  VirtualizedList,
+  SVGS,
+  useAssignRoutes,
 } from '@zonofi/seller-hub';
-import { useCallback, useMemo } from 'react';
-import { SVGS } from '@zonofi/seller-hub';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import './assign-routes-screen.scss';
+import { isEmpty } from 'lodash';
 
 export const AssignRoutesScreen: React.FC = () => {
-  const customerDetails = useAppSelector(getExtraDetails);
-  const teamMemberId = useAppSelector(getUserData).inviteId;
-  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const selectedRouteId = useAppSelector(getSelectedItemIds);
-
-  const [getFieldOpsRouteListAPI, getFieldOpsRouteListAPIResponse] =
-    useLazyGetRouteScheduleQuery();
-  const [assignRouteToCustomer] = useAssignRouteToCustomerMutation();
-
-  const fetchFieldOpsRouteList = useCallback(
-    (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
-      getFieldOpsRouteListAPI({
-        sellerWorkspaceId,
-        teamMemberId: teamMemberId || '',
-        pageNo: params.refresh ? 1 : params.pageNo,
-        pageSize: params.maxPageSize,
-      });
-    },
-    []
-  );
-
-  const handleAssignRouteById = useCallback(() => {
-    if (selectedRouteId && customerDetails.customerId) {
-      assignRouteToCustomer({
-        body: {
-          customerIds: [customerDetails?.customerId],
-        },
-        groupId: selectedRouteId?.[0],
-        sellerWorkspaceId,
-      });
-    }
-  }, [selectedRouteId, customerDetails?.customerId, sellerWorkspaceId]);
-
   const {
-    data: routeData,
-    isPageLoading: isPageLoadingRoute,
-    resetAll: resetAllRoute,
-  } = useLoadAllApiData<RouteScheduleResponse>({
-    fetchDataApiCall: fetchFieldOpsRouteList,
-    apiResponseData: getFieldOpsRouteListAPIResponse?.data ?? [],
-    isLoading: getFieldOpsRouteListAPIResponse.isLoading,
-    isError: getFieldOpsRouteListAPIResponse.isError,
-    uniqueKey: 'id',
-    maxPageSize: 100,
-    dependencies: [],
-    paginationMeta: undefined,
-  });
-
-  const isEmptyData = useMemo(() => {
-    if (
-      getFieldOpsRouteListAPIResponse?.isUninitialized ||
-      getFieldOpsRouteListAPIResponse?.isLoading ||
-      isPageLoadingRoute
-    )
-      return false;
-
-    return routeData?.length === 0;
-  }, [
     routeData,
-    getFieldOpsRouteListAPIResponse.isUninitialized,
-    getFieldOpsRouteListAPIResponse.isLoading,
-    isPageLoadingRoute,
-  ]);
+    isPageLoading,
+    showSearch,
+    setShowSearch,
+    handleAssignRouteById,
+    isLoading,
+    customerName,
+    selectedRouteId,
+  } = useAssignRoutes();
 
-  const onSelectItem = (id: string) => {
-    dispatch(updateSelectedItemSingleSelection(id));
-  };
-
+  console.log('i am here in assign routes', routeData);
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Assign Routes',
-        subtitle: customerDetails?.customerName ?? '',
+        subtitle: customerName || '',
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
+        ],
+        search: {
+          enabled: showSearch,
+          placeholderText: 'Search for Routes',
+          onSearchAction: () => setShowSearch(false),
+        },
       }}
+      showSteps
+      stepsProps={{ currentStep: 3 }}
     >
-      {isEmptyData ? (
-        <EmptyStateView
-          imageSrc={SVGS.NoCustomer}
-          message="No Active Customers Found"
-        />
-      ) : (
+      <div className="assign-route-container">
         <div className="assign-route-list">
-          {routeData?.map((route, index) => (
-            <RouteListCard
-              route={{
-                id: route?.routeId,
-                name: route?.route?.name,
-                numberOfCustomers: route?.route?.customerCount ?? 0,
-              }}
-              isFirst={index === 0}
-              isLast={index === routeData?.length - 1}
-              selectionMode={true}
-              onCheckboxToggle={onSelectItem}
-            />
-          ))}
+          {isPageLoading ? (
+            <ListSkeleton height={60} className="assign-route-list--loader" />
+          ) : isEmpty(routeData) ? (
+            <div className="no-assign-route-list">
+              <img src={SVGS.NoAssignRoutes} />
+              <div className="no-assign-route-list__heading font-semibold">
+                {'No Routes Found'}
+              </div>
+              <div className="no-assign-route-list__sub-heading font-regular">
+                {'You don’t have any routes yet. Create a new route.'}
+              </div>
+            </div>
+          ) : (
+            routeData?.map((route, index) => (
+              <RouteListCard
+                key={route?.id}
+                route={{
+                  id: route?.routeId,
+                  name: route?.route?.name,
+                  numberOfCustomers: route?.route?.customerCount ?? 0,
+                }}
+                isFirst={index === 0}
+                isLast={index === routeData?.length - 1}
+                selectionMode={true}
+                onCheckboxToggle={(id) =>
+                  dispatch(updateSelectedItemSingleSelection(id))
+                }
+              />
+            ))
+          )}
         </div>
-      )}
-      {selectedRouteId?.length > 0 && (
-        <CommonButton
-          onPress={handleAssignRouteById}
-          text="Assign Route"
-          buttonStyle="assign-route-screen-btn"
-        />
-      )}
+        {selectedRouteId?.length > 0 && (
+          <div className="assign-route-button--container">
+            <CommonButton
+              onPress={handleAssignRouteById}
+              text="Assign Route"
+              buttonStyle="assign-route-button--container-view"
+              loading={isLoading}
+              spinnerColor="white"
+              spinnerSize={20}
+            />
+          </div>
+        )}
+      </div>
     </ScreenWrapper>
   );
 };

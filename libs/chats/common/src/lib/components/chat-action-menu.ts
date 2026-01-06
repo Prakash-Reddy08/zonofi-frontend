@@ -34,6 +34,7 @@ export type ChatActions =
   | 'sendDispatch'
   | 'sendOrderReceipt'
   | 'sendPaymentReceipt'
+  | 'createCustomer'
   | 'checkout';
 
 interface ChatActionOptions {

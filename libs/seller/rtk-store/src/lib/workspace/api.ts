@@ -17,6 +17,8 @@ import {
   OrgsDocumentRequest,
   UpdateChatWidgetSettingsResponse,
   UpdateChatWidgetSettingsRequest,
+  GetOrgsDocumentRequest,
+  GetOrgsDocumentResponse,
 } from './model';
 import { addWorkspace } from './slice';
 
@@ -96,7 +98,19 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
-
+    getWorkspaceDocument: builder.query<
+      GetOrgsDocumentResponse,
+      GetOrgsDocumentRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/docs/zo-file/file-operations/${arg.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
     qrCodeWorkspaceDocuments: builder.mutation<
       { presignedUrl: string },
       DocumentRequest
@@ -230,4 +244,5 @@ export const {
   useFlushChannelDataMutation,
   useUploadOrgsWorkspaceDocumentsMutation,
   useUpdateChatWidgetSettingsMutation,
+  useLazyGetWorkspaceDocumentQuery,
 } = workspaceApi;

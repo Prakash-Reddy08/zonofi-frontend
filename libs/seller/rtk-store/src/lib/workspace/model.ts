@@ -409,6 +409,28 @@ export interface OrgsDocumentRequest {
   };
 }
 
+export interface GetOrgsDocumentRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    request: {
+      action: string;
+      suffix: string;
+      subType: string;
+      documentType: string;
+      type: string;
+    }[];
+  };
+}
+export interface GetOrgsDocumentResponse {
+  data: {
+    fileName: string;
+    action: string;
+    presignedUrl: string;
+    message: string;
+  }[];
+}
 export interface ChatWidgetSettings {
   branding: {
     primaryColor: string;

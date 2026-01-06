@@ -259,7 +259,6 @@ export interface CreateBeatPlanByCustomerRequest {
   };
   sellerWorkspaceId: string;
 }
-
 export interface DeleteBeatPlanResponse {
   planName: string;
   workspaceId: string;

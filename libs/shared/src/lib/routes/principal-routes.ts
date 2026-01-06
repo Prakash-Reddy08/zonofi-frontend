@@ -10,7 +10,11 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   PRODUCTS_LIST: '/admin/sales/products',
   SCHEMES_LIST: '/admin/sales/schemes',
   TURNOVER_SCHEMES_LIST: '/admin/turnover-schemes',
+  TURNOVER_SCHEMES_DETAILS: '/admin/turnover-schemes/details/:id',
+  TURNOVER_CUSTOMERS_DETAILS: '/admin/turnover-schemes/customer/details/:id',
   TURNOVER_SCHEMES_INVOICES: '/admin/turnover-schemes/invoices',
+  TURNOVER_SCHEMES_INVOICE_DETAILS:
+    '/admin/turnover-schemes/invoices/details/:id',
   TURNOVER_SCHEMES_CUSTOMERS: '/admin/turnover-schemes/customers',
   CREATE_TURNOVER_SCHEME: '/admin/turnover-schemes/create',
   ORDERS_LIST: '/admin/sales/orders',
@@ -69,4 +73,10 @@ export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
     `/admin/field-ops/beat-plan/edit/${id}`,
   LEDGERS_PAYMENT_DETAILS: (paymentId: any) =>
     `/admin/sales/ledgers/${paymentId}`,
+  TURNOVER_SCHEMES_DETAILS: (id: any) =>
+    `/admin/turnover-schemes/details/${id}`,
+  TURNOVER_CUSTOMERS_DETAILS: (id: any) =>
+    `/admin/turnover-schemes/customer/details/${id}`,
+  TURNOVER_SCHEMES_INVOICE_DETAILS: (id: any) =>
+    `/admin/turnover-schemes/invoices/details/${id}`,
 };

@@ -22,6 +22,7 @@ import TagIconGray from './tag-icon-gray.svg';
 import UserIconGray from './user-icon-gray.svg';
 import EmptyProduct from './empty-product.svg';
 import DiscountIcon from './discount-icon.svg';
+import DiscountIconPurple from './discount-icon-purple.svg';
 import MinusIcon from './minus-icon.svg';
 import PlusIcon from './plus-icon.svg';
 import DeleteIcon from './delete-icon.svg';
@@ -129,8 +130,36 @@ import GpsLocation from './gps-location.svg';
 import ConfirmCheckOut from './confirm-check-out.svg';
 import CurrentLocation from './current-location.svg';
 import CustomerSuccess from './customer-success.svg';
+import AddCircle from './add-circle.svg';
+import NoCustomerList from './no-customer-list.svg';
+import CfasIcon from './cfas-icon.svg';
+import CheckboxBlack from './checkbox-black.svg';
+import CustomersTree from './customers-tree.svg';
+import CheckIn from './checkin.svg';
+import CheckOut from './checkout.svg';
+import CartTransaction from './cart-transaction.svg';
+import PaymentTransaction from './payment-transaction.svg';
+import ArrowRightBlackFill from './arrow-right-black.svg';
+import DownloadNotification from './download-notification.svg';
+import SyncFailNotification from './sync-fail-notification.svg';
+import PaymentsIcon from './payments-icon.svg';
+import InvoicesIcon from './invoices-icon.svg';
+import LedgerIcon from './ledger-icon.svg';
+import OrdersIcon_ from './orders-icon.svg';
+import ReplaceBlueIcon from './Replace.svg';
+import addBlueIcon from './addblue.svg';
+import minusBlueIcon from './minusblue.svg';
+import NoAssignRoutes from './no-assign-routes.svg';
+import PriceListIcon from './price-list.svg';
 
 export const SVGS = {
+  ArrowRightBlackFill,
+  NoAssignRoutes,
+  CustomersTree,
+  CheckboxBlack,
+  CfasIcon,
+  NoCustomerList,
+  AddCircle,
   CustomerSuccess,
   CurrentLocation,
   ConfirmCheckOut,
@@ -262,4 +291,19 @@ export const SVGS = {
   EmptyCart,
   ProductsIcon,
   OrderIcon,
+  CheckIn,
+  CheckOut,
+  CartTransaction,
+  PaymentTransaction,
+  DownloadNotification,
+  SyncFailNotification,
+  PaymentsIcon,
+  InvoicesIcon,
+  LedgerIcon,
+  OrdersIcon_,
+  ReplaceBlueIcon,
+  addBlueIcon,
+  minusBlueIcon,
+  PriceListIcon,
+  DiscountIconPurple,
 };

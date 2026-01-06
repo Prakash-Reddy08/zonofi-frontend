@@ -75,6 +75,7 @@ export const FieldOpsCart: React.FC = () => {
             customerId: customerId || '',
             sellerWorkspaceId: sellerWorkspaceId,
             lines: lines,
+            source: 'whatsapp',
           });
         }
         return null;

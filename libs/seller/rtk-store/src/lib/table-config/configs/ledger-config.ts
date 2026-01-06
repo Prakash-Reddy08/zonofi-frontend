@@ -29,6 +29,7 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
       details: 'Ledger transaction Type',
       title: 'DOCUMENT TYPE',
     },
+    isComponent: true,
   },
   debited: {
     name: 'Debited',

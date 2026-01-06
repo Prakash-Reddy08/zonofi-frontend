@@ -1,5 +1,11 @@
 import React, { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import {
   LoadingScreen,
   NotificationToast,
@@ -218,11 +224,14 @@ const LOGIN_REDIRECT_PATHS = ['/', SELLER_WEBAPP_ROUTES.LOGIN] as const;
 const defaultRedirectPath = SELLER_WEBAPP_ROUTES.CONVERSATION_LIST;
 
 export const AppNavigator: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspace = useAppSelector(getWorkspaceId);
+  const isAppAuthenticated = isAuthenticated && !isEmpty(workspace);
 
-  const { isLoading } = useAppInitialization();
-  const location = useLocation();
+  const { originalUrlPath } = useAppInitialization();
 
   const loginRedirect = (
     <Navigate
@@ -239,15 +248,25 @@ export const AppNavigator: React.FC = () => {
     dispatch(updateAppType(APP_TYPE.SELLER_HUB));
   }, []);
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
+  useEffect(() => {
+    if (!isAppAuthenticated) return;
+
+    if (originalUrlPath) {
+      navigate(originalUrlPath, { replace: true });
+      return;
+    }
+
+    const refUrl = location.state?.state?.refUrl;
+    if (refUrl) {
+      navigate(refUrl, { replace: true });
+    }
+  }, [isAppAuthenticated, originalUrlPath]);
 
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
         {/* Authenticated routes with workspace */}
-        {!isEmpty(workspace) && isAuthenticated && (
+        {isAppAuthenticated && (
           <>
             {/* Root and login redirects */}
             {LOGIN_REDIRECT_PATHS.map((path) => (
@@ -430,16 +449,8 @@ export const AppNavigator: React.FC = () => {
           <Route path=":formId" element={<SurveyFormScreen />} />
         </Route>
 
-        {/* Loading state for authenticated users without workspace */}
-        {isAuthenticated && isEmpty(workspace) && (
-          <Route
-            path={SELLER_WEBAPP_ROUTES.LOGIN}
-            element={<LoadingScreen />}
-          />
-        )}
-
         {/* Unauthenticated routes */}
-        {!isAuthenticated && (
+        {!isAppAuthenticated && (
           <>
             <Route
               path={SELLER_WEBAPP_ROUTES.LOGIN}

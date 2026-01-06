@@ -1,13 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PaginationMeta } from '../types';
 import { uniqBy } from 'lodash';
 import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
-import {
-  SearchPath,
-  useDebouncedOfflineSearch,
-} from './use-debounced-offline-search';
+import { useDebouncedOfflineSearch } from './use-debounced-offline-search';
 import { FilterConfig, useOfflineFilter } from './use-offline-filter';
 
 interface UseLoadAllApiDataProps<T> {
@@ -20,7 +17,7 @@ interface UseLoadAllApiDataProps<T> {
   dependencies?: any[];
   paginationMeta?: PaginationMeta;
   searchText?: string;
-  searchPaths?: SearchPath<T>[];
+  searchPaths?: string[];
   filters?: FilterConfig<T>[];
 }
 
@@ -85,11 +82,11 @@ export const useLoadAllApiData = <T>({
     }
   }, [apiResponseData, isLoading, isError, versionNo]);
 
-  useEffect(() => {
-    if (searchText && searchedData) {
-      setCompleted(true);
-    }
-  }, [searchText]);
+  // useEffect(() => {
+  //   if (searchText && searchedData) {
+  //     setCompleted(true);
+  //   }
+  // }, [searchText]);
 
   const resetAll = () => {
     setVersionNo(uuidv4());
@@ -101,8 +98,8 @@ export const useLoadAllApiData = <T>({
 
   const searchedData = useDebouncedOfflineSearch<T>({
     data: data as T[],
-    search: searchText ?? '',
-    paths: searchPaths ?? [],
+    searchText: searchText ?? '',
+    searchPaths: searchPaths ?? [],
   });
 
   const filteredData = useOfflineFilter<T>({

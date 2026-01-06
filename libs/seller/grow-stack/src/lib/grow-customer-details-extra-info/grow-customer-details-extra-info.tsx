@@ -13,6 +13,7 @@ import Invoice from './icons/invoice.svg?component';
 import Ledger from './icons/Ledger.svg?component';
 import Info from './icons/Info.svg?component';
 import Notes from './icons/notepad.svg?component';
+import { GrowCustomerContacts } from '@zonofi/seller-design-system';
 
 export const GrowCustomerDetailsExtraInfo: React.FC<{
   customerData: CustomerSearchResponse;
@@ -66,6 +67,13 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
             sx={{ minHeight: '48px !important' }}
           />
           <Tab
+            icon={<Info width={20} height={20} />}
+            iconPosition="start"
+            label="Contact"
+            className="primary-font-regular seller-font-size-medium grow-customer-details-tab"
+            sx={{ minHeight: '48px !important' }}
+          />
+          <Tab
             icon={<Orders width={20} height={20} />}
             iconPosition="start"
             label="Orders"
@@ -104,10 +112,11 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
           isLoadingSave={isLoadingSave}
         />
       )}
-      {value === 1 && <GrowCustomerOrders />}
-      {value === 2 && <GrowCustomerInvoices />}
-      {value === 3 && <GrowCustomerLedgers />}
-      {value === 4 && <GrowCustomerNotes />}
+      {value === 1 && <GrowCustomerContacts />}
+      {value === 2 && <GrowCustomerOrders />}
+      {value === 3 && <GrowCustomerInvoices />}
+      {value === 4 && <GrowCustomerLedgers />}
+      {value === 5 && <GrowCustomerNotes />}
     </div>
   );
 };

@@ -25,7 +25,7 @@ import {
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { debounce, isEmpty } from 'lodash';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
 import {
   ChipDataItem,
@@ -34,10 +34,14 @@ import {
   ProductPriceUpdateMap,
 } from '../../types';
 import moment from 'moment';
+import { useCustomNavigate } from '../../helper';
 
-export const useProductByCustomerList = () => {
-  const { orderId, customerId } = useParams();
-  const navigate = useNavigate();
+export const useProductByCustomerList = (props?: {
+  onReplaceSuccess?: () => void;
+}) => {
+  const { onReplaceSuccess = () => {} } = props || {};
+  const { orderId } = useParams();
+  const { onBack } = useCustomNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
@@ -144,6 +148,7 @@ export const useProductByCustomerList = () => {
           ...(selectedSegment.length > 0
             ? { segmentIds: [selectedSegment] }
             : {}),
+          priceListId: orderInfo?.priceListId,
         },
       });
 
@@ -260,11 +265,12 @@ export const useProductByCustomerList = () => {
     };
 
     lastActionRef.current = 'replaceProduct';
+
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId ?? '',
-        orderId: orderId,
+        orderId: orderInfo.orderId ?? orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
@@ -299,6 +305,7 @@ export const useProductByCustomerList = () => {
             responseStatus: 'Success',
           })
         );
+        onBack();
       }
 
       if (lastActionRef.current === 'replaceProduct') {
@@ -310,7 +317,7 @@ export const useProductByCustomerList = () => {
             responseStatus: 'Success',
           })
         );
-        navigate(-1);
+        onReplaceSuccess();
       }
 
       if (lastActionRef.current === 'addToCart') {
@@ -507,5 +514,6 @@ export const useProductByCustomerList = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
+    isReplaceProductLoading: editRemoveOrderResponse?.isLoading || false,
   };
 };

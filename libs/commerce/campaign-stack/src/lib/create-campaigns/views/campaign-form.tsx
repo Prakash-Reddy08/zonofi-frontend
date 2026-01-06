@@ -1419,9 +1419,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 onChange={onChange}
                 setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
                 openTeamMemberDrawer={openTeamMemberDrawer}
-                teamMembers={teamMembers}
-                setTeamMembers={setTeamMembers}
-                actionType={actionType}
               />
             )}
           </div>

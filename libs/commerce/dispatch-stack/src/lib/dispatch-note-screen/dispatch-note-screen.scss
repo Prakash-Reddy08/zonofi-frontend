@@ -37,24 +37,30 @@
     margin-right: 16px;
   }
 }
+
 .vehicledetails-container {
   display: flex;
-  padding: 10px 12px;
+  padding: 0px 12px;
   flex-direction: column;
-  align-items: center;
+  // align-items: center;
+
   &-title {
     color: #000;
     font-variant-numeric: lining-nums proportional-nums;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    line-height: 20px; /* 142.857% */
+    line-height: 20px;
+    /* 142.857% */
     letter-spacing: 0;
+    width: 100%;
   }
+
   &-below {
     display: flex;
     flex-direction: row;
     gap: 4px;
+
     &-vehicleno {
       color: #8c8c8c;
       font-variant-numeric: lining-nums proportional-nums;
@@ -64,8 +70,31 @@
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
-      line-height: 16px; /* 133.333% */
+      line-height: 16px;
+      /* 133.333% */
       letter-spacing: 0;
     }
   }
+}
+
+.fixActionColumn.dispatch-data-table .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.fixActionColumn.dispatch-data-table .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.fixActionColumn.dispatch-data-table .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+.fixActionColumn.dispatch-data-table .generic-table.table tr th:first-child {
+  padding-left: 16px !important;
+}
+
+.fixActionColumn.dispatch-data-table .generic-table.table tr td:first-child {
+  padding-left: 16px !important;
 }

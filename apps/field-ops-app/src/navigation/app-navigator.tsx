@@ -42,9 +42,13 @@ import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
 import {
   AddCfaScreen,
   AddCustomerScreen,
+  AssignBeatPlanScreen,
   AssignRoutesScreen,
   CustomerCheckInScreen,
+  CustomerListScreen,
   CustomerProfileScreen,
+  OfflineCollectPaymentScreen,
+  OfflinePaymentDetailsScreen,
 } from '../screens/customer-screen';
 import { CustomerProfileInvoiceScreen } from '../screens/customer-profile-transaction-screens/customer-profile-invoice-screen';
 import { CustomerProfileInvoiceDetails } from '../screens/customer-profile-transaction-screens/customer-profile-invoice-details';
@@ -54,6 +58,8 @@ import { CustomerProfileOrderDetailsScreen } from '../screens/customer-profile-t
 import { CustomerProfilePaymentDetailsScreen } from '../screens/customer-profile-transaction-screens/customer-profile-payment-details-screen';
 import { CustomerProfilePaymentScreen } from '../screens/customer-profile-transaction-screens/customer-profile-payment-screen';
 import { CustomerProfileDispatchNoteScreen } from '../screens/customer-profile-transaction-screens/customer-profile-dispatch-note-screen';
+import { SyncActivityScreen } from '../screens/sync-screen/sync-activity-screen';
+import { DaybookScreenReplaceProducts } from '../screens/field-ops-replace-product/field-ops-replace-product';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -184,6 +190,10 @@ export const AppNavigator: React.FC = () => {
             />
 
             <Route
+              path={`${FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST}`}
+              element={<CustomerListScreen />}
+            />
+            <Route
               path={`${FIELD_OPS_ROUTES.ADD_CUSTOMER}`}
               element={<AddCustomerScreen />}
             />
@@ -198,10 +208,14 @@ export const AppNavigator: React.FC = () => {
               element={<AddCfaScreen />}
             />
             <Route
+              path={`${FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN}`}
+              element={<AssignBeatPlanScreen />}
+            />
+
+            <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT_DETAILS}
               element={<CustomerProfilePaymentDetailsScreen />}
             />
-
             <Route
               path={`${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN}`}
               element={<CustomerCheckInScreen />}
@@ -304,6 +318,30 @@ export const AppNavigator: React.FC = () => {
             </Route>
 
             <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT}
+              element={<OfflineCollectPaymentScreen />}
+            />
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT}
+              element={<OfflineCollectPaymentScreen />}
+            >
+              <Route
+                path=":customerId"
+                element={<OfflineCollectPaymentScreen />}
+              />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_PAYMENT_DETAILS}
+              element={<OfflinePaymentDetailsScreen />}
+            >
+              <Route
+                path=":customerId"
+                element={<OfflinePaymentDetailsScreen />}
+              />
+            </Route>
+
+            <Route
               path={FIELD_OPS_ROUTES.LEDGER_LIST}
               element={<FieldOpsLedgerScreen />}
             />
@@ -313,6 +351,15 @@ export const AppNavigator: React.FC = () => {
               element={<FieldOpsPreviewLedgerScreen />}
             />
 
+            <Route
+              path={FIELD_OPS_ROUTES.ORDER_DETAILS_REPLACE_PRODUCT}
+              element={<DaybookScreenReplaceProducts />}
+            />
+
+            <Route
+              path={FIELD_OPS_ROUTES.SYNC}
+              element={<SyncActivityScreen />}
+            />
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
           </>

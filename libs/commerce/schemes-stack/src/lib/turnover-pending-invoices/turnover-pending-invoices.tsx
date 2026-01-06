@@ -1,0 +1,315 @@
+import React, { useMemo } from 'react';
+import './turnover-pending-invoices.scss';
+
+import {
+  AllInclusiveTable,
+  Avatar,
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  SHARED_SVGS,
+} from '@zonofi/shared';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
+import { GetString } from '@zonofi/zo-components';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { SiftScreenEnum, ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
+
+import { TurnoverChipFilters } from '../turnover-chip-filters/turnover-chip-filters';
+import { turnOverPendingConfig } from './configs/turnover-pending-invoices';
+import {
+  TurnOverPendingInvoiceListItem,
+  TurnOverInvoiceStatus,
+  TurnOverInvoiceValidationStatus,
+  useTurnoverPendingInvoices,
+} from './hooks/use-turnover-pending-invoices';
+
+type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
+
+interface TurnoverPendingInvoicesProps {
+  selectedFilter: ChipFilterType;
+  onFilterChange: (filter: ChipFilterType) => void;
+}
+
+const getInvoiceStatusClass = (status: TurnOverInvoiceStatus) => {
+  switch (status) {
+    case 'Pending':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
+    case 'Approved':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success';
+    case 'Rejected':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
+    default:
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
+  }
+};
+
+const getValidationStatusClass = (
+  validationStatus: TurnOverInvoiceValidationStatus | null
+) => {
+  if (!validationStatus) {
+    return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
+  }
+  switch (validationStatus) {
+    case 'Successful':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success';
+    case 'Parsing Failed':
+    case 'Distributor Not Found':
+    case 'Buyer Not Found':
+    case 'Invoice Data Incomplete':
+    case 'Products Unmapped':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
+    case 'Duplicate Invoice':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
+    case 'Partially Mapped':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
+    case 'Parsing the invoice':
+    default:
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
+  }
+};
+
+export const TurnoverPendingInvoices: React.FC<
+  TurnoverPendingInvoicesProps
+> = ({ selectedFilter, onFilterChange }) => {
+  const {
+    invoices,
+    handleKeyEnter,
+    onClearSearch,
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPageSize,
+    totalCount,
+    startRecord,
+    endRecord,
+    navigate,
+    isLoading,
+    dateSelectionRange,
+    setDateSelectionRange,
+    openCalender,
+    setOpenCalender,
+  } = useTurnoverPendingInvoices({ statusFilter: ['Pending'] });
+
+  const columns = useReactTableCell(turnOverPendingConfig as any);
+
+  const AddSchemeButton = () => (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        padding: 10,
+        margin: '4px 2px',
+        cursor: 'pointer',
+        borderRadius: 4,
+        backgroundColor: '#EBF6FD',
+        background: '#EBF6FD',
+      }}
+      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
+    >
+      <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
+      <span
+        style={{
+          color: '#33A7E8',
+          fontSize: 16,
+        }}
+        className="primary-font-semibold"
+      >
+        Add Scheme
+      </span>
+    </div>
+  );
+
+  const tableData = useMemo(() => {
+    return invoices.map((inv: TurnOverPendingInvoiceListItem) => {
+      return {
+        id: inv.id,
+        invoiceNumber: (
+          <div className="turnover-pending-invoices-invoice-cell">
+            <button
+              type="button"
+              className="turnover-pending-invoices-invoice-link"
+              onClick={() => {
+                navigate(
+                  PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                    inv.id
+                  )
+                );
+              }}
+            >
+              <GetString
+                text={inv.invoiceNumber}
+                fontSize="14px"
+                fontColor="#32A7E8"
+              />
+            </button>
+            <GetString
+              text={inv.invoiceDate}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        ),
+        submittedBy: (
+          <div className="turnover-pending-invoices-submitted-cell">
+            <GetString text={inv.submittedByName} fontSize="14px" />
+            <GetString
+              text={inv.submittedOn}
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        ),
+        status: (
+          <span className={getInvoiceStatusClass(inv.status)}>
+            <GetString text={inv.status} fontSize="12px" />
+          </span>
+        ),
+        validationStatus: (
+          <span className={getValidationStatusClass(inv.validationStatus)}>
+            <GetString text={inv.validationStatus || '-'} fontSize="12px" />
+          </span>
+        ),
+        distributorCfa: (
+          <div className="turnover-pending-invoices-name-cell">
+            <Avatar size={32} title={inv.distributorName} cfa={true} />
+            <div className="turnover-pending-invoices-name-cell-text">
+              <GetString
+                text={inv.distributorName}
+                fontSize="14px"
+                fontColor="#595959"
+                fontStyle="semibold"
+              />
+              {/* <GetString
+                text={inv.distributorContactName}
+                fontSize="12px"
+                fontStyle="regular"
+                fontColor="#8C8C8C"
+              /> */}
+            </div>
+          </div>
+        ),
+        buyerName: inv.buyerName,
+        invoiceSkus: String(inv.invoiceSkus),
+        invoiceAmount: getFormattedAmount(inv.invoiceAmount),
+      };
+    });
+  }, [invoices, navigate]);
+
+  return (
+    <div className="turnover-pending-invoices">
+      <div className="turnover-pending-invoices-table-card">
+        <div className="turnover-pending-invoices-table-header">
+          <CustomHeader
+            left={['other']}
+            right={[
+              'search',
+              'filter',
+              'calendar',
+              'customComponent',
+              'break',
+              'pagination',
+            ]}
+            pagination={{
+              startRecord,
+              endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              setPageSize: onSelectPageSize,
+              pageSize,
+            }}
+            filter={{
+              listInputItemOptions:
+                selectedFilter === 'pending-invoices'
+                  ? [ListInputItemOptions.turnoverInvoiceValidationStatus]
+                  : [
+                      ListInputItemOptions.turnoverInvoiceStatus,
+                      ListInputItemOptions.turnoverInvoiceValidationStatus,
+                    ],
+              stringInputItemOptions: [],
+            }}
+            columnsFilter={{
+              columns: [],
+              setColumns: () => {},
+            }}
+            customComponents={[<AddSchemeButton key="add-scheme" />]}
+            extraJSXElements={[
+              <TurnoverChipFilters
+                key="chip-filters"
+                selectedFilter={selectedFilter}
+                onFilterChange={onFilterChange}
+              />,
+            ]}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: () => <div />,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: isLoading,
+              showEnterIcon: true,
+              placeholderText: 'Search by Invoice, Buyer, Distributor',
+            }}
+            SiftScreenType={SiftScreenEnum.TURNOVER_PENDING_INVOICES}
+            customHeaderStyles={{
+              paddingLeft: 0,
+              paddingRight: 0,
+            }}
+          />
+          <AppliedSmartFilterView />
+        </div>
+
+        <div className="turnover-pending-invoices-table-wrapper">
+          {isLoading ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '200px',
+              }}
+            >
+              <span>Loading invoices...</span>
+            </div>
+          ) : invoices.length === 0 ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '200px',
+              }}
+            >
+              <span>No invoices found</span>
+            </div>
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={tableData || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+                fontColor: '#595959',
+              }}
+              wrapperClassName="turnover-pending-invoices-table"
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -36,6 +36,14 @@ import {
   DeleteInvoiceReminderReq,
   GetInvoiceRemindersReq,
   DeleteInvoiceReminderRes,
+  GetTransactionTypeMapResponse,
+  GetTransactionTypeMapRequest,
+  WorkspaceTransactionTypeMapResponse,
+  WorkspaceTransactionTypeMapRequest,
+  DeleteTransactionTypeMapResponse,
+  DeleteTransactionTypeMapRequest,
+  ValidateTransactionTypeResponse,
+  ValidateTransactionTypeRequest,
 } from './model';
 import {
   addAccountDetails,
@@ -496,6 +504,53 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    updateWorkspaceTransactionTypeMap: builder.mutation<
+      WorkspaceTransactionTypeMapResponse,
+      WorkspaceTransactionTypeMapRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
+    getTransactionTypeMap: builder.query<
+      GetTransactionTypeMapResponse,
+      GetTransactionTypeMapRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    deleteTransactionTypeMap: builder.mutation<
+      DeleteTransactionTypeMapResponse,
+      DeleteTransactionTypeMapRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}/${args.transactionTypeId}`,
+          method: 'DELETE',
+        };
+      },
+    }),
+    validateTransactionTypeMap: builder.mutation<
+      ValidateTransactionTypeResponse,
+      ValidateTransactionTypeRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoice-serivce/workspace-transaction-type-map/validate/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -526,4 +581,8 @@ export const {
   useScheduleInvoceReminderMutation,
   useLazyGetInvoiceRemindersQuery,
   useLazyDeleteInvoiceReminderQuery,
+  useUpdateWorkspaceTransactionTypeMapMutation,
+  useLazyGetTransactionTypeMapQuery,
+  useDeleteTransactionTypeMapMutation,
+  useValidateTransactionTypeMapMutation,
 } = invoiceApi;

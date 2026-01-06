@@ -20,11 +20,14 @@ import {
   updateOpenDrawer,
   updateTeamMemberDrawer,
   GroupTypeEnum,
+  updateEditCustomersContact,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { CustomerSelectionDropdown, SubtypeClassification } from './components';
 import { ThreadSummary } from '../thread-summary/thread-summary';
+import { PhoneNumber } from 'libphonenumber-js/mobile';
+import { CustomerContactDrawer } from 'libs/seller/design-system/src/lib/customer-contact-drawer/customer-contact-drawer';
 
 interface GroupThreadDetailsProps {
   onAddCustomer?: (
@@ -94,6 +97,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     description,
     groupName,
     nonPlatformMembers,
+    contacts,
     onRemoveCustomerFromGroup,
     onUpdateChannelSubtype,
     profilePic,
@@ -111,6 +115,8 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     subTypeLabels,
     subTypeError,
     existenChannelSubType,
+    openCustomerContactDrawer,
+    setOpenCustomerContactDrawer,
   } = useGroupThreadDetails({
     selectedTab,
     setOpenTabContent,
@@ -167,6 +173,28 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       showFor: ['nonPlatform'],
     },
     {
+      id: 'add-as-customer-contact',
+      title: 'Add as Customer Contact',
+      icon: SHARED_SVGS.AddCustomerIcon,
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        (dispatch(
+          updateEditCustomersContact({
+            id: id ?? '',
+            mobile: phoneNumber ?? '',
+            email: '',
+            displayName: displayName ?? '',
+            profileName: '',
+            communicationPreferences: [],
+          })
+        ),
+          setOpenCustomerContactDrawer({
+            isOpen: true,
+            status: 'edit',
+          }));
+      },
+      showFor: ['nonPlatform'],
+    },
+    {
       id: 'add-as-team-member',
       title: 'Add as team member',
       icon: SHARED_SVGS.AddCircleBlackIcon,
@@ -210,6 +238,17 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         avatar: c.avatar || '',
         name: c.companyName || c.name || '',
         phone: c.phoneNumber || '',
+      }),
+    },
+    {
+      type: 'contact',
+      items: contacts,
+      getUserType: () => 'contact' as const,
+      mapProps: (c: any) => ({
+        id: c.inviteId || '',
+        avatar: c.avatar || '',
+        name: c.displayName || c.profileName || '',
+        phone: c.mobile || '',
       }),
     },
     {
@@ -598,6 +637,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                 { id: 'all', label: 'All' },
                 { id: 'sales', label: 'Sales' },
                 { id: 'customer', label: 'Customers' },
+                { id: 'contact', label: 'Contact' },
                 { id: 'guest', label: 'Guest' },
                 { id: 'cfa', label: 'CFA' },
                 { id: 'member', label: 'Member' },
@@ -680,6 +720,16 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               )}
             </div>
           </div>
+          <CustomerContactDrawer
+            module="comms"
+            open={openCustomerContactDrawer}
+            onClose={() => {
+              setOpenCustomerContactDrawer({
+                isOpen: false,
+                status: 'new',
+              });
+            }}
+          />
         </div>
       )}
     </div>

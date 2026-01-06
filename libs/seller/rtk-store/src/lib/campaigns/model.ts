@@ -990,6 +990,8 @@ export interface CampaignDataProps {
   productsData?: Product[];
   adSource?: AdSource;
   botEnable?: boolean;
+  botLibraryId?: string;
+  isBotEdit?: boolean;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
@@ -1213,4 +1215,27 @@ export enum CampaignAudienceType {
   DYNAMIC_SEGMENTS = 'Dynamic Segments',
   SEGMENTS = 'Segments',
   ROUTES = 'Routes',
+}
+export interface CampaignTeamMembersResponse {
+  teamMemberDetails: {
+    name: string;
+    mobile: string;
+    id: string;
+    type: string;
+    role: string;
+  }[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+}
+export interface CampaignTeamMembersRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    campaignId: string;
+    pageNo: number;
+    pageSize: number;
+    searchKey?: string;
+  };
 }

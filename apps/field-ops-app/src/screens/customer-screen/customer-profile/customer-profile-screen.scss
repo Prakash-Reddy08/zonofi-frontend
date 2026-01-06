@@ -54,7 +54,9 @@
       box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.122);
 
       &-details {
-        @include flexGap(column, 0px);
+        @include flexGap(row, 0px);
+        align-items: center;
+        justify-content: space-between;
 
         &-more {
           @include flexGap(row, 4px);
@@ -75,6 +77,7 @@
         &-info {
           @include flexGap(row, 48px);
           justify-content: space-between;
+          flex: 1;
 
           &-text {
             @include flexGap(column, 2px);
@@ -320,6 +323,37 @@
           }
         }
       }
+    }
+  }
+
+  .collect-payment-view {
+    @include flexGap(row);
+    align-items: center;
+    justify-content: space-between;
+    background-color: #ffffff;
+    padding: 12px;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+
+    &__left-content {
+      @include flexGap(row);
+      align-items: center;
+    }
+
+    &__title {
+      font-size: 14px;
+      color: #000000;
+    }
+
+    &__right-content {
+      padding: 8px;
+      border-radius: 8px;
+      background-color: #000000;
+    }
+
+    .text-color {
+      color: #ffffff;
     }
   }
 }

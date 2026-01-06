@@ -48,14 +48,6 @@
   padding-bottom: 120px;
 }
 
-.order-details-product-line-card {
-  padding: 12px;
-  background-color: var(--white);
-  border-radius: 12px;
-  margin-bottom: 8px;
-  flex-direction: row;
-}
-
 .order-details-image {
   border-radius: 4px;
   padding: 10px 8px;
@@ -65,10 +57,7 @@
   align-self: flex-start;
 }
 
-.order-details-product-info {
-  margin-left: 12px;
-  justify-content: space-between;
-  &-title {
+.order-details-product-info-title {
     font-size: 16px;
     color: #091e42;
   }
@@ -78,7 +67,6 @@
   flex-direction: row;
   align-items: center;
   gap: 4px;
-  margin: 4px 0;
 }
 
 .order-product-botttom-view {
