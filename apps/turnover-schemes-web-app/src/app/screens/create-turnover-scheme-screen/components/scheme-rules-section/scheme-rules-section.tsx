@@ -365,6 +365,26 @@ export const SchemeRulesSection = forwardRef<
                     deleteRuleGroup(group.id);
                   }
                 }}
+                style={{
+                  cursor:
+                    !parentGroupId &&
+                    groupIndex === 0 &&
+                    schemeRulesState.ruleGroups.length === 1
+                      ? 'not-allowed'
+                      : 'pointer',
+                  opacity:
+                    !parentGroupId &&
+                    groupIndex === 0 &&
+                    schemeRulesState.ruleGroups.length === 1
+                      ? 0.5
+                      : 1,
+                  pointerEvents:
+                    !parentGroupId &&
+                    groupIndex === 0 &&
+                    schemeRulesState.ruleGroups.length === 1
+                      ? 'none'
+                      : 'auto',
+                }}
               />
             </div>
           </div>
@@ -501,6 +521,7 @@ export const SchemeRulesSection = forwardRef<
                                           color: '#8c8c8c',
                                           fontSize: '14px',
                                           fontFamily: 'Segoe-UI-Regular',
+                                          boxSizing: 'border-box',
                                         }}
                                       >
                                         Select a rule type first
@@ -633,6 +654,20 @@ export const SchemeRulesSection = forwardRef<
                                     onClick={() =>
                                       deleteRule(group.id, rule.id)
                                     }
+                                    style={{
+                                      cursor:
+                                        groupIndex === 0 && ruleIndex === 0
+                                          ? 'not-allowed'
+                                          : 'pointer',
+                                      opacity:
+                                        groupIndex === 0 && ruleIndex === 0
+                                          ? 0.5
+                                          : 1,
+                                      pointerEvents:
+                                        groupIndex === 0 && ruleIndex === 0
+                                          ? 'none'
+                                          : 'auto',
+                                    }}
                                   />
                                 </div>
                               </div>

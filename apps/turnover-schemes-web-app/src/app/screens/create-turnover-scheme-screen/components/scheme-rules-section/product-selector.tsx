@@ -26,13 +26,16 @@ const TagItem: React.FC<{ mainText: string; onDelete: () => void }> = ({
   onDelete,
 }) => {
   const backGrounds = colors.productTagColors;
-  const bgColor = backGrounds[mainText.length % backGrounds.length];
+  const bgColor =
+    backGrounds && backGrounds.length > 0
+      ? backGrounds[mainText.length % backGrounds.length]
+      : undefined;
 
   return (
     <div
       className="tag-item"
       style={{
-        backgroundColor: bgColor.background,
+        backgroundColor: bgColor?.background ?? '#E5E5E5',
         padding: '2px 4px',
         borderRadius: 4,
         display: 'flex',

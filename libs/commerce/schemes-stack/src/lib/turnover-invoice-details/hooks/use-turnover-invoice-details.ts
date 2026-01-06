@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   getSearchKey,
   getUserData,
+  useLazyGetWorkspaceDocumentQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -74,6 +75,8 @@ export const useTurnoverInvoiceDetails = () => {
     useLazyGetTurnoverInvoicesDetailsQuery();
   const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
     useUpdateTurnoverInvoiceMutation();
+  const [getWorkspaceDocumentAPI, getWorkspaceDocumentAPIResponse] =
+    useLazyGetWorkspaceDocumentQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
 
@@ -120,6 +123,7 @@ export const useTurnoverInvoiceDetails = () => {
             sellername: true,
             status: true,
             submittedby: true,
+            invoice_file: true,
             turnoverinvoice_lines: {
               created_at: true,
               discount: true,
@@ -152,7 +156,7 @@ export const useTurnoverInvoiceDetails = () => {
                       }
                     : {}),
                 },
-                order_by: [{ created_at: 'desc' }] as const,
+                order_by: [{ created_at: 'desc' as const }],
                 limit: pageSize,
                 offset: (pageNo - 1) * pageSize,
               },
@@ -382,6 +386,15 @@ export const useTurnoverInvoiceDetails = () => {
     });
   }, [apiInvoice, apiLines, pageNo, pageSize]);
 
+  useEffect(() => {
+    if (!apiInvoice?.invoice_file) return;
+    getWorkspaceDocumentAPI({
+      documentType: 'TURNOVER_SCHEMES',
+      subType: 'TURNOVER_INVOICES',
+      entityId: apiInvoice?.invoice_file?.split('.')?.[0],
+      sellerWorkspaceId: workspaceId,
+    });
+  }, [apiInvoice]);
   const invoiceObj: UiInvoiceObj = useMemo(() => {
     const name =
       apiInvoice?.invoice_number ||

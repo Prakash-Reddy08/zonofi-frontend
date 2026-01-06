@@ -185,12 +185,12 @@ export const TurnoverPendingInvoices: React.FC<
                 fontColor="#595959"
                 fontStyle="semibold"
               />
-              <GetString
+              {/* <GetString
                 text={inv.distributorContactName}
                 fontSize="12px"
                 fontStyle="regular"
                 fontColor="#8C8C8C"
-              />
+              /> */}
             </div>
           </div>
         ),

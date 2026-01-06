@@ -13,8 +13,6 @@ $tag-bg: (
   personal: #f4ecff,
   urgent: #fcebe7,
   custom: #ecf0f5,
-  new_lead: #0067ff,
-  new: #2abb7f,
 );
 
 $tag-colors: (
@@ -24,8 +22,15 @@ $tag-colors: (
   personal: #3f1b73,
   urgent: #9d2609,
   custom: #262626,
-  new_lead: #ffffff,
-  new: #ffffff,
+);
+
+$lifecycle-colors: (
+  1: #0d47a1,
+  2: #6a1b9a,
+  3: #1b5e20,
+  4: #b71c1c,
+  5: #e65100,
+  6: #00695c,
 );
 
 @mixin status-styles($status-map) {
@@ -69,6 +74,18 @@ $tag-colors: (
         font-size: 12px;
         border-radius: 4px;
       }
+    }
+  }
+}
+
+@mixin lifecycle-styles($lifecycle-colors) {
+  @each $key, $color in $lifecycle-colors {
+    .lifecycle-tag-#{$key} {
+      background: $color;
+      color: #fff;
+      padding: 2px 6px;
+      font-size: 12px;
+      border-radius: 4px;
     }
   }
 }

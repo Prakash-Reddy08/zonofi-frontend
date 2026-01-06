@@ -1,6 +1,7 @@
 import React, { useContext, useMemo, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
 import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
 
 import {
   CustomSvg,
@@ -58,19 +59,15 @@ const ValueChip: React.FC<{
 const RuleRow: React.FC<{ row: TurnoverSchemeDetailsDrawerRuleRow }> = ({
   row,
 }) => {
-  const maxDefaultChips = 5;
   const isProducts = row.label === 'Product/SKU';
   const isSegments = row.label === 'Customer Segments';
+  const isCategories = row.label === 'Categories';
 
-  const visible = isProducts
-    ? row.values.slice(0, 2)
-    : row.values.slice(0, maxDefaultChips);
-
-  const overflow = isProducts ? Math.max(0, row.values.length - 2) : 0;
-
-  const segmentVisible = isSegments ? row.values.slice(0, 3) : visible;
-
-  const chipsToRender = isSegments ? segmentVisible : visible;
+  // Show first 2 items, then +X for products, categories, and segments
+  const maxVisible = 2;
+  const visible = row.values.slice(0, maxVisible);
+  const overflow = Math.max(0, row.values.length - maxVisible);
+  const overflowItems = row.values.slice(maxVisible);
 
   return (
     <div className="turnover-scheme-details-drawer__rule-row">
@@ -78,10 +75,46 @@ const RuleRow: React.FC<{ row: TurnoverSchemeDetailsDrawerRuleRow }> = ({
         <GetString text={row.label} fontSize="14px" fontStyle="regular" />
       </div>
       <div className="turnover-scheme-details-drawer__rule-values-box">
-        {chipsToRender.map((v, idx) => (
-          <ValueChip key={`${row.id}-${idx}`} text={v} ellipsis={isSegments} />
+        {visible.map((v, idx) => (
+          <ValueChip
+            key={`${row.id}-${idx}`}
+            text={v}
+            ellipsis={isSegments || isCategories || isProducts}
+          />
         ))}
-        {overflow > 0 && <ValueChip text={`+${overflow}`} variant="plus" />}
+        {overflow > 0 && (
+          <Tooltip
+            title={
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                  padding: '4px 0',
+                }}
+              >
+                {overflowItems.map((item, idx) => (
+                  <GetString
+                    key={`${row.id}-overflow-${idx}`}
+                    text={item}
+                    fontSize="12px"
+                    fontStyle="regular"
+                    fontColor="#FFFFFF"
+                  />
+                ))}
+              </div>
+            }
+            arrow
+            placement="top"
+            PopperProps={{
+              style: { zIndex: 9999 },
+            }}
+          >
+            <span>
+              <ValueChip text={`+${overflow}`} variant="plus" ellipsis={true} />
+            </span>
+          </Tooltip>
+        )}
       </div>
     </div>
   );

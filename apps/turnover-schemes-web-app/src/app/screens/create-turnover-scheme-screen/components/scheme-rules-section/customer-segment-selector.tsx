@@ -282,7 +282,7 @@ export const CustomerSegmentSelector: React.FC<
         <div className="selected-segments">
           {selectedSegments.length > 0 ? (
             <div className="segment-tags">
-              {selectedSegments.map((segmentId) => (
+              {selectedSegments.slice(0, 2).map((segmentId) => (
                 <TagItem
                   key={segmentId}
                   mainText={_.startCase(
@@ -293,6 +293,11 @@ export const CustomerSegmentSelector: React.FC<
                   onDelete={() => handleRemoveSegment(segmentId)}
                 />
               ))}
+              {selectedSegments.length > 2 && (
+                <span className="more-segments primary-font-regular">
+                  +{selectedSegments.length - 2} more
+                </span>
+              )}
             </div>
           ) : (
             <span className="placeholder">Select customer segments</span>

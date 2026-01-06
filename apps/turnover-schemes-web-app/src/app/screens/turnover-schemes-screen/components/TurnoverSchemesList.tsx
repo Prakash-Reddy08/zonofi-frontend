@@ -114,11 +114,7 @@ const transformSchemeData = (
     totalInvoices: 0,
     invoicesAmount: 0,
     contributionSKUs: scheme.turnover_scheme_slabs?.length || 0,
-    contributionAmount:
-      scheme.turnover_scheme_slabs?.reduce(
-        (acc, slab) => acc + (slab.value || 0),
-        0
-      ) || 0,
+    contributionAmount: 0,
   }));
 };
 
@@ -320,8 +316,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
 
   // Re-fetch when search key changes (including when cleared)
   useEffect(() => {
+    if (searchKey) return;
     fetchSchemesData(true);
-  }, [searchKey, fetchSchemesData]);
+  }, [fetchSchemesData, searchKey]);
 
   // Transform API data to display format
   const schemes = useMemo(() => {
@@ -586,8 +583,9 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
                 { isDivider: true },
                 {
                   text: 'Delete Scheme',
-                  icon: SHARED_SVGS.DeleteIcon,
+                  icon: SHARED_SVGS.DeleteIconNew,
                   onClick: () => handleDeleteClick(item),
+                  fontColor: '#DD360C',
                 },
               ]}
               anchorOrigin={{

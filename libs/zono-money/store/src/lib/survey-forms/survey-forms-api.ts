@@ -3,7 +3,9 @@ import {
   ContinueChatRequest,
   GetSurveyFormByIdRequest,
   GetSurveyFormByIdResponse,
+  StartBotSessionRequest,
   SubmitSurveyFormRequest,
+  SubmitSurveyFormResponse,
   SurveyFormAnswerByIdRequest,
   SurveyFormAnswerByIdResponse,
 } from './survey-forms-model';
@@ -22,7 +24,10 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    submitSurveyForm: builder.mutation<any, SubmitSurveyFormRequest>({
+    submitSurveyForm: builder.mutation<
+      SubmitSurveyFormResponse,
+      SubmitSurveyFormRequest
+    >({
       query(arg) {
         return {
           url: `/hub/bot/api/v1/forms/${arg?.formId}/answers`,
@@ -54,6 +59,16 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    startBotSession: builder.mutation<any, StartBotSessionRequest>({
+      query(arg) {
+        return {
+          url: `/hub/bot/api/v1/start-bot-session`,
+          params: arg.params,
+          body: arg.body,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -62,4 +77,5 @@ export const {
   useSubmitSurveyFormMutation,
   useContinueChatMutation,
   useLazyGetSurveyFormAnswerByIdQuery,
+  useStartBotSessionMutation,
 } = SurveyFormsApi;
