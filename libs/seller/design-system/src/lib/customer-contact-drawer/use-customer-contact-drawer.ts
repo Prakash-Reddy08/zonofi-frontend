@@ -326,7 +326,8 @@ export const useCustomerContactDrawer = ({
         message: 'Invalid Phone Number',
       };
     },
-    Email: (val, isEdit) => {
+
+    'Email ID': (val, isEdit) => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       return {
         error: val.length > 0 && !emailRegex.test(val),
