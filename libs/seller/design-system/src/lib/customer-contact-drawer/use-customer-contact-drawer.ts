@@ -291,7 +291,9 @@ export const useCustomerContactDrawer = ({
           body: {
             mobile: customerContact?.mobile,
             workspaceId: workspaceId,
-            email: customerContact?.email,
+            ...(customerContact?.email
+              ? { email: customerContact?.email }
+              : {}),
             displayName: customerContact?.displayName,
             profileName: customerContact?.profileName,
             communicationPreferences: communicationPreferences,

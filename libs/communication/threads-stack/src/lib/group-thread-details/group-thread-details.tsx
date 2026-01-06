@@ -20,6 +20,7 @@ import {
   updateOpenDrawer,
   updateTeamMemberDrawer,
   GroupTypeEnum,
+  updateEditCustomersContact,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
@@ -96,6 +97,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     description,
     groupName,
     nonPlatformMembers,
+    contacts,
     onRemoveCustomerFromGroup,
     onUpdateChannelSubtype,
     profilePic,
@@ -175,12 +177,20 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       title: 'Add as Customer Contact',
       icon: SHARED_SVGS.AddCustomerIcon,
       onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
-        console.log('onClick Event');
-
-        setOpenCustomerContactDrawer({
-          isOpen: true,
-          status: 'new',
-        });
+        (dispatch(
+          updateEditCustomersContact({
+            id: id ?? '',
+            mobile: phoneNumber ?? '',
+            email: '',
+            displayName: displayName ?? '',
+            profileName: '',
+            communicationPreferences: [],
+          })
+        ),
+          setOpenCustomerContactDrawer({
+            isOpen: true,
+            status: 'edit',
+          }));
       },
       showFor: ['nonPlatform'],
     },
@@ -228,6 +238,17 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         avatar: c.avatar || '',
         name: c.companyName || c.name || '',
         phone: c.phoneNumber || '',
+      }),
+    },
+    {
+      type: 'contact',
+      items: contacts,
+      getUserType: () => 'contact' as const,
+      mapProps: (c: any) => ({
+        id: c.inviteId || '',
+        avatar: c.avatar || '',
+        name: c.displayName || c.profileName || '',
+        phone: c.mobile || '',
       }),
     },
     {
@@ -616,6 +637,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                 { id: 'all', label: 'All' },
                 { id: 'sales', label: 'Sales' },
                 { id: 'customer', label: 'Customers' },
+                { id: 'contact', label: 'Contact' },
                 { id: 'guest', label: 'Guest' },
                 { id: 'cfa', label: 'CFA' },
                 { id: 'member', label: 'Member' },

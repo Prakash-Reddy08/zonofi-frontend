@@ -231,6 +231,7 @@ export interface ChannelDetails {
   beatPlanScheduleCustomerId?: string;
   beatPlanScheduleRouteId?: string;
   nonPlatformMembers?: NonPlatformMembers[];
+  contacts?: GroupContact[];
   waProvider?: string;
   conversationTags?: ThreadTagListItem[];
 }
@@ -321,6 +322,14 @@ export interface NonPlatformMembers {
   teamMemberId: string;
   userType: any;
   avatar: any;
+}
+export interface GroupContact {
+  inviteId: string;
+  profileName: string;
+  displayName: string;
+  email: string;
+  mobile: string;
+  id: string;
 }
 
 export interface MoveChannelRequest {
