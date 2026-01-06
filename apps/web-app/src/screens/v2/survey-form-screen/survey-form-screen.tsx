@@ -12,6 +12,7 @@ import {
   useContinueChatMutation,
   useLazyGetSurveyFormAnswerByIdQuery,
   useLazyGetSurveyFormByIdQuery,
+  useStartBotSessionMutation,
   useSubmitSurveyFormMutation,
 } from '@zonofi/zono-money-store';
 import { SurveySuccessful } from './survey-successful';
@@ -30,6 +31,8 @@ export const SurveyFormScreen: React.FC = () => {
 
   const { formId } = params;
   const formAnswerId = searchParams.get('formAnswerId');
+  const waConfigId = searchParams.get('waConfigId');
+  const typebotId = searchParams.get('typebotId');
 
   const [fetchSurveyFormAPI, fetchSurveyFormAPIResponse] =
     useLazyGetSurveyFormByIdQuery();
@@ -38,6 +41,7 @@ export const SurveyFormScreen: React.FC = () => {
   const [fetchSurveyAnswerByIdAPI, fetchSurveyAnswerByIdAPIResponse] =
     useLazyGetSurveyFormAnswerByIdQuery();
   const [continueChatAPI] = useContinueChatMutation();
+  const [startBotSessionAPI] = useStartBotSessionMutation();
 
   const formNameTitleMap = (formJson) => {
     let res = {};
@@ -138,21 +142,33 @@ export const SurveyFormScreen: React.FC = () => {
   }, [survey]);
 
   useEffect(() => {
-    if (
-      submitSurveyFormAPIResponse?.isSuccess &&
-      inviteData?.buyer?.waSessionId
-    ) {
-      continueChatAPI({
-        sessionId: inviteData?.buyer?.waSessionId,
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          prefilledVariables: {
-            formAnswerId: submitSurveyFormAPIResponse?.data?.id,
+    if (submitSurveyFormAPIResponse?.isSuccess) {
+      if (inviteData?.buyer?.waSessionId) {
+        continueChatAPI({
+          sessionId: inviteData?.buyer?.waSessionId,
+          params: {
+            sellerWorkspaceId: workspaceId,
           },
-        },
-      });
+          body: {
+            prefilledVariables: {
+              formAnswerId: submitSurveyFormAPIResponse?.data?.id,
+            },
+          },
+        });
+      }
+      if (waConfigId && typebotId) {
+        startBotSessionAPI({
+          body: {
+            typebotId,
+            phone: inviteData?.buyer?.phone,
+            workspaceId,
+            waConfigId,
+            bot: {
+              prefilledVariables: submitSurveyFormAPIResponse?.data?.answers,
+            },
+          },
+        });
+      }
     }
   }, [submitSurveyFormAPIResponse, inviteData]);
 

@@ -20,6 +20,18 @@ export interface GetSurveyFormByIdResponse {
   updatedAt: string;
 }
 
+export interface SubmitSurveyFormResponse {
+  id: string;
+  formId: string;
+  customerId: string;
+  typebotId: any;
+  resultId: string;
+  answers: Record<any, any>;
+  metadata: any;
+  submittedAt: string;
+  submittedBy: string;
+}
+
 export interface SubmitSurveyFormRequest {
   formId: string;
   params: {
@@ -102,4 +114,18 @@ export interface Element {
 export interface Choice {
   text: string;
   value: string;
+}
+
+export interface StartBotSessionRequest {
+  body: {
+    typebotId: string;
+    bot?: {
+      code?: string;
+      prefilledVariables?: Record<any, any>;
+    };
+    phone?: string;
+    message?: string;
+    workspaceId: string;
+    waConfigId: string;
+  };
 }
