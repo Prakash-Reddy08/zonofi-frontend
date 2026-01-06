@@ -1434,7 +1434,7 @@ export interface createCustomerContactRequest {
   body: {
     mobile: string;
     workspaceId: string;
-    email: string;
+    email?: string;
     displayName: string;
     profileName: string;
     communicationPreferences: string[];
