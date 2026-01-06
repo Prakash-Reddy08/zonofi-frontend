@@ -42,7 +42,7 @@ export const usePaymentEditHandlers = ({
   uploadedMedia,
   setUploadedMedia,
 }: UsePaymentEditHandlersProps) => {
-  const { paymentId } = useParams();
+  const { paymentId = '', customerId = '' } = useParams();
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const apptype = useAppSelector(getAppType);
@@ -81,6 +81,7 @@ export const usePaymentEditHandlers = ({
   const { onSavePayment } = useSavePayment({
     paymentDetails: paymentDetails || ({} as PaymentDetailsMap),
     paymentId,
+    isOfflineUpdate: Boolean(customerId),
     paymentType: paymentState?.paymentType,
     uploadedMedia,
     setSaveLoader,

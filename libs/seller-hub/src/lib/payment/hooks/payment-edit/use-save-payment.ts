@@ -35,7 +35,8 @@ const getPaymentModeKey = (value: string) => {
 
 interface UseSavePaymentProps {
   paymentDetails: PaymentDetailsMap;
-  paymentId: string | undefined;
+  paymentId?: string | undefined;
+  isOfflineUpdate?: boolean;
   paymentType: string;
   uploadedMedia: FileUploadOutput[];
   setSaveLoader: Dispatch<SetStateAction<boolean>>;
@@ -43,12 +44,13 @@ interface UseSavePaymentProps {
 
 export const useSavePayment = ({
   paymentDetails,
-  paymentId,
+  paymentId = '',
+  isOfflineUpdate,
   paymentType,
   uploadedMedia,
   setSaveLoader,
 }: UseSavePaymentProps) => {
-  const { onBack } = useCustomNavigate();
+  const { navigate, onBack } = useCustomNavigate();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);

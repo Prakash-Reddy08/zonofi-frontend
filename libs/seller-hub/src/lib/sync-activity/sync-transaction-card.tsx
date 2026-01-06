@@ -80,7 +80,7 @@ export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
       case OfflineTaskType.COLLECT_PAYMENT:
         dispatch(updateOfflinePaymentDetails(payload));
         navigate(
-          `${FIELD_OPS_ROUTES.OFFLINE_PAYMENT_DETAILS.replace(':customerId', customerId)}`
+          `${FIELD_OPS_ROUTES.OFFLINE_PAYMENT_DETAILS.replace(':customerId', payload?.data?.inviteId)}`
         );
         break;
       default:
