@@ -7,6 +7,7 @@ import {
   getCartModalState,
   getCurrentChannel,
   getSearchKey,
+  getSelectedCustomerDetails,
   getSelectedFilterIds,
   getWorkspaceId,
   ListInputItemOptions,
@@ -40,6 +41,7 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
   const [openCalender, setOpenCalender] = useState(false);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const currentDate = new Date(moment().format());
   const [isSearchShow, setIsSearchShow] = useState(false);
 
@@ -100,7 +102,8 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
   const getFilters = () => {
     const body: OrderFilterRequest = {
       workspaceId: workspaceId,
-      customerId: currentChannel?.customerId || '',
+      customerId:
+        selectedCustomerDetails?.id || currentChannel?.customerId || '',
       startDate: !isEmpty(selectedDateFilters)
         ? moment(dateSelectionRange?.startDate).format().toString()
         : startDate,
@@ -253,12 +256,14 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
     if (pageNo && pageSize) {
       const params: ListOrderRequest = {
         params: {
-          customerWorkspaceId: currentChannel?.customerId || '',
+          customerWorkspaceId:
+            selectedCustomerDetails?.id || currentChannel?.customerId || '',
           workspaceId: workspaceId,
         },
         body: {
           workspaceId: workspaceId,
-          customerId: currentChannel?.customerId || '',
+          customerId:
+            selectedCustomerDetails?.id || currentChannel?.customerId || '',
           pageNo: pageNo,
           skip: pageNo,
           pageSize: pageSize,
@@ -281,9 +286,11 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
             headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
-            customerIds: currentChannel?.customerId
-              ? [currentChannel?.customerId]
-              : [],
+            customerIds: selectedCustomerDetails?.id
+              ? [selectedCustomerDetails?.id]
+              : currentChannel?.customerId
+                ? [currentChannel?.customerId]
+                : [],
             importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
           },
           includeProductInfo: true,
