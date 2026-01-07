@@ -33,59 +33,12 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
 
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
-  const [openReplaceProductDrawer, setOpenReplaceProductDrawer] =
-    useState<boolean>(false);
-  const [openPricelistDrawer, setOpenPriceListDrawer] =
-    useState<boolean>(false);
   const [selectedPricelist, setSelectedPricelist] = useState<{
     pricelistId: string;
     pricelistName: string;
   }>({ pricelistId: undefined, pricelistName: undefined });
-  const [selectedUom, setSelectedUom] = useState<string | undefined>();
-  const [isUomDrawerOpen, setIsUomDrawerOpen] = useState<boolean>(false);
-  const [selectedLineId, setSelectedLineId] = useState<string | undefined>();
-  const [selectedLineUOM, setSelectedLineUOM] = useState<Record<string, UOM[]>>(
-    {}
-  );
-  const [selectedUOM, setSelectedUOM] = useState<
-    Record<string, string | undefined>
-  >({});
-
-  const onCloseUomDrawer = () => {
-    setIsUomDrawerOpen(false);
-  };
-
-  const onChangeUom = (uom: string) => {
-    setSelectedUom(uom);
-    setIsUomDrawerOpen(false);
-  };
-
-  const updateUomList = (line: POLine) => {
-    setSelectedLineUOM((prev) => ({
-      ...prev,
-      [line.poFileLineId]: [
-        { baseUOM: line.productVariant?.baseUOM },
-        ...(line.productVariant?.additionalUom
-          ? [
-              {
-                additionalUOM: line.productVariant?.additionalUom,
-                packSize: line.productVariant?.packSize,
-              },
-            ]
-          : []),
-      ],
-    }));
-  };
-
-  const onCloseReplaceProductDrawer = () => {
-    setOpenReplaceProductDrawer?.(false);
-  };
 
   const customerDetails = useAppSelector(getExtraDetails);
-
-  const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
-    setSelectedPricelist({ pricelistId, pricelistName });
-  };
 
   const onAddComponentPress = () => {
     dispatch(
@@ -186,10 +139,8 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
         <OrderDetailsScreenContent
           selectedTab={selectedTab}
           setOrderData={setOrderData}
-          setOpenPricelistDrawer={setOpenPriceListDrawer}
-          selectedPricelistName={selectedPricelist?.pricelistName}
-          setIsUomDrawerOpen={setIsUomDrawerOpen}
-          setSelectedLineId={setSelectedLineId}
+          selectedPricelist={selectedPricelist}
+          setSelectedPricelist={setSelectedPricelist}
         />
       </ScreenWrapper>
     </>

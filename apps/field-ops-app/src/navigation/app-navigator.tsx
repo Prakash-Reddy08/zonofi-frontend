@@ -242,7 +242,7 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.ORDER_DETAILS}
               element={<DaybookOrderDetailsScreen />}
             >
-              <Route path=":orderId" element={<OrderDetailsScreenContent />} />
+              <Route path=":orderId" element={<DaybookOrderDetailsScreen />} />
             </Route>
 
             <Route

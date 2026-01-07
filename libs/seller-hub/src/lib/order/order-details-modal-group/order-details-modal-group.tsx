@@ -39,9 +39,9 @@ interface OrderDetailsModalGroupProps {
     selectedPriceList?: { pricelistId: string; pricelistName: string };
   };
   uom: ModalBaseProps & {
-    onUomChange: (uom: string) => void;
+    onUomChange: (uom: UOM) => void;
     uomList: UOM[];
-    selectedUOM?: string;
+    selectedUOM?: UOM;
   };
 }
 

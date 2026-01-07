@@ -25,6 +25,7 @@ import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { OrderInfoCard } from './order-info-card';
 import {
   OrderDiscountLevel,
+  OrderProductUpdateType,
   OrderStatusEnum,
   SELLER_WEBAPP_ROUTES,
 } from '../../constants';
@@ -41,12 +42,14 @@ import { OrderDetailsModalGroup } from '../order-details-modal-group/order-detai
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
   setOrderData?: (state: PoOrderDetailsResponse) => void;
-  setOpenPricelistDrawer?: (val: boolean) => void;
-  selectedPricelistName?: string;
-  setIsUomDrawerOpen?: (val: boolean) => void;
-  setSelectedLineUOM?: (line: POLine) => void;
-  setSelectedLineId?: (id: string) => void;
-  selectedLineUOM?: Record<string, UOM[]>;
+  selectedPricelist?: {
+    pricelistId: string;
+    pricelistName: string;
+  };
+  setSelectedPricelist: (val?: {
+    pricelistId: string;
+    pricelistName: string;
+  }) => void;
 }
 
 export const OrderDetailsScreenContent: React.FC<
@@ -54,11 +57,8 @@ export const OrderDetailsScreenContent: React.FC<
 > = ({
   selectedTab = 0,
   setOrderData = () => {},
-  setOpenPricelistDrawer,
-  selectedPricelistName,
-  setSelectedLineUOM,
-  setSelectedLineId,
-  selectedLineUOM,
+  selectedPricelist,
+  setSelectedPricelist,
 }) => {
   const navigate = useNavigate();
   const { orderId } = useParams();
@@ -72,14 +72,7 @@ export const OrderDetailsScreenContent: React.FC<
     useState<boolean>(false);
   const [openPricelistDrawer, setOpenPriceListDrawer] =
     useState<boolean>(false);
-  const [isUomDrawerOpen, setIsUomDrawerOpen] = useState<boolean>(false);
-  const [selectedPricelist, setSelectedPricelist] = useState<
-    | {
-        pricelistId: string;
-        pricelistName: string;
-      }
-    | undefined
-  >(undefined);
+
   const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
     setSelectedPricelist({ pricelistId, pricelistName });
   };
@@ -111,12 +104,50 @@ export const OrderDetailsScreenContent: React.FC<
     useState<OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
-  const [selectedUom, setSelectedUom] = useState<string | undefined>();
-  const onChangeUom = (uom: string) => {
-    setSelectedUom(uom);
-    setIsUomDrawerOpen(false);
-  };
   const [uomList, setUomList] = useState<UOM[]>([]);
+  const [uomModalState, setUomModalState] = useState<{
+    open: boolean;
+    line?: POLine;
+  }>({
+    open: false,
+    line: undefined,
+  });
+
+  const openUomModal = (line: POLine) => {
+    setUomModalState({ open: true, line });
+    const base = line.productVariant.baseUOM;
+    const additional = line.productVariant.additionalUOM;
+    const uomList: UOM[] = [];
+    if (base && !isEmpty(base))
+      uomList.push({ uom: base, type: 'base', packSize: 1 });
+    if (additional && !isEmpty(additional))
+      uomList.push({
+        uom: additional,
+        type: 'additional',
+        packSize: line.productVariant.packSize,
+      });
+    setUomList(uomList);
+  };
+
+  const closeUomModal = () => {
+    setUomModalState({ open: false, line: undefined });
+  };
+
+  const onChangeUom = (uom: UOM) => {
+    const lineItem = uomModalState.line;
+    if (lineItem) {
+      lineItem.selectedUom = uom;
+      handleUpdate(
+        {
+          ...lineItem,
+          newQnty: Number(lineItem.quantity) * uom.packSize,
+          selectedUom: uom,
+        },
+        OrderProductUpdateType.QUANTITY
+      );
+    }
+    closeUomModal();
+  };
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse
@@ -172,7 +203,6 @@ export const OrderDetailsScreenContent: React.FC<
     if (!isEmpty(poDetailsData)) {
       setOrderData(poDetailsData);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poDetailsData]);
 
   return (
@@ -211,18 +241,18 @@ export const OrderDetailsScreenContent: React.FC<
             <div className="order-details-summary-card-priceList font-semibold">
               <img src={SVGS.PriceListIcon} width={20} height={20} />
               Price List:{' '}
-              {selectedPricelistName && (
+              {selectedPricelist?.pricelistName && (
                 <span className="font-semibold selected">
-                  {selectedPricelistName}
+                  {selectedPricelist?.pricelistName}
                 </span>
               )}
               <span
                 onClick={() => {
-                  setOpenPricelistDrawer?.(true);
+                  setOpenPriceListDrawer?.(true);
                 }}
                 className="font-semibold"
               >
-                {selectedPricelistName ? 'Replace' : 'Select'}
+                {selectedPricelist?.pricelistName ? 'Replace' : 'Select'}
               </span>
             </div>
           </div>
@@ -238,7 +268,6 @@ export const OrderDetailsScreenContent: React.FC<
 
                 <div className="order-details-products-wrapper">
                   {poDetailsData?.lines.map((lineItem, index) => {
-                    setSelectedLineUOM?.(lineItem);
                     return (
                       <OrderLineCard
                         key={`${lineItem.productVariantId}-${index}`}
@@ -254,11 +283,7 @@ export const OrderDetailsScreenContent: React.FC<
                           setOrderDiscountType(discountType);
                         }}
                         onReplacePress={onReplacePress}
-                        setIsUomDrawerOpen={setIsUomDrawerOpen}
-                        setSelectedLineId={setSelectedLineId}
-                        setSelectedLineUOM={setSelectedLineUOM}
-                        selectedLineUOM={selectedLineUOM}
-                        setUomList={setUomList}
+                        openUomModal={openUomModal}
                       />
                     );
                   })}
@@ -409,11 +434,11 @@ export const OrderDetailsScreenContent: React.FC<
           selectedPriceList: selectedPricelist,
         }}
         uom={{
-          open: isUomDrawerOpen,
-          onClose: () => setIsUomDrawerOpen(false),
+          open: uomModalState.open,
+          onClose: closeUomModal,
           onUomChange: onChangeUom,
-          selectedUOM: selectedUom,
-          uomList: uomList,
+          selectedUOM: uomModalState.line?.selectedUom,
+          uomList: uomModalState.line?.uomList ?? [],
         }}
       />
     </>

@@ -18,6 +18,7 @@ import {
   ProductCardVariant,
   updateOrderStatus,
   useNotifyToBuyerMutation,
+  UOM,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -30,6 +31,7 @@ import {
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
 import { useCustomNavigate } from '../../helper';
+import { isEmpty } from 'lodash';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -78,7 +80,23 @@ export const useOrderDetailsApi = ({
 
   useEffect(() => {
     if (pODetailsApiResponse.isSuccess && pODetailsApiResponse.data) {
-      setPoDetailsData(pODetailsApiResponse.data);
+      const poDetails = { ...pODetailsApiResponse.data };
+      const updatedLines = poDetails.lines.map((line) => {
+        const base = line.productVariant.baseUOM;
+        const additional = line.productVariant.additionalUOM;
+        const uomList: UOM[] = [];
+        if (base && !isEmpty(base))
+          uomList.push({ uom: base, type: 'base', packSize: 1 });
+        if (additional && !isEmpty(additional))
+          uomList.push({
+            uom: additional,
+            type: 'additional',
+            packSize: line.productVariant.packSize,
+          });
+        return { ...line, uomList, selectedUom: uomList[0] };
+      });
+      poDetails.lines = updatedLines;
+      setPoDetailsData(poDetails);
 
       const { lines, orderState } = pODetailsApiResponse.data;
       dispatch(updateOrderStatus(orderState as string));

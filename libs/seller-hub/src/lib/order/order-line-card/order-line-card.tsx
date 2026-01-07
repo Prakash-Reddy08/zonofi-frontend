@@ -3,18 +3,15 @@ import './order-line-card.scss';
 import {
   dispatch,
   ErrorVariants,
-  getCatalogConfig,
   getOrderStatus,
   LineDiscount,
   OrderDataLine,
   POLine,
   ProductCardVariant,
   showToast,
-  UOM,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
-  CatalogueView,
   OrderDiscountLevel,
   OrderProductUpdateType,
   OrderStatusEnum,
@@ -30,7 +27,7 @@ import {
   getFormattedAmount,
   toMajorCurrency,
 } from '@zonofi/common/functions/format-amount';
-import { camelCase, isEmpty, startCase } from 'lodash';
+import { camelCase, startCase } from 'lodash';
 import { RupeeInputField } from '../../components';
 import { QuantityEditorCard } from '../quantity-editor';
 
@@ -49,28 +46,18 @@ interface OrderLineCardProps {
     discountType: OrderDiscountLevel
   ) => void;
   onReplacePress?: (lineItem: POLine, type: ProductCardVariant) => void;
-  setIsUomDrawerOpen?: (val: boolean) => void;
-  selectedLine?: POLine;
-  setSelectedLineId?: (id: string) => void;
-  setSelectedLineUOM?: (line: POLine) => void;
-  selectedLineUOM?: Record<string, UOM[]>;
-  setUomList: (val: UOM[]) => void;
+  openUomModal?: (lineItem: POLine) => void;
 }
 
 export const OrderLineCard: React.FC<OrderLineCardProps> = ({
   lineItem,
   handleUpdate,
   onRemovePress,
+  showRemoveLine,
   onLineDiscountRemove,
-  showRemoveLine = true,
   onAddingLineDiscount,
   onReplacePress,
-  setIsUomDrawerOpen,
-  selectedLine,
-  setSelectedLineId,
-  setSelectedLineUOM,
-  selectedLineUOM,
-  setUomList,
+  openUomModal,
 }) => {
   const orderStatus = useAppSelector(getOrderStatus);
 
@@ -92,19 +79,6 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
       quantity: Number(lineItem?.quantity),
     });
   }, [lineItem?.quantity, lineItem?.unitPrice]);
-
-  useEffect(() => {
-    const base = lineItem.productVariant.baseUOM;
-    const additional = lineItem.productVariant.additionalUom;
-    const uomList: UOM[] = [];
-    if (base && !isEmpty(base)) uomList.push({ baseUOM: base });
-    if (additional && !isEmpty(additional))
-      uomList.push({
-        additionalUOM: additional,
-        packSize: lineItem.productVariant.packSize,
-      });
-    setUomList(uomList);
-  }, [lineItem]);
 
   const onMinusPresss = () => {
     if (Number(lineItem?.quantity) - productMOQ >= productMOQ) {
@@ -298,14 +272,9 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 disable={inputState.quantity <= productMOQ}
                 showRemoveLine={false}
                 hideQuantity={!lineItem?.productVariantId}
-                baseUOM={lineItem?.productVariant?.baseUOM}
-                additionalUOM={lineItem.productVariant?.additionalUom}
-                packSize={lineItem?.productVariant?.packSize}
-                setSelectedLine={() => {
-                  setSelectedLineId?.(lineItem?.poFileLineId);
-                  setSelectedLineUOM?.(lineItem);
-                  setIsUomDrawerOpen?.(true);
-                }}
+                openUomModal={() => openUomModal?.(lineItem)}
+                uomList={lineItem.uomList}
+                selectedUom={lineItem.selectedUom?.uom}
               />
             </div>
           )}
@@ -345,7 +314,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
             />
           )}
         </div>
-        {lineItem?.productVariantId && (
+        {showRemoveLine && lineItem?.productVariantId && (
           <TouchableOpacity
             className="order-details-product-line-card-actions-delete"
             onPress={() => onRemovePress?.(lineItem)}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BottomModal } from '../../../components';
 import { SelectUOMDrawerContent } from './select-uom-drawer-content';
 import { UOM } from '@zonofi/zono-money-store';
@@ -7,24 +7,29 @@ export const SelectUOMDrawer: React.FC<{
   open: boolean;
   onClose: () => void;
   uomList: UOM[];
-  onUomChange: (uom: string) => void;
-  selectedUOM?: string | undefined;
-  setSelectedUOM?: (uom: string | undefined) => void;
-}> = ({ open, onClose, uomList, onUomChange, selectedUOM, setSelectedUOM }) => {
+  onUomChange: (uom: UOM) => void;
+  selectedUOM?: UOM | undefined;
+}> = ({ open, onClose, uomList, onUomChange, selectedUOM }) => {
+  const [currentUOM, setCurrentUOM] = useState<UOM | undefined>(selectedUOM);
+
   return (
     <BottomModal
-      children={
-        <SelectUOMDrawerContent
-          onUomChange={onUomChange}
-          uomList={uomList}
-          selectedUOM={selectedUOM}
-          setSelectedUOM={setSelectedUOM}
-        />
-      }
       title="Select UOM"
       leftText="Close"
       onLeftAction={onClose}
       isVisible={open}
-    />
+      bottomButton="Apply"
+      onBottomAction={() => {
+        if (currentUOM) {
+          onUomChange(currentUOM);
+        }
+      }}
+    >
+      <SelectUOMDrawerContent
+        onUomChange={setCurrentUOM}
+        uomList={uomList}
+        selectedUOM={currentUOM}
+      />
+    </BottomModal>
   );
 };

@@ -8,7 +8,7 @@ import { ReactComponent as AddIcon } from '@zonofi/svg-icons/add-plus-icon.svg';
 import { ReactComponent as MinusIcon } from '@zonofi/svg-icons/minus-icon.svg';
 import { ReactComponent as ArrowIconUp } from '@zonofi/svg-icons/arrow_up.svg';
 import { ReactComponent as ArrowIconDown } from '@zonofi/svg-icons/arrow_down.svg';
-import { POLine } from '@zonofi/zono-money-store';
+import { POLine, UOM } from '@zonofi/zono-money-store';
 
 interface QuantityEditorCardProps {
   quantity: number;
@@ -24,7 +24,9 @@ interface QuantityEditorCardProps {
   baseUOM?: string;
   additionalUOM?: string;
   packSize?: number;
-  setSelectedLine?: () => void;
+  openUomModal?: () => void;
+  uomList?: UOM[];
+  selectedUom?: string;
 }
 
 export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
@@ -34,18 +36,12 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   onInputBlur,
   onMinusPress,
   onPlusPress,
-  onRemovePress,
   disable,
-  showRemoveLine = true,
   hideQuantity = false,
-  baseUOM,
-  additionalUOM,
-  packSize,
-  setSelectedLine,
+  openUomModal,
+  selectedUom,
+  uomList = [],
 }) => {
-  const [selectedUom, setSelectedUom] = useState<string | undefined>(baseUOM);
-  const [openUomDropdown, setOpenUomDropdown] = useState<boolean>(false);
-
   return (
     <div className="quantity-editor-card">
       {!isUndefined(price) && (
@@ -78,29 +74,17 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
                 <AddIcon />
               </TouchableOpacity>
             </div>
-            <TouchableOpacity
-              onPress={() => {
-                setSelectedLine?.();
-              }}
-              className="product-uom-dropdown"
-            >
-              <span className="product-uom-dropdown-content">
-                {selectedUom}
-              </span>
-              <span className="product-uom-dropdown-icon">
-                {openUomDropdown ? <ArrowIconUp /> : <ArrowIconDown />}
-              </span>
-            </TouchableOpacity>
+            {uomList.length > 0 && (
+              <div onClick={openUomModal} className="product-uom-dropdown">
+                <span className="product-uom-dropdown-content font-regular">
+                  {selectedUom}
+                </span>
+                <span className="product-uom-dropdown-icon">
+                  <ArrowIconDown />
+                </span>
+              </div>
+            )}
           </div>
-        )}
-
-        {showRemoveLine && (
-          <TouchableOpacity
-            className="quantity-editor-remove"
-            onPress={onRemovePress}
-          >
-            <img src={SVGS.DeleteIcon} />
-          </TouchableOpacity>
         )}
       </div>
     </div>
