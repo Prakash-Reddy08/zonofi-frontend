@@ -20,13 +20,13 @@ interface QuantityEditorCardProps {
   onRemovePress?: () => void;
   disable?: boolean;
   showRemoveLine?: boolean;
-  hideQuantity?: boolean;
   baseUOM?: string;
   additionalUOM?: string;
   packSize?: number;
   openUomModal?: () => void;
   uomList?: UOM[];
   selectedUom?: string;
+  isUnmapped?: boolean;
 }
 
 export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
@@ -37,55 +37,71 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   onMinusPress,
   onPlusPress,
   disable,
-  hideQuantity = false,
   openUomModal,
   selectedUom,
   uomList = [],
+  isUnmapped = false,
 }) => {
   return (
     <div className="quantity-editor-card">
       {!isUndefined(price) && (
         <span className="quantity-editor-container-text font-medium">
-          {`${getFormattedAmount((quantity ?? 1) * Number(price))}`}
+          {`${isUnmapped ? getFormattedAmount(0) : getFormattedAmount((quantity ?? 1) * Number(price))}`}
         </span>
       )}
       <div className="quantity-editor-container">
-        {!hideQuantity && (
-          <div className="quantity-editor-controls">
-            <div className="quantity-editor-amount-edit">
-              <TouchableOpacity
-                className=""
-                onPress={onMinusPress}
-                disabled={disable}
-              >
-                <MinusIcon />
-              </TouchableOpacity>
-
-              <input
-                type="text"
-                className="quantity-editor-input font-semibold"
-                value={quantity?.toString()}
-                onChange={(e) => onQuantityChange?.(Number(e.target.value))}
-                onBlur={onInputBlur}
-                inputMode="numeric"
+        <div
+          className={`quantity-editor-controls ${isUnmapped ? 'unmapped' : ''}`}
+        >
+          <div
+            className={`quantity-editor-amount-edit ${isUnmapped ? 'unmapped' : ''}`}
+          >
+            <TouchableOpacity
+              className=""
+              onPress={onMinusPress}
+              disabled={disable || isUnmapped}
+            >
+              <MinusIcon
+                style={{ color: isUnmapped ? '#8C8C8C' : '#FFFFFF' }}
               />
+            </TouchableOpacity>
 
-              <TouchableOpacity className="" onPress={onPlusPress}>
-                <AddIcon />
-              </TouchableOpacity>
-            </div>
-            {uomList.length > 0 && (
-              <div onClick={openUomModal} className="product-uom-dropdown">
-                <span className="product-uom-dropdown-content font-regular">
-                  {selectedUom}
-                </span>
+            <input
+              type="text"
+              className={`quantity-editor-input font-semibold ${isUnmapped ? 'unmapped' : ''}`}
+              value={isUnmapped ? '0' : quantity?.toString()}
+              onChange={(e) => onQuantityChange?.(Number(e.target.value))}
+              onBlur={onInputBlur}
+              inputMode="numeric"
+              disabled={isUnmapped}
+            />
+
+            <TouchableOpacity
+              className=""
+              onPress={onPlusPress}
+              disabled={isUnmapped}
+            >
+              <AddIcon style={{ color: isUnmapped ? '#8C8C8C' : '#FFFFFF' }} />
+            </TouchableOpacity>
+          </div>
+          {uomList.length > 0 && (
+            <div
+              onClick={() => {
+                if (uomList.length > 1) openUomModal?.();
+              }}
+              className="product-uom-dropdown"
+            >
+              <span className="product-uom-dropdown-content font-regular">
+                {selectedUom}
+              </span>
+              {uomList.length > 1 && (
                 <span className="product-uom-dropdown-icon">
                   <ArrowIconDown />
                 </span>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

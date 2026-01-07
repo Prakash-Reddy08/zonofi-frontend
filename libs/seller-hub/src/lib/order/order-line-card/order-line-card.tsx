@@ -170,9 +170,14 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
         Number(String(Math.ceil(Number(lineItem?.discountedUnitPrice))))
       ).toString();
 
+  const isMapped = useMemo(
+    () => !!lineItem?.productVariant.productVariantId,
+    []
+  );
+
   return (
     <div
-      key={lineItem.productVariantId}
+      key={lineItem.poFileLineId}
       className="order-details-product-line-card-container"
     >
       <div className="order-details-product-line-card">
@@ -181,18 +186,16 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
             <div className="order-details-product-info-header">
               <span
                 className={`order-details-product-info-${
-                  lineItem?.productVariantId ? 'title' : 'unmapped-title'
+                  isMapped ? 'title' : 'unmapped-title'
                 } font-medium`}
               >
-                {lineItem?.productVariantId
+                {isMapped
                   ? lineItem.productVariant?.translations?.[0]?.name
-                  : 'Unmapped'}
+                  : lineItem?.uploadedProductName}
               </span>
             </div>
-            {!lineItem?.productVariantId && (
-              <span className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
-                camelCase(lineItem?.uploadedProductName)
-              )}`}</span>
+            {!isMapped && (
+              <span className="order-details-product-info-parsed-text font-semibold">{`Unmapped`}</span>
             )}
 
             <div className="order-details-promotions">
@@ -249,6 +252,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                   onInputPriceUpdate();
                   setEditState((prev) => ({ ...prev, price: false }));
                 }}
+                disabled={!isMapped}
               />
 
               <QuantityEditorCard
@@ -271,10 +275,10 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 onRemovePress={() => onRemovePress?.(lineItem)}
                 disable={inputState.quantity <= productMOQ}
                 showRemoveLine={false}
-                hideQuantity={!lineItem?.productVariantId}
                 openUomModal={() => openUomModal?.(lineItem)}
                 uomList={lineItem.uomList}
                 selectedUom={lineItem.selectedUom?.uom}
+                isUnmapped={!isMapped}
               />
             </div>
           )}
@@ -296,7 +300,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
             <img src={SVGS.ReplaceBlueIcon} width={20} height={20} />
             Replace
           </div>
-          {canEditLine && lineItem?.productVariantId && (
+          {isMapped && canEditLine && lineItem?.productVariantId && (
             <AddDiscount
               isEdit={!!lineItem?.lineDiscount?.discount}
               onPress={() =>
