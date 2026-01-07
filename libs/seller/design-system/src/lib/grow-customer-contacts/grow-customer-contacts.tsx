@@ -108,7 +108,7 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                   </span>
                 </div>
               </div>
-              {!each?.isPlatForm && module === 'grow' && (
+              {!each?.isPlatForm && (
                 <span className="grow-customer-contact-list-each-right">
                   {' '}
                   <KebabMenu

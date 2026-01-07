@@ -180,7 +180,7 @@ export const useCustomerContactDrawer = ({
         }
       });
 
-      setInputFields((prev) => [...updatedInputFields]);
+      setInputFields(updatedInputFields);
       setActiveId(activecustomerContactDetails?.id ?? '');
 
       // ✅ Update communication tags
@@ -191,7 +191,7 @@ export const useCustomerContactDrawer = ({
         ),
       }));
 
-      setCommunicationTags((prev) => [...updatedCommunicationTags]);
+      setCommunicationTags(updatedCommunicationTags);
     }
   }, [open]);
 
@@ -352,7 +352,7 @@ export const useCustomerContactDrawer = ({
           await dispatch(addCustomersContact(customerContact));
 
           // directly calling onSave fn from useGrowCustomer-details-screen.ts
-          if (module === 'grow') {
+          if (module === 'grow' || module === 'customerDetails') {
             await dispatch(triggerCustomerSave());
           }
 
