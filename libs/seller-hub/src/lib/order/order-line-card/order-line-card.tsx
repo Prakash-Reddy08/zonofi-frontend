@@ -3,18 +3,15 @@ import './order-line-card.scss';
 import {
   dispatch,
   ErrorVariants,
-  getCatalogConfig,
   getOrderStatus,
   LineDiscount,
   OrderDataLine,
   POLine,
   ProductCardVariant,
   showToast,
-  UOM,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
-  CatalogueView,
   OrderDiscountLevel,
   OrderProductUpdateType,
   OrderStatusEnum,
@@ -49,34 +46,21 @@ interface OrderLineCardProps {
     discountType: OrderDiscountLevel
   ) => void;
   onReplacePress?: (lineItem: POLine, type: ProductCardVariant) => void;
-  setIsUomDrawerOpen?: (val: boolean) => void;
-  selectedLine?: POLine;
-  setSelectedLineId?: (id: string) => void;
-  setSelectedLineUOM?: (line: POLine) => void;
-  selectedLineUOM?: Record<string, UOM[]>;
+  openUomModal?: (lineItem: POLine) => void;
 }
 
 export const OrderLineCard: React.FC<OrderLineCardProps> = ({
   lineItem,
   handleUpdate,
   onRemovePress,
+  showRemoveLine,
   onLineDiscountRemove,
-  showRemoveLine = true,
   onAddingLineDiscount,
   onReplacePress,
-  setIsUomDrawerOpen,
-  selectedLine,
-  setSelectedLineId,
-  setSelectedLineUOM,
-  selectedLineUOM,
+  openUomModal,
 }) => {
-  const catalogueConfig = useAppSelector(getCatalogConfig);
   const orderStatus = useAppSelector(getOrderStatus);
 
-  const showImageViaConfig = useMemo(
-    () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig]
-  );
   const productMOQ = useMemo(() => lineItem?.MOQ || 1, [lineItem]);
 
   const [editState, setEditState] = useState({ price: false, quantity: false });
@@ -288,14 +272,9 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 disable={inputState.quantity <= productMOQ}
                 showRemoveLine={false}
                 hideQuantity={!lineItem?.productVariantId}
-                baseUOM={lineItem?.productVariant?.baseUOM}
-                additionalUOM={lineItem.productVariant?.additionalUom}
-                packSize={lineItem?.productVariant?.packSize}
-                setSelectedLine={() => {
-                  setSelectedLineId?.(lineItem?.poFileLineId);
-                  setSelectedLineUOM?.(lineItem);
-                  setIsUomDrawerOpen?.(true);
-                }}
+                openUomModal={() => openUomModal?.(lineItem)}
+                uomList={lineItem.uomList}
+                selectedUom={lineItem.selectedUom?.uom}
               />
             </div>
           )}
@@ -335,7 +314,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
             />
           )}
         </div>
-        {lineItem?.productVariantId && (
+        {showRemoveLine && lineItem?.productVariantId && (
           <TouchableOpacity
             className="order-details-product-line-card-actions-delete"
             onPress={() => onRemovePress?.(lineItem)}

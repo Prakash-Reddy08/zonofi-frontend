@@ -1,8 +1,8 @@
 import './replace-product-card.scss';
 import { useMemo } from 'react';
-import { CommonButton, ProductImage } from '../../components';
+import { CommonButton, ProductImage } from '../../../components';
 import { getFormattedAmount } from '@zonofi/common';
-import { PromotionsList } from '../../product/product-card/promotions-list';
+import { PromotionsList } from '../../../product/product-card/promotions-list';
 import { ProductVariant } from '@zonofi/zono-money-store';
 
 interface ReplaceProductCardProps {

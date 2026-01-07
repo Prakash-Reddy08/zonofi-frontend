@@ -3,7 +3,7 @@ import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import Box from '@mui/material/Box';
 import clsx from 'clsx';
 import './discount-modal.scss';
-import { DiscountType, OrderDiscountLevel } from '../../constants';
+import { DiscountType, OrderDiscountLevel } from '../../../constants';
 import {
   getCurrencySign,
   getFormattedAmount,
