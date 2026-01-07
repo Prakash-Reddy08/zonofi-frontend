@@ -25,6 +25,7 @@ import {
   updateActionToastDataVisibility,
   getActionToastData,
   MultiToastType,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { MultiToast } from '@zonofi/seller-design-system';
 
@@ -78,6 +79,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     fetchSchemeById,
     { data: schemeDetails, isLoading: isFetchingScheme },
   ] = useLazyGetTurnoverSchemeByIdQuery();
+  const [getProductsList] = useGetProductsListMutation();
 
   const isLoading = isCreating || isUpdating;
 
@@ -352,13 +354,16 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
     // Build the scheme_rule in JSON Rules Engine format
     // Convert rules to the format: { "any": [...] } or { "all": [...] }
-    const buildSchemeRule = () => {
+    const buildSchemeRule = async () => {
       if (!rulesState?.ruleGroups || rulesState.ruleGroups.length === 0) {
         return { any: [] };
       }
 
       // Flatten all rules from all groups into a single array
       const allRules: any[] = [];
+
+      // selectedProducts now contains product IDs directly (not variant IDs)
+      // No conversion needed!
 
       rulesState.ruleGroups.forEach((group: any) => {
         group.rules.forEach((rule: any) => {
@@ -384,11 +389,18 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             rule.ruleType === 'Product/SKU' &&
             rule.selectedProducts?.length > 0
           ) {
-            allRules.push({
-              fact: 'sku',
-              operator: 'in',
-              value: rule.selectedProducts.map((id: any) => String(id)),
-            });
+            // selectedProducts now contains product IDs directly (not variant IDs)
+            const productIds = rule.selectedProducts.map((id: any) =>
+              String(id)
+            );
+
+            if (productIds.length > 0) {
+              allRules.push({
+                fact: 'productId',
+                operator: 'in',
+                value: productIds,
+              });
+            }
           } else if (
             rule.ruleType === 'Repeat Frequency' &&
             rule.repeatFrequency
@@ -412,7 +424,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       return { [operatorKey]: allRules };
     };
 
-    const schemeRule = buildSchemeRule();
+    const schemeRule = await buildSchemeRule();
 
     // Format dates to YYYY-MM-DD
     const formatDate = (date: string) => {
