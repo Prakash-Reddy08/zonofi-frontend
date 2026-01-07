@@ -84,7 +84,12 @@
       .hoverIcon {
         border-radius: 4px;
         margin: 0;
-        padding: 0 2px;
+        padding: 2px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
         &:hover {
           background-color: #E8F4FA;

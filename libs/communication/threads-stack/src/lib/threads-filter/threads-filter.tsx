@@ -3,7 +3,7 @@ import Popover from '@mui/material/Popover';
 import IconButton from '@mui/material/IconButton';
 import Tabs from '@mui/material/Tabs';
 import './threads-filter.scss';
-import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext, Tooltip } from '@zonofi/shared';
 import { Box, Divider, Skeleton } from '@mui/material';
 import { useThreadsFilter } from './hooks/useThreadsFilter';
 import { isNull } from 'lodash';
@@ -26,27 +26,27 @@ export const ThreadsFilter: React.FC = () => {
     applyThreadFilterResponse,
   } = useThreadsFilter();
 
+  const [isFilterIconHover, setIsFilterIconHover] = React.useState(false);
+
   return (
     <div className="threads-filter">
-      <IconButton
-        aria-describedby={id}
-        onClick={handleClick}
-        className="threads-filter-icon-btn"
-      >
-        <CustomSvg
-          svg={SHARED_SVGS.FilterNew}
-          colors={
-            open
-              ? {
-                  fill: '#34a7e8',
-                }
-              : {
-                  fill: '#808285',
-                }
-          }
-          className={`threads-filter-icon ${open ? 'threads-filter-icon-active' : ''}`}
-        />
-      </IconButton>
+      <Tooltip title="Filter">
+        <IconButton
+          aria-describedby={id}
+          onClick={handleClick}
+          className="threads-filter-icon-btn"
+          onMouseEnter={() => setIsFilterIconHover(true)}
+          onMouseLeave={() => setIsFilterIconHover(false)}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS.FilterNew}
+            colors={{
+              fill: open || isFilterIconHover ? '#33A7E8' : '#454545',
+            }}
+            className={`threads-filter-icon ${open ? 'threads-filter-icon-active' : ''}`}
+          />
+        </IconButton>
+      </Tooltip>
       <Popover
         id={id}
         open={open}
