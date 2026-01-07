@@ -30,7 +30,7 @@ export const ThreadsFilter: React.FC = () => {
 
   return (
     <div className="threads-filter">
-      <Tooltip title="Filter">
+      <Tooltip title="Filter" arrow>
         <IconButton
           aria-describedby={id}
           onClick={handleClick}
