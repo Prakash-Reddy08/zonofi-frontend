@@ -228,10 +228,16 @@ export const TurnoverPendingInvoices: React.FC<
             filter={{
               listInputItemOptions:
                 selectedFilter === 'pending-invoices'
-                  ? [ListInputItemOptions.turnoverInvoiceValidationStatus]
+                  ? [
+                      ListInputItemOptions.turnoverInvoiceValidationStatus,
+                      ListInputItemOptions.turnoverInvoiceSeller,
+                      ListInputItemOptions.turnoverInvoiceBuyer,
+                    ]
                   : [
                       ListInputItemOptions.turnoverInvoiceStatus,
                       ListInputItemOptions.turnoverInvoiceValidationStatus,
+                      ListInputItemOptions.turnoverInvoiceSeller,
+                      ListInputItemOptions.turnoverInvoiceBuyer,
                     ],
               stringInputItemOptions: [],
             }}
