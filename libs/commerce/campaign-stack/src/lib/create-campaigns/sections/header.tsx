@@ -82,6 +82,7 @@ interface CampaignHeaderProps {
   isCreationPage?: boolean;
   isJourneyFlow?: boolean;
   journeyId?: string;
+  updateJourneyData?: () => void;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -112,6 +113,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   isCreationPage,
   isJourneyFlow,
   journeyId,
+  updateJourneyData,
 }) => {
   const location = useLocation();
   const campaignId =
@@ -628,7 +630,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             }
             onClick={() => {
               setIsJourneyCampaignModalOpen(false);
-              onClickPublish(false);
+              updateJourneyData && updateJourneyData();
             }}
           />
         </DialogActions>
