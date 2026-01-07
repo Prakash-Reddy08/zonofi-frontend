@@ -108,17 +108,46 @@ module.exports = (options, context) => ({
       // TS / TSX
       {
         test: /\.[jt]sx?$/,
-        exclude: /node_modules/,
-        use: {
-          loader: 'ts-loader',
-          options: {
-            transpileOnly: true,
-            configFile: path.resolve(context.root, options.tsConfig),
-            getCustomTransformers: () => ({
-              before: [require('react-refresh-typescript')()],
-            }),
+        exclude: /node_modules\/(?!(@react-native|react-native-|expo|@expo))/,
+        oneOf: [
+          // TSX
+          {
+            test: /\.tsx$/,
+            use: {
+              loader: 'esbuild-loader',
+              options: {
+                loader: 'tsx',
+                target: 'es2018',
+                tsconfig: path.resolve(context.root, options.tsConfig),
+              },
+            },
           },
-        },
+
+          // TS
+          {
+            test: /\.ts$/,
+            use: {
+              loader: 'esbuild-loader',
+              options: {
+                loader: 'ts',
+                target: 'es2018',
+                tsconfig: path.resolve(context.root, options.tsConfig),
+              },
+            },
+          },
+
+          // JSX in JS (RN mocks, legacy files)
+          {
+            test: /\.jsx?$/,
+            use: {
+              loader: 'esbuild-loader',
+              options: {
+                loader: 'jsx', // 🔴 THIS FIXES YOUR ERROR
+                target: 'es2018',
+              },
+            },
+          },
+        ],
       },
     ],
   },
@@ -169,17 +198,25 @@ module.exports = (options, context) => ({
         'react-dom': { singleton: true, eager: false, requiredVersion: false },
       },
     }),
-    new BundleAnalyzerPlugin({
-      analyzerMode: 'static',
-      openAnalyzer: false,
-      reportFilename: 'report.html',
-    }),
+    // new BundleAnalyzerPlugin({
+    //   analyzerMode: 'static',
+    //   openAnalyzer: false,
+    //   reportFilename: 'report.html',
+    // }),
   ],
 
   optimization: {
     splitChunks: {
       chunks: 'all',
       maxSize: 200000,
+    },
+  },
+
+  cache: {
+    type: 'filesystem',
+    compression: 'gzip',
+    buildDependencies: {
+      config: [__filename],
     },
   },
 

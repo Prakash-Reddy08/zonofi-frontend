@@ -412,6 +412,8 @@
     "electron": "32.2.6",
     "electron-builder": "^25.1.8",
     "env-cmd": "^11.0.0",
+    "esbuild": "^0.27.2",
+    "esbuild-loader": "^4.4.2",
     "eslint": "^9.31.0",
     "eslint-config-prettier": "10.1.5",
     "eslint-plugin-import": "^2.32.0",
