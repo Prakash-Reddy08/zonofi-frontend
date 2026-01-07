@@ -30,3 +30,5 @@ export * from './lib/payment-list/helper';
 export * from './lib/ledger-header/ledger-header';
 export * from './lib/utilities/index';
 export * from './lib/hooks/use-pagination';
+export * from './lib/product-details-page-v1/product-details-page-v1';
+export * from './lib/product-details-page-v2/product-details-page-v2';
