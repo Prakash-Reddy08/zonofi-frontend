@@ -318,6 +318,16 @@ export const useProductByCustomerList = (props?: {
         );
         onReplaceSuccess();
       }
+      if (lastActionRef.current === 'addToCart') {
+        dispatch(
+          showToast({
+            message: 'Product added to cart successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }
 
       lastActionRef.current = null;
     } else if (editRemoveOrderResponse.isError) {
