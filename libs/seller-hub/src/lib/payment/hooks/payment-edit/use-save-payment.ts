@@ -72,7 +72,7 @@ export const useSavePayment = ({
     const payload: CreatePaymentTransactionRequest = {
       sellerWorkspaceId: sellerWorkspaceId,
       inviteId: sanitizeValue(paymentCustomerInfo?.inviteId),
-      createdBy: paymentCustomerInfo?.createdBy,
+      createdBy: sanitizeValue(paymentCustomerInfo?.createdBy),
       paymentDate: paymentDate,
       paymentMode: paymentMode,
       amountPaid: Number(String(paymentDetails?.amountPaid)?.replace(/,/g, '')),
@@ -114,6 +114,10 @@ export const useSavePayment = ({
           data: paymentPayload,
           media: uploadedMedia,
           selectedInvoices: selectedInvoiceItems,
+          customerInfo: {
+            customerName: sanitizeValue(paymentCustomerInfo?.customerName),
+            customerId: sanitizeValue(paymentCustomerInfo?.inviteId),
+          },
         },
       });
       dispatch(clearSelectedItemsMap());

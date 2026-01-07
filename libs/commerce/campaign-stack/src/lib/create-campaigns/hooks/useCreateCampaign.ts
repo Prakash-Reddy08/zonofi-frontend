@@ -138,6 +138,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   useEffect(() => {
     try {
       const raw = localStorage.getItem('botDetails');
+      console.log('raw', raw, !raw);
       if (!raw) return;
 
       const parsed = JSON.parse(raw) as { botId?: string; botName?: string };
@@ -154,6 +155,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           status: false,
           triggers: '',
         },
+        selectedCampaignId: journeyId || '',
       }));
       setPendingBotAutoPublish({ botId, botName });
     } catch (_e) {}
@@ -1006,7 +1008,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       journeyId
     ) {
       const idToAppend = String(
-        campaignData?.selectedCampaignId || campaignId || journeyId || ''
+        campaignData?.selectedCampaignId || journeyId || campaignId || ''
       );
       formData.append('id', idToAppend);
     } else if (

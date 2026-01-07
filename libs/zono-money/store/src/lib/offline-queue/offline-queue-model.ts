@@ -23,6 +23,10 @@ export interface OfflineCollectPaymentRequest {
   data: CreatePaymentTransactionRequest;
   media: FileUploadOutput[];
   selectedInvoices?: Invoice[];
+  customerInfo?: {
+    customerName: string;
+    customerId: string;
+  };
 }
 
 export interface OfflineTaskPayloadMap {

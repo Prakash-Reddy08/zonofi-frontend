@@ -66,20 +66,31 @@ export const useProductDetailsPageV2 = () => {
     return isNaN(Number(sourceOrderId));
   }, [sourceOrderId]);
 
-  // const deleteVariantFromCart = (
-  //   variant: ProductDetails,
-  //   workspaceId: string,
-  //   customerId: string
-  // ) => {
-  //   onDelete(
-  //     {
-  //       quantity: variant?.itemInCart?.quantity ?? 0,
-  //       productVariantId: variant?.productVariantId,
-  //     },
-  //     workspaceId,
-  //     customerId
-  //   );
-  // };
+  const deleteVariantFromCart = (variant: ProductDetailsV2) => {
+    onDelete(
+      {
+        sequence: '',
+        orderId: variant?.itemInCart?.orderId ?? 0,
+        skuCode: '',
+        title: '',
+        moq: 0,
+        quantity: variant?.itemInCart?.quantity ?? 0,
+        price: 0,
+        newPrice: 0,
+        total: 0,
+        newQty: 0,
+        productVariantId: variant?.productVariantId,
+        deleted: false,
+        isEdited: false,
+        promotionNames: [],
+        discountedPrice: 0,
+        discountedTotal: 0,
+        promotionIds: [],
+      },
+      workspaceId,
+      customerId
+    );
+  };
 
   const isLoading = useMemo(() => {
     return (
@@ -464,6 +475,7 @@ export const useProductDetailsPageV2 = () => {
   return {
     activeProductVariant,
     customerId,
+    deleteVariantFromCart,
     getProductDetailsResponse,
     hideImages,
     isLoading,

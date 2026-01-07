@@ -417,7 +417,7 @@ export interface GetOrgsDocumentRequest {
     request: {
       action: string;
       suffix: string;
-      subType: string;
+      subType?: string;
       documentType: string;
       type: string;
     }[];

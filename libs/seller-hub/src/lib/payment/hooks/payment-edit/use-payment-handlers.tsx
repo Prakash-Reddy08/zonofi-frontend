@@ -2,9 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import {
   APP_TYPE,
+  dispatch,
+  ErrorVariants,
   getAppType,
   getWorkspaceId,
   PaymentDetailsMap,
+  showToast,
   useAppSelector,
   useLazyDeleteDocumentQuery,
 } from '@zonofi/zono-money-store';
@@ -234,38 +237,58 @@ export const usePaymentEditHandlers = ({
   ];
 
   const onDeletePress = async (media: FileUploadOutput) => {
-    const updatedMediaList = uploadedMedia.filter(
-      (item) => item.lastModified !== media.lastModified
-    );
-    setUploadedMedia(updatedMediaList);
-    if ((media?.uri as string)?.startsWith('https://')) {
-      const fileNameParts = media.name.split('/');
-      const sequenceNo = fileNameParts[0];
-      await deleteFile({
-        workspaceId: sellerWorkspaceId,
-        documentType: 'payment',
-        subType: 'transactions',
-        entityId: paymentId as string,
-        sequenceNo: sequenceNo,
-      });
-    }
+    try {
+      const updatedMediaList = uploadedMedia.filter(
+        (item) => item.lastModified !== media.lastModified
+      );
+      setUploadedMedia(updatedMediaList);
+      if ((media?.uri as string)?.startsWith('https://')) {
+        const fileNameParts = media.name.split('/');
+        const sequenceNo = fileNameParts[0];
+        await deleteFile({
+          workspaceId: sellerWorkspaceId,
+          documentType: 'payment',
+          subType: 'transactions',
+          entityId: paymentId as string,
+          sequenceNo: sequenceNo,
+        });
+      }
 
-    if (media.lastModified === parseId) {
-      setPaymentState((prev) => ({
+      if (media.lastModified === parseId) {
+        setPaymentState((prev) => ({
+          ...prev,
+          selectedPaymentMode: null,
+        }));
+        setPaymentDetails(
+          defaultPaymentDetails.reduce((acc, field) => {
+            acc[field.key] = '';
+            return acc;
+          }, {} as PaymentDetailsMap)
+        );
+      }
+      setMediaModalVisibility((prev) => ({
         ...prev,
-        selectedPaymentMode: null,
+        isMediaActionsVisible: false,
       }));
-      setPaymentDetails(
-        defaultPaymentDetails.reduce((acc, field) => {
-          acc[field.key] = '';
-          return acc;
-        }, {} as PaymentDetailsMap)
+
+      dispatch(
+        showToast({
+          message: 'Attachment deleted successfully',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } catch (error) {
+      dispatch(
+        showToast({
+          message: 'Failed to Delete Attachment',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
       );
     }
-    setMediaModalVisibility((prev) => ({
-      ...prev,
-      isMediaActionsVisible: false,
-    }));
   };
 
   const renderPaymentFields = useMemo(() => {

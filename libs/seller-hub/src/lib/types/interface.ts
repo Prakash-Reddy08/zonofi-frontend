@@ -91,6 +91,7 @@ export enum TripInfoTaskType {
   ALREADY_CHECKED_IN = 'ALREADY_CHECKED_IN',
   NOT_CHECKED_OUT = 'NOT_CHECKED_OUT',
   NOT_CHECKED_IN = 'NOT_CHECKED_IN',
+  NOT_SYNCED = 'NOT_SYNCED',
 }
 
 export interface TripModalGroupRef {
