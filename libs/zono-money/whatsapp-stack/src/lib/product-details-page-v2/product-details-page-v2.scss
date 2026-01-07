@@ -23,6 +23,10 @@
     overflow: auto;
     padding-bottom: 70px;
 
+    &-images {
+      padding-top: 50px;
+    }
+
     &-content {
       @include flexGap(column, 12px);
       padding: 16px 12px;
@@ -163,6 +167,10 @@
       gap: 6px;
       flex: 1;
       justify-content: center;
+
+      &:disabled {
+        background-color: #8c8c8c;
+      }
 
       .btn-text {
         display: flex;
