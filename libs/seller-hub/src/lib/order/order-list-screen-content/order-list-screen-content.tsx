@@ -118,25 +118,27 @@ export const OrderListScreenContent: React.FC<OrderListScreenContentProps> = ({
       />
       {isLoading ? (
         <ListSkeleton className="order-list-screen-skeleton" />
-      ) : dataToRender?.length ? (
-        (dataToRender as OrderDataResponse[])?.map(
-          (orderItem: OrderDataResponse) => (
-            <OrderCard
-              key={orderItem.id}
-              orderItem={orderItem}
-              onOrderItemPress={onOrderItemPress}
-            />
-          )
-        )
+      ) : dataToRender?.length > 0 ? (
+        <>
+          {(dataToRender as OrderDataResponse[])?.map(
+            (orderItem: OrderDataResponse) => (
+              <OrderCard
+                key={orderItem.id}
+                orderItem={orderItem}
+                onOrderItemPress={onOrderItemPress}
+              />
+            )
+          )}
+          <div ref={lastItemRef} />
+          {!isEndOfList && <SpinnerLoader />}
+          {isEndOfList && <EndListView />}
+        </>
       ) : (
         <EmptyStateView
           imageSrc={emptyStateMap[lastPath as string]?.image}
           message={emptyStateMap[lastPath as string]?.message}
         />
       )}
-      <div ref={lastItemRef} />
-      {!isEndOfList && <SpinnerLoader />}
-      {isEndOfList && <EndListView />}
     </div>
   );
 };

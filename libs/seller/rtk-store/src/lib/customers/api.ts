@@ -53,6 +53,12 @@ import {
   OutstandingCustomersResponse,
   OutstandingCustomerRequest,
   CustomerFilters,
+  DeleteCustomerContactsRequest,
+  DeleteCustomerContactsResponse,
+  findCustomerContactRequest,
+  findCustomerContactResponse,
+  createCustomerContactRequest,
+  createCustomerContactResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -768,6 +774,43 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteCustomerContact: builder.query<
+      DeleteCustomerContactsResponse,
+      DeleteCustomerContactsRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customers/contacts/${args.id}`,
+          method: 'DELETE',
+          params: args.params,
+        };
+      },
+    }),
+    findCustomerContact: builder.query<
+      findCustomerContactResponse,
+      findCustomerContactRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customers/contacts/find-by-phone`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    createCustomerContact: builder.mutation<
+      createCustomerContactResponse,
+      createCustomerContactRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customers/contacts`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
     getCustomerOutstanding: builder.mutation<
       OutstandingCustomersResponse[],
       OutstandingCustomerRequest
@@ -832,7 +875,10 @@ export const {
   useCreateAttributeMutation,
   useUpdateAttributeMutation,
   useLazyDeleteAttributeQuery,
+  useLazyDeleteCustomerContactQuery,
   useLazyFetchAllAttributesQuery,
   useLazyFetchSingleAttributeQuery,
   useGetCustomerOutstandingMutation,
+  useLazyFindCustomerContactQuery,
+  useCreateCustomerContactMutation,
 } = customersApi;

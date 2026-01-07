@@ -532,6 +532,7 @@ export interface Route {
 }
 
 export interface CustomerData {
+  telephone?: string;
   invitedWorkspaceId?: string;
   teamMemberId?: string;
   id: string;
@@ -721,24 +722,24 @@ export interface CfaData {
   id: string;
   supplierName: string;
   fulfillmentLocationCode: string;
-  isDefault: boolean;
-  workspaceId: string;
-  stateId: string;
-  country: string;
-  physicalAddress: {
+  isDefault?: boolean;
+  workspaceId?: string;
+  stateId?: string;
+  country?: string;
+  physicalAddress?: {
     address1?: string;
   };
-  cfaAddress: string;
-  GSTNumber: string;
-  PAN: string;
-  stateName: string;
-  stateCode: string;
-  postalCode: string;
-  numberOfCustomers: any;
-  numberOfDivisions: any;
-  phone: string;
-  email: string;
-  cityName: string;
+  cfaAddress?: string;
+  GSTNumber?: string;
+  PAN?: string;
+  stateName?: string;
+  stateCode?: string;
+  postalCode?: string;
+  numberOfCustomers?: any;
+  numberOfDivisions?: any;
+  phone?: string;
+  email?: string;
+  cityName?: string;
   stateDetails?: {
     id: string;
     createdDate: string;
@@ -748,7 +749,7 @@ export interface CfaData {
     isoCode: string;
     gstStateCode: string;
   };
-  isActive: boolean;
+  isActive?: boolean;
 }
 
 export interface State {
@@ -975,4 +976,34 @@ export interface NewCustomerPayload {
   emailId?: string;
   address?: string;
   isSameAddress?: boolean;
+}
+
+export interface CustomerFiltersResponse {
+  routes?: CustomerGroupFilter[];
+  customerSegment?: CustomerGroupFilter[];
+  divisions?: {
+    id: string;
+    name: string;
+  }[];
+  cfa?: CfaData[];
+  dynamicSegment?: CustomerGroupFilter[];
+  customerLifeCycleGroups?: CustomerGroupFilter[];
+}
+
+export interface CustomerGroupFilter {
+  id: string;
+  name: string;
+  customerGroups: CustomerGroup[];
+  subFolders: CustomerGroupFilter[];
+}
+
+interface CustomerGroup {
+  id: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: string;
+  customerCount: number;
+  emojiId: string;
 }

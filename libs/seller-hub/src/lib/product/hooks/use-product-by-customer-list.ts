@@ -34,9 +34,12 @@ import {
   ProductPriceUpdateMap,
 } from '../../types';
 import moment from 'moment';
-import { useCustomNavigate } from '@zonofi/seller-hub/helper';
+import { useCustomNavigate } from '../../helper';
 
-export const useProductByCustomerList = () => {
+export const useProductByCustomerList = (props?: {
+  onReplaceSuccess?: () => void;
+}) => {
+  const { onReplaceSuccess = () => {} } = props || {};
   const { orderId } = useParams();
   const { onBack } = useCustomNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
@@ -145,6 +148,7 @@ export const useProductByCustomerList = () => {
           ...(selectedSegment.length > 0
             ? { segmentIds: [selectedSegment] }
             : {}),
+          priceListId: orderInfo?.priceListId,
         },
       });
 
@@ -261,11 +265,12 @@ export const useProductByCustomerList = () => {
     };
 
     lastActionRef.current = 'replaceProduct';
+
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo.customerId ?? '',
-        orderId: orderId,
+        orderId: orderInfo.orderId ?? orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
@@ -311,18 +316,7 @@ export const useProductByCustomerList = () => {
             responseStatus: 'Success',
           })
         );
-        onBack();
-      }
-
-      if (lastActionRef.current === 'addToCart') {
-        dispatch(
-          showToast({
-            message: 'Product added to cart successfully',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
+        onReplaceSuccess();
       }
 
       lastActionRef.current = null;
@@ -508,5 +502,6 @@ export const useProductByCustomerList = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
+    isReplaceProductLoading: editRemoveOrderResponse?.isLoading || false,
   };
 };

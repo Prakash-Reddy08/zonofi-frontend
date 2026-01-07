@@ -11,18 +11,60 @@ import { matchRoutes, Location } from 'react-router-dom';
 import onboardingRoutes from '../routes-split/onboardingRoutes';
 import noAuthRoutes from '../routes-split/no-auth-routes';
 
+export function determineShouldTurnoverSchemesAppBeRendered(
+  loggedInUserType,
+  location
+) {
+  const turnoverSchemesRoutes = [
+    CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+    CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+    CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+    CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+    CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
+    CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICE_DETAILS,
+    PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+    PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+    PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+    PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+    PRINCIPAL_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
+    PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICE_DETAILS,
+  ].map((item) => ({
+    path: item,
+  }));
+
+  const matches = matchRoutes(turnoverSchemesRoutes, location.pathname);
+
+  return !isEmpty(matches);
+}
+
 export function determineShouldCommerceAppBeRendered(
   loggedInUserType,
   location
 ) {
+  // Exclude turnover schemes routes from commerce app
+  const turnoverSchemesRoutes = [
+    CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+    CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+    CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+    CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+    CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
+    PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_LIST,
+    PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES,
+    PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_CUSTOMERS,
+    PRINCIPAL_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_DETAILS,
+    PRINCIPAL_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME,
+  ];
+
   const allRoutes =
     loggedInUserType !== 'distributor'
       ? Object.values({
           ...PRINCIPAL_COMMERCE_APP_ROUTES,
           ...CFA_COMMERCE_APP_ROUTES,
-        }).map((item) => ({
-          path: item,
-        }))
+        })
+          .filter((route) => !turnoverSchemesRoutes.includes(route))
+          .map((item) => ({
+            path: item,
+          }))
       : Object.values(CUSTOMER_COMMERCE_APP_ROUTES).map((item) => ({
           path: item.path,
         }));

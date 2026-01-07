@@ -2,15 +2,18 @@ import {
   APP_TYPE,
   OrderDataLine,
   OrderDataSummary,
+  POLine,
   PoOrderDetailsResponse,
   ScreenOrientationType,
+  UOM,
+  getAppType,
   getOrderStatus,
   getScreenOrientation,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import {
   CommonButton,
@@ -20,33 +23,68 @@ import {
 } from '../../components';
 import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { OrderInfoCard } from './order-info-card';
-import { OrderDiscountLevel, OrderStatusEnum } from '../../constants';
+import {
+  OrderDiscountLevel,
+  OrderProductUpdateType,
+  OrderStatusEnum,
+  SELLER_WEBAPP_ROUTES,
+} from '../../constants';
 import { useOrderDetailsApi, useOrderDetailsInfo } from '../hooks';
-import { SVGS } from '../../assets';
-import { ProductLineCard } from '../order-line-card';
+import { PNGS, SVGS } from '../../assets';
+import { OrderLineCard } from '../order-line-card';
 import { OrderNoteDisplay } from '../order-note';
 import { TouchableOpacity } from '../../common';
-import { DiscountModal } from '../discount-modal';
 import { useScroll } from '../../hooks';
 import './order-details-screen-content.scss';
+import { DiscountModal } from '../order-details-modal-group/discount-modal';
+import { OrderDetailsModalGroup } from '../order-details-modal-group/order-details-modal-group';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
   setOrderData?: (state: PoOrderDetailsResponse) => void;
+  selectedPricelist?: {
+    pricelistId: string;
+    pricelistName: string;
+  };
+  setSelectedPricelist: Dispatch<
+    SetStateAction<
+      | {
+          pricelistId: string;
+          pricelistName: string;
+        }
+      | undefined
+    >
+  >;
 }
 
 export const OrderDetailsScreenContent: React.FC<
   OrderDetailsScreenContentProps
-> = ({ selectedTab = 0, setOrderData = () => {} }) => {
+> = ({
+  selectedTab = 0,
+  setOrderData = () => {},
+  selectedPricelist,
+  setSelectedPricelist,
+}) => {
+  const navigate = useNavigate();
   const { orderId } = useParams();
+  const appType = useAppSelector(getAppType);
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
-  console.log('orderId: ', orderId, Number(orderNumId));
   const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
+  const [showDiscountModal, setShowDiscountModal] = useState(false);
+  const [openReplaceProductDrawer, setOpenReplaceProductDrawer] =
+    useState<boolean>(false);
+  const [openPricelistDrawer, setOpenPriceListDrawer] =
+    useState<boolean>(false);
+
+  const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
+    setSelectedPricelist({ pricelistId, pricelistName });
+  };
 
   const {
     poDetailsData,
+    setPoDetailsData,
     handleUpdate,
     onRemovePress,
     onCancelOrder,
@@ -59,18 +97,61 @@ export const OrderDetailsScreenContent: React.FC<
     onApplyDiscount,
     onReplacePress,
     isLoading,
+    onNotifyBuyer,
+    notifyBuyerApiResponse,
   } = useOrderDetailsApi({
     orderId: orderId,
-    appType: APP_TYPE.FIELDS_OPS,
+    setOpenReplaceProductDrawer,
   });
 
-  const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showOrderSummary, setShowOrderSummary] = useState(false);
   const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
   const [orderLineDiscountData, setOrderLineDiscountData] =
     useState<OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
+  const [uomModalState, setUomModalState] = useState<{
+    open: boolean;
+    line?: POLine;
+  }>({
+    open: false,
+    line: undefined,
+  });
+
+  const openUomModal = (line: POLine) => {
+    setUomModalState({ open: true, line });
+  };
+
+  const closeUomModal = () => {
+    setUomModalState({ open: false, line: undefined });
+  };
+
+  const onChangeUom = (uom: UOM) => {
+    const lineItem = uomModalState.line;
+    if (lineItem) {
+      lineItem.selectedUom = uom;
+      handleUpdate(
+        {
+          ...lineItem,
+          newQnty: Number(lineItem.quantity) * uom.packSize,
+        },
+        OrderProductUpdateType.QUANTITY
+      );
+      setPoDetailsData((prevData) => {
+        if (!prevData) return prevData;
+        const updatedLines = prevData.lines.map((line) => {
+          if (
+            line.productVariant.productVariantId ===
+            lineItem.productVariant.productVariantId
+          )
+            return { ...line, selectedUom: uom };
+          return line;
+        });
+        return { ...prevData, lines: updatedLines };
+      });
+    }
+    closeUomModal();
+  };
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse
@@ -126,8 +207,9 @@ export const OrderDetailsScreenContent: React.FC<
     if (!isEmpty(poDetailsData)) {
       setOrderData(poDetailsData);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poDetailsData]);
+
+  console.log(uomModalState);
 
   return (
     <>
@@ -147,7 +229,7 @@ export const OrderDetailsScreenContent: React.FC<
             {poDetailsData?.orderState && (
               <StatusBadge
                 status={getOrderStatusText(poDetailsData?.orderState ?? '')}
-                style={getOrderStatusStyle(poDetailsData?.status ?? '')}
+                style={getOrderStatusStyle(poDetailsData?.orderState ?? '')}
               />
             )}
             <span className="order-details-summary-card-heading font-semibold">
@@ -162,6 +244,23 @@ export const OrderDetailsScreenContent: React.FC<
                 value={item.value}
               />
             ))}
+            <div className="order-details-summary-card-priceList font-semibold">
+              <img src={SVGS.PriceListIcon} width={20} height={20} />
+              Price List:{' '}
+              {selectedPricelist?.pricelistName && (
+                <span className="font-semibold selected">
+                  {selectedPricelist?.pricelistName}
+                </span>
+              )}
+              <span
+                onClick={() => {
+                  setOpenPriceListDrawer?.(true);
+                }}
+                className="font-semibold"
+              >
+                {selectedPricelist?.pricelistName ? 'Replace' : 'Select'}
+              </span>
+            </div>
           </div>
 
           <div className="order-details-product-card">
@@ -170,32 +269,35 @@ export const OrderDetailsScreenContent: React.FC<
             ) : poDetailsData?.lines?.length ? (
               <>
                 <span className="order-details-product-card-title font-semibold">
-                  {`${poDetailsData?.lines.length} Products`}
+                  {`${poDetailsData?.lines.length < 10 ? `0${poDetailsData?.lines.length}` : `${poDetailsData?.lines.length}`} Products`}
                 </span>
 
                 <div className="order-details-products-wrapper">
-                  {poDetailsData?.lines.map((lineItem, index) => (
-                    <ProductLineCard
-                      key={`${lineItem.productVariantId}-${index}`}
-                      lineItem={lineItem}
-                      onRemovePress={onRemovePress}
-                      handleUpdate={handleUpdate}
-                      onLineDiscountRemove={onLineDiscountRemove}
-                      showRemoveLine={poDetailsData?.lines?.length > 1}
-                      onAddingLineDiscount={(data, discountType) => {
-                        setLineDiscountData(data);
-                        setShowDiscountModal(true);
-                        setShowOrderSummary(false);
-                        setOrderDiscountType(discountType);
-                      }}
-                      onReplacePress={onReplacePress}
-                    />
-                  ))}
+                  {poDetailsData?.lines.map((lineItem, index) => {
+                    return (
+                      <OrderLineCard
+                        key={`${lineItem.productVariantId}-${index}`}
+                        lineItem={lineItem}
+                        onRemovePress={onRemovePress}
+                        handleUpdate={handleUpdate}
+                        onLineDiscountRemove={onLineDiscountRemove}
+                        showRemoveLine={poDetailsData?.lines?.length > 1}
+                        onAddingLineDiscount={(data, discountType) => {
+                          setLineDiscountData(data);
+                          setShowDiscountModal(true);
+                          setShowOrderSummary(false);
+                          setOrderDiscountType(discountType);
+                        }}
+                        onReplacePress={onReplacePress}
+                        openUomModal={openUomModal}
+                      />
+                    );
+                  })}
                 </div>
               </>
             ) : (
               <EmptyStateView
-                imageSrc={SVGS.NoProductIcon}
+                imageSrc={PNGS.NoOrdersFound}
                 message="No Products found"
               />
             )}
@@ -203,7 +305,6 @@ export const OrderDetailsScreenContent: React.FC<
         </div>
       ) : (
         <OrderNoteDisplay
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           orderNoteData={poDetailsData?.notes as Record<string, any>}
           customerId={poDetailsData?.customerId}
           shippingAddress={poDetailsData?.shippingAddress}
@@ -263,32 +364,47 @@ export const OrderDetailsScreenContent: React.FC<
             )}
 
             {orderStatus === OrderStatusEnum.ADDING_ITEMS && (
-              <CommonButton
-                text="Place Order"
-                onPress={onPlaceOrder}
-                spinnerStyle="accept-button-view-spinner"
-                loading={checkoutApiResponse.isLoading}
-                spinnerColor={'white'}
-              />
+              <>
+                <CommonButton
+                  text="Ask Confirmation"
+                  onPress={onNotifyBuyer}
+                  spinnerColor={'white'}
+                  endIcon={<ArrowRight color="#ffffff" />}
+                  spinnerStyle="accept-button-view-spinner"
+                  loading={notifyBuyerApiResponse.isLoading}
+                  spinnerSize={20}
+                />
+                <CommonButton
+                  text="Checkout"
+                  buttonStyle="accept-button-view"
+                  onPress={onAcceptOrder}
+                  endIcon={<ArrowRight color="#ffffff" />}
+                  spinnerStyle="accept-button-view-spinner"
+                  spinnerColor={'white'}
+                  spinnerSize={20}
+                  loading={checkoutApiResponse.isLoading}
+                />
+              </>
             )}
-            {orderStatus === OrderStatusEnum.APPROVED && (
-              <CommonButton
-                text="Upload Invoice"
-                onPress={() => {
-                  //   navigate(
-                  //     `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
-                  //       poDetailsData?.pofileId
-                  //     }?customerName=${
-                  //       poDetailsData?.customerName || 'N/A'
-                  //     }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
-                  //       poDetailsData?.customerId
-                  //     }&refOrderNo=${
-                  //       poDetailsData?.refOrderNumber
-                  //     }&orderNumId=${orderNumId}`
-                  //   );
-                }}
-              />
-            )}
+            {appType === APP_TYPE.SELLER_HUB &&
+              orderStatus === OrderStatusEnum.APPROVED && (
+                <CommonButton
+                  text="Upload Invoice"
+                  onPress={() => {
+                    navigate(
+                      `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
+                        poDetailsData?.pofileId
+                      }?customerName=${
+                        poDetailsData?.customerName || 'N/A'
+                      }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
+                        poDetailsData?.customerId
+                      }&refOrderNo=${
+                        poDetailsData?.refOrderNumber
+                      }&orderNumId=${orderNumId}`
+                    );
+                  }}
+                />
+              )}
           </div>
         </div>
       )}
@@ -301,6 +417,34 @@ export const OrderDetailsScreenContent: React.FC<
         orderSummary={orderLineDiscountData}
         orderLevelDiscount={poDetailsData?.orderDiscount}
         isOrderSummary={showOrderSummary}
+      />
+      <OrderDetailsModalGroup
+        discount={{
+          open: showDiscountModal,
+          onClose: () => setShowDiscountModal(false),
+          onApply: onApplyDiscount,
+          data: lineDiscountData as OrderDataLine,
+          orderDiscountType: orderDiscountType as OrderDiscountLevel,
+          orderSummary: orderLineDiscountData,
+          orderLevelDiscount: poDetailsData?.orderDiscount,
+          isOrderSummary: showOrderSummary,
+        }}
+        replaceProduct={{
+          open: openReplaceProductDrawer,
+          onClose: () => setOpenReplaceProductDrawer(false),
+        }}
+        pricelist={{
+          open: openPricelistDrawer,
+          onClose: () => setOpenPriceListDrawer(false),
+          onSelectPricelist: onSelectPricelist,
+          selectedPriceList: selectedPricelist,
+        }}
+        uom={{
+          open: uomModalState.open,
+          onClose: closeUomModal,
+          onUomChange: onChangeUom,
+          currentLine: uomModalState.line,
+        }}
       />
     </>
   );

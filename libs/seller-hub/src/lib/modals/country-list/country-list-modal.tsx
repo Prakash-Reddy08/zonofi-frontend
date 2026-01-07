@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import Box from '@mui/system/Box';
 import TextField from '@mui/material/TextField';
-import { SVGS } from '@zonofi/seller-hub/assets';
+import { SVGS } from '../../assets';
 import { COUNTRIES_DATA, CountryObject } from '@zonofi/i18n';
-import { Divider } from '@zonofi/seller-hub/components';
-import { TouchableOpacity } from '@zonofi/seller-hub/common';
+import { Divider } from '../../components';
+import { TouchableOpacity } from '../../common';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import './country-list-modal.scss';
 

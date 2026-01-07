@@ -1,12 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import './header-steps.scss';
-
-const steps = [
-  { id: 1, label: 'Add Customer' },
-  { id: 2, label: 'Assign CFAs' },
-  { id: 3, label: 'Assign Routes' },
-  { id: 4, label: 'Beat Plans' },
-];
+import {
+  BeatPlanTypeEnum,
+  getNonPeriodicBeatPlanInfo,
+  getPeriodicBeatPlanInfo,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 enum StepType {
   current = 'current',
@@ -46,9 +45,26 @@ interface HeaderWithStepsProps {
 export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   currentStep = 0,
 }) => {
+  const nonPeriodicBeatPlanInfo = useAppSelector(getNonPeriodicBeatPlanInfo);
+  const periodicBeatPlanInfo = useAppSelector(getPeriodicBeatPlanInfo);
+
+  const beatType = nonPeriodicBeatPlanInfo?.beatType ?? periodicBeatPlanInfo;
+
+  const steps = useMemo(
+    () => [
+      { id: 1, label: 'Add Customer' },
+      { id: 2, label: 'Assign CFAs' },
+      ...(beatType === BeatPlanTypeEnum.Routes
+        ? [{ id: 3, label: 'Assign Routes' }]
+        : []),
+      { id: 4, label: 'Beat Plans' },
+    ],
+    [beatType]
+  );
+
   return (
     <div className="header-steps-container">
-      {steps.map((step) => {
+      {steps.map((step, index) => {
         const stepType =
           step.id === currentStep
             ? StepType.current
@@ -76,7 +92,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
                   color: styles.stepColor,
                 }}
               >
-                {step.id}
+                {index + 1}
               </div>
             </div>
             {step.id < steps.length && (

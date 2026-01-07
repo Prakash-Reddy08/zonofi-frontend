@@ -17,11 +17,24 @@ export const NotificationToast: React.FC = () => {
     return () => clearTimeout(timer);
   }, [showToast, onCloseToast]);
 
+  const getIcon = () => {
+    switch (notificationData.type) {
+      case 'conversation_assignment':
+        return SVGS.ConversationNotification;
+      case 'sync-failed':
+        return SVGS.SyncFailNotification;
+      case 'download':
+        return SVGS.DownloadNotification;
+      default:
+        return SVGS.ConversationNotification;
+    }
+  };
+
   if (!showToast) return null;
 
   return (
     <div className="foreground-notification" onClick={onToastClick}>
-      <img src={SVGS.ConversationNotification} alt="conversation" />
+      <img src={getIcon()} alt="notification-type" className="icon" />
       <div className="notification-content">
         <div className="title font-semibold">{notificationData.title}</div>
         <div className="body font-regular">{notificationData.body}</div>

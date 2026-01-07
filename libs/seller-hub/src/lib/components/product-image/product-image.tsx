@@ -52,9 +52,9 @@ export const ProductImage: React.FC<ProductImageProps> = ({
       src={isLoading ? SVGS.DefaultProduct : imageSrc}
       className="product_item_default_img"
       alt="Product"
-      width={48}
+      width={Number(size) ?? 48}
       style={{ ...(filter ? { filter } : {}) }}
-      height={48}
+      height={size ? 'auto' : 48}
       onError={(e) => {
         console.warn(`Image failed to load: ${imageSrc}`);
         e.currentTarget.onerror = null;

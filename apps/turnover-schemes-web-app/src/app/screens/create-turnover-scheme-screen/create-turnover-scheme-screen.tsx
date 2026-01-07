@@ -1,0 +1,1028 @@
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Hoverable, SHARED_SVGS } from '@zonofi/shared';
+import {
+  DualButton,
+  GetString,
+  ZoDatePicker,
+  ZoInputText,
+} from '@zonofi/zo-components';
+import { SchemeRulesSection } from './components/scheme-rules-section';
+import { SchemeSlabsSection } from './components/scheme-slabs-section';
+import { SchemeAttachmentsSection } from './components/scheme-attachments-section';
+import './create-turnover-scheme-screen.scss';
+import dayjs from 'dayjs';
+import {
+  useCreateTurnoverSchemeMutation,
+  useUpdateTurnoverSchemeMutation,
+  useLazyGetTurnoverSchemeByIdQuery,
+} from '@zonofi/graph-ql-store';
+import {
+  useAppSelector,
+  getWorkspaceId,
+  dispatch,
+  updateActionToastData,
+  updateActionToastDataVisibility,
+  getActionToastData,
+  MultiToastType,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
+import { MultiToast } from '@zonofi/seller-design-system';
+
+export const CreateTurnoverSchemeScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const actionToastData = useAppSelector(getActionToastData);
+
+  // Edit and clone mode detection
+  const editSchemeId = searchParams.get('edit');
+  const cloneSchemeId = searchParams.get('clone');
+  const isEditMode = !!editSchemeId;
+  const isCloneMode = !!cloneSchemeId;
+  const schemeIdToLoad = editSchemeId || cloneSchemeId;
+
+  const [schemeData, setSchemeData] = useState({
+    schemeName: '',
+    schemeCode: '',
+    description: '',
+    fromDate: '',
+    toDate: '',
+    sortOrder: '',
+  });
+  const [showJsonView, setShowJsonView] = useState(false);
+  const [jsonPayload, setJsonPayload] = useState<any>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
+
+  // Initial data for child components (used in edit mode)
+  const [initialRulesData, setInitialRulesData] = useState<any>(null);
+  const [initialSlabsData, setInitialSlabsData] = useState<any[]>([]);
+
+  // State to force re-render when child components change
+  const [childComponentsVersion, setChildComponentsVersion] = useState(0);
+
+  // Refs for child components
+  const rulesRef = useRef<{ getRulesState: () => any }>(null);
+  const slabsRef = useRef<{ getSlabs: () => any[] }>(null);
+  const attachmentsRef = useRef<{
+    getAttachments: () => any[];
+    uploadAttachments: (entityId: string) => Promise<string[]>;
+  }>(null);
+
+  // GraphQL mutation hooks
+  const [createTurnoverScheme, { isLoading: isCreating }] =
+    useCreateTurnoverSchemeMutation();
+  const [updateTurnoverScheme, { isLoading: isUpdating }] =
+    useUpdateTurnoverSchemeMutation();
+  const [
+    fetchSchemeById,
+    { data: schemeDetails, isLoading: isFetchingScheme },
+  ] = useLazyGetTurnoverSchemeByIdQuery();
+  const [getProductsList] = useGetProductsListMutation();
+
+  const isLoading = isCreating || isUpdating;
+
+  // Fetch scheme details when in edit or clone mode
+  useEffect(() => {
+    if ((isEditMode || isCloneMode) && schemeIdToLoad && workspaceId) {
+      fetchSchemeById({
+        sellerWorkspaceId: workspaceId,
+        schemeId: schemeIdToLoad,
+      });
+    }
+  }, [isEditMode, isCloneMode, schemeIdToLoad, workspaceId, fetchSchemeById]);
+
+  // Populate form with fetched scheme data
+  useEffect(() => {
+    if (schemeDetails && (isEditMode || isCloneMode) && !isDataLoaded) {
+      // Set basic scheme data
+      // For clone mode, append " (Copy)" to the name and generate a new code
+      const schemeName = isCloneMode
+        ? `${schemeDetails.name || ''} (Copy)`
+        : schemeDetails.name || '';
+      const schemeCode = isCloneMode
+        ? `${schemeDetails.code || ''}_COPY_${Date.now()}`
+        : schemeDetails.code || '';
+
+      setSchemeData({
+        schemeName,
+        schemeCode,
+        description: schemeDetails.description || '',
+        fromDate: schemeDetails.start_date
+          ? dayjs(schemeDetails.start_date).format('YYYY-MM-DD')
+          : '',
+        toDate: schemeDetails.end_date
+          ? dayjs(schemeDetails.end_date).format('YYYY-MM-DD')
+          : '',
+        sortOrder: schemeDetails.sort_order?.toString() || '',
+      });
+
+      // Set initial rules data from scheme_rule
+      if (schemeDetails.scheme_rule) {
+        setInitialRulesData(schemeDetails.scheme_rule);
+      }
+
+      // Set initial slabs data
+      if (
+        schemeDetails.turnover_scheme_slabs &&
+        schemeDetails.turnover_scheme_slabs.length > 0
+      ) {
+        const formattedSlabs = schemeDetails.turnover_scheme_slabs.map(
+          (slab, index) => ({
+            id: slab.id || String(index + 1),
+            amount: slab.value?.toString() || '',
+            reward: slab.reward?.toString() || '',
+            rewardType: '',
+            isRewardDropdownOpen: false,
+          })
+        );
+        setInitialSlabsData(formattedSlabs);
+      }
+
+      setIsDataLoaded(true);
+    }
+  }, [schemeDetails, isEditMode, isDataLoaded]);
+
+  // Callback to notify parent when child components change
+  const handleChildComponentChange = useCallback(() => {
+    setChildComponentsVersion((prev) => prev + 1);
+  }, []);
+
+  const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
+    return (
+      <img
+        alt="icon"
+        src={src}
+        width={size || '20px'}
+        height={size || '20px'}
+        style={{ marginLeft: marginLeft || '8px', cursor: 'pointer' }}
+      />
+    );
+  };
+
+  const handleClose = () => {
+    navigate(-1);
+  };
+
+  const handleCancel = () => {
+    navigate(-1);
+  };
+
+  // Check if form is valid
+  const isFormValid = () => {
+    console.log('=== isFormValid Debug Start ===');
+
+    // Check basic fields
+    console.log('1. Basic Fields Check:');
+    console.log(
+      '  - schemeName:',
+      schemeData.schemeName,
+      '| Valid:',
+      !!schemeData.schemeName
+    );
+    console.log(
+      '  - schemeCode:',
+      schemeData.schemeCode,
+      '| Valid:',
+      !!schemeData.schemeCode
+    );
+    console.log(
+      '  - fromDate:',
+      schemeData.fromDate,
+      '| Valid:',
+      !!schemeData.fromDate
+    );
+    console.log(
+      '  - toDate:',
+      schemeData.toDate,
+      '| Valid:',
+      !!schemeData.toDate
+    );
+
+    if (
+      !schemeData.schemeName ||
+      !schemeData.schemeCode ||
+      !schemeData.fromDate ||
+      !schemeData.toDate
+    ) {
+      console.log('❌ FAILED: Basic fields validation');
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: Basic fields validation');
+
+    // Check rules - at least one rule group with valid rules
+    console.log('2. Rules Check:');
+    const rulesState = rulesRef.current?.getRulesState();
+    console.log('  - rulesRef.current exists:', !!rulesRef.current);
+    console.log('  - rulesState:', rulesState);
+    console.log('  - ruleGroups:', rulesState?.ruleGroups);
+    console.log('  - ruleGroups length:', rulesState?.ruleGroups?.length);
+
+    if (
+      !rulesState ||
+      !rulesState.ruleGroups ||
+      rulesState.ruleGroups.length === 0
+    ) {
+      console.log('❌ FAILED: Rules state validation - no rule groups found');
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: Rules state has rule groups');
+
+    // Check if all rule groups have at least one valid rule
+    console.log('3. Rule Groups Validation:');
+    const hasValidRules = rulesState.ruleGroups.every(
+      (group: any, groupIndex: number) => {
+        console.log(`  - Group ${groupIndex}:`, {
+          name: group.name,
+          rulesCount: group.rules?.length,
+          rules: group.rules,
+        });
+
+        if (group.rules.length === 0) {
+          console.log(`    ❌ Group ${groupIndex} has no rules`);
+          return false;
+        }
+
+        const groupValid = group.rules.every((rule: any, ruleIndex: number) => {
+          console.log(`    - Rule ${ruleIndex}:`, {
+            ruleType: rule.ruleType,
+            selectedCategories: rule.selectedCategories,
+            selectedSegments: rule.selectedSegments,
+            selectedProducts: rule.selectedProducts,
+            repeatFrequency: rule.repeatFrequency,
+          });
+
+          let ruleValid = false;
+          if (rule.ruleType === 'Categories') {
+            ruleValid =
+              rule.selectedCategories && rule.selectedCategories.length > 0;
+            console.log(`      Categories rule valid:`, ruleValid);
+          } else if (rule.ruleType === 'Customer Segments') {
+            ruleValid =
+              rule.selectedSegments && rule.selectedSegments.length > 0;
+            console.log(`      Segments rule valid:`, ruleValid);
+          } else if (rule.ruleType === 'Product/SKU') {
+            ruleValid =
+              rule.selectedProducts && rule.selectedProducts.length > 0;
+            console.log(`      Products rule valid:`, ruleValid);
+          } else if (rule.ruleType === 'Repeat Frequency') {
+            ruleValid =
+              rule.repeatFrequency &&
+              String(rule.repeatFrequency).trim() !== '' &&
+              !isNaN(Number(rule.repeatFrequency)) &&
+              Number(rule.repeatFrequency) > 0;
+            console.log(`      Repeat Frequency rule valid:`, ruleValid);
+          } else {
+            console.log(`      Unknown rule type:`, rule.ruleType);
+          }
+
+          return ruleValid;
+        });
+
+        console.log(`    Group ${groupIndex} valid:`, groupValid);
+        return groupValid;
+      }
+    );
+
+    console.log('  - hasValidRules:', hasValidRules);
+    if (!hasValidRules) {
+      console.log('❌ FAILED: Rule groups validation');
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: Rule groups validation');
+
+    // Check slabs - at least one slab with amount and reward
+    console.log('4. Slabs Check:');
+    const slabs = slabsRef.current?.getSlabs() || [];
+    console.log('  - slabsRef.current exists:', !!slabsRef.current);
+    console.log('  - slabs:', slabs);
+    console.log('  - slabs length:', slabs.length);
+
+    if (slabs.length === 0) {
+      console.log('❌ FAILED: No slabs found');
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: Slabs exist');
+
+    console.log('5. Slabs Validation:');
+    // Every slab must be valid (have both amount and reward)
+    // If any slab exists, it must be complete
+    const allSlabsValid = slabs.every((slab: any, index: number) => {
+      const amountValid = slab.amount && slab.amount.trim() !== '';
+      const rewardValid = slab.reward && slab.reward.trim() !== '';
+      const slabValid = amountValid && rewardValid;
+
+      console.log(`  - Slab ${index}:`, {
+        amount: slab.amount,
+        amountValid,
+        reward: slab.reward,
+        rewardValid,
+        slabValid,
+      });
+
+      return slabValid;
+    });
+
+    console.log('  - allSlabsValid:', allSlabsValid);
+    if (!allSlabsValid) {
+      console.log(
+        '❌ FAILED: Not all slabs are valid - every slab must have both amount and reward'
+      );
+      console.log('=== isFormValid Debug End ===');
+      return false;
+    }
+    console.log('✅ PASSED: All slabs validation - every slab is complete');
+
+    console.log('✅✅✅ FORM IS VALID ✅✅✅');
+    console.log('=== isFormValid Debug End ===');
+    return true;
+  };
+
+  const handleSave = async () => {
+    // Clear any previous error
+    setErrorMessage(null);
+
+    // Collect all form data
+    const rulesState = rulesRef.current?.getRulesState();
+    const slabs = slabsRef.current?.getSlabs() || [];
+    const attachments = attachmentsRef.current?.getAttachments() || [];
+
+    // Build the scheme_rule in JSON Rules Engine format
+    // Convert rules to the format: { "any": [...] } or { "all": [...] }
+    const buildSchemeRule = async () => {
+      if (!rulesState?.ruleGroups || rulesState.ruleGroups.length === 0) {
+        return { any: [] };
+      }
+
+      // Flatten all rules from all groups into a single array
+      const allRules: any[] = [];
+
+      // selectedProducts now contains product IDs directly (not variant IDs)
+      // No conversion needed!
+
+      rulesState.ruleGroups.forEach((group: any) => {
+        group.rules.forEach((rule: any) => {
+          if (
+            rule.ruleType === 'Categories' &&
+            rule.selectedCategories?.length > 0
+          ) {
+            allRules.push({
+              fact: 'categories',
+              operator: 'in',
+              value: rule.selectedCategories.map((id: any) => String(id)),
+            });
+          } else if (
+            rule.ruleType === 'Customer Segments' &&
+            rule.selectedSegments?.length > 0
+          ) {
+            allRules.push({
+              fact: 'customerSegmentIds',
+              operator: 'in',
+              value: rule.selectedSegments.map((id: any) => String(id)),
+            });
+          } else if (
+            rule.ruleType === 'Product/SKU' &&
+            rule.selectedProducts?.length > 0
+          ) {
+            // selectedProducts now contains product IDs directly (not variant IDs)
+            const productIds = rule.selectedProducts.map((id: any) =>
+              String(id)
+            );
+
+            if (productIds.length > 0) {
+              allRules.push({
+                fact: 'productId',
+                operator: 'in',
+                value: productIds,
+              });
+            }
+          } else if (
+            rule.ruleType === 'Repeat Frequency' &&
+            rule.repeatFrequency
+          ) {
+            allRules.push({
+              fact: 'repeatFrequency',
+              operator: 'lessThan',
+              value: String(rule.repeatFrequency),
+            });
+          }
+        });
+      });
+
+      // Determine the operator: use first group's operator or default to 'any' (OR)
+      const groupOperator =
+        rulesState.groupOperators?.[0] ||
+        rulesState.ruleGroups[0]?.groupOperator ||
+        'OR';
+      const operatorKey = groupOperator === 'AND' ? 'all' : 'any';
+
+      return { [operatorKey]: allRules };
+    };
+
+    const schemeRule = await buildSchemeRule();
+
+    // Format dates to YYYY-MM-DD
+    const formatDate = (date: string) => {
+      if (!date) return undefined;
+      return dayjs(date).format('YYYY-MM-DD');
+    };
+
+    // Build slabs for the API in Hasura nested insert format
+    // Use Number() to convert string to number without any multiplication/division
+    const formattedSlabs = slabs
+      .filter((slab: any) => slab.amount && (slab.reward || slab.rewardType))
+      .map((slab: any) => {
+        // Remove any commas from the amount string and convert to number
+        const cleanAmount = String(slab.amount).replace(/,/g, '');
+        const numericValue = Number(cleanAmount);
+        console.log('Slab value conversion:', {
+          original: slab.amount,
+          cleaned: cleanAmount,
+          numeric: numericValue,
+        });
+        return {
+          value: numericValue || 0,
+          reward: slab.reward || '',
+        };
+      });
+
+    // Build the payload for API (for debugging view)
+    const payload = {
+      code: schemeData.schemeCode,
+      name: schemeData.schemeName,
+      description: schemeData.description,
+      start_date: formatDate(schemeData.fromDate),
+      end_date: formatDate(schemeData.toDate),
+      sort_order: schemeData.sortOrder
+        ? parseInt(schemeData.sortOrder, 10)
+        : undefined,
+      workspace_id: workspaceId,
+      scheme_rule: schemeRule,
+      turnover_scheme_slabs: { data: formattedSlabs },
+      attachments: attachments.map((attachment: any) => ({
+        fileName: attachment.name,
+        fileType: attachment.type,
+      })),
+    };
+
+    // Set for JSON view (optional - for debugging)
+    setJsonPayload(payload);
+
+    // Call the GraphQL API
+    const actionText = isEditMode
+      ? 'Updating'
+      : isCloneMode
+        ? 'Cloning'
+        : 'Creating';
+    console.log(`🚀 ${actionText} turnover scheme with payload:`, payload);
+
+    try {
+      if (isEditMode && editSchemeId && !isCloneMode) {
+        // Update existing scheme
+        const updateResponse = await updateTurnoverScheme({
+          sellerWorkspaceId: workspaceId,
+          input: {
+            id: editSchemeId,
+            code: schemeData.schemeCode,
+            name: schemeData.schemeName,
+            description: schemeData.description || undefined,
+            start_date: formatDate(schemeData.fromDate) || '',
+            end_date: formatDate(schemeData.toDate),
+            scheme_rule: schemeRule,
+            turnover_scheme_slabs: { data: formattedSlabs },
+            sort_order: schemeData.sortOrder
+              ? parseInt(schemeData.sortOrder, 10)
+              : undefined,
+          },
+        }).unwrap();
+
+        // Upload attachments after scheme update
+        const updatedSchemeId =
+          updateResponse?.update_turnover_scheme_by_pk?.id ||
+          updateResponse?.update_turnover_scheme?.returning?.[0]?.id ||
+          editSchemeId;
+        if (
+          updatedSchemeId &&
+          attachments.length > 0 &&
+          attachmentsRef.current?.uploadAttachments
+        ) {
+          const documentUrls =
+            await attachmentsRef.current.uploadAttachments(updatedSchemeId);
+
+          // Update scheme with fileName(s) in fileName column
+          if (documentUrls.length > 0) {
+            // Extract filenames from URLs and join with comma if multiple
+            const fileNames = documentUrls.map((url) => {
+              // Extract filename from URL (last part after /)
+              const parts = url.split('/');
+              return parts[parts.length - 1] || url;
+            });
+            const fileName = fileNames.join(',');
+            await updateTurnoverScheme({
+              sellerWorkspaceId: workspaceId,
+              input: {
+                id: updatedSchemeId,
+                fileName: fileName,
+              } as any, // Type assertion needed until TypeScript types refresh
+            }).unwrap();
+            console.log(
+              '✅ Updated scheme with fileName(s) in fileName column'
+            );
+          }
+        }
+
+        console.log('✅ Scheme updated successfully!');
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Success',
+            description: 'Scheme updated successfully',
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      } else {
+        // Create new scheme
+        const createResponse = await createTurnoverScheme({
+          sellerWorkspaceId: workspaceId,
+          input: {
+            code: schemeData.schemeCode,
+            name: schemeData.schemeName,
+            description: schemeData.description || undefined,
+            start_date: formatDate(schemeData.fromDate) || '',
+            end_date: formatDate(schemeData.toDate),
+            workspace_id: workspaceId,
+            scheme_rule: schemeRule,
+            turnover_scheme_slabs: { data: formattedSlabs },
+            sort_order: schemeData.sortOrder
+              ? parseInt(schemeData.sortOrder, 10)
+              : undefined,
+          },
+        }).unwrap();
+
+        // Upload attachments after scheme creation
+        const schemeId =
+          createResponse?.insert_turnover_scheme?.returning?.[0]?.id;
+        if (
+          schemeId &&
+          attachments.length > 0 &&
+          attachmentsRef.current?.uploadAttachments
+        ) {
+          const documentUrls =
+            await attachmentsRef.current.uploadAttachments(schemeId);
+
+          // Update scheme with fileName(s) in fileName column
+          if (documentUrls.length > 0) {
+            // Extract filenames from URLs and join with comma if multiple
+            const fileNames = documentUrls.map((url) => {
+              // Extract filename from URL (last part after /)
+              const parts = url.split('/');
+              return parts[parts.length - 1] || url;
+            });
+            const fileName = fileNames.join(',');
+            await updateTurnoverScheme({
+              sellerWorkspaceId: workspaceId,
+              input: {
+                id: schemeId,
+                fileName: fileName,
+              } as any, // Type assertion needed until TypeScript types refresh
+            }).unwrap();
+            console.log(
+              '✅ Updated scheme with fileName(s) in fileName column'
+            );
+          }
+        }
+
+        console.log('✅ Scheme created successfully!');
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: 'Success',
+            description: 'Scheme created successfully',
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }
+
+      // Auto-hide toast after 3 seconds
+      setTimeout(() => {
+        dispatch(
+          updateActionToastData({
+            visibility: false,
+            title: '',
+            description: '',
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }, 3000);
+
+      // Navigate back
+      navigate(-1);
+    } catch (err: any) {
+      const errorAction = isEditMode
+        ? 'update'
+        : isCloneMode
+          ? 'clone'
+          : 'create';
+      console.error(`❌ Failed to ${errorAction} scheme:`, err);
+      // Extract error message
+      const message =
+        err?.data?.message ||
+        err?.message ||
+        err?.error ||
+        `Failed to ${errorAction} scheme. Please try again.`;
+      setErrorMessage(message);
+      // Show error toast
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: message,
+          type: MultiToastType.ERROR,
+        })
+      );
+      // Auto-hide toast after 3 seconds
+      setTimeout(() => {
+        dispatch(
+          updateActionToastData({
+            visibility: false,
+            title: '',
+            description: '',
+            type: MultiToastType.ERROR,
+          })
+        );
+      }, 3000);
+    }
+  };
+
+  const handleChange = (key: string, value: string) => {
+    setSchemeData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  return (
+    <div className="create-turnover-scheme-screen">
+      {/* Header */}
+      <div className="create-turnover-scheme-header">
+        <div className="create-turnover-scheme-header-left">
+          <Hoverable>
+            {(isHovered) => (
+              <div
+                className="create-turnover-scheme-header-back-btn"
+                style={{
+                  backgroundColor: isHovered ? '#ebf6fd' : 'transparent',
+                }}
+                onClick={handleClose}
+              >
+                <img
+                  src={SHARED_SVGS.LeftArrowIcon}
+                  alt="back"
+                  style={{ width: 20, height: 20 }}
+                />
+              </div>
+            )}
+          </Hoverable>
+          <GetString
+            text={
+              isEditMode
+                ? 'Edit Scheme'
+                : isCloneMode
+                  ? 'Clone Scheme'
+                  : 'Create Scheme'
+            }
+            fontSize="16px"
+            fontStyle="semibold"
+          />
+        </div>
+        <div className="create-turnover-scheme-header-right">
+          <DualButton
+            secondary={{
+              text: isLoading ? 'Saving...' : 'Save',
+              onClick: handleSave,
+              styles: {
+                padding: '12px 32px',
+                width: 194,
+                backgroundColor: isLoading ? '#87CEEB' : '#32A7E8',
+                color: '#fff',
+              },
+              font: 'semibold',
+              borderRadius: '4px',
+              disabled: !isFormValid() || isLoading,
+            }}
+            primary={{
+              text: 'Cancel',
+              onClick: handleCancel,
+              styles: {
+                padding: '12px 16px',
+                width: 194,
+                borderRadius: '4px',
+                border: '1px solid #32A7E8',
+                backgroundColor: 'transparent',
+                color: '#32A7E8',
+              },
+              font: 'semibold',
+              borderRadius: '4px',
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Error Banner */}
+      {errorMessage && (
+        <div
+          className="error-banner"
+          style={{
+            backgroundColor: '#FEE2E2',
+            border: '1px solid #EF4444',
+            borderRadius: '8px',
+            padding: '12px 16px',
+            margin: '16px 24px 0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ color: '#DC2626', fontSize: '14px' }}>❌</span>
+            <span style={{ color: '#DC2626', fontSize: '14px' }}>
+              {errorMessage}
+            </span>
+          </div>
+          <button
+            onClick={() => setErrorMessage(null)}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: '#DC2626',
+              fontSize: '18px',
+              padding: '0',
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {/* Loading State for Edit/Clone Mode */}
+      {isFetchingScheme && (isEditMode || isCloneMode) && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '40px',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          <div
+            style={{
+              width: '40px',
+              height: '40px',
+              border: '4px solid #f3f3f3',
+              borderTop: '4px solid #32A7E8',
+              borderRadius: '50%',
+              animation: 'spin 1s linear infinite',
+            }}
+          />
+          <GetString
+            text="Loading scheme details..."
+            fontSize="14px"
+            fontColor="#8C8C8C"
+          />
+          <style>
+            {`
+              @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+              }
+            `}
+          </style>
+        </div>
+      )}
+
+      {/* Content */}
+      {!isFetchingScheme && showJsonView && (
+        <div className="create-turnover-scheme-content">
+          <div className="json-view-container">
+            <div className="json-view-header">
+              <GetString
+                text="Payload JSON"
+                fontSize="16px"
+                fontStyle="semibold"
+              />
+              <GetString
+                text="Sample payload to be sent to backend"
+                fontSize="14px"
+                fontColor="#8C8C8C"
+              />
+            </div>
+            <pre className="json-view-content">
+              {JSON.stringify(jsonPayload, null, 2)}
+            </pre>
+          </div>
+        </div>
+      )}
+
+      {!isFetchingScheme && !showJsonView && (
+        <div className="create-turnover-scheme-content">
+          {/* Scheme Details Card */}
+          <div className="scheme-details-card">
+            <div className="scheme-details-card-header">
+              <GetString
+                text="Scheme Details"
+                fontSize="16px"
+                fontStyle="semibold"
+              />
+              <GetString
+                text="Enter your scheme details"
+                fontSize="14px"
+                fontColor="#8C8C8C"
+              />
+            </div>
+            <div className="scheme-details-card-form">
+              {/* Row 1: Scheme Name & Scheme Code */}
+              <div className="scheme-details-card-row">
+                <div className="form-field">
+                  <ZoInputText
+                    name="Scheme Name"
+                    title="Scheme Name"
+                    value={schemeData.schemeName}
+                    inputFieldProps={{
+                      name: 'Scheme Name',
+                      value: schemeData.schemeName,
+                      onChange: (e) =>
+                        handleChange('schemeName', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                  />
+                </div>
+                <div className="form-field">
+                  <ZoInputText
+                    name="Scheme Code"
+                    title="Scheme Code"
+                    value={schemeData.schemeCode}
+                    inputFieldProps={{
+                      name: 'Scheme Code',
+                      value: schemeData.schemeCode,
+                      onChange: (e) =>
+                        handleChange('schemeCode', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                  />
+                </div>
+              </div>
+
+              {/* Row 2: Description */}
+              <div className="scheme-details-card-row">
+                <div className="form-field form-field-full-width">
+                  <div className="description-field">
+                    <label className="description-label">Description</label>
+                    <textarea
+                      className="description-textarea"
+                      value={schemeData.description}
+                      onChange={(e) =>
+                        handleChange('description', e.target.value)
+                      }
+                      placeholder="Enter"
+                      rows={3}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 3: Scheme Validity & Sort Order */}
+              <div className="scheme-details-card-row scheme-validity-row">
+                <div className="scheme-details-card-validity">
+                  <div className="validity-label">
+                    <span>Scheme Validity</span>
+                    <span className="required-asterisk">*</span>
+                  </div>
+                  <div className="validity-dates-row">
+                    <div className="form-field">
+                      <ZoDatePicker
+                        label={'From date'}
+                        disablePast
+                        error={false}
+                        onChange={(val) => {
+                          handleChange('fromDate', val);
+                        }}
+                        isRequired={false}
+                        value={schemeData.fromDate ?? ''}
+                        placeholder="DD/MM/YYYY"
+                        endAdornment={getImageIcon(
+                          SHARED_SVGS.CalendarIcon,
+                          '0px',
+                          '15px'
+                        )}
+                        height={38}
+                        inputFieldProps={{ padding: '8px 10px' }}
+                        dateFeildStyleProps={{ padding: '8px 10px' }}
+                        hideLabelWhenValueOrOpen={true}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <ZoDatePicker
+                        label={'To date'}
+                        disablePast
+                        error={false}
+                        onChange={(val) => {
+                          handleChange('toDate', val);
+                        }}
+                        minDate={
+                          schemeData.fromDate
+                            ? dayjs(schemeData.fromDate)
+                            : undefined
+                        }
+                        height={38}
+                        isRequired={false}
+                        value={schemeData.toDate ?? ''}
+                        placeholder="DD/MM/YYYY"
+                        endAdornment={getImageIcon(
+                          SHARED_SVGS.CalendarIcon,
+                          '0px',
+                          '15px'
+                        )}
+                        inputFieldProps={{ padding: '8px 10px' }}
+                        dateFeildStyleProps={{ padding: '8px 10px' }}
+                        hideLabelWhenValueOrOpen={true}
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="form-field sort-order-field">
+                  <ZoInputText
+                    name="Sort Order"
+                    title="Sort Order"
+                    value={schemeData.sortOrder}
+                    inputFieldProps={{
+                      name: 'Sort Order',
+                      value: schemeData.sortOrder,
+                      onChange: (e) =>
+                        handleChange('sortOrder', e.target.value),
+                      type: 'number',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Scheme Rules Card */}
+          <SchemeRulesSection
+            ref={rulesRef}
+            onChange={handleChildComponentChange}
+            initialData={initialRulesData}
+          />
+
+          {/* Scheme Slabs Card */}
+          <SchemeSlabsSection
+            ref={slabsRef}
+            onChange={handleChildComponentChange}
+            initialSlabs={initialSlabsData}
+          />
+
+          {/* Scheme Attachments Card */}
+          <SchemeAttachmentsSection
+            ref={attachmentsRef as any}
+            onChange={handleChildComponentChange}
+          />
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
+    </div>
+  );
+};
+
+export default CreateTurnoverSchemeScreen;

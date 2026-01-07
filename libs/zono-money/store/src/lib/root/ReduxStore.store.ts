@@ -9,7 +9,6 @@ import { orderDataSlice } from '../order/order-slice';
 import { dateStateSlice } from '../date/date-slice';
 import { productSlice } from '../product/product-slice';
 import { paymentSlice } from '../payment/payment-slice';
-import { commonDataSlice } from '../common/common-slice';
 import { tourSlice } from '../tour/tour-slice';
 import { conversationSlice } from '../conversations/conversations-slice';
 import { fieldOpsSlice } from '../field-ops';
@@ -19,7 +18,7 @@ import { configSlice } from '../config/config.slice';
 import { offlineQueueSlice } from '../offline-queue';
 
 const persistConfig = {
-  key: `root-${process.env[getConfigValue('APP_ID')]}`,
+  key: `root-${getConfigValue('APP_ID')}`,
   storage: localAppStorage,
   whitelist: [
     'zonoAPI',

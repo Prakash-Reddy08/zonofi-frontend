@@ -7,6 +7,7 @@ import {
 export interface PersistedOfflineQueue {
   queue: PersistedTask[];
   context: OfflineExecutionContext;
+  contextByCustomer: Record<string, OfflineExecutionContext>;
 }
 
 export interface OfflineTaskMeta

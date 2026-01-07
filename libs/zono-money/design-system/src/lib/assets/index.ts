@@ -179,6 +179,12 @@ import CalenderIconNew from './svgs/calender-icon.svg';
 import CalenderIconWithNew from './svgs/calendar-white.svg';
 import FiltersIcon from './svgs/filters-icon.svg';
 import EmptyLedger from './pngs/empty-ledger.png';
+import SquareCheckboxUnchecked from './svgs/square-checkbox-unchecked.svg';
+import SquareCheckboxBlack from './svgs/square-checkbox-black.svg';
+import SquareCheckboxDisabled from './svgs/square-checkbox-disabled.svg';
+import AddIconBlue from './svgs/add-icon-blue.svg';
+import MinuxIconBlue from './svgs/minus-icon-blue.svg';
+
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -343,6 +349,11 @@ export const SVGS = {
   CalenderIconNew,
   FiltersIcon,
   CalenderIconWithNew,
+  SquareCheckboxBlack,
+  SquareCheckboxDisabled,
+  SquareCheckboxUnchecked,
+  AddIconBlue,
+  MinuxIconBlue,
 };
 
 export const PNGS = {

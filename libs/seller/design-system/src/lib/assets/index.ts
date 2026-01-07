@@ -268,6 +268,7 @@ import ExcelFile from './svgs/excel-file.svg';
 import PivotFile from './svgs/pivot-file.svg';
 import RightArrowBlack from './svgs/right-arrow.svg';
 import EmptyGuidance from './svgs/empty-guidance.svg';
+import CustomerContact from './svgs/customer-contact.svg';
 
 export const Z_SVGS = {
   RightArrowBlack,
@@ -520,6 +521,7 @@ export const Z_SVGS = {
   ExcelFile,
   PivotFile,
   EmptyGuidance,
+  CustomerContact,
 };
 
 export const Z_PNGS = {

@@ -41,6 +41,7 @@ import FeaturedPlayListOutlinedIcon from '@mui/icons-material/FeaturedPlayListOu
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { ListSurveyFormsResponseData } from '@zonofi/seller-rtk-store';
 
 // Button type enums
 enum ButtonTypeEnum {
@@ -56,6 +57,7 @@ enum ButtonURLSubTypeEnum {
   VIEW_CAMPAIGN = 'campaign_url',
   REORDER = 'reorder_url',
   CUSTOM_URL = 'custom_url',
+  SURVEY_FORM = 'form_url',
 }
 
 // Display texts for button types
@@ -85,6 +87,7 @@ const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
   [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
   [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
+  [ButtonURLSubTypeEnum.SURVEY_FORM]: 'Form URL',
 };
 
 const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
@@ -97,6 +100,7 @@ const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
     'https://mobile.zotok.ai/{{campaign_url}}',
   [ButtonURLSubTypeEnum.REORDER]: 'https://mobile.zotok.ai/{{reorder_url}}',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
+  [ButtonURLSubTypeEnum.SURVEY_FORM]: 'https://mobile.zotok.ai/{{form_url}}',
 };
 
 // Button interface
@@ -116,6 +120,7 @@ interface UIButtonType extends ButtonType {
   _metadata?: {
     urlSubType?: ButtonURLSubTypeEnum;
     isExpanded?: boolean;
+    selectedFormId?: string;
   };
 }
 
@@ -148,20 +153,20 @@ const ButtonTypeIcons: Record<ButtonTypeEnum, React.ReactElement> = {
 };
 
 // Add reverse mapping utility
-const DisplayTextToButtonURLSubTypeEnum = Object.entries(
-  ButtonURLSubTypeDisplayText
-).reduce(
-  (acc, [key, value]) => {
-    acc[value] = key as ButtonURLSubTypeEnum;
-    return acc;
-  },
-  {} as Record<string, ButtonURLSubTypeEnum>
-);
+const DisplayTextToButtonURLSubTypeEnum: Record<string, ButtonURLSubTypeEnum> =
+  Object.entries(ButtonURLSubTypeDisplayText).reduce(
+    (acc, [key, value]) => {
+      acc[value] = key as ButtonURLSubTypeEnum;
+      return acc;
+    },
+    {} as Record<string, ButtonURLSubTypeEnum>
+  );
 
 interface SortableItemProps {
   item: UIButtonType;
   onUpdate: (id: string, updatedItem: Partial<UIButtonType>) => void;
   onDelete: (id: string) => void;
+  surveyFormList?: ListSurveyFormsResponseData[];
 }
 
 // Sortable item component
@@ -169,6 +174,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
   item,
   onUpdate,
   onDelete,
+  surveyFormList,
 }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: item.id });
@@ -176,6 +182,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
   const [customUrl, setCustomUrl] = useState<string>('');
   const [customText, setCustomText] = useState<string>('');
   const [quickReplyText, setQuickReplyText] = useState<string>('');
+  const [selectedFormId, setSelectedFormId] = useState<string>();
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -186,6 +193,9 @@ const SortableItem: React.FC<SortableItemProps> = ({
   const isURLType = item.type === ButtonTypeEnum.URL;
   const isCustomURL =
     isURLType && item._metadata?.urlSubType === ButtonURLSubTypeEnum.CUSTOM_URL;
+  const isFormURL =
+    isURLType &&
+    item._metadata?.urlSubType === ButtonURLSubTypeEnum.SURVEY_FORM;
 
   const toggleExpand = () => {
     onUpdate(item.id, {
@@ -237,7 +247,9 @@ const SortableItem: React.FC<SortableItemProps> = ({
     event: SelectChangeEvent<ButtonURLSubTypeEnum>
   ) => {
     const newSubType = event.target.value as ButtonURLSubTypeEnum;
+    console.log('newSubType : ', newSubType);
     onUpdate(item.id, {
+      ...item,
       text: ButtonURLSubTypeDisplayText[newSubType],
       url:
         newSubType === ButtonURLSubTypeEnum.CUSTOM_URL
@@ -246,6 +258,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
       _metadata: {
         ...item._metadata,
         urlSubType: newSubType,
+        selectedFormId: undefined,
       },
     });
   };
@@ -260,7 +273,20 @@ const SortableItem: React.FC<SortableItemProps> = ({
     setCustomText(event.target.value);
     setQuickReplyText(event.target.value);
     onUpdate(item.id, {
+      ...item,
       text: event.target.value,
+    });
+  };
+
+  const handleFormUrlFormIdChange = (event: SelectChangeEvent<string>) => {
+    setSelectedFormId(event.target.value);
+    onUpdate(item.id, {
+      ...item,
+      _metadata: {
+        ...item._metadata,
+        selectedFormId: event.target.value,
+      },
+      example: [`{{form/${event.target.value}}}`],
     });
   };
 
@@ -269,8 +295,6 @@ const SortableItem: React.FC<SortableItemProps> = ({
     { label: 'FLOW', value: ButtonTypeEnum.FLOW },
     { label: 'QUICk_REPLY', value: ButtonTypeEnum.QUICK_REPLY },
   ];
-
-  console.log('UIItem : ', item);
 
   return (
     <div
@@ -470,10 +494,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
                   }}
                 >
                   <Select
-                    value={
-                      DisplayTextToButtonURLSubTypeEnum[item?.text] ||
-                      ButtonURLSubTypeEnum.CUSTOM_URL
-                    }
+                    value={item?._metadata?.urlSubType}
                     onChange={handleSubTypeChange}
                     IconComponent={() => {
                       return (
@@ -555,7 +576,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
                   </Select>
                 </FormControl>
 
-                {isCustomURL && (
+                {(isCustomURL || isFormURL) && (
                   <TextField
                     fullWidth
                     size="small"
@@ -611,6 +632,102 @@ const SortableItem: React.FC<SortableItemProps> = ({
                       },
                     }}
                   />
+                )}
+
+                {isFormURL && (
+                  <FormControl
+                    fullWidth
+                    size="small"
+                    sx={{
+                      '& .MuiInputBase-root': {
+                        paddingRight: '12px',
+                        boxSizing: 'border-box',
+                        border: '1px solid #D9D9D9',
+                      },
+                    }}
+                  >
+                    <Select
+                      value={item?._metadata?.selectedFormId}
+                      onChange={handleFormUrlFormIdChange}
+                      variant="standard"
+                      disableUnderline
+                      placeholder="Select your form from the list"
+                      IconComponent={() => {
+                        return (
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <SHARED_SVGS.DownArrowComp width={16} height={16} />
+                          </div>
+                        );
+                      }}
+                      sx={{
+                        '& .MuiSelect-select': {
+                          display: 'flex',
+                          gap: '6px',
+                          width: '100%',
+                          padding: '10px 12px',
+                          boxSizing: 'border-box',
+                          borderRadius: '6px',
+                          alignItems: 'center',
+                        },
+                        '& .MuiListItemIcon-root': {
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          alignSelf: 'center',
+                        },
+                        '& .MuiPaper-root .MuiList-root': {
+                          paddingBlock: '8px',
+                          borderRadius: '6px',
+                        },
+                      }}
+                    >
+                      {surveyFormList?.map((form) => (
+                        <MenuItem
+                          key={form?.id}
+                          disabled={form?.id === selectedFormId}
+                          value={form?.id}
+                          sx={{
+                            display: 'flex',
+                            gap: '12px',
+                            alignItems: 'center',
+                            padding: '8px 16px',
+                            boxSizing: 'border-box',
+                            '&:hover': {
+                              background: '#EBF6FD',
+                            },
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '8px',
+                            }}
+                            className="primary-font-regular"
+                          >
+                            <span
+                              className="primary-font-regular"
+                              style={{
+                                fontSize: '14px',
+                                lineHeight: '20px',
+                                color: '#000000',
+                              }}
+                            >
+                              {form?.title}
+                            </span>
+                          </div>
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
                 )}
 
                 <TextField
@@ -821,12 +938,14 @@ interface UIButtonType extends Omit<ButtonType, 'id'> {
 interface DraggableButtonListProps {
   items: ButtonType[];
   setItems: (items: ButtonType[]) => void;
+  surveyFormList?: ListSurveyFormsResponseData[];
 }
 
 // Main component
 export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
   items,
   setItems,
+  surveyFormList = [],
 }) => {
   // Configure sensors for drag detection
   const sensors = useSensors(
@@ -1067,6 +1186,7 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                     item={item}
                     onUpdate={handleUpdateItem}
                     onDelete={handleDeleteItem}
+                    surveyFormList={surveyFormList}
                   />
                   {idx < uiItems?.length - 1 && (
                     <div

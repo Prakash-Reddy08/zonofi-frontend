@@ -42,7 +42,10 @@ export const useCatalogDownlaodForCustomer = () => {
     customerId: string,
     promiseList: Promise<void>[] = []
   ) => {
-    if (totalCount && endRecord && totalCount === endRecord) {
+    if (
+      (totalCount && endRecord && totalCount === endRecord) ||
+      totalCount === 0
+    ) {
       dispatch(updateCatalogDownloadStatus({ customerId, status: true }));
       return;
     }
@@ -130,7 +133,7 @@ export const useCatalogDownlaodForCustomer = () => {
           displayNotification({
             title: 'Downloading : Product Catalog',
             body:
-              `Catalog for  ${customerIds && customerIds?.length > 0 ? 'all' : ''}` +
+              `Catalog for ${customerIds && customerIds?.length > 0 ? 'all ' : ''}` +
               totalCustomers +
               ' customers are downloading in the background',
           });

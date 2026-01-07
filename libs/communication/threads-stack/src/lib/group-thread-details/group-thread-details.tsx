@@ -20,11 +20,14 @@ import {
   updateOpenDrawer,
   updateTeamMemberDrawer,
   GroupTypeEnum,
+  updateEditCustomersContact,
 } from '@zonofi/seller-rtk-store';
 import { UserType } from './hooks';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { CustomerSelectionDropdown, SubtypeClassification } from './components';
 import { ThreadSummary } from '../thread-summary/thread-summary';
+import { PhoneNumber } from 'libphonenumber-js/mobile';
+import { CustomerContactDrawer } from 'libs/seller/design-system/src/lib/customer-contact-drawer/customer-contact-drawer';
 
 interface GroupThreadDetailsProps {
   onAddCustomer?: (
@@ -94,7 +97,9 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     description,
     groupName,
     nonPlatformMembers,
+    contacts,
     onRemoveCustomerFromGroup,
+    onDeleteContact,
     onUpdateChannelSubtype,
     profilePic,
     selectedCustomer,
@@ -111,6 +116,8 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
     subTypeLabels,
     subTypeError,
     existenChannelSubType,
+    openCustomerContactDrawer,
+    setOpenCustomerContactDrawer,
   } = useGroupThreadDetails({
     selectedTab,
     setOpenTabContent,
@@ -167,6 +174,28 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
       showFor: ['nonPlatform'],
     },
     {
+      id: 'add-as-customer-contact',
+      title: 'Add as Customer Contact',
+      icon: SHARED_SVGS.AddCustomerIcon,
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        (dispatch(
+          updateEditCustomersContact({
+            id: id ?? '',
+            mobile: phoneNumber ?? '',
+            email: '',
+            displayName: displayName ?? '',
+            profileName: '',
+            communicationPreferences: [],
+          })
+        ),
+          setOpenCustomerContactDrawer({
+            isOpen: true,
+            status: 'edit',
+          }));
+      },
+      showFor: ['nonPlatform'],
+    },
+    {
       id: 'add-as-team-member',
       title: 'Add as team member',
       icon: SHARED_SVGS.AddCircleBlackIcon,
@@ -181,6 +210,22 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         openSalesTeamMemberDrawer?.(displayName ?? '', phoneNumber ?? '');
       },
       showFor: ['nonPlatform'],
+    },
+    {
+      id: 'remove-contact-group',
+      title: 'Remove from group',
+      titleColor: '#DD360C',
+      icon: SHARED_SVGS.CircleMinusRedIcon,
+      onClick: (id?: string, displayName?: string, phoneNumber?: string) => {
+        setTagCustomerWarningData?.({
+          open: true,
+          content: `Are you sure you want to remove ${displayName} from this group?`,
+          onConfirm: () => {
+            onDeleteContact(id);
+          },
+        });
+      },
+      showFor: ['contact'],
     },
     {
       id: 'remove-from-group',
@@ -210,6 +255,17 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         avatar: c.avatar || '',
         name: c.companyName || c.name || '',
         phone: c.phoneNumber || '',
+      }),
+    },
+    {
+      type: 'contact',
+      items: contacts,
+      getUserType: () => 'contact' as const,
+      mapProps: (c: any) => ({
+        id: c.id || '',
+        avatar: c.avatar || '',
+        name: c.displayName || c.profileName || '',
+        phone: c.mobile || '',
       }),
     },
     {
@@ -598,6 +654,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                 { id: 'all', label: 'All' },
                 { id: 'sales', label: 'Sales' },
                 { id: 'customer', label: 'Customers' },
+                { id: 'contact', label: 'Contact' },
                 { id: 'guest', label: 'Guest' },
                 { id: 'cfa', label: 'CFA' },
                 { id: 'member', label: 'Member' },
@@ -659,7 +716,7 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
 
                     const visibleOptions = MEMBER_MENU_OPTIONS.filter(
                       (opt) =>
-                        opt.showFor.includes(section.type) &&
+                        opt.showFor?.includes(section.type) &&
                         !(
                           channelSubtype === 'CUST' &&
                           opt.id === 'remove-from-group'
@@ -680,6 +737,16 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
               )}
             </div>
           </div>
+          <CustomerContactDrawer
+            module="comms"
+            open={openCustomerContactDrawer}
+            onClose={() => {
+              setOpenCustomerContactDrawer({
+                isOpen: false,
+                status: 'new',
+              });
+            }}
+          />
         </div>
       )}
     </div>

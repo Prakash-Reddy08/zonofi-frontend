@@ -17,6 +17,7 @@ import {
   APP_TYPE,
   getAppState,
   getExtraDetails,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import {
   FIELD_OPS_ROUTES,
@@ -27,6 +28,7 @@ import {
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import moment from 'moment';
 import {
+  createBlobObj,
   getInvoiceStatus,
   getTextFromRange,
   handleShare,
@@ -112,6 +114,12 @@ export const useInvoiceList = ({
 
   const onInvoiceItemPress = (invoice: Invoice) => {
     dispatch(updateSelectedItemsMap(invoice));
+    dispatch(
+      updateExtraDetails({
+        customerName: invoice?.customerName,
+        customerId: invoice?.inviteId,
+      })
+    );
     if (!selectInvoice) {
       const baseRouteToNavigate =
         appState === APP_TYPE.FIELDS_OPS
@@ -199,14 +207,18 @@ export const useInvoiceList = ({
     dispatch(updateSearchKey(''));
   };
 
-  const handleShareInvoice = async (id: string) => {
-    console.log('Sharing invoice:', id);
-    const blob = await updateBlobStateAndGetInvoiceBlob(id);
+  const handleShareInvoice = async (invoiceItem: Invoice) => {
+    console.log('Sharing invoice:', invoiceItem?.id);
+    const invoiceDocUrl = invoiceItem?.docs?.[0]?.url;
+    let blob: Blob | undefined;
+    if (invoiceDocUrl) {
+      blob = await createBlobObj(invoiceDocUrl);
+    }
 
     if (blob) {
       handleShare(
         blob,
-        `invoice_${customerDetails?.customerName ? `${customerDetails.customerName}_` : ''}${id}_${Date.now().toString()}.pdf`
+        `${customerDetails?.customerName ? `${customerDetails.customerName}_invoice` : `invoice_${invoiceItem?.id}_${Date.now().toString()}`}.pdf`
       );
     } else {
       console.error('Failed to generate invoice blob');

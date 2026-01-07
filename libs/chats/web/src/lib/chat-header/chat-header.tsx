@@ -19,7 +19,7 @@ import {
   updateShortCut,
 } from '@zonofi/seller-rtk-store';
 import { IssueAvatarMap } from '../helpers';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface ChatHeaderWebProps extends ChatHeaderProps {
   rightSection: JSX.Element;
@@ -50,6 +50,9 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
   const goBack = () => {
     dispatch(updateCurrentChannel(''));
   };
+
+  const [isKeyBoardHover, setIsKeyBoardHover] = React.useState(false);
+  const [isInfoHover, setIsInfoHover] = React.useState(false);
 
   return (
     <div className="chat-header-container">
@@ -152,24 +155,38 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
           <div className="pn-header__right">
             {rightSection}
             <span
-              className="pn-header__right__button"
+              className="pn-header__right__button hoverIcon"
+              onMouseEnter={() => setIsKeyBoardHover(true)}
+              onMouseLeave={() => setIsKeyBoardHover(false)}
               onClick={() => dispatch(updateShortCut(true))}
+              style={{ marginLeft: '2px', marginRight: '2px' }}
             >
               <Tooltip title="Keyboard">
-                <ChatSVGS.ShortCutKeyWord
-                  style={{ transform: 'translateY(2px)' }}
-                  color="#ffffff"
-                  height={32}
-                  width={32}
+                <CustomSvg
+                  svg={SHARED_SVGS.KeyboardShortcutIcon}
+                  colors={{
+                    fill: isKeyBoardHover ? '#33A7E8' : '#454545',
+                  }}
+                  width={24}
+                  height={24}
                 />
               </Tooltip>
             </span>
 
-            <span onClick={onOpenDetails} className="pn-header__right__button">
+            <span
+              onClick={onOpenDetails}
+              className="pn-header__right__button hoverIcon"
+              onMouseEnter={() => setIsInfoHover(true)}
+              onMouseLeave={() => setIsInfoHover(false)}
+            >
               <Tooltip title="Info">
-                <ChatSVGS.InfoIcon
-                  style={{ transform: 'translateY(2px)' }}
-                  color={theme.text.secondary}
+                <CustomSvg
+                  svg={SHARED_SVGS.InfoNewIcon}
+                  colors={{
+                    fill: isInfoHover ? '#33A7E8' : '#454545',
+                  }}
+                  width={25}
+                  height={25}
                 />
               </Tooltip>
             </span>

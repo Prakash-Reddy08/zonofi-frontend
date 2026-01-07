@@ -21,6 +21,7 @@ const INTERNAL_SINGLETON = [
   '@zonofi/i18n',
   '@zonofi/seller-utilities',
   '@zonofi/seller-rtk-store',
+  '@zonofi/seller-graph-ql-store',
   '@zonofi/shared',
   '@zonofi/zo-components',
 ];

@@ -6,6 +6,8 @@ import {
   ListFilterKey,
   ListFiltersMap,
   SortOptionsMap,
+  TreeFilterKeys,
+  TreeInputData,
   updateFiltersByRoute,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
@@ -25,8 +27,50 @@ export const countSelectedListFilter = (
   return listFilterItems.filter((x) => x.selected).length;
 };
 
+const countSelectedTreeValue = (filters: TreeInputData[]): number => {
+  return filters.reduce((count, value) => {
+    if (!value.data?.length && value.selected) {
+      return count + 1;
+    }
+    if (value.data?.length) {
+      return count + countSelectedTreeValue(value.data);
+    }
+    return count;
+  }, 0);
+};
+
+export const countSelectedFilters = (
+  filters: FiltersPayload,
+  key: string
+): number => {
+  if (!filters) return 0;
+  if (filters.listFilter && key in filters.listFilter) {
+    const listItems = filters.listFilter[key as ListFilterKey]?.values || [];
+    return listItems.filter((x) => x.selected).length;
+  }
+  if (filters.treeFilter && key in filters.treeFilter) {
+    const tree = filters.treeFilter[key as TreeFilterKeys];
+    if (!tree?.value) return 0;
+    return countSelectedTreeValue(tree.value);
+  }
+
+  return 0;
+};
+
 export const hasAppliedFilters = (appliedFilters: AppliedFilters) => {
   return Object.values(appliedFilters).some((x) => !isEmpty(x));
+};
+
+const hasSelectedTreeValue = (filters: TreeInputData[]): boolean => {
+  return filters.some((value) => {
+    if (!value.data?.length && value.selected) {
+      return true;
+    }
+    if (value.data?.length) {
+      return hasSelectedTreeValue(value.data);
+    }
+    return false;
+  });
 };
 
 export const isAnyFilterSelected = (filters: FiltersPayload): boolean => {
@@ -42,7 +86,12 @@ export const isAnyFilterSelected = (filters: FiltersPayload): boolean => {
     (option) => option.selected
   );
 
-  return listSelected || sortSelected;
+  const treeFilter = filters?.treeFilter || {};
+  const treeSelected = Object.values(treeFilter).some((tree) =>
+    hasSelectedTreeValue(tree.value)
+  );
+
+  return listSelected || sortSelected || treeSelected;
 };
 
 export const initializeStaticFilters = (
