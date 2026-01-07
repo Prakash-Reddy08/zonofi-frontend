@@ -149,7 +149,6 @@ export const InvoiceListScreen: React.FC = () => {
                 <InvoiceActions
                   onInvoicePress={onInvoicePress}
                   onPaymentRequest={onPaymentRequest}
-                  onShareInvoice={onShareInvoice}
                 />
               ),
             },

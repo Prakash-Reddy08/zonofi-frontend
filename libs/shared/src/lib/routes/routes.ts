@@ -438,6 +438,7 @@ export const ALL_ROUTES = {
     permissions: [],
   },
   AI_AGENT_WORKFLOWS: { path: '/admin/ai-agent/workflows', permissions: [] },
+  AI_AGENT_INTENTS: { path: '/admin/ai-agent/intents', permissions: [] },
   AI_AGENT_WORKFLOWS_RESPONSES: {
     path: '/admin/ai-agent/workflows/response/:id',
     permissions: [],

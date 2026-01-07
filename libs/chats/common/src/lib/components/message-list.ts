@@ -155,9 +155,7 @@ export const useMessageListCore = ({
             : (msg.displayTimetoken ?? msg.timetoken);
           return { ...msg, displayTimetoken };
         })
-        .sort(
-          (a, b) => Number(a.displayTimetoken) - Number(b.displayTimetoken)
-        );
+        .sort((a, b) => Number(a.timetoken) - Number(b.timetoken));
 
       dispatch(
         updateMessagesByChannelId({
@@ -190,21 +188,46 @@ export const useMessageListCore = ({
   const visibleMessages = useMemo(() => {
     if (!messages.length) return [];
 
+    if (paginationEnd) return messages;
+
     return messages.filter(
-      (m) => paginationEnd || Number(m.displayTimetoken) >= lowerBoundTimetoken
+      (m) => Number(m.displayTimetoken) >= lowerBoundTimetoken
     );
-  }, [messages, lowerBoundTimetoken]);
+  }, [messages, lowerBoundTimetoken, paginationEnd]);
 
   // Grouped messages memo
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(visibleMessages);
-    return Object.entries(gMsgs)
-      .filter(([_, msgList]) =>
-        (msgList as MessageEnvelope[]).some(({ actions }) =>
-          isEmpty(Object.keys(actions?.['deleted'] || {}))
-        )
-      )
-      .flatMap(([k, v]) => [...(v as MessageEnvelope[]), k]);
+    const result: (string | MessageEnvelope)[] = [];
+
+    // day keys: NEWEST → OLDEST for column-reverse
+    const dayKeys = Object.keys(gMsgs)
+      .map(Number)
+      .sort((a, b) => b - a);
+
+    for (const dayKey of dayKeys) {
+      const messages = gMsgs[dayKey] as MessageEnvelope[];
+
+      let hasVisibleMessages = false;
+
+      // messages are stored OLDEST → NEWEST
+      // iterate backwards for DOM NEWEST → OLDEST
+      for (let i = messages.length - 1; i >= 0; i--) {
+        const msg = messages[i];
+
+        if (isEmpty(Object.keys(msg.actions?.['deleted'] || {}))) {
+          result.push(msg);
+          hasVisibleMessages = true;
+        }
+      }
+
+      // push day separator LAST in DOM
+      if (hasVisibleMessages) {
+        result.push(String(dayKey));
+      }
+    }
+
+    return result;
   }, [visibleMessages]);
 
   // Scroll handlers
@@ -255,60 +278,6 @@ export const useMessageListCore = ({
     getInternalNotes,
   ]);
 
-  // Update media URLs
-  const updateMediaUrl = useCallback(
-    async (envelope: MessageEnvelope): Promise<MessageEnvelope> => {
-      const message = envelope?.message as unknown as MessagePayload;
-
-      if (!message?.media?.length) {
-        return envelope;
-      }
-
-      const { media = [], type, data } = message;
-      const targetChannelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-        type
-      )
-        ? data?.channel
-        : envelope?.channel;
-      const targetMessageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-        type
-      )
-        ? data?.messageId
-        : message?._id;
-
-      try {
-        const updatedMedia = await Promise.all(
-          media.map(async (file) => {
-            const { path, cUrl, cntType, name, provider } = file;
-            const isImage =
-              ImageFileExtensions.includes(cntType) ||
-              cntType.includes('image');
-
-            if (provider === 'redington' || path || cUrl || !isImage) {
-              return file;
-            }
-
-            const presignedUrl = await getPresignedUrl({
-              name: name ?? '',
-              cntType,
-              messageId: targetMessageId,
-              method: 'get',
-              channelId: targetChannelId,
-            });
-
-            return { ...file, cUrl: presignedUrl };
-          })
-        );
-
-        return { ...envelope, message: { ...message, media: updatedMedia } };
-      } catch (error) {
-        console.error('Failed to update media URLs:', error);
-        return envelope;
-      }
-    },
-    [getPresignedUrl]
-  );
-
   // Fetch message history with intelligent note merging
   const fetchHistory = useCallback(async () => {
     if (fetchingMessages) return;
@@ -338,19 +307,15 @@ export const useMessageListCore = ({
           options
         )) as unknown as ProperFetchMessagesResponse;
 
-        newMessages = await Promise.all(
-          (response?.channels[channelId] || []).map(
-            (m) =>
-              // updateMediaUrl(m as MessageEnvelope)
-              m
-          ) as unknown as MessageEnvelope[]
-        );
+        newMessages = response?.channels[
+          channelId
+        ] as unknown as MessageEnvelope[];
 
         const filteredMessages = isZoey
           ? newMessages.filter((m) => m.message?.isZoey)
           : newMessages;
 
-        allMessages = [...messages, ...filteredMessages];
+        allMessages = [...filteredMessages, ...messages];
 
         // Update message pagination state
         setPaginationEnd(!response.more && newMessages.length < 25);
@@ -403,7 +368,6 @@ export const useMessageListCore = ({
     channelId,
     messages,
     pubnub,
-    updateMediaUrl,
     isZoey,
     includeInternalNotes,
     customerId,

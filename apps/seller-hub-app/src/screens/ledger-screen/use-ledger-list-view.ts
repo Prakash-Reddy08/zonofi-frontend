@@ -45,7 +45,9 @@ export const useLedgerList = () => {
   const [ledgerPdfUrl, setLedgerPdfUrl] = useState<string>('');
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [appliedStatus, setAppliedStatus] = useState<string>('all');
+  const [appliedStatus, setAppliedStatus] = useState<
+    keyof typeof TransactionTypes | 'all'
+  >('all');
 
   const handleSelect = (ranges: any) => {
     const newRange: DateRangeState = {
@@ -80,7 +82,7 @@ export const useLedgerList = () => {
           ...(appliedStatus &&
             appliedStatus?.length > 0 &&
             appliedStatus !== 'all' && {
-              filter: JSON.stringify({ transactionType: [appliedStatus] }),
+              filter: JSON.stringify({ erpTransactionType: [appliedStatus] }),
             }),
         });
     },
@@ -168,11 +170,13 @@ export const useLedgerList = () => {
       {
         items: [
           { id: 'all', value: 'All', selected: appliedStatus === 'all' },
-          ...(getLedgerListResponse?.data?.transactionTypes?.map((type) => ({
-            id: type,
-            value: TransactionTypes[type],
-            selected: appliedStatus === type,
-          })) ?? []),
+          ...(getLedgerListResponse?.data?.erpTransactionTypes?.map(
+            (ledgerFilters) => ({
+              id: ledgerFilters.type,
+              value: ledgerFilters.name ?? TransactionTypes[ledgerFilters.type],
+              selected: appliedStatus === ledgerFilters.type,
+            })
+          ) ?? []),
         ],
         onItemPress: ({ id }: { id: keyof typeof TransactionTypes | 'all' }) =>
           setAppliedStatus(id),

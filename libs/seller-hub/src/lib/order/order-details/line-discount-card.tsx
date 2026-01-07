@@ -22,9 +22,9 @@ export const LineDiscountCard: React.FC<LineDiscountCardProps> = ({
   const discountAmount = linePrice - discountedLinePrice;
 
   return (
-    <View className="order-details-discount">
+    <span className="order-details-discount">
       <img src={SVGS.DiscountIcon} />
-      <Text className="order-details-discount-v1-text font-medium">
+      <span className="order-details-discount-v1-text font-medium">
         {isPercent
           ? `${discount}% Offer Applied`
           : `${getFormattedAmount(Number(discount))} Offer Applied`}
@@ -33,17 +33,14 @@ export const LineDiscountCard: React.FC<LineDiscountCardProps> = ({
             discountAmount
           )}`}</Text>
         )}
-      </Text>
+      </span>
       {onRemove && (
-        <TouchableOpacity
-          className="order-details-discount-remove-view"
-          onPress={onRemove}
-        >
+        <span className="order-details-discount-remove-view" onClick={onRemove}>
           <Text className="order-details-discount-remove-text font-medium">
             {'Remove'}
           </Text>
-        </TouchableOpacity>
+        </span>
       )}
-    </View>
+    </span>
   );
 };

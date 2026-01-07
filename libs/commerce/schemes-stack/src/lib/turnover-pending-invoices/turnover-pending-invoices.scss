@@ -1,0 +1,96 @@
+.turnover-pending-invoices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  overflow: hidden;
+
+  &-table-card {
+    background: #ffffff;
+    border: 1px solid #e6e8ee;
+    border-radius: 12px;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-table-header {
+    padding: 0px 16px;
+    border-bottom: 1px solid #eef1f6;
+  }
+
+  &-table-wrapper {
+    flex: 1;
+    display: flex;
+    overflow: auto;
+  }
+
+  &-invoice-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &-invoice-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-color: #32a7e8;
+    }
+  }
+
+  &-submitted-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &-name-cell-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 4px;
+    line-height: 1;
+    border: 1px solid transparent;
+    max-width: 220px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &-status--warning {
+    background: #fff2cc;
+    color: #7a4d00;
+  }
+
+  &-status--info {
+    background: #ebf6fd;
+    color: #1f4c7a;
+  }
+
+  &-status--danger {
+    background: #ffe8e5;
+    color: #631805;
+  }
+}
+
+

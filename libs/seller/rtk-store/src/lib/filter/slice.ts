@@ -159,6 +159,11 @@ const initialState: FiltersState = {
     [SiftScreenEnum.SEGMENTS_SCREEN]: undefined,
     [SiftScreenEnum.GROUPS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_DETAILS_SCREEN]: undefined,
+    [SiftScreenEnum.TURNOVER_CUSTOMERS]: undefined,
+    [SiftScreenEnum.TURNOVER_SCHEMES]: undefined,
+    [SiftScreenEnum.TURNOVER_SCHEME_DETAILS]: undefined,
+    [SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS]: undefined,
+    [SiftScreenEnum.TURNOVER_PENDING_INVOICES]: undefined,
     [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
       taskStatus: [
         {

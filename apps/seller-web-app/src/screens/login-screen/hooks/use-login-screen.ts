@@ -1,4 +1,4 @@
-import { UserData } from '@zonofi/auth';
+import { UserData } from '@zonofi/auth-core';
 import {
   authenticate,
   ConfigModule,

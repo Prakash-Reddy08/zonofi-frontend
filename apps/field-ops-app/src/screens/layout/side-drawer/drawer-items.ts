@@ -62,7 +62,7 @@ export const FIELD_OPS_DRAWER_ITEMS: DrawerItems[] = [
     ],
   },
   {
-    label: 'Add/view Customers',
+    label: 'Add/View Customers',
     icon: UserIcon,
     route: FIELD_OPS_ROUTES.ADD_CUSTOMER_LIST,
   },

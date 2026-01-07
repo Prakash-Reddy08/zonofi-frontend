@@ -1,6 +1,7 @@
-@use '../conversation-utils' as *;
+@use '../_conversation-utils' as *;
 
 @include tags-styles($tag-bg, $tag-colors);
+@include lifecycle-styles($lifecycle-colors);
 
 .conversation-tags {
   .separator {

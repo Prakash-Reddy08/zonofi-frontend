@@ -1,11 +1,16 @@
+import { Dispatch, SetStateAction, useEffect } from 'react';
 import {
+  APP_TYPE,
   clearSelectedItemsMap,
   CreatePaymentTransactionRequest,
   dispatch,
   ErrorVariants,
+  getAppType,
+  getCurrentCustomer,
   getPaymentCustomerInfo,
   getSelectedItems,
   getWorkspaceId,
+  OfflineTaskType,
   PaymentDetailsMap,
   showToast,
   updateCollectPaymentSuccess,
@@ -13,13 +18,13 @@ import {
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/zono-money-store';
-import { PaymentModeType } from '../../../constants';
+import { FIELD_OPS_ROUTES, PaymentModeType } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
 import { sanitizeValue, useCustomNavigate } from '../../../helper';
-import { Dispatch, SetStateAction, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { addTaskToQueue } from '../../../queue/offline';
 
 const getPaymentModeKey = (value: string) => {
   const entry = Object.entries(PaymentModeType).find(
@@ -30,7 +35,8 @@ const getPaymentModeKey = (value: string) => {
 
 interface UseSavePaymentProps {
   paymentDetails: PaymentDetailsMap;
-  paymentId: string | undefined;
+  paymentId?: string | undefined;
+  isOfflineUpdate?: boolean;
   paymentType: string;
   uploadedMedia: FileUploadOutput[];
   setSaveLoader: Dispatch<SetStateAction<boolean>>;
@@ -38,15 +44,18 @@ interface UseSavePaymentProps {
 
 export const useSavePayment = ({
   paymentDetails,
-  paymentId,
+  paymentId = '',
+  isOfflineUpdate,
   paymentType,
   uploadedMedia,
   setSaveLoader,
 }: UseSavePaymentProps) => {
-  const { onBack } = useCustomNavigate();
+  const { navigate, onBack } = useCustomNavigate();
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
+  const apptype = useAppSelector(getAppType);
+  const currentCustomer = useAppSelector(getCurrentCustomer);
 
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
@@ -63,7 +72,7 @@ export const useSavePayment = ({
     const payload: CreatePaymentTransactionRequest = {
       sellerWorkspaceId: sellerWorkspaceId,
       inviteId: sanitizeValue(paymentCustomerInfo?.inviteId),
-      createdBy: paymentCustomerInfo?.createdBy,
+      createdBy: sanitizeValue(paymentCustomerInfo?.createdBy),
       paymentDate: paymentDate,
       paymentMode: paymentMode,
       amountPaid: Number(String(paymentDetails?.amountPaid)?.replace(/,/g, '')),
@@ -93,9 +102,31 @@ export const useSavePayment = ({
   };
 
   const onSavePayment = async () => {
-    setSaveLoader(true);
-    const payload = createPaymentPayload();
-    await createPaymentTransaction(payload);
+    const paymentPayload = createPaymentPayload();
+    if (apptype === APP_TYPE.SELLER_HUB) {
+      setSaveLoader(true);
+      await createPaymentTransaction(paymentPayload);
+    } else if (apptype === APP_TYPE.FIELDS_OPS) {
+      await addTaskToQueue({
+        type: OfflineTaskType.COLLECT_PAYMENT,
+        customer: currentCustomer,
+        payload: {
+          data: paymentPayload,
+          media: uploadedMedia,
+          selectedInvoices: selectedInvoiceItems,
+          customerInfo: {
+            customerName: sanitizeValue(paymentCustomerInfo?.customerName),
+            customerId: sanitizeValue(paymentCustomerInfo?.inviteId),
+          },
+        },
+      });
+      dispatch(clearSelectedItemsMap());
+      if (isOfflineUpdate) {
+        navigate(FIELD_OPS_ROUTES.SYNC);
+      } else {
+        onBack();
+      }
+    }
   };
 
   const naviagteSuccess = () => {

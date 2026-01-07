@@ -77,6 +77,9 @@ export const usePdfTemplate = () => {
   const [content, setContent] = useState<string>();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [createZoFileObjects] = useCreateZoFileObjectsMutation();
+  const [copiedPath, setCopiedPath] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
   const extractS3Info = (presignedUrl: string) => {
     const url = new URL(presignedUrl);
 
@@ -139,7 +142,6 @@ export const usePdfTemplate = () => {
           'Content-Type': 'text/html',
         },
       });
-
       if (!uploadResponse.ok) {
         throw new Error('Upload failed');
       }
@@ -149,6 +151,8 @@ export const usePdfTemplate = () => {
     } catch (error) {
       console.error('Save failed', error);
       toast.error('Save failed');
+    } finally {
+      fetchZoFileList();
     }
   };
   const handleUploadFile = async () => {
@@ -307,5 +311,11 @@ export const usePdfTemplate = () => {
     openMenuId,
     setOpenMenuId,
     handleSave,
+    copiedPath,
+    setCopiedPath,
+    search,
+    setSearch,
+    showSearch,
+    setShowSearch,
   };
 };

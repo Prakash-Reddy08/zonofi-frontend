@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import React from 'react';
 import {
+  AddCustomerModalGroup,
+  addCustomerModalGroupRef,
   CustomerCard,
   CustomerSkeleton,
   EndListView,
+  FilterButton,
   NetworkStatus,
   SpinnerLoader,
   SVGS,
@@ -11,14 +14,17 @@ import {
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  BeatPlanTypeEnum,
+  FilterRoute,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import './customer-list-screen.scss';
 import { isEmpty } from 'lodash';
 
 export const CustomerListScreen: React.FC = () => {
   const workspace = useAppSelector(getWorkspace);
-  const [showSearch, setShowSearch] = useState(false);
-
   const {
     customerData,
     lastItemRef,
@@ -27,13 +33,23 @@ export const CustomerListScreen: React.FC = () => {
     isEndOfList,
     searchKey,
     onAddCustomerPress,
+    showSearch,
+    setShowSearch,
+    onAddRoutePress,
+    beatType,
   } = useCustomerList();
 
-  const AddCustomerButton = () => (
+  const AddActionButton = ({
+    label,
+    onPress,
+  }: {
+    label: string;
+    onPress: () => void;
+  }) => (
     <div className="customer-bottom-view">
-      <TouchableOpacity className="add-view" onPress={onAddCustomerPress}>
+      <TouchableOpacity className="add-view" onPress={onPress}>
         <img src={SVGS.AddCircle} />
-        <div className="add-view__text font-semibold">{'Add Customer'}</div>
+        <div className="add-view__text font-semibold">{label}</div>
       </TouchableOpacity>
     </div>
   );
@@ -42,7 +58,7 @@ export const CustomerListScreen: React.FC = () => {
     <>
       <BaseLayout
         headerProps={{
-          title: 'Add New Customer',
+          title: 'Add / View Customers',
           subtitle: `Create Customer • ${workspace?.spaceName}`,
           rightIcons: [
             {
@@ -52,6 +68,11 @@ export const CustomerListScreen: React.FC = () => {
             {
               icon: <SearchIcon color="#ffffff" />,
               onPress: () => setShowSearch(true),
+            },
+            {
+              icon: <FilterButton route={FilterRoute.Customer} />,
+              onPress: () =>
+                addCustomerModalGroupRef.current?.openFilterModal(),
             },
           ],
           search: {
@@ -88,7 +109,10 @@ export const CustomerListScreen: React.FC = () => {
                     {'No results that match your search'}
                   </div>
                 </>
-                <AddCustomerButton />
+                <AddActionButton
+                  label="Add Customer"
+                  onPress={onAddCustomerPress}
+                />
               </div>
             </>
           ) : (
@@ -120,14 +144,32 @@ export const CustomerListScreen: React.FC = () => {
                 {isEndOfList && <EndListView />}
               </div>
 
-              {isEndOfList && showSearch && searchKey && <AddCustomerButton />}
+              {isEndOfList &&
+              showSearch &&
+              searchKey &&
+              customerData?.length === 1 ? (
+                <AddActionButton
+                  label={
+                    beatType === BeatPlanTypeEnum.Routes
+                      ? 'Assign Routes'
+                      : 'Assign Beat Plan'
+                  }
+                  onPress={onAddRoutePress}
+                />
+              ) : (
+                <AddActionButton
+                  label="Add Customer"
+                  onPress={onAddCustomerPress}
+                />
+              )}
             </>
           )}
         </div>
       </BaseLayout>
+      <AddCustomerModalGroup ref={addCustomerModalGroupRef} />
       {!showSearch && (
         <div className="customer-floating-view">
-          <AddCustomerButton />
+          <AddActionButton label="Add Customer" onPress={onAddCustomerPress} />
         </div>
       )}
     </>

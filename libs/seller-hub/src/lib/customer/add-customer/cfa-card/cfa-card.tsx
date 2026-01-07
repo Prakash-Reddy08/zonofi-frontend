@@ -38,7 +38,7 @@ export const CFACard: React.FC<CFACardProps> = ({
     getDivisionsByCfaId(state, data?.id)
   );
   const selectedCfa = useAppSelector(getSelectedCfas);
-  const isSelected = selectedCfa?.some((cfa) => cfa.id === data.id);
+  const isSelected = selectedCfa?.some((cfa) => cfa.id === data?.id);
 
   return (
     <div className="cfa-item__container">

@@ -1,5 +1,4 @@
 import {
-  createRef,
   forwardRef,
   Fragment,
   Ref,
@@ -7,27 +6,29 @@ import {
   useState,
 } from 'react';
 import { AddCustomerModalGroupRef } from '../../../types';
-import { handleTextShare } from '../../../helper';
-import { FormattedLocation } from '@zonofi/zono-money-store';
+import { FilterRoute, FormattedLocation } from '@zonofi/zono-money-store';
 import { CustomerLocationModal } from './customer-location/customer-location-modal';
 import { CustomerSuccessModal } from './customer-success/customer-success-modal';
+import { FilterModal } from '../../../components';
 
 interface AddCustomerModalGroupProps {
-  customerData: Record<string, string>;
   onLocationSelect?: (location: FormattedLocation) => void;
 }
 
 export const AddCustomerModalGroup = forwardRef(
   (
-    { customerData, onLocationSelect }: AddCustomerModalGroupProps,
+    { onLocationSelect }: AddCustomerModalGroupProps,
     ref: Ref<AddCustomerModalGroupRef>
   ) => {
     const [showLocationModal, setShowLocationModal] = useState<boolean>(false);
-    const [showSuccessModal, setCustomerSuccessModal] = useState(false);
+    const [showSuccessModal, setCustomerSuccessModal] =
+      useState<boolean>(false);
+    const [showFilter, setShowFilter] = useState<boolean>(false);
 
     useImperativeHandle(ref, () => ({
       openLocationModal: () => setShowLocationModal(true),
       openSuccessModal: () => setCustomerSuccessModal(true),
+      openFilterModal: () => setShowFilter(true),
     }));
 
     return (
@@ -40,17 +41,11 @@ export const AddCustomerModalGroup = forwardRef(
         <CustomerSuccessModal
           open={showSuccessModal}
           onClose={() => setCustomerSuccessModal(false)}
-          data={{
-            firmName: customerData?.firmName,
-            address: customerData?.address,
-          }}
-          onSharePress={() => {
-            handleTextShare({
-              customerName: customerData?.customerName,
-              firmName: customerData?.firmName,
-              address: customerData?.address,
-            });
-          }}
+        />
+        <FilterModal
+          route={FilterRoute.Customer}
+          onClose={() => setShowFilter(false)}
+          open={showFilter}
         />
       </Fragment>
     );
