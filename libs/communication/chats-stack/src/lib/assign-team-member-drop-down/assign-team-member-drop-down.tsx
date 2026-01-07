@@ -260,7 +260,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
         //     />
         //   </div>
         // </Tooltip>
-        <Tooltip title="Assign Member">
+        <Tooltip title="Assign Member" arrow>
           <div
             className={`addhoverIcon ${
               showDropDown ? 'addhoverIcon--active' : ''

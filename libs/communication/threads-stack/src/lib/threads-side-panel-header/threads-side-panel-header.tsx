@@ -207,15 +207,17 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         }}
       >
         <div className="thread-left-spotlight-tooltip-container">
-          <button
-            onClick={() => openSpotlightSearch()}
-            className="thread-left-spotlight-icon-btn"
-          >
-            <COMMS_SVGS.Search className="thread-left-spotlight-icon-btn-svg" />
-          </button>
-          <span className="tooltip-text comms-font-size-medium primary-font-regular">
+          <Tooltip title="Spotlight search (Ctrl + F)" arrow>
+            <button
+              onClick={() => openSpotlightSearch()}
+              className="thread-left-spotlight-icon-btn"
+            >
+              <COMMS_SVGS.Search className="thread-left-spotlight-icon-btn-svg" />
+            </button>
+          </Tooltip>
+          {/* <span className="tooltip-text comms-font-size-medium primary-font-regular">
             Spotlight search (Ctrl + F)
-          </span>
+          </span> */}
         </div>
         <ThreadsSpotlightSearch
           isSpotlightSearchOpen={isSpotlightSearchOpen}
@@ -228,7 +230,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         )}
         {loggedInUserType !== 'distributor' ? (
           <div className="thread-left-panel-zoey-btn-container">
-            <Tooltip title="ZöAI">
+            <Tooltip title="ZöAI" arrow>
               <Button
                 className="thread-left-panel-zoey-btn comms-font-size-regular"
                 variant="contained"
@@ -253,7 +255,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
           </div>
         ) : null}
         {loggedInUserType === 'principal' && (
-          <Tooltip title="Settings">
+          <Tooltip title="Settings" arrow>
             <Button
               ref={anchorRef}
               id="composition-button"

@@ -154,14 +154,14 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
         {!isApp && (
           <div className="pn-header__right">
             {rightSection}
-            <span
-              className="pn-header__right__button hoverIcon"
-              onMouseEnter={() => setIsKeyBoardHover(true)}
-              onMouseLeave={() => setIsKeyBoardHover(false)}
-              onClick={() => dispatch(updateShortCut(true))}
-              style={{ marginLeft: '2px', marginRight: '2px' }}
-            >
-              <Tooltip title="Keyboard">
+            <Tooltip title="Keyboard Shortcuts" arrow>
+              <span
+                className="pn-header__right__button hoverIcon"
+                onMouseEnter={() => setIsKeyBoardHover(true)}
+                onMouseLeave={() => setIsKeyBoardHover(false)}
+                onClick={() => dispatch(updateShortCut(true))}
+                style={{ marginLeft: '2px', marginRight: '2px' }}
+              >
                 <CustomSvg
                   svg={SHARED_SVGS.KeyboardShortcutIcon}
                   colors={{
@@ -170,16 +170,15 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
                   width={24}
                   height={24}
                 />
-              </Tooltip>
-            </span>
-
-            <span
-              onClick={onOpenDetails}
-              className="pn-header__right__button hoverIcon"
-              onMouseEnter={() => setIsInfoHover(true)}
-              onMouseLeave={() => setIsInfoHover(false)}
-            >
-              <Tooltip title="Info">
+              </span>
+            </Tooltip>
+            <Tooltip title="Info" arrow>
+              <span
+                onClick={onOpenDetails}
+                className="pn-header__right__button hoverIcon"
+                onMouseEnter={() => setIsInfoHover(true)}
+                onMouseLeave={() => setIsInfoHover(false)}
+              >
                 <CustomSvg
                   svg={SHARED_SVGS.InfoNewIcon}
                   colors={{
@@ -188,8 +187,8 @@ export const ChatHeader: React.FC<ChatHeaderWebProps> = ({
                   width={25}
                   height={25}
                 />
-              </Tooltip>
-            </span>
+              </span>
+            </Tooltip>
           </div>
         )}
       </div>

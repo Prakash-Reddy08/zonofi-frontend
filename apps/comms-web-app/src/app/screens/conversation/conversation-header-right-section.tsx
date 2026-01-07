@@ -221,7 +221,7 @@ export const ConversationHeaderRightSection: React.FC<
         }}
       >
         {loggedInUser !== 'distributor' && (
-          <Tooltip title="Cart (Ctrl + l)">
+          <Tooltip title="Cart (Ctrl + l)" arrow>
             <div
               className="conversation-view-cart-container"
               onMouseEnter={() => setIsCartIconHover(true)}
@@ -257,7 +257,7 @@ export const ConversationHeaderRightSection: React.FC<
           </Tooltip>
         )}
         <AssignTeamMemberDropDown />
-        <Tooltip title="Activities">
+        <Tooltip title="Activities" arrow>
           <div
             // style={{
             //   backgroundColor: isActiveActivities ? '#E8F4FA' : 'transparent',
