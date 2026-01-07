@@ -152,7 +152,12 @@ export const useProductDetailsPageV2 = () => {
   const onStagingTheVariant = (variantId: number) => {
     setProductVariants((prev) =>
       prev.map((variant) => {
-        if (variant?.productVariantId !== variantId) return variant;
+        if (
+          variant?.productVariantId !== variantId ||
+          variant?.itemInCart?.inCart
+        ) {
+          return variant;
+        }
 
         return {
           ...variant,
