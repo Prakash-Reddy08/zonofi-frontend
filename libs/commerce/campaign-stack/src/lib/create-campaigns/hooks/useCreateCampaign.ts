@@ -118,6 +118,22 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const step = params?.get('step');
   const botName = params?.get('botName');
   const botId = params?.get('botId');
+  const isClosingRef = React.useRef(false);
+
+  const stripDeepLinkQueryParams = React.useCallback(() => {
+    if (!(journeyId || botId || botName || step)) return;
+    isClosingRef.current = true;
+    const nextParams = new URLSearchParams(params);
+    nextParams.delete('journeyId');
+    nextParams.delete('botId');
+    nextParams.delete('botName');
+    nextParams.delete('step');
+    setSearchParams(nextParams, { replace: true });
+    // Allow step-sync effect to resume on the next tick if this hook remains mounted.
+    setTimeout(() => {
+      isClosingRef.current = false;
+    }, 0);
+  }, [journeyId, botId, botName, step, params, setSearchParams]);
 
   // If the URL includes bot context (deep-link), seed it into campaign state on render.
   // This is intentionally conservative: it won't override a bot already set by
@@ -165,6 +181,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, []);
 
   useEffect(() => {
+    if (isClosingRef.current) return;
     if (params?.get('step') === currentStep) return;
     const nextParams = new URLSearchParams(params);
     nextParams.set('step', currentStep);
@@ -207,6 +224,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const onCloseActionDrawer = () => {
+    stripDeepLinkQueryParams();
     if (
       actionType === CampaignActionType.CREATE_CAMPAIGN &&
       _.isUndefined(selectedDraftCampaign)
@@ -909,6 +927,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [createDraftCampaignResponse]);
 
   const previewCompletedFn = () => {
+    stripDeepLinkQueryParams();
     onCloseActionDrawer();
     setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
     dispatch(updateSearchActive(false));
@@ -1445,9 +1464,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
-
-  const isCampaignSuccess =
-    createCampaignResponse?.isSuccess || createDraftCampaignResponse?.isSuccess;
 
   return {
     steps,

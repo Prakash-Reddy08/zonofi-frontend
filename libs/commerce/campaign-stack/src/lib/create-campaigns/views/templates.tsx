@@ -191,11 +191,10 @@ export const Templates: React.FC<TemplatesProps> = ({
             }
             onClick={() => {
               setCurrentStep && setCurrentStep('Designer');
-              window.open(
-                `https://botbuilder${
-                  getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-                }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`
-              );
+              const path = `https://botbuilder${
+                getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+              }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`;
+              window.location.href = path;
               onChange && onChange('botEnable', true);
             }}
           />
@@ -346,11 +345,11 @@ export const Templates: React.FC<TemplatesProps> = ({
                 triggers: '',
                 botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
               });
-            window.open(
-              `https://botbuilder${
-                getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-              }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}`
-            );
+            const path = `https://botbuilder${
+              getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+            }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`;
+
+            window.location.href = path;
 
             setTypebotPreviewDrawerOpen && setTypebotPreviewDrawerOpen(false);
             onClickPublish && onClickPublish(false);
@@ -769,6 +768,7 @@ export const Templates: React.FC<TemplatesProps> = ({
               triggers: '',
               botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
             });
+
           window.open(
             `https://botbuilder${
               getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
