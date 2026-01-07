@@ -154,6 +154,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           status: false,
           triggers: '',
         },
+        selectedCampaignId: journeyId || '',
       }));
       setPendingBotAutoPublish({ botId, botName });
     } catch (_e) {}
