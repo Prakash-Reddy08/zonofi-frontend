@@ -24,6 +24,8 @@ interface FooterProps {
   actionType: CampaignActionType;
   isJourneyFlow?: boolean;
   onChange: (key: string, val: any) => void;
+  journeyId?: string;
+  setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const useFooter = (props: FooterProps) => {
@@ -35,6 +37,8 @@ export const useFooter = (props: FooterProps) => {
     actionType,
     isJourneyFlow,
     onChange,
+    journeyId,
+    setCurrentStep,
   } = props;
   const { customersIds, productsIds } = campaignData;
   const [cloneMessageBot, cloneMessageBotResponse] =
@@ -159,10 +163,11 @@ export const useFooter = (props: FooterProps) => {
         triggers: '',
         botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
       });
+      setCurrentStep && setCurrentStep('Designer');
       window.open(
         `https://botbuilder${
           getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
+        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`
       );
     }
   }, [cloneMessageBotResponse]);

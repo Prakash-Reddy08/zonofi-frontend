@@ -28,6 +28,10 @@ export const CustomerProfileOrderDetailsScreen: React.FC = () => {
   const orderNumId = searchParams.get('orderId');
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
+  const [selectedPricelist, setSelectedPricelist] = useState<{
+    pricelistId: string;
+    pricelistName: string;
+  }>({ pricelistId: undefined, pricelistName: undefined });
 
   const onAddComponentPress = () => {
     dispatch(
@@ -37,6 +41,7 @@ export const CustomerProfileOrderDetailsScreen: React.FC = () => {
         customerId: orderData?.customerId ?? '',
         variantType: ProductCardVariant.ORDER_ADD,
         poFileId: orderData?.pofileId,
+        priceListId: selectedPricelist?.pricelistId,
       })
     );
     navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderNumId}`);
@@ -125,6 +130,8 @@ export const CustomerProfileOrderDetailsScreen: React.FC = () => {
       <OrderDetailsScreenContent
         selectedTab={selectedTab}
         setOrderData={setOrderData}
+        selectedPricelist={selectedPricelist}
+        setSelectedPricelist={setSelectedPricelist}
       />
     </ScreenWrapper>
   );

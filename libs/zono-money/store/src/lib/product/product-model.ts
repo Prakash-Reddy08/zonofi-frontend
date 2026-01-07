@@ -390,6 +390,29 @@ export interface ProductDetails {
   segments: ProductSegment[];
 }
 
+export interface ProductDetailsV2 {
+  title: string;
+  price: number;
+  tags: ProductVariantCategory[];
+  description: string;
+  details: {
+    ptr: string;
+    margin: string;
+    moq: number;
+  };
+  images: string[];
+  itemInCart?: {
+    quantity: number;
+    orderId?: number;
+    staging?: boolean;
+    inCart?: boolean;
+  };
+  productVariantId: number;
+  promotions: ProductPromotion[] | undefined;
+  facets: Facets[];
+  segments: ProductSegment[];
+}
+
 export interface ProductFacetDetails {
   facetName: string;
   facetCode: string;

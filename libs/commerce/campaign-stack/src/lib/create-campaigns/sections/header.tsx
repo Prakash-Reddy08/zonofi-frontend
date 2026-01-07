@@ -38,6 +38,9 @@ import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
   CampaignTemplate,
+  getToken,
+  getRefreshToken,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useFooter } from '../hooks/useFooter';
@@ -45,6 +48,7 @@ import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
 import { useLocation } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -77,6 +81,7 @@ interface CampaignHeaderProps {
   setWarningModalTemplate?: React.Dispatch<React.SetStateAction<boolean>>;
   isCreationPage?: boolean;
   isJourneyFlow?: boolean;
+  journeyId?: string;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -106,6 +111,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setWarningModalTemplate,
   isCreationPage,
   isJourneyFlow,
+  journeyId,
 }) => {
   const location = useLocation();
   const campaignId =
@@ -118,6 +124,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -134,6 +143,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     actionType,
     isJourneyFlow,
     onChange,
+    journeyId,
+    setCurrentStep,
   });
 
   const isEditFlow =
@@ -247,6 +258,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               setCurrentStep={(val: string) => {
                 if (!isSendCampaignLoading) {
                   setCurrentStep?.(val);
+                  if (val === 'Designer') {
+                    window.open(
+                      `https://botbuilder${
+                        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+                      }.zotok.ai/typebots/${campaignData?.selectedBot?.botId ?? ''}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`
+                    );
+                  }
                   if (val === 'Template') {
                     setActionType &&
                       setActionType(CampaignActionType.TEMPLATE_VIEW);
@@ -424,7 +442,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         }
                       }
                     } else if (currentStep === 'Designer') {
-                      onButtonClick;
+                      onButtonClick();
                     } else if (currentStep === 'Audience') {
                       onClickPublish(false);
                     } else {

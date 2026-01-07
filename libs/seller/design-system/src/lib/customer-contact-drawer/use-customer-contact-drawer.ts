@@ -48,6 +48,7 @@ export const useCustomerContactDrawer = ({
   const activecustomerContactDetails = useAppSelector(
     getActiveCustomerContactDetails
   );
+
   const [activeId, setActiveId] = useState<string>('');
   const [customerSelection, setCustomerSelection] = useState<{
     id: string;
@@ -148,6 +149,7 @@ export const useCustomerContactDrawer = ({
     if (open?.status === 'new') {
       setInputFields(inputFiledsList);
       setCommunicationTags(communicationTagList);
+      setActiveId('');
       return;
     }
 
@@ -326,7 +328,8 @@ export const useCustomerContactDrawer = ({
         message: 'Invalid Phone Number',
       };
     },
-    Email: (val, isEdit) => {
+
+    'Email ID': (val, isEdit) => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       return {
         error: val.length > 0 && !emailRegex.test(val),
@@ -402,7 +405,9 @@ export const useCustomerContactDrawer = ({
         phone: `${updatedFields[2]?.value ?? ''}`,
         workspaceId: workspaceId,
         sellerWorkspaceId: workspaceId,
-        ...(activeId ? { contactId: activeId } : {}),
+        ...(activeId && !activecustomerContactDetails?.new
+          ? { contactId: activeId }
+          : {}),
       },
     });
   };

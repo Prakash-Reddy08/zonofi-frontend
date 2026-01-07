@@ -482,6 +482,10 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             start_date: formatDate(schemeData.fromDate) || '',
             end_date: formatDate(schemeData.toDate),
             scheme_rule: schemeRule,
+            turnover_scheme_slabs: { data: formattedSlabs },
+            sort_order: schemeData.sortOrder
+              ? parseInt(schemeData.sortOrder, 10)
+              : undefined,
           },
         }).unwrap();
 
@@ -519,9 +523,6 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
             );
           }
         }
-
-        // Note: Slabs update needs to be handled separately via a different mutation
-        // as UpdateTurnoverSchemeInput doesn't support slabs field
 
         console.log('✅ Scheme updated successfully!');
         dispatch(

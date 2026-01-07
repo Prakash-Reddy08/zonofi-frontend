@@ -10,19 +10,22 @@
   }
 
   &.guest {
-    background-color: #ffebc2;
+    background-color: #ffebc2;  
   }
 
   &.customer {
     background-color: #ecf0f5;
-  }
+    }
 
-  &.cfa {
-    background-color: #e3d0ff;
-  }
+    &.cfa {
+      background-color: #e3d0ff;
+    }
 
   &.sales {
     background-color: #ccefe0;
+  }
+  &.contact{
+    background-color: #E6F0FF;
   }
 
   &.no-type {
