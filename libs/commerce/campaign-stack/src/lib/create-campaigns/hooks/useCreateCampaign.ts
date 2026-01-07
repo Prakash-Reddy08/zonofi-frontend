@@ -176,11 +176,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [step]);
 
   useEffect(() => {
-    if (steps.includes(currentStep)) return;
-    setCurrentStep(steps[0]);
-  }, []);
-
-  useEffect(() => {
     if (isClosingRef.current) return;
     if (params?.get('step') === currentStep) return;
     const nextParams = new URLSearchParams(params);
@@ -343,21 +338,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [uploadedFileDetails]);
 
+  console.log('actionType', actionType);
+
   useEffect(() => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       if (journeyId) {
         getCampaignDetails();
       }
-      // If URL already specifies a valid step (e.g. on refresh deep-link),
-      // don't override it back to Templates.
-      if (step && steps.includes(step)) {
-        setCurrentStep(step);
-      } else {
-        setCurrentStep(steps[0]);
-      }
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
-      // If URL step is present & valid, prefer it over default init logic.
-      if (step && steps.includes(step)) return;
       if (selectedDraftCampaign) {
         setCurrentStep('Audience');
       } else if (location?.pathname?.split('/')?.at(-1) === 'campaigns') {
@@ -374,7 +362,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       getCampaignDetails();
       setCurrentStep(steps[2]);
     }
-  }, [actionType, journeyId, step, steps, selectedDraftCampaign, campaignId]);
+  }, [actionType, selectedDraftCampaign, campaignId]);
 
   useEffect(() => {
     if (
