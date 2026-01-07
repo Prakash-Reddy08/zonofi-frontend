@@ -223,6 +223,8 @@ export interface GetGroupMembersRequest {
   isConversation?: boolean;
   status?: string;
   tag?: string;
+  isSendVisits?: boolean;
+  beatPlanId?: string;
 }
 
 export interface GetGroupMembersResponse {

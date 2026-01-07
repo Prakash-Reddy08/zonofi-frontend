@@ -198,6 +198,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                   id: route?.routeId,
                   name: route?.route?.name,
                   numberOfCustomers: route?.route?.customerCount ?? 0,
+                  beatPlanId: route?.beatPlanId ?? '',
                 }}
                 isFirst={index === 0}
                 isLast={index === routeData?.length - 1}

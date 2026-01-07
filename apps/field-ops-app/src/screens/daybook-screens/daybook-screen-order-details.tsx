@@ -1,8 +1,6 @@
 import {
-  POLine,
   PoOrderDetailsResponse,
   ProductCardVariant,
-  UOM,
   dispatch,
   getExtraDetails,
   updateExtraDetails,

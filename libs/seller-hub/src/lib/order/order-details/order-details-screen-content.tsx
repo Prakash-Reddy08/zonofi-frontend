@@ -12,7 +12,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { useEffect, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import {
@@ -46,10 +46,15 @@ interface OrderDetailsScreenContentProps {
     pricelistId: string;
     pricelistName: string;
   };
-  setSelectedPricelist: (val?: {
-    pricelistId: string;
-    pricelistName: string;
-  }) => void;
+  setSelectedPricelist: Dispatch<
+    SetStateAction<
+      | {
+          pricelistId: string;
+          pricelistName: string;
+        }
+      | undefined
+    >
+  >;
 }
 
 export const OrderDetailsScreenContent: React.FC<

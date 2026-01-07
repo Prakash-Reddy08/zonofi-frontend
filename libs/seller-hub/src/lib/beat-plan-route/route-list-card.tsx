@@ -10,6 +10,7 @@ interface Route {
   id: string;
   name: string;
   numberOfCustomers?: number;
+  beatPlanId?: string;
 }
 
 interface RouteListCardProps {
