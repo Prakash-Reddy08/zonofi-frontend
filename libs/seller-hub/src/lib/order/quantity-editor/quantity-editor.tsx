@@ -12,7 +12,7 @@ import { POLine, UOM } from '@zonofi/zono-money-store';
 
 interface QuantityEditorCardProps {
   quantity: number;
-  price?: string;
+  price?: number;
   onQuantityChange?: (value: number) => void;
   onInputBlur?: () => void;
   onMinusPress?: () => void;
@@ -46,7 +46,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
     <div className="quantity-editor-card">
       {!isUndefined(price) && (
         <span className="quantity-editor-container-text font-medium">
-          {`${isUnmapped ? getFormattedAmount(0) : getFormattedAmount((quantity ?? 1) * Number(price))}`}
+          {getFormattedAmount(price)}
         </span>
       )}
       <div className="quantity-editor-container">

@@ -123,7 +123,8 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
         handleUpdate(
           {
             ...lineItem,
-            newQnty: inputState.quantity,
+            newQnty:
+              inputState.quantity * (lineItem?.selectedUom?.packSize || 1),
           },
           OrderProductUpdateType.QUANTITY
         );
@@ -174,6 +175,13 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
     () => !!lineItem?.productVariant.productVariantId,
     []
   );
+
+  const getDisplayQuantity = (quantity: number) => {
+    const displayQuantity = !isMapped
+      ? 0
+      : quantity / (lineItem.selectedUom?.packSize ?? 1);
+    return displayQuantity;
+  };
 
   return (
     <div
@@ -259,9 +267,16 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 quantity={
                   editState.quantity
                     ? inputState.quantity
-                    : Number(lineItem?.quantity)
+                    : getDisplayQuantity(Number(lineItem?.quantity))
                 }
-                price={lineItem?.discountedUnitPrice}
+                price={
+                  !isMapped
+                    ? 0
+                    : (editState.quantity
+                        ? inputState.quantity
+                        : Number(lineItem?.quantity)) *
+                      Number(lineItem?.discountedUnitPrice)
+                }
                 onQuantityChange={(val) => {
                   setEditState((prev) => ({ ...prev, quantity: true }));
                   setInputState((prev) => ({ ...prev, quantity: val }));

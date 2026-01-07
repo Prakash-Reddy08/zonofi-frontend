@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import { BottomModal } from '../../../components';
 import { SelectUOMDrawerContent } from './select-uom-drawer-content';
-import { UOM } from '@zonofi/zono-money-store';
+import { POLine, UOM } from '@zonofi/zono-money-store';
 
 export const SelectUOMDrawer: React.FC<{
   open: boolean;
   onClose: () => void;
-  uomList: UOM[];
   onUomChange: (uom: UOM) => void;
-  selectedUOM?: UOM | undefined;
-}> = ({ open, onClose, uomList, onUomChange, selectedUOM }) => {
-  const [currentUOM, setCurrentUOM] = useState<UOM | undefined>(selectedUOM);
+  currentLine?: POLine;
+}> = ({ open, onClose, onUomChange, currentLine }) => {
+  const [currentUOM, setCurrentUOM] = useState<UOM | undefined>(
+    currentLine?.selectedUom
+  );
 
   return (
     <BottomModal
@@ -27,7 +28,7 @@ export const SelectUOMDrawer: React.FC<{
     >
       <SelectUOMDrawerContent
         onUomChange={setCurrentUOM}
-        uomList={uomList}
+        uomList={currentLine?.uomList ?? []}
         selectedUOM={currentUOM}
       />
     </BottomModal>
