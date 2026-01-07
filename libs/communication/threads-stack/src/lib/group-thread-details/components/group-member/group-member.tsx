@@ -40,6 +40,7 @@ export const GroupMember: React.FC<GroupMemberProps> = ({
   noBorder,
 }) => {
   const phoneObject = splitPhoneNumber(phone);
+  console.log(userType, 'return the userType');
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
