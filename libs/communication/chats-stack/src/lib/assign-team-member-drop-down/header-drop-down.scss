@@ -68,12 +68,16 @@
   margin: 0;
   padding: 2px;
   height: 32px;
+  width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
   &:hover {
     background-color: #E8F4FA;
   }
 
   &--active {
-    background-color: #e8f4fa;
+    background-color: #E8F4FA;
   }
 }

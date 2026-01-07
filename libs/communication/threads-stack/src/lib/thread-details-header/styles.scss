@@ -8,8 +8,7 @@
   --header__fontFamily: var(--chat__font-semibold);
 }
 
-.pn-header:hover {
-}
+.pn-header:hover {}
 
 .pn-header {
   display: var(--header__display);
@@ -23,6 +22,7 @@
   z-index: 'revert-layer';
   background: white;
   cursor: pointer;
+
   & &__left {
     display: var(--header__display);
     flex-direction: var(--header__flexDirection);
@@ -41,9 +41,23 @@
       margin-right: 20px;
     }
   }
+
   &__right {
     display: var(--header__display);
     flex-direction: var(--header__flexDirection);
     align-items: var(--header__alignItems);
+
+    .closeIcon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 4px;
+
+      &:hover {
+        background-color: #E8F4FA;
+      }
+    }
   }
 }

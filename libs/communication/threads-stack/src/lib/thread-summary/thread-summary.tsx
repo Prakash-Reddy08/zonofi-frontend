@@ -293,6 +293,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
           <div
             style={{
               ...theme.fontConfig.semiBold,
+              fontWeight: 500,
               ...globalStyles.font14,
               color,
             }}
@@ -561,16 +562,17 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
       ) : (
         <div
           style={{
-            borderBottom: 'none',
+            // borderBottom: 'none',
             backgroundColor: '#fff',
-            border: '1px solid #d5ae3',
-            borderRadius: 5,
+            border: '1px solid #d9d9d9',
+            borderRadius: 8,
             height: 'auto',
             flexDirection: 'column',
             display: 'flex',
             margin: 12,
             paddingTop: 12,
             paddingBottom: 8,
+            marginBottom: 0,
           }}
         >
           <div>
@@ -787,6 +789,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
         className="thread-summary-container"
         style={{
           minHeight: latestOrdersResponse?.isLoading ? 249 : undefined,
+          marginBottom: 0,
         }}
       >
         <div
@@ -796,7 +799,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
             color: '#000',
             ...globalStyles.mL14,
 
-            fontWeight: 600,
+            fontWeight: 500,
           }}
           className="comms-font-size-regular"
         >
@@ -842,7 +845,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
                   color: '#000',
                   ...globalStyles.mL14,
 
-                  fontWeight: 600,
+                  fontWeight: 500,
                 }}
               >
                 Recent Invoices
@@ -869,7 +872,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
         )}
       </div>
       {!_.isEmpty(latestOrders) && (
-        <div className="thread-summary-container">
+        <div className="thread-summary-container" style={{ marginBottom: 0 }}>
           <div
             className="comms-font-size-regular"
             style={{
@@ -878,7 +881,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
               color: '#000',
               ...globalStyles.mL14,
 
-              fontWeight: 600,
+              fontWeight: 500,
             }}
           >
             Recent Orders
@@ -907,8 +910,8 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
               ...globalStyles.font14,
               color: '#000',
               ...globalStyles.mL14,
-
-              fontWeight: 600,
+              marginBottom: 0,
+              fontWeight: 500,
             }}
           >
             Recent Payments

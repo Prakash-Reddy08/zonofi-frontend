@@ -113,6 +113,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     }
   }
 
+  const [isZoeyIconHover, setIsZoeyIconHover] = React.useState(false);
+
   // return focus to the button when we transitioned from !open -> open
   const prevOpen = useRef(open);
 
@@ -200,7 +202,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.alignItemsCenter,
-          gap: 8,
+          gap: 2,
+          marginRight: '4px',
         }}
       >
         <div className="thread-left-spotlight-tooltip-container">
@@ -225,15 +228,28 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         )}
         {loggedInUserType !== 'distributor' ? (
           <div className="thread-left-panel-zoey-btn-container">
-            <Button
-              className="thread-left-panel-zoey-btn comms-font-size-regular"
-              variant="contained"
-              onClick={onClick}
-              style={{ ...theme.fontConfig.medium }}
-            >
-              <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-              ZöAI
-            </Button>
+            <Tooltip title="Zoai">
+              <Button
+                className="thread-left-panel-zoey-btn comms-font-size-regular"
+                variant="contained"
+                onClick={onClick}
+                style={{ ...theme.fontConfig.medium }}
+                onMouseEnter={() => setIsZoeyIconHover(true)}
+                onMouseLeave={() => setIsZoeyIconHover(false)}
+              >
+                {/* <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
+              ZöAI */}
+                <CustomSvg
+                  svg={SHARED_SVGS.ZoaiIcon}
+                  colors={{
+                    fill: isZoeyIconHover ? '#8C3CFF' : '#8C3CFF',
+                  }}
+                  width={32}
+                  height={32}
+                  className="thread-left-panel-zoey-icon-new"
+                />
+              </Button>
+            </Tooltip>
           </div>
         ) : null}
         {loggedInUserType === 'principal' && (
@@ -268,10 +284,10 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             >
               <CustomSvg
                 svg={SHARED_SVGS.KebabMenuIcon2}
-                height={30}
-                width={30}
+                height={32}
+                width={32}
                 colors={{
-                  fill: open ? theme.filter.highlight : theme.filter.text,
+                  fill: open ? theme.filter.highlight : '#454545',
                 }}
               />
             </Button>
