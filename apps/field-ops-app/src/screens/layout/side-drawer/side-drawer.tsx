@@ -19,10 +19,10 @@ import {
   updateAppType,
   getClockInInfo,
   getCheckInInfo,
-  clearAllOfflineEvents,
 } from '@zonofi/zono-money-store';
 
 import {
+  loadQueue,
   TripInfoTaskType,
   tripModalGroupRef,
   useInstaller,
@@ -121,15 +121,27 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
 
   const handleLogout = async () => {
     try {
-      await logoutApi().unwrap();
-    } catch (e) {
-      console.log('handleLogout', e);
-    } finally {
-      setTimeout(() => {
-        dispatch(logOut());
-        dispatch(clearAllOfflineEvents());
-        dispatch(updateAppType(APP_TYPE.FIELDS_OPS));
-      }, 100);
+      const { queue = [] } = await loadQueue();
+      if (queue.length > 0) {
+        onClose?.();
+        tripModalGroupRef?.current?.openTripInfoModal(
+          TripInfoTaskType.NOT_SYNCED
+        );
+        return;
+      }
+
+      try {
+        await logoutApi().unwrap();
+      } catch (error) {
+        console.log('Logout API failed', error);
+      } finally {
+        setTimeout(() => {
+          dispatch(logOut());
+          dispatch(updateAppType(APP_TYPE.FIELDS_OPS));
+        }, 100);
+      }
+    } catch (error) {
+      console.log('handleLogout failed', error);
     }
   };
 

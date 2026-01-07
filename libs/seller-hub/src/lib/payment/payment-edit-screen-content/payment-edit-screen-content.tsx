@@ -184,7 +184,7 @@ export const PaymentEditScreenContent: React.FC<
       </div>
       <div className="payment-save-button-view">
         <CommonButton
-          text={paymentId || customerId ? 'Save' : 'Collect Payment'}
+          text={paymentId || customerId ? 'Save' : 'Upload Payment'}
           onPress={onSavePayment}
           loading={saveLoader}
           spinnerColor={'white'}
