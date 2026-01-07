@@ -133,6 +133,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     botLibraryData,
     typebotPreviewDrawerOpen,
     setTypebotPreviewDrawerOpen,
+    journeyId,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -266,6 +267,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             setWarningModalTemplate={setWarningModalTemplate}
             isCreationPage={isCreationPage}
             isJourneyFlow={isJourneyFlow}
+            journeyId={journeyId ?? ''}
           />
           {currentStep === 'Templates' ? (
             <Templates
@@ -299,6 +301,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               campaignData={campaignData}
               setTypebotPreviewDrawerOpen={setTypebotPreviewDrawerOpen}
               typebotPreviewDrawerOpen={typebotPreviewDrawerOpen}
+              journeyId={journeyId ?? ''}
               onClickPublish={async (publishedNow: boolean) => {
                 await onClickPublish(publishedNow);
               }}

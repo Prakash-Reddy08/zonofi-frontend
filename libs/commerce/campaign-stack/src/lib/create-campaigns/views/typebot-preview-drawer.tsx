@@ -42,7 +42,7 @@ export const TypebotPreviewDrawer: React.FC<TypebotPreviewDrawerProps> = ({
 
   const iframeUrl = `https://botbuilder${
     getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-  }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&isGuest=true`;
+  }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&isGuest=true`;
 
   return (
     <DrawerWrapperNew

@@ -1,5 +1,5 @@
 import { OrderDataLine } from '@zonofi/zono-money-store';
-import { Divider } from '../../components';
+import { Divider } from '../../../components';
 import './discount-modal.scss';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 
