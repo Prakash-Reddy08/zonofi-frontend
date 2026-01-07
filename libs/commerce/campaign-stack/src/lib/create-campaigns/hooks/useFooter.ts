@@ -164,11 +164,10 @@ export const useFooter = (props: FooterProps) => {
         botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
       });
       setCurrentStep && setCurrentStep('Designer');
-      window.open(
-        `https://botbuilder${
-          getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-        }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`
-      );
+      const path = `https://botbuilder${
+        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+      }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`;
+      window.location.href = path;
     }
   }, [cloneMessageBotResponse]);
 

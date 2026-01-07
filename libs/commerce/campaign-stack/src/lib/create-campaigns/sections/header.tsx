@@ -259,11 +259,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 if (!isSendCampaignLoading) {
                   setCurrentStep?.(val);
                   if (val === 'Designer') {
-                    window.open(
-                      `https://botbuilder${
-                        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-                      }.zotok.ai/typebots/${campaignData?.selectedBot?.botId ?? ''}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`
-                    );
+                    const path = `https://botbuilder${
+                      getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+                    }.zotok.ai/typebots/${campaignData?.selectedBot?.botId ?? ''}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`;
+                    window.location.href = path;
                   }
                   if (val === 'Template') {
                     setActionType &&
