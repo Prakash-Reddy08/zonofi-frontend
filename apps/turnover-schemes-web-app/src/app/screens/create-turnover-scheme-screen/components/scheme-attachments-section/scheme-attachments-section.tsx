@@ -125,7 +125,7 @@ export const SchemeAttachmentsSection = forwardRef<
           const response = await uploadDocument({
             sellerWorkspaceId: workspaceId,
             body: {
-              documentType: 'TURNOVER_SCHEMES',
+              documentType: 'turnover_schemes',
               entityId: entityId,
               mimeType: attachment.type,
             },

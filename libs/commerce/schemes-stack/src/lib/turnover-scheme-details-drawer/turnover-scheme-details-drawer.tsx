@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
@@ -20,6 +20,11 @@ import {
 } from './hooks/use-turnover-scheme-details-drawer';
 
 import './turnover-scheme-details-drawer.scss';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetWorkspaceDocumentQuery,
+} from '@zonofi/seller-rtk-store';
 
 export interface TurnoverSchemeDetailsDrawerProps {
   open: boolean;
@@ -177,17 +182,39 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
   TurnoverSchemeDetailsDrawerProps
 > = ({ open, schemeId, onClose, onClickEdit, onClickDelete }) => {
   const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const { summary, rules, slabs, fileNames, isLoading } =
     useTurnoverSchemeDetailsDrawer({
       schemeId,
     });
+  const [getPresignedUrlAPI, getPresignedUrlAPIResponse] =
+    useLazyGetWorkspaceDocumentQuery();
   const [selectedTab, setSelectedTab] = useState(0);
 
   const tabs = useMemo(
     () => [{ tabName: 'Details' }, { tabName: 'Documents' }],
     []
   );
-
+  useEffect(() => {
+    if (fileNames && Array.isArray(fileNames) && fileNames.length > 0) {
+      getPresignedUrlAPI({
+        body: {
+          request: [
+            {
+              action: 'view',
+              suffix: fileNames?.[0],
+              documentType: 'turnover_schemes',
+              type: 'file',
+            },
+          ],
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [fileNames]);
   return (
     <Drawer
       open={open}
@@ -454,102 +481,109 @@ export const TurnoverSchemeDetailsDrawer: React.FC<
           ) : (
             <div className="turnover-scheme-details-drawer__documents">
               {fileNames && fileNames.length > 0 ? (
-                <div className="turnover-scheme-details-drawer__card">
-                  <div className="turnover-scheme-details-drawer__card-title">
-                    <GetString
-                      text="Documents"
-                      fontSize="16px"
-                      fontStyle="semibold"
-                    />
-                  </div>
-                  <div className="turnover-scheme-details-drawer__card-subtitle">
-                    <GetString
-                      text="Attached documents for this scheme"
-                      fontSize="13px"
-                      fontStyle="regular"
-                      fontColor="#667085"
-                    />
-                  </div>
-                  <div className="turnover-scheme-details-drawer__documents-list">
-                    {fileNames.map((fileName, index) => {
-                      // Use filename directly or use a default name
-                      const filename = fileName || `Document ${index + 1}`;
-                      // Get file extension
-                      const ext = filename.includes('.')
-                        ? filename.split('.').pop()?.toUpperCase() || 'FILE'
-                        : 'FILE';
-                      const nameWithoutExt = filename.includes('.')
-                        ? filename.substring(0, filename.lastIndexOf('.'))
-                        : filename;
+                // <div className="turnover-scheme-details-drawer__card">
+                //   <div className="turnover-scheme-details-drawer__card-title">
+                //     <GetString
+                //       text="Documents"
+                //       fontSize="16px"
+                //       fontStyle="semibold"
+                //     />
+                //   </div>
+                //   <div className="turnover-scheme-details-drawer__card-subtitle">
+                //     <GetString
+                //       text="Attached documents for this scheme"
+                //       fontSize="13px"
+                //       fontStyle="regular"
+                //       fontColor="#667085"
+                //     />
+                //   </div>
+                //   <div className="turnover-scheme-details-drawer__documents-list">
+                //     {fileNames.map((fileName, index) => {
+                //       // Use filename directly or use a default name
+                //       const filename = fileName || `Document ${index + 1}`;
+                //       // Get file extension
+                //       const ext = filename.includes('.')
+                //         ? filename.split('.').pop()?.toUpperCase() || 'FILE'
+                //         : 'FILE';
+                //       const nameWithoutExt = filename.includes('.')
+                //         ? filename.substring(0, filename.lastIndexOf('.'))
+                //         : filename;
 
-                      return (
-                        <div
-                          key={index}
-                          className="turnover-scheme-details-drawer__document-item"
-                          // onClick={() => window.open(url, '_blank')}
-                          style={{
-                            cursor: 'pointer',
-                            padding: '12px 16px',
-                            border: '1px solid #E4E7EC',
-                            borderRadius: '8px',
-                            marginBottom: '12px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            transition: 'background-color 0.2s',
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = '#F9FAFB';
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor =
-                              'transparent';
-                          }}
-                        >
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '12px',
-                              flex: 1,
-                            }}
-                          >
-                            <img
-                              src={SHARED_SVGS.UploadFileIcon}
-                              alt="File"
-                              style={{ width: '24px', height: '24px' }}
-                            />
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <GetString
-                                text={nameWithoutExt}
-                                fontSize="14px"
-                                fontStyle="semibold"
-                                fontColor="#101828"
-                              />
-                              <div style={{ marginTop: '4px' }}>
-                                <GetString
-                                  text={ext}
-                                  fontSize="12px"
-                                  fontStyle="regular"
-                                  fontColor="#98A2B3"
-                                />
-                              </div>
-                            </div>
-                          </div>
-                          <img
-                            src={SHARED_SVGS.DownloadIcon}
-                            alt="Download"
-                            style={{
-                              width: '20px',
-                              height: '20px',
-                              cursor: 'pointer',
-                            }}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                //       return (
+                //         <div
+                //           key={index}
+                //           className="turnover-scheme-details-drawer__document-item"
+                //           // onClick={() => window.open(url, '_blank')}
+                //           style={{
+                //             cursor: 'pointer',
+                //             padding: '12px 16px',
+                //             border: '1px solid #E4E7EC',
+                //             borderRadius: '8px',
+                //             marginBottom: '12px',
+                //             display: 'flex',
+                //             alignItems: 'center',
+                //             justifyContent: 'space-between',
+                //             transition: 'background-color 0.2s',
+                //           }}
+                //           onMouseEnter={(e) => {
+                //             e.currentTarget.style.backgroundColor = '#F9FAFB';
+                //           }}
+                //           onMouseLeave={(e) => {
+                //             e.currentTarget.style.backgroundColor =
+                //               'transparent';
+                //           }}
+                //         >
+                //           <div
+                //             style={{
+                //               display: 'flex',
+                //               alignItems: 'center',
+                //               gap: '12px',
+                //               flex: 1,
+                //             }}
+                //           >
+                //             <img
+                //               src={SHARED_SVGS.UploadFileIcon}
+                //               alt="File"
+                //               style={{ width: '24px', height: '24px' }}
+                //             />
+                //             <div style={{ flex: 1, minWidth: 0 }}>
+                //               <GetString
+                //                 text={nameWithoutExt}
+                //                 fontSize="14px"
+                //                 fontStyle="semibold"
+                //                 fontColor="#101828"
+                //               />
+                //               <div style={{ marginTop: '4px' }}>
+                //                 <GetString
+                //                   text={ext}
+                //                   fontSize="12px"
+                //                   fontStyle="regular"
+                //                   fontColor="#98A2B3"
+                //                 />
+                //               </div>
+                //             </div>
+                //           </div>
+                //           <img
+                //             src={SHARED_SVGS.DownloadIcon}
+                //             alt="Download"
+                //             style={{
+                //               width: '20px',
+                //               height: '20px',
+                //               cursor: 'pointer',
+                //             }}
+                //           />
+                //         </div>
+                //       );
+                //     })}
+                //   </div>
+                // </div>
+                <iframe
+                  src={
+                    getPresignedUrlAPIResponse?.data?.data?.[0]?.presignedUrl
+                  }
+                  title={getPresignedUrlAPIResponse?.data?.data?.[0]?.fileName}
+                  style={{ width: '100%', height: '100%' }}
+                />
               ) : (
                 <div className="turnover-scheme-details-drawer__card">
                   <div className="turnover-scheme-details-drawer__card-title">

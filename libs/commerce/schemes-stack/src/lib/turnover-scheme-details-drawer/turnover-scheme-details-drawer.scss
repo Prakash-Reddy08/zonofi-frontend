@@ -21,7 +21,6 @@
     border-bottom: 1px solid #e9edf3;
   }
 
-
   &__icon-btn {
     border: 0;
     background: transparent;
@@ -238,7 +237,7 @@
   &__value-chip--plus {
     background: #f2f4f7;
     border-color: #eaecf0;
-    
+
     &.turnover-scheme-details-drawer__value-chip--ellipsis {
       max-width: 60px;
       overflow: hidden;
@@ -391,6 +390,11 @@
     }
   }
 
+  &__documents {
+    width: 100%;
+    height: 100%;
+    display: flex;
+  }
   @media (max-width: 1000px) {
     &__paper {
       width: 92%;
@@ -398,5 +402,3 @@
     }
   }
 }
-
-
