@@ -134,14 +134,50 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     return step && steps.includes(step) ? step : steps[0];
   });
 
-  // If other app module sets `localStorage.botDetails`, hydrate selected bot and auto-save once.
+  const getCrossSubdomainCookieDomain = () => {
+    if (typeof window === 'undefined') return undefined;
+    const hostname = window.location.hostname;
+    // Avoid setting Domain on localhost / IPs (browsers may reject it)
+    if (!hostname.includes('.') || hostname === 'localhost') return undefined;
+    const parts = hostname.split('.');
+    if (parts.length < 2) return undefined;
+    return `.${parts.slice(-2).join('.')}`;
+  };
+
+  const getCookie = (name: string) => {
+    if (typeof document === 'undefined') return undefined;
+    const match = document.cookie
+      .split('; ')
+      .find((row) => row.startsWith(`${name}=`));
+    return match ? match.substring(name.length + 1) : undefined;
+  };
+
+  const deleteCookie = (name: string) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined')
+      return;
+    const domain = getCrossSubdomainCookieDomain();
+    document.cookie = [
+      `${name}=`,
+      'Path=/',
+      domain ? `Domain=${domain}` : undefined,
+      'Max-Age=0',
+      'SameSite=Lax',
+      window.location.protocol === 'https:' ? 'Secure' : undefined,
+    ]
+      .filter(Boolean)
+      .join('; ');
+  };
+
+  // If other app module sets `botDetails` cookie, hydrate selected bot and auto-save once.
   useEffect(() => {
     try {
-      const raw = localStorage.getItem('botDetails');
-      console.log('raw', raw, !raw);
+      const raw = getCookie('botDetails');
       if (!raw) return;
 
-      const parsed = JSON.parse(raw) as { botId?: string; botName?: string };
+      const parsed = JSON.parse(decodeURIComponent(raw)) as {
+        botId?: string;
+        botName?: string;
+      };
       const botId = (parsed?.botId ?? '').trim();
       const botName = (parsed?.botName ?? '').trim();
 
@@ -161,12 +197,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     } catch (_e) {}
   }, []);
 
-  useEffect(() => {
-    if (!pendingBotAutoPublish?.botId) return;
-    localStorage.removeItem('botDetails');
-    onClickPublish(false);
-    setPendingBotAutoPublish(null);
-  }, [pendingBotAutoPublish]);
+  // useEffect(() => {
+  //   if (!pendingBotAutoPublish?.botId) return;
+  //   deleteCookie('botDetails');
+  //   onClickPublish(false);
+  //   setPendingBotAutoPublish(null);
+  // }, [pendingBotAutoPublish]);
 
   useEffect(() => {
     if (!step) return;
