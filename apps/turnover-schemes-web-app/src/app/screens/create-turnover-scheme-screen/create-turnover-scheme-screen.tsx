@@ -54,7 +54,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
   const [jsonPayload, setJsonPayload] = useState<any>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
-
+  const [uploadedFileName, setUploadedFileName] = useState('');
   // Initial data for child components (used in edit mode)
   const [initialRulesData, setInitialRulesData] = useState<any>(null);
   const [initialSlabsData, setInitialSlabsData] = useState<any[]>([]);
@@ -104,7 +104,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       const schemeCode = isCloneMode
         ? `${schemeDetails.code || ''}_COPY_${Date.now()}`
         : schemeDetails.code || '';
-
+      setUploadedFileName(schemeDetails.fileName || '');
       setSchemeData({
         schemeName,
         schemeCode,
@@ -509,7 +509,8 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         if (
           updatedSchemeId &&
           attachments.length > 0 &&
-          attachmentsRef.current?.uploadAttachments
+          attachmentsRef.current?.uploadAttachments &&
+          attachments?.[0]?.file
         ) {
           const documentUrls =
             await attachmentsRef.current.uploadAttachments(updatedSchemeId);
@@ -1002,6 +1003,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
           <SchemeAttachmentsSection
             ref={attachmentsRef as any}
             onChange={handleChildComponentChange}
+            uploadedFileName={uploadedFileName}
           />
         </div>
       )}
