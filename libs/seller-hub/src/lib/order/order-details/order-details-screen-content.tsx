@@ -79,6 +79,7 @@ export const OrderDetailsScreenContent: React.FC<
 
   const {
     poDetailsData,
+    setPoDetailsData,
     handleUpdate,
     onRemovePress,
     onCancelOrder,
@@ -104,7 +105,6 @@ export const OrderDetailsScreenContent: React.FC<
     useState<OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
-  const [uomList, setUomList] = useState<UOM[]>([]);
   const [uomModalState, setUomModalState] = useState<{
     open: boolean;
     line?: POLine;
@@ -115,18 +115,6 @@ export const OrderDetailsScreenContent: React.FC<
 
   const openUomModal = (line: POLine) => {
     setUomModalState({ open: true, line });
-    const base = line.productVariant.baseUOM;
-    const additional = line.productVariant.additionalUOM;
-    const uomList: UOM[] = [];
-    if (base && !isEmpty(base))
-      uomList.push({ uom: base, type: 'base', packSize: 1 });
-    if (additional && !isEmpty(additional))
-      uomList.push({
-        uom: additional,
-        type: 'additional',
-        packSize: line.productVariant.packSize,
-      });
-    setUomList(uomList);
   };
 
   const closeUomModal = () => {
@@ -141,10 +129,21 @@ export const OrderDetailsScreenContent: React.FC<
         {
           ...lineItem,
           newQnty: Number(lineItem.quantity) * uom.packSize,
-          selectedUom: uom,
         },
         OrderProductUpdateType.QUANTITY
       );
+      setPoDetailsData((prevData) => {
+        if (!prevData) return prevData;
+        const updatedLines = prevData.lines.map((line) => {
+          if (
+            line.productVariant.productVariantId ===
+            lineItem.productVariant.productVariantId
+          )
+            return { ...line, selectedUom: uom };
+          return line;
+        });
+        return { ...prevData, lines: updatedLines };
+      });
     }
     closeUomModal();
   };
@@ -204,6 +203,8 @@ export const OrderDetailsScreenContent: React.FC<
       setOrderData(poDetailsData);
     }
   }, [poDetailsData]);
+
+  console.log(uomModalState);
 
   return (
     <>
@@ -437,8 +438,7 @@ export const OrderDetailsScreenContent: React.FC<
           open: uomModalState.open,
           onClose: closeUomModal,
           onUomChange: onChangeUom,
-          selectedUOM: uomModalState.line?.selectedUom,
-          uomList: uomModalState.line?.uomList ?? [],
+          currentLine: uomModalState.line,
         }}
       />
     </>

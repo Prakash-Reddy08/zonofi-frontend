@@ -140,6 +140,7 @@ export const OfflineCartScreenContent: React.FC = () => {
           customerId: customerId || '',
           sellerWorkspaceId: sellerWorkspaceId,
           lines: lines,
+          source: 'whatsapp',
         });
     }
     await addTaskToQueue({

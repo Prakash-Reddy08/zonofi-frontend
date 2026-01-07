@@ -7,6 +7,7 @@ import {
   DiscountType,
   OrderDataLine,
   OrderDataSummary,
+  POLine,
   UOM,
 } from '@zonofi/zono-money-store';
 import { OrderDiscountLevel } from '../../constants';
@@ -40,8 +41,7 @@ interface OrderDetailsModalGroupProps {
   };
   uom: ModalBaseProps & {
     onUomChange: (uom: UOM) => void;
-    uomList: UOM[];
-    selectedUOM?: UOM;
+    currentLine?: POLine;
   };
 }
 
