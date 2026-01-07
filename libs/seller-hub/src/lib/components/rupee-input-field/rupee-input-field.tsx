@@ -13,6 +13,7 @@ interface RupeeInputFieldProps {
   inputWidth?: number;
   inputColor?: string;
   inputHeight?: number;
+  disabled?: boolean;
 }
 
 export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
@@ -23,6 +24,7 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
   inputWidth = 50,
   inputColor = '#000000',
   inputHeight,
+  disabled = false,
 }) => {
   return (
     <div className="rupee-input-container">
@@ -34,8 +36,12 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
       </span>
       <input
         type="number"
-        className="rupee-input-view font-medium"
-        style={{ width: inputWidth, height: inputHeight, color: inputColor }}
+        className={`rupee-input-view font-medium ${disabled ? 'disabled' : ''}`}
+        style={{
+          width: inputWidth,
+          height: inputHeight,
+          color: disabled ? '#8C8C8C' : inputColor,
+        }}
         placeholder={placeholder}
         value={value}
         onChange={(e) => {
@@ -46,6 +52,7 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
         }}
         onBlur={onInputBlur}
         inputMode="numeric"
+        disabled={disabled}
       />
     </div>
   );

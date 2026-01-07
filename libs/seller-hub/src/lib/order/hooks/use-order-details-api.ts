@@ -80,25 +80,68 @@ export const useOrderDetailsApi = ({
 
   useEffect(() => {
     if (pODetailsApiResponse.isSuccess && pODetailsApiResponse.data) {
-      const poDetails = { ...pODetailsApiResponse.data };
-      const updatedLines = poDetails.lines.map((line) => {
-        const base = line.productVariant.baseUOM;
-        const additional = line.productVariant.additionalUOM;
-        const uomList: UOM[] = [];
-        if (base && !isEmpty(base))
-          uomList.push({ uom: base, type: 'base', packSize: 1 });
-        if (additional && !isEmpty(additional))
-          uomList.push({
-            uom: additional,
-            type: 'additional',
-            packSize: line.productVariant.packSize,
-          });
-        return { ...line, uomList, selectedUom: uomList[0] };
-      });
-      poDetails.lines = updatedLines;
-      setPoDetailsData(poDetails);
+      const incomingPoDetails = pODetailsApiResponse.data;
 
-      const { lines, orderState } = pODetailsApiResponse.data;
+      setPoDetailsData((prevPoDetails) => {
+        const prevLinesMap = new Map(
+          prevPoDetails?.lines?.map((line) => [
+            line.productVariant.productVariantId,
+            line,
+          ])
+        );
+
+        const updatedLines = incomingPoDetails.lines.map((line) => {
+          const existingLine = prevLinesMap.get(
+            line.productVariant.productVariantId
+          );
+
+          // ✅ If line already exists, keep its uomList & selectedUom
+          if (existingLine) {
+            return {
+              ...line,
+              uomList: existingLine.uomList,
+              selectedUom: existingLine.selectedUom,
+            };
+          }
+
+          // 🆕 New line → calculate uomList & selectedUom
+          const base = line.productVariant.baseUOM;
+          const additional = line.productVariant.additionalUOM;
+
+          const uomList: UOM[] = [];
+
+          if (base && !isEmpty(base)) {
+            uomList.push({ uom: base, type: 'base', packSize: 1 });
+          } else if (additional && !isEmpty(additional)) {
+            uomList.push({
+              uom: 'PCS',
+              type: 'base',
+              packSize: 1,
+            });
+          }
+
+          if (additional && !isEmpty(additional)) {
+            uomList.push({
+              uom: additional,
+              type: 'additional',
+              packSize: line.productVariant.packSize,
+            });
+          }
+
+          return {
+            ...line,
+            uomList,
+            selectedUom: uomList[0],
+          };
+        });
+
+        return {
+          ...incomingPoDetails,
+          lines: updatedLines,
+        };
+      });
+
+      const { lines, orderState } = incomingPoDetails;
       dispatch(updateOrderStatus(orderState as string));
 
       if (lines?.length > 0) {
@@ -342,6 +385,7 @@ export const useOrderDetailsApi = ({
 
   return {
     poDetailsData,
+    setPoDetailsData,
     handleUpdate,
     onRemovePress,
     onCancelOrder,

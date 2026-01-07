@@ -11,6 +11,7 @@ import { getFormattedAmount } from '@zonofi/common';
 export const ProductDetailsPageV2: React.FC = () => {
   const {
     activeProductVariant,
+    deleteVariantFromCart,
     getProductDetailsResponse,
     hideImages,
     isLoading,
@@ -127,7 +128,7 @@ export const ProductDetailsPageV2: React.FC = () => {
                                 src={SVGS.DeleteRed}
                                 alt=""
                                 onClick={() => {
-                                  // onDelete({}, workspaceId, customerId);
+                                  deleteVariantFromCart(variant);
                                 }}
                                 style={{
                                   visibility: variant?.itemInCart?.inCart
