@@ -18,7 +18,7 @@ import './scheme-attachments-section.scss';
 
 export interface AttachmentFile {
   id: string;
-  file: File;
+  file?: File;
   name: string;
   type: string;
   uploaded?: boolean;
@@ -32,13 +32,14 @@ export interface SchemeAttachmentsSectionRef {
 
 export interface SchemeAttachmentsSectionProps {
   onChange?: () => void;
+  uploadedFileName?: string;
 }
 
 export const SchemeAttachmentsSection = forwardRef<
   SchemeAttachmentsSectionRef,
   SchemeAttachmentsSectionProps
 >((props, ref) => {
-  const { onChange } = props;
+  const { onChange, uploadedFileName } = props;
   const [attachments, setAttachments] = useState<AttachmentFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -207,6 +208,19 @@ export const SchemeAttachmentsSection = forwardRef<
     }
   }, [attachments, onChange]);
 
+  useEffect(() => {
+    if (uploadedFileName) {
+      setAttachments([
+        {
+          id: uploadedFileName,
+          name: uploadedFileName,
+          type: uploadedFileName?.includes('pdf')
+            ? 'application/pdf'
+            : `image/${uploadedFileName?.split('.').pop()}`,
+        },
+      ]);
+    }
+  }, [uploadedFileName]);
   return (
     <div className="scheme-attachments-section">
       <div className="scheme-attachments-section-header">
