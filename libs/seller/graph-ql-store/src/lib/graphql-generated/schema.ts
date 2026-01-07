@@ -4089,6 +4089,7 @@ export interface turnoverinvoiceGenqlSelection {
   sellername?: boolean | number;
   status?: boolean | number;
   submittedby?: boolean | number;
+  invoice_file?: boolean | number;
   /** An object relationship */
   turnoverinvoice_detail?: turnoverinvoice_detailsGenqlSelection;
   /** An array relationship */

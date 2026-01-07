@@ -113,14 +113,77 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
+  const [pendingBotAutoPublish, setPendingBotAutoPublish] = useState<{
+    botId: string;
+    botName: string;
+  } | null>(null);
 
-  const [params] = useSearchParams();
+  const [params, setSearchParams] = useSearchParams();
   const journeyId = params?.get('journeyId');
+  const step = params?.get('step');
 
-  const steps = journeyId
-    ? ['Templates', 'Designer', 'Audience', 'settings']
-    : ['Templates', 'Details', 'Products', 'Audience', 'Settings'];
-  const [currentStep, setCurrentStep] = useState<string>(steps[0]);
+  const steps = React.useMemo(
+    () =>
+      journeyId
+        ? ['Templates', 'Designer', 'Audience', 'Settings']
+        : ['Templates', 'Details', 'Products', 'Audience', 'Settings'],
+    [journeyId]
+  );
+
+  const [currentStep, setCurrentStep] = useState<string>(() => {
+    return step && steps.includes(step) ? step : steps[0];
+  });
+
+  // If other app module sets `localStorage.botDetails`, hydrate selected bot and auto-save once.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('botDetails');
+      if (!raw) return;
+
+      const parsed = JSON.parse(raw) as { botId?: string; botName?: string };
+      const botId = (parsed?.botId ?? '').trim();
+      const botName = (parsed?.botName ?? '').trim();
+
+      if (!botId) return;
+
+      setCampaignData((prev) => ({
+        ...prev,
+        selectedBot: {
+          botName: botName,
+          botId: botId,
+          status: false,
+          triggers: '',
+        },
+      }));
+      setPendingBotAutoPublish({ botId, botName });
+    } catch (_e) {}
+  }, []);
+
+  useEffect(() => {
+    if (!pendingBotAutoPublish?.botId) return;
+    localStorage.removeItem('botDetails');
+    onClickPublish(false);
+    setPendingBotAutoPublish(null);
+  }, [pendingBotAutoPublish]);
+
+  useEffect(() => {
+    if (!step) return;
+    if (!steps.includes(step)) return;
+    if (step === currentStep) return;
+    setCurrentStep(step);
+  }, [step]);
+
+  useEffect(() => {
+    if (steps.includes(currentStep)) return;
+    setCurrentStep(steps[0]);
+  }, []);
+
+  useEffect(() => {
+    if (params?.get('step') === currentStep) return;
+    const nextParams = new URLSearchParams(params);
+    nextParams.set('step', currentStep);
+    setSearchParams(nextParams, { replace: true });
+  }, [currentStep]);
 
   const campaignId =
     actionType === CampaignActionType.CREATE_CAMPAIGN
@@ -281,8 +344,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (journeyId) {
         getCampaignDetails();
       }
-      setCurrentStep(steps[0]);
+      // If URL already specifies a valid step (e.g. on refresh deep-link),
+      // don't override it back to Templates.
+      if (step && steps.includes(step)) {
+        setCurrentStep(step);
+      } else {
+        setCurrentStep(steps[0]);
+      }
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+      // If URL step is present & valid, prefer it over default init logic.
+      if (step && steps.includes(step)) return;
       if (selectedDraftCampaign) {
         setCurrentStep('Audience');
       } else if (location?.pathname?.split('/')?.at(-1) === 'campaigns') {
@@ -299,7 +370,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       getCampaignDetails();
       setCurrentStep(steps[2]);
     }
-  }, [actionType]);
+  }, [actionType, journeyId, step, steps, selectedDraftCampaign, campaignId]);
 
   useEffect(() => {
     if (
@@ -313,22 +384,23 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
       const campaign = data_?.template as any;
       const campaignBody = campaign?.components?.find(
-        (x) => x?.type === 'BODY'
+        (x: any) => x?.type === 'BODY'
       );
 
       const headerBody = campaign?.components?.find(
-        (x) => x?.type === 'HEADER'
+        (x: any) => x?.type === 'HEADER'
       );
 
       const footerText =
-        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+        campaign?.components?.find((x: any) => x?.type === 'FOOTER')?.text ??
+        '';
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
       const buttons =
         campaign?.components
-          ?.find((x) => x?.type === 'BUTTONS')
-          ?.buttons?.map((x) => x?.text) ?? [];
+          ?.find((x: any) => x?.type === 'BUTTONS')
+          ?.buttons?.map((x: any) => x?.text) ?? [];
 
       const headerDetails = {
         campaignHeaderFormat: headerBody?.format ?? '',
@@ -337,59 +409,64 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       };
 
       const carouselBody = campaign?.components?.find(
-        (x) => x?.type === 'CAROUSEL'
+        (x: any) => x?.type === 'CAROUSEL'
       );
 
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
       const campaignDescription =
         campaignBody?.text.replace(
           /\*?\{\{(\d)\}\}\*?/g,
-          (_, index) => bodyTextValues[index - 1]
+          (_match: string, indexStr: string) =>
+            bodyTextValues[Number(indexStr) - 1]
         ) ?? '';
       const campaignDescription_ = journeyId
         ? (data_?.description ?? '')
         : (campaignDescription ?? '');
 
       const productList =
-        carouselBody?.cards?.map((x) => {
+        carouselBody?.cards?.map((x: any) => {
           const imgUrl =
-            x?.components?.find((y) => y?.type === 'HEADER')?.example
+            x?.components?.find((y: any) => y?.type === 'HEADER')?.example
               ?.header_handle?.[0] ?? '';
-          const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+          const carouselBody_ = x?.components?.find(
+            (y: any) => y?.type === 'BODY'
+          );
           const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
 
           const productDescription =
-            x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+            x?.components?.find((y: any) => y?.type === 'BODY')?.text ?? '';
           const carouselButtons =
             x?.components
-              ?.find((y) => y?.type === 'BUTTONS')
-              ?.buttons?.map((x) => x?.text) ?? [];
+              ?.find((y: any) => y?.type === 'BUTTONS')
+              ?.buttons?.map((x: any) => x?.text) ?? [];
 
           return {
             imgUrl,
             productDescription: productDescription,
             carouselButtons,
-            messages: bodyTextValues?.map((x, index) => ({
+            messages: bodyTextValues?.map((x: any, index: number) => ({
               id: `message${index}`,
               value: x,
             })),
           };
         }) ?? [];
 
-      const messages = (bodyTextValues ?? []).map((value, index) => {
-        const key = value.replace(/^{{|}}$/g, '');
+      const messages = (bodyTextValues ?? []).map(
+        (value: any, index: number) => {
+          const key = value.replace(/^{{|}}$/g, '');
 
-        const isPredefined = Object.values(CampaignMessage).includes(
-          key as CampaignMessage
-        );
+          const isPredefined = Object.values(CampaignMessage).includes(
+            key as CampaignMessage
+          );
 
-        return {
-          id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
-          value: isPredefined ? key : value,
-          msgId: `customTemplate${index}`,
-          isActive: false,
-        };
-      });
+          return {
+            id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
+            value: isPredefined ? key : value,
+            msgId: `customTemplate${index}`,
+            isActive: false,
+          };
+        }
+      );
 
       let dateError = '';
 
@@ -416,7 +493,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
-        : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+        : campaign?.components?.some((x: any) => x?.type === 'CAROUSEL') ||
             campaign?.name?.includes('carousel')
           ? 'GALLERY'
           : 'LIST';
@@ -928,10 +1005,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       !_.isEmpty(campaignId) ||
       journeyId
     ) {
-      formData.append(
-        'id',
-        campaignData?.selectedCampaignId || campaignId || journeyId
+      const idToAppend = String(
+        campaignData?.selectedCampaignId || campaignId || journeyId || ''
       );
+      formData.append('id', idToAppend);
     } else if (
       campId &&
       !_.isEmpty(campId) &&
@@ -1120,10 +1197,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       campaignData?.selectedBot?.botId &&
       !_.isEmpty(campaignData?.selectedBot?.botId)
     ) {
-      formData.append(
-        'botId',
-        campaignData?.selectedBot?.botId ?? campaignData?.botLibraryId
-      );
+      formData.append('botId', campaignData?.selectedBot?.botId);
     } else if (
       actionType === CampaignActionType.CAMPAIGN_EDIT &&
       getCampaignDetailsResponse?.data?.data?.botId &&
@@ -1450,6 +1524,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     warningModalTemplate,
     setWarningModalTemplate,
     isJourneyFlow: journeyId && !_.isEmpty(journeyId) ? true : false,
+    journeyId,
     botLibraryData,
     typebotPreviewDrawerOpen,
     setTypebotPreviewDrawerOpen,

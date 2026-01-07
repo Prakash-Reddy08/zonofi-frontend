@@ -96,6 +96,7 @@ export interface TurnoverInvoiceDetail {
     status: 'Pending' | 'Approved' | 'Rejected';
     submittedby: string;
     turnoverinvoice_lines: TurnoverInvoiceLine[];
+    invoice_file?: string | null;
     turnoverinvoice_lines_aggregate: {
       aggregate: {
         count: number;

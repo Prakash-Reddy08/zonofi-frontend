@@ -77,6 +77,7 @@ interface CampaignHeaderProps {
   setWarningModalTemplate?: React.Dispatch<React.SetStateAction<boolean>>;
   isCreationPage?: boolean;
   isJourneyFlow?: boolean;
+  journeyId?: string;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -106,6 +107,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setWarningModalTemplate,
   isCreationPage,
   isJourneyFlow,
+  journeyId,
 }) => {
   const location = useLocation();
   const campaignId =
@@ -134,6 +136,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     actionType,
     isJourneyFlow,
     onChange,
+    journeyId,
   });
 
   const isEditFlow =
@@ -424,7 +427,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         }
                       }
                     } else if (currentStep === 'Designer') {
-                      onButtonClick;
+                      onButtonClick();
                     } else if (currentStep === 'Audience') {
                       onClickPublish(false);
                     } else {

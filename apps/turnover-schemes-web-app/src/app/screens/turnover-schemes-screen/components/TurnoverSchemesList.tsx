@@ -538,7 +538,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            {item.contributionSKUs}
+            0
           </span>
         ),
         contributionAmount: (

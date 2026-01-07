@@ -18,6 +18,7 @@ import {
   UpdateChatWidgetSettingsResponse,
   UpdateChatWidgetSettingsRequest,
   GetOrgsDocumentRequest,
+  GetOrgsDocumentResponse,
 } from './model';
 import { addWorkspace } from './slice';
 
@@ -98,17 +99,15 @@ export const workspaceApi = Api.injectEndpoints({
       },
     }),
     getWorkspaceDocument: builder.query<
-      {
-        subType: string;
-        url: string;
-      }[],
+      GetOrgsDocumentResponse,
       GetOrgsDocumentRequest
     >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/docs/presignedurl/${arg.sellerWorkspaceId}`,
-          method: 'GET',
-          params: arg,
+          url: `/hub/orgs/api/docs/zo-file/file-operations/${arg.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
         };
       },
     }),
