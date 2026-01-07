@@ -63,20 +63,18 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
       onLeftAction={onClose}
       title="Select Pricelist"
       showSearch={true}
-      modalContainerStyles={{
-        height: '55vh',
-      }}
       searchPlaceholder={'Search Pricelist'}
       bottomButton={'Apply'}
       isDisabled={
-        currentPricelist?.pricelistId !== undefined &&
-        currentPricelist?.pricelistName !== undefined
+        currentPricelist?.pricelistId === undefined ||
+        currentPricelist?.pricelistName === undefined
       }
       onBottomAction={() => {
-        onSelectPricelist(
-          currentPricelist?.pricelistId,
-          currentPricelist?.pricelistName
-        );
+        if (currentPricelist?.pricelistId && currentPricelist?.pricelistName)
+          onSelectPricelist(
+            currentPricelist?.pricelistId,
+            currentPricelist?.pricelistName
+          );
         onClose?.();
       }}
     >
