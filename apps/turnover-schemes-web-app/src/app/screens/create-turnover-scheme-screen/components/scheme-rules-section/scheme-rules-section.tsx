@@ -21,6 +21,7 @@ import {
   getWorkspaceId,
   getPrincipalWorkspaceDetails,
   useLazyGetAllGroupsQuery,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomerSegmentSelector } from './customer-segment-selector';
 import { ProductSelector } from './product-selector';
@@ -75,6 +76,9 @@ export const SchemeRulesSection = forwardRef<
   const [lifecycleFolders, setLifecycleFolders] = useState<any[]>([]);
   const [lifecycleGroups, setLifecycleGroups] = useState<any[]>([]);
 
+  // Products fetching for edit mode (to convert product IDs to variant IDs)
+  const [getProductsList] = useGetProductsListMutation();
+
   useEffect(() => {
     // Fetch categories when component mounts
     listCategoriesAPI({
@@ -116,6 +120,7 @@ export const SchemeRulesSection = forwardRef<
           categories: 'Categories',
           customerSegmentIds: 'Customer Segments',
           sku: 'Product/SKU',
+          productId: 'Product/SKU', // New format uses productId instead of sku
           repeatFrequency: 'Repeat Frequency',
         };
 
@@ -141,6 +146,8 @@ export const SchemeRulesSection = forwardRef<
               ruleType === 'Repeat Frequency'
                 ? values[0] || rule.value
                 : undefined,
+            // Store the fact type to know if we need to convert product IDs to variant IDs
+            _factType: rule.fact,
           };
         });
 
@@ -212,6 +219,8 @@ export const SchemeRulesSection = forwardRef<
       setSchemeRulesState(transformedState);
     }
   }, [initialData, setSchemeRulesState]);
+
+  // No conversion needed - ProductSelector now stores product IDs directly
 
   useEffect(() => {
     if (listCategoriesAPIResponse?.data?.individualCategories) {
@@ -530,9 +539,9 @@ export const SchemeRulesSection = forwardRef<
                                   ) : rule.ruleType === 'Categories' ? (
                                     <div className="scheme-rule-value-selector">
                                       <CategorySelector
-                                        selectedCategories={
+                                        selectedCategories={(
                                           rule.selectedCategories || []
-                                        }
+                                        ).map((id: any) => String(id))}
                                         onChange={(selectedCategories) => {
                                           updateRule(group.id, rule.id, {
                                             selectedCategories,
@@ -574,9 +583,9 @@ export const SchemeRulesSection = forwardRef<
                                   ) : rule.ruleType === 'Product/SKU' ? (
                                     <div className="scheme-rule-value-selector">
                                       <ProductSelector
-                                        selectedProducts={
+                                        selectedProducts={(
                                           rule.selectedProducts || []
-                                        }
+                                        ).map((id: any) => String(id))}
                                         onChange={(selectedProducts) => {
                                           updateRule(group.id, rule.id, {
                                             selectedProducts,

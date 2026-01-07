@@ -22,6 +22,7 @@ export const useProductDetailsPageV2 = () => {
   const pvId = searchParams.get('pvId');
   const campaignId = searchParams.get('campaignId');
   const hideImages = searchParams.get('hImg') === 'true';
+  const hidePrice = searchParams?.get('hp') === 'true';
 
   const params = useParams();
   const { productId } = params;
@@ -105,6 +106,9 @@ export const useProductDetailsPageV2 = () => {
   ]);
 
   const onAddToCart = () => {
+    const stagedVariants = productVariants?.filter(
+      (variant) => variant?.itemInCart?.staging || variant?.itemInCart?.inCart
+    );
     if (fromSource === 'order' && sourceOrderId) {
       let orderId = sourceOrderId;
       if (isPoFile) {
@@ -117,7 +121,7 @@ export const useProductDetailsPageV2 = () => {
         workspaceId,
         body: {
           customerId,
-          lines: productVariants?.map((variant) => {
+          lines: stagedVariants?.map((variant) => {
             return {
               quantity: variant?.itemInCart?.quantity || 1,
               productVariantId: variant?.productVariantId || 0,
@@ -134,7 +138,7 @@ export const useProductDetailsPageV2 = () => {
         source: 'whatsapp',
         campaignId: campaignId || '',
         ...(sourceOrderId ? { orderId: sourceOrderId } : {}),
-        lines: productVariants?.map((variant) => {
+        lines: stagedVariants?.map((variant) => {
           return {
             quantity: variant?.itemInCart?.quantity || 1,
             productVariantId: variant?.productVariantId || 0,
@@ -169,11 +173,11 @@ export const useProductDetailsPageV2 = () => {
         return {
           ...variant,
           itemInCart: {
+            ...variant?.itemInCart,
             quantity: Math.max(
               variant?.details?.moq,
               (variant?.itemInCart?.quantity || 0) + 1
             ),
-            staging: true,
           },
         };
       })
@@ -188,11 +192,11 @@ export const useProductDetailsPageV2 = () => {
         return {
           ...variant,
           itemInCart: {
+            ...variant?.itemInCart,
             quantity: Math.max(
               variant?.details?.moq,
               (variant?.itemInCart?.quantity || 0) - 1
             ),
-            staging: true,
           },
         };
       })
@@ -478,6 +482,7 @@ export const useProductDetailsPageV2 = () => {
     deleteVariantFromCart,
     getProductDetailsResponse,
     hideImages,
+    hidePrice,
     isLoading,
     onAddToCart,
     onDecrementStagedVariant,

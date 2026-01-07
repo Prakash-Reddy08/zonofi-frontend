@@ -14,6 +14,7 @@ export const ProductDetailsPageV2: React.FC = () => {
     deleteVariantFromCart,
     getProductDetailsResponse,
     hideImages,
+    hidePrice,
     isLoading,
     onAddToCart,
     onDecrementStagedVariant,
@@ -44,10 +45,12 @@ export const ProductDetailsPageV2: React.FC = () => {
             />
             <div className="product-details-pagev2-body">
               {!hideImages && (
-                <ProductDetailsImageGallery
-                  images={productImages}
-                  setShowImageGallery={setShowImageGallery}
-                />
+                <div className="product-details-pagev2-body-images">
+                  <ProductDetailsImageGallery
+                    images={productImages}
+                    setShowImageGallery={setShowImageGallery}
+                  />
+                </div>
               )}
               <div className="product-details-pagev2-body-content">
                 <div className="content-description">
@@ -88,13 +91,17 @@ export const ProductDetailsPageV2: React.FC = () => {
                                 {variant?.title}
                                 {variant?.facets?.length
                                   ? `, ${variant.facets
-                                      .flatMap((facet) => facet.values ?? [])
-                                      .map((v) => v.facetValue)
+                                      .map(
+                                        (facet) =>
+                                          `${facet.name}: ${facet.values
+                                            ?.map((v) => v.facetValue)
+                                            .join(', ')}`
+                                      )
                                       .join(', ')}`
                                   : ''}
                               </span>
                               <span className="product-variant-item-left-text-price font-primary-semibold">
-                                {variant?.price
+                                {!hidePrice && variant?.price
                                   ? getFormattedAmount(variant?.price)
                                   : '-'}
                               </span>
