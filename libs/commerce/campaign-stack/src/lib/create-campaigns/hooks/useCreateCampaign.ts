@@ -951,10 +951,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Templates'
     ) {
       // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
-      formData.append('name', campaignData?.campaignName);
-      formData.append('type', campaignData?.campaignType);
       if (!journeyId) {
+        formData.append('name', campaignData?.campaignName);
         formData.append('template', JSON.stringify(template));
+        formData.append('type', campaignData?.campaignType);
       }
 
       formData.append(
