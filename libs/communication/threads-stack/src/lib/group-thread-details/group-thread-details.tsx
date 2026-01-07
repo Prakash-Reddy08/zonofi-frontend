@@ -5,6 +5,7 @@ import {
   NewSwitchTabs,
   SelectedTabEnum,
   SHARED_SVGS,
+  Tooltip,
 } from '@zonofi/shared';
 import { useGroupThreadDetails } from './hooks/use-group-thread-details';
 import { GroupMember } from './components/group-member/group-member';
@@ -333,8 +334,8 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
                 style={{
                   borderBottom:
                     selectedDetailsTab === index
-                      ? '2px solid #32a7e8'
-                      : '2px solid transparent',
+                      ? '3px solid #32a7e8'
+                      : '3px solid transparent',
                 }}
                 key={index}
                 onClick={() => setSelectedDetailsTab(index)}
@@ -364,23 +365,27 @@ export const GroupThreadDetails: React.FC<GroupThreadDetailsProps> = ({
         )}
         <div className="group-thread-details-header-right">
           {channelType !== 'WAHA' && (
-            <img
-              src={SHARED_SVGS.EditBlackIcon}
-              alt="edit-icon"
-              className="group-thread-details-header-right-edit"
-              onClick={() => {
-                dispatch(updateOpenDrawer({ open: true, drawer: 'edit' }));
-              }}
-              width={20}
-              height={20}
-            />
+            <Tooltip title="Edit" arrow>
+              <img
+                src={SHARED_SVGS.EditBlackIcon}
+                alt="edit-icon"
+                className="group-thread-details-header-right-edit"
+                onClick={() => {
+                  dispatch(updateOpenDrawer({ open: true, drawer: 'edit' }));
+                }}
+                width={20}
+                height={20}
+              />
+            </Tooltip>
           )}
-          <img
-            src={SHARED_SVGS.CloseIconNew}
-            alt="close-icon"
-            className="group-thread-details-header-right-close"
-            onClick={() => onClose?.(false)}
-          />
+          <Tooltip title="Close" arrow>
+            <img
+              src={SHARED_SVGS.CloseIconNew}
+              alt="close-icon"
+              className="group-thread-details-header-right-close new"
+              onClick={() => onClose?.(false)}
+            />
+          </Tooltip>
         </div>
       </div>
 

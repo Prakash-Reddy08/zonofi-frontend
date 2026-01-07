@@ -228,7 +228,7 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         )}
         {loggedInUserType !== 'distributor' ? (
           <div className="thread-left-panel-zoey-btn-container">
-            <Tooltip title="Zoai">
+            <Tooltip title="ZöAI">
               <Button
                 className="thread-left-panel-zoey-btn comms-font-size-regular"
                 variant="contained"
