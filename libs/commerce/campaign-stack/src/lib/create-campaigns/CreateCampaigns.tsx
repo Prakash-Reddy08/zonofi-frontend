@@ -150,7 +150,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setCampaignId,
     productsData,
     selectedDraftCampaign,
-    updateJourneyData,
   });
 
   const renderCampaign = () => (
