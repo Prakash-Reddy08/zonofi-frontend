@@ -9,3 +9,4 @@ export * from './task-item';
 export * from './add-content-drawer';
 export * from './task-item';
 export * from './bot-settings/bot-settings';
+export * from './agent-intents';

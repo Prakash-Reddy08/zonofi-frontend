@@ -34,7 +34,7 @@ interface InvoiceCardProps {
   onDeletePress?: (invoiceItem: Invoice) => void;
   setSelectInvoice?: (val: boolean) => void;
   selectionModeEnabled?: boolean;
-  onShareInvoice?: (id: string) => void;
+  onShareInvoice?: (invoiceItem: Invoice) => void;
   showShare?: boolean;
 }
 
@@ -183,14 +183,14 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                 : getFormattedAmount(invoiceItem?.outStandingAmount, true)}
             </div>
           </div>
-          {showShare && (
+          {showShare && invoiceItem?.docs && invoiceItem?.docs?.length > 0 && (
             <div className="invoice-card-content__extra-details-item">
               <ShareIcon
                 color="#000000"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  onShareInvoice(invoiceItem.id);
+                  onShareInvoice(invoiceItem);
                 }}
                 width={24}
                 height={24}

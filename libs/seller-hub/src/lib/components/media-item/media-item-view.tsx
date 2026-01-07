@@ -34,7 +34,10 @@ export const MediaItemView: React.FC<MediaItemViewProps> = ({
       </div>
       <TouchableOpacity
         className="media-main-view--dot"
-        onPress={() => onThreeDotPress?.(media)}
+        onPress={(e) => {
+          e.stopPropagation();
+          onThreeDotPress?.(media);
+        }}
       >
         <img src={SVGS.ThreeDot} alt="menu" />
       </TouchableOpacity>

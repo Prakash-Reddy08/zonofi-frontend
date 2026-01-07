@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import moment from 'moment';
 import {
   FieldOpsCustomerListData,
@@ -15,7 +15,6 @@ import {
   Route,
   updateExtraDetails,
   addCatalogDownloadItems,
-  getAllCustomerProfileSynced,
   updateCustomerProfileDownloadStatus,
   updateAllCustomerProfileSynced,
   getCatalogDownloadStatus,
@@ -26,12 +25,14 @@ import {
   getAvailableCustomersCount,
   updateBeatPlanScheduleIds,
   updateCurrentCustomer,
+  removeSearchKey,
+  getCustomerProfileSyncStatusForCustomer,
 } from '@zonofi/zono-money-store';
 import { useLoadAllApiData } from '../../hooks';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../../constants';
-import { useNotificationToast } from '../../notification';
-import { ChipFilterSection, DisplayNotificationObject } from '../../types';
+import { NotificationData, useNotificationToast } from '../../notification';
+import { ChipFilterSection } from '../../types';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 import { customApiQueue } from '../../queue/request';
 import { searchComponents } from '../../components/search/search';
@@ -51,14 +52,18 @@ export const useFieldOpsCustomers = () => {
     FieldOpsCustomerListData[] | RouteScheduleResponse[]
   >([]);
 
+  const bulkProfileSyncStartedRef = useRef<boolean>(false);
+
   const { onShowToast, onCloseToast } = useNotificationToast();
 
   const isSelectedAll = useAppSelector(getIsSelectedAll);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const catalogDownloadStatusMap = useAppSelector(getCatalogDownloadStatus);
-  const allCustomerProfilesSynced = useAppSelector(getAllCustomerProfileSynced);
   const availableCustomersCount = useAppSelector(getAvailableCustomersCount);
+  const customerProfileSyncStatus = useAppSelector(
+    getCustomerProfileSyncStatusForCustomer
+  );
   const searchKey = useAppSelector(getSearchKey);
 
   const [getFieldOpsCustomerListApi, getFieldOpsCustomerListResponse] =
@@ -74,7 +79,7 @@ export const useFieldOpsCustomers = () => {
     navigate(FIELD_OPS_ROUTES.SYNC);
   };
 
-  const onClickRoute = (route: Route) => {
+  const onClickRoute = (route: Route, beatPlanId?: string) => {
     dispatch(
       updateExtraDetails({
         routeName: route.name,
@@ -82,7 +87,7 @@ export const useFieldOpsCustomers = () => {
       })
     );
     navigate(
-      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}?tab=${1}`
+      `${FIELD_OPS_ROUTES.ROUTE_DETAILS?.replace(':routeId', route?.id)}?tab=${1}&beatPlanId=${beatPlanId ?? ''}`
     );
   };
 
@@ -156,21 +161,17 @@ export const useFieldOpsCustomers = () => {
     );
   };
 
-  const displayNotification = useCallback(
-    (payload: { title: string; body: string }) => {
-      const data = payload as unknown as DisplayNotificationObject;
+  const displayNotification = useCallback((data: NotificationData) => {
+    onShowToast({
+      body: data.body,
+      title: data.title,
+      type: 'download',
+    });
 
-      onShowToast({
-        body: data.body,
-        title: data.title,
-      });
-
-      setTimeout(() => {
-        onCloseToast();
-      }, 8000);
-    },
-    []
-  );
+    setTimeout(() => {
+      onCloseToast();
+    }, 8000);
+  }, []);
 
   const fetchFieldOpsCustomerList = useCallback(
     (params: { pageNo: number; maxPageSize: number; refresh?: boolean }) => {
@@ -237,6 +238,10 @@ export const useFieldOpsCustomers = () => {
           },
         ],
         onItemPress: ({ id }: { id: string }) => {
+          if (selectedTab !== Number(id)) {
+            dispatch(removeSearchKey());
+            setShowSearch(false);
+          }
           setSelectedTab(Number(id));
           setSearchParams(`?tab=${id}`);
         },
@@ -320,6 +325,27 @@ export const useFieldOpsCustomers = () => {
     setShowCheckboxes(false);
   };
 
+  const customerCountMismatching = useMemo(() => {
+    if (
+      getFieldOpsCustomerListResponse &&
+      fieldOpsCustomer &&
+      fieldOpsCustomer?.length <
+        (getFieldOpsCustomerListResponse?.data?.pagination?.totalItems ?? 0)
+    ) {
+      return true;
+    }
+    return false;
+  }, [getFieldOpsCustomerListResponse, fieldOpsCustomer]);
+
+  const allCustomerProfilesSynced = useMemo(() => {
+    if (fieldOpsCustomer && fieldOpsCustomer.length > 0) {
+      return fieldOpsCustomer.every((customer) =>
+        customerProfileSyncStatus(customer.id)
+      );
+    }
+    return false;
+  }, [fieldOpsCustomer, customerProfileSyncStatus]);
+
   useEffect(() => {
     if (
       selectedTab === 0 &&
@@ -345,88 +371,91 @@ export const useFieldOpsCustomers = () => {
 
   useEffect(() => {
     if (
-      selectedTab === 0 &&
-      !isPageLoading &&
-      completed &&
-      (!allCustomerProfilesSynced ||
-        (allCustomerProfilesSynced &&
-          fieldOpsCustomer?.length > availableCustomersCount))
+      selectedTab !== 0 ||
+      isPageLoading ||
+      !completed ||
+      bulkProfileSyncStartedRef.current
     ) {
-      let fieldOpsCustomerListForProfileDownload =
-        Object.entries(catalogDownloadStatusMap)
-          .filter(([_, value]) => {
-            return value.profile === false;
-          })
-          ?.map(([key, _]) => ({
-            id: key,
-          })) ?? [];
-
-      if (fieldOpsCustomerListForProfileDownload?.length === 0) {
-        fieldOpsCustomerListForProfileDownload = fieldOpsCustomer;
-      }
-
-      // LOW PRIORITY fetch queue
-      const profileCalls = fieldOpsCustomerListForProfileDownload.map(
-        (customer) =>
-          fetchProfileLowPriority(customer.id)
-            .then(() => {
-              dispatch(
-                updateCustomerProfileDownloadStatus({
-                  customerId: customer.id,
-                  status: true,
-                })
-              );
-            })
-            .catch((err) => {
-              console.error(
-                'Error fetching customer profile (bulk sync): ' + customer.id,
-                err
-              );
-            })
-      );
-
-      displayNotification({
-        title: 'Downloading : Customer Profiles',
-        body:
-          `Downloading profiles for ${fieldOpsCustomerListForProfileDownload?.length === fieldOpsCustomer?.length ? 'all' : 'remaining'} ` +
-          fieldOpsCustomerListForProfileDownload?.length +
-          ` customer${fieldOpsCustomerListForProfileDownload?.length === 1 ? '' : 's'}.`,
-      });
-
-      profileCalls?.length > 0 &&
-        Promise.all(profileCalls)
-          .then(() => {
-            dispatch(updateAllCustomerProfileSynced(true));
-
-            displayNotification({
-              title: 'Download Success',
-              body:
-                'Successfully downloaded profiles for all ' +
-                totalCustomers +
-                ' customers.',
-            });
-
-            console.log('Fetched Customer Profile Data Successfully');
-          })
-          .catch((err) => {
-            console.error('Error fetching one or more profiles: ', err);
-          });
+      return;
     }
+
+    if (
+      Object.keys(catalogDownloadStatusMap).length !==
+        fieldOpsCustomer?.length ||
+      (allCustomerProfilesSynced && !customerCountMismatching)
+    ) {
+      return;
+    }
+
+    bulkProfileSyncStartedRef.current = true;
+
+    let customersToSync =
+      Object.entries(catalogDownloadStatusMap)
+        .filter(([_, value]) => value.profile === false)
+        .map(([id]) => ({ id })) ?? [];
+
+    if (customersToSync.length === 0) {
+      customersToSync = fieldOpsCustomer;
+    }
+
+    displayNotification({
+      title: 'Downloading : Customer Profiles',
+      body: `Downloading profiles for ${
+        customersToSync.length === fieldOpsCustomer.length
+          ? `all ${fieldOpsCustomer.length} customers`
+          : `remaining ${customersToSync.length} customer${
+              customersToSync.length > 1 ? 's' : ''
+            }`
+      }.`,
+    });
+
+    const profileCalls = customersToSync.map((customer) =>
+      fetchProfileLowPriority(customer.id)
+        .then(() => {
+          dispatch(
+            updateCustomerProfileDownloadStatus({
+              customerId: customer.id,
+              status: true,
+            })
+          );
+        })
+        .catch((err) => {
+          console.error(
+            'Error fetching customer profile (bulk sync): ' + customer.id,
+            err
+          );
+        })
+    );
+
+    Promise.all(profileCalls)
+      .then(() => {
+        dispatch(updateAllCustomerProfileSynced(true));
+
+        displayNotification({
+          title: 'Download Success',
+          body:
+            'Successfully downloaded profiles for all ' +
+            profileCalls.length +
+            ' customers.',
+          route: FIELD_OPS_ROUTES.CUSTOMER_LIST,
+        });
+      })
+      .catch((err) => {
+        console.error('Error fetching one or more profiles: ', err);
+      });
   }, [
     selectedTab,
+    completed,
+    isPageLoading,
+    catalogDownloadStatusMap,
     fieldOpsCustomer,
     allCustomerProfilesSynced,
-    isPageLoading,
-    completed,
-    availableCustomersCount,
+    customerCountMismatching,
   ]);
 
-  const onCustomerSelect = (
-    customerId: string,
-    customerName: string,
-    companyName: string,
-    mobile?: string
-  ) => {};
+  useEffect(() => {
+    bulkProfileSyncStartedRef.current = false;
+  }, [selectedTab]);
 
   return {
     showCalender,

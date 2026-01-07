@@ -5,15 +5,17 @@ import './list-skeleton.scss';
 interface ListSkeletonProps {
   height?: number;
   className?: string;
+  length?: number;
 }
 
 export const ListSkeleton: React.FC<ListSkeletonProps> = ({
   height = 100,
   className = '',
+  length = 8,
 }) => {
   return (
     <div className={`list-skeleton ${className}`}>
-      {[...Array(8)].map((_, idx) => (
+      {[...Array(length)].map((_, idx) => (
         <Skeleton
           key={idx}
           animation="wave"

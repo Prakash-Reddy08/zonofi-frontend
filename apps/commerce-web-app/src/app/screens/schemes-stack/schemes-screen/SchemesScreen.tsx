@@ -700,7 +700,7 @@ export const SchemesScreen: React.FC = () => {
               Schemes
             </span>
           </div>
-          {/* <div
+          <div
             className="invoice-tab"
             onClick={() => handleTabChange(1)}
             style={{ cursor: 'pointer' }}
@@ -714,7 +714,7 @@ export const SchemesScreen: React.FC = () => {
             >
               Turnover Schemes
             </span>
-          </div> */}
+          </div>
         </div>
         <LinearGradientCard
           colors={Object.values(theme.table.linearGradient)}

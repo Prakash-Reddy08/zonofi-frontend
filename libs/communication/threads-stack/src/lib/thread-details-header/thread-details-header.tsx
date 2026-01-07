@@ -1,4 +1,10 @@
-import { ThemeContext, SHARED_SVGS, NewSwitchTabs } from '@zonofi/shared';
+import {
+  ThemeContext,
+  SHARED_SVGS,
+  NewSwitchTabs,
+  Tooltip,
+  CustomSvg,
+} from '@zonofi/shared';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
@@ -69,19 +75,29 @@ export const ThreadHeader: React.FC<ThreadHeaderProps> = ({
       </div>
       {showClose && (
         <div className="pn-header__right">
-          <div
-            onClick={() => {
-              onClose && onClose(false);
-            }}
-            style={{ cursor: 'pointer' }}
-          >
-            <Icon
-              type={'antdesign'}
-              name={'close'}
-              size={24}
-              style={{ marginHorizontal: 16 }}
-            />
-          </div>
+          <Tooltip title="Close" arrow>
+            <div
+              onClick={() => {
+                onClose && onClose(false);
+              }}
+              className="closeIcon"
+              style={{ cursor: 'pointer' }}
+            >
+              <Icon
+                type={'antdesign'}
+                name={'close'}
+                size={24}
+                // style={{ marginHorizontal: 16 }}
+              />
+              {/* <CustomSvg
+                svg={SHARED_SVGS.CloseIconNewComp}
+                colors={{
+                  fill: '#454545',
+                }}
+                width={22}
+                height={22} /> */}
+            </div>
+          </Tooltip>
         </div>
       )}
     </div>

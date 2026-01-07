@@ -15,6 +15,7 @@ import {
   getActionToastData,
   updateActionToastDataVisibility,
   updateTourProgress,
+  addAllCustomerContacts,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -35,7 +36,7 @@ import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
 import { CustomFieldsView } from './common';
 import { TailSpin } from 'react-loader-spinner';
-import { MultiToast } from '@zonofi/seller-design-system';
+import { GrowCustomerContacts, MultiToast } from '@zonofi/seller-design-system';
 export interface CustomerDetailsDrawer {
   open: boolean;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
@@ -114,6 +115,19 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     const response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {
       let data = response.data;
+      const customerContactList = data?.contacts
+        ?.filter((item) => response?.data?.telephone !== item?.mobile)
+        .map((item) => ({
+          id: item.id,
+          email: item.email,
+          mobile: item.mobile,
+          displayName: item.displayName,
+          profileName: item.profileName,
+          communicationPreferences: item.communicationPreferences ?? [],
+
+          new: false,
+        }));
+      dispatch(addAllCustomerContacts(customerContactList));
       setCustomerDetails({
         customerCode: data?.distributorCode,
         companyName: data?.companyName,
@@ -180,6 +194,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           handleGetCustomerDetails={handleGetCustomerDetails}
         />
       ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab focused={focus} text="Contact" />
+      ),
+      tabView: <GrowCustomerContacts module="customerDetails" />,
     },
     {
       tabOption: (focus: boolean) => (

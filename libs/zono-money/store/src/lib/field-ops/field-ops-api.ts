@@ -2,16 +2,23 @@ import { zonoApi } from '../api/zonoApi';
 import {
   AddGroupMembersRequest,
   AddGroupMembersResponse,
+  CreateBeatPlanByCustomerRequest,
+  CreateBeatPlanByCustomerResponse,
   FetchCustomerProfileRequest,
   FetchCustomerProfileResponse,
   FieldOpsCustomerListRequest,
   FieldOpsCustomerListResponse,
+  GetAllGroupsRequest,
+  GetAllGroupsResponse,
   GetGroupMembersRequest,
   GetGroupMembersResponse,
   GetScheduleRequest,
   GetTripSummaryRequest,
   GetTripSummaryResponse,
+  NonPeriodicBeatPlanInfoResponse,
   RouteScheduleResponse,
+  UpdateBeatPlanRequest,
+  UpdateBeatPlanResponse,
 } from './field-ops-model';
 
 export const FieldOpsApi = zonoApi.injectEndpoints({
@@ -107,6 +114,64 @@ export const FieldOpsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    updateBeatPlan: builder.mutation<
+      UpdateBeatPlanResponse,
+      UpdateBeatPlanRequest
+    >({
+      query(arg) {
+        const { beatPlanId, body, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/${beatPlanId}`,
+          method: 'PUT',
+          params: params,
+          body: body,
+        };
+      },
+    }),
+    getBeatPlanInfo: builder.query<
+      NonPeriodicBeatPlanInfoResponse,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `/hub/orgs/api/beat-plan/non-periodic-beat-plan`,
+          method: 'GET',
+          params: {
+            sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+    getAllGroups: builder.query<GetAllGroupsResponse[], GetAllGroupsRequest>({
+      query(arg) {
+        const { customerGroupTypes, ...otherParams } = arg;
+        const params = customerGroupTypes
+          ?.map((item) => `customerGroupTypes[]=${item}`)
+          ?.join('&');
+        return {
+          url: `/hub/orgs/api/customer-group?${params}`,
+          method: 'GET',
+          params: {
+            ...otherParams,
+            random: Math.random(),
+          },
+        };
+      },
+    }),
+    createBeatPlanByCustomer: builder.mutation<
+      CreateBeatPlanByCustomerResponse,
+      CreateBeatPlanByCustomerRequest
+    >({
+      query(arg) {
+        const { body, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan`,
+          method: 'POST',
+          params: params,
+          body: body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -118,4 +183,8 @@ export const {
   useLazyGetTripSummaryQuery,
   useGetFieldOpsCustomerProfileDetailsMutation,
   useAssignRouteToCustomerMutation,
+  useLazyGetBeatPlanInfoQuery,
+  useUpdateBeatPlanMutation,
+  useLazyGetAllGroupsQuery,
+  useCreateBeatPlanByCustomerMutation,
 } = FieldOpsApi;

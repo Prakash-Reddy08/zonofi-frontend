@@ -2,27 +2,42 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ScreenWrapper } from '../layout';
 import {
   CommonButton,
+  FIELD_OPS_ROUTES,
   hydrateOfflineQueue,
   NetworkStatus,
+  NotificationData,
   offlineQueue,
   SyncActivityCustomerCard,
   SyncActivityCustomerCardProps,
   syncOfflineQueue,
   useNetworkContext,
+  useNotificationToast,
 } from '@zonofi/seller-hub';
 import './sync-activity.scss';
-import { getSyncingStatus, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  ErrorVariants,
+  getSyncError,
+  getSyncingStatus,
+  showToast,
+  syncError,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { useNavigate } from 'react-router-dom';
+import { loadQueue } from '@zonofi/seller-hub/queue/offline/offline-queue.storage';
 
 type SyncItem = Record<string, SyncActivityCustomerCardProps>;
 
 export const SyncActivityScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [syncItems, setSyncItems] = useState<SyncItem>({});
   const { networkStatus: isOnline } = useNetworkContext();
   const syncingStatus = useAppSelector(getSyncingStatus);
+  const syncingError = useAppSelector(getSyncError);
+  const { onShowToast, onCloseToast } = useNotificationToast();
 
-  const getQueueItems = useCallback(async () => {
-    hydrateOfflineQueue();
-    const items = offlineQueue.getSnapshot();
+  const getQueueItems = async () => {
+    const items = (await loadQueue()).queue;
     const newSyncItems: SyncItem = items.reduce((acc, item) => {
       const { customerMetadata: customer, ...task } = item;
       const customerId = customer.customerId;
@@ -31,11 +46,48 @@ export const SyncActivityScreen: React.FC = () => {
       return acc;
     }, {});
     setSyncItems(newSyncItems);
-  }, [syncingStatus]);
+  };
 
   useEffect(() => {
     getQueueItems();
-  }, [getQueueItems]);
+  }, []);
+
+  const displayNotification = useCallback((payload: NotificationData) => {
+    onShowToast(payload);
+
+    setTimeout(() => {
+      onCloseToast();
+      dispatch(syncError(''));
+    }, 10000);
+  }, []);
+
+  useEffect(() => {
+    if (syncingError) {
+      displayNotification({
+        title: 'Sync Failed',
+        body: syncingError,
+        type: 'sync-failed',
+      });
+    }
+  }, [syncingError]);
+
+  const handleSyncAll = async () => {
+    try {
+      await syncOfflineQueue();
+
+      dispatch(
+        showToast({
+          message: 'All activities synced successfully',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      setTimeout(() => {
+        navigate(FIELD_OPS_ROUTES.HOME);
+      }, 100);
+    } catch {}
+  };
 
   return (
     <ScreenWrapper
@@ -59,8 +111,10 @@ export const SyncActivityScreen: React.FC = () => {
         <div className="sync-btn">
           <CommonButton
             text={'Sync All Activities'}
-            onPress={() => syncOfflineQueue()}
+            onPress={handleSyncAll}
             loading={syncingStatus}
+            spinnerColor="white"
+            spinnerSize={20}
           />
         </div>
       )}

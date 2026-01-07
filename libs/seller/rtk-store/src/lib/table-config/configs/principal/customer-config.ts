@@ -69,7 +69,7 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   },
   city: {
     name: 'City',
-    alignment: 'flex-end',
+    alignment: 'flex-start',
     isAdditional: true,
     isVisible: false,
   },

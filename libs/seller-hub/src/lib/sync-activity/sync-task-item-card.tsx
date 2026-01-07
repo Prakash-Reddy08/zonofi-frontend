@@ -1,12 +1,9 @@
 import React, { Fragment } from 'react';
 import {
-  getCartByCustomer,
   OfflineTaskType,
   PersistedTask,
-  store,
   TripCheckInLocation,
 } from '@zonofi/zono-money-store';
-import { getFormattedAmount } from '@zonofi/common';
 import { CheckInCheckOutTask } from './check-in-check-out-card';
 import { SyncTransactionCard } from './sync-transaction-card';
 
@@ -21,7 +18,6 @@ export const SyncTaskItemCard: React.FC<SyncTaskItemCardProps> = ({
   task,
   customerId,
 }) => {
-  const customerCart = getCartByCustomer(store.getState(), customerId);
   if (Array.isArray(task)) {
     return (
       <div className="transactions-list">
@@ -48,18 +44,13 @@ export const SyncTaskItemCard: React.FC<SyncTaskItemCardProps> = ({
           timestamp={task.timestamp}
         />
       );
+    case OfflineTaskType.COLLECT_PAYMENT:
     case OfflineTaskType.PLACE_ORDER:
       return (
         <SyncTransactionCard
-          type={OfflineTaskType.PLACE_ORDER}
+          type={task.type}
           customerId={customerId}
-          heading="Order #-"
-          desc1={`${customerCart?.lines.length} SKUs`}
-          desc2={`Order Amount: ${getFormattedAmount(
-            customerCart?.lines?.reduce((acc, i) => {
-              return acc + Number(i?.unitPrice) * (i?.quantity || 1);
-            }, 0) || 0
-          )}`}
+          payload={task.payload}
         />
       );
     default:

@@ -20,6 +20,9 @@ import {
   updateItemInCart,
   OfflineTaskType,
   getCurrentCustomer,
+  getCartByCustomer,
+  getCustomerInfo,
+  OfflineCurrentCustomerMetadata,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { FilterConfig, useLoadAllApiData } from '../../hooks';
@@ -32,10 +35,11 @@ import {
   PriceUpdatedProduct,
   ProductPriceUpdateMap,
 } from '../../types';
-import { addTaskToQueue } from '../../queue/offline';
+import { addTaskToQueue, removeTaskFromQueue } from '../../queue/offline';
 
 export const useCustomerProductListForCart = () => {
   const { customerId } = useParams();
+  const previousCustomer = useAppSelector(getCustomerInfo);
   const currentCustomer = useAppSelector(getCurrentCustomer);
   const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -46,6 +50,9 @@ export const useCustomerProductListForCart = () => {
   );
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();
+  const customerCart = useAppSelector((state) =>
+    getCartByCustomer(state, customerId!)
+  );
 
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -241,11 +248,22 @@ export const useCustomerProductListForCart = () => {
   const addToOffline = async () => {
     await addTaskToQueue({
       type: OfflineTaskType.PLACE_ORDER,
-      customer: currentCustomer,
+      customer:
+        (previousCustomer as OfflineCurrentCustomerMetadata | undefined) ??
+        currentCustomer,
       payload: {},
       onSuccess: showProductAddedToCardToast,
     });
   };
+
+  useEffect(() => {
+    if (!customerCart || customerCart.lines.length === 0) {
+      removeTaskFromQueue({
+        type: OfflineTaskType.PLACE_ORDER,
+        customerId: currentCustomer?.customerId!,
+      });
+    }
+  }, [customerCart]);
 
   const onAddProductToCart = (product: ProductVariant) => {
     lastActionRef.current = 'addToCart';

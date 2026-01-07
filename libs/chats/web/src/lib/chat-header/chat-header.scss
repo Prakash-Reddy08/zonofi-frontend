@@ -81,6 +81,21 @@
         cursor: pointer;
       }
 
+      .hoverIcon {
+        border-radius: 4px;
+        margin: 0;
+        padding: 2px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        &:hover {
+          background-color: #E8F4FA;
+        }
+      }
+
       &__action {
         border: 1px solid var(--chat--light__hover--1);
         border-radius: 74px;

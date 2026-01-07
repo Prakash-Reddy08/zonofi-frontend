@@ -296,7 +296,11 @@ export const useAppInitialization = () => {
               updateCustomerInfo({
                 customerAddress: visit?.customerDetails
                   ?.physicalAddress as Address,
-                customerName: visit?.customerDetails?.name,
+                customerName:
+                  visit?.customerDetails?.companyName ??
+                  visit?.customerDetails?.name,
+                customerId: visit?.customerDetails?.id,
+                phone: visit?.customerDetails?.phone,
               })
             );
           } else {

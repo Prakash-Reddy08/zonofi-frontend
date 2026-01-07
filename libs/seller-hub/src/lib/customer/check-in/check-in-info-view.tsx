@@ -9,11 +9,13 @@ import { CommonButton } from '../../components';
 interface CheckInInfoViewProps {
   onCheckInPress: () => void;
   isLoading?: boolean;
+  disabled?: boolean;
 }
 
 export const CheckInInfoView: React.FC<CheckInInfoViewProps> = ({
   onCheckInPress,
   isLoading = false,
+  disabled = false,
 }) => {
   const { currentLocation } = useCurrentLocation(true);
   const customerInfo = useAppSelector(getCustomerInfo);
@@ -81,6 +83,7 @@ export const CheckInInfoView: React.FC<CheckInInfoViewProps> = ({
         buttonStyle="checkin-modal__confirm-btn"
         loading={isLoading}
         spinnerColor="white"
+        disabled={disabled}
       />
     </div>
   );

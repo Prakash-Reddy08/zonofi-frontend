@@ -32,7 +32,7 @@ export const CustomerDrawerCfaSection: React.FC<{
       let updatedCfas = [...customerDetails?.cfa];
       updatedCfas?.push({
         cfaCode: selectedCfa?.fulfillmentLocationCode,
-        divisions: selectedCfa?.divisionData,
+        divisions: selectedCfa?.divisionData ?? [],
         id: selectedCfa?.id,
         name: selectedCfa?.supplierName,
         salesOrg: '',

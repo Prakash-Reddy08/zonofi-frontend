@@ -29,6 +29,7 @@ import CfaDivision from './CfaDivision';
 import { PriceListDropdown } from '@zonofi/shared';
 import { CustomFieldsTab } from './custom-fields-tab';
 import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
+import { CustomerContact } from '@zonofi/seller-design-system';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -412,6 +413,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         >
           <Tab label="Details" />
           <Tab label="CFA's/Divisions" />
+          <Tab label="Contacts" />
           <Tab label="Custom Fields" />
         </Tabs>
       )}
@@ -840,7 +842,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           </section>
         </div>
       )}
-      {selectedTab === 2 && (
+      {selectedTab === 2 && <CustomerContact />}
+      {selectedTab === 3 && (
         <CustomFieldsTab
           customFields={customFields}
           updateCustomFieldValue={updateCustomFieldValue}

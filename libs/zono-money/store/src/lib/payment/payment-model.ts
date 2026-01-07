@@ -9,7 +9,7 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
-  docType?: string;
+  doctype?: string;
   status?: string;
 }
 

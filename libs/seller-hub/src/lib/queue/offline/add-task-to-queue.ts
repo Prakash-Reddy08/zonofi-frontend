@@ -43,3 +43,21 @@ export const addTaskToQueue = async ({
   await offlineQueue.enqueueOrUpdate(type, entityKey, updaterFn, customer);
   onSuccess?.();
 };
+
+interface RemoveTaskFromQueueInput {
+  type: OfflineTaskType;
+  customerId: string;
+}
+
+export const removeTaskFromQueue = async ({
+  type,
+  customerId,
+}: RemoveTaskFromQueueInput) => {
+  const queue = offlineQueue.getSnapshot();
+  const task = queue.find(
+    (t) => t.type === type && t.customerMetadata?.customerId === customerId
+  );
+  if (task) {
+    await offlineQueue.removeTaskById(task.id);
+  }
+};

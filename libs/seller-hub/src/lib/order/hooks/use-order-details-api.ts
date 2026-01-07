@@ -17,7 +17,8 @@ import {
   updateExtraDetails,
   ProductCardVariant,
   updateOrderStatus,
-  APP_TYPE,
+  useNotifyToBuyerMutation,
+  UOM,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -29,14 +30,15 @@ import {
 } from '../../constants';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
-import { useCustomNavigate } from '@zonofi/seller-hub/helper';
+import { useCustomNavigate } from '../../helper';
+import { isEmpty } from 'lodash';
 
 export const useOrderDetailsApi = ({
   orderId,
-  appType,
+  setOpenReplaceProductDrawer,
 }: {
   orderId: string | number | undefined;
-  appType?: APP_TYPE;
+  setOpenReplaceProductDrawer?: (val: boolean) => void;
 }) => {
   const { onBack, navigate } = useCustomNavigate();
   const [lineActionType, setLineActionType] =
@@ -53,6 +55,7 @@ export const useOrderDetailsApi = ({
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
+  const [notifyBuyerApi, notifyBuyerApiResponse] = useNotifyToBuyerMutation();
 
   const PODetailsApiCall = () => {
     fetchPODetailsApi({
@@ -77,9 +80,68 @@ export const useOrderDetailsApi = ({
 
   useEffect(() => {
     if (pODetailsApiResponse.isSuccess && pODetailsApiResponse.data) {
-      setPoDetailsData(pODetailsApiResponse.data);
+      const incomingPoDetails = pODetailsApiResponse.data;
 
-      const { lines, orderState } = pODetailsApiResponse.data;
+      setPoDetailsData((prevPoDetails) => {
+        const prevLinesMap = new Map(
+          prevPoDetails?.lines?.map((line) => [
+            line.productVariant.productVariantId,
+            line,
+          ])
+        );
+
+        const updatedLines = incomingPoDetails.lines.map((line) => {
+          const existingLine = prevLinesMap.get(
+            line.productVariant.productVariantId
+          );
+
+          // ✅ If line already exists, keep its uomList & selectedUom
+          if (existingLine) {
+            return {
+              ...line,
+              uomList: existingLine.uomList,
+              selectedUom: existingLine.selectedUom,
+            };
+          }
+
+          // 🆕 New line → calculate uomList & selectedUom
+          const base = line.productVariant.baseUOM;
+          const additional = line.productVariant.additionalUOM;
+
+          const uomList: UOM[] = [];
+
+          if (base && !isEmpty(base)) {
+            uomList.push({ uom: base, type: 'base', packSize: 1 });
+          } else if (additional && !isEmpty(additional)) {
+            uomList.push({
+              uom: 'PCS',
+              type: 'base',
+              packSize: 1,
+            });
+          }
+
+          if (additional && !isEmpty(additional)) {
+            uomList.push({
+              uom: additional,
+              type: 'additional',
+              packSize: line.productVariant.packSize,
+            });
+          }
+
+          return {
+            ...line,
+            uomList,
+            selectedUom: uomList[0],
+          };
+        });
+
+        return {
+          ...incomingPoDetails,
+          lines: updatedLines,
+        };
+      });
+
+      const { lines, orderState } = incomingPoDetails;
       dispatch(updateOrderStatus(orderState as string));
 
       if (lines?.length > 0) {
@@ -145,6 +207,14 @@ export const useOrderDetailsApi = ({
         orderId: currentOrderId,
         poFileId: poDetailsData?.pofileId,
       },
+    });
+  };
+
+  const onNotifyBuyer = () => {
+    notifyBuyerApi({
+      sellerWorkspaceId,
+      poFileId: String(poDetailsData?.pofileId),
+      customerId: String(poDetailsData?.customerId),
     });
   };
 
@@ -307,15 +377,15 @@ export const useOrderDetailsApi = ({
         poFileId: poDetailsData?.pofileId,
         poFileLineId: lineItem?.poFileLineId,
         orderLineId: lineItem?.orderLineId,
+        orderId: lineItem?.orderId?.toString(),
       })
     );
-    if (appType === APP_TYPE.SELLER_HUB) {
-      navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
-    }
+    setOpenReplaceProductDrawer?.(true);
   };
 
   return {
     poDetailsData,
+    setPoDetailsData,
     handleUpdate,
     onRemovePress,
     onCancelOrder,
@@ -329,5 +399,7 @@ export const useOrderDetailsApi = ({
     onApplyDiscount,
     onReplacePress,
     isLoading: pODetailsApiResponse?.isLoading || false,
+    onNotifyBuyer,
+    notifyBuyerApiResponse,
   };
 };
