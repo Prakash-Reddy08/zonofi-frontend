@@ -29,8 +29,10 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
   } = useGrowCustomerContacts();
   return (
     <div className="grow-customer-contact-container">
-      {contactsList?.length > 0 && module === 'grow' && (
-        <div className="grow-customer-contact-container-header">
+      {contactsList?.length > 0 && (
+        <div
+          className={`grow-customer-contact-container-header ${module === 'customerDetails' ? 'customer-details' : ''}`}
+        >
           <span className="grow-customer-contact-container-header-title primary-font-semibold">
             Contact ({contactsList?.length})
           </span>
@@ -108,7 +110,7 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                   </span>
                 </div>
               </div>
-              {!each?.isPlatForm && module === 'grow' && (
+              {!each?.isPlatForm && (
                 <span className="grow-customer-contact-list-each-right">
                   {' '}
                   <KebabMenu
