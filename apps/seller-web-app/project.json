@@ -6,83 +6,31 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
-      "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
+      "executor": "my-plugin:webpack-build",
       "options": {
-        "compiler": "babel",
-        "outputPath": "dist/apps/seller-web-app",
-        "index": "apps/seller-web-app/src/index.html",
-        "baseHref": "/",
         "main": "apps/seller-web-app/src/main.ts",
-        "polyfills": "apps/seller-web-app/src/polyfills.ts",
+        "outputPath": "dist/apps/seller-web-app",
+        "webpackConfig": "apps/seller-web-app/webpack.config.js",
         "tsConfig": "apps/seller-web-app/tsconfig.app.json",
-        "assets": [
-          "apps/seller-web-app/src/assets",
-          "apps/seller-web-app/src/firebase-messaging-sw.js",
-          "apps/seller-web-app/src/favicon.ico"
-        ],
-        "progress": true
-      },
-      "configurations": {
-        "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/seller-web-app/webpack.config.dev.ts"
-        },
-        "production": {
-          "fileReplacements": [
-            {
-              "replace": "apps/seller-web-app/src/environments/environment.ts",
-              "with": "apps/seller-web-app/src/environments/environment.prod.ts"
-            }
-          ],
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/seller-web-app/webpack.config.prod.ts"
-        }
+        "mode": "development"
       }
     },
     "serve": {
-      "executor": "@nx/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
+      "executor": "my-plugin:webpack-serve",
       "options": {
-        "buildTarget": "seller-web-app:build",
+        "webpackConfig": "apps/test/webpack.config.js",
         "port": 4200
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "seller-web-app:build:development"
-        },
-        "production": {
-          "buildTarget": "seller-web-app:build:production",
-          "hmr": false
-        }
       }
     },
     "lint": {
       "executor": "@nx/eslint:lint"
     },
     "serve-static": {
-      "executor": "@nx/react:module-federation-static-server",
-      "defaultConfiguration": "production",
+      "executor": "@nx/web:file-server",
+      "dependsOn": ["build"],
       "options": {
-        "serveTarget": "seller-web-app:serve"
-      },
-      "configurations": {
-        "development": {
-          "serveTarget": "seller-web-app:serve:development"
-        },
-        "production": {
-          "serveTarget": "seller-web-app:serve:production"
-        }
+        "buildTarget": "test:build",
+        "spa": true
       }
     },
     "compress-before-publish": {

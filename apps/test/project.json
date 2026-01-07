@@ -12,7 +12,7 @@
         "outputPath": "dist/apps/test",
         "webpackConfig": "apps/test/webpack.config.js",
         "tsConfig": "apps/test/tsconfig.app.json",
-        "mode": "production"
+        "mode": "development"
       }
     },
     "serve": {
