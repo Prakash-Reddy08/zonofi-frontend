@@ -231,8 +231,9 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               listInputItemOptions: [
                 ListInputItemOptions.turnoverInvoiceStatus,
                 ListInputItemOptions.turnoverInvoiceValidationStatus,
+                ListInputItemOptions.turnoverInvoiceSeller,
+                ListInputItemOptions.turnoverInvoiceBuyer,
               ],
-              stringInputItemOptions: [],
             }}
             columnsFilter={{
               columns: [],

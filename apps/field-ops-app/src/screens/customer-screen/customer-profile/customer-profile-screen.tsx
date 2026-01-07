@@ -150,6 +150,11 @@ export const CustomerProfileScreen: React.FC = () => {
       headerProps={{
         title: 'Customer Profile',
         subtitle: `Updated on ${lastUpdateAt ? moment(lastUpdateAt).format('DD MMM - HH:MMa') : '-'}`,
+        leftIcon: {
+          onPress: () => {
+            navigate(FIELD_OPS_ROUTES.HOME);
+          },
+        },
         rightIcons: [
           {
             icon: <NetworkStatus />,

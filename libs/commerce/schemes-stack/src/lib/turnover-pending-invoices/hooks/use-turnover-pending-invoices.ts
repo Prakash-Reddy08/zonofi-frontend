@@ -9,6 +9,7 @@ import {
   addListInputItems,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import _ from 'lodash';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
@@ -25,6 +26,20 @@ export type TurnOverInvoiceValidationStatus =
   | 'Products Unmapped'
   | 'Partially Mapped'
   | 'Successful';
+
+// Map database enum values to display names for invoice status
+const INVOICE_STATUS_MAP: Record<string, TurnOverInvoiceStatus> = {
+  PENDING: 'Pending',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+};
+
+// Reverse map for filtering - convert display names to database enum values
+const INVOICE_STATUS_REVERSE_MAP: Record<TurnOverInvoiceStatus, string> = {
+  Pending: 'PENDING',
+  Approved: 'APPROVED',
+  Rejected: 'REJECTED',
+};
 
 // Map GraphQL enum values to display names
 const VALIDATION_STATUS_MAP: Record<string, TurnOverInvoiceValidationStatus> = {
@@ -166,13 +181,35 @@ export const useTurnoverPendingInvoices = (
     );
   }, [appliedFilters]);
 
+  // Get selected seller filters
+  const getSelectedSellerFilter = useCallback(() => {
+    return getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverInvoiceSeller
+    );
+  }, [appliedFilters]);
+
+  // Get selected buyer filters
+  const getSelectedBuyerFilter = useCallback(() => {
+    return getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.turnoverInvoiceBuyer
+    );
+  }, [appliedFilters]);
+
   // Build GraphQL where clause based on filters
   const buildWhereClause = useCallback(() => {
     const where: Record<string, any> = {};
 
     // Add status filter from options (e.g., only 'Pending' for pending invoices)
+    // Convert display names to database enum values
     if (options?.statusFilter && options.statusFilter.length > 0) {
-      where.status = { _in: options.statusFilter };
+      const dbStatusValues = options.statusFilter
+        .map((status) => INVOICE_STATUS_REVERSE_MAP[status])
+        .filter((val) => val !== undefined);
+      if (dbStatusValues.length > 0) {
+        where.status = { _in: dbStatusValues };
+      }
     }
 
     // Add search filter
@@ -194,25 +231,35 @@ export const useTurnoverPendingInvoices = (
     }
 
     // Add status filter from UI
+    // Convert display names to database enum values
     const selectedStatus = getSelectedStatusFilter();
     if (selectedStatus.length > 0) {
-      const statusCondition = { status: { _in: selectedStatus } };
+      const dbStatusValues = selectedStatus
+        .map(
+          (status) =>
+            INVOICE_STATUS_REVERSE_MAP[status as TurnOverInvoiceStatus]
+        )
+        .filter((val) => val !== undefined);
 
-      if (where._and) {
-        where._and.push(statusCondition);
-      } else if (where.status) {
-        // Merge with existing status filter
-        const existingStatuses = Array.isArray(where.status._in)
-          ? where.status._in
-          : [];
-        where.status._in = [
-          ...new Set([...existingStatuses, ...selectedStatus]),
-        ];
-      } else if (where._or) {
-        where._and = [{ _or: where._or }, statusCondition];
-        delete where._or;
-      } else {
-        where.status = { _in: selectedStatus };
+      if (dbStatusValues.length > 0) {
+        const statusCondition = { status: { _in: dbStatusValues } };
+
+        if (where._and) {
+          where._and.push(statusCondition);
+        } else if (where.status) {
+          // Merge with existing status filter
+          const existingStatuses = Array.isArray(where.status._in)
+            ? where.status._in
+            : [];
+          where.status._in = [
+            ...new Set([...existingStatuses, ...dbStatusValues]),
+          ];
+        } else if (where._or) {
+          where._and = [{ _or: where._or }, statusCondition];
+          delete where._or;
+        } else {
+          where.status = { _in: dbStatusValues };
+        }
       }
     }
 
@@ -243,11 +290,84 @@ export const useTurnoverPendingInvoices = (
       }
     }
 
+    // Add seller filter from UI
+    const selectedSellers = getSelectedSellerFilter();
+    if (selectedSellers.length > 0) {
+      const sellerCondition = { sellername: { _in: selectedSellers } };
+
+      if (where._and) {
+        where._and.push(sellerCondition);
+      } else if (where._or) {
+        where._and = [{ _or: where._or }, sellerCondition];
+        delete where._or;
+      } else {
+        Object.assign(where, sellerCondition);
+      }
+    }
+
+    // Add buyer filter from UI
+    const selectedBuyers = getSelectedBuyerFilter();
+    if (selectedBuyers.length > 0) {
+      const buyerCondition = { buyername: { _in: selectedBuyers } };
+
+      if (where._and) {
+        where._and.push(buyerCondition);
+      } else if (where._or) {
+        where._and = [{ _or: where._or }, buyerCondition];
+        delete where._or;
+      } else {
+        Object.assign(where, buyerCondition);
+      }
+    }
+
+    // Add date filter from calendar
+    // COMMENTED OUT: Date filtering logic to show all invoices regardless of date
+    // const selectedDateFilters = appliedFilters?.calendarInputItem
+    //   ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    //   : [];
+
+    // // Use dateSelectionRange if calendarInputItem is empty (default dates)
+    // if (!_.isEmpty(selectedDateFilters) || dateSelectionRange) {
+    //   let startDate: string;
+    //   let endDate: string;
+
+    //   if (!_.isEmpty(selectedDateFilters)) {
+    //     // Use dates from applied filters
+    //     const dateRange = selectedDateFilters as any;
+    //     startDate = moment(dateRange.startDate || dateSelectionRange.startDate).format('YYYY-MM-DD');
+    //     endDate = moment(dateRange.endDate || dateSelectionRange.endDate).format('YYYY-MM-DD');
+    //   } else {
+    //     // Use default date range
+    //     startDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
+    //     endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
+    //   }
+
+    //   const dateCondition = {
+    //     invoice_date: {
+    //       _gte: startDate,
+    //       _lte: endDate,
+    //     },
+    //   };
+
+    //   if (where._and) {
+    //     where._and.push(dateCondition);
+    //   } else if (where._or) {
+    //     where._and = [{ _or: where._or }, dateCondition];
+    //     delete where._or;
+    //   } else {
+    //     Object.assign(where, dateCondition);
+    //   }
+    // }
+
     return Object.keys(where).length > 0 ? where : undefined;
   }, [
     searchText,
     getSelectedStatusFilter,
     getSelectedValidationStatusFilter,
+    getSelectedSellerFilter,
+    getSelectedBuyerFilter,
+    appliedFilters,
+    dateSelectionRange,
     options,
   ]);
 
@@ -311,10 +431,72 @@ export const useTurnoverPendingInvoices = (
     fetchPendingInvoices();
   }, [workspaceId, pageNo, pageSize]);
 
-  // Re-fetch when filters change
+  // Re-fetch when filters change (including date filters via calendarInputItem)
   useEffect(() => {
     fetchPendingInvoices(true);
   }, [appliedFilters]);
+
+  // Populate seller and buyer filter options from invoice data
+  // Use useMemo to avoid unnecessary re-renders
+  const sellerAndBuyerOptions = useMemo(() => {
+    const invoiceData =
+      getTurnoverInvoicesResponse?.data?.turnoverinvoice || [];
+
+    // Get unique sellers
+    const uniqueSellers = _.uniqBy(
+      invoiceData
+        .map((inv) => inv.sellername)
+        .filter((name) => name && name.trim()),
+      (name) => name
+    );
+
+    // Get unique buyers
+    const uniqueBuyers = _.uniqBy(
+      invoiceData
+        .map((inv) => inv.buyername)
+        .filter((name) => name && name.trim()),
+      (name) => name
+    );
+
+    return { uniqueSellers, uniqueBuyers };
+  }, [getTurnoverInvoicesResponse?.data?.turnoverinvoice]);
+
+  // Populate filter options only when data changes
+  useEffect(() => {
+    const { uniqueSellers, uniqueBuyers } = sellerAndBuyerOptions;
+
+    // Populate seller filter options
+    if (uniqueSellers.length > 0) {
+      const sellerInputItems = uniqueSellers.map((sellerName) => ({
+        id: sellerName,
+        value: sellerName,
+        selected: false,
+      }));
+
+      dispatch(
+        addListInputItems({
+          key: ListInputItemOptions.turnoverInvoiceSeller,
+          inputItems: sellerInputItems,
+        })
+      );
+    }
+
+    // Populate buyer filter options
+    if (uniqueBuyers.length > 0) {
+      const buyerInputItems = uniqueBuyers.map((buyerName) => ({
+        id: buyerName,
+        value: buyerName,
+        selected: false,
+      }));
+
+      dispatch(
+        addListInputItems({
+          key: ListInputItemOptions.turnoverInvoiceBuyer,
+          inputItems: buyerInputItems,
+        })
+      );
+    }
+  }, [sellerAndBuyerOptions]);
 
   const handleKeyEnter = () => {
     fetchPendingInvoices(true);
@@ -383,6 +565,23 @@ export const useTurnoverPendingInvoices = (
           }
         }
 
+        // Map database enum status to display name
+        let statusDisplay: TurnOverInvoiceStatus = 'Pending';
+        if (inv.status) {
+          if (INVOICE_STATUS_MAP[inv.status]) {
+            statusDisplay = INVOICE_STATUS_MAP[inv.status];
+          } else {
+            // If it's already a display name, use it directly
+            if (
+              INVOICE_STATUS_OPTIONS.includes(
+                inv.status as TurnOverInvoiceStatus
+              )
+            ) {
+              statusDisplay = inv.status as TurnOverInvoiceStatus;
+            }
+          }
+        }
+
         return {
           id: inv.id,
           invoiceNumber: inv.invoice_number,
@@ -393,7 +592,7 @@ export const useTurnoverPendingInvoices = (
           submittedOn: inv.created_at
             ? moment(inv.created_at).format('DD/MM/YY')
             : '-',
-          status: (inv.status as TurnOverInvoiceStatus) || 'Pending',
+          status: statusDisplay,
           validationStatus: validationStatusDisplay,
           distributorName: inv.sellername,
           distributorContactName: inv.submittedby,

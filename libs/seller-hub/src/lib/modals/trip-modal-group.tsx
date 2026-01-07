@@ -54,8 +54,9 @@ export const TripModalGroup = forwardRef(
     const onTripInfoModalPress = useCallback(() => {
       const isCustomerPage =
         location.pathname === FIELD_OPS_ROUTES.CUSTOMER_LIST;
+      setTripInfoModalOpen(false);
+
       if (tripInfoType === TripInfoTaskType.NOT_CLOCKED_IN) {
-        setTripInfoModalOpen(false);
         setClockInModalOpen(true);
       } else if (
         tripInfoType &&
@@ -64,17 +65,17 @@ export const TripModalGroup = forwardRef(
           TripInfoTaskType.NOT_CHECKED_OUT,
         ].includes(tripInfoType)
       ) {
-        setTripInfoModalOpen(false);
         navigate(
           `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`,
           { replace: !isCustomerPage }
         );
       } else if (tripInfoType === TripInfoTaskType.NOT_CHECKED_IN) {
-        setTripInfoModalOpen(false);
         navigate(
           `${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(':customerId', customerId)}`,
           { replace: !isCustomerPage }
         );
+      } else if (tripInfoType === TripInfoTaskType.NOT_SYNCED) {
+        navigate(FIELD_OPS_ROUTES.SYNC);
       }
     }, [customerId, tripInfoType]);
 

@@ -115,6 +115,8 @@ export enum ListInputItemOptions {
   pendingInvoiceStatus = 'Pending Invoice Status',
   turnoverInvoiceStatus = 'Status',
   turnoverInvoiceValidationStatus = 'Validation Status',
+  turnoverInvoiceSeller = 'Seller',
+  turnoverInvoiceBuyer = 'Buyer',
 }
 
 export enum TreeInputItemOptions {
