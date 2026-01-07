@@ -51,6 +51,8 @@ export interface UpdateTurnoverSchemeInput {
   end_date?: string;
   scheme_rule?: Record<string, any>; // JSON Rules Engine format: { "any": [...] } or { "all": [...] }
   fileName?: string;
+  turnover_scheme_slabs?: TurnoverSchemeSlabsInsert; // Hasura nested insert format for updating slabs
+  sort_order?: number;
 }
 
 /**

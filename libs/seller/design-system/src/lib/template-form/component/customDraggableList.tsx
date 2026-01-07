@@ -153,15 +153,14 @@ const ButtonTypeIcons: Record<ButtonTypeEnum, React.ReactElement> = {
 };
 
 // Add reverse mapping utility
-const DisplayTextToButtonURLSubTypeEnum = Object.entries(
-  ButtonURLSubTypeDisplayText
-).reduce(
-  (acc, [key, value]) => {
-    acc[value] = key as ButtonURLSubTypeEnum;
-    return acc;
-  },
-  {} as Record<string, ButtonURLSubTypeEnum>
-);
+const DisplayTextToButtonURLSubTypeEnum: Record<string, ButtonURLSubTypeEnum> =
+  Object.entries(ButtonURLSubTypeDisplayText).reduce(
+    (acc, [key, value]) => {
+      acc[value] = key as ButtonURLSubTypeEnum;
+      return acc;
+    },
+    {} as Record<string, ButtonURLSubTypeEnum>
+  );
 
 interface SortableItemProps {
   item: UIButtonType;
@@ -248,7 +247,9 @@ const SortableItem: React.FC<SortableItemProps> = ({
     event: SelectChangeEvent<ButtonURLSubTypeEnum>
   ) => {
     const newSubType = event.target.value as ButtonURLSubTypeEnum;
+    console.log('newSubType : ', newSubType);
     onUpdate(item.id, {
+      ...item,
       text: ButtonURLSubTypeDisplayText[newSubType],
       url:
         newSubType === ButtonURLSubTypeEnum.CUSTOM_URL
@@ -257,6 +258,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
       _metadata: {
         ...item._metadata,
         urlSubType: newSubType,
+        selectedFormId: undefined,
       },
     });
   };
@@ -279,6 +281,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
   const handleFormUrlFormIdChange = (event: SelectChangeEvent<string>) => {
     setSelectedFormId(event.target.value);
     onUpdate(item.id, {
+      ...item,
       _metadata: {
         ...item._metadata,
         selectedFormId: event.target.value,
@@ -491,13 +494,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
                   }}
                 >
                   <Select
-                    value={
-                      DisplayTextToButtonURLSubTypeEnum[item?.text] ||
-                      item?._metadata?.urlSubType ===
-                        ButtonURLSubTypeEnum.SURVEY_FORM
-                        ? ButtonURLSubTypeEnum.SURVEY_FORM
-                        : ButtonURLSubTypeEnum.CUSTOM_URL
-                    }
+                    value={item?._metadata?.urlSubType}
                     onChange={handleSubTypeChange}
                     IconComponent={() => {
                       return (
