@@ -625,7 +625,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             className="journey-campaign-create-btn"
             disabled={
               _.isEmpty(campaignData?.campaignName?.trim()) ||
-              (campaignData?.campaignDescription?.trim()?.length ?? 0) < 50
+              _.isEmpty(campaignData?.campaignDescription?.trim())
             }
             onClick={() => {
               setIsJourneyCampaignModalOpen(false);
