@@ -953,7 +953,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
       formData.append('name', campaignData?.campaignName);
       formData.append('type', campaignData?.campaignType);
-      formData.append('template', JSON.stringify(template));
+      if (!journeyId) {
+        formData.append('template', JSON.stringify(template));
+      }
+
       formData.append(
         'imagePreview',
         campaignData?.productView === 'CUSTOM'
