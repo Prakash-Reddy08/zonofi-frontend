@@ -174,7 +174,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (!steps.includes(step)) return;
     if (step === currentStep) return;
     setCurrentStep(step);
-  }, [step]);
+  }, []);
 
   useEffect(() => {
     if (isClosingRef.current) return;

@@ -40,6 +40,7 @@ interface CampaignPreviewProps {
   openTeamMemberDrawer: boolean;
   setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
   teamMembers: TemMemberListState[];
+  isJourneyFlow?: boolean;
 }
 export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   campaignData,
@@ -49,6 +50,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   openTeamMemberDrawer,
   setTeamMembers,
   teamMembers,
+  isJourneyFlow,
 }) => {
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -63,7 +65,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   };
 
   return (
-    <div className="campaign-preview-wrapper">
+    <div
+      className="campaign-preview-wrapper"
+      style={{ ...(isJourneyFlow && { width: '100%' }) }}
+    >
       <div className="campaign-preview">
         {campaignData?.audienceType !== 'events' &&
           campaignData?.adSource !== AdSource.CTWA &&

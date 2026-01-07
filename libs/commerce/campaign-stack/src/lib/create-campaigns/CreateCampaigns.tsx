@@ -218,6 +218,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           })
         );
       }}
+      isJourneyFlow={isJourneyFlow}
     />
   );
 
