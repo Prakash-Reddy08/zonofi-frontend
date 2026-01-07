@@ -151,8 +151,10 @@ import addBlueIcon from './addblue.svg';
 import minusBlueIcon from './minusblue.svg';
 import NoAssignRoutes from './no-assign-routes.svg';
 import PriceListIcon from './price-list.svg';
+import PendingActivity from './pending-activity.svg';
 
 export const SVGS = {
+  PendingActivity,
   ArrowRightBlackFill,
   NoAssignRoutes,
   CustomersTree,

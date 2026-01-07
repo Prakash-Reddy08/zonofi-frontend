@@ -5,7 +5,6 @@ import { CommonButton } from '../../components';
 import './trip-info-modal.scss';
 import { TripInfoTaskType } from '../../types';
 import { getCustomerInfo, useAppSelector } from '@zonofi/zono-money-store';
-import { useNetworkContext } from '../../network';
 
 interface TripInfoModalProps {
   open: boolean;
@@ -21,7 +20,6 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
   type,
 }) => {
   const customerInfo = useAppSelector(getCustomerInfo);
-  const { networkStatus: isOnline } = useNetworkContext();
 
   const tripInfoConfig = {
     [TripInfoTaskType.NOT_CLOCKED_IN]: {
@@ -49,9 +47,9 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
       buttonText: `Check In`,
     },
     [TripInfoTaskType.NOT_SYNCED]: {
-      image: SVGS.CartBlue,
-      heading: 'Sync Pending',
-      subHeading: 'You have pending sync items, sync before logout',
+      image: SVGS.PendingActivity,
+      heading: 'Pending Activities',
+      subHeading: 'You have pending activities, sync before logout',
       buttonText: `Go to Sync`,
     },
   };
