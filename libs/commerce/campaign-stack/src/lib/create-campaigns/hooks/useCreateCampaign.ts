@@ -79,6 +79,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [createDraftCampaign, createDraftCampaignResponse] =
     useCreateCampaignMutation();
+  const [updateJourney, updateJourneyResponse] = useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openUploadModal, setOpenUploadModal] = useState(false);
@@ -992,10 +993,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         }
       }
     }
-    if (journeyId) {
-      formData.append('name', campaignData?.campaignName);
-      formData.append('description', campaignData?.campaignDescription);
-    }
     if (
       campaignData?.selectedCampaignId ||
       !_.isEmpty(campaignId) ||
@@ -1247,6 +1244,42 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       body: formData,
     });
   };
+
+  const updateJourneyData = () => {
+    const formData = new FormData();
+    formData.append('name', campaignData?.campaignName);
+    formData.append('description', campaignData?.campaignDescription);
+    //@ts-ignore
+    formData.append('sendNow', false);
+    formData.append('id', journeyId ?? campaignData?.selectedCampaignId ?? '');
+    updateJourney({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (updateJourneyResponse.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Journey updated successfully',
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (updateJourneyResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Failed to update Journey',
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [updateJourneyResponse]);
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
@@ -1521,5 +1554,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     botLibraryData,
     typebotPreviewDrawerOpen,
     setTypebotPreviewDrawerOpen,
+    updateJourneyData,
   };
 };
