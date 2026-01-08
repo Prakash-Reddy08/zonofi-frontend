@@ -37,7 +37,7 @@ import { useScroll } from '../../hooks';
 import './order-details-screen-content.scss';
 import { DiscountModal } from '../order-details-modal-group/discount-modal';
 import { OrderDetailsModalGroup } from '../order-details-modal-group/order-details-modal-group';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
