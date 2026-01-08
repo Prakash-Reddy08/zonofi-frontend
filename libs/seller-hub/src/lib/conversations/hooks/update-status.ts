@@ -57,7 +57,7 @@ export const useUpdateStatus = ({
         dispatch(
           showToast({
             canDisplay: true,
-            message: error.data.message ?? 'Failed to update status!',
+            message: 'Failed to update status!',
             responseStatus: 'Error',
             type: ErrorVariants.DANGER,
           })

@@ -1219,3 +1219,8 @@ export type UOM = {
   type: 'base' | 'additional';
   packSize: number;
 };
+
+export interface OrderPricelist {
+  pricelistId: string;
+  pricelistName: string;
+}

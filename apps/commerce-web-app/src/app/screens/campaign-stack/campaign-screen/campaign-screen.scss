@@ -128,21 +128,29 @@
   }
 }
 
+.campaign-create-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+
 .campaign-create-dropdown-arrow {
   margin-left: 4px;
 }
 
 .campaign-create-dropdown-menu {
-  width: max-content;
-  min-width: 260px;
+  width: 220px;
+  min-width: 220px;
   background: #fff;
+  padding: 8px 0;
 }
 
 .campaign-create-dropdown-item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
+  gap: 8px;
+  padding: 10px 16px;
   cursor: pointer;
 
   &:hover {
@@ -318,16 +326,10 @@
   }
 }
 
-.fixActionColumn.product-data-table.tour-campaign-data-table
-  table.generic-table.table
-  tr
-  th:first-child {
+.fixActionColumn.product-data-table.tour-campaign-data-table table.generic-table.table tr th:first-child {
   padding-left: 16px !important;
 }
 
-.fixActionColumn.product-data-table.tour-campaign-data-table
-  table.generic-table.table
-  tr
-  td:first-child {
+.fixActionColumn.product-data-table.tour-campaign-data-table table.generic-table.table tr td:first-child {
   padding-left: 16px !important;
 }
