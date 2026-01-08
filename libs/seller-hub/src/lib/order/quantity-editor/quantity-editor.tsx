@@ -5,7 +5,7 @@ import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { TouchableOpacity } from '../../common';
 import { ReactComponent as AddIcon } from '@zonofi/svg-icons/add-plus-icon.svg';
 import { ReactComponent as MinusIcon } from '@zonofi/svg-icons/minus-icon.svg';
-import { UOM } from '@zonofi/zono-money-store';
+import { OrderProduct } from '@zonofi/zono-money-store';
 import { UomSelector } from './uom-selector';
 
 interface QuantityEditorCardProps {
@@ -20,8 +20,7 @@ interface QuantityEditorCardProps {
   showRemoveLine?: boolean;
   isUnmapped?: boolean;
   openUomModal?: () => void;
-  baseUom?: UOM;
-  additionalUom?: UOM;
+  product: OrderProduct;
 }
 
 export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
@@ -34,8 +33,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   disable,
   openUomModal,
   isUnmapped = false,
-  baseUom,
-  additionalUom,
+  product,
 }) => {
   return (
     <div className="quantity-editor-card">
@@ -81,10 +79,9 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
           </div>
           {!isUnmapped && (
             <UomSelector
-              baseUom={baseUom}
-              additionalUom={additionalUom}
               openUomModal={openUomModal}
               quantity={quantity}
+              product={product}
             />
           )}
         </div>

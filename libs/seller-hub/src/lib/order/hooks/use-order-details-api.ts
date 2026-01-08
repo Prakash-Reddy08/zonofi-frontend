@@ -39,7 +39,7 @@ export const useOrderDetailsApi = ({
   orderId: string | number | undefined;
   setOpenReplaceProductDrawer?: (val: boolean) => void;
 }) => {
-  const { onBack, navigate } = useCustomNavigate();
+  const { onBack } = useCustomNavigate();
   const [lineActionType, setLineActionType] =
     useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
@@ -79,32 +79,9 @@ export const useOrderDetailsApi = ({
 
   useEffect(() => {
     if (pODetailsApiResponse.isSuccess && pODetailsApiResponse.data) {
-      const poDetailsResponse = pODetailsApiResponse.data;
-      const updatedLines = poDetailsResponse.lines.map((line) => {
-        const base = line.productVariant.baseUOM;
-        const additional = line.productVariant.additionalUOM;
+      setPoDetailsData(pODetailsApiResponse.data);
 
-        return {
-          ...line,
-          baseUom: { uom: base || 'PCS', type: 'base', packSize: 1 } as UOM,
-          ...(additional
-            ? {
-                additionalUom: {
-                  uom: additional,
-                  type: 'additional',
-                  packSize: line.productVariant.packSize,
-                } as UOM,
-              }
-            : {}),
-        };
-      });
-
-      setPoDetailsData({
-        ...poDetailsResponse,
-        lines: updatedLines,
-      } as PoOrderDetailsResponse);
-
-      const { lines, orderState } = poDetailsResponse;
+      const { lines, orderState } = pODetailsApiResponse.data;
       dispatch(updateOrderStatus(orderState as string));
 
       if (lines?.length > 0) {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { BottomModal } from '../../../components';
 import { SelectUOMDrawerContent } from './select-uom-drawer-content';
 import { POLine, UOM } from '@zonofi/zono-money-store';
@@ -9,13 +9,22 @@ export const SelectUOMDrawer: React.FC<{
   onUomChange: (uom: UOM) => void;
   currentLine?: POLine;
 }> = ({ open, onClose, onUomChange, currentLine }) => {
-  const [currentUOM, setCurrentUOM] = useState<UOM | undefined>(
-    currentLine?.baseUom
-  );
+  const lineProduct = currentLine?.productVariant;
+  const [currentUOM, setCurrentUOM] = useState<UOM | undefined>();
 
-  const uomList = [currentLine?.baseUom, currentLine?.additionalUom].filter(
-    Boolean
-  ) as UOM[];
+  const uomList = useMemo(() => {
+    const base = lineProduct?.baseUOM;
+    const additional = lineProduct?.additionalUOM;
+    const list: UOM[] = [];
+    list.push({ uom: base || 'PCS', type: 'base', packSize: 1 });
+    if (additional)
+      list.push({
+        uom: additional,
+        type: 'additional',
+        packSize: lineProduct?.packSize,
+      });
+    return list;
+  }, [lineProduct]);
 
   return (
     <BottomModal

@@ -289,8 +289,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 showRemoveLine={false}
                 isUnmapped={!isMapped}
                 openUomModal={() => openUomModal?.(lineItem)}
-                baseUom={lineItem.baseUom}
-                additionalUom={lineItem.additionalUom}
+                product={lineItem.productVariant}
               />
             </div>
           )}
