@@ -254,7 +254,16 @@ export const useProductDetailsPageV2 = () => {
             (l) => l.productVariantId === variant.productVariantId
           );
 
-          if (!match) return variant;
+          if (!match) {
+            return {
+              ...variant,
+              itemInCart: {
+                orderId: 0,
+                quantity: 0,
+                inCart: false,
+              },
+            };
+          }
 
           return {
             ...variant,
