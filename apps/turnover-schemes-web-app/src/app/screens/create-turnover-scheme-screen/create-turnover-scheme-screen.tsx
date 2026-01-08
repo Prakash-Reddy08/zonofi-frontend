@@ -231,58 +231,87 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
     }
     console.log('✅ PASSED: Rules state has rule groups');
 
+    // Helper function to validate a single rule
+    const validateRule = (rule: any): boolean => {
+      if (!rule.ruleType) {
+        return false;
+      }
+
+      if (rule.ruleType === 'Categories') {
+        return rule.selectedCategories && rule.selectedCategories.length > 0;
+      } else if (rule.ruleType === 'Customer Segments') {
+        return rule.selectedSegments && rule.selectedSegments.length > 0;
+      } else if (rule.ruleType === 'Product/SKU') {
+        return rule.selectedProducts && rule.selectedProducts.length > 0;
+      } else if (rule.ruleType === 'Repeat Frequency') {
+        return (
+          rule.repeatFrequency &&
+          String(rule.repeatFrequency).trim() !== '' &&
+          !isNaN(Number(rule.repeatFrequency)) &&
+          Number(rule.repeatFrequency) > 0
+        );
+      }
+      return false;
+    };
+
+    // Helper function to recursively validate a group (including sub-groups)
+    const validateGroup = (group: any, groupPath: string = ''): boolean => {
+      const hasSubGroups =
+        group.subGroups &&
+        Array.isArray(group.subGroups) &&
+        group.subGroups.length > 0;
+
+      if (hasSubGroups) {
+        // If group has sub-groups, validate each sub-group
+        console.log(`  ${groupPath} has sub-groups:`, group.subGroups.length);
+        const allSubGroupsValid = group.subGroups.every(
+          (subGroup: any, subGroupIndex: number) => {
+            const subGroupPath = `${groupPath}.${subGroupIndex + 1}`;
+            console.log(`    Validating sub-group ${subGroupPath}:`, {
+              name: subGroup.name,
+              rulesCount: subGroup.rules?.length,
+            });
+            return validateGroup(subGroup, subGroupPath);
+          }
+        );
+        console.log(`  ${groupPath} all sub-groups valid:`, allSubGroupsValid);
+        return allSubGroupsValid;
+      } else {
+        // If group has no sub-groups, validate its direct rules
+        console.log(`  ${groupPath} has direct rules:`, group.rules?.length);
+        if (!group.rules || group.rules.length === 0) {
+          console.log(`    ❌ ${groupPath} has no rules`);
+          return false;
+        }
+
+        const allRulesValid = group.rules.every(
+          (rule: any, ruleIndex: number) => {
+            const ruleValid = validateRule(rule);
+            console.log(
+              `    Rule ${ruleIndex} (${rule.ruleType}) valid:`,
+              ruleValid
+            );
+            return ruleValid;
+          }
+        );
+
+        console.log(`  ${groupPath} all rules valid:`, allRulesValid);
+        return allRulesValid;
+      }
+    };
+
     // Check if all rule groups have at least one valid rule
     console.log('3. Rule Groups Validation:');
     const hasValidRules = rulesState.ruleGroups.every(
       (group: any, groupIndex: number) => {
-        console.log(`  - Group ${groupIndex}:`, {
-          name: group.name,
-          rulesCount: group.rules?.length,
-          rules: group.rules,
+        console.log(`  - Group ${groupIndex} (${group.name}):`, {
+          hasSubGroups: !!(group.subGroups && group.subGroups.length > 0),
+          rulesCount: group.rules?.length || 0,
+          subGroupsCount: group.subGroups?.length || 0,
         });
 
-        if (group.rules.length === 0) {
-          console.log(`    ❌ Group ${groupIndex} has no rules`);
-          return false;
-        }
-
-        const groupValid = group.rules.every((rule: any, ruleIndex: number) => {
-          console.log(`    - Rule ${ruleIndex}:`, {
-            ruleType: rule.ruleType,
-            selectedCategories: rule.selectedCategories,
-            selectedSegments: rule.selectedSegments,
-            selectedProducts: rule.selectedProducts,
-            repeatFrequency: rule.repeatFrequency,
-          });
-
-          let ruleValid = false;
-          if (rule.ruleType === 'Categories') {
-            ruleValid =
-              rule.selectedCategories && rule.selectedCategories.length > 0;
-            console.log(`      Categories rule valid:`, ruleValid);
-          } else if (rule.ruleType === 'Customer Segments') {
-            ruleValid =
-              rule.selectedSegments && rule.selectedSegments.length > 0;
-            console.log(`      Segments rule valid:`, ruleValid);
-          } else if (rule.ruleType === 'Product/SKU') {
-            ruleValid =
-              rule.selectedProducts && rule.selectedProducts.length > 0;
-            console.log(`      Products rule valid:`, ruleValid);
-          } else if (rule.ruleType === 'Repeat Frequency') {
-            ruleValid =
-              rule.repeatFrequency &&
-              String(rule.repeatFrequency).trim() !== '' &&
-              !isNaN(Number(rule.repeatFrequency)) &&
-              Number(rule.repeatFrequency) > 0;
-            console.log(`      Repeat Frequency rule valid:`, ruleValid);
-          } else {
-            console.log(`      Unknown rule type:`, rule.ruleType);
-          }
-
-          return ruleValid;
-        });
-
-        console.log(`    Group ${groupIndex} valid:`, groupValid);
+        const groupValid = validateGroup(group, `Group ${groupIndex + 1}`);
+        console.log(`  Group ${groupIndex} valid:`, groupValid);
         return groupValid;
       }
     );
@@ -354,74 +383,146 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
 
     // Build the scheme_rule in JSON Rules Engine format
     // Convert rules to the format: { "any": [...] } or { "all": [...] }
+    // Preserves group structure when multiple groups exist
     const buildSchemeRule = async () => {
       if (!rulesState?.ruleGroups || rulesState.ruleGroups.length === 0) {
         return { any: [] };
       }
 
-      // Flatten all rules from all groups into a single array
-      const allRules: any[] = [];
+      // Helper function to convert a rule to JSON Rules Engine format
+      const convertRuleToEngineFormat = (rule: any) => {
+        if (
+          rule.ruleType === 'Categories' &&
+          rule.selectedCategories?.length > 0
+        ) {
+          return {
+            fact: 'categories',
+            operator: 'in',
+            value: rule.selectedCategories.map((id: any) => String(id)),
+          };
+        } else if (
+          rule.ruleType === 'Customer Segments' &&
+          rule.selectedSegments?.length > 0
+        ) {
+          return {
+            fact: 'customerSegmentIds',
+            operator: 'in',
+            value: rule.selectedSegments.map((id: any) => String(id)),
+          };
+        } else if (
+          rule.ruleType === 'Product/SKU' &&
+          rule.selectedProducts?.length > 0
+        ) {
+          // selectedProducts now contains product IDs directly (not variant IDs)
+          const productIds = rule.selectedProducts.map((id: any) => String(id));
 
-      // selectedProducts now contains product IDs directly (not variant IDs)
-      // No conversion needed!
+          if (productIds.length > 0) {
+            return {
+              fact: 'productId',
+              operator: 'in',
+              value: productIds,
+            };
+          }
+        } else if (
+          rule.ruleType === 'Repeat Frequency' &&
+          rule.repeatFrequency
+        ) {
+          return {
+            fact: 'repeatFrequency',
+            operator: 'lessThan',
+            value: String(rule.repeatFrequency),
+          };
+        }
+        return null;
+      };
 
-      rulesState.ruleGroups.forEach((group: any) => {
-        group.rules.forEach((rule: any) => {
-          if (
-            rule.ruleType === 'Categories' &&
-            rule.selectedCategories?.length > 0
-          ) {
-            allRules.push({
-              fact: 'categories',
-              operator: 'in',
-              value: rule.selectedCategories.map((id: any) => String(id)),
-            });
-          } else if (
-            rule.ruleType === 'Customer Segments' &&
-            rule.selectedSegments?.length > 0
-          ) {
-            allRules.push({
-              fact: 'customerSegmentIds',
-              operator: 'in',
-              value: rule.selectedSegments.map((id: any) => String(id)),
-            });
-          } else if (
-            rule.ruleType === 'Product/SKU' &&
-            rule.selectedProducts?.length > 0
-          ) {
-            // selectedProducts now contains product IDs directly (not variant IDs)
-            const productIds = rule.selectedProducts.map((id: any) =>
-              String(id)
+      // Helper function to check if a converted group is empty
+      const isGroupEmpty = (convertedGroup: any): boolean => {
+        if (!convertedGroup) return true;
+        const operatorKey = convertedGroup.any ? 'any' : 'all';
+        const items = convertedGroup[operatorKey] || [];
+        return items.length === 0;
+      };
+
+      // Helper function to recursively convert a group (including sub-groups) to JSON Rules Engine format
+      const convertGroupToEngineFormat = (group: any): any | null => {
+        const hasSubGroups =
+          group.subGroups &&
+          Array.isArray(group.subGroups) &&
+          group.subGroups.length > 0;
+
+        if (hasSubGroups) {
+          // If group has sub-groups, convert each sub-group recursively
+          const convertedSubGroups = group.subGroups
+            .map((subGroup: any) => convertGroupToEngineFormat(subGroup))
+            .filter(
+              (converted: any) => converted !== null && !isGroupEmpty(converted)
             );
 
-            if (productIds.length > 0) {
-              allRules.push({
-                fact: 'productId',
-                operator: 'in',
-                value: productIds,
-              });
-            }
-          } else if (
-            rule.ruleType === 'Repeat Frequency' &&
-            rule.repeatFrequency
-          ) {
-            allRules.push({
-              fact: 'repeatFrequency',
-              operator: 'lessThan',
-              value: String(rule.repeatFrequency),
+          // If all sub-groups are empty, return null
+          if (convertedSubGroups.length === 0) {
+            return null;
+          }
+
+          // Determine the operator for this group
+          const groupOperator = group.groupOperator || 'ANY';
+          const operatorKey = groupOperator === 'ALL' ? 'all' : 'any';
+
+          // Return the group structure with sub-groups
+          return { [operatorKey]: convertedSubGroups };
+        } else {
+          // If group has no sub-groups, convert its direct rules
+          const groupRules: any[] = [];
+
+          if (group.rules && Array.isArray(group.rules)) {
+            group.rules.forEach((rule: any) => {
+              const convertedRule = convertRuleToEngineFormat(rule);
+              if (convertedRule) {
+                groupRules.push(convertedRule);
+              }
             });
           }
-        });
-      });
 
-      // Determine the operator: use first group's operator or default to 'any' (OR)
-      const groupOperator =
-        rulesState.groupOperators?.[0] ||
-        rulesState.ruleGroups[0]?.groupOperator ||
-        'OR';
-      const operatorKey = groupOperator === 'AND' ? 'all' : 'any';
+          // If no valid rules, return null
+          if (groupRules.length === 0) {
+            return null;
+          }
 
-      return { [operatorKey]: allRules };
+          // Determine the operator for this group
+          const groupOperator = group.groupOperator || 'ANY';
+          const operatorKey = groupOperator === 'ALL' ? 'all' : 'any';
+
+          // Return the group structure with rules
+          return { [operatorKey]: groupRules };
+        }
+      };
+
+      // Convert each group to JSON Rules Engine format and filter out empty groups
+      const convertedGroups = rulesState.ruleGroups
+        .map((group: any) => convertGroupToEngineFormat(group))
+        .filter(
+          (converted: any) => converted !== null && !isGroupEmpty(converted)
+        );
+
+      // If no valid groups, return empty structure
+      if (convertedGroups.length === 0) {
+        return { any: [] };
+      }
+
+      // If there's only one group, return it directly
+      if (convertedGroups.length === 1) {
+        return convertedGroups[0];
+      }
+
+      // If there are multiple groups, combine them using the operators between groups
+      // groupOperators array has operators between groups (e.g., [ANY] means Group1 ANY Group2)
+      // For now, we'll use the first operator or default to 'any'
+      // If all operators are the same, use that; otherwise default to 'any'
+      const betweenGroupsOperator = rulesState.groupOperators?.[0] || 'ANY';
+      const betweenOperatorKey =
+        betweenGroupsOperator === 'ALL' ? 'all' : 'any';
+
+      return { [betweenOperatorKey]: convertedGroups };
     };
 
     const schemeRule = await buildSchemeRule();

@@ -629,16 +629,65 @@ export const useSchemeRules = () => {
     }
   };
 
+  // Helper function to recursively validate a group (including sub-groups)
+  const validateGroupRecursive = (group: SchemeRuleGroup): boolean => {
+    const hasSubGroups =
+      group.subGroups &&
+      Array.isArray(group.subGroups) &&
+      group.subGroups.length > 0;
+
+    if (hasSubGroups) {
+      // If group has sub-groups, validate each sub-group
+      return group.subGroups.every((subGroup) =>
+        validateGroupRecursive(subGroup)
+      );
+    } else {
+      // If group has no sub-groups, validate its direct rules
+      return group.rules && group.rules.length > 0;
+    }
+  };
+
   const validateRules = (): boolean => {
-    return schemeRulesState.ruleGroups.every((group) => group.rules.length > 0);
+    return schemeRulesState.ruleGroups.every((group) =>
+      validateGroupRecursive(group)
+    );
+  };
+
+  // Helper function to recursively get validation errors for a group
+  const getGroupValidationErrors = (
+    group: SchemeRuleGroup,
+    groupPath: string = ''
+  ): string[] => {
+    const errors: string[] = [];
+    const hasSubGroups =
+      group.subGroups &&
+      Array.isArray(group.subGroups) &&
+      group.subGroups.length > 0;
+
+    if (hasSubGroups) {
+      // If group has sub-groups, check each sub-group
+      group.subGroups.forEach((subGroup, subGroupIndex) => {
+        const subGroupPath = groupPath
+          ? `${groupPath}.${subGroupIndex + 1}`
+          : `${group.name}.${subGroupIndex + 1}`;
+        const subGroupErrors = getGroupValidationErrors(subGroup, subGroupPath);
+        errors.push(...subGroupErrors);
+      });
+    } else {
+      // If group has no sub-groups, check its direct rules
+      if (!group.rules || group.rules.length === 0) {
+        const groupName = groupPath || group.name;
+        errors.push(`${groupName} must have at least one rule`);
+      }
+    }
+    return errors;
   };
 
   const getValidationErrors = (): string[] => {
     const errors: string[] = [];
-    schemeRulesState.ruleGroups.forEach((group, groupIndex) => {
-      if (group.rules.length === 0) {
-        errors.push(`${group.name} must have at least one rule`);
-      }
+    schemeRulesState.ruleGroups.forEach((group) => {
+      const groupErrors = getGroupValidationErrors(group, group.name);
+      errors.push(...groupErrors);
     });
     return errors;
   };
