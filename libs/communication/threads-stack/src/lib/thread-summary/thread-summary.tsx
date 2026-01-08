@@ -378,6 +378,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
     <div
       style={{
         overflowY: 'scroll',
+        overflowX: 'hidden',
         marginRight: -3,
         ...globalStyles.displayFlex,
         ...globalStyles.flex1,
