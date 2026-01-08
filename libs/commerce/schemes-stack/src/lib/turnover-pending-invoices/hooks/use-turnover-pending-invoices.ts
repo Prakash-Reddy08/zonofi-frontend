@@ -350,44 +350,79 @@ export const useTurnoverPendingInvoices = (
       }
     }
 
-    // Add date filter from calendar
-    // COMMENTED OUT: Date filtering logic to show all invoices regardless of date
-    // const selectedDateFilters = appliedFilters?.calendarInputItem
-    //   ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-    //   : [];
+    // Add submitted date filter from calendar (filters by created_at - submitted date)
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+      : [];
 
-    // // Use dateSelectionRange if calendarInputItem is empty (default dates)
-    // if (!_.isEmpty(selectedDateFilters) || dateSelectionRange) {
-    //   let startDate: string;
-    //   let endDate: string;
+    // Use dateSelectionRange if calendarInputItem is empty (default dates)
+    if (!_.isEmpty(selectedDateFilters) || dateSelectionRange) {
+      let startDate: string;
+      let endDate: string;
 
-    //   if (!_.isEmpty(selectedDateFilters)) {
-    //     // Use dates from applied filters
-    //     const dateRange = selectedDateFilters as any;
-    //     startDate = moment(dateRange.startDate || dateSelectionRange.startDate).format('YYYY-MM-DD');
-    //     endDate = moment(dateRange.endDate || dateSelectionRange.endDate).format('YYYY-MM-DD');
-    //   } else {
-    //     // Use default date range
-    //     startDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
-    //     endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
-    //   }
+      if (!_.isEmpty(selectedDateFilters)) {
+        // Use dates from applied filters
+        const dateRange = selectedDateFilters as any;
+        startDate = moment(
+          dateRange.startDate || dateSelectionRange.startDate
+        ).format('YYYY-MM-DD');
+        endDate = moment(
+          dateRange.endDate || dateSelectionRange.endDate
+        ).format('YYYY-MM-DD');
+      } else {
+        // Use default date range
+        startDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
+        endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
+      }
 
-    //   const dateCondition = {
-    //     invoice_date: {
-    //       _gte: startDate,
-    //       _lte: endDate,
-    //     },
-    //   };
+      // Filter by created_at (submitted date) instead of invoice_date
+      const dateCondition = {
+        created_at: {
+          _gte: startDate,
+          _lte: endDate,
+        },
+      };
 
-    //   if (where._and) {
-    //     where._and.push(dateCondition);
-    //   } else if (where._or) {
-    //     where._and = [{ _or: where._or }, dateCondition];
-    //     delete where._or;
-    //   } else {
-    //     Object.assign(where, dateCondition);
-    //   }
-    // }
+      if (where._and) {
+        where._and.push(dateCondition);
+      } else if (where._or) {
+        where._and = [{ _or: where._or }, dateCondition];
+        delete where._or;
+      } else {
+        Object.assign(where, dateCondition);
+      }
+    }
+
+    // Add invoice date filter from filter panel (filters by invoice_date)
+    const invoiceDateFilter =
+      appliedFilters?.calendarInputItem?.['invoiceDateRange'];
+    if (invoiceDateFilter) {
+      try {
+        const dateRange = JSON.parse(invoiceDateFilter);
+        if (dateRange.startDate && dateRange.endDate) {
+          const startDate = moment(dateRange.startDate).format('YYYY-MM-DD');
+          const endDate = moment(dateRange.endDate).format('YYYY-MM-DD');
+
+          const invoiceDateCondition = {
+            invoice_date: {
+              _gte: startDate,
+              _lte: endDate,
+            },
+          };
+
+          if (where._and) {
+            where._and.push(invoiceDateCondition);
+          } else if (where._or) {
+            where._and = [{ _or: where._or }, invoiceDateCondition];
+            delete where._or;
+          } else {
+            Object.assign(where, invoiceDateCondition);
+          }
+        }
+      } catch (e) {
+        // Invalid date range format, skip
+      }
+    }
 
     return Object.keys(where).length > 0 ? where : undefined;
   }, [

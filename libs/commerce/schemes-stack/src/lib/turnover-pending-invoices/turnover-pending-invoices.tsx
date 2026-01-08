@@ -239,6 +239,7 @@ export const TurnoverPendingInvoices: React.FC<
                       ListInputItemOptions.turnoverInvoiceSeller,
                       ListInputItemOptions.turnoverInvoiceBuyer,
                     ],
+              showInvoiceDateFilter: true,
             }}
             columnsFilter={{
               columns: [],
