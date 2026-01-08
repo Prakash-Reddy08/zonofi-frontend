@@ -130,10 +130,20 @@
     background-color: #dcdfe4;
   }
 
-  &-text {
+  &-discount {
     flex: 1;
     font-size: 12px;
     color: #0067ff;
+    text-align: center;
+    align-items: center;
+    display: flex;
+    gap: 2px;
+  }
+
+  &-text {
+    flex: 1;
+    font-size: 12px;
+    color: #8c3cff;
     text-align: center;
   }
 }

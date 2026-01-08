@@ -4,7 +4,6 @@ import {
   OrderDataSummary,
   POLine,
   PoOrderDetailsResponse,
-  ScreenOrientationType,
   UOM,
   getAppType,
   getOrderStatus,
@@ -38,6 +37,7 @@ import { useScroll } from '../../hooks';
 import './order-details-screen-content.scss';
 import { DiscountModal } from '../order-details-modal-group/discount-modal';
 import { OrderDetailsModalGroup } from '../order-details-modal-group/order-details-modal-group';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
@@ -194,7 +194,7 @@ export const OrderDetailsScreenContent: React.FC<
     }
   }, [poDetailsData]);
 
-  console.log(uomModalState);
+  const orderDiscount = poDetailsData?.orderDiscount;
 
   return (
     <>
@@ -294,12 +294,14 @@ export const OrderDetailsScreenContent: React.FC<
       {selectedTab === 0 && !isEmpty(poDetailsData) && (
         <div className="order-details-bottom-container">
           <div className="order-details-bottom-container-view">
-            <TouchableOpacity onPress={onShowOrderSummary}>
-              <span className="order-details-bottom-container-text font-medium">
-                {'View Order Summary'}
+            {orderDiscount && (
+              <span className="order-details-bottom-container-discount font-medium">
+                <img src={SVGS.DiscountIcon} />
+                {orderDiscount.discountType === 'percent'
+                  ? `${orderDiscount.discount}% Discount Applied of ${getFormattedAmount(Number(poDetailsData.discount))}`
+                  : `${getFormattedAmount(orderDiscount.discount)} Discount Applied`}
               </span>
-            </TouchableOpacity>
-
+            )}
             {(
               [
                 OrderStatusEnum.ADDING_ITEMS,
@@ -310,7 +312,7 @@ export const OrderDetailsScreenContent: React.FC<
                 <div className="order-details-bottom-container-border" />
                 <TouchableOpacity onPress={onAddOrderLevelDiscount}>
                   <span className="order-details-bottom-container-text font-medium">
-                    {'+ Add Order Level Discount'}
+                    {orderDiscount ? 'Edit Discount' : '+ Add Discount'}
                   </span>
                 </TouchableOpacity>
               </>
