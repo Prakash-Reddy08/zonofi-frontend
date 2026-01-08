@@ -778,56 +778,53 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
           )}
         </div>
 
-        {(campaignData?.audienceType === 'static' ||
-          campaignData?.audienceType === 'dynamic') && (
-          <div className="campaign-preview-card">
-            <div className="campaign-form-card-content">
-              <div
+        <div className="campaign-preview-card">
+          <div className="campaign-form-card-content">
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString
+                text="Assign Bot"
+                fontSize="14px"
+                fontStyle="semibold"
+              />
+              <GetString
+                text="Optional"
+                fontSize="12px"
                 style={{
-                  ...globalStyles.displayFlex,
-                  ...globalStyles.flexRowAlCenter,
-                }}
-              >
-                <GetString
-                  text="Assign Bot"
-                  fontSize="14px"
-                  fontStyle="semibold"
-                />
-                <GetString
-                  text="Optional"
-                  fontSize="12px"
-                  style={{
-                    backgroundColor: '#F0F0F0',
-                    borderRadius: 4,
-                    padding: 4,
-                    ...globalStyles.mT4,
-                    ...globalStyles.mL4,
-                  }}
-                />
-              </div>
-
-              <Switch
-                value={campaignData?.botEnable}
-                backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-                color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
-                size={30}
-                onChange={() => {
-                  onChange('botEnable', !campaignData?.botEnable);
+                  backgroundColor: '#F0F0F0',
+                  borderRadius: 4,
+                  padding: 4,
+                  ...globalStyles.mT4,
+                  ...globalStyles.mL4,
                 }}
               />
             </div>
-            <GetString
-              text={'Assign a bot and let it do the talking for your campaign.'}
-              fontSize="14px"
-              fontColor="#8C8C8C"
-            />
 
-            {campaignData?.botEnable && (
-              <BotList campaignData={campaignData} onChange={onChange} />
-            )}
+            <Switch
+              value={campaignData?.botEnable}
+              backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+              borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+              color={campaignData?.botEnable ? '#FFFFFF' : '#8C8C8C'}
+              size={30}
+              onChange={() => {
+                onChange('botEnable', !campaignData?.botEnable);
+              }}
+            />
           </div>
-        )}
+          <GetString
+            text={'Assign a bot and let it do the talking for your campaign.'}
+            fontSize="14px"
+            fontColor="#8C8C8C"
+          />
+
+          {campaignData?.botEnable && (
+            <BotList campaignData={campaignData} onChange={onChange} />
+          )}
+        </div>
       </div>
     </div>
   );

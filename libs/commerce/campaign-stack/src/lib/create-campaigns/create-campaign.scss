@@ -1364,3 +1364,10 @@
   background: #33a7e8 !important;
   color: #fff !important;
 }
+
+.journey-campaign-create-btn:disabled,
+.journey-campaign-create-btn[disabled],
+.journey-campaign-create-btn.Mui-disabled {
+  background: #8c8c8c !important;
+  opacity: 1 !important;
+}

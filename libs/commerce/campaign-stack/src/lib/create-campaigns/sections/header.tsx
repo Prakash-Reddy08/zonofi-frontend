@@ -82,6 +82,7 @@ interface CampaignHeaderProps {
   isCreationPage?: boolean;
   isJourneyFlow?: boolean;
   journeyId?: string;
+  updateJourneyData?: () => void;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -112,6 +113,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   isCreationPage,
   isJourneyFlow,
   journeyId,
+  updateJourneyData,
 }) => {
   const location = useLocation();
   const campaignId =
@@ -259,11 +261,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 if (!isSendCampaignLoading) {
                   setCurrentStep?.(val);
                   if (val === 'Designer') {
-                    window.open(
-                      `https://botbuilder${
-                        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-                      }.zotok.ai/typebots/${campaignData?.selectedBot?.botId ?? ''}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`
-                    );
+                    const path = `https://botbuilder${
+                      getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+                    }.zotok.ai/typebots/${campaignData?.selectedBot?.botId ?? ''}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`;
+                    window.location.href = path;
                   }
                   if (val === 'Template') {
                     setActionType &&
@@ -629,7 +630,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             }
             onClick={() => {
               setIsJourneyCampaignModalOpen(false);
-              onClickPublish(false);
+              updateJourneyData && updateJourneyData();
             }}
           />
         </DialogActions>

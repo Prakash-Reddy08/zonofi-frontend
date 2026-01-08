@@ -79,6 +79,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [createDraftCampaign, createDraftCampaignResponse] =
     useCreateCampaignMutation();
+  const [updateJourney, updateJourneyResponse] = useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openUploadModal, setOpenUploadModal] = useState(false);
@@ -118,6 +119,22 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const step = params?.get('step');
   const botName = params?.get('botName');
   const botId = params?.get('botId');
+  const isClosingRef = React.useRef(false);
+
+  const stripDeepLinkQueryParams = React.useCallback(() => {
+    if (!(journeyId || botId || botName || step)) return;
+    isClosingRef.current = true;
+    const nextParams = new URLSearchParams(params);
+    nextParams.delete('journeyId');
+    nextParams.delete('botId');
+    nextParams.delete('botName');
+    nextParams.delete('step');
+    setSearchParams(nextParams, { replace: true });
+    // Allow step-sync effect to resume on the next tick if this hook remains mounted.
+    setTimeout(() => {
+      isClosingRef.current = false;
+    }, 0);
+  }, [journeyId, botId, botName, step, params, setSearchParams]);
 
   // If the URL includes bot context (deep-link), seed it into campaign state on render.
   // This is intentionally conservative: it won't override a bot already set by
@@ -160,11 +177,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [step]);
 
   useEffect(() => {
-    if (steps.includes(currentStep)) return;
-    setCurrentStep(steps[0]);
-  }, []);
-
-  useEffect(() => {
+    if (isClosingRef.current) return;
     if (params?.get('step') === currentStep) return;
     const nextParams = new URLSearchParams(params);
     nextParams.set('step', currentStep);
@@ -207,6 +220,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const onCloseActionDrawer = () => {
+    stripDeepLinkQueryParams();
     if (
       actionType === CampaignActionType.CREATE_CAMPAIGN &&
       _.isUndefined(selectedDraftCampaign)
@@ -325,21 +339,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [uploadedFileDetails]);
 
+  console.log('actionType', actionType);
+
   useEffect(() => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       if (journeyId) {
         getCampaignDetails();
       }
-      // If URL already specifies a valid step (e.g. on refresh deep-link),
-      // don't override it back to Templates.
-      if (step && steps.includes(step)) {
-        setCurrentStep(step);
-      } else {
-        setCurrentStep(steps[0]);
-      }
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
-      // If URL step is present & valid, prefer it over default init logic.
-      if (step && steps.includes(step)) return;
       if (selectedDraftCampaign) {
         setCurrentStep('Audience');
       } else if (location?.pathname?.split('/')?.at(-1) === 'campaigns') {
@@ -356,7 +363,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       getCampaignDetails();
       setCurrentStep(steps[2]);
     }
-  }, [actionType, journeyId, step, steps, selectedDraftCampaign, campaignId]);
+  }, [actionType, selectedDraftCampaign, campaignId]);
 
   useEffect(() => {
     if (
@@ -909,6 +916,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [createDraftCampaignResponse]);
 
   const previewCompletedFn = () => {
+    stripDeepLinkQueryParams();
     onCloseActionDrawer();
     setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
     dispatch(updateSearchActive(false));
@@ -984,10 +992,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           }
         }
       }
-    }
-    if (journeyId) {
-      formData.append('name', campaignData?.campaignName);
-      formData.append('description', campaignData?.campaignDescription);
     }
     if (
       campaignData?.selectedCampaignId ||
@@ -1241,6 +1245,42 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     });
   };
 
+  const updateJourneyData = () => {
+    const formData = new FormData();
+    formData.append('name', campaignData?.campaignName);
+    formData.append('description', campaignData?.campaignDescription);
+    //@ts-ignore
+    formData.append('sendNow', false);
+    formData.append('id', journeyId ?? campaignData?.selectedCampaignId ?? '');
+    updateJourney({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (updateJourneyResponse.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Journey updated successfully',
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (updateJourneyResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Failed to update Journey',
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [updateJourneyResponse]);
+
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
       if (currentStep === 'Templates') {
@@ -1446,9 +1486,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
 
-  const isCampaignSuccess =
-    createCampaignResponse?.isSuccess || createDraftCampaignResponse?.isSuccess;
-
   return {
     steps,
     currentStep,
@@ -1517,5 +1554,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     botLibraryData,
     typebotPreviewDrawerOpen,
     setTypebotPreviewDrawerOpen,
+    updateJourneyData,
   };
 };
