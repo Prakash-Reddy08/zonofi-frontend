@@ -10,6 +10,7 @@ interface hookFilterProps {
   listInputItemOptions: any;
   treeInputItemOptions: any;
   listInputItemOptionsWithSearch: any;
+  showInvoiceDateFilter?: boolean;
 }
 
 export const useDummySmartFilter = ({
@@ -19,6 +20,7 @@ export const useDummySmartFilter = ({
   listInputItemOptions,
   treeInputItemOptions,
   listInputItemOptionsWithSearch,
+  showInvoiceDateFilter = false,
 }: hookFilterProps) => {
   const handleTabChange = (event, newValue) => {
     setSelectedFilterTab(newValue);
@@ -31,6 +33,12 @@ export const useDummySmartFilter = ({
       ...(listInputItemOptions ?? []),
       ...(listInputItemOptionsWithSearch ?? []),
     ];
+
+    // Add Invoice Date tab if enabled
+    if (showInvoiceDateFilter) {
+      allOptions.push('Invoice Date');
+    }
+
     const baseTabs = stringInputItemOptions
       ? [
           <Tab
@@ -95,6 +103,7 @@ export const useDummySmartFilter = ({
     arithmeticInputItemOptions,
     listInputItemOptions,
     listInputItemOptionsWithSearch,
+    showInvoiceDateFilter,
   ]);
   const [selectedFilterTab, setSelectedFilterTab] = useState(
     tabs?.[0]?.props?.value
