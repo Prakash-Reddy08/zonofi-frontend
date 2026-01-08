@@ -16,7 +16,7 @@ export const TurnoverChipFilters: React.FC<TurnoverChipFiltersProps> = ({
     { id: 'pending-invoices', label: 'Pending Invoices' },
     { id: 'invoices', label: 'Invoices' },
     { id: 'schemes', label: 'Schemes' },
-    { id: 'customers', label: 'Customers' },
+    // { id: 'customers', label: 'Customers' },
   ];
 
   return (

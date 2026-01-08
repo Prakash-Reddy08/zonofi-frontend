@@ -393,7 +393,14 @@ export const useInvoicePDFViewer = () => {
               label: option,
               value: option,
             })),
-            required: key !== 'Due Date',
+            required: ![
+              'Due Date',
+              'Vehicle Number',
+              'LR Number',
+              'Dispatch Date',
+              'Transporter Name',
+              'Dispatch Doc Number',
+            ].includes(key),
             selectedOption:
               getPdfTemplateAPIResponse?.data?.mappings?.find(
                 (mapping) => mapping.fieldName === key

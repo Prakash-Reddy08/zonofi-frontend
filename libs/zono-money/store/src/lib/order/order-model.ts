@@ -365,8 +365,8 @@ export interface POLine {
   lineDiscount?: LineDiscount;
   newQnty?: number;
   newPrice?: number;
-  selectedUom?: UOM;
-  uomList?: UOM[];
+  baseUom?: UOM;
+  additionalUom?: UOM;
 }
 
 export interface InvoiceLineSummary {

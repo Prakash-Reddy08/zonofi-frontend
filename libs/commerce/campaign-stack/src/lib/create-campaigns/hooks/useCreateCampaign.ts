@@ -79,6 +79,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [createDraftCampaign, createDraftCampaignResponse] =
     useCreateCampaignMutation();
+  const [updateJourney, updateJourneyResponse] = useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openUploadModal, setOpenUploadModal] = useState(false);
@@ -113,14 +114,48 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
-  const [pendingBotAutoPublish, setPendingBotAutoPublish] = useState<{
-    botId: string;
-    botName: string;
-  } | null>(null);
-
   const [params, setSearchParams] = useSearchParams();
   const journeyId = params?.get('journeyId');
   const step = params?.get('step');
+  const botName = params?.get('botName');
+  const botId = params?.get('botId');
+  const isClosingRef = React.useRef(false);
+
+  const stripDeepLinkQueryParams = React.useCallback(() => {
+    if (!(journeyId || botId || botName || step)) return;
+    isClosingRef.current = true;
+    const nextParams = new URLSearchParams(params);
+    nextParams.delete('journeyId');
+    nextParams.delete('botId');
+    nextParams.delete('botName');
+    nextParams.delete('step');
+    setSearchParams(nextParams, { replace: true });
+    // Allow step-sync effect to resume on the next tick if this hook remains mounted.
+    setTimeout(() => {
+      isClosingRef.current = false;
+    }, 0);
+  }, [journeyId, botId, botName, step, params, setSearchParams]);
+
+  // If the URL includes bot context (deep-link), seed it into campaign state on render.
+  // This is intentionally conservative: it won't override a bot already set by
+  // campaign details/draft selection.
+  useEffect(() => {
+    if (!botId) return;
+    setCampaignData((prev) => {
+      if (prev?.selectedBot?.botId) return prev;
+      return {
+        ...prev,
+        botEnable: true,
+        selectedBot: {
+          botName: botName ?? '',
+          botId,
+          status: false,
+          triggers: '',
+        },
+        selectedCampaignId: journeyId || prev?.selectedCampaignId || '',
+      };
+    });
+  }, [botId, botName, journeyId]);
 
   const steps = React.useMemo(
     () =>
@@ -134,89 +169,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     return step && steps.includes(step) ? step : steps[0];
   });
 
-  const getCrossSubdomainCookieDomain = () => {
-    if (typeof window === 'undefined') return undefined;
-    const hostname = window.location.hostname;
-    // Avoid setting Domain on localhost / IPs (browsers may reject it)
-    if (!hostname.includes('.') || hostname === 'localhost') return undefined;
-    const parts = hostname.split('.');
-    if (parts.length < 2) return undefined;
-    return `.${parts.slice(-2).join('.')}`;
-  };
-
-  const getCookie = (name: string) => {
-    if (typeof document === 'undefined') return undefined;
-    const match = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith(`${name}=`));
-    return match ? match.substring(name.length + 1) : undefined;
-  };
-
-  const deleteCookie = (name: string) => {
-    if (typeof window === 'undefined' || typeof document === 'undefined')
-      return;
-    const domain = getCrossSubdomainCookieDomain();
-    document.cookie = [
-      `${name}=`,
-      'Path=/',
-      domain ? `Domain=${domain}` : undefined,
-      'Max-Age=0',
-      'SameSite=Lax',
-      window.location.protocol === 'https:' ? 'Secure' : undefined,
-    ]
-      .filter(Boolean)
-      .join('; ');
-  };
-
-  // If other app module sets `botDetails` cookie, hydrate selected bot and auto-save once.
-  useEffect(() => {
-    try {
-      const raw = getCookie('botDetails');
-      if (!raw) return;
-
-      const parsed = JSON.parse(decodeURIComponent(raw)) as {
-        botId?: string;
-        botName?: string;
-      };
-      const botId = (parsed?.botId ?? '').trim();
-      const botName = (parsed?.botName ?? '').trim();
-
-      if (!botId) return;
-
-      setCampaignData((prev) => ({
-        ...prev,
-        selectedBot: {
-          botName: botName,
-          botId: botId,
-          status: false,
-          triggers: '',
-        },
-        selectedCampaignId: journeyId || '',
-      }));
-      setPendingBotAutoPublish({ botId, botName });
-    } catch (_e) {}
-  }, []);
-
-  // useEffect(() => {
-  //   if (!pendingBotAutoPublish?.botId) return;
-  //   deleteCookie('botDetails');
-  //   onClickPublish(false);
-  //   setPendingBotAutoPublish(null);
-  // }, [pendingBotAutoPublish]);
-
   useEffect(() => {
     if (!step) return;
     if (!steps.includes(step)) return;
     if (step === currentStep) return;
     setCurrentStep(step);
-  }, [step]);
-
-  useEffect(() => {
-    if (steps.includes(currentStep)) return;
-    setCurrentStep(steps[0]);
   }, []);
 
   useEffect(() => {
+    if (isClosingRef.current) return;
     if (params?.get('step') === currentStep) return;
     const nextParams = new URLSearchParams(params);
     nextParams.set('step', currentStep);
@@ -259,6 +220,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const onCloseActionDrawer = () => {
+    stripDeepLinkQueryParams();
     if (
       actionType === CampaignActionType.CREATE_CAMPAIGN &&
       _.isUndefined(selectedDraftCampaign)
@@ -377,21 +339,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [uploadedFileDetails]);
 
+  console.log('actionType', actionType);
+
   useEffect(() => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       if (journeyId) {
         getCampaignDetails();
       }
-      // If URL already specifies a valid step (e.g. on refresh deep-link),
-      // don't override it back to Templates.
-      if (step && steps.includes(step)) {
-        setCurrentStep(step);
-      } else {
-        setCurrentStep(steps[0]);
-      }
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
-      // If URL step is present & valid, prefer it over default init logic.
-      if (step && steps.includes(step)) return;
       if (selectedDraftCampaign) {
         setCurrentStep('Audience');
       } else if (location?.pathname?.split('/')?.at(-1) === 'campaigns') {
@@ -408,7 +363,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       getCampaignDetails();
       setCurrentStep(steps[2]);
     }
-  }, [actionType, journeyId, step, steps, selectedDraftCampaign, campaignId]);
+  }, [actionType, selectedDraftCampaign, campaignId]);
 
   useEffect(() => {
     if (
@@ -961,6 +916,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [createDraftCampaignResponse]);
 
   const previewCompletedFn = () => {
+    stripDeepLinkQueryParams();
     onCloseActionDrawer();
     setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
     dispatch(updateSearchActive(false));
@@ -1003,9 +959,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Templates'
     ) {
       // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
-      formData.append('name', campaignData?.campaignName);
-      formData.append('type', campaignData?.campaignType);
-      formData.append('template', JSON.stringify(template));
+      if (!journeyId) {
+        formData.append('name', campaignData?.campaignName);
+        formData.append('template', JSON.stringify(template));
+        formData.append('type', campaignData?.campaignType);
+      }
+
       formData.append(
         'imagePreview',
         campaignData?.productView === 'CUSTOM'
@@ -1033,10 +992,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           }
         }
       }
-    }
-    if (journeyId) {
-      formData.append('name', campaignData?.campaignName);
-      formData.append('description', campaignData?.campaignDescription);
     }
     if (
       campaignData?.selectedCampaignId ||
@@ -1290,6 +1245,42 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     });
   };
 
+  const updateJourneyData = () => {
+    const formData = new FormData();
+    formData.append('name', campaignData?.campaignName);
+    formData.append('description', campaignData?.campaignDescription);
+    //@ts-ignore
+    formData.append('sendNow', false);
+    formData.append('id', journeyId ?? campaignData?.selectedCampaignId ?? '');
+    updateJourney({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (updateJourneyResponse.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Journey updated successfully',
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (updateJourneyResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Failed to update Journey',
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [updateJourneyResponse]);
+
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
       if (currentStep === 'Templates') {
@@ -1495,9 +1486,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
 
-  const isCampaignSuccess =
-    createCampaignResponse?.isSuccess || createDraftCampaignResponse?.isSuccess;
-
   return {
     steps,
     currentStep,
@@ -1566,5 +1554,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     botLibraryData,
     typebotPreviewDrawerOpen,
     setTypebotPreviewDrawerOpen,
+    updateJourneyData,
   };
 };

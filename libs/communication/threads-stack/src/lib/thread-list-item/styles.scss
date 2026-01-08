@@ -14,7 +14,32 @@
   border-radius: 8px;
   width: 100%;
   cursor: pointer;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #d9d9d9;
+
+  .thread-list-item:first-child {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+
+  .thread-list-item:last-child {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+}
+
+.thread-list-item-container.addMember {
+  cursor: default;
+  border: 1px solid #d9d9d9;
+}
+
+.thread-list-item-container.leaveThread {
+  border: 0;
+  cursor: default;
+
+  .thread-list-item:hover {
+    background-color: transparent;
+  }
 }
 
 .thread-list-item {

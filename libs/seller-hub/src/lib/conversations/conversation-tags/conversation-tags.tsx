@@ -30,7 +30,7 @@ export const ConversationTags: React.FC<ConversationTagsProps> = ({
     return (
       <div
         className={`conversation-tags-each conversation-tags-${tagKey} font-semibold`}
-        key={idx}
+        key={`${idx}-${Math.random()}`}
       >
         {TagsIcon[tagKey]} {startCase(camelCase(tag))}
       </div>

@@ -187,29 +187,31 @@ export const SurveyFormScreen: React.FC = () => {
 
   return (
     <div className="survey-form-screen font-primary">
-      <div className="survey-form-screen-header">
-        <div className="catalog-header-seller">
-          <div className="catalog-header-seller-logo-container">
-            {inviteData?.seller?.profileImg ? (
-              <img
-                src={inviteData?.seller?.profileImg}
-                className="catalog-header-seller-logo-container-img"
-              />
-            ) : (
-              <img src={SVGS.UserProfileIcon} />
-            )}
+      {workspaceId === 'a6bc38da-6dcc-45a2-8d09-b3ab6fe5cc49' ? null : (
+        <div className="survey-form-screen-header">
+          <div className="catalog-header-seller">
+            <div className="catalog-header-seller-logo-container">
+              {inviteData?.seller?.profileImg ? (
+                <img
+                  src={inviteData?.seller?.profileImg}
+                  className="catalog-header-seller-logo-container-img"
+                />
+              ) : (
+                <img src={SVGS.UserProfileIcon} />
+              )}
+            </div>
+            <div className="catalog-header-seller-info">
+              <span className="catalog-header-seller-info-name font-primary-semibold">
+                {inviteData?.seller?.name}
+              </span>
+              <span className="catalog-header-seller-info-subtitle font-primary">
+                {fetchSurveyFormAPIResponse?.data?.title}
+              </span>
+            </div>
           </div>
-          <div className="catalog-header-seller-info">
-            <span className="catalog-header-seller-info-name font-primary-semibold">
-              {inviteData?.seller?.name}
-            </span>
-            <span className="catalog-header-seller-info-subtitle font-primary">
-              {fetchSurveyFormAPIResponse?.data?.title}
-            </span>
-          </div>
+          <div />
         </div>
-        <div />
-      </div>
+      )}
       <div className="survey-form-screen-body">
         {fetchSurveyFormAPIResponse?.isLoading ||
         fetchSurveyFormAPIResponse?.isFetching ||

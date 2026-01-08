@@ -59,6 +59,7 @@ interface CampaignProps {
     React.SetStateAction<DetailsDrawerData>
   >;
   onCloseDrawer?: () => void;
+  isJourneyFlow?: boolean;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -93,6 +94,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   detailsDrawerData,
   setDetailsDrawerData,
   onCloseDrawer,
+  isJourneyFlow,
 }) => {
   const renderCustomerList = () => (
     <CustomersList
@@ -206,15 +208,16 @@ export const Campaign: React.FC<CampaignProps> = ({
               setTeamMembers={setTeamMembers}
             />
           )}
-
-          <CampaignMobilePreview
-            campaignData={campaignData}
-            fileData={fileData}
-            error={error}
-            fileUploaded={fileUploaded}
-            openUploadModal={openUploadModal}
-            uploadedFileDetails={uploadedFileDetails}
-          />
+          {!isJourneyFlow && (
+            <CampaignMobilePreview
+              campaignData={campaignData}
+              fileData={fileData}
+              error={error}
+              fileUploaded={fileUploaded}
+              openUploadModal={openUploadModal}
+              uploadedFileDetails={uploadedFileDetails}
+            />
+          )}
         </div>
       )}
       {currentStep === 'Products' && (

@@ -134,6 +134,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     typebotPreviewDrawerOpen,
     setTypebotPreviewDrawerOpen,
     journeyId,
+    updateJourneyData,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -217,6 +218,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           })
         );
       }}
+      isJourneyFlow={isJourneyFlow}
     />
   );
 
@@ -268,6 +270,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             isCreationPage={isCreationPage}
             isJourneyFlow={isJourneyFlow}
             journeyId={journeyId ?? ''}
+            updateJourneyData={updateJourneyData}
           />
           {currentStep === 'Templates' ? (
             <Templates

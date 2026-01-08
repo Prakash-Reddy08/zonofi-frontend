@@ -1,6 +1,12 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
-import { InputText, SHARED_SVGS, ThemeContext, Tooltip } from '@zonofi/shared';
+import {
+  CustomSvg,
+  InputText,
+  SHARED_SVGS,
+  ThemeContext,
+  Tooltip,
+} from '@zonofi/shared';
 import {
   getCurrentChannel,
   getWorkspaceId,
@@ -39,6 +45,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
+  const [isUserIconHover, setIsUserIconHover] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
   const [selectedMember, setSelectedMember] = useState<{
     firstMember: string;
@@ -238,18 +245,42 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   return (
     <div style={{ position: 'relative' }}>
       {viewportWidth ? (
-        <Tooltip title="Assign Member">
+        // <Tooltip title="Assign Member">
+        //   <div
+        //     className={`addhoverIcon ${showDropDown ? 'addhoverIcon--active' : ''}`}
+        //   >
+        //     <SHARED_SVGS.AddMember
+        //       style={{ height: 32, width: 32, cursor: 'pointer' }}
+        //       color="#808285"
+        //       onClick={() => {
+        //         setShowDropDown(!showDropDown);
+        //         setAssigne({ assign: 0, removed: 0 });
+        //         setSearchText('');
+        //       }}
+        //     />
+        //   </div>
+        // </Tooltip>
+        <Tooltip title="Assign Member" arrow>
           <div
-            className={`addhoverIcon ${showDropDown ? 'addhoverIcon--active' : ''}`}
+            className={`addhoverIcon ${
+              showDropDown ? 'addhoverIcon--active' : ''
+            }`}
+            onMouseEnter={() => setIsUserIconHover(true)}
+            onMouseLeave={() => setIsUserIconHover(false)}
+            onClick={() => {
+              setShowDropDown(!showDropDown);
+              setAssigne({ assign: 0, removed: 0 });
+              setSearchText('');
+            }}
+            style={{ cursor: 'pointer' }}
           >
-            <SHARED_SVGS.AddMember
-              style={{ height: 32, width: 32, cursor: 'pointer' }}
-              color="#808285"
-              onClick={() => {
-                setShowDropDown(!showDropDown);
-                setAssigne({ assign: 0, removed: 0 });
-                setSearchText('');
+            <CustomSvg
+              svg={SHARED_SVGS.UserCheckIcon}
+              colors={{
+                fill: showDropDown || isUserIconHover ? '#33A7E8' : '#454545',
               }}
+              width={26}
+              height={26}
             />
           </div>
         </Tooltip>

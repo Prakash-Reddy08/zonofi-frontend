@@ -305,7 +305,6 @@ export const useProductByCustomerList = (props?: {
             responseStatus: 'Success',
           })
         );
-        onBack();
       }
 
       if (lastActionRef.current === 'replaceProduct') {
@@ -319,7 +318,6 @@ export const useProductByCustomerList = (props?: {
         );
         onReplaceSuccess();
       }
-
       if (lastActionRef.current === 'addToCart') {
         dispatch(
           showToast({
