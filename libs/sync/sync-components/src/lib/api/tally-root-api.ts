@@ -2,6 +2,7 @@ import { TallyCustomerAPI } from './tally-customer-api';
 import { TallyProductAPI } from './tally-product-api';
 import { TallyVoucherAPI } from './tally-voucher-api';
 import { TallyVoucherCustomersAPI } from './tally-voucher-customer-api';
+import { TallyTrialBalanceAPI } from './tally-trial-balance-api';
 import { TallyAPIVoucherProducts } from './tally-voucher-product-api';
 
 const hasStockItem = (response: string) =>
@@ -55,6 +56,9 @@ export const TallyAPIProductsCustomers = async ({
   console.log('PRODUCT_ALTERID: ', PRODUCT_ALTERID);
   const CUSTOMER_ALTERID =
     preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
+
+  let trialBalanceResponse: string | null = null;
+  let trialBalanceXmlResponse: string | null = null;
   console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
 
   if (preferences?.settings?.port) {
@@ -68,6 +72,7 @@ export const TallyAPIProductsCustomers = async ({
     let customersResponse = '';
     let customerGroupsResponse = '';
     let productsResponse = '';
+    let customerTrialBalanceResponse = null;
 
     const isSyncCustomers =
       preferences?.settings?.isCustomerMaster &&
@@ -82,6 +87,7 @@ export const TallyAPIProductsCustomers = async ({
         const {
           customerGroupsResponse: groupsResponse,
           customersResponse: custResponse,
+          // trialBalanceResponse,
         } = await TallyCustomerAPI({
           CUSTOMER_ALTERID,
           hostname,
@@ -92,10 +98,12 @@ export const TallyAPIProductsCustomers = async ({
         });
         customerGroupsResponse = groupsResponse;
         customersResponse = custResponse;
+        // customerTrialBalanceResponse = trialBalanceResponse;
       } else {
         const {
           customerGroupsResponse: groupsResponse,
           customersResponse: custResponse,
+          // trialBalanceResponse,
         } = await TallyCustomerAPI({
           CUSTOMER_ALTERID: '0',
           hostname,
@@ -106,6 +114,7 @@ export const TallyAPIProductsCustomers = async ({
         });
         customerGroupsResponse = groupsResponse;
         customersResponse = custResponse;
+        // customerTrialBalanceResponse = trialBalanceResponse;
       }
     }
 
@@ -166,6 +175,7 @@ export const TallyAPIProductsCustomers = async ({
       Object.keys(validDataMap).length > 0
     ) {
       let combinedXmlData = `<ENVELOPE><BODY>`;
+      let hasValidData = false;
 
       productCustomerResponses.forEach((response, index) => {
         if (response) {
@@ -173,7 +183,10 @@ export const TallyAPIProductsCustomers = async ({
             .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
             ?.trim();
           if (dataContent && dataContent.length > 0) {
-            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
+            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
+              index + 1
+            }>`;
+            hasValidData = true;
           }
         }
       });
@@ -181,16 +194,28 @@ export const TallyAPIProductsCustomers = async ({
       combinedXmlData += `</BODY></ENVELOPE>`;
       console.log('combinedXmlData', combinedXmlData);
 
-      return {
-        combinedXmlDataProductsCustomers: combinedXmlData,
-        validDataMap,
-      };
+      // Only return combined XML if it contains actual data
+      if (hasValidData) {
+        return {
+          combinedXmlDataProductsCustomers: combinedXmlData,
+          validDataMap,
+          trialBalanceResponse: trialBalanceResponse,
+        };
+      }
     }
 
-    return { combinedXmlDataProductsCustomers: null, validDataMap: null };
+    return {
+      combinedXmlDataProductsCustomers: null,
+      validDataMap: null,
+      trialBalanceResponse: trialBalanceResponse,
+    };
   }
 
-  return { combinedXmlDataProductsCustomers: null, validDataMap: null };
+  return {
+    combinedXmlDataProductsCustomers: null,
+    validDataMap: null,
+    trialBalanceResponse: trialBalanceResponse,
+  };
 };
 
 interface TallyAPIVouchersProps {
@@ -244,7 +269,7 @@ export const TallyAPIVouchers = async ({
       companyGuid: companyNamePrev,
       uploadVoucherDataCallback,
       voucherInterval: Number(preferences?.settings?.batchSize),
-      voucherStartDate: preferences?.settings?.voucherStartDate,
+      startDate: preferences?.settings?.startDate,
     });
   }
 
@@ -289,6 +314,8 @@ export const TallyVouchersProductsCustomersAPI = async ({
   const { fromDate: voucherProductStartDate, toDate: voucherProductToDate } =
     await getTallyFinancialYearRange(config, 'VOUCHERPRODUCTS');
 
+  let voucherCustomerTrialBalanceResponse: string | null = null;
+
   if (preferences?.settings?.port) {
     const hostname = preferences?.settings?.ipAddress
       ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
@@ -298,6 +325,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
     let voucherCustomersResponse = '';
     let voucherCustomerGroupsResponse = '';
     let voucherProductsResponse = '';
+    let voucherCustomerTrialBalanceResponse: string | null = null;
 
     // Fetch Voucher Customers
     if (preferences?.settings?.isVoucherCustomerMaster) {
@@ -314,6 +342,8 @@ export const TallyVouchersProductsCustomersAPI = async ({
       voucherCustomerGroupsResponse =
         voucherCustomerData.voucherCustomerGroupsResponse;
       voucherCustomersResponse = voucherCustomerData.VoucherCustomersResponse;
+      // voucherCustomerTrialBalanceResponse =
+      //   voucherCustomerData.trialBalanceResponse;
 
       console.log(
         'voucherCustomerGroupsResponse:',
@@ -364,8 +394,122 @@ export const TallyVouchersProductsCustomersAPI = async ({
       Object.keys(validDataMaps).length > 0
     ) {
       let combinedXmlData = `<ENVELOPE><BODY>`;
+      let hasValidData = false;
 
       vouchersProductsCustomersResponses.forEach((response: string) => {
+        if (response) {
+          try {
+            const dataContent = response
+              .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+              ?.trim();
+            if (dataContent && dataContent.length > 0) {
+              combinedXmlData += `<DATA>${dataContent}</DATA>`;
+              hasValidData = true;
+            }
+          } catch (error) {
+            console.error('Error processing response:', error);
+          }
+        }
+      });
+
+      combinedXmlData += `</BODY></ENVELOPE>`;
+      console.log('combinedXmlData:', combinedXmlData);
+
+      // Only return combined XML if it contains actual data
+      if (hasValidData) {
+        return {
+          combinedXmlDataVouchersProductsCustomers: combinedXmlData,
+          validDataMaps,
+          trialBalanceResponse: voucherCustomerTrialBalanceResponse,
+        };
+      }
+    }
+
+    return {
+      combinedXmlDataVouchersProductsCustomers: null,
+      validDataMaps: null,
+      trialBalanceResponse: voucherCustomerTrialBalanceResponse,
+    };
+  }
+
+  return {
+    combinedXmlDataVouchersProductsCustomers: null,
+    validDataMap: null,
+    trialBalanceResponse: voucherCustomerTrialBalanceResponse,
+  };
+};
+
+interface TallyTrialBalanceAPIWrapperProps {
+  workspaceId: string;
+  config: {
+    port: string;
+    ipAddress: string;
+    isSyncMaster: boolean;
+    isSyncVoucher: boolean;
+    isCustomerMaster: boolean;
+    isProductMaster: boolean;
+    isVoucherProductMaster: boolean;
+    isVoucherCustomerMaster: boolean;
+  };
+  selectedCompany?: string;
+  selectedCompanyGuid?: string;
+}
+
+export const TallyTrialBalanceAPIWrapper = async ({
+  workspaceId,
+  config,
+  selectedCompany,
+  selectedCompanyGuid,
+}: TallyTrialBalanceAPIWrapperProps) => {
+  // @ts-ignore
+  const preferences = await window.electron.getPreferences();
+  console.log('preferences for TallyTrialBalanceAPI: ', preferences);
+
+  const companyNamePrev = preferences?.settings?.companyNamePrev;
+
+  const CUSTOMER_ALTERID =
+    preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
+
+  const { fromDate: customerStartDate, toDate: customerToDate } =
+    await getTallyFinancialYearRange(config, 'CUSTOMER');
+
+  let trialBalanceXmlResponse: any;
+
+  if (preferences?.settings?.port) {
+    const hostname = preferences?.settings?.ipAddress
+      ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
+      : `http://localhost:${preferences?.settings?.port}`;
+
+    let trialBalanceResponses: any[] = [];
+
+    const trialBalanceData = await TallyTrialBalanceAPI({
+      VOUCHERS_CUSTOMERS_ALTERID: CUSTOMER_ALTERID,
+      hostname,
+      workspaceId: preferences?.userData?.workspaceId,
+      fromDate: customerStartDate,
+      toDate: customerToDate,
+      companyName: selectedCompany,
+      companyGuid: companyNamePrev,
+    });
+
+    trialBalanceXmlResponse = trialBalanceData.trialBalanceResponse || '';
+    trialBalanceResponses.push(trialBalanceXmlResponse);
+
+    console.log('trialBalanceResponses:', trialBalanceResponses);
+
+    const validDataMaps: Record<string, boolean> = {};
+
+    if (hasLedger(trialBalanceXmlResponse)) {
+      validDataMaps['trialBalance'] = true;
+    }
+
+    if (
+      trialBalanceResponses.length !== 0 &&
+      Object.keys(validDataMaps).length > 0
+    ) {
+      let combinedXmlData = `<ENVELOPE><BODY>`;
+
+      trialBalanceResponses.forEach((response: string) => {
         if (response) {
           try {
             const dataContent = response
@@ -381,21 +525,27 @@ export const TallyVouchersProductsCustomersAPI = async ({
       });
 
       combinedXmlData += `</BODY></ENVELOPE>`;
-      console.log('combinedXmlData:', combinedXmlData);
+      console.log('combinedXmlData for Trial Balance:', combinedXmlData);
 
       return {
-        combinedXmlDataVouchersProductsCustomers: combinedXmlData,
+        combinedXmlDataTrialBalance: combinedXmlData,
         validDataMaps,
+        trialBalanceResponse: trialBalanceXmlResponse,
       };
     }
 
     return {
-      combinedXmlDataVouchersProductsCustomers: null,
+      combinedXmlDataTrialBalance: null,
       validDataMaps: null,
+      trialBalanceResponse: trialBalanceXmlResponse,
     };
   }
 
-  return { combinedXmlDataVouchersProductsCustomers: null, validDataMap: null };
+  return {
+    combinedXmlDataTrialBalance: null,
+    validDataMaps: null,
+    trialBalanceResponse: trialBalanceXmlResponse,
+  };
 };
 
 const getTallyFinancialYearRange = async (
@@ -420,37 +570,11 @@ const getTallyFinancialYearRange = async (
 
   let startDate;
 
-  if (type === 'PRODUCT') {
-    startDate = preferences?.settings?.productStartDate
-      ? parseDate(preferences?.settings?.productStartDate)
-      : today.getMonth() < 3
-        ? new Date(currentYear - 1, 3, 1)
-        : new Date(currentYear, 3, 1);
-  } else if (type === 'CUSTOMER') {
-    startDate = preferences?.settings?.customerStartDate
-      ? parseDate(preferences?.settings?.customerStartDate)
-      : today.getMonth() < 3
-        ? new Date(currentYear - 1, 3, 1)
-        : new Date(currentYear, 3, 1);
-  } else if (type === 'VOUCHERCUSTOMERS') {
-    startDate = preferences?.settings?.voucherCustomerStartDate
-      ? parseDate(preferences?.settings?.voucherCustomerStartDate)
-      : today.getMonth() < 3
-        ? new Date(currentYear - 1, 3, 1)
-        : new Date(currentYear, 3, 1);
-  } else if (type === 'VOUCHERPRODUCTS') {
-    startDate = preferences?.settings?.voucherProductStartDate
-      ? parseDate(preferences?.settings?.voucherProductStartDate)
-      : today.getMonth() < 3
-        ? new Date(currentYear - 1, 3, 1)
-        : new Date(currentYear, 3, 1);
-  } else {
-    startDate = preferences?.settings?.voucherStartDate
-      ? parseDate(preferences?.settings?.voucherStartDate)
-      : today.getMonth() < 3
-        ? new Date(currentYear - 1, 3, 1)
-        : new Date(currentYear, 3, 1);
-  }
+  startDate = preferences?.settings?.startDate
+    ? parseDate(preferences?.settings?.startDate)
+    : today.getMonth() < 3
+    ? new Date(currentYear - 1, 3, 1)
+    : new Date(currentYear, 3, 1);
 
   const formatDate = (d: Date) =>
     `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(

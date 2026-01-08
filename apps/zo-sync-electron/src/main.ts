@@ -51,8 +51,12 @@ export default class Main {
 
       App.mainWindow.on('close', (event) => {
         event.preventDefault();
-        App.mainWindow.hide(); // Hide the window instead of closing
-        console.log('App window hidden to tray.');
+        Main.confirmClose();
+      });
+
+      App.mainWindow.on('minimize', () => {
+        // Show notification when app is minimized
+        Main.showMinimizeNotification();
       });
 
       App.mainWindow.once('ready-to-show', () => {
@@ -112,6 +116,8 @@ export default class Main {
       if (App.mainWindow) {
         if (App.mainWindow.isVisible()) {
           App.mainWindow.hide();
+          // Show notification when minimized via tray click
+          Main.showMinimizeNotification();
         } else {
           App.mainWindow.show();
           UpdateEvents.checkForUpdateInBackground();
@@ -120,6 +126,43 @@ export default class Main {
     });
 
     console.log('Tray setup complete');
+  }
+
+  static confirmClose() {
+    const options = {
+      type: 'warning' as const,
+      buttons: ['Yes', 'No'],
+      title: 'ZoSync',
+      message: 'By closing the app, it will be minimized to the system tray.',
+      detail: 'The app will continue running in the background.',
+    };
+
+    dialog.showMessageBox(options).then((result) => {
+      console.log('close confirmation result', result);
+      if (result.response === 0) {
+        App.mainWindow.hide();
+        console.log('App window hidden to tray.');
+
+        // Show toast notification that app has been minimized to system tray
+        Main.showMinimizeNotification();
+      }
+    });
+  }
+
+  static showMinimizeNotification() {
+    const notification = new Notification({
+      title: 'ZoSync',
+      body: 'ZoSync has been minimized to system tray',
+      icon: path.join(__dirname, 'assets', 'favicon.ico'),
+      silent: false,
+    });
+
+    notification.show();
+
+    // Auto-close the notification after 3 seconds
+    setTimeout(() => {
+      notification.close();
+    }, 3000);
   }
 
   static confirmQuit() {
@@ -141,22 +184,17 @@ export default class Main {
   static runBackgroundOperations() {
     console.log('Background operations have started.');
 
-    setInterval(
-      () => {
-        if (App.mainWindow && App.mainWindow.isVisible()) {
-          console.log(
-            'Periodic update check (every 5 minutes) - app is open...'
-          );
-          UpdateEvents.initAutoUpdateService(true);
-        } else {
-          console.log(
-            'Periodic update check (every 5 minutes) - app is in tray...'
-          );
-          UpdateEvents.checkForUpdateInBackground();
-        }
-      },
-      5 * 60 * 1000
-    );
+    setInterval(() => {
+      if (App.mainWindow && App.mainWindow.isVisible()) {
+        console.log('Periodic update check (every 5 minutes) - app is open...');
+        UpdateEvents.initAutoUpdateService(true);
+      } else {
+        console.log(
+          'Periodic update check (every 5 minutes) - app is in tray...'
+        );
+        UpdateEvents.checkForUpdateInBackground();
+      }
+    }, 5 * 60 * 1000);
 
     const executeBackgroundTasks = async () => {
       while (true) {
