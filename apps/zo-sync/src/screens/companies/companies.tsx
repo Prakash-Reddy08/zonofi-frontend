@@ -19,6 +19,7 @@ export const Companies: React.FC = () => {
     config,
     matchedCompanyName,
     onRefresh,
+    closeCompany,
   } = useCompanies();
 
   const {
@@ -45,6 +46,11 @@ export const Companies: React.FC = () => {
   const [companyGuid, setCompanyGuid] = useState<string>('');
   const [companyGuidPrev, setCompanyGuidPrev] = useState<string>('');
   const [selectedCompany, setSelectedCompany] = useState(null);
+  const [showCloseConfirmation, setShowCloseConfirmation] = useState(false);
+  const [companyToClose, setCompanyToClose] = useState<{
+    guid: string;
+    name: string;
+  } | null>(null);
 
   useEffect(() => {
     const updateBatchCounts = async () => {
@@ -88,6 +94,21 @@ export const Companies: React.FC = () => {
           onConfirm={handleCompanyGuidDialogConfirm}
           onCancel={handleCompanyGuidDialogCancel}
           hideWarning={true}
+        />
+      )}
+      {showCloseConfirmation && companyToClose && (
+        <WarningModal
+          message={`Once ${companyToClose.name} is removed, it will never be shown again. Do you want to continue?`}
+          onConfirm={() => {
+            closeCompany(companyToClose.guid, companyToClose.name);
+            setShowCloseConfirmation(false);
+            setCompanyToClose(null);
+          }}
+          onCancel={() => {
+            setShowCloseConfirmation(false);
+            setCompanyToClose(null);
+          }}
+          hideWarning={false}
         />
       )}
 
@@ -211,7 +232,9 @@ export const Companies: React.FC = () => {
                 return (
                   <li
                     key={`${company.id}-${company.name}-${company.status}-${index}`}
-                    className={`company-item ${isActive ? 'connected' : 'disconnected'}`}
+                    className={`company-item ${
+                      isActive ? 'connected' : 'disconnected'
+                    }`}
                   >
                     <div className="item_left_sec">
                       <div className="name">
@@ -305,8 +328,8 @@ export const Companies: React.FC = () => {
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
                             : Syncing || orderLoading
-                              ? 'Sync operation in progress, please wait...'
-                              : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
+                            ? 'Sync operation in progress, please wait...'
+                            : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                         }
                       >
                         <span
@@ -361,8 +384,8 @@ export const Companies: React.FC = () => {
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
                             : Syncing || orderLoading
-                              ? 'Sync operation in progress, please wait...'
-                              : 'Click to Export Sales Orders'
+                            ? 'Sync operation in progress, please wait...'
+                            : 'Click to Export Sales Orders'
                         }
                       >
                         <span
@@ -418,10 +441,10 @@ export const Companies: React.FC = () => {
                         company.status === 'Connected'
                           ? 'connected'
                           : company.status === 'Active'
-                            ? 'active'
-                            : company.status === 'Inactive'
-                              ? 'inactive'
-                              : 'disconnected'
+                          ? 'active'
+                          : company.status === 'Inactive'
+                          ? 'inactive'
+                          : 'disconnected'
                       }`}
                     >
                       <span className="statusicon">.</span>
@@ -429,12 +452,27 @@ export const Companies: React.FC = () => {
                         {company.status === 'Connected'
                           ? 'Connected'
                           : company.status === 'Active'
-                            ? 'Active in Tally'
-                            : company.status === 'Inactive'
-                              ? 'Inactive'
-                              : 'Disconnected'}
+                          ? 'Active in Tally'
+                          : company.status === 'Inactive'
+                          ? 'Inactive'
+                          : 'Disconnected'}
                       </span>
                     </div>
+                    <button
+                      className="close-company-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCompanyToClose({
+                          guid: company.guid,
+                          name: company.name,
+                        });
+                        setShowCloseConfirmation(true);
+                      }}
+                      title="Close company"
+                      aria-label="Close company"
+                    >
+                      ×
+                    </button>
                   </li>
                 );
               })

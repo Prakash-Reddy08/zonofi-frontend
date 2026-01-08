@@ -6,10 +6,15 @@ import 'react-toastify/dist/ReactToastify.css';
 import CustomInstruction from '../screens/settings/customInstruction';
 import { useSyncData } from '../screens/companies/sync-data-tally';
 import { useSyncNowCustom } from '../screens/sync-history/sync-data-custom';
+import { i18nService } from '@zonofi/i18n';
 
 const App: React.FC = () => {
   const { SyncData, SyncOrder } = useSyncData();
   const { syncNow, SyncOrderCustom } = useSyncNowCustom();
+
+  useEffect(() => {
+    if (!i18nService.isInitialized()) i18nService.initialize({});
+  }, []);
 
   useEffect(() => {
     // @ts-ignore

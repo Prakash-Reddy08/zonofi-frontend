@@ -136,7 +136,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
             </li>
 
             {/* Reordered list items */}
-            <li
+            {/* <li
               className={`customers ${
                 isActive('/home?screen=customers') ? 'active' : ''
               }`}
@@ -175,8 +175,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               >
                 Price List
               </a>
-            </li>
-            <li
+            </li> */}
+            {/* <li
               className={`invoices ${
                 isActive('/home?screen=invoices') ? 'active' : ''
               }`}
@@ -188,9 +188,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               >
                 Invoices
               </a>
-            </li>
+            </li> */}
 
-            <li
+            {/* <li
               className={`ledgers ${
                 isActive('/home?screen=ledgers') ? 'active' : ''
               }`}
@@ -215,7 +215,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               >
                 Trial Balance
               </a>
-            </li>
+            </li> */}
 
             {erpSystemCode === 'CUSTOM' && (
               <li

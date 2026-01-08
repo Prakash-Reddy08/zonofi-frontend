@@ -1,4 +1,5 @@
 import { GetSalesOrderResponse } from '../../../../sync-store/src/lib/mdm';
+import { toMajorCurrency } from '@zonofi/common';
 
 export function getTallyVoucherRequestPayload(alterId: string): string {
   return `
@@ -298,7 +299,7 @@ export const tallyInvoicesGroupRequestPayload = (companyName?: string) => `
                 <TDLMESSAGE>
                     <COLLECTION NAME="VoucherTypeCollection" ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No">
                         <TYPE>VoucherType</TYPE>
-                        <FETCH>PARENT</FETCH>
+                        <FETCH>PARENT,RESERVEDNAME</FETCH>
                     </COLLECTION>
                 </TDLMESSAGE>
             </TDL>
@@ -427,10 +428,12 @@ export const getTallySalesOrderInsert = (
                                         <STOCKITEMNAME>${escapeXml(
                                           item?.name || ''
                                         )}</STOCKITEMNAME>
-                                        <RATE>${item?.listPrice}${
-                                          item?.uom || ''
-                                        }</RATE>
-                                        <AMOUNT>-${item?.linePrice}</AMOUNT>
+                                        <RATE>${toMajorCurrency(
+                                          Number(item?.listPrice)
+                                        )}${item?.uom || ''}</RATE>
+                                        <AMOUNT>-${toMajorCurrency(
+                                          Number(item?.linePrice)
+                                        )}</AMOUNT>
                                         <ACTUALQTY>${item?.quantity}${
                                           item?.uom || ''
                                         }</ACTUALQTY>
@@ -441,13 +444,15 @@ export const getTallySalesOrderInsert = (
                                             <GODOWNNAME>${
                                               order?.cfaCode
                                             }</GODOWNNAME>
-                                            <AMOUNT>-${item?.linePrice}</AMOUNT>
+                                            <AMOUNT>-${toMajorCurrency(
+                                              Number(item?.linePrice)
+                                            )}</AMOUNT>
                                             <ACTUALQTY>${item?.quantity}${
-                                              item?.uom || ''
-                                            }</ACTUALQTY>
+                                          item?.uom || ''
+                                        }</ACTUALQTY>
                                             <BILLEDQTY>${item?.quantity}${
-                                              item?.uom || ''
-                                            }</BILLEDQTY>
+                                          item?.uom || ''
+                                        }</BILLEDQTY>
                                             <ORDERDUEDATE JD="45626" P="${
                                               order?.date
                                             }">${order?.date}</ORDERDUEDATE>
@@ -461,7 +466,9 @@ export const getTallySalesOrderInsert = (
                                           order?.customerFirmName || ''
                                         )}</LEDGERNAME>
                                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
-                                        <AMOUNT>-${order?.total}</AMOUNT>
+                                        <AMOUNT>-${toMajorCurrency(
+                                          Number(order?.total)
+                                        )}</AMOUNT>
                                     </LEDGERENTRIES.LIST>
                                 </VOUCHER>
                             </TALLYMESSAGE>
@@ -556,63 +563,72 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       xmlDoc.getElementsByTagName('VOUCHERTYPE')
     );
 
-    const allowedParents = new Set([
-      'SALES',
-      'CREDIT NOTE',
-      'DEBIT NOTE',
-      'RECEIPT',
+    const allowedReservedNames = new Set([
       'Sales',
       'Credit Note',
       'Debit Note',
       'Receipt',
+      'Payment',
+      'Purchase',
+      'Contra',
+      'Journal',
+      'Memorandum',
+      'Reversing Journal',
     ]);
 
     const voucherTypeNamesSet = new Set<string>();
     const parentChildMap = new Map<string, string[]>();
+    const reservedNameMap = new Map<string, string[]>();
 
-    // Build the parent-child map
+    // Build maps
     voucherTypeElements.forEach((element) => {
-      const name = element.getAttribute('NAME');
+      const name = element.getAttribute('NAME')?.trim() ?? '';
       const parent =
         element.getElementsByTagName('PARENT')[0]?.textContent?.trim() ?? '';
+      const reservedName =
+        element.getElementsByTagName('RESERVEDNAME')[0]?.textContent?.trim() ??
+        element.getAttribute('RESERVEDNAME')?.trim() ??
+        '';
 
       if (name) {
+        // parent → child
         if (!parentChildMap.has(parent)) {
           parentChildMap.set(parent, []);
         }
         parentChildMap.get(parent)!.push(name);
+
+        // RESERVEDNAME → NAME
+        if (reservedName) {
+          if (!reservedNameMap.has(reservedName)) {
+            reservedNameMap.set(reservedName, []);
+          }
+          reservedNameMap.get(reservedName)!.push(name);
+        }
       }
     });
-
-    console.log('Parent-Child Map:', Array.from(parentChildMap.entries()));
 
     const visitedParents = new Set<string>();
 
     const collectVoucherTypes = (parent: string) => {
-      console.log('parent', parent);
-      if (visitedParents.has(parent)) {
-        return;
-      }
-      console.log(`Processing Parent: ${parent}`);
+      if (visitedParents.has(parent)) return;
+
       visitedParents.add(parent);
+      voucherTypeNamesSet.add(parent);
 
       const children = parentChildMap.get(parent) || [];
-      children.forEach((child) => {
-        console.log(`Processing Child: ${child} of Parent: ${parent}`);
-        voucherTypeNamesSet.add(child);
-        collectVoucherTypes(child);
-      });
+      children.forEach((child) => collectVoucherTypes(child));
     };
 
-    allowedParents.forEach((parent) => {
-      console.log(`Adding Parent: ${parent}`);
-      voucherTypeNamesSet.add(parent);
-      collectVoucherTypes(parent);
+    allowedReservedNames.forEach((reservedName) => {
+      voucherTypeNamesSet.add(reservedName);
+
+      const roots = reservedNameMap.get(reservedName) || [];
+      roots.forEach((rootName) => {
+        collectVoucherTypes(rootName);
+      });
     });
 
-    const voucherTypeNames = Array.from(voucherTypeNamesSet);
-    console.log('Final Voucher Type Names:', voucherTypeNames);
-    return voucherTypeNames;
+    return Array.from(voucherTypeNamesSet);
   } catch (error) {
     console.error('Error parsing XML with DOMParser:', error);
     return [];

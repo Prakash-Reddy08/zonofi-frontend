@@ -61,6 +61,7 @@ export const Syncfiles: React.FC = () => {
         'DIVISION_MASTER',
         'TRIALBALANCE_MASTER',
         'ORDER_INBOUND',
+        'DISPATCH_INBOUND',
       ];
 
       try {

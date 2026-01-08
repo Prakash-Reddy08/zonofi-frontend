@@ -29,6 +29,7 @@ interface Props {
   isDivisionMapped: boolean;
   isTrialBalanceMapped: boolean;
   isOrderInboundMapped: boolean;
+  isDispatchInboundMapped: boolean;
 }
 
 const CustomConfiguration: React.FC<Props> = ({
@@ -49,6 +50,7 @@ const CustomConfiguration: React.FC<Props> = ({
   isDivisionMapped,
   isTrialBalanceMapped,
   isOrderInboundMapped,
+  isDispatchInboundMapped,
   salesOrderDate,
   isSyncing,
   isChanged,
@@ -140,6 +142,11 @@ const CustomConfiguration: React.FC<Props> = ({
       name: 'Order Inbound',
       isMapped: isOrderInboundMapped,
     },
+    {
+      icon: ZO_SYNC_PNGS.dispatchInbound,
+      name: 'Dispatch Inbound',
+      isMapped: isDispatchInboundMapped,
+    },
   ];
 
   const [openSalesOrder, setOpenSalesOrder] = useState(false);
@@ -208,20 +215,21 @@ const CustomConfiguration: React.FC<Props> = ({
                 </div>
               </div>
               <div className="form-group arrow" style={{ width: '394px' }}>
-                <label htmlFor="syncFrequency">Sync Frequency:</label>
+                <label htmlFor="syncFrequencyCustom">Sync Frequency:</label>
                 <select
-                  id="syncFrequency"
+                  id="syncFrequencyCustom"
+                  className={
+                    config?.syncType !== 'Automatic Sync'
+                      ? 'disabled-select syncFrequencyCustom'
+                      : 'syncFrequencyCustom'
+                  }
                   value={config?.frequency}
                   onChange={(e) => onChangeVal('frequency', e.target.value)}
                   disabled={config?.syncType !== 'Automatic Sync'}
-                  className={
-                    config?.syncType !== 'Automatic Sync'
-                      ? 'disabled-select'
-                      : ''
-                  }
                 >
                   {process.env.NX_APP_ENV === 'PROD' ? (
                     <>
+                      <option value="0.25">Every 15 Minutes</option>
                       <option value="0.5">Every 30 minutes</option>
                       <option value="1">Every 1 hour</option>
                       <option value="3">Every 3 hours</option>
@@ -364,6 +372,16 @@ const CustomConfiguration: React.FC<Props> = ({
                       }
                     />
                     Order Inbound
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncDispatchInbound}
+                      onChange={(e) =>
+                        onChangeVal('isSyncDispatchInbound', e.target.checked)
+                      }
+                    />
+                    Dispatch Inbound
                   </label>
                 </div>
               </div>
