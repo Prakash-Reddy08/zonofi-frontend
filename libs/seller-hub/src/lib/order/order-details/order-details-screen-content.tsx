@@ -94,6 +94,7 @@ export const OrderDetailsScreenContent: React.FC<
     checkoutApiResponse,
     onApplyDiscount,
     onReplacePress,
+    onPlaceOrder,
     isLoading,
     onNotifyBuyer,
     notifyBuyerApiResponse,
@@ -360,7 +361,7 @@ export const OrderDetailsScreenContent: React.FC<
                 <CommonButton
                   text="Checkout"
                   buttonStyle="accept-button-view"
-                  onPress={onAcceptOrder}
+                  onPress={onPlaceOrder}
                   endIcon={<ArrowRight color="#ffffff" />}
                   spinnerStyle="accept-button-view-spinner"
                   spinnerColor={'white'}
