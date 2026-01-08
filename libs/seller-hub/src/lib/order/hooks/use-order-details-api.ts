@@ -17,7 +17,8 @@ import {
   updateExtraDetails,
   ProductCardVariant,
   updateOrderStatus,
-  APP_TYPE,
+  useNotifyToBuyerMutation,
+  UOM,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -29,16 +30,16 @@ import {
 } from '../../constants';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
-import { useCustomNavigate } from '@zonofi/seller-hub/helper';
+import { useCustomNavigate } from '../../helper';
 
 export const useOrderDetailsApi = ({
   orderId,
-  appType,
+  setOpenReplaceProductDrawer,
 }: {
   orderId: string | number | undefined;
-  appType?: APP_TYPE;
+  setOpenReplaceProductDrawer?: (val: boolean) => void;
 }) => {
-  const { onBack, navigate } = useCustomNavigate();
+  const { onBack } = useCustomNavigate();
   const [lineActionType, setLineActionType] =
     useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
@@ -53,6 +54,7 @@ export const useOrderDetailsApi = ({
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
+  const [notifyBuyerApi, notifyBuyerApiResponse] = useNotifyToBuyerMutation();
 
   const PODetailsApiCall = () => {
     fetchPODetailsApi({
@@ -124,7 +126,8 @@ export const useOrderDetailsApi = ({
                 unitPrice: toMinorCurrency(item?.newPrice ?? 0),
               },
         ],
-        orderId: currentOrderId,
+        orderId: item.orderId ? item.orderId.toString() : currentOrderId,
+        poFileId: poDetailsData?.pofileId,
       },
     });
   };
@@ -145,6 +148,14 @@ export const useOrderDetailsApi = ({
         orderId: currentOrderId,
         poFileId: poDetailsData?.pofileId,
       },
+    });
+  };
+
+  const onNotifyBuyer = () => {
+    notifyBuyerApi({
+      sellerWorkspaceId,
+      poFileId: String(poDetailsData?.pofileId),
+      customerId: String(poDetailsData?.customerId),
     });
   };
 
@@ -307,15 +318,15 @@ export const useOrderDetailsApi = ({
         poFileId: poDetailsData?.pofileId,
         poFileLineId: lineItem?.poFileLineId,
         orderLineId: lineItem?.orderLineId,
+        orderId: lineItem?.orderId?.toString(),
       })
     );
-    if (appType === APP_TYPE.SELLER_HUB) {
-      navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
-    }
+    setOpenReplaceProductDrawer?.(true);
   };
 
   return {
     poDetailsData,
+    setPoDetailsData,
     handleUpdate,
     onRemovePress,
     onCancelOrder,
@@ -329,5 +340,7 @@ export const useOrderDetailsApi = ({
     onApplyDiscount,
     onReplacePress,
     isLoading: pODetailsApiResponse?.isLoading || false,
+    onNotifyBuyer,
+    notifyBuyerApiResponse,
   };
 };

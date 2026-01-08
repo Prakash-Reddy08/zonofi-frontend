@@ -15,7 +15,7 @@ interface InvoiceActionsProps {
 export const InvoiceActions: React.FC<InvoiceActionsProps> = ({
   onInvoicePress,
   onPaymentRequest,
-  onShareInvoice = () => {},
+  onShareInvoice,
 }) => {
   const popupRef = useRef<PopupActions>(null);
 
@@ -33,12 +33,16 @@ export const InvoiceActions: React.FC<InvoiceActionsProps> = ({
         text: 'Send Invoices',
         onPress: onInvoicePress,
       },
-      {
-        key: 'shareInvoice',
-        icon: ShareIcon,
-        text: 'Share Invoice',
-        onPress: onShareInvoice,
-      },
+      ...(onShareInvoice
+        ? [
+            {
+              key: 'shareInvoice',
+              icon: ShareIcon,
+              text: 'Share Invoice',
+              onPress: onShareInvoice,
+            },
+          ]
+        : []),
     ],
     [onPaymentRequest, onInvoicePress, onShareInvoice]
   );

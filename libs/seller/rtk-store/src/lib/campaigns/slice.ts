@@ -89,6 +89,8 @@ export const campaignInitialState: CampaignDataProps = {
   footerText: '',
   audienceType: 'static',
   campaignFrequencyEnable: false,
+  botLibraryId: '',
+  isBotEdit: false,
   campaignFrequency: {
     startDate: '',
     startTime: '',

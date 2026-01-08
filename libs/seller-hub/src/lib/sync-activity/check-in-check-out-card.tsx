@@ -26,6 +26,7 @@ export const CheckInCheckOutTask: React.FC<CheckInCheckOutTaskProps> = ({
       window.open(url, '_blank');
     }
   };
+
   return (
     <div className="check-in-item">
       <div className="check-in-item-info font-regular">

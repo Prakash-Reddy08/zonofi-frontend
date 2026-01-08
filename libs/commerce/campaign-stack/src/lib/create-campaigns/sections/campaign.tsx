@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
@@ -59,6 +59,7 @@ interface CampaignProps {
     React.SetStateAction<DetailsDrawerData>
   >;
   onCloseDrawer?: () => void;
+  isJourneyFlow?: boolean;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -93,8 +94,8 @@ export const Campaign: React.FC<CampaignProps> = ({
   detailsDrawerData,
   setDetailsDrawerData,
   onCloseDrawer,
+  isJourneyFlow,
 }) => {
-  console.log('CHECK484', campaignData?.selectedTab);
   const renderCustomerList = () => (
     <CustomersList
       campaignData={campaignData}
@@ -134,28 +135,37 @@ export const Campaign: React.FC<CampaignProps> = ({
       {renderProductsList()}
     </>
   ) : (
-    <div className="create-campaign-campaign-page">
-      <div className="create-campaign-title">
-        {currentStep === 'Details'
-          ? 'Campaign Details'
-          : currentStep === 'Products'
-            ? 'Select Products'
-            : currentStep === 'Audience'
-              ? campaignData?.audienceType === 'static'
-                ? 'Choose your audiences'
-                : campaignData?.audienceType === 'dynamic'
-                  ? campaignData?.selectedTab === 0
-                    ? 'Choose your audiences by dynamic segments'
-                    : campaignData?.selectedTab === 1
-                      ? 'Choose your audiences by customer segments'
-                      : 'Choose your audiences by routes'
-                  : campaignData?.audienceType === 'events'
-                    ? 'Events'
-                    : 'Smart Lead Sources'
-              : currentStep === 'Settings'
-                ? 'Preview and publish campaign'
-                : ''}
-      </div>
+    <div
+      className={`create-campaign-campaign-page ${
+        currentStep === 'Designer'
+          ? 'create-campaign-campaign-page--designer'
+          : ''
+      }`}
+    >
+      {currentStep !== 'Designer' && (
+        <div className="create-campaign-title">
+          {currentStep === 'Details'
+            ? 'Campaign Details'
+            : currentStep === 'Products'
+              ? 'Select Products'
+              : currentStep === 'Audience'
+                ? campaignData?.audienceType === 'static'
+                  ? 'Choose your audiences'
+                  : campaignData?.audienceType === 'dynamic'
+                    ? campaignData?.selectedTab === 0
+                      ? 'Choose your audiences by dynamic segments'
+                      : campaignData?.selectedTab === 1
+                        ? 'Choose your audiences by customer segments'
+                        : 'Choose your audiences by routes'
+                    : campaignData?.audienceType === 'events'
+                      ? 'Events'
+                      : 'Smart Lead Sources'
+                : currentStep === 'Settings'
+                  ? 'Preview and publish campaign'
+                  : ''}
+        </div>
+      )}
+
       {(currentStep === 'Details' || currentStep === 'Settings') && (
         <div
           style={{
@@ -198,15 +208,16 @@ export const Campaign: React.FC<CampaignProps> = ({
               setTeamMembers={setTeamMembers}
             />
           )}
-
-          <CampaignMobilePreview
-            campaignData={campaignData}
-            fileData={fileData}
-            error={error}
-            fileUploaded={fileUploaded}
-            openUploadModal={openUploadModal}
-            uploadedFileDetails={uploadedFileDetails}
-          />
+          {!isJourneyFlow && (
+            <CampaignMobilePreview
+              campaignData={campaignData}
+              fileData={fileData}
+              error={error}
+              fileUploaded={fileUploaded}
+              openUploadModal={openUploadModal}
+              uploadedFileDetails={uploadedFileDetails}
+            />
+          )}
         </div>
       )}
       {currentStep === 'Products' && (

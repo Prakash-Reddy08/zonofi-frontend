@@ -165,6 +165,81 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                 </ScrollView>
               </List.AccordionGroup>
             )}
+            {item.type === 'custom' && (
+              <List.AccordionGroup
+                expandedId={expandedId}
+                onAccordionPress={(id) =>
+                  setExpandedId(
+                    expandedId === id.toString() ? '' : id.toString()
+                  )
+                }
+              >
+                <ScrollView>
+                  <List.Accordion
+                    id={index.toString()}
+                    title={
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          width: '100%',
+                        }}
+                      >
+                        {item.icon}
+                        {startCase(lowerCase(item.title))}
+                      </View>
+                    }
+                    titleStyle={[
+                      styles.titleStyle,
+                      {
+                        color:
+                          expandedId === index.toString()
+                            ? theme.filter.highlight
+                            : theme.text.primary,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                        width: '100%',
+                      },
+                    ]}
+                    style={{
+                      backgroundColor:
+                        expandedId === index.toString()
+                          ? theme.enableEdit
+                            ? 'rgb(52, 53, 62)'
+                            : theme.primary
+                          : theme.filter.header,
+                      padding: 0,
+                      paddingRight: 8,
+                    }}
+                    right={() => (
+                      <Icon
+                        type="font-awesome"
+                        name={
+                          expandedId === index.toString()
+                            ? 'caret-up'
+                            : 'caret-down'
+                        }
+                        color={colors.manatee.color}
+                        size={18}
+                      />
+                    )}
+                    onPress={item.onPress}
+                  >
+                    <View
+                      style={[
+                        styles.container,
+                        {
+                          backgroundColor:
+                            expandedId === index.toString() && theme.enableEdit
+                              ? 'rgb(52, 53, 62)'
+                              : theme.primary,
+                        },
+                      ]}
+                    >
+                      {item.contents}
+                    </View>
+                  </List.Accordion>
+                </ScrollView>
+              </List.AccordionGroup>
+            )}
           </>
         ))}
       </View>

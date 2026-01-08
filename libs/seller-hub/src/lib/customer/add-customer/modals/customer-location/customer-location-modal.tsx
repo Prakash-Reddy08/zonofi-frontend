@@ -9,11 +9,11 @@ import {
 } from '@zonofi/zono-money-store';
 import { useCurrentLocation } from '../../../../hooks/';
 import { MapComponent } from '../../../../map';
-import { TouchableOpacity } from '@zonofi/seller-hub/common';
+import { TouchableOpacity } from '../../../../common';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
-import { NetworkStatus } from '@zonofi/seller-hub/network';
-import { SVGS } from '@zonofi/seller-hub/assets';
-import { CommonButton } from '@zonofi/seller-hub/components';
+import { NetworkStatus } from '../../../../network';
+import { SVGS } from '../../../../assets';
+import { CommonButton } from '../../../../components';
 
 interface CustomerLocationModalProps {
   open: boolean;

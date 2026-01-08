@@ -119,6 +119,8 @@ export const usePaginatedList = <T>({
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
+      const currentPageItemCount = apiResponseData.length;
+
       setData((prevData) => {
         const merged =
           pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
@@ -131,7 +133,7 @@ export const usePaginatedList = <T>({
         const { endRecord, totalCount } = paginationMeta;
         hasMoreDataRef.current = endRecord < totalCount;
       } else {
-        hasMoreDataRef.current = apiResponseData.length >= pageSize;
+        hasMoreDataRef.current = currentPageItemCount === pageSize;
       }
 
       setIsPageLoading(false);
@@ -155,8 +157,6 @@ export const usePaginatedList = <T>({
     paginationLock.current = false;
   };
 
-  const hasMoreData = hasMoreDataRef.current;
-
   return {
     data,
     pageNo,
@@ -164,7 +164,7 @@ export const usePaginatedList = <T>({
     onScroll,
     resetAll,
     isPageLoading,
-    hasMoreData,
-    isEndOfList: !hasMoreData,
+    hasMoreData: hasMoreDataRef.current,
+    isEndOfList: !hasMoreDataRef.current,
   };
 };

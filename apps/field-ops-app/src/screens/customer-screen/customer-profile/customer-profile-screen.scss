@@ -325,4 +325,35 @@
       }
     }
   }
+
+  .collect-payment-view {
+    @include flexGap(row);
+    align-items: center;
+    justify-content: space-between;
+    background-color: #ffffff;
+    padding: 12px;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+
+    &__left-content {
+      @include flexGap(row);
+      align-items: center;
+    }
+
+    &__title {
+      font-size: 14px;
+      color: #000000;
+    }
+
+    &__right-content {
+      padding: 8px;
+      border-radius: 8px;
+      background-color: #000000;
+    }
+
+    .text-color {
+      color: #ffffff;
+    }
+  }
 }

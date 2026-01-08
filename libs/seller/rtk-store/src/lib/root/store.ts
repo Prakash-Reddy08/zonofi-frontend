@@ -17,6 +17,7 @@ import { jtbdTourSlice } from '../jtbd-3.0';
 import { signupJTBDSlice } from '../signup-jtbd';
 import { commonDataSlice } from '../common';
 import { isWeb } from '@zonofi/common';
+import { customerContactSlice } from '../customer-contact/slice';
 
 // ✅ Redux Persist Config
 const persistConfig = {
@@ -32,6 +33,7 @@ const persistConfig = {
     configSlice.name,
     tripSlice.name,
     tourSlice.name,
+    customerContactSlice.name,
     jtbdTourSlice.name,
     signupJTBDSlice.name,
     commonDataSlice.name,

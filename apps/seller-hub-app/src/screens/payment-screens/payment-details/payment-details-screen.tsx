@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import './payment-details-screen.scss';
 import {
   SVGS,
@@ -40,36 +40,28 @@ export const PaymentDetailsScreen: React.FC = () => {
     };
   }, [paymentCustomerInfo]);
 
-  const onTooltipAction = useCallback(() => {
-    paymentInfo && dispatch(updateEditPaymentDetails(paymentInfo));
-    dispatch(
-      updatePaymentCustomerInfo({
-        paymentRefCode: paymentCustInfo?.paymentRefCode,
-        customerName: paymentCustInfo?.customerName,
-        status: paymentCustInfo?.status,
-        createdBy: response?.createdBy,
-        inviteId: response?.inviteId,
-      })
-    );
-    navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}/${paymentId}`);
-  }, [
-    navigate,
-    paymentCustInfo?.customerName,
-    paymentCustInfo?.paymentRefCode,
-    paymentCustInfo?.status,
-    paymentId,
-    paymentInfo,
-    response?.createdBy,
-    response?.inviteId,
-  ]);
-
-  const toolTipAction = [
-    {
-      icon: SVGS.PencilIcon,
-      text: 'Edit',
-      onPress: onTooltipAction,
-    },
-  ];
+  const toolTipAction = useMemo(
+    () => [
+      {
+        icon: SVGS.PencilIcon,
+        text: 'Edit',
+        onPress: () => {
+          dispatch(updateEditPaymentDetails(paymentInfo!));
+          dispatch(
+            updatePaymentCustomerInfo({
+              paymentRefCode: paymentCustInfo?.paymentRefCode,
+              customerName: paymentCustInfo?.customerName,
+              status: paymentCustInfo?.status,
+              createdBy: response?.createdBy,
+              inviteId: response?.inviteId,
+            })
+          );
+          navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}/${paymentId}`);
+        },
+      },
+    ],
+    [paymentInfo, response, paymentCustInfo]
+  );
 
   const isPermittedToAcceptReject = useMemo(() => {
     return response && response?.status === PaymentStatusEnum.SENT;
@@ -114,7 +106,6 @@ export const PaymentDetailsScreen: React.FC = () => {
           ],
         }),
       }}
-      disableScroll={true}
     >
       <PaymentDetailsScreenContent
         setPaymentInfo={setPaymentInfo}

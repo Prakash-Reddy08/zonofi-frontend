@@ -3,7 +3,7 @@ import { ColumnConfig } from '@zonofi/seller-rtk-store';
 export const turnoverSchemeInvoicesConfig: Record<any, ColumnConfig> = {
   invoiceNumber: {
     name: 'Invoice Number',
-    field: 'multiLine2',
+    isComponent: true,
   },
   status: {
     name: 'Status',

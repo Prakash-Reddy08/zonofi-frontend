@@ -52,6 +52,7 @@ import { Avatar } from '@zonofi/chats-web';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { MemberChip, MemberType } from './member-chip';
 import { useLocation } from 'react-router-dom';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
 export interface TostMsg {
   toast: boolean;
@@ -498,7 +499,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       },
     },
     {
-      icon: SHARED_SVGS.Minus,
+      icon: SHARED_SVGS.DeleteNewIcon,
       text: 'Remove from Thread',
       action: (id: string, rest?: string) => {
         setOpenWarningModal(true);
@@ -589,7 +590,10 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             )
           </p>
           <div className="add-button-container">
-            <span className="add-button-container-icon">+</span>
+            {/* <span className="add-button-container-icon">+</span> */}
+            <span style={{ display: 'flex', alignItems: 'center' }}>
+              <img src={SHARED_SVGS.AddCircleBlueOutlined} />
+            </span>
             <span className="add-button-container-text">Add</span>
           </div>
         </div>
@@ -707,7 +711,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     if (channelType !== ChannelTypeEnum.GROUPTHREAD) {
       return (
         <div
-          className="thread-list-item-container"
+          className="thread-list-item-container leaveThread"
           style={{ backgroundColor: 'transparent' }}
         >
           <div className="thread-list-item">
@@ -837,9 +841,16 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             member?.onClick();
           }}
         >
-          <Avatar size="small" title={member?.nameCode} id={channel?.id} />
+          {/* <Avatar size="small" title={member?.nameCode} id={channel?.id} /> */}
+          <ZoAvatar
+            title={member?.nameCode ?? ''}
+            shape="round"
+            variant={AvatarSizeVariants.LARGE}
+          />
 
-          <div style={{ ...globalStyles.flexColumn, marginLeft: 7 }}>
+          <div
+            style={{ ...globalStyles.flexColumn, marginLeft: 7, gap: '2px' }}
+          >
             <div
               style={{
                 display: 'flex',
@@ -847,26 +858,40 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
                 gap: '8px',
                 alignItems: 'center',
                 ...theme.fontConfig.regular,
+                textTransform: 'capitalize',
               }}
               className="pn-header__left__text comms-font-size-regular"
             >
-              {`${member?.name} ${
-                member?.phone ? '(+' + member?.phone + ')' : ''
-              } ${
-                member?.self
-                  ? loggedInUser === 'distributor'
-                    ? ' (You)'
-                    : userType === 'seller' && loggedInUser === 'principal'
-                      ? ' (You)'
-                      : ''
-                  : ''
-              }`}{' '}
+              <span className="membername">
+                {member?.name
+                  ? `${member.name}${
+                      member.self
+                        ? loggedInUser === 'distributor'
+                          ? ' (You)'
+                          : userType === 'seller' &&
+                              loggedInUser === 'principal'
+                            ? ' (You)'
+                            : ''
+                        : ''
+                    }`
+                  : '-'}
+              </span>
               <MemberChip memberType={memberType} />
             </div>
             <div
-              style={{ ...theme.fontConfig.regular, color: '#808285' }}
+              style={{
+                ...theme.fontConfig.regular,
+                color: '#808285',
+                textTransform: 'capitalize',
+              }}
               className="comms-font-size-regular"
             >
+              {member?.phone && (
+                <>
+                  <span>{`+${member.phone}`}</span>
+                  <span style={{ margin: '0 6px' }}>•</span>
+                </>
+              )}
               {member?.userType}
             </div>
           </div>
@@ -919,7 +944,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               style={{
                 borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
                 backgroundColor: theme.enableEdit ? '#21222b' : theme.primary,
-                height: 118,
+                height: 'auto',
                 width: '200px',
               }}
             >
@@ -1227,14 +1252,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         {bottomListItems?.map((item, index) => (
           <>
             {getListItem(item?.icon, item?.name, item?.action)}
-            {index !== 1 && <div className="hr-line" />}
+            {/* {index !== 1 && <div className="hr-line" />} */}
           </>
         ))}
       </div>
 
       {isAllowAddTeamMember && (
         <div
-          className="thread-list-item-container"
+          className="thread-list-item-container addMember"
           style={{
             ...globalStyles.pB10,
             ...(channelType === ChannelTypeEnum.GROUPTHREAD

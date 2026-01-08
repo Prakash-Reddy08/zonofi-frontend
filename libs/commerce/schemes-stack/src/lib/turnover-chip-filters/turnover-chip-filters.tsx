@@ -1,7 +1,7 @@
 import React from 'react';
 import './turnover-chip-filters.scss';
 
-type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
+type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
 interface TurnoverChipFiltersProps {
   selectedFilter: ChipFilterType;
@@ -14,8 +14,9 @@ export const TurnoverChipFilters: React.FC<TurnoverChipFiltersProps> = ({
 }) => {
   const filters: { id: ChipFilterType; label: string }[] = [
     { id: 'pending-invoices', label: 'Pending Invoices' },
+    { id: 'invoices', label: 'Invoices' },
     { id: 'schemes', label: 'Schemes' },
-    { id: 'customers', label: 'Customers' },
+    // { id: 'customers', label: 'Customers' },
   ];
 
   return (

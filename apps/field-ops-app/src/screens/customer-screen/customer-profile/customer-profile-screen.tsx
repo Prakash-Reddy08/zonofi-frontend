@@ -9,6 +9,7 @@ import {
   useNetworkContext,
   tripModalGroupRef,
   Avatar,
+  TouchableOpacity,
 } from '@zonofi/seller-hub';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { PNGS } from '../../../assets/pngs';
@@ -26,6 +27,7 @@ import moment from 'moment';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Address,
+  clearEditPaymentDetails,
   dispatch,
   getCatalogDownloadStatusForCustomer,
   getCurrentCustomer,
@@ -82,6 +84,8 @@ export const CustomerProfileScreen: React.FC = () => {
           updateCustomerInfo({
             customerAddress: address as Address,
             customerName,
+            customerId,
+            phone,
           })
         );
         navigate(
@@ -101,7 +105,7 @@ export const CustomerProfileScreen: React.FC = () => {
   const onCheckOutPress = () => setShowCheckOutModal(true);
 
   useEffect(() => {
-    if (currentCustomer.customerId !== customerId) {
+    if (currentCustomer?.customerId !== customerId) {
       dispatch(
         updateCurrentCustomer({
           customerId,
@@ -112,11 +116,45 @@ export const CustomerProfileScreen: React.FC = () => {
     }
   }, [currentCustomer, customerId]);
 
+  const onCollectPress = () => {
+    if (isClockedIn) {
+      if (isCustomerCheckedIn) {
+        dispatch(
+          updatePaymentCustomerInfo({
+            customerName: customerName,
+            inviteId: customerId,
+          })
+        );
+        dispatch(clearEditPaymentDetails());
+        navigate(FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT);
+      } else {
+        if (alreadyCheckedInCustomerExist) {
+          tripModalGroupRef?.current?.openTripInfoModal(
+            TripInfoTaskType.NOT_CHECKED_OUT
+          );
+        } else {
+          tripModalGroupRef?.current?.openTripInfoModal(
+            TripInfoTaskType.NOT_CHECKED_IN
+          );
+        }
+      }
+    } else {
+      tripModalGroupRef?.current?.openTripInfoModal(
+        TripInfoTaskType.NOT_CLOCKED_IN
+      );
+    }
+  };
+
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Customer Profile',
-        subtitle: `Updated on ${moment(lastUpdateAt).format('DD MMM - HH:MMa')}`,
+        subtitle: `Updated on ${lastUpdateAt ? moment(lastUpdateAt).format('DD MMM - HH:MMa') : '-'}`,
+        leftIcon: {
+          onPress: () => {
+            navigate(FIELD_OPS_ROUTES.HOME);
+          },
+        },
         rightIcons: [
           {
             icon: <NetworkStatus />,
@@ -249,6 +287,25 @@ export const CustomerProfileScreen: React.FC = () => {
                 </span>
               </div>
             </div>
+
+            <div className="collect-payment-view">
+              <div className="collect-payment-view__left-content">
+                <img src={SVGS.CollectPaymentIcon} />
+                <div className="collect-payment-view__title font-semibold">
+                  {'Collect Payment'}
+                </div>
+              </div>
+
+              <TouchableOpacity
+                className="collect-payment-view__right-content"
+                onPress={onCollectPress}
+              >
+                <div className="collect-payment-view__title font-semibold text-color ">
+                  {'Collect'}
+                </div>
+              </TouchableOpacity>
+            </div>
+
             <div className="customer-details-latest">
               {hasLatestInvoice && (
                 <div

@@ -21,7 +21,7 @@ import {
 } from './hooks/use-turnover-customers';
 import { useNavigate } from 'react-router-dom';
 
-type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
+type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
 interface TurnoverCustomersProps {
   selectedFilter: ChipFilterType;
@@ -44,6 +44,10 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
     startRecord,
     endRecord,
     onViewCustomer,
+    dateSelectionRange,
+    setDateSelectionRange,
+    openCalender,
+    setOpenCalender,
   } = useTurnoverCustomers();
   const navigate = useNavigate();
 
@@ -89,7 +93,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               <GetString
                 text={cust.customerName}
                 fontSize="14px"
-                fontStyle="semibold"
+                fontColor="#262626"
               />
               <GetString
                 text={cust.contactName}
@@ -150,7 +154,6 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
             customComponents={[<AddSchemeButton key="add-scheme" />]}
             filter={{
               listInputItemOptions: [],
-              stringInputItemOptions: [],
             }}
             columnsFilter={{
               columns: [],
@@ -173,7 +176,13 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               showEnterIcon: true,
               placeholderText: 'Search by Customer Name',
             }}
-            SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            SiftScreenType={SiftScreenEnum.TURNOVER_CUSTOMERS}
             customHeaderStyles={{
               paddingLeft: 0,
               paddingRight: 0,
@@ -189,6 +198,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
             customStyles={{
               borderTop: '1px solid #EEEFF2',
               borderBottom: '1px solid #EEEFF2',
+              fontColor: '#595959',
             }}
             wrapperClassName="fixActionColumn turnover-customers-table"
           />

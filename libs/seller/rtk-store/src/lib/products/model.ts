@@ -343,6 +343,7 @@ export interface ProductsRequestBody {
   divisionIds?: string[];
   skuCode?: string;
   productVariantId?: number;
+  productVariantIds?: number[];
   statusFilter?: string;
   sortDirection?: string;
   pageNo?: number;

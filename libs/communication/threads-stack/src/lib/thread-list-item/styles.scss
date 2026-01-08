@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   width: 101.6%;
-  padding: 16px;
+  padding: 12px;
   box-sizing: border-box;
 }
 
@@ -14,7 +14,32 @@
   border-radius: 8px;
   width: 100%;
   cursor: pointer;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #d9d9d9;
+
+  .thread-list-item:first-child {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+
+  .thread-list-item:last-child {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+}
+
+.thread-list-item-container.addMember {
+  cursor: default;
+  border: 1px solid #d9d9d9;
+}
+
+.thread-list-item-container.leaveThread {
+  border: 0;
+  cursor: default;
+
+  .thread-list-item:hover {
+    background-color: transparent;
+  }
 }
 
 .thread-list-item {
@@ -24,8 +49,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+
   &:hover {
     background-color: #e8f4fb;
+
+    .membername {
+      color: #32a7e8;
+    }
   }
 }
 
@@ -34,13 +64,15 @@
   background-color: #f1f2f4;
   height: 1.2px;
 }
+
 .add-button-container {
   display: flex;
   padding: 4px 8px;
   justify-content: center;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   margin-right: 8px;
+
   &-icon {
     font-size: 16px;
     font-size: 16px;
@@ -54,16 +86,18 @@
     height: 16px;
     color: white;
   }
+
   &-text {
     color: #32a7e8;
     text-align: center;
     font-variant-numeric: lining-nums proportional-nums;
 
     font-family: 'Segoe-UI-VF';
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
-    font-weight: 600;
-    line-height: 16px; /* 133.333% */
+    font-weight: 500;
+    line-height: 16px;
+    /* 133.333% */
   }
 }
 
@@ -102,11 +136,13 @@
   justify-content: center;
   align-items: center;
   cursor: pointer;
+
   &:hover {
     background-color: #dcf0fb;
     border-color: #32a7e8;
   }
 }
+
 .popup-action-container {
   height: 88px;
   width: 190px;
@@ -125,6 +161,7 @@
   align-items: center;
   padding-left: 12px;
   cursor: pointer;
+
   &:hover {
     background-color: #e8f4fb;
     border-color: #78c4ef;
@@ -143,6 +180,7 @@
   padding-bottom: 8px;
   padding: 12px;
 }
+
 .add-member-button-container {
   height: 42px;
   width: 100%;
@@ -151,6 +189,7 @@
   justify-content: center;
   align-items: center;
 }
+
 .team-member-list-item-container {
   display: flex;
   flex-direction: column;

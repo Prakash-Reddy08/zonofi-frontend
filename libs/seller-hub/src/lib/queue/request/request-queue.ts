@@ -29,14 +29,9 @@ class RequestQueue extends GenericQueue<() => Promise<any>> {
     options: {
       priority?: RequestPriority;
       id?: string;
-      dedupeKey?: string;
     } = {}
   ): Promise<T> {
-    const { priority = RequestPriority.LOW, id, dedupeKey } = options;
-
-    if (dedupeKey && this.dedupeMap.has(dedupeKey)) {
-      return this.dedupeMap.get(dedupeKey)!;
-    }
+    const { priority = RequestPriority.LOW, id } = options;
 
     let resolveFn!: (value: T) => void;
     let rejectFn!: (reason?: unknown) => void;
@@ -46,13 +41,8 @@ class RequestQueue extends GenericQueue<() => Promise<any>> {
       rejectFn = reject;
     });
 
-    if (dedupeKey) {
-      this.dedupeMap.set(dedupeKey, promise);
-    }
-
     const item: RequestItem<T> = {
       id,
-      dedupeKey,
       payload: task,
       priority,
       resolve: resolveFn,

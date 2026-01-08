@@ -59,14 +59,13 @@ export const DaybookScreenPaymentEdit: React.FC = () => {
         disableScroll
       >
         <PaymentEditScreenContent
-          showInvoiceModal={showInvoiceModal}
-          setShowInvoiceModal={setShowInvoiceModal}
           paymentDetails={paymentDetailsState}
           setPaymentDetails={setPaymentDetails}
           uploadedMedia={uploadedMedia}
           setUploadedMedia={setUploadedMedia}
           paymentState={paymentState}
           setPaymentState={setPaymentState}
+          onSelectInvoices={() => setShowInvoiceModal(true)}
         />
       </ScreenWrapper>
       <SelectInvoicesModal

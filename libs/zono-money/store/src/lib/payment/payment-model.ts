@@ -9,7 +9,7 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
-  docType?: string;
+  doctype?: string;
   status?: string;
 }
 
@@ -226,6 +226,7 @@ export interface PaymentDetailsState {
   paymentDetails: FieldState[];
   paymentMedia: FileUploadOutput[];
   paymentInvoice: Invoice[];
+  tempId?: string;
 }
 
 export type PaymentDetailValue = string | number | undefined;

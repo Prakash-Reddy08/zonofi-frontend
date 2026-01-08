@@ -103,7 +103,7 @@ export const useClockInLogic = (props: ClockInModalProps) => {
     } else if (tripClockInResponse.isError) {
       dispatch(
         showToast({
-          message: 'Soory, Not able to Clock-in',
+          message: 'Sorry, Not able to Clock-in',
           type: ErrorVariants.WARNING,
           canDisplay: true,
           responseStatus: 'Error',
@@ -119,7 +119,7 @@ export const useClockInLogic = (props: ClockInModalProps) => {
     } else if (tripClockOutResponse.isError) {
       dispatch(
         showToast({
-          message: 'Soory, Not able to Clock-out',
+          message: 'Sorry, Not able to Clock-out',
           type: ErrorVariants.WARNING,
           canDisplay: true,
           responseStatus: 'Error',

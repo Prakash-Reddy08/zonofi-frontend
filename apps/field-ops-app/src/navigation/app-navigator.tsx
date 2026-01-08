@@ -42,10 +42,13 @@ import { FieldOpsLedgerScreen } from '../screens/ledger-screen';
 import {
   AddCfaScreen,
   AddCustomerScreen,
+  AssignBeatPlanScreen,
   AssignRoutesScreen,
   CustomerCheckInScreen,
   CustomerListScreen,
   CustomerProfileScreen,
+  OfflineCollectPaymentScreen,
+  OfflinePaymentDetailsScreen,
 } from '../screens/customer-screen';
 import { CustomerProfileInvoiceScreen } from '../screens/customer-profile-transaction-screens/customer-profile-invoice-screen';
 import { CustomerProfileInvoiceDetails } from '../screens/customer-profile-transaction-screens/customer-profile-invoice-details';
@@ -204,10 +207,14 @@ export const AppNavigator: React.FC = () => {
               element={<AddCfaScreen />}
             />
             <Route
+              path={`${FIELD_OPS_ROUTES.ASSIGN_BEAT_PLAN}`}
+              element={<AssignBeatPlanScreen />}
+            />
+
+            <Route
               path={FIELD_OPS_ROUTES.CUSTOMER_PROFILE_PAYMENT_DETAILS}
               element={<CustomerProfilePaymentDetailsScreen />}
             />
-
             <Route
               path={`${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN}`}
               element={<CustomerCheckInScreen />}
@@ -235,7 +242,7 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.ORDER_DETAILS}
               element={<DaybookOrderDetailsScreen />}
             >
-              <Route path=":orderId" element={<OrderDetailsScreenContent />} />
+              <Route path=":orderId" element={<DaybookOrderDetailsScreen />} />
             </Route>
 
             <Route
@@ -307,6 +314,30 @@ export const AppNavigator: React.FC = () => {
               element={<FieldOpsCart />}
             >
               <Route path=":customerId" element={<OfflineCartScreen />} />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT}
+              element={<OfflineCollectPaymentScreen />}
+            />
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT}
+              element={<OfflineCollectPaymentScreen />}
+            >
+              <Route
+                path=":customerId"
+                element={<OfflineCollectPaymentScreen />}
+              />
+            </Route>
+
+            <Route
+              path={FIELD_OPS_ROUTES.OFFLINE_PAYMENT_DETAILS}
+              element={<OfflinePaymentDetailsScreen />}
+            >
+              <Route
+                path=":customerId"
+                element={<OfflinePaymentDetailsScreen />}
+              />
             </Route>
 
             <Route

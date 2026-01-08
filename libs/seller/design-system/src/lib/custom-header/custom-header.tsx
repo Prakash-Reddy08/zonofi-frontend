@@ -124,6 +124,7 @@ export interface CustomHeaderProps {
     treeInputItemOptions?: TreeInputItemOptions[];
     listInputItemOptionsWithSearch?: ListInputItemOptionsWithSearch[];
     sales?: boolean;
+    showInvoiceDateFilter?: boolean;
   };
   columnsFilter?: {
     columns: any[];
@@ -479,6 +480,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.SEARCH_SELECT_PRODCUTS,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
                   SiftScreenEnum.TYPEBOT_USER_RESPONSES,
+                  SiftScreenEnum.TURNOVER_CUSTOMERS,
+                  SiftScreenEnum.TURNOVER_SCHEMES,
+                  SiftScreenEnum.TURNOVER_SCHEME_DETAILS,
+                  SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS,
+                  SiftScreenEnum.TURNOVER_PENDING_INVOICES,
                 ].includes(SiftScreenType!) ? (
                   <SmartFilter
                     listInputItemOptions={filter.listInputItemOptions}
@@ -491,6 +497,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     baseColor={hovered ? '#EBF6FD' : iconViewColor}
                     iconSize={iconSize}
                     SiftScreenType={SiftScreenType}
+                    showInvoiceDateFilter={filter.showInvoiceDateFilter}
                   />
                 ) : (
                   <DummySmartFilter
@@ -508,6 +515,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     // baseColor={hovered ? '#EBF6FD' : iconViewColor}
                     iconSize={iconSize}
                     SiftScreenType={SiftScreenType}
+                    showInvoiceDateFilter={filter.showInvoiceDateFilter}
                   />
                 )}
               </View>
