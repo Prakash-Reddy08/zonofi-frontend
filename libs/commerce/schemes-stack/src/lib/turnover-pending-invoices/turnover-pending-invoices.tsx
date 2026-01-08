@@ -285,7 +285,9 @@ export const TurnoverPendingInvoices: React.FC<
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                height: '200px',
+                width: '100%',
+                minHeight: '400px',
+                padding: '40px 16px',
               }}
             >
               <span>Loading invoices...</span>
@@ -296,7 +298,9 @@ export const TurnoverPendingInvoices: React.FC<
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                height: '200px',
+                width: '100%',
+                minHeight: '400px',
+                padding: '40px 16px',
               }}
             >
               <span>No invoices found</span>

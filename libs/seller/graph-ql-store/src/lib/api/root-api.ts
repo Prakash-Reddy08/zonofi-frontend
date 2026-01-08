@@ -89,7 +89,7 @@ async function buildAuthHeaders(
   const headers: Record<string, string> = {};
 
   // TODO: Remove this hardcoded token after testing 401 error handling
-  const USE_HARDCODED_TOKEN = false; // Set to true to test 401 handling
+  const USE_HARDCODED_TOKEN = true; // Set to true to test 401 handling
   const HARDCODED_TOKEN_FOR_TESTING =
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMTU4OWNlZGEtODFiOS00ZTNhLThhN2MtNGViOTY4ZDdlNTNmIiwid29ya3NwYWNlSWQiOiJhYmE5Yzc1MC1lYTM3LTRhMWYtOGQyNS0wMTRiMjIwOWI1MDUiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTc2NzgzNzU5MSwiZXhwIjoxNzY3ODM4NzkxfQ.ykhGqwf3sz8UBDwyhjy2lOUGfM-ifQD2qNjSnF3Pqa4'; // Replace with an expired/invalid token
 
