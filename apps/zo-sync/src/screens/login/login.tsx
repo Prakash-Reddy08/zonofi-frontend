@@ -22,7 +22,7 @@ import _, { isEmpty } from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
 import TimerComponent from '../otp/timeComponent';
 import { View, StyleSheet } from 'react-native';
-import { widthPercentageToDP as wp } from '@zonofi/shared';
+// import { widthPercentageToDP as wp } from '@zonofi/shared';
 import { ZO_SVGS } from '../../assets/svg';
 import {
   i18nService,
@@ -732,7 +732,7 @@ export const Login: React.FC = () => {
               </div>
             )}
             {error && <p style={styles.error}>{attemptsError}</p>}
-            <View style={[styles.center, { width: wp(28) }]}>
+            <View style={[styles.center, { width: 28 }]}>
               {locked && (
                 <TimerComponent
                   error={error}
