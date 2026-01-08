@@ -60,9 +60,14 @@ export const ThreadsFilter: React.FC = () => {
         <div className="threads-filter-popup">
           <div
             className="threads-filter-header comms-font-size-regular"
-            style={{ ...theme.fontConfig.semiBold }}
+            style={{ ...theme.fontConfig.semiBold, fontWeight: 500 }}
           >
-            <span className="thread-filter-header-name">Filters</span>
+            <span
+              className="thread-filter-header-name"
+              style={{ ...theme.fontConfig.semiBold, fontWeight: 500 }}
+            >
+              Filters
+            </span>
             <span
               className="threads-filter-clear"
               onClick={() => {
@@ -72,6 +77,7 @@ export const ThreadsFilter: React.FC = () => {
               <img
                 src={SHARED_SVGS?.CrossIcon}
                 alt="close Icon"
+                color="#fff"
                 width={16}
                 height={16}
               />
@@ -101,7 +107,7 @@ export const ThreadsFilter: React.FC = () => {
                 />
               </div>
             ) : tabs?.length !== 0 ? (
-              <div style={{ minWidth: 172 }}>
+              <div style={{ minWidth: 180 }}>
                 <Tabs
                   value={selectedFilterTab}
                   onChange={handleChange}
@@ -118,10 +124,10 @@ export const ThreadsFilter: React.FC = () => {
             ) : null}
             <Box
               sx={{
-                width: '2px',
-                backgroundColor: '#ddd',
-                height: '425px',
-                margin: '8px 0',
+                width: '1px',
+                backgroundColor: '#d9d9d9',
+                height: '441px',
+                margin: '0px 0',
                 alignSelf: 'center',
               }}
             />
@@ -192,6 +198,7 @@ export const ThreadsFilter: React.FC = () => {
           <div className="thread-clear-filter-container">
             <span
               className="thread-clear-filter-container-text"
+              style={{ ...theme.fontConfig.semiBold, fontWeight: 500 }}
               onClick={() => {
                 onClearFilter();
               }}
@@ -211,7 +218,7 @@ export const ThreadsFilter: React.FC = () => {
               >
                 <span
                   className="comms-font-size-regular"
-                  style={theme.fontConfig.semiBold}
+                  style={{ ...theme.fontConfig.semiBold, fontWeight: 500 }}
                 >
                   {applyThreadFilterResponse?.isLoading
                     ? 'Applying...'
