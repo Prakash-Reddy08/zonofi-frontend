@@ -108,7 +108,7 @@ export const useSavePayment = ({
       setSaveLoader(true);
       await createPaymentTransaction(paymentPayload);
     } else if (apptype === APP_TYPE.FIELDS_OPS) {
-      const paymentTempId = paymentDetails.tempId ?? uuidv4();
+      const paymentTempId = paymentDetails.tempId?.toString() ?? uuidv4();
       await addTaskToQueue({
         type: OfflineTaskType.COLLECT_PAYMENT,
         customer: currentCustomer,
