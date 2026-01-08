@@ -1497,16 +1497,13 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       (templateDetails?.templateData || templateDetails?.templateBody)
     ) {
       const existingComponents =
-        templateDetails?.templateData?.components ||
+        templateDetails?.templateData?.components ??
         templateDetails?.templateBody?.components;
 
-      console.log(
-        'newTest',
-        templateDetails?.templateData?.components ||
-          templateDetails?.templateBody?.components
-      );
-      // if (existingComponents)
-      //   dispatch(updateTemplateComponents(existingComponents));
+      console.log('found existing components : ', existingComponents);
+
+      if (existingComponents)
+        dispatch(updateTemplateComponents(existingComponents));
     }
   }, [screen, templateDetails]);
 
@@ -1578,19 +1575,28 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 if (button?.text && !button.text?.trim()) {
                   return null;
                 }
+                let btnUrl;
+                let btnExample;
+                if (button?.type === ButtonTypeEnum.URL) {
+                  if (
+                    ![ButtonURLSubTypeEnum.CUSTOM_URL].includes(
+                      button?._metadata?.urlSubType!
+                    )
+                  ) {
+                    btnUrl = `${getBaseUrl()}/{{1}}`;
+                  } else {
+                    btnUrl = button?.url;
+                  }
+                  btnExample = [button?.example?.[0] || ''];
+                }
                 return {
                   type: button?.type,
                   text: button?.text,
                   ...(button?.type === ButtonTypeEnum.URL && {
-                    url: [
-                      ButtonURLSubTypeEnum.CUSTOM_URL,
-                      ButtonURLSubTypeEnum.SURVEY_FORM,
-                    ].includes(button?._metadata?.urlSubType!)
-                      ? `${getBaseUrl()}/{{1}}`
-                      : button?.url,
+                    url: btnUrl,
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
-                    example: [button?.example?.[0] || ''],
+                    example: btnExample,
                   }),
                 };
               })
