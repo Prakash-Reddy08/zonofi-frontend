@@ -27,7 +27,7 @@ export interface OfflineCollectPaymentRequest {
     customerName: string;
     customerId: string;
   };
-  paymentTempId: string;
+  paymentTempId?: string;
 }
 
 export interface OfflineTaskPayloadMap {
