@@ -8,9 +8,10 @@ import {
   dispatch,
   addListInputItems,
 } from '@zonofi/seller-rtk-store';
+import { store } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLazyGetTurnoverInvoicesQuery } from '@zonofi/graph-ql-store';
 
@@ -121,6 +122,10 @@ export const useTurnoverPendingInvoices = (
   const [getTurnoverInvoices, getTurnoverInvoicesResponse] =
     useLazyGetTurnoverInvoicesQuery();
 
+  // State to track minimum loading time for better UX
+  const [isMinimumLoading, setIsMinimumLoading] = useState(false);
+  const loadingTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(7, 'days').format()),
     endDate: new Date(moment().format()),
@@ -201,6 +206,12 @@ export const useTurnoverPendingInvoices = (
   const buildWhereClause = useCallback(() => {
     const where: Record<string, any> = {};
 
+    // Get the latest search text directly from Redux store at execution time
+    // This ensures we get the most recent value even if the component hasn't re-rendered
+    // due to debounce delay
+    const currentState = store.getState();
+    const currentSearchText = getSearchKey(currentState) || '';
+
     // Add status filter from options (e.g., only 'Pending' for pending invoices)
     // Convert display names to database enum values
     if (options?.statusFilter && options.statusFilter.length > 0) {
@@ -212,18 +223,20 @@ export const useTurnoverPendingInvoices = (
       }
     }
 
-    // Add search filter
-    if (searchText && searchText.trim()) {
+    // Add search filter - search by invoice number, customer name (buyer), and seller name
+    // Use currentSearchText from ref to get the latest value
+    if (currentSearchText && currentSearchText.trim()) {
       const searchCondition = {
         _or: [
-          { invoice_number: { _ilike: `%${searchText.trim()}%` } },
-          { submittedby: { _ilike: `%${searchText.trim()}%` } },
-          { buyername: { _ilike: `%${searchText.trim()}%` } },
+          { invoice_number: { _ilike: `%${currentSearchText.trim()}%` } },
+          { buyername: { _ilike: `%${currentSearchText.trim()}%` } },
+          { sellername: { _ilike: `%${currentSearchText.trim()}%` } },
         ],
       };
 
       if (where.status) {
-        where._and = [where.status, searchCondition];
+        // Create a new object to avoid reference issues
+        where._and = [{ status: { ...where.status } }, searchCondition];
         delete where.status;
       } else {
         Object.assign(where, searchCondition);
@@ -245,7 +258,24 @@ export const useTurnoverPendingInvoices = (
         const statusCondition = { status: { _in: dbStatusValues } };
 
         if (where._and) {
-          where._and.push(statusCondition);
+          // Check if there's already a status condition in _and and merge it
+          const existingStatusIndex = where._and.findIndex(
+            (cond: any) => cond.status
+          );
+          if (existingStatusIndex >= 0) {
+            // Merge with existing status filter
+            const existingStatus = where._and[existingStatusIndex].status;
+            const existingStatuses = Array.isArray(existingStatus._in)
+              ? existingStatus._in
+              : [];
+            where._and[existingStatusIndex] = {
+              status: {
+                _in: [...new Set([...existingStatuses, ...dbStatusValues])],
+              },
+            };
+          } else {
+            where._and.push(statusCondition);
+          }
         } else if (where.status) {
           // Merge with existing status filter
           const existingStatuses = Array.isArray(where.status._in)
@@ -320,44 +350,79 @@ export const useTurnoverPendingInvoices = (
       }
     }
 
-    // Add date filter from calendar
-    // COMMENTED OUT: Date filtering logic to show all invoices regardless of date
-    // const selectedDateFilters = appliedFilters?.calendarInputItem
-    //   ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-    //   : [];
+    // Add submitted date filter from calendar (filters by created_at - submitted date)
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+      : [];
 
-    // // Use dateSelectionRange if calendarInputItem is empty (default dates)
-    // if (!_.isEmpty(selectedDateFilters) || dateSelectionRange) {
-    //   let startDate: string;
-    //   let endDate: string;
+    // Use dateSelectionRange if calendarInputItem is empty (default dates)
+    if (!_.isEmpty(selectedDateFilters) || dateSelectionRange) {
+      let startDate: string;
+      let endDate: string;
 
-    //   if (!_.isEmpty(selectedDateFilters)) {
-    //     // Use dates from applied filters
-    //     const dateRange = selectedDateFilters as any;
-    //     startDate = moment(dateRange.startDate || dateSelectionRange.startDate).format('YYYY-MM-DD');
-    //     endDate = moment(dateRange.endDate || dateSelectionRange.endDate).format('YYYY-MM-DD');
-    //   } else {
-    //     // Use default date range
-    //     startDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
-    //     endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
-    //   }
+      if (!_.isEmpty(selectedDateFilters)) {
+        // Use dates from applied filters
+        const dateRange = selectedDateFilters as any;
+        startDate = moment(
+          dateRange.startDate || dateSelectionRange.startDate
+        ).format('YYYY-MM-DD');
+        endDate = moment(
+          dateRange.endDate || dateSelectionRange.endDate
+        ).format('YYYY-MM-DD');
+      } else {
+        // Use default date range
+        startDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
+        endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
+      }
 
-    //   const dateCondition = {
-    //     invoice_date: {
-    //       _gte: startDate,
-    //       _lte: endDate,
-    //     },
-    //   };
+      // Filter by created_at (submitted date) instead of invoice_date
+      const dateCondition = {
+        created_at: {
+          _gte: startDate,
+          _lte: endDate,
+        },
+      };
 
-    //   if (where._and) {
-    //     where._and.push(dateCondition);
-    //   } else if (where._or) {
-    //     where._and = [{ _or: where._or }, dateCondition];
-    //     delete where._or;
-    //   } else {
-    //     Object.assign(where, dateCondition);
-    //   }
-    // }
+      if (where._and) {
+        where._and.push(dateCondition);
+      } else if (where._or) {
+        where._and = [{ _or: where._or }, dateCondition];
+        delete where._or;
+      } else {
+        Object.assign(where, dateCondition);
+      }
+    }
+
+    // Add invoice date filter from filter panel (filters by invoice_date)
+    const invoiceDateFilter =
+      appliedFilters?.calendarInputItem?.['invoiceDateRange'];
+    if (invoiceDateFilter) {
+      try {
+        const dateRange = JSON.parse(invoiceDateFilter);
+        if (dateRange.startDate && dateRange.endDate) {
+          const startDate = moment(dateRange.startDate).format('YYYY-MM-DD');
+          const endDate = moment(dateRange.endDate).format('YYYY-MM-DD');
+
+          const invoiceDateCondition = {
+            invoice_date: {
+              _gte: startDate,
+              _lte: endDate,
+            },
+          };
+
+          if (where._and) {
+            where._and.push(invoiceDateCondition);
+          } else if (where._or) {
+            where._and = [{ _or: where._or }, invoiceDateCondition];
+            delete where._or;
+          } else {
+            Object.assign(where, invoiceDateCondition);
+          }
+        }
+      } catch (e) {
+        // Invalid date range format, skip
+      }
+    }
 
     return Object.keys(where).length > 0 ? where : undefined;
   }, [
@@ -375,6 +440,20 @@ export const useTurnoverPendingInvoices = (
   const fetchPendingInvoices = useCallback(
     (resetPage = false) => {
       if (!workspaceId) return;
+
+      // Clear any existing timer
+      if (loadingTimerRef.current) {
+        clearTimeout(loadingTimerRef.current);
+      }
+
+      // Set minimum loading state to true
+      setIsMinimumLoading(true);
+
+      // Set minimum loading time (500ms) so users can see the loader
+      loadingTimerRef.current = setTimeout(() => {
+        setIsMinimumLoading(false);
+        loadingTimerRef.current = null;
+      }, 500) as unknown as NodeJS.Timeout;
 
       const currentPage = resetPage ? 1 : pageNo;
       if (resetPage) {
@@ -435,6 +514,15 @@ export const useTurnoverPendingInvoices = (
   useEffect(() => {
     fetchPendingInvoices(true);
   }, [appliedFilters]);
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (loadingTimerRef.current) {
+        clearTimeout(loadingTimerRef.current);
+      }
+    };
+  }, []);
 
   // Populate seller and buyer filter options from invoice data
   // Use useMemo to avoid unnecessary re-renders
@@ -498,20 +586,15 @@ export const useTurnoverPendingInvoices = (
     }
   }, [sellerAndBuyerOptions]);
 
-  const handleKeyEnter = () => {
+  const handleKeyEnter = useCallback(() => {
+    // Force a refetch with the latest search text from Redux
+    // buildWhereClause will read directly from store.getState() to get the most recent value
     fetchPendingInvoices(true);
-  };
+  }, [fetchPendingInvoices]);
 
-  const onClearSearch = () => {
+  const onClearSearch = useCallback(() => {
     fetchPendingInvoices(true);
-  };
-
-  // Re-fetch when search text changes
-  // useEffect(() => {
-  //   if (searchText) {
-  //     fetchPendingInvoices(true);
-  //   }
-  // }, [searchText]);
+  }, [fetchPendingInvoices]);
 
   const onSelectPageSize = (size: number) => {
     setPageSize(size);
@@ -632,7 +715,8 @@ export const useTurnoverPendingInvoices = (
     setDateSelectionRange,
     openCalender,
     setOpenCalender,
-    isLoading: Boolean(getTurnoverInvoicesResponse?.isLoading),
+    isLoading:
+      Boolean(getTurnoverInvoicesResponse?.isLoading) || isMinimumLoading,
     isError: Boolean(getTurnoverInvoicesResponse?.isError),
   };
 };

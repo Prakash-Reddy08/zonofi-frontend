@@ -1,7 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const allRemotes = ['commerce', 'comms', 'super_admin', 'support'];
+const allRemotes = [
+  'commerce',
+  'comms',
+  'super_admin',
+  'support',
+  'turnover-schemes',
+];
 
 const envFiles = {
   qa: 'config/web/.env.seller.zono-digital.qa',

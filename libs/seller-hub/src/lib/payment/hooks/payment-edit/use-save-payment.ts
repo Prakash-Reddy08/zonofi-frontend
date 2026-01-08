@@ -25,6 +25,7 @@ import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 import { addTaskToQueue } from '../../../queue/offline';
+import { v4 as uuidv4 } from 'uuid';
 
 const getPaymentModeKey = (value: string) => {
   const entry = Object.entries(PaymentModeType).find(
@@ -107,10 +108,13 @@ export const useSavePayment = ({
       setSaveLoader(true);
       await createPaymentTransaction(paymentPayload);
     } else if (apptype === APP_TYPE.FIELDS_OPS) {
+      const paymentTempId = paymentDetails.tempId ?? uuidv4();
       await addTaskToQueue({
         type: OfflineTaskType.COLLECT_PAYMENT,
         customer: currentCustomer,
+        entityKey: `${OfflineTaskType.COLLECT_PAYMENT.toLowerCase()}:${currentCustomer?.customerId}:${paymentTempId}`,
         payload: {
+          paymentTempId,
           data: paymentPayload,
           media: uploadedMedia,
           selectedInvoices: selectedInvoiceItems,

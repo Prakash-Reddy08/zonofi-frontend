@@ -87,7 +87,7 @@ export const AiAgentScreen: React.FC = () => {
           selectedTab={selectedTab}
           setSelectedTab={onSelectTab}
         />
-        {selectedTab === 2 && (
+        {selectedTab === 3 && (
           <Button
             variant="outlined"
             size="small"

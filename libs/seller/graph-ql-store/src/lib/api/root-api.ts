@@ -1,6 +1,9 @@
 import {
   BaseQueryFn,
   FetchBaseQueryError,
+  FetchBaseQueryMeta,
+  FetchArgs,
+  fetchBaseQuery,
   reactHooksModule,
 } from '@reduxjs/toolkit/query/react';
 import { buildCreateApi, coreModule } from '@reduxjs/toolkit/query';
@@ -22,9 +25,16 @@ export const REDUCER_PATH_ZONO_SELLER_GRAPHQL_API = 'zonoSellerGraphqlApi';
 
 import {
   getToken,
+  getRefreshToken,
+  getIsInvite,
+  getIsLoggedInOnBehalf,
+  getLoggedInOnBehalfWorkspaceId,
+  onRefreshToken,
+  logOut,
   store,
   RootState,
   getWorkspaceId,
+  UserTokens,
 } from '@zonofi/seller-rtk-store';
 
 type GenqlClientOptions = Parameters<typeof createGenqlClient>[0];
@@ -78,7 +88,14 @@ async function buildAuthHeaders(
 ): Promise<Record<string, string>> {
   const headers: Record<string, string> = {};
 
-  const accessToken = getToken(store.getState() as RootState);
+  // TODO: Remove this hardcoded token after testing 401 error handling
+  const USE_HARDCODED_TOKEN = false; // Set to true to test 401 handling
+  const HARDCODED_TOKEN_FOR_TESTING =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMTU4OWNlZGEtODFiOS00ZTNhLThhN2MtNGViOTY4ZDdlNTNmIiwid29ya3NwYWNlSWQiOiJhYmE5Yzc1MC1lYTM3LTRhMWYtOGQyNS0wMTRiMjIwOWI1MDUiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTc2NzgzNzU5MSwiZXhwIjoxNzY3ODM4NzkxfQ.ykhGqwf3sz8UBDwyhjy2lOUGfM-ifQD2qNjSnF3Pqa4'; // Replace with an expired/invalid token
+
+  const accessToken = USE_HARDCODED_TOKEN
+    ? HARDCODED_TOKEN_FOR_TESTING
+    : getToken(store.getState() as RootState);
   if (accessToken) {
     headers['authorization'] = `Bearer ${accessToken}`;
   }
@@ -109,11 +126,91 @@ function getClient(): Client {
   return _client;
 }
 
+// Base query for refresh token API calls
+const refreshTokenBaseQuery = fetchBaseQuery({
+  baseUrl: getConfigValue('API_ENDPOINT'),
+  prepareHeaders: (headers, { getState }) => {
+    const accessToken = getToken(getState() as RootState);
+    if (!headers.has('authorization') && accessToken) {
+      headers.set('authorization', `Bearer ${accessToken}`);
+    }
+    return headers;
+  },
+});
+
+// Helper function to check if error is a 401
+function is401Error(error: any): boolean {
+  if (!error) return false;
+
+  // Check if it's a FetchBaseQueryError with status 401
+  if (
+    error.status === 401 ||
+    (error.status === 'PARSING_ERROR' && error.originalStatus === 401)
+  ) {
+    return true;
+  }
+
+  // Check if error message contains 401 or Unauthorized
+  if (
+    error.message &&
+    (error.message.includes('401') || error.message.includes('Unauthorized'))
+  ) {
+    return true;
+  }
+
+  // Check if error data contains status 401
+  if (error.data) {
+    // If error.data is an Error object (thrown by fetcher for HTTP errors), check its message
+    if (error.data instanceof Error) {
+      const errorMessage = error.data.message || '';
+      if (
+        errorMessage.includes('401') ||
+        errorMessage.includes('Unauthorized')
+      ) {
+        return true;
+      }
+    }
+
+    if (typeof error.data === 'object') {
+      // Check for direct status codes
+      if (error.data.status === 401 || error.data.statusCode === 401) {
+        return true;
+      }
+
+      // Check if it's a GenqlError with errors array (GraphQL errors)
+      if (error.data.errors && Array.isArray(error.data.errors)) {
+        const has401Error = error.data.errors.some(
+          (err: any) =>
+            err.extensions?.code === 'UNAUTHENTICATED' ||
+            err.extensions?.status === 401 ||
+            err.extensions?.http?.status === 401 ||
+            err.message?.includes('401') ||
+            err.message?.includes('Unauthorized')
+        );
+        if (has401Error) return true;
+      }
+
+      // Check error.data.message if it exists (for Error objects wrapped in data)
+      if (
+        error.data.message &&
+        (error.data.message.includes('401') ||
+          error.data.message.includes('Unauthorized'))
+      ) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
 export const genqlBaseQuery: BaseQueryFn<
   GenqlBaseQueryArgs,
   unknown,
-  FetchBaseQueryError
-> = async (args) => {
+  FetchBaseQueryError,
+  any,
+  FetchBaseQueryMeta
+> = async (args, api, extraOptions) => {
   try {
     const resolvedUrl = resolveUrl(HASURA_GRAPHQL_ENDPOINT, args.url);
     const effectiveParams =
@@ -140,7 +237,13 @@ export const genqlBaseQuery: BaseQueryFn<
         ? await client.mutation(args.request as any)
         : await client.query(args.request as any);
 
-    return { data };
+    return {
+      data,
+      meta: {
+        request: new Request(url),
+        response: {} as Response,
+      } as FetchBaseQueryMeta,
+    };
   } catch (e: any) {
     // RTK Query expects a FetchBaseQueryError-like shape for errors.
     return {
@@ -148,8 +251,66 @@ export const genqlBaseQuery: BaseQueryFn<
         status: 'GENQL_ERROR' as any,
         data: e,
       },
+      meta: {
+        request: new Request(resolveUrl(HASURA_GRAPHQL_ENDPOINT, args.url)),
+        response: {} as Response,
+      } as FetchBaseQueryMeta,
     };
   }
+};
+
+export const genqlBaseQueryWithReauth: BaseQueryFn<
+  GenqlBaseQueryArgs,
+  unknown,
+  FetchBaseQueryError,
+  any,
+  FetchBaseQueryMeta
+> = async (args, api, extraOptions) => {
+  let result = await genqlBaseQuery(args, api, extraOptions);
+  const state = store.getState() as RootState;
+  const refreshToken = getRefreshToken(state);
+  const accessToken = getToken(state);
+  const isInvite = getIsInvite(state);
+  const workspaceId = getWorkspaceId(state);
+  const isLoggedInOnBehalf = getIsLoggedInOnBehalf(state);
+  const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(state);
+
+  const shouldAttemptRefresh =
+    !isInvite &&
+    is401Error(result.error) &&
+    !['sendOTP', 'verifyOTP'].includes(api.endpoint as string);
+
+  if (shouldAttemptRefresh) {
+    const refreshResult = await refreshTokenBaseQuery(
+      {
+        url: isLoggedInOnBehalf
+          ? 'regenerate/supportToken'
+          : 'regenerate/token',
+        method: 'POST',
+        body: {
+          refreshToken: refreshToken,
+          token: accessToken,
+          workspaceId: isLoggedInOnBehalf
+            ? loggedInOnBehalfWorkspaceId
+            : workspaceId,
+        },
+      } as FetchArgs,
+      api,
+      extraOptions
+    );
+    if (refreshResult.data) {
+      const tokens = refreshResult.data as UserTokens;
+      api.dispatch(onRefreshToken(tokens));
+
+      // Invalidate the cached client to force fresh headers with new token
+      _client = null;
+
+      result = await genqlBaseQuery(args, api, extraOptions);
+    } else {
+      api.dispatch(logOut());
+    }
+  }
+  return result;
 };
 
 const createGraphQLApi = buildCreateApi(
@@ -165,7 +326,7 @@ const createGraphQLApi = buildCreateApi(
 
 export const Api = createGraphQLApi({
   reducerPath: REDUCER_PATH_ZONO_SELLER_GRAPHQL_API,
-  baseQuery: genqlBaseQuery,
+  baseQuery: genqlBaseQueryWithReauth,
   endpoints: () => ({}),
   tagTypes: [],
 });

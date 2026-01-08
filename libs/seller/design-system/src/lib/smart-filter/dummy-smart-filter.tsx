@@ -85,6 +85,7 @@ interface SmartFilterProps {
   baseColor?: string;
   iconSize?: number;
   SiftScreenType?: SiftScreenEnum;
+  showInvoiceDateFilter?: boolean;
 }
 
 export const DummySmartFilter: React.FC<SmartFilterProps> = ({
@@ -101,6 +102,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   iconSize = 24,
   SiftScreenType,
+  showInvoiceDateFilter = false,
 }) => {
   const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -132,6 +134,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     listInputItemOptions,
     treeInputItemOptions,
     listInputItemOptionsWithSearch,
+    showInvoiceDateFilter,
   });
 
   const importSource = [
@@ -1398,14 +1401,48 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   };
 
-  const accordionList = () => {
-    const stringArray = getStringInputItem();
+  const getInvoiceDateFilterItem = () => {
+    // Only show Invoice Date filter if explicitly enabled via props
+    if (!showInvoiceDateFilter) {
+      return null;
+    }
 
+    // Lazily load the component to avoid circular dependencies
+    let InvoiceDateFilterComponent: React.ComponentType<any> | null = null;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const schemesStack = require('@zonofi/commerce-schemes-stack');
+      InvoiceDateFilterComponent = schemesStack.InvoiceDateFilter;
+
+      if (!InvoiceDateFilterComponent) {
+        return null;
+      }
+    } catch (e) {
+      // Component not available, skip
+      return null;
+    }
+
+    return {
+      title: 'Invoice Date',
+      type: 'custom',
+      contents: <InvoiceDateFilterComponent />,
+    };
+  };
+
+  const accordionList = (): any[] => {
+    const stringArray = getStringInputItem();
     const operationArray = getArithmaticInputItem();
     const treeArray = getTreeInputItem();
     const listInputItemWithSearch = getListInputItemWithSearch();
+    const invoiceDateFilterItem = getInvoiceDateFilterItem();
+
+    // Handle Invoice Date tab
+    if (selectedFilterTab === 'Invoice Date') {
+      return invoiceDateFilterItem ? [invoiceDateFilterItem] : [];
+    }
+
     if (selectedFilterTab === 'Others') {
-      return [...stringArray].length > 0 ? [...stringArray] : [];
+      return stringArray.length > 0 ? stringArray : [];
     } else if (
       listInputItemOptions?.includes(selectedFilterTab as ListInputItemOptions)
     ) {
@@ -1454,7 +1491,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           (item) => !_.isNull(item?.contents)
         );
       }
-      return [...listArray].length > 0 ? [...listArray] : [];
+      return listArray.length > 0 ? listArray : [];
     } else if (
       arithmeticInputItemOptions?.includes(
         selectedFilterTab as ArithmeticOperatorInputOptions
@@ -1484,6 +1521,38 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       Object.keys(appliedFilters.listInputItem).length > 0
     );
   }
+
+  // Handle clicks outside the modal
+  React.useEffect(() => {
+    if (!open) return () => {};
+
+    const handleClickOutside = (event: any) => {
+      const target = event.target as HTMLElement;
+
+      // Don't close if clicking on date picker elements
+      if (
+        target.closest('.MuiPickersPopper-root') ||
+        target.closest('.MuiPopper-root') ||
+        target.closest('.MuiDateCalendar-root') ||
+        target.closest('.MuiPickersDay-root') ||
+        target.closest('.MuiPickersCalendarHeader-root') ||
+        target.closest('.filter-popup') ||
+        target.closest('[role="presentation"]')
+      ) {
+        return;
+      }
+
+      // Close the popup
+      if (ref.current) {
+        (ref.current as any).close();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
 
   return (
     <div>
@@ -1523,7 +1592,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
         }
         on={['click']}
         position={['bottom left', 'bottom right']}
-        closeOnDocumentClick
+        closeOnDocumentClick={false}
         arrowStyle={{ color: theme.filter.header }}
         onOpen={() => {
           setOpen && setOpen(true);

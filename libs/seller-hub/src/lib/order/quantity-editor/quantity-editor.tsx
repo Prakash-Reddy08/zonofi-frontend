@@ -1,14 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './quantity-editor.scss';
 import { isUndefined } from 'lodash';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
-import { View, Text, TouchableOpacity } from '../../common';
-import { SVGS } from '../../assets';
+import { TouchableOpacity } from '../../common';
 import { ReactComponent as AddIcon } from '@zonofi/svg-icons/add-plus-icon.svg';
 import { ReactComponent as MinusIcon } from '@zonofi/svg-icons/minus-icon.svg';
-import { ReactComponent as ArrowIconUp } from '@zonofi/svg-icons/arrow_up.svg';
-import { ReactComponent as ArrowIconDown } from '@zonofi/svg-icons/arrow_down.svg';
-import { POLine, UOM } from '@zonofi/zono-money-store';
+import { OrderProduct } from '@zonofi/zono-money-store';
+import { UomSelector } from './uom-selector';
 
 interface QuantityEditorCardProps {
   quantity: number;
@@ -20,13 +18,9 @@ interface QuantityEditorCardProps {
   onRemovePress?: () => void;
   disable?: boolean;
   showRemoveLine?: boolean;
-  baseUOM?: string;
-  additionalUOM?: string;
-  packSize?: number;
-  openUomModal?: () => void;
-  uomList?: UOM[];
-  selectedUom?: string;
   isUnmapped?: boolean;
+  openUomModal?: () => void;
+  product: OrderProduct;
 }
 
 export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
@@ -38,9 +32,8 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   onPlusPress,
   disable,
   openUomModal,
-  selectedUom,
-  uomList = [],
   isUnmapped = false,
+  product,
 }) => {
   return (
     <div className="quantity-editor-card">
@@ -84,22 +77,12 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
               <AddIcon style={{ color: isUnmapped ? '#8C8C8C' : '#FFFFFF' }} />
             </TouchableOpacity>
           </div>
-          {uomList.length > 0 && (
-            <div
-              onClick={() => {
-                if (uomList.length > 1) openUomModal?.();
-              }}
-              className="product-uom-dropdown"
-            >
-              <span className="product-uom-dropdown-content font-regular">
-                {selectedUom}
-              </span>
-              {uomList.length > 1 && (
-                <span className="product-uom-dropdown-icon">
-                  <ArrowIconDown />
-                </span>
-              )}
-            </div>
+          {!isUnmapped && (
+            <UomSelector
+              openUomModal={openUomModal}
+              quantity={quantity}
+              product={product}
+            />
           )}
         </div>
       </div>
