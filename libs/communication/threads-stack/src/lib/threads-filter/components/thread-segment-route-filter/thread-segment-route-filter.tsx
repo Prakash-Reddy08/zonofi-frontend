@@ -51,10 +51,16 @@ const ThreadSegmentRouteFilter: React.FC<ThreadSegmentRouteFilterProps> = ({
                 color="#000"
               />
             </span>
-            <span className="thread-filter-group-container-children-each-node primary-font-semibold">
+            <span
+              className="thread-filter-group-container-children-each-node primary-font-semibold"
+              style={{ fontWeight: 500 }}
+            >
               {nodeName}
             </span>
-            <span className="thread-filter-group-container-children-each-count primary-font-semiBold">
+            <span
+              className="thread-filter-group-container-children-each-count primary-font-semiBold"
+              style={{ fontWeight: 500 }}
+            >
               ({node.count})
             </span>
           </div>

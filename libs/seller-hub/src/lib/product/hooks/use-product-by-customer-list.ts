@@ -88,12 +88,6 @@ export const useProductByCustomerList = (props?: {
     debouncedFunction(searchKey);
   }, [searchKey]);
 
-  useEffect(() => {
-    return () => {
-      dispatch(updateProductLineItems([]));
-    };
-  }, []);
-
   const categoryTree = useMemo(() => {
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
       (category) => category?.categoryCode === '__root_category__'

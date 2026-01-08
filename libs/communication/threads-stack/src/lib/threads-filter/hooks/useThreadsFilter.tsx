@@ -29,6 +29,8 @@ import { DropDownFilter } from '../components/DropDownFilters';
 import { theme } from '@zonofi/common';
 import ThreadSegmentRouteFilter from '../components/thread-segment-route-filter/thread-segment-route-filter';
 import { ZoInputText } from '@zonofi/zo-components';
+import { fontWeight } from '@mui/system';
+import { Divider } from 'react-native-paper';
 
 const tabsData = [
   { label: 'Channel Type', value: '' },
@@ -57,14 +59,20 @@ const tabsData = [
 
 const commonStyles = {
   className: 'threads-filter-tab comms-font-size-regular',
-  style: { ...theme.fontConfig.semiBold, alignItems: 'start' },
+  style: { ...theme.fontConfig.semiBold, fontWeight: 500, alignItems: 'start' },
   sx: {
+    padding: '12px 16px',
+    minHeight: 'auto',
+    color: '#454545',
+
     '&.Mui-selected': {
       color: '#32A7E8',
       alignItems: 'start',
       backgroundColor: '#EBF6FD',
     },
-    '&:hover': {},
+    '&:hover': {
+      backgroundColor: '#EBF6FD',
+    },
   },
 };
 
@@ -772,6 +780,14 @@ export const useThreadsFilter = () => {
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
                 />
+                <Divider
+                  style={{
+                    width: '100%',
+                    backgroundColor: '#d9d9d9',
+                    margin: 'auto',
+                    marginTop: 8,
+                  }}
+                />
                 {searchFilterRoute
                   ? Object.entries(searchFilterRoute)?.map(([key, val]) => (
                       <ThreadSegmentRouteFilter
@@ -818,6 +834,14 @@ export const useThreadsFilter = () => {
                   startAdornment={<img src={SHARED_SVGS?.searchIcon} />}
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
+                />
+                <Divider
+                  style={{
+                    width: '100%',
+                    backgroundColor: '#d9d9d9',
+                    margin: 'auto',
+                    marginTop: 8,
+                  }}
                 />
                 {searchFilterSegment
                   ? Object.entries(searchFilterSegment)?.map(([key, val]) => (
@@ -868,6 +892,14 @@ export const useThreadsFilter = () => {
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
                 />
+                <Divider
+                  style={{
+                    width: '100%',
+                    backgroundColor: '#d9d9d9',
+                    margin: 'auto',
+                    marginTop: 8,
+                  }}
+                />
                 {searchFilterSegment
                   ? Object.entries(searchFilterSegment)?.map(([key, val]) => (
                       <ThreadSegmentRouteFilter
@@ -916,6 +948,14 @@ export const useThreadsFilter = () => {
                   startAdornment={<img src={SHARED_SVGS?.searchIcon} />}
                   onBlur={() => {}}
                   placeholder="Search Channel or Folder"
+                />
+                <Divider
+                  style={{
+                    width: '100%',
+                    backgroundColor: '#d9d9d9',
+                    margin: 'auto',
+                    marginTop: 8,
+                  }}
                 />
                 {searchFilterSegment
                   ? Object.entries(searchFilterSegment)?.map(([key, val]) => (

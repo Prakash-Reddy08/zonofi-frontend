@@ -116,7 +116,7 @@ export const useOrderList = () => {
         ? FIELD_OPS_ROUTES
         : SELLER_WEBAPP_ROUTES;
     const routeToNavigate = customerIdFromParam
-      ? `${order.poFile.id}`
+      ? `${order.poFile.id}?orderId=${order?.id}`
       : `${baseRouteToNavigate.ORDER_DETAILS}/${order.poFile?.id}?orderId=${order?.id}`;
     navigate(routeToNavigate);
   };

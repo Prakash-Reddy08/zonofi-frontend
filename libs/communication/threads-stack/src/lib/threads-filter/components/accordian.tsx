@@ -23,7 +23,7 @@ export const ThreadFilterAccordian: React.FC<ThreadFilterAccordianProps> = ({
           }`}
         /> */}
         <span
-          style={theme.fontConfig.semiBold}
+          style={{ ...theme.fontConfig.semiBold, fontWeight: 500 }}
           className="comms-font-size-regular"
         >
           {title}
@@ -34,7 +34,9 @@ export const ThreadFilterAccordian: React.FC<ThreadFilterAccordianProps> = ({
 
       <Divider
         style={{
-          width: '100%',
+          width: '92%',
+          backgroundColor: '#d9d9d9',
+          margin: 'auto',
         }}
       />
     </div>
