@@ -209,12 +209,6 @@ const transformSchemeRule = (
   const isJsonRulesEngineFormat = schemeRule.any || schemeRule.all;
 
   if (isJsonRulesEngineFormat) {
-    // Parse JSON Rules Engine format: { "any": [...] } or { "all": [...] }
-    const operatorKey = schemeRule.any ? 'any' : 'all';
-    const rules = schemeRule[operatorKey] || [];
-    const headerLogic: TurnoverSchemeRuleLogic =
-      operatorKey === 'all' ? 'ALL' : 'ANY';
-
     // Map fact names to labels
     const factToLabel: Record<string, TurnoverSchemeDetailsDrawerRuleRowLabel> =
       {
@@ -225,58 +219,145 @@ const transformSchemeRule = (
         repeatFrequency: 'Repeat Frequency',
       };
 
-    const rows: TurnoverSchemeDetailsDrawerRuleRow[] = rules.map(
-      (rule: any, ruleIndex: number) => {
-        const label = factToLabel[rule.fact] || rule.fact || 'Unknown';
-        let values: string[] = [];
+    // Helper function to check if an item is a group (has 'any' or 'all' key) or a rule (has 'fact' key)
+    const isGroup = (item: any): boolean => {
+      return item && (item.any || item.all) && !item.fact;
+    };
 
-        // Get values array
-        const ruleValues = Array.isArray(rule.value)
-          ? rule.value
-          : [rule.value];
+    // Helper function to transform a rule to a row
+    const transformRuleToRow = (
+      rule: any,
+      groupId: string,
+      ruleIndex: number
+    ): TurnoverSchemeDetailsDrawerRuleRow => {
+      const label = factToLabel[rule.fact] || rule.fact || 'Unknown';
+      let values: string[] = [];
 
-        if (rule.fact === 'categories') {
-          // Resolve category IDs to names
-          values = ruleValues.map((id: string | number) =>
-            getCategoryName(id, categories)
-          );
-        } else if (rule.fact === 'customerSegmentIds') {
-          // Resolve segment IDs to names
-          values = ruleValues.map((id: string) =>
-            getSegmentName(id, segmentFolders, segmentGroups)
-          );
-        } else if (rule.fact === 'sku' || rule.fact === 'productId') {
-          // Resolve product IDs to names
-          // Note: productId fact contains product IDs, not variant IDs
-          values = ruleValues.map((id: string | number) =>
-            getProductName(id, products)
-          );
-        } else if (rule.fact === 'repeatFrequency') {
-          // Show the repeat frequency value
-          values = [String(rule.value)];
-        } else {
-          values = ruleValues.map(String);
-        }
+      // Get values array
+      const ruleValues = Array.isArray(rule.value) ? rule.value : [rule.value];
+
+      if (rule.fact === 'categories') {
+        // Resolve category IDs to names
+        values = ruleValues.map((id: string | number) =>
+          getCategoryName(id, categories)
+        );
+      } else if (rule.fact === 'customerSegmentIds') {
+        // Resolve segment IDs to names
+        values = ruleValues.map((id: string) =>
+          getSegmentName(id, segmentFolders, segmentGroups)
+        );
+      } else if (rule.fact === 'sku' || rule.fact === 'productId') {
+        // Resolve product IDs to names
+        // Note: productId fact contains product IDs, not variant IDs
+        values = ruleValues.map((id: string | number) =>
+          getProductName(id, products)
+        );
+      } else if (rule.fact === 'repeatFrequency') {
+        // Show the repeat frequency value
+        values = [String(rule.value)];
+      } else {
+        values = ruleValues.map(String);
+      }
+
+      return {
+        id: `${groupId}-rule-${ruleIndex}`,
+        label,
+        values,
+      };
+    };
+
+    // Helper function to process a group structure recursively
+    const processGroup = (
+      groupData: any,
+      groupIndex: number,
+      parentName: string = ''
+    ): TurnoverSchemeDetailsDrawerRuleGroup => {
+      const operatorKey = groupData.any ? 'any' : 'all';
+      const items = groupData[operatorKey] || [];
+      const groupLogic: TurnoverSchemeRuleLogic =
+        operatorKey === 'all' ? 'ALL' : 'ANY';
+
+      // Generate group name based on parent and index
+      const groupName = parentName
+        ? `${parentName}.${groupIndex}`
+        : `Group ${groupIndex}`;
+      const groupId = parentName
+        ? `${parentName}-${groupIndex}`
+        : `group-${groupIndex}`;
+
+      // Check if items are groups or rules
+      const firstItemIsGroup = items.length > 0 && isGroup(items[0]);
+
+      if (firstItemIsGroup) {
+        // This is a container group with nested sub-groups
+        // Process each nested sub-group recursively
+        const subGroups: TurnoverSchemeDetailsDrawerRuleGroup[] = items.map(
+          (nestedGroup: any, nestedIndex: number) =>
+            processGroup(nestedGroup, nestedIndex + 1, groupName)
+        );
 
         return {
-          id: `group-0-rule-${ruleIndex}`,
-          label,
-          values,
+          id: groupId,
+          title: groupName,
+          logic: groupLogic,
+          rows: [], // Groups with sub-groups have empty rows
+          subGroups: subGroups,
+        };
+      } else {
+        // This is a group with direct rules
+        const rows: TurnoverSchemeDetailsDrawerRuleRow[] = items.map(
+          (rule: any, ruleIndex: number) =>
+            transformRuleToRow(rule, groupId, ruleIndex)
+        );
+
+        return {
+          id: groupId,
+          title: groupName,
+          logic: groupLogic,
+          rows,
         };
       }
-    );
-
-    return {
-      headerLogic,
-      groups: [
-        {
-          id: 'group-0',
-          title: 'Group 1',
-          logic: headerLogic,
-          rows,
-        },
-      ],
     };
+
+    // Parse JSON Rules Engine format: { "any": [...] } or { "all": [...] }
+    const operatorKey = schemeRule.any ? 'any' : 'all';
+    const items = schemeRule[operatorKey] || [];
+    const headerLogic: TurnoverSchemeRuleLogic =
+      operatorKey === 'all' ? 'ALL' : 'ANY';
+
+    // Check if items are groups or rules
+    const firstItemIsGroup = items.length > 0 && isGroup(items[0]);
+
+    if (firstItemIsGroup) {
+      // Multiple groups structure: { "any": [{ "all": [...] }, { "any": [...] }] }
+      const groups: TurnoverSchemeDetailsDrawerRuleGroup[] = items.map(
+        (groupItem: any, groupIndex: number) =>
+          processGroup(groupItem, groupIndex + 1, '')
+      );
+
+      return {
+        headerLogic,
+        groups,
+      };
+    } else {
+      // Single group structure: { "any": [rule1, rule2] } or { "all": [rule1, rule2] }
+      const rows: TurnoverSchemeDetailsDrawerRuleRow[] = items.map(
+        (rule: any, ruleIndex: number) =>
+          transformRuleToRow(rule, 'group-0', ruleIndex)
+      );
+
+      return {
+        headerLogic,
+        groups: [
+          {
+            id: 'group-0',
+            title: 'Group 1',
+            logic: headerLogic,
+            rows,
+          },
+        ],
+      };
+    }
   }
 
   // Legacy format with ruleGroups (for backward compatibility)
@@ -435,30 +516,58 @@ export const useTurnoverSchemeDetailsDrawer = (
     Array<{ productId?: number; id?: number; name?: string; sku?: string }>
   >([]);
 
+  // Helper function to check if an item is a group (has 'any' or 'all' key) or a rule (has 'fact' key)
+  const isGroupItem = (item: any): boolean => {
+    return item && (item.any || item.all) && !item.fact;
+  };
+
+  // Helper function to recursively extract rules from nested structure
+  const extractRulesRecursively = (data: any): any[] => {
+    if (!data) return [];
+
+    // Check if data is in JSON Rules Engine format
+    if (data.any || data.all) {
+      const operatorKey = data.any ? 'any' : 'all';
+      const items = data[operatorKey] || [];
+      const rules: any[] = [];
+
+      items.forEach((item: any) => {
+        if (isGroupItem(item)) {
+          // This is a nested group, recurse into it
+          const nestedRules = extractRulesRecursively(item);
+          rules.push(...nestedRules);
+        } else {
+          // This is a rule
+          rules.push(item);
+        }
+      });
+
+      return rules;
+    }
+
+    return [];
+  };
+
   // Extract product IDs from scheme rule (now stores productId instead of sku/variantId)
   const extractProductIds = (schemeRule: any): number[] => {
-    console.log('schemeRule ==================> imt', schemeRule);
     if (!schemeRule) return [];
 
     const productIds: number[] = [];
+    const rules = extractRulesRecursively(schemeRule);
 
-    // Check if data is in JSON Rules Engine format
-    if (schemeRule.any || schemeRule.all) {
-      const operatorKey = schemeRule.any ? 'any' : 'all';
-      const rules = schemeRule[operatorKey] || [];
+    rules.forEach((rule: any) => {
+      // Support both 'sku' (old format with variant IDs) and 'productId' (new format with product IDs)
+      if (rule.fact === 'productId' || rule.fact === 'sku') {
+        const values = Array.isArray(rule.value) ? rule.value : [rule.value];
+        values.forEach((id: string | number) => {
+          const numId = Number(id);
+          if (!isNaN(numId)) productIds.push(numId);
+        });
+      }
+    });
 
-      rules.forEach((rule: any) => {
-        // Support both 'sku' (old format with variant IDs) and 'productId' (new format with product IDs)
-        if (rule.fact === 'productId' || rule.fact === 'sku') {
-          const values = Array.isArray(rule.value) ? rule.value : [rule.value];
-          values.forEach((id: string | number) => {
-            const numId = Number(id);
-            if (!isNaN(numId)) productIds.push(numId);
-          });
-        }
-      });
-    } else if (schemeRule.ruleGroups) {
-      // Legacy format
+    // Legacy format support
+    if (schemeRule.ruleGroups) {
       schemeRule.ruleGroups.forEach((group: any) => {
         group.rules?.forEach((rule: any) => {
           if (rule.productVariantIds && Array.isArray(rule.productVariantIds)) {
@@ -479,23 +588,20 @@ export const useTurnoverSchemeDetailsDrawer = (
     if (!schemeRule) return [];
 
     const categoryIds: number[] = [];
+    const rules = extractRulesRecursively(schemeRule);
 
-    // Check if data is in JSON Rules Engine format
-    if (schemeRule.any || schemeRule.all) {
-      const operatorKey = schemeRule.any ? 'any' : 'all';
-      const rules = schemeRule[operatorKey] || [];
+    rules.forEach((rule: any) => {
+      if (rule.fact === 'categories') {
+        const values = Array.isArray(rule.value) ? rule.value : [rule.value];
+        values.forEach((id: string | number) => {
+          const numId = Number(id);
+          if (!isNaN(numId)) categoryIds.push(numId);
+        });
+      }
+    });
 
-      rules.forEach((rule: any) => {
-        if (rule.fact === 'categories') {
-          const values = Array.isArray(rule.value) ? rule.value : [rule.value];
-          values.forEach((id: string | number) => {
-            const numId = Number(id);
-            if (!isNaN(numId)) categoryIds.push(numId);
-          });
-        }
-      });
-    } else if (schemeRule.ruleGroups) {
-      // Legacy format
+    // Legacy format support
+    if (schemeRule.ruleGroups) {
       schemeRule.ruleGroups.forEach((group: any) => {
         group.rules?.forEach((rule: any) => {
           if (rule.categoryIds && Array.isArray(rule.categoryIds)) {
@@ -516,22 +622,19 @@ export const useTurnoverSchemeDetailsDrawer = (
     if (!schemeRule) return [];
 
     const segmentIds: string[] = [];
+    const rules = extractRulesRecursively(schemeRule);
 
-    // Check if data is in JSON Rules Engine format
-    if (schemeRule.any || schemeRule.all) {
-      const operatorKey = schemeRule.any ? 'any' : 'all';
-      const rules = schemeRule[operatorKey] || [];
+    rules.forEach((rule: any) => {
+      if (rule.fact === 'customerSegmentIds') {
+        const values = Array.isArray(rule.value) ? rule.value : [rule.value];
+        values.forEach((id: string | number) => {
+          segmentIds.push(String(id));
+        });
+      }
+    });
 
-      rules.forEach((rule: any) => {
-        if (rule.fact === 'customerSegmentIds') {
-          const values = Array.isArray(rule.value) ? rule.value : [rule.value];
-          values.forEach((id: string | number) => {
-            segmentIds.push(String(id));
-          });
-        }
-      });
-    } else if (schemeRule.ruleGroups) {
-      // Legacy format
+    // Legacy format support
+    if (schemeRule.ruleGroups) {
       schemeRule.ruleGroups.forEach((group: any) => {
         group.rules?.forEach((rule: any) => {
           if (rule.segmentIds && Array.isArray(rule.segmentIds)) {

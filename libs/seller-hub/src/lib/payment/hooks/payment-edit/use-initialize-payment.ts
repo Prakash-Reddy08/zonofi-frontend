@@ -65,6 +65,9 @@ export const useInitializePaymentData = ({
         }
         initialData[field.key] = value;
       });
+      if (paymentData?.tempId) {
+        initialData.tempId = paymentData.tempId;
+      }
       setPaymentDetails(initialData);
 
       const modeField = paymentData.paymentDetails.find(

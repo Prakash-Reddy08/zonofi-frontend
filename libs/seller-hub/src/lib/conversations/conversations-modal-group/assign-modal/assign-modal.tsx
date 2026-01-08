@@ -76,7 +76,7 @@ export const AssignModal: React.FC<AssignModalProps> = ({
       teamMemberData.map(({ id, name, mobile, userType, teamMemberRole }) => ({
         title: name,
         icon: <Avatar id={id} title={name} />,
-        description: `+${mobile} ${mobile} • ${
+        description: `+${mobile} • ${
           userType === null
             ? 'Team Owner'
             : userType === 'M'

@@ -124,6 +124,7 @@ export interface CustomHeaderProps {
     treeInputItemOptions?: TreeInputItemOptions[];
     listInputItemOptionsWithSearch?: ListInputItemOptionsWithSearch[];
     sales?: boolean;
+    showInvoiceDateFilter?: boolean;
   };
   columnsFilter?: {
     columns: any[];
@@ -496,6 +497,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     baseColor={hovered ? '#EBF6FD' : iconViewColor}
                     iconSize={iconSize}
                     SiftScreenType={SiftScreenType}
+                    showInvoiceDateFilter={filter.showInvoiceDateFilter}
                   />
                 ) : (
                   <DummySmartFilter
@@ -513,6 +515,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     // baseColor={hovered ? '#EBF6FD' : iconViewColor}
                     iconSize={iconSize}
                     SiftScreenType={SiftScreenType}
+                    showInvoiceDateFilter={filter.showInvoiceDateFilter}
                   />
                 )}
               </View>

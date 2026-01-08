@@ -862,17 +862,20 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               }}
               className="pn-header__left__text comms-font-size-regular"
             >
-              {member?.name
-                ? `${member.name}${
-                    member.self
-                      ? loggedInUser === 'distributor'
-                        ? ' (You)'
-                        : userType === 'seller' && loggedInUser === 'principal'
+              <span className="membername">
+                {member?.name
+                  ? `${member.name}${
+                      member.self
+                        ? loggedInUser === 'distributor'
                           ? ' (You)'
-                          : ''
-                      : ''
-                  }`
-                : '-'}
+                          : userType === 'seller' &&
+                              loggedInUser === 'principal'
+                            ? ' (You)'
+                            : ''
+                        : ''
+                    }`
+                  : '-'}
+              </span>
               <MemberChip memberType={memberType} />
             </div>
             <div

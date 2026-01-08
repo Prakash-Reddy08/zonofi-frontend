@@ -114,6 +114,7 @@ export interface CustomHeaderProps {
     stringInputItemOptions?: StringInputItemOptions[];
     treeInputItemOptions?: TreeInputItemOptions[];
     sales?: boolean;
+    showInvoiceDateFilter?: boolean;
   };
   columnsFilter?: {
     columns: any[];
