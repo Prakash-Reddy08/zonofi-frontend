@@ -32,7 +32,10 @@ export const createButtonPropsMap = (
   },
   view_invoice: {
     customerId: msgCustomerId,
-    entityId: msgData?.invoiceId || msgData?.id,
+    entityId:
+      Array.isArray(msgData) && msgData?.length > 0
+        ? msgData?.[0]?.invoiceId || msgData?.[0]?.id
+        : msgData?.invoiceId || msgData?.id,
   },
   view_campaign: {
     customerId: msgCustomerId,
