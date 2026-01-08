@@ -10,8 +10,12 @@ export const SelectUOMDrawer: React.FC<{
   currentLine?: POLine;
 }> = ({ open, onClose, onUomChange, currentLine }) => {
   const [currentUOM, setCurrentUOM] = useState<UOM | undefined>(
-    currentLine?.selectedUom
+    currentLine?.baseUom
   );
+
+  const uomList = [currentLine?.baseUom, currentLine?.additionalUom].filter(
+    Boolean
+  ) as UOM[];
 
   return (
     <BottomModal
@@ -28,8 +32,9 @@ export const SelectUOMDrawer: React.FC<{
     >
       <SelectUOMDrawerContent
         onUomChange={setCurrentUOM}
-        uomList={currentLine?.uomList ?? []}
+        uomList={uomList}
         selectedUOM={currentUOM}
+        lineQty={currentLine?.quantity ?? 0}
       />
     </BottomModal>
   );

@@ -123,8 +123,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
         handleUpdate(
           {
             ...lineItem,
-            newQnty:
-              inputState.quantity * (lineItem?.selectedUom?.packSize || 1),
+            newQnty: inputState.quantity,
           },
           OrderProductUpdateType.QUANTITY
         );
@@ -177,9 +176,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
   );
 
   const getDisplayQuantity = (quantity: number) => {
-    const displayQuantity = !isMapped
-      ? 0
-      : quantity / (lineItem.selectedUom?.packSize ?? 1);
+    const displayQuantity = !isMapped ? 0 : quantity;
     return displayQuantity;
   };
 
@@ -290,10 +287,10 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 onRemovePress={() => onRemovePress?.(lineItem)}
                 disable={inputState.quantity <= productMOQ}
                 showRemoveLine={false}
-                openUomModal={() => openUomModal?.(lineItem)}
-                uomList={lineItem.uomList}
-                selectedUom={lineItem.selectedUom?.uom}
                 isUnmapped={!isMapped}
+                openUomModal={() => openUomModal?.(lineItem)}
+                baseUom={lineItem.baseUom}
+                additionalUom={lineItem.additionalUom}
               />
             </div>
           )}

@@ -31,7 +31,6 @@ import {
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
 import { useCustomNavigate } from '../../helper';
-import { isEmpty } from 'lodash';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -80,68 +79,32 @@ export const useOrderDetailsApi = ({
 
   useEffect(() => {
     if (pODetailsApiResponse.isSuccess && pODetailsApiResponse.data) {
-      const incomingPoDetails = pODetailsApiResponse.data;
-
-      setPoDetailsData((prevPoDetails) => {
-        const prevLinesMap = new Map(
-          prevPoDetails?.lines?.map((line) => [
-            line.productVariant.productVariantId,
-            line,
-          ])
-        );
-
-        const updatedLines = incomingPoDetails.lines.map((line) => {
-          const existingLine = prevLinesMap.get(
-            line.productVariant.productVariantId
-          );
-
-          // ✅ If line already exists, keep its uomList & selectedUom
-          if (existingLine) {
-            return {
-              ...line,
-              uomList: existingLine.uomList,
-              selectedUom: existingLine.selectedUom,
-            };
-          }
-
-          // 🆕 New line → calculate uomList & selectedUom
-          const base = line.productVariant.baseUOM;
-          const additional = line.productVariant.additionalUOM;
-
-          const uomList: UOM[] = [];
-
-          if (base && !isEmpty(base)) {
-            uomList.push({ uom: base, type: 'base', packSize: 1 });
-          } else if (additional && !isEmpty(additional)) {
-            uomList.push({
-              uom: 'PCS',
-              type: 'base',
-              packSize: 1,
-            });
-          }
-
-          if (additional && !isEmpty(additional)) {
-            uomList.push({
-              uom: additional,
-              type: 'additional',
-              packSize: line.productVariant.packSize,
-            });
-          }
-
-          return {
-            ...line,
-            uomList,
-            selectedUom: uomList[0],
-          };
-        });
+      const poDetailsResponse = pODetailsApiResponse.data;
+      const updatedLines = poDetailsResponse.lines.map((line) => {
+        const base = line.productVariant.baseUOM;
+        const additional = line.productVariant.additionalUOM;
 
         return {
-          ...incomingPoDetails,
-          lines: updatedLines,
+          ...line,
+          baseUom: { uom: base || 'PCS', type: 'base', packSize: 1 } as UOM,
+          ...(additional
+            ? {
+                additionalUom: {
+                  uom: additional,
+                  type: 'additional',
+                  packSize: line.productVariant.packSize,
+                } as UOM,
+              }
+            : {}),
         };
       });
 
-      const { lines, orderState } = incomingPoDetails;
+      setPoDetailsData({
+        ...poDetailsResponse,
+        lines: updatedLines,
+      } as PoOrderDetailsResponse);
+
+      const { lines, orderState } = poDetailsResponse;
       dispatch(updateOrderStatus(orderState as string));
 
       if (lines?.length > 0) {
@@ -186,7 +149,8 @@ export const useOrderDetailsApi = ({
                 unitPrice: toMinorCurrency(item?.newPrice ?? 0),
               },
         ],
-        orderId: currentOrderId,
+        orderId: item.orderId ? item.orderId.toString() : currentOrderId,
+        poFileId: poDetailsData?.pofileId,
       },
     });
   };

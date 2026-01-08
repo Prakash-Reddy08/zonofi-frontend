@@ -84,7 +84,6 @@ export const OrderDetailsScreenContent: React.FC<
 
   const {
     poDetailsData,
-    setPoDetailsData,
     handleUpdate,
     onRemovePress,
     onCancelOrder,
@@ -92,7 +91,6 @@ export const OrderDetailsScreenContent: React.FC<
     onLineDiscountRemove,
     cancelOrderRes,
     approvePoResponse,
-    onPlaceOrder,
     checkoutApiResponse,
     onApplyDiscount,
     onReplacePress,
@@ -129,7 +127,6 @@ export const OrderDetailsScreenContent: React.FC<
   const onChangeUom = (uom: UOM) => {
     const lineItem = uomModalState.line;
     if (lineItem) {
-      lineItem.selectedUom = uom;
       handleUpdate(
         {
           ...lineItem,
@@ -137,18 +134,6 @@ export const OrderDetailsScreenContent: React.FC<
         },
         OrderProductUpdateType.QUANTITY
       );
-      setPoDetailsData((prevData) => {
-        if (!prevData) return prevData;
-        const updatedLines = prevData.lines.map((line) => {
-          if (
-            line.productVariant.productVariantId ===
-            lineItem.productVariant.productVariantId
-          )
-            return { ...line, selectedUom: uom };
-          return line;
-        });
-        return { ...prevData, lines: updatedLines };
-      });
     }
     closeUomModal();
   };
