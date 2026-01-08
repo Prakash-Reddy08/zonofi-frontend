@@ -3,7 +3,10 @@ import {
   ProductCardVariant,
   dispatch,
   getExtraDetails,
+  getOrderPricelist,
+  removeOrderPricelist,
   updateExtraDetails,
+  updateProductLineItems,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../layout';
@@ -31,10 +34,7 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
 
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
-  const [selectedPricelist, setSelectedPricelist] = useState<{
-    pricelistId: string;
-    pricelistName: string;
-  }>({ pricelistId: undefined, pricelistName: undefined });
+  const selectedPricelist = useAppSelector(getOrderPricelist);
 
   const customerDetails = useAppSelector(getExtraDetails);
 
@@ -115,6 +115,13 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
         headerProps={{
           title: 'Order Details',
           subtitle: customerDetails?.customerName,
+          leftIcon: {
+            onPress: () => {
+              dispatch(updateProductLineItems([]));
+              dispatch(removeOrderPricelist());
+              navigate(-1);
+            },
+          },
           rightIcons: [
             {
               icon: <NetworkStatus />,
@@ -137,8 +144,6 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
         <OrderDetailsScreenContent
           selectedTab={selectedTab}
           setOrderData={setOrderData}
-          selectedPricelist={selectedPricelist}
-          setSelectedPricelist={setSelectedPricelist}
         />
       </ScreenWrapper>
     </>

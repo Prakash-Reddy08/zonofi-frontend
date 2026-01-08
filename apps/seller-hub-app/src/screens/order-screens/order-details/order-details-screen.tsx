@@ -3,8 +3,12 @@ import {
   PoOrderDetailsResponse,
   ProductCardVariant,
   dispatch,
+  getOrderPricelist,
+  removeOrderPricelist,
   updateExtraDetails,
+  updateOrderPricelist,
   updateProductLineItems,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../layout';
 import { useState } from 'react';
@@ -30,13 +34,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
-  const [selectedPricelist, setSelectedPricelist] = useState<
-    | {
-        pricelistId: string;
-        pricelistName: string;
-      }
-    | undefined
-  >();
+  const selectedPricelist = useAppSelector(getOrderPricelist);
 
   const onAddComponentPress = () => {
     dispatch(
@@ -117,6 +115,7 @@ export const OrderDetailsScreen: React.FC = () => {
           leftIcon: {
             onPress: () => {
               dispatch(updateProductLineItems([]));
+              dispatch(removeOrderPricelist());
               onBack(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
             },
           },
@@ -135,8 +134,6 @@ export const OrderDetailsScreen: React.FC = () => {
         <OrderDetailsScreenContent
           selectedTab={selectedTab}
           setOrderData={setOrderData}
-          selectedPricelist={selectedPricelist}
-          setSelectedPricelist={setSelectedPricelist}
         />
       </ScreenWrapper>
     </>
