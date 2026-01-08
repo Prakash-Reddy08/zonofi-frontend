@@ -1,10 +1,11 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const webpack = require('webpack');
 
 // Nx plugins for webpack.
-module.exports = composePlugins(withNx(), withReact(), (config) => {
-  // Update the webpack config as needed here.
+module.exports = composePlugins(withNx(), withReact(), (config, context) => {
+  const isDevelopment = context.configuration === 'development'; // Update the webpack config as needed here.
   // e.g. `config.plugins.push(new MyPlugin())`
 
   config.resolve.alias = {
@@ -38,6 +39,26 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
       inject: 'body',
       template: 'src/index.html',
       // title: 'ZoSync',
+    })
+  );
+
+  const envObject = Object.keys(process.env)
+    .filter((k) => k !== 'NX_MF_DEV_REMOTES')
+    .reduce((acc, key) => {
+      if (typeof key === 'string') {
+        acc[key] = process.env[key] ?? '';
+      }
+      return acc;
+    }, {});
+
+  config.plugins.push(
+    new webpack.DefinePlugin({
+      __DEV__: isDevelopment,
+      ...Object.keys(envObject).reduce((acc, key) => {
+        acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
+        return acc;
+      }, {}),
+      __RUNTIME_CONFIG__: JSON.stringify(envObject),
     })
   );
 
