@@ -1,17 +1,6 @@
-import {
-  APP_TYPE,
-  OrderDataLine,
-  OrderDataSummary,
-  POLine,
-  PoOrderDetailsResponse,
-  UOM,
-  getAppType,
-  getOrderStatus,
-  getScreenOrientation,
-  useAppSelector,
-} from '@zonofi/zono-money-store';
+import * as zonoMoneyStore from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import {
@@ -41,45 +30,32 @@ import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
-  setOrderData?: (state: PoOrderDetailsResponse) => void;
-  selectedPricelist?: {
-    pricelistId: string;
-    pricelistName: string;
-  };
-  setSelectedPricelist: Dispatch<
-    SetStateAction<
-      | {
-          pricelistId: string;
-          pricelistName: string;
-        }
-      | undefined
-    >
-  >;
+  setOrderData?: (state: zonoMoneyStore.PoOrderDetailsResponse) => void;
 }
 
 export const OrderDetailsScreenContent: React.FC<
   OrderDetailsScreenContentProps
-> = ({
-  selectedTab = 0,
-  setOrderData = () => {},
-  selectedPricelist,
-  setSelectedPricelist,
-}) => {
+> = ({ selectedTab = 0, setOrderData = () => {} }) => {
   const navigate = useNavigate();
   const { orderId } = useParams();
-  const appType = useAppSelector(getAppType);
+  const appType = zonoMoneyStore.useAppSelector(zonoMoneyStore.getAppType);
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
-  const orderStatus = useAppSelector(getOrderStatus);
-  const screenOrientation = useAppSelector(getScreenOrientation);
+  const orderStatus = zonoMoneyStore.useAppSelector(
+    zonoMoneyStore.getOrderStatus
+  );
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [openReplaceProductDrawer, setOpenReplaceProductDrawer] =
     useState<boolean>(false);
   const [openPricelistDrawer, setOpenPriceListDrawer] =
     useState<boolean>(false);
-
+  const selectedPricelist = zonoMoneyStore.useAppSelector(
+    zonoMoneyStore.getOrderPricelist
+  );
   const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
-    setSelectedPricelist({ pricelistId, pricelistName });
+    zonoMoneyStore.dispatch(
+      zonoMoneyStore.updateOrderPricelist({ pricelistId, pricelistName })
+    );
   };
 
   const {
@@ -104,20 +80,21 @@ export const OrderDetailsScreenContent: React.FC<
   });
 
   const [showOrderSummary, setShowOrderSummary] = useState(false);
-  const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
+  const [lineDiscountData, setLineDiscountData] =
+    useState<zonoMoneyStore.OrderDataLine>();
   const [orderLineDiscountData, setOrderLineDiscountData] =
-    useState<OrderDataSummary>();
+    useState<zonoMoneyStore.OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
   const [uomModalState, setUomModalState] = useState<{
     open: boolean;
-    line?: POLine;
+    line?: zonoMoneyStore.POLine;
   }>({
     open: false,
     line: undefined,
   });
 
-  const openUomModal = (line: POLine) => {
+  const openUomModal = (line: zonoMoneyStore.POLine) => {
     setUomModalState({ open: true, line });
   };
 
@@ -125,7 +102,7 @@ export const OrderDetailsScreenContent: React.FC<
     setUomModalState({ open: false, line: undefined });
   };
 
-  const onChangeUom = (uom: UOM) => {
+  const onChangeUom = (uom: zonoMoneyStore.UOM) => {
     const lineItem = uomModalState.line;
     if (lineItem) {
       handleUpdate(
@@ -140,10 +117,12 @@ export const OrderDetailsScreenContent: React.FC<
   };
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
-    poDetailsData as PoOrderDetailsResponse
+    poDetailsData as zonoMoneyStore.PoOrderDetailsResponse
   );
 
-  const getOrderSummaryData = (): OrderDataSummary | undefined => {
+  const getOrderSummaryData = ():
+    | zonoMoneyStore.OrderDataSummary
+    | undefined => {
     if (!poDetailsData) return;
 
     const validLines = poDetailsData.lines.filter(
@@ -158,7 +137,7 @@ export const OrderDetailsScreenContent: React.FC<
       totalWithTax: Number(poDetailsData.totalWithTax),
       discount: Number(poDetailsData.discount),
       lines: validLines.map(
-        (line): OrderDataLine => ({
+        (line): zonoMoneyStore.OrderDataLine => ({
           price: Number(line.unitPrice),
           newQty: Number(line.newQnty),
           quantity: Number(line.quantity),
@@ -370,7 +349,7 @@ export const OrderDetailsScreenContent: React.FC<
                 />
               </>
             )}
-            {appType === APP_TYPE.SELLER_HUB &&
+            {appType === zonoMoneyStore.APP_TYPE.SELLER_HUB &&
               orderStatus === OrderStatusEnum.APPROVED && (
                 <CommonButton
                   text="Upload Invoice"
@@ -396,7 +375,7 @@ export const OrderDetailsScreenContent: React.FC<
         open={showDiscountModal}
         onClose={() => setShowDiscountModal(false)}
         onApply={onApplyDiscount}
-        data={lineDiscountData as OrderDataLine}
+        data={lineDiscountData as zonoMoneyStore.OrderDataLine}
         orderDiscountType={orderDiscountType as OrderDiscountLevel}
         orderSummary={orderLineDiscountData}
         orderLevelDiscount={poDetailsData?.orderDiscount}
@@ -407,7 +386,7 @@ export const OrderDetailsScreenContent: React.FC<
           open: showDiscountModal,
           onClose: () => setShowDiscountModal(false),
           onApply: onApplyDiscount,
-          data: lineDiscountData as OrderDataLine,
+          data: lineDiscountData as zonoMoneyStore.OrderDataLine,
           orderDiscountType: orderDiscountType as OrderDiscountLevel,
           orderSummary: orderLineDiscountData,
           orderLevelDiscount: poDetailsData?.orderDiscount,

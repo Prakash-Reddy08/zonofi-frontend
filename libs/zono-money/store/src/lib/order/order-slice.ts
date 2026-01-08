@@ -4,6 +4,7 @@ import {
   Cart,
   CheckoutNotes,
   CustomerCart,
+  OrderPricelist,
   OrderRootState,
   ShippingAddress,
 } from './order-model';
@@ -15,6 +16,7 @@ interface OrderDataState {
   cart?: Cart;
   shippingAddress?: ShippingAddress;
   checkoutNotes?: CheckoutNotes;
+  orderPricelist?: OrderPricelist;
 }
 
 export const initialOrderDataState: OrderDataState = {
@@ -34,7 +36,12 @@ export const orderDataSlice = createSlice({
     updateCheckoutNotes(state, action: PayloadAction<CheckoutNotes>) {
       state.checkoutNotes = action.payload;
     },
-
+    updateOrderPricelist(state, action: PayloadAction<OrderPricelist>) {
+      state.orderPricelist = action.payload;
+    },
+    removeOrderPricelist(state) {
+      state.orderPricelist = undefined;
+    },
     addItemToCart(
       state,
       action: PayloadAction<{
@@ -165,6 +172,8 @@ export const {
   updateItemInCart,
   clearCartByCustomer,
   addBulkItemsToCart,
+  updateOrderPricelist,
+  removeOrderPricelist,
 } = orderDataSlice.actions;
 
 export const getOrderDataSliceState = (
@@ -184,6 +193,11 @@ export const getShippingAddress = createSelector(
 export const getCheckoutNotes = createSelector(
   getOrderDataSliceState,
   (state) => state.checkoutNotes
+);
+
+export const getOrderPricelist = createSelector(
+  getOrderDataSliceState,
+  (state) => state.orderPricelist
 );
 
 export const getAllCustomersCart = createSelector(
