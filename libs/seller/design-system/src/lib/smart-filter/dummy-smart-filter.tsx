@@ -1524,7 +1524,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
 
   // Handle clicks outside the modal
   React.useEffect(() => {
-    if (!open) return;
+    if (!open) return () => {};
 
     const handleClickOutside = (event: any) => {
       const target = event.target as HTMLElement;
