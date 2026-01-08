@@ -130,6 +130,7 @@ export const OrderDetailsScreen: React.FC = () => {
               }),
         }}
         tabs={renderTabs(tabs)}
+        disableScroll={true}
       >
         <OrderDetailsScreenContent
           selectedTab={selectedTab}
