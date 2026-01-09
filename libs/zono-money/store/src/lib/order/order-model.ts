@@ -144,6 +144,8 @@ export interface OrderProduct {
   packSize: number;
   productVariantId: number;
   assetUrl: string;
+  additionalUOM?: string;
+  baseUOM?: string;
   facetValues: {
     id: number;
     code: string;
@@ -363,6 +365,8 @@ export interface POLine {
   lineDiscount?: LineDiscount;
   newQnty?: number;
   newPrice?: number;
+  baseUom?: UOM;
+  additionalUom?: UOM;
 }
 
 export interface InvoiceLineSummary {
@@ -687,6 +691,7 @@ export interface EditOrderRequest {
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
+    priceListId?: string;
   };
 }
 
@@ -1208,4 +1213,15 @@ export interface CustomerCart {
   tax?: number;
   lines: ActiveOrderLine[];
   doCheckout?: boolean;
+}
+
+export type UOM = {
+  uom: string;
+  type: 'base' | 'additional';
+  packSize: number;
+};
+
+export interface OrderPricelist {
+  pricelistId: string;
+  pricelistName: string;
 }

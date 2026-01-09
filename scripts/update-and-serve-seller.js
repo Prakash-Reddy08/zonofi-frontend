@@ -1,7 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const allRemotes = ['commerce', 'comms', 'super_admin', 'support'];
+const allRemotes = [
+  'commerce',
+  'comms',
+  'super_admin',
+  'support',
+  'turnover-schemes',
+];
 
 const envFiles = {
   qa: 'config/web/.env.seller.zono-digital.qa',
@@ -81,7 +87,7 @@ const envFile = envFiles[env];
 try {
   console.log(`🚀 Serving ${env}...`);
   execSync(
-    `NODE_OPTIONS=\"--max-old-space-size=20000\" npx env-cmd -f ${envFile} nx serve seller-web-app --configuration=development`,
+    `NODE_OPTIONS=\"--max-old-space-size=16384\" npx env-cmd -f ${envFile} nx serve seller-web-app --configuration=development`,
     { stdio: 'inherit' }
   );
 } catch (err) {

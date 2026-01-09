@@ -41,46 +41,62 @@
   }
 
   &-icon-btn {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     display: flex;
-    padding: 0px 4px;
+    padding: 0px;
     justify-content: center;
     align-items: center;
-    border-radius: 3px;
+    border-radius: 4px;
+    background: transparent;
+    border: none;
     transition: background-color 0.3s ease;
 
     &:hover {
       background-color: #ebf6fd;
-
-      &-svg {
-        color: #32a7e8;
-      }
     }
 
     &-svg {
       width: 20px;
       height: 20px;
+      color: #454545;
       transition: color 0.3s ease;
+    }
 
-      &:hover {
-        color: #32a7e8;
-      }
+    &:hover .thread-left-spotlight-icon-btn-svg {
+      color: #32a7e8;
     }
   }
 }
 
 .thread-left-panel-zoey-btn {
-  border-radius: 20px !important;
-  background-color: var(--zoey-ai-primary-color) !important;
-  color: white !important;
-  text-transform: none !important;
+  // border-radius: 20px !important;
+  // background-color: var(--zoey-ai-primary-color) !important;
+  // color: white !important;
+  // text-transform: none !important;
+  background-color: transparent !important;
+  border-radius: 4px;
+  width: 32px;
+  height: 32px;
+  box-shadow: none !important;
+  padding: 0;
+  margin: 0;
+  min-width: 32px;
+
+  &:hover {
+    background-color: #E8F4FA !important;
+  }
 }
 
 .thread-left-panel-zoey-icon {
   margin-right: 2px;
   width: 15px;
   height: 15px;
+}
+
+.thread-left-panel-zoey-icon-new {
+  width: 32px;
+  height: 32px;
 }
 
 .thread-left-panel-zoey-icon path {
@@ -95,7 +111,7 @@
 
 .thread-left-panel-zoey-btn-container {
   display: flex;
-  padding: 10px;
+  padding: 0px;
   padding-left: 0px;
   padding-right: 0px;
 }
@@ -181,6 +197,7 @@
   .wapp-invite-modal-sub-heading-2 {
     color: #4481b4;
   }
+
   .threads-wapp-invite-globe-icon path {
     fill: default;
   }
@@ -231,7 +248,8 @@
   will-change: height;
 
   &:hover {
-    background-color: #f0f0f0; /* Optional: hover background */
+    background-color: #f0f0f0;
+    /* Optional: hover background */
   }
 
   &.selected {
@@ -298,19 +316,25 @@
     }
 
     .text-ellipsis {
-      overflow: hidden; /* Hides overflowed content */
-      white-space: nowrap; /* Prevents text from wrapping to a new line */
-      text-overflow: ellipsis; /* Displays "..." for overflowed text */
+      overflow: hidden;
+      /* Hides overflowed content */
+      white-space: nowrap;
+      /* Prevents text from wrapping to a new line */
+      text-overflow: ellipsis;
+      /* Displays "..." for overflowed text */
       // width: 70%; /* Set the width of the container as needed */
       text-align: left;
     }
 
     .text-ellipsis-two-lines {
-      overflow: hidden; /* Hides overflowed content */
+      overflow: hidden;
+      /* Hides overflowed content */
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      text-overflow: ellipsis; /* Displays "..." for overflowed text */
-      width: 70%; /* Set the width of the container as needed */
+      text-overflow: ellipsis;
+      /* Displays "..." for overflowed text */
+      width: 70%;
+      /* Set the width of the container as needed */
       text-align: left;
     }
 

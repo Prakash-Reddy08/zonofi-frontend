@@ -7,13 +7,14 @@ import {
   PaymentDetailsMap,
   clearSelectedItemsMap,
   clearEditPaymentDetails,
+  clearSelectedItemIds,
 } from '@zonofi/zono-money-store';
 import dayjs from 'dayjs';
 import { isEmpty } from 'lodash';
 import { dispatch } from '@zonofi/zono-money-store';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import { getCurrencySign } from '@zonofi/common/functions/format-amount';
-import { useCustomNavigate } from '@zonofi/seller-hub/helper';
+import { useCustomNavigate } from '../../../helper';
 
 export const useInitializePaymentData = ({
   setPaymentDetails,
@@ -65,6 +66,9 @@ export const useInitializePaymentData = ({
         }
         initialData[field.key] = value;
       });
+      if (paymentData?.tempId) {
+        initialData.tempId = paymentData.tempId;
+      }
       setPaymentDetails(initialData);
 
       const modeField = paymentData.paymentDetails.find(
@@ -78,22 +82,25 @@ export const useInitializePaymentData = ({
       }
     }
 
-    if (
-      isEmpty(selectedInvoiceItems) &&
-      paymentData?.paymentInvoice?.length > 0
-    ) {
-      paymentData.paymentInvoice.forEach((invoice, index) => {
-        dispatch(updateSelectedItemsMap(invoice));
-      });
-    }
-
     if (paymentData?.paymentMedia?.length > 0) {
       setUploadedMedia(paymentData.paymentMedia);
     }
-  }, [paymentData]);
+  }, [paymentData?.paymentDetails, paymentData?.paymentMedia]);
+
+  useEffect(() => {
+    if (
+      paymentData?.paymentInvoice?.length > 0 &&
+      isEmpty(selectedInvoiceItems)
+    ) {
+      paymentData.paymentInvoice.forEach((invoice) => {
+        dispatch(updateSelectedItemsMap(invoice));
+      });
+    }
+  }, [paymentData?.paymentInvoice, selectedInvoiceItems]);
 
   const handleBackState = () => {
     dispatch(clearSelectedItemsMap());
+    dispatch(clearSelectedItemIds());
     dispatch(clearEditPaymentDetails());
     onBack();
   };

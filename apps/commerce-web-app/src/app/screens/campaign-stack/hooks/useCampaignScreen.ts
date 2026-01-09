@@ -6,7 +6,7 @@ import {
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   useGetIsUserPermitted,
   ListInputItemOptions,
@@ -43,6 +43,7 @@ import {
   updateTourProgress,
   CampaignItem,
   StringInputItemOptions,
+  useCreateCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import moment from 'moment';
@@ -54,6 +55,8 @@ export const useCampaingScreen = () => {
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [campaignName, setCampaignName] = useState('');
+  const [campaignDescription, setCampaignDescription] = useState('');
   const {
     userViewPreference,
     updatePreferences,
@@ -63,9 +66,12 @@ export const useCampaingScreen = () => {
   } = useUserViewPreferenceUtils(ScreenNameEnums.CAMPAIGN_LIST);
   const userPermissions = useAppSelector(getUserPermissions);
 
+  const [params] = useSearchParams();
+
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
   );
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
   const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
   const [publishNow, setPublishNow] = useState(false);
@@ -403,6 +409,20 @@ export const useCampaingScreen = () => {
     });
   };
 
+  const createJourneyCampaign = () => {
+    const formData = new FormData();
+    formData.append('name', campaignName);
+    formData.append('description', campaignDescription);
+    //@ts-ignore
+    formData.append('sendNow', false);
+    formData.append('imagePreview', 'CUSTOM');
+    createCampaign({
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      body: formData,
+    });
+  };
+
   const debounceSearch = useCallback(
     debounce((searchKey) => {
       if (activeSearchScreen === 'campaignScreen') {
@@ -484,9 +504,21 @@ export const useCampaingScreen = () => {
     appliedFilters?.stringInputItem,
   ]);
 
-  //   useEffect(() => {
-  //     setPageNo(1);
-  //   }, [appliedSiftFilters]);
+  useEffect(() => {
+    if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
+      const campaignId = createCampaignResponse?.data?.id;
+      setOpenCreateCampaign(true);
+      navigate(`/admin/campaigns?journeyId=${campaignId}&step=Templates`);
+    }
+  }, [createCampaignResponse]);
+
+  useEffect(() => {
+    const step = params?.get('step');
+    const journeyId = params?.get('journeyId');
+    if (step && journeyId) {
+      setOpenCreateCampaign(true);
+    }
+  }, []);
 
   useEffect(() => {
     getPreferences();
@@ -622,5 +654,10 @@ export const useCampaingScreen = () => {
     viewCampaignGraph,
     selectedDraftCampaign,
     setSelectedDraftCampaign,
+    campaignName,
+    setCampaignName,
+    campaignDescription,
+    setCampaignDescription,
+    createJourneyCampaign,
   };
 };

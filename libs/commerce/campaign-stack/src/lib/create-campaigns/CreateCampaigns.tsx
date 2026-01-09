@@ -22,6 +22,7 @@ import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
 import { CampaignProductUploadDrawer } from './views/campaign-products-upload-drawer';
 import _ from 'lodash';
+import { TypebotPreviewDrawer } from './views/typebot-preview-drawer';
 
 interface CreateCampaignProps {
   onClose: () => void;
@@ -128,6 +129,12 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     warningModalTemplate,
     setWarningModalTemplate,
     isCreationPage,
+    isJourneyFlow,
+    botLibraryData,
+    typebotPreviewDrawerOpen,
+    setTypebotPreviewDrawerOpen,
+    journeyId,
+    updateJourneyData,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -211,6 +218,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           })
         );
       }}
+      isJourneyFlow={isJourneyFlow}
     />
   );
 
@@ -220,7 +228,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
       detailsDrawerData?.openProductsDrawer ? (
         renderCampaign()
       ) : detailsDrawerData?.openCustomerUploadDrawer ? null : (
-        <div className="create-campaign">
+        <div
+          className="create-campaign"
+          style={{ ...(currentStep === 'Designer' ? { gap: '0px' } : {}) }}
+        >
           <CampaignHeader
             onClose={() => {
               setWarningModal(true);
@@ -257,8 +268,11 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             isSendCampaignLoading={isSendCampaignLoading}
             setWarningModalTemplate={setWarningModalTemplate}
             isCreationPage={isCreationPage}
+            isJourneyFlow={isJourneyFlow}
+            journeyId={journeyId ?? ''}
+            updateJourneyData={updateJourneyData}
           />
-          {currentStep === 'Template' ? (
+          {currentStep === 'Templates' ? (
             <Templates
               setSelectedTemplate_={setSelectedTemplate}
               selectedTemplate_={selectedTemplate}
@@ -283,13 +297,28 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               setShowTemplateSelectWarning={setShowTemplateSelectWarning}
               handleKeyEnter={handleKeyEnter}
               isNoRecords={isNoRecords}
+              isJourneyFlow={isJourneyFlow}
+              setCurrentStep={setCurrentStep}
+              botLibraryData={botLibraryData}
+              onChange={onChange}
+              campaignData={campaignData}
+              setTypebotPreviewDrawerOpen={setTypebotPreviewDrawerOpen}
+              typebotPreviewDrawerOpen={typebotPreviewDrawerOpen}
+              journeyId={journeyId ?? ''}
+              onClickPublish={async (publishedNow: boolean) => {
+                await onClickPublish(publishedNow);
+              }}
             />
           ) : (
             <>
               <div
                 className="create-campaign-main-conatiner"
                 style={{
-                  ...(currentStep === 'Details' ? { width: '70%' } : {}),
+                  ...(currentStep === 'Designer'
+                    ? { width: '100%' }
+                    : currentStep === 'Details'
+                      ? { width: '70%' }
+                      : {}),
                 }}
               >
                 {renderCampaign()}

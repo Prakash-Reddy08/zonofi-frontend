@@ -41,16 +41,28 @@ export const useUpdateStatus = ({
       conversationId,
       sellerWorkspaceId: workspaceId,
       status,
-    }).then(() => {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Status updated successfully!',
-          responseStatus: 'success',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-    });
+    })
+      .unwrap()
+      .then(() => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Status updated successfully!',
+            responseStatus: 'success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      })
+      .catch((error) => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Failed to update status!',
+            responseStatus: 'Error',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      });
   };
 
   useEffect(() => {

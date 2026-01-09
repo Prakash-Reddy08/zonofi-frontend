@@ -3,7 +3,10 @@ import {
   ProductCardVariant,
   dispatch,
   getExtraDetails,
+  getOrderPricelist,
+  removeOrderPricelist,
   updateExtraDetails,
+  updateProductLineItems,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../layout';
@@ -31,6 +34,7 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
 
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
+  const selectedPricelist = useAppSelector(getOrderPricelist);
 
   const customerDetails = useAppSelector(getExtraDetails);
 
@@ -42,6 +46,7 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
         customerId: orderData?.customerId ?? '',
         variantType: ProductCardVariant.ORDER_ADD,
         poFileId: orderData?.pofileId,
+        priceListId: selectedPricelist?.pricelistId,
       })
     );
     navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderNumId}`);
@@ -105,33 +110,42 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
   );
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Order Details',
-        subtitle: customerDetails?.customerName,
-        rightIcons: [
-          {
-            icon: <NetworkStatus />,
-            allowCustomStyle: true,
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Order Details',
+          subtitle: customerDetails?.customerName,
+          leftIcon: {
+            onPress: () => {
+              dispatch(updateProductLineItems([]));
+              dispatch(removeOrderPricelist());
+              navigate(-1);
+            },
           },
-          ...(orderData?.orderState === 'Approved' ||
-          orderData?.orderState === 'Billed'
-            ? []
-            : [
-                {
-                  icon: <RightAddComponent />,
-                  allowCustomStyle: true,
-                },
-              ]),
-        ],
-      }}
-      tabs={renderTabs(tabs)}
-      disableScroll={true}
-    >
-      <OrderDetailsScreenContent
-        selectedTab={selectedTab}
-        setOrderData={setOrderData}
-      />
-    </ScreenWrapper>
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+            ...(orderData?.orderState === 'Approved' ||
+            orderData?.orderState === 'Billed'
+              ? []
+              : [
+                  {
+                    icon: <RightAddComponent />,
+                    allowCustomStyle: true,
+                  },
+                ]),
+          ],
+        }}
+        tabs={renderTabs(tabs)}
+        disableScroll={true}
+      >
+        <OrderDetailsScreenContent
+          selectedTab={selectedTab}
+          setOrderData={setOrderData}
+        />
+      </ScreenWrapper>
+    </>
   );
 };

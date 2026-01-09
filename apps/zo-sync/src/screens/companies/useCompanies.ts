@@ -195,7 +195,19 @@ export const useCompanies = () => {
 
         const disconnectedCompanies =
           pref?.settings?.disconnectedCompanies ?? [];
-        setCompaniesList(disconnectedCompanies);
+        const closedCompanies = pref?.settings?.closedCompanies || [];
+        const closedCompaniesSet = new Set(
+          closedCompanies.map(
+            (closed: { guid: string; name: string }) =>
+              `${closed.name}-${closed.guid}`
+          )
+        );
+        // Filter out closed companies from disconnected companies list
+        const filteredDisconnectedCompanies = disconnectedCompanies.filter(
+          (company: Company) =>
+            !closedCompaniesSet.has(`${company.name}-${company.guid}`)
+        );
+        setCompaniesList(filteredDisconnectedCompanies);
         setSelectedCompany(null);
 
         setLoading(false);
@@ -204,6 +216,56 @@ export const useCompanies = () => {
         setLoading(false);
         setRefreshing(false);
       }
+    }
+  };
+
+  const closeCompany = async (companyGuid: string, companyName: string) => {
+    try {
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+      const closedCompanies = pref?.settings?.closedCompanies || [];
+
+      // Check if company is already closed
+      const companyIdentifier = `${companyName}-${companyGuid}`;
+      const isAlreadyClosed = closedCompanies.some(
+        (closed: { guid: string; name: string }) =>
+          closed.guid === companyGuid && closed.name === companyName
+      );
+
+      if (!isAlreadyClosed) {
+        // Add to closed companies list
+        const updatedClosedCompanies = [
+          ...closedCompanies,
+          { guid: companyGuid, name: companyName },
+        ];
+
+        // Update preferences
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            closedCompanies: updatedClosedCompanies,
+          },
+        });
+
+        dispatch(
+          updatePreferences({
+            ...pref?.settings,
+            closedCompanies: updatedClosedCompanies,
+          })
+        );
+
+        // Remove from current companies list
+        setCompaniesList((prevList) =>
+          prevList.filter(
+            (company) =>
+              !(company.guid === companyGuid && company.name === companyName)
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Error closing company:', error);
     }
   };
 
@@ -228,5 +290,6 @@ export const useCompanies = () => {
     selectedCompany,
     setSelectedCompany,
     onRefresh,
+    closeCompany,
   };
 };

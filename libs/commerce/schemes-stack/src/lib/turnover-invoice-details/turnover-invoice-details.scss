@@ -94,6 +94,26 @@
         }
       }
 
+      // View Invoice Tooltip styles
+      .view-invoice-tooltip-list {
+        margin: 0;
+        padding: 4px 0 4px 20px;
+        list-style-type: disc;
+        color: #595959;
+        font-size: 13px;
+        line-height: 1.6;
+        min-width: 260px;
+        max-width: 300px;
+
+        li {
+          margin-bottom: 4px;
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+        }
+      }
+
       .edit-icon {
         padding: 8px;
         border-radius: 2px;
@@ -144,6 +164,27 @@
         }
       }
 
+      // Firm name hyperlink styles
+      .summary-card-firm-link {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        color: #32a7e8;
+        text-decoration: underline;
+        font-size: 14px;
+        text-align: left;
+
+        &:hover {
+          color: #1a8fcc;
+        }
+
+        &:focus {
+          outline: 2px solid #32a7e8;
+          outline-offset: 2px;
+        }
+      }
+
       .remap-btn {
         background-color: transparent;
         width: fit-content;
@@ -178,9 +219,26 @@
             }
 
             &-text {
+              display: flex;
+              align-items: baseline;
               color: #262626;
               font-size: 20px;
               line-height: 28px;
+
+              .rupee-symbol {
+                font-size: 20px;
+                font-weight: 700;
+              }
+
+              .amount-main {
+                font-size: 20px;
+                font-weight: 700;
+              }
+
+              .amount-decimal {
+                font-size: 16px;
+                font-weight: 400;
+              }
             }
           }
         }
@@ -196,7 +254,7 @@
         }
 
         &-content {
-          @include flexGap(row, 0px);
+          @include flexGap(row, 8px);
           align-items: center;
           background-color: #eaf8f2;
           height: 80px;
@@ -204,6 +262,24 @@
           font-size: 32px;
           line-height: 40px;
           padding: 8px 12px;
+
+          .contribution-rupee {
+            font-size: 32px;
+            font-weight: 600;
+            color: #262626;
+          }
+
+          .contribution-main {
+            font-size: 32px;
+            font-weight: 600;
+            color: #262626;
+          }
+
+          .contribution-decimal {
+            font-size: 14px;
+            font-weight: 400;
+            color: #262626;
+          }
         }
       }
     }
@@ -212,11 +288,26 @@
   &-table {
     @include flexGap(column, 0px);
     border-radius: 8px;
+    flex: 1;
+    background-color: #fff;
+    &-title {
+      padding: 16px;
+      background-color: #ffffff;
+      border-radius: 8px 8px 0px 0px;
+      border-bottom: 1px solid #eeeff2;
+
+      .table-section-title {
+        font-size: 12px;
+        line-height: 16px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #262626;
+      }
+    }
 
     &-header {
       padding: 0px 16px;
       background-color: #ffffff;
-      border-radius: 8px 8px 0px 0px;
     }
 
     .product {

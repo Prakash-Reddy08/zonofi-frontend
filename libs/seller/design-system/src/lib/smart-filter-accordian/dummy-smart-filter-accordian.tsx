@@ -21,6 +21,7 @@ export const DummySmartFilterAccordian: React.FC<AccordionProps> = ({
   const [expandedId, setExpandedId] = React.useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
   return (
     <div style={{ flexDirection: 'column', height: 'auto' }}>
       <div
@@ -124,6 +125,9 @@ export const DummySmartFilterAccordian: React.FC<AccordionProps> = ({
                   {item.contents}
                 </div>
               </div>
+            )}
+            {item.type === 'custom' && (
+              <div style={{ width: '100%' }}>{item.contents}</div>
             )}
           </>
         ))}

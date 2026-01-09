@@ -98,6 +98,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   const location = useLocation();
 
+  const [params] = useSearchParams();
+  const journeyId = params?.get('journeyId');
+
   const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const flattenSelectedTreeData = (treeData, parentId = null) => {
@@ -264,7 +267,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     }
     console.log(selectedAllCustomers, 'return the parseddd', formData);
 
-    formData.append('id', draftCampaignId || campaignId);
+    formData.append(
+      'id',
+      draftCampaignId ||
+        campaignData?.selectedCampaignId ||
+        journeyId ||
+        campaignId
+    );
 
     await createCampaign({
       workspaceId: workspace.id,
@@ -275,7 +284,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   const getCampaignCustomer = (searchText?: string) => {
     fetchCampaignCustomer({
-      id: draftCampaignId || campaignData?.selectedCampaignId || campaignId,
+      id:
+        draftCampaignId ||
+        campaignData?.selectedCampaignId ||
+        journeyId ||
+        campaignId,
       workspaceId: workspace.id,
       ...(!_.isUndefined(searchText)
         ? {}

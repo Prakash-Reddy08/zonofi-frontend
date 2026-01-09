@@ -67,6 +67,7 @@ interface SmartFilterProps {
   setOpen?: (state: boolean) => void;
   iconSize?: number;
   SiftScreenType?: SiftScreenEnum;
+  showInvoiceDateFilter?: boolean;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -83,6 +84,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   setOpen,
   iconSize = 24,
   SiftScreenType,
+  showInvoiceDateFilter = false,
 }) => {
   const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -416,6 +418,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.turnoverInvoiceStatus:
+            // Don't initialize here - let the hook handle it to support different options per page
+            // This case exists to prevent it from falling back to customerStatus
+            break;
           case ListInputItemOptions.onboardingStatus:
             dispatch(
               addListInputItems({
@@ -440,19 +446,19 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     id: 'ACTIVE',
                     value: 'Active',
                     selected: false,
-                    eitherOr: true,
+                    eitherOr: false,
                   },
                   {
                     id: 'EXPIRED',
                     value: 'Expired',
                     selected: false,
-                    eitherOr: true,
+                    eitherOr: false,
                   },
                   {
-                    id: 'COMING_SOON',
-                    value: 'Coming Soon',
+                    id: 'UPCOMING',
+                    value: 'Upcoming',
                     selected: false,
-                    eitherOr: true,
+                    eitherOr: false,
                   },
                 ],
               })
@@ -1141,15 +1147,56 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     );
   };
 
+  const getInvoiceDateFilterItem = () => {
+    // Only show Invoice Date filter if explicitly enabled via props
+    if (!showInvoiceDateFilter) {
+      return null;
+    }
+
+    // Lazily load the component to avoid circular dependencies
+    let InvoiceDateFilterComponent: React.ComponentType<any> | null = null;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const { InvoiceDateFilter } = require('@zonofi/commerce-schemes-stack');
+      InvoiceDateFilterComponent = InvoiceDateFilter;
+
+      if (!InvoiceDateFilterComponent) {
+        console.warn(
+          'InvoiceDateFilter not found in @zonofi/commerce-schemes-stack'
+        );
+        return null;
+      }
+
+      console.log('InvoiceDateFilter loaded successfully');
+    } catch (e) {
+      // Component not available, skip
+      console.warn('Failed to load InvoiceDateFilter:', e);
+      return null;
+    }
+
+    return {
+      title: 'Invoice Date',
+      type: 'custom',
+      contents: (
+        <View style={{ width: '100%', paddingHorizontal: 0 }}>
+          <InvoiceDateFilterComponent />
+        </View>
+      ),
+    };
+  };
+
   const accordionList = () => {
     const stringArray = getStringInputItem();
     const listArray = getListInputItem()?.filter(
       (item) => !_.isNull(item?.contents)
     );
     const operationArray = getArithmaticInputItem();
-    return [...stringArray, ...listArray, ...operationArray].length > 0
-      ? [...stringArray, ...listArray, ...operationArray]
-      : [];
+    const invoiceDateFilterItem = getInvoiceDateFilterItem();
+    const allItems = [...stringArray, ...listArray, ...operationArray];
+    if (invoiceDateFilterItem) {
+      allItems.push(invoiceDateFilterItem);
+    }
+    return allItems.length > 0 ? allItems : [];
   };
 
   const ref = useRef() as any;

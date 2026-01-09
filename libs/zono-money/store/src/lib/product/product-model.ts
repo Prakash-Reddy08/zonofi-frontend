@@ -42,6 +42,7 @@ export interface ProductsRequestBody {
   groupByProduct?: boolean;
   schemeType?: string[];
   segmentIds?: string[];
+  priceListId?: string;
 }
 
 export interface CategoryFilterItem {
@@ -164,6 +165,7 @@ export interface ProductVariant {
   hsnCode: string;
   upcCode: string;
   baseUom: string;
+  additionalUom?: string;
   warrentyInformation: string;
   condition: string;
   packSize: number;
@@ -381,6 +383,29 @@ export interface ProductDetails {
   itemInCart?: {
     quantity: number;
     orderId: number;
+  };
+  productVariantId: number;
+  promotions: ProductPromotion[] | undefined;
+  facets: Facets[];
+  segments: ProductSegment[];
+}
+
+export interface ProductDetailsV2 {
+  title: string;
+  price: number;
+  tags: ProductVariantCategory[];
+  description: string;
+  details: {
+    ptr: string;
+    margin: string;
+    moq: number;
+  };
+  images: string[];
+  itemInCart?: {
+    quantity: number;
+    orderId?: number;
+    staging?: boolean;
+    inCart?: boolean;
   };
   productVariantId: number;
   promotions: ProductPromotion[] | undefined;

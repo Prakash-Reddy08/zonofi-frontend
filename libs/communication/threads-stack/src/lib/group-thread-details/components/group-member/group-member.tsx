@@ -5,8 +5,9 @@ import { Avatar, loadImageBlob } from '@zonofi/chats-web';
 import { splitPhoneNumber } from '@zonofi/common';
 import { Menu, MenuItem } from '@mui/material';
 import { MemberChip } from '../member-chip';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
-type UserType = 'customer' | 'member' | 'sales' | 'cfa' | 'guest';
+type UserType = 'customer' | 'member' | 'sales' | 'cfa' | 'guest' | 'contact';
 
 interface MenuOption {
   title: string;
@@ -87,7 +88,13 @@ export const GroupMember: React.FC<GroupMemberProps> = ({
   return (
     <div className={`group-member ${noBorder ? 'no-border' : ''}`}>
       <div className="group-member-info">
-        <Avatar size="small" imgUrl={cachedImageUrl} title={name} id={id} />
+        {/* <Avatar size="small" imgUrl={cachedImageUrl} title={name} id={id} /> */}
+        <ZoAvatar
+          title={name}
+          source={cachedImageUrl}
+          shape="round"
+          variant={AvatarSizeVariants.LARGE}
+        />
 
         <div className="group-member-info-details">
           <div className="group-member-info-details-name">
@@ -108,7 +115,7 @@ export const GroupMember: React.FC<GroupMemberProps> = ({
         <img
           src={SHARED_SVGS.DotmenuIcon}
           alt="options-icon"
-          className="group-member-options"
+          className={`group-member-options ${open ? 'active' : ''}`}
           onClick={handleMenuOpen}
         />
       )}
@@ -123,7 +130,7 @@ export const GroupMember: React.FC<GroupMemberProps> = ({
           autoFocusItem: false,
         }}
         PaperProps={{
-          style: { minWidth: 180 },
+          style: { minWidth: 180, marginTop: 4 },
         }}
       >
         {menuOptions.map((option) => (
@@ -139,6 +146,10 @@ export const GroupMember: React.FC<GroupMemberProps> = ({
               gap: '12px',
               padding: '8px 16px',
               color: option.titleColor || 'inherit',
+
+              '&:hover': {
+                backgroundColor: '#EBF6FD',
+              },
             }}
             className="primary-font-regular"
           >

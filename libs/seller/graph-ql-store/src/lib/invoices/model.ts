@@ -1,4 +1,7 @@
-import type { query_rootGenqlSelection } from '../graphql-generated';
+import type {
+  query_rootGenqlSelection,
+  mutation_rootGenqlSelection,
+} from '../graphql-generated';
 export interface TurnoverInvoicesRequest {
   sellerWorkspaceId: string;
   query: query_rootGenqlSelection;
@@ -21,6 +24,7 @@ export interface Turnoverinvoice {
     } | null;
   };
   updated_at: string;
+  validationStatus?: string | null;
 }
 
 export type TurnoverInvoicesResponse = {
@@ -31,3 +35,91 @@ export type TurnoverInvoicesResponse = {
     } | null;
   };
 };
+
+interface BuyerDetails {
+  address: string;
+  gstin: string;
+  name: string;
+}
+
+interface DistributorDetails {
+  address: string;
+  gstin: string;
+  name: string;
+}
+
+export interface TurnoverInvoiceDetailsRecord {
+  id: string;
+  invoice_id: string;
+  buyerdetails: BuyerDetails | null;
+  distributordetails: DistributorDetails | null;
+  company_name: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface TurnoverInvoiceLine {
+  created_at: string; // ISO string
+  discount: number;
+  hsn_code: string | null;
+  id: string;
+  invoice_id: string;
+  unit_price: number;
+  product_name: string;
+  quantity: number;
+  reason: string;
+  sku_code: string;
+  scheme_id: string | null;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  total_amount: number;
+  updated_at: string; // ISO string
+  turnover_scheme: {
+    code: string;
+    name: string;
+  };
+}
+
+export interface TurnoverInvoiceDetail {
+  buyerdetails: BuyerDetails;
+  id: string;
+  invoice_id: string;
+  turnoverinvoice: {
+    approved_rejected_by: string | null;
+    buyername: string;
+    created_at: string; // ISO string
+    customerId: string;
+    id: string;
+    invoice_amount: number;
+    invoice_date: string; // YYYY-MM-DD
+    invoice_number: string;
+    sellername: string;
+    status: 'Pending' | 'Approved' | 'Rejected';
+    submittedby: string;
+    turnoverinvoice_lines: TurnoverInvoiceLine[];
+    invoice_file?: string | null;
+    turnoverinvoice_lines_aggregate: {
+      aggregate: {
+        count: number;
+      };
+    };
+  };
+}
+
+export interface TurnoverInvoiceWrapper {
+  turnoverinvoice_detail: TurnoverInvoiceDetail;
+}
+
+export interface TurnoverInvoicesDetailsResponse {
+  turnoverinvoice: TurnoverInvoiceWrapper[];
+  turnoverinvoice_details?: TurnoverInvoiceDetailsRecord[];
+}
+export interface TurnoverInvoicesDetailsRequest {
+  sellerWorkspaceId: string;
+  query: query_rootGenqlSelection;
+}
+
+export interface UpdateTurnoverInvoiceResponse {}
+export interface UpdateTurnoverInvoiceRequest {
+  query: mutation_rootGenqlSelection;
+  sellerWorkspaceId: string;
+}

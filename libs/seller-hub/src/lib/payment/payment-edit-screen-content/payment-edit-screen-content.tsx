@@ -26,8 +26,6 @@ import { isSaveButtonDisabled } from '../helper';
 import './payment-edit-screen-content.scss';
 
 interface PaymentEditScreenContentProps {
-  showInvoiceModal?: boolean;
-  setShowInvoiceModal?: React.Dispatch<React.SetStateAction<boolean>>;
   paymentDetails: PaymentDetailsMap;
   setPaymentDetails: React.Dispatch<React.SetStateAction<PaymentDetailsMap>>;
   paymentState: {
@@ -42,31 +40,27 @@ interface PaymentEditScreenContentProps {
   >;
   uploadedMedia: FileUploadOutput[];
   setUploadedMedia: React.Dispatch<React.SetStateAction<FileUploadOutput[]>>;
+  onSelectInvoices?: () => void;
 }
 export const PaymentEditScreenContent: React.FC<
   PaymentEditScreenContentProps
 > = ({
-  showInvoiceModal = false,
-  setShowInvoiceModal = () => {},
   paymentDetails,
   setPaymentDetails,
   paymentState,
   setPaymentState,
   uploadedMedia,
   setUploadedMedia,
+  onSelectInvoices,
 }) => {
-  const { paymentId } = useParams();
-
+  const { paymentId = '', customerId = '' } = useParams();
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
 
   const {
     onMediaPress,
     uploadMediaAction,
-    setSelectedMedia,
     selectedMedia,
     setMediaModalVisibility,
-    setActionModalState,
-    setImageParseState,
     saveLoader,
     onSavePayment,
     mediaModalVisibility,
@@ -74,6 +68,7 @@ export const PaymentEditScreenContent: React.FC<
     imageParseState,
     mediaAction,
     renderPaymentFields,
+    onThreeDotPress,
   } = usePaymentEditHandlers({
     paymentDetails,
     setPaymentDetails,
@@ -115,21 +110,7 @@ export const PaymentEditScreenContent: React.FC<
               <MediaItemView
                 key={media.lastModified}
                 media={media}
-                onThreeDotPress={(item) => {
-                  setSelectedMedia(item);
-                  setMediaModalVisibility((prev) => ({
-                    ...prev,
-                    isMediaActionsVisible: true,
-                  }));
-                  setActionModalState({
-                    isActionOptionsVisible: true,
-                    isImagePreviewVisible: false,
-                  });
-                  setImageParseState((prev) => ({
-                    ...prev,
-                    shouldParseImage: false,
-                  }));
-                }}
+                onThreeDotPress={onThreeDotPress}
                 className={`upload-payment-media-pick--bg ${
                   selectedMedia?.lastModified === media.lastModified
                     ? 'upload-payment-media-pick--selected'
@@ -172,7 +153,7 @@ export const PaymentEditScreenContent: React.FC<
           />
           <TouchableOpacity
             className="payment-invoice-content"
-            onPress={() => setShowInvoiceModal(true)}
+            onPress={onSelectInvoices}
           >
             <div className="payment-invoice-content--view">
               <img src={SVGS.InvoiceBlack} alt="invoice back icon" />
@@ -193,7 +174,7 @@ export const PaymentEditScreenContent: React.FC<
                   onDeletePress={(item) =>
                     dispatch(updateSelectedItemsMap(item))
                   }
-                  isDisable
+                  // isDisable
                   showShare={false}
                 />
               ))}
@@ -203,7 +184,7 @@ export const PaymentEditScreenContent: React.FC<
       </div>
       <div className="payment-save-button-view">
         <CommonButton
-          text={paymentId ? 'Save' : 'Collect Payment'}
+          text={paymentId || customerId ? 'Save' : 'Upload Payment'}
           onPress={onSavePayment}
           loading={saveLoader}
           spinnerColor={'white'}

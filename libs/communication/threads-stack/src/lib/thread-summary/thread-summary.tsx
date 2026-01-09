@@ -293,6 +293,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
           <div
             style={{
               ...theme.fontConfig.semiBold,
+              fontWeight: 500,
               ...globalStyles.font14,
               color,
             }}
@@ -377,6 +378,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
     <div
       style={{
         overflowY: 'scroll',
+        overflowX: 'hidden',
         marginRight: -3,
         ...globalStyles.displayFlex,
         ...globalStyles.flex1,
@@ -390,6 +392,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
             overflow: 'visible',
             flex: 'none',
             padding: '12px',
+            paddingBottom: 0,
           }}
         >
           <div className="group-info">
@@ -561,16 +564,17 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
       ) : (
         <div
           style={{
-            borderBottom: 'none',
+            // borderBottom: 'none',
             backgroundColor: '#fff',
-            border: '1px solid #d5ae3',
-            borderRadius: 5,
+            border: '1px solid #d9d9d9',
+            borderRadius: 8,
             height: 'auto',
             flexDirection: 'column',
             display: 'flex',
             margin: 12,
             paddingTop: 12,
             paddingBottom: 8,
+            marginBottom: 0,
           }}
         >
           <div>
@@ -787,6 +791,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
         className="thread-summary-container"
         style={{
           minHeight: latestOrdersResponse?.isLoading ? 249 : undefined,
+          marginBottom: 0,
         }}
       >
         <div
@@ -796,7 +801,7 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
             color: '#000',
             ...globalStyles.mL14,
 
-            fontWeight: 600,
+            fontWeight: 500,
           }}
           className="comms-font-size-regular"
         >
@@ -815,61 +820,81 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
               'Do MMM, YYYY'
             )}`}
         </div>
-        <div className="thread-summary-cards">
+        <div
+          className="thread-invoice-hr-line"
+          style={{
+            width: 'auto',
+            backgroundColor: '#d9d9d9',
+            marginTop: 8,
+            marginBottom: 8,
+            height: 1,
+          }}
+        />
+        <div className="thread-summary-cards" style={{ paddingTop: 0 }}>
           {cards?.map?.((x) =>
             renderSummaryCard(x?.heading, x?.value?.toString(), x?.color)
           )}
         </div>
-
-        {latestInvoicesResponse?.isFetching ||
-        latestInvoicesResponse?.isLoading ? (
-          <div className="thread-summary-card-loader">
-            <TailSpin
-              height={40}
-              width={40}
-              color={'#6ABE4D'}
-              strokeWidth={2.6}
-            />
-          </div>
-        ) : (
-          !_.isEmpty(latestInvoices) && (
-            <>
-              <div
-                className="comms-font-size-regular"
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  ...globalStyles.font14,
-                  color: '#000',
-                  ...globalStyles.mL14,
-
-                  fontWeight: 600,
-                }}
-              >
-                Recent Invoices
-              </div>
-              <div className="thread-summary-cards" style={{ paddingTop: 0 }}>
-                {latestInvoices?.map((invoice: Invoice, index) => {
-                  const isShowhr =
-                    latestInvoices?.length - 1 === index ? false : true;
-
-                  return getThreadInvoiceItem(
-                    invoice,
-                    theme,
-                    '100%',
-                    0,
-                    isShowhr,
-                    50,
-                    SelectedTabEnum.DETAILS,
-                    false
-                  );
-                })}
-              </div>
-            </>
-          )
-        )}
       </div>
+      {latestInvoicesResponse?.isFetching ||
+      latestInvoicesResponse?.isLoading ? (
+        <div className="thread-summary-card-loader">
+          <TailSpin
+            height={40}
+            width={40}
+            color={'#6ABE4D'}
+            strokeWidth={2.6}
+          />
+        </div>
+      ) : (
+        !_.isEmpty(latestInvoices) && (
+          <div className="thread-summary-container" style={{ marginBottom: 0 }}>
+            <div
+              className="comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.semiBold,
+                ...globalStyles.font14,
+                color: '#000',
+                ...globalStyles.mL14,
+
+                fontWeight: 500,
+              }}
+            >
+              Recent Invoices
+            </div>
+            <div
+              className="thread-invoice-hr-line"
+              style={{
+                width: 'auto',
+                backgroundColor: '#d9d9d9',
+                marginTop: 8,
+                marginBottom: 8,
+                height: 1,
+              }}
+            />
+            <div className="thread-summary-cards" style={{ paddingTop: 0 }}>
+              {latestInvoices?.map((invoice: Invoice, index) => {
+                const isShowhr =
+                  latestInvoices?.length - 1 === index ? false : true;
+
+                return getThreadInvoiceItem(
+                  invoice,
+                  theme,
+                  '100%',
+                  0,
+                  isShowhr,
+                  48,
+                  SelectedTabEnum.DETAILS,
+                  true
+                );
+              })}
+            </div>
+          </div>
+        )
+      )}
+
       {!_.isEmpty(latestOrders) && (
-        <div className="thread-summary-container">
+        <div className="thread-summary-container" style={{ marginBottom: 0 }}>
           <div
             className="comms-font-size-regular"
             style={{
@@ -878,11 +903,21 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
               color: '#000',
               ...globalStyles.mL14,
 
-              fontWeight: 600,
+              fontWeight: 500,
             }}
           >
             Recent Orders
           </div>
+          <div
+            className="thread-invoice-hr-line"
+            style={{
+              width: 'auto',
+              backgroundColor: '#d9d9d9',
+              marginTop: 8,
+              marginBottom: 8,
+              height: 1,
+            }}
+          />
           {latestOrders.map((order: OrderData, index) => {
             const isShowhr = latestOrders?.length - 1 === index ? false : true;
             return getThreadOrderItem(
@@ -891,9 +926,9 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
               'auto',
               0,
               isShowhr,
-              50,
+              48,
               SelectedTabEnum.DETAILS,
-              false
+              true
             );
           })}
         </div>
@@ -907,12 +942,22 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
               ...globalStyles.font14,
               color: '#000',
               ...globalStyles.mL14,
-
-              fontWeight: 600,
+              marginBottom: 0,
+              fontWeight: 500,
             }}
           >
             Recent Payments
           </div>
+          <div
+            className="thread-invoice-hr-line"
+            style={{
+              width: 'auto',
+              backgroundColor: '#d9d9d9',
+              marginTop: 8,
+              marginBottom: 8,
+              height: 1,
+            }}
+          />
           {latestPayments.map((payment: PaymentList, index) => {
             const isShowhr = latestOrders?.length - 1 === index ? false : true;
             return getThreadPaymentItem(
@@ -921,9 +966,9 @@ export const ThreadSummary: React.FC<ThreadSummaryProps> = ({
               'auto',
               0,
               isShowhr,
-              50,
+              48,
               SelectedTabEnum.DETAILS,
-              false
+              true
             );
           })}
         </div>

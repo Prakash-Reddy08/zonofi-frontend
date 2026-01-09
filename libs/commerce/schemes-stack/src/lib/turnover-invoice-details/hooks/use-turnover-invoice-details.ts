@@ -2,192 +2,95 @@ import {
   getConfigByTableKey,
   InvoiceStatusEnum,
   useAppSelector,
+  getWorkspaceId,
+  getSearchKey,
+  getUserData,
+  useLazyGetWorkspaceDocumentQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
+import {
+  useLazyGetTurnoverInvoicesDetailsQuery,
+  useUpdateTurnoverInvoiceMutation,
+} from '@zonofi/graph-ql-store';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-const mockInvoiceData: InvoiceItem[] = [
-  {
-    rowId: '1',
-    skuCode: 'SKU0012812',
-    productName: 'Fiber Cement Roofs',
-    hsn: '49731030',
-    appliedScheme: 'SUMMER 20',
-    price: 20,
-    qty: 20,
-    discount: 20,
-    totalAmount: 240,
-    parsingStatus: 'Existing Product',
-  },
-  {
-    rowId: '2',
-    skuCode: 'SKU0012812',
-    productName: 'Aerocon Wall Panels',
-    hsn: '79051592',
-    appliedScheme: '-',
-    price: 20,
-    qty: 10,
-    discount: 1,
-    totalAmount: 2000,
-    parsingStatus: 'Failed',
-  },
-  {
-    rowId: '3',
-    skuCode: 'SKU0012812',
-    productName: 'BirlaNu Tough Tile Grout',
-    hsn: '75010138',
-    appliedScheme: 'DIWALI 70',
-    price: 200,
-    qty: 10,
-    discount: 20,
-    totalAmount: 2000,
-    parsingStatus: 'Existing Product',
-  },
-  {
-    rowId: '4',
-    skuCode: 'SKU0012812',
-    productName: 'Water Tank 7000L',
-    hsn: '50145537',
-    appliedScheme: 'CHRISTMAS 90',
-    price: 200,
-    qty: 20,
-    discount: 20,
-    totalAmount: 4000,
-    parsingStatus: 'Existing Product',
-  },
-  {
-    rowId: '5',
-    skuCode: 'SKU0012812',
-    productName: 'BirlaNu Tough Tile Adhesives',
-    hsn: '60099262',
-    appliedScheme: 'PONGAL 25',
-    price: 200,
-    qty: 10,
-    discount: 20,
-    totalAmount: 2000,
-    parsingStatus: 'Existing Product',
-  },
-  {
-    rowId: '6',
-    skuCode: 'SKU0012812',
-    productName: 'uPVC 1inch Pipe',
-    hsn: '81368432',
-    appliedScheme: 'PONGAL 25',
-    price: 200,
-    qty: 40,
-    discount: 20,
-    totalAmount: 8000,
-    parsingStatus: 'Existing Product',
-  },
-  {
-    rowId: '7',
-    skuCode: 'SKU0012812',
-    productName: 'BirlaNu TrueColor Putty',
-    hsn: '75010138',
-    appliedScheme: 'PONGAL 25',
-    price: 200,
-    qty: 10,
-    discount: 20,
-    totalAmount: 2000,
-    parsingStatus: 'Existing Product',
-  },
-  {
-    rowId: '8',
-    skuCode: 'SKU0012812',
-    productName: 'BirlaNu TrueColor Putty',
-    hsn: '75010138',
-    appliedScheme: 'PONGAL 25',
-    price: 200,
-    qty: 10,
-    discount: 20,
-    totalAmount: 2000,
-    parsingStatus: 'Existing Product',
-  },
-  {
-    rowId: '9',
-    skuCode: 'SKU0012812',
-    productName: 'BirlaNu TrueColor Putty',
-    hsn: '75010138',
-    appliedScheme: 'PONGAL 25',
-    price: 200,
-    qty: 10,
-    discount: 20,
-    totalAmount: 2000,
-    parsingStatus: 'Existing Product',
-  },
-  {
-    rowId: '10',
-    skuCode: 'SKU0012812',
-    productName: 'BirlaNu TrueColor Putty',
-    hsn: '75010138',
-    appliedScheme: 'PONGAL 25',
-    price: 200,
-    qty: 10,
-    discount: 20,
-    totalAmount: 2000,
-    parsingStatus: 'Existing Product',
-  },
-];
+type UiInvoiceObj = {
+  name: string;
+  status: InvoiceStatusEnum;
+  submittedBy: string;
+  submittedDate: string;
+  approvedBy?: string;
+  approvedDate?: string;
+  rejectedBy?: string;
+  rejectedDate?: string;
+};
+
+type UiPartyDetails = {
+  name: string;
+  address: string;
+  phone: string;
+  emailId: string;
+  gstNumber: string;
+  invoiceNumber?: string;
+  invoiceDate?: string;
+};
+
+type UiSummary = {
+  totalAmount: string;
+  productsAmount: string;
+  contributedAmount: string;
+};
+
+const toInvoiceStatusEnum = (status?: string | null): InvoiceStatusEnum => {
+  switch (status) {
+    case 'Pending':
+      return InvoiceStatusEnum.PAYMENT_PENDING;
+    case 'Approved':
+      return InvoiceStatusEnum.PAID;
+    case 'Rejected':
+      return InvoiceStatusEnum.CANCELLED;
+    default:
+      return InvoiceStatusEnum.PAYMENT_PENDING;
+  }
+};
+
+const toParsingStatus = (
+  status?: string | null
+): InvoiceItem['parsingStatus'] => {
+  switch (status) {
+    case 'Rejected':
+      return 'Failed';
+    case 'Approved':
+    case 'Pending':
+    default:
+      return 'Existing Product';
+  }
+};
 
 export const useTurnoverInvoiceDetails = () => {
-  const invoiceObjs = [
-    {
-      name: 'SSJ - INV001',
-      status: InvoiceStatusEnum.PAYMENT_PENDING,
-      submittedBy: 'ABC Suppliers',
-      submittedDate: '19/08/25',
-    },
-    {
-      name: 'SSJ - INV001',
-      status: InvoiceStatusEnum.CANCELLED,
-      submittedBy: 'ABC Suppliers',
-      submittedDate: '19/08/25',
-      rejectedBy: 'XYZ Traders',
-      rejectedDate: '19/08/25',
-    },
-    {
-      name: 'SSJ - INV001',
-      status: InvoiceStatusEnum.PAID,
-      submittedBy: 'ABC Suppliers',
-      submittedDate: '19/08/25',
-      approvedBy: 'XYZ Traders',
-      approvedDate: '19/08/25',
-    },
-  ];
-
-  const distributorDetails = {
-    name: 'Structure Tone',
-    address: '152-19, Station Road, Gomti Nagar, Mysuru, Karnataka - 570001',
-    phone: '+91 9876543210',
-    emailId: 'dummymail@check.io',
-    gstNumber: '27ABCDE1234F2Z5',
-    invoiceNumber: 'INV001',
-    invoiceDate: '19/08/25',
-  };
-
-  const buyerDetails = {
-    name: 'SV Enterprises',
-    address: '169E, Temple Street, Powai, Chennai, Tamil Nadu - 600001',
-    phone: '+91 8876543211',
-    emailId: 'dummysellermail@check.io',
-    gstNumber: '27ABCDE1234F2Z5',
-    invoiceDate: '19/08/25',
-  };
-
-  const summary = {
-    totalAmount: '34934',
-    productsAmount: '20000',
-    contributedAmount: '19000',
-  };
-
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
+  const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
+    useLazyGetTurnoverInvoicesDetailsQuery();
+  const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
+    useUpdateTurnoverInvoiceMutation();
+  const [getWorkspaceDocumentAPI, getWorkspaceDocumentAPIResponse] =
+    useLazyGetWorkspaceDocumentQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
 
-  const [invoicedItems, setInvoicedItems] =
-    useState<InvoiceItem[]>(mockInvoiceData);
+  const searchText = useAppSelector(getSearchKey);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const invoiceId = location?.pathname?.split('/')?.at(-1) || '';
+
+  const [invoicedItems, setInvoicedItems] = useState<InvoiceItem[]>([]);
   const [localItems, setLocalItems] = useState<
     Record<string, Partial<InvoiceItem>>
   >({});
+  const [rejectReason, setRejectReason] = useState<string>('');
 
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
@@ -196,9 +99,116 @@ export const useTurnoverInvoiceDetails = () => {
     endRecord: number;
     totalRecords: number;
     lastPage: number;
-  }>({ startRecord: 1, endRecord: 10, totalRecords: 100, lastPage: 5 });
+  }>({ startRecord: 0, endRecord: 0, totalRecords: 0, lastPage: 0 });
 
   const rejectPopupOpen = Boolean(popupAnchor);
+
+  // Helper function to build the invoice details query
+  const buildInvoiceDetailsQuery = useCallback(() => {
+    return {
+      turnoverinvoice: {
+        turnoverinvoice_detail: {
+          buyerdetails: true,
+          id: true,
+          invoice_id: true,
+          turnoverinvoice: {
+            approved_rejected_by: true,
+            buyername: true,
+            created_at: true,
+            customerId: true,
+            id: true,
+            invoice_amount: true,
+            invoice_date: true,
+            invoice_number: true,
+            sellername: true,
+            status: true,
+            submittedby: true,
+            invoice_file: true,
+            turnoverinvoice_lines: {
+              created_at: true,
+              discount: true,
+              hsn_code: true,
+              id: true,
+              invoice_id: true,
+              unit_price: true,
+              product_name: true,
+              quantity: true,
+              reason: true,
+              sku_code: true,
+              scheme_id: true,
+              status: true,
+              total_amount: true,
+              updated_at: true,
+              turnover_scheme: {
+                code: true,
+                name: true,
+              },
+              __args: {
+                where: {
+                  ...(searchText
+                    ? {
+                        product_name: {
+                          _ilike: `%${searchText}%`,
+                        },
+                        sku_code: {
+                          _ilike: `%${searchText}%`,
+                        },
+                      }
+                    : {}),
+                },
+                order_by: [{ created_at: 'desc' as const }],
+                limit: pageSize,
+                offset: (pageNo - 1) * pageSize,
+              },
+            },
+            turnoverinvoice_lines_aggregate: {
+              aggregate: {
+                count: true,
+              },
+            },
+          },
+        },
+        __args: {
+          where: {
+            id: {
+              _eq: invoiceId,
+            },
+          },
+        },
+      },
+      turnoverinvoice_details: {
+        id: true,
+        invoice_id: true,
+        buyerdetails: true,
+        distributordetails: true,
+        company_name: true,
+        created_at: true,
+        updated_at: true,
+        __args: {
+          where: {
+            invoice_id: {
+              _eq: invoiceId,
+            },
+          },
+          limit: 1,
+        },
+      },
+    };
+  }, [invoiceId, searchText, pageNo, pageSize]);
+
+  // Helper function to refetch invoice details
+  const refetchInvoiceDetails = useCallback(() => {
+    if (!workspaceId || !invoiceId) return;
+    getTurnoverInvoicesDetails({
+      sellerWorkspaceId: workspaceId,
+      query: buildInvoiceDetailsQuery(),
+    });
+  }, [
+    workspaceId,
+    invoiceId,
+    getTurnoverInvoicesDetails,
+    buildInvoiceDetailsQuery,
+  ]);
 
   const openRejectPopup = (event: React.MouseEvent<HTMLElement>) => {
     setPopupAnchor(event.currentTarget);
@@ -206,7 +216,101 @@ export const useTurnoverInvoiceDetails = () => {
 
   const closeRejectPopup = () => {
     setPopupAnchor(null);
+    setRejectReason('');
   };
+
+  const handleApprove = useCallback(async () => {
+    if (!invoiceId || !workspaceId || !userData?.id) {
+      console.error('Missing required data for approval');
+      return;
+    }
+
+    try {
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          update_turnoverinvoice_by_pk: {
+            __args: {
+              pk_columns: {
+                id: invoiceId,
+              },
+              _set: {
+                status: 'Approved',
+                approved_rejected_by: userData.id,
+              },
+            },
+            id: true,
+            status: true,
+            approved_rejected_by: true,
+          },
+        },
+      }).unwrap();
+
+      // Refetch invoice details to get updated data
+      refetchInvoiceDetails();
+    } catch (error) {
+      console.error('Error approving invoice:', error);
+    }
+  }, [
+    invoiceId,
+    workspaceId,
+    userData?.id,
+    updateTurnoverInvoice,
+    refetchInvoiceDetails,
+  ]);
+
+  const handleReject = useCallback(async () => {
+    if (!invoiceId || !workspaceId || !userData?.id) {
+      console.error('Missing required data for rejection');
+      return;
+    }
+
+    if (!rejectReason.trim()) {
+      // You might want to show an error message here
+      console.error('Reject reason is required');
+      return;
+    }
+
+    try {
+      await updateTurnoverInvoice({
+        sellerWorkspaceId: workspaceId,
+        query: {
+          update_turnoverinvoice_by_pk: {
+            __args: {
+              pk_columns: {
+                id: invoiceId,
+              },
+              _set: {
+                status: 'Rejected',
+                approved_rejected_by: userData.id,
+                reason: rejectReason.trim(),
+              },
+            },
+            id: true,
+            status: true,
+            approved_rejected_by: true,
+            reason: true,
+          },
+        },
+      }).unwrap();
+
+      // Close the reject popup and clear reason
+      closeRejectPopup();
+
+      // Refetch invoice details to get updated data
+      refetchInvoiceDetails();
+    } catch (error) {
+      console.error('Error rejecting invoice:', error);
+    }
+  }, [
+    invoiceId,
+    workspaceId,
+    userData?.id,
+    rejectReason,
+    updateTurnoverInvoice,
+    refetchInvoiceDetails,
+    closeRejectPopup,
+  ]);
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('turnoverInvoiceDetailsConfig')
@@ -220,6 +324,201 @@ export const useTurnoverInvoiceDetails = () => {
     '',
     () => {}
   );
+
+  useEffect(() => {
+    refetchInvoiceDetails();
+  }, [
+    refetchInvoiceDetails,
+    invoiceId,
+    pageNo,
+    pageSize,
+    searchText,
+    workspaceId,
+  ]);
+
+  const apiDetail =
+    getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice?.[0]
+      ?.turnoverinvoice_detail;
+
+  const apiInvoice = apiDetail?.turnoverinvoice;
+
+  const apiLines = apiInvoice?.turnoverinvoice_lines ?? [];
+
+  // Get turnoverinvoice_details data
+  const turnoverInvoiceDetails =
+    getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice_details?.[0];
+
+  useEffect(() => {
+    // When API updates, replace the base data; keep edits in `localItems` layered on top via `currentInvoicedItems`.
+    const mapped: InvoiceItem[] = apiLines.map((line) => ({
+      id: line?.id,
+      rowId: line?.id ?? '',
+      skuCode: line?.sku_code ?? '',
+      productName: line?.product_name ?? '',
+      hsn: line?.hsn_code ?? '',
+      appliedScheme:
+        line?.turnover_scheme?.name ??
+        line?.turnover_scheme?.code ??
+        (line?.scheme_id ? String(line.scheme_id) : '-') ??
+        '-',
+      price: Number(line?.unit_price ?? 0),
+      qty: Number(line?.quantity ?? 0),
+      discount: Number(line?.discount ?? 0),
+      totalAmount: Number(line?.total_amount ?? 0),
+      parsingStatus: toParsingStatus(line?.status),
+    }));
+
+    setInvoicedItems(mapped);
+    setLocalItems({});
+
+    const totalRecords = Number(
+      apiInvoice?.turnoverinvoice_lines_aggregate?.aggregate?.count ?? 0
+    );
+    const startRecord = mapped.length ? (pageNo - 1) * pageSize + 1 : 0;
+    const endRecord = mapped.length ? startRecord + mapped.length - 1 : 0;
+    const lastPage = pageSize ? Math.ceil(totalRecords / pageSize) : 0;
+
+    setPagination({
+      startRecord,
+      endRecord,
+      totalRecords,
+      lastPage,
+    });
+  }, [apiInvoice, apiLines, pageNo, pageSize]);
+
+  useEffect(() => {
+    if (!apiInvoice?.invoice_file) return;
+    getWorkspaceDocumentAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        request: [
+          {
+            suffix: apiInvoice?.invoice_file,
+            action: 'view',
+            subType: 'turnover_invoices',
+            documentType: 'turnover_schemes',
+            type: 'file',
+          },
+        ],
+      },
+    });
+  }, [apiInvoice]);
+  const invoiceObj: UiInvoiceObj = useMemo(() => {
+    const name =
+      apiInvoice?.invoice_number ||
+      apiInvoice?.id ||
+      (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
+
+    const status = toInvoiceStatusEnum(apiInvoice?.status);
+    const submittedBy = apiInvoice?.submittedby ?? '-';
+    const submittedDate = apiInvoice?.created_at ?? '-';
+
+    const approvedRejectedBy = apiInvoice?.approved_rejected_by ?? undefined;
+    const approvedRejectedDate = apiInvoice?.invoice_date ?? undefined;
+
+    if (apiInvoice?.status === 'Approved') {
+      return {
+        name,
+        status,
+        submittedBy,
+        submittedDate,
+        approvedBy: approvedRejectedBy,
+        approvedDate: approvedRejectedDate,
+      };
+    }
+
+    if (apiInvoice?.status === 'Rejected') {
+      return {
+        name,
+        status,
+        submittedBy,
+        submittedDate,
+        rejectedBy: approvedRejectedBy,
+        rejectedDate: approvedRejectedDate,
+      };
+    }
+
+    return {
+      name,
+      status,
+      submittedBy,
+      submittedDate,
+    };
+  }, [apiInvoice, invoiceId]);
+
+  const distributorDetails: UiPartyDetails = useMemo(() => {
+    const distributorData = turnoverInvoiceDetails?.distributordetails as
+      | {
+          address?: string;
+          gstin?: string;
+          name?: string;
+        }
+      | null
+      | undefined;
+
+    return {
+      name:
+        distributorData?.name ??
+        apiInvoice?.sellername ??
+        turnoverInvoiceDetails?.company_name ??
+        '-',
+      address: distributorData?.address ?? '-',
+      phone: '-', // not available in turnoverinvoice_details
+      emailId: '-', // not available in turnoverinvoice_details
+      gstNumber: distributorData?.gstin ?? '-',
+      invoiceNumber: apiInvoice?.invoice_number ?? '-',
+      invoiceDate: apiInvoice?.invoice_date ?? '-',
+    };
+  }, [apiInvoice, turnoverInvoiceDetails]);
+
+  const buyerDetails: UiPartyDetails = useMemo(() => {
+    // Prefer data from turnoverinvoice_details table, fallback to existing sources
+    const buyerDataFromDetails = turnoverInvoiceDetails?.buyerdetails as
+      | {
+          address?: string;
+          gstin?: string;
+          name?: string;
+        }
+      | null
+      | undefined;
+
+    return {
+      name:
+        buyerDataFromDetails?.name ??
+        apiDetail?.buyerdetails?.name ??
+        apiInvoice?.buyername ??
+        '-',
+      address:
+        buyerDataFromDetails?.address ??
+        apiDetail?.buyerdetails?.address ??
+        '-',
+      phone: '-', // not available in turnoverinvoice_details
+      emailId: '-', // not available in turnoverinvoice_details
+      gstNumber:
+        buyerDataFromDetails?.gstin ?? apiDetail?.buyerdetails?.gstin ?? '-',
+      invoiceDate: apiInvoice?.invoice_date ?? '-',
+    };
+  }, [apiDetail, apiInvoice, turnoverInvoiceDetails]);
+
+  const summary: UiSummary = useMemo(() => {
+    const invoiceAmount = Number(apiInvoice?.invoice_amount ?? 0);
+    const productsAmount = apiLines.reduce(
+      (sum, line) => sum + Number(line?.total_amount ?? 0),
+      0
+    );
+    const contributedAmount = apiLines.reduce(
+      (sum, line) => sum + Number(line?.discount ?? 0),
+      0
+    );
+
+    return {
+      totalAmount: String(invoiceAmount),
+      productsAmount: String(productsAmount),
+      contributedAmount: String(contributedAmount),
+    };
+  }, [apiInvoice, apiLines]);
 
   const currentInvoicedItems = useMemo(() => {
     return invoicedItems?.map((item) => ({
@@ -241,6 +540,13 @@ export const useTurnoverInvoiceDetails = () => {
     []
   );
 
+  const data = {
+    data: getTurnoverInvoicesDetailsResponse?.data?.turnoverinvoice?.[0]
+      ?.turnoverinvoice_detail?.turnoverinvoice,
+    isLoading: getTurnoverInvoicesDetailsResponse?.isLoading,
+    isError: getTurnoverInvoicesDetailsResponse?.isError,
+  };
+
   return {
     buyerDetails,
     closeRejectPopup,
@@ -248,7 +554,7 @@ export const useTurnoverInvoiceDetails = () => {
     currentInvoicedItems,
     distributorDetails,
     invoicedItems,
-    invoiceObj: invoiceObjs[0],
+    invoiceObj,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -260,5 +566,13 @@ export const useTurnoverInvoiceDetails = () => {
     setPagination,
     summary,
     updateItem,
+    data,
+    navigate,
+    handleApprove,
+    handleReject,
+    rejectReason,
+    setRejectReason,
+    isUpdating: updateTurnoverInvoiceResponse.isLoading,
+    getWorkspaceDocumentAPIResponse,
   };
 };

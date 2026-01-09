@@ -1,20 +1,38 @@
 .threads-filter {
+  display: inline-block;
+  position: relative;
+
+  .threads-filter-icon-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: #E8F4FA;
+    }
+  }
 }
 
 .threads-filter-icon-btn {
-  padding: 0;
+  padding: 0px;
 }
 
 .threads-filter-icon {
-  width: 30px;
-  height: 30px;
-  border: 1px solid #fff;
-  background-color: #fff;
-  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  border: 3px solid transparent;
+  background-color: transparent;
+  border-radius: 4px;
 }
 
 .threads-filter-icon-active {
-  border: 1px solid #34a7e8;
+  border: 3px solid #E8F4FA;
   background-color: #34a7e81a;
 }
 
@@ -27,6 +45,7 @@
   border-radius: 8px 8px 0px 0px;
   background: #132c45;
 }
+
 .thread-filter-header-name {
   color: #fff;
   text-align: center;
@@ -41,6 +60,7 @@
 .threads-filter-clear {
   cursor: pointer;
 }
+
 .thread-tabs-and-filters {
   display: flex;
 }
@@ -81,9 +101,11 @@
   display: flex;
   gap: 15px;
 }
+
 .thread-filter-teamMember-dropdown {
   min-height: 300px;
   overflow-y: auto;
+  padding-top: 4px;
 }
 
 .threads-filter-tab {
@@ -105,6 +127,7 @@
   cursor: pointer;
   width: 100%;
 }
+
 .thread-filter-transaction-header {
   padding: 0px 15px;
   color: var(--Text-Black-p-Black, #000);
@@ -115,8 +138,10 @@
   font-size: var(--Typeface-Size-Body, 14px);
   font-style: normal;
   font-weight: 600;
-  line-height: var(--Typeface-Line-Height-14-PX, 20px); /* 142.857% */
+  line-height: var(--Typeface-Line-Height-14-PX, 20px);
+  /* 142.857% */
 }
+
 .thread-clear-filter-container {
   display: flex;
   padding: 8px 16px;
@@ -124,6 +149,7 @@
   align-items: center;
   align-self: stretch;
 }
+
 .thread-clear-filter-container-text {
   display: flex;
   align-items: center;
@@ -139,7 +165,8 @@
   font-size: var(--Typeface-Size-Body, 14px);
   font-style: normal;
   font-weight: 600;
-  line-height: var(--Typeface-Line-Height-14-PX, 20px); /* 142.857% */
+  line-height: var(--Typeface-Line-Height-14-PX, 20px);
+  /* 142.857% */
 }
 
 .threads-filter-apply-btn {
@@ -161,7 +188,8 @@
   font-size: var(--Typeface-Size-Body, 14px);
   font-style: normal;
   font-weight: 600;
-  line-height: var(--Typeface-Line-Height-14-PX, 20px); /* 142.857% */
+  line-height: var(--Typeface-Line-Height-14-PX, 20px);
+  /* 142.857% */
 
   &-loading {
     background-color: #efefef;
@@ -190,9 +218,11 @@
   min-width: 264px;
   max-height: 425px;
 }
+
 .routes-segment {
   padding: 10px 15px;
 }
+
 .tab-label {
   display: flex;
 
@@ -207,17 +237,24 @@
   justify-content: center;
   align-items: center;
   line-height: 16px;
-  width: 16px;
-  height: auto;
+  width: 13px;
+  height: 13px;
+  font-size: 12px;
   gap: 4px;
   color: #fff;
   font-family: 'Seogoe-UI-VF';
   border-radius: var(--Radious-round, 50px);
   background: #dd360c;
 }
+
 .thread-segment-route-filter {
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+
+  .thread-filter-group-container {
+    margin-bottom: 4px;
+    margin-top: 4px;
+  }
 }

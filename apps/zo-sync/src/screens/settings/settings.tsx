@@ -20,11 +20,6 @@ export const Settings: React.FC = () => {
     config,
     isChanged,
     startDate,
-    voucherStartDate,
-    productStartDate,
-    voucherProductStartDate,
-    customerStartDate,
-    voucherCustomerStartDate,
     isCustomerMapped,
     isProductMapped,
     isLedgerMapped,
@@ -34,6 +29,7 @@ export const Settings: React.FC = () => {
     isDivisionMapped,
     isTrialBalanceMapped,
     isOrderInboundMapped,
+    isDispatchInboundMapped,
     handleSubmit,
     onChangeVal,
     handleSelectFolder,
@@ -43,11 +39,9 @@ export const Settings: React.FC = () => {
     handleCheckConfiguration,
     handleGoToWebApp,
     setStartDate,
-    setVoucherStartDate,
-    setProductStartDate,
-    setCustomerStartDate,
-    setVoucherProductStartDate,
-    setVoucherCustomerStartDate,
+    salesOrderDate,
+    setSalesOrderDate,
+    getDataFromPrefAndUpdateStore,
   } = useSettings();
 
   return (
@@ -71,29 +65,20 @@ export const Settings: React.FC = () => {
               {selectedErpType === 'TALLY' ? (
                 <TallyConfiguration
                   config={config}
-                  voucherStartDate={voucherStartDate}
                   startDate={startDate}
-                  voucherCustomerStartDate={voucherCustomerStartDate}
-                  productStartDate={productStartDate}
-                  voucherProductStartDate={voucherProductStartDate}
-                  customerStartDate={customerStartDate}
-                  setProductStartDate={setProductStartDate}
-                  setCustomerStartDate={setCustomerStartDate}
-                  setVoucherProductStartDate={setVoucherProductStartDate}
-                  setVoucherCustomerStartDate={setVoucherCustomerStartDate}
-                  setVoucherStartDate={setVoucherStartDate}
                   setStartDate={setStartDate}
                   onChangeVal={onChangeVal}
                   vouchersAlterId={vouchersAlterId}
                   isChanged={isChanged}
-                  salesOrderDate={startDate}
-                  setSalesOrderDate={setStartDate}
+                  salesOrderDate={salesOrderDate}
+                  setSalesOrderDate={setSalesOrderDate}
                   latestAuditLogDate={config.latestAuditLogDate}
                   productHideAlterId={productHideAlterId}
                   voucherProductHideAlterId={voucherProductHideAlterId}
                   customerHideAlterId={customerHideAlterId}
                   voucherCustomerHideAlterId={voucherCustomerHideAlterId}
                   handleInvoicedFolderChange={handleInvoicedFolderChange}
+                  getDataFromPrefAndUpdateStore={getDataFromPrefAndUpdateStore}
                 />
               ) : (
                 <CustomConfiguration
@@ -103,8 +88,8 @@ export const Settings: React.FC = () => {
                   handleSalesSelectFolder={handleSalesSelectFolder}
                   isSyncing={isSyncing}
                   isChanged={isChanged}
-                  salesOrderDate={startDate}
-                  setSalesOrderDate={setStartDate}
+                  salesOrderDate={salesOrderDate}
+                  setSalesOrderDate={setSalesOrderDate}
                   latestAuditLogDate={config.latestAuditLogDate}
                   handleGoToWebApp={handleGoToWebApp}
                   handleCheckConfiguration={handleCheckConfiguration}
@@ -117,6 +102,7 @@ export const Settings: React.FC = () => {
                   isDivisionMapped={isDivisionMapped}
                   isTrialBalanceMapped={isTrialBalanceMapped}
                   isOrderInboundMapped={isOrderInboundMapped}
+                  isDispatchInboundMapped={isDispatchInboundMapped}
                   unmappedColumns={unmappedColumns}
                   handleInvoicedFolderChangeCustom={
                     handleInvoicedFolderChangeCustom

@@ -12,6 +12,7 @@ import {
   useSchemeRules,
   SchemeRulesState,
   SchemeRuleGroup,
+  MAX_RULES_PER_GROUP,
 } from '../../hooks/use-scheme-rules';
 import { CategorySelector } from '@zonofi/commerce-products-stack';
 import {
@@ -20,6 +21,7 @@ import {
   getWorkspaceId,
   getPrincipalWorkspaceDetails,
   useLazyGetAllGroupsQuery,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomerSegmentSelector } from './customer-segment-selector';
 import { ProductSelector } from './product-selector';
@@ -31,13 +33,14 @@ export interface SchemeRulesSectionRef {
 
 export interface SchemeRulesSectionProps {
   onChange?: () => void;
+  initialData?: any;
 }
 
 export const SchemeRulesSection = forwardRef<
   SchemeRulesSectionRef,
   SchemeRulesSectionProps
 >((props, ref) => {
-  const { onChange } = props;
+  const { onChange, initialData } = props;
   const {
     schemeRulesState,
     addRuleGroup,
@@ -52,7 +55,7 @@ export const SchemeRulesSection = forwardRef<
     addSubGroup,
     deleteSubGroup,
     updateSubGroupOperator,
-    updateSubGroupOperatorBetweenSubGroups,
+    setSchemeRulesState,
   } = useSchemeRules();
 
   // Category fetching
@@ -68,6 +71,13 @@ export const SchemeRulesSection = forwardRef<
   const [getAllGroups, getAllGroupsResponse] = useLazyGetAllGroupsQuery();
   const [segmentFolders, setSegmentFolders] = useState<any[]>([]);
   const [segmentGroups, setSegmentGroups] = useState<any[]>([]);
+  const [routeFolders, setRouteFolders] = useState<any[]>([]);
+  const [routeGroups, setRouteGroups] = useState<any[]>([]);
+  const [lifecycleFolders, setLifecycleFolders] = useState<any[]>([]);
+  const [lifecycleGroups, setLifecycleGroups] = useState<any[]>([]);
+
+  // Products fetching for edit mode (to convert product IDs to variant IDs)
+  const [getProductsList] = useGetProductsListMutation();
 
   useEffect(() => {
     // Fetch categories when component mounts
@@ -78,12 +88,260 @@ export const SchemeRulesSection = forwardRef<
       includeProductCount: true,
     });
 
-    // Fetch customer segments when component mounts
+    // Fetch customer segments, routes, and lifecycle groups when component mounts
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupTypes: ['SEGMENT'],
+      customerGroupTypes: ['SEGMENT', 'ROUTE', 'CUSTOMER_LIFE_CYCLE'],
     });
   }, [workspaceId]);
+
+  // Initialize with initial data when editing
+  useEffect(() => {
+    if (initialData && setSchemeRulesState) {
+      // Check if data is in JSON Rules Engine format (has 'any' or 'all' key)
+      const isJsonRulesEngineFormat = initialData.any || initialData.all;
+
+      let transformedState: SchemeRulesState;
+
+      if (isJsonRulesEngineFormat) {
+        // Parse JSON Rules Engine format: { "any": [...] } or { "all": [...] }
+        // Can be nested: { "any": [{ "any": [...] }, { "all": [...] }] }
+        const operatorKey = initialData.any ? 'any' : 'all';
+        const items = initialData[operatorKey] || [];
+        const betweenGroupsOperator = operatorKey === 'all' ? 'ALL' : 'ANY';
+
+        // Map fact names to rule types
+        const factToRuleType: Record<
+          string,
+          | 'Categories'
+          | 'Product/SKU'
+          | 'Customer Segments'
+          | 'Repeat Frequency'
+        > = {
+          categories: 'Categories',
+          customerSegmentIds: 'Customer Segments',
+          sku: 'Product/SKU',
+          productId: 'Product/SKU', // New format uses productId instead of sku
+          repeatFrequency: 'Repeat Frequency',
+        };
+
+        // Helper function to check if an item is a group (has 'any' or 'all' key) or a rule (has 'fact' key)
+        const isGroup = (item: any): boolean => {
+          return item && (item.any || item.all) && !item.fact;
+        };
+
+        // Helper function to safely convert to number, avoiding NaN
+        const safeNumber = (value: any): number | undefined => {
+          if (value === null || value === undefined || value === '') {
+            return undefined;
+          }
+          const num = Number(value);
+          return isNaN(num) ? undefined : num;
+        };
+
+        // Helper function to transform a rule
+        const transformRule = (rule: any, ruleIndex: number) => {
+          const ruleType = factToRuleType[rule.fact] || 'Categories';
+          const values = Array.isArray(rule.value) ? rule.value : [rule.value];
+
+          return {
+            id: `rule-${ruleIndex}`,
+            ruleType: ruleType,
+            selectedValue: '',
+            selectedCategories:
+              ruleType === 'Categories'
+                ? (values
+                    .map((v: any) => safeNumber(v))
+                    .filter((v: any) => v !== undefined) as number[])
+                : undefined,
+            selectedSegments:
+              ruleType === 'Customer Segments'
+                ? values.filter((v: any) => v !== null && v !== undefined)
+                : undefined,
+            selectedProducts:
+              ruleType === 'Product/SKU'
+                ? (values
+                    .map((v: any) => safeNumber(v))
+                    .filter((v: any) => v !== undefined) as number[])
+                : undefined,
+            repeatFrequency:
+              ruleType === 'Repeat Frequency'
+                ? values[0] || rule.value
+                : undefined,
+            // Store the fact type to know if we need to convert product IDs to variant IDs
+            _factType: rule.fact,
+          };
+        };
+
+        // Helper function to recursively parse a group structure
+        const parseGroupRecursive = (
+          groupData: any,
+          groupIndex: number,
+          parentName: string = '',
+          parentPath: string = ''
+        ): any => {
+          const operatorKey = groupData.any ? 'any' : 'all';
+          const items = groupData[operatorKey] || [];
+          const groupOperator = operatorKey === 'all' ? 'ALL' : 'ANY';
+          const groupName = parentName
+            ? `${parentName}.${groupIndex}`
+            : `Group ${groupIndex}`;
+          const groupPath = parentPath
+            ? `${parentPath}-${groupIndex}`
+            : `group-${groupIndex}`;
+
+          // Check if items are groups or rules
+          const firstItemIsGroup = items.length > 0 && isGroup(items[0]);
+
+          if (firstItemIsGroup) {
+            // This group has sub-groups
+            const subGroups: any[] = [];
+            const subGroupOperators: ('ANY' | 'ALL')[] = [];
+
+            items.forEach((subGroupItem: any, subGroupIndex: number) => {
+              const parsedSubGroup = parseGroupRecursive(
+                subGroupItem,
+                subGroupIndex + 1,
+                groupName,
+                groupPath
+              );
+              subGroups.push(parsedSubGroup);
+
+              // Add operator between sub-groups (except for the last sub-group)
+              if (subGroupIndex < items.length - 1) {
+                subGroupOperators.push(groupOperator);
+              }
+            });
+
+            return {
+              id: groupPath,
+              name: groupName,
+              groupOperator: groupOperator,
+              rules: [], // Groups with sub-groups have empty rules array
+              subGroups: subGroups,
+              subGroupOperators: subGroupOperators,
+            };
+          } else {
+            // This group has direct rules
+            const transformedRules = items.map(
+              (rule: any, ruleIndex: number) => ({
+                ...transformRule(rule, ruleIndex),
+                id: `${groupPath}-rule-${ruleIndex}`,
+              })
+            );
+
+            return {
+              id: groupPath,
+              name: groupName,
+              groupOperator: groupOperator,
+              rules: transformedRules,
+            };
+          }
+        };
+
+        // Check if items are groups or rules
+        const firstItemIsGroup = items.length > 0 && isGroup(items[0]);
+
+        if (firstItemIsGroup) {
+          // Multiple groups structure: { "any": [{ "any": [...] }, { "all": [...] }] }
+          const ruleGroups: any[] = [];
+          const groupOperators: ('ANY' | 'ALL')[] = [];
+
+          items.forEach((groupItem: any, groupIndex: number) => {
+            const parsedGroup = parseGroupRecursive(groupItem, groupIndex + 1);
+            ruleGroups.push(parsedGroup);
+
+            // Add operator between groups (except for the last group)
+            if (groupIndex < items.length - 1) {
+              groupOperators.push(betweenGroupsOperator);
+            }
+          });
+
+          transformedState = {
+            ruleGroups: ruleGroups,
+            groupOperators: groupOperators,
+          };
+        } else {
+          // Single group structure: { "any": [rule1, rule2] } or { "all": [rule1, rule2] }
+          const groupOperator = betweenGroupsOperator;
+          const transformedRules = items.map(
+            (rule: any, ruleIndex: number) => ({
+              ...transformRule(rule, ruleIndex),
+              id: `group-0-rule-${ruleIndex}`,
+            })
+          );
+
+          transformedState = {
+            ruleGroups: [
+              {
+                id: 'group-0',
+                name: 'Group 1',
+                groupOperator: groupOperator,
+                rules: transformedRules,
+              },
+            ],
+            groupOperators: [],
+          };
+        }
+      } else {
+        // Legacy format with ruleGroups (for backward compatibility)
+        transformedState = {
+          ruleGroups:
+            initialData.ruleGroups?.map((group: any, groupIndex: number) => ({
+              id: group.id || `group-${groupIndex}`,
+              name: group.name || `Group ${groupIndex + 1}`,
+              groupOperator: group.groupOperator || 'ALL',
+              rules:
+                group.rules?.map((rule: any, ruleIndex: number) => {
+                  // Determine rule type based on what data is present
+                  let ruleType:
+                    | 'Categories'
+                    | 'Product/SKU'
+                    | 'Customer Segments'
+                    | 'Repeat Frequency' = 'Categories';
+                  if (rule.categoryIds && rule.categoryIds.length > 0) {
+                    ruleType = 'Categories';
+                  } else if (
+                    rule.productVariantIds &&
+                    rule.productVariantIds.length > 0
+                  ) {
+                    ruleType = 'Product/SKU';
+                  } else if (rule.segmentIds && rule.segmentIds.length > 0) {
+                    ruleType = 'Customer Segments';
+                  } else if (rule.repeatFrequency) {
+                    ruleType = 'Repeat Frequency';
+                  } else if (rule.ruleType) {
+                    ruleType = rule.ruleType;
+                  }
+
+                  return {
+                    id: rule.id || `rule-${groupIndex}-${ruleIndex}`,
+                    ruleType: ruleType,
+                    selectedValue: '',
+                    selectedCategories:
+                      rule.categoryIds ||
+                      (ruleType === 'Categories' ? [] : undefined),
+                    selectedSegments:
+                      rule.segmentIds ||
+                      (ruleType === 'Customer Segments' ? [] : undefined),
+                    selectedProducts:
+                      rule.productVariantIds ||
+                      (ruleType === 'Product/SKU' ? [] : undefined),
+                    repeatFrequency:
+                      rule.repeatFrequency ||
+                      (ruleType === 'Repeat Frequency' ? '' : undefined),
+                  };
+                }) || [],
+            })) || [],
+          groupOperators: initialData.groupOperators || [],
+        };
+      }
+
+      setSchemeRulesState(transformedState);
+    }
+  }, [initialData, setSchemeRulesState]);
+
+  // No conversion needed - ProductSelector now stores product IDs directly
 
   useEffect(() => {
     if (listCategoriesAPIResponse?.data?.individualCategories) {
@@ -100,12 +358,31 @@ export const SchemeRulesSection = forwardRef<
 
   useEffect(() => {
     if (getAllGroupsResponse?.isSuccess && getAllGroupsResponse?.data) {
+      // Handle SEGMENT
       const segmentData = getAllGroupsResponse.data.find(
         (x) => x?.groupType === 'SEGMENT'
       );
       if (segmentData) {
         setSegmentFolders(segmentData.folders || []);
         setSegmentGroups(segmentData.rootCustomerGroups || []);
+      }
+
+      // Handle ROUTE
+      const routeData = getAllGroupsResponse.data.find(
+        (x) => x?.groupType === 'ROUTE'
+      );
+      if (routeData) {
+        setRouteFolders(routeData.folders || []);
+        setRouteGroups(routeData.rootCustomerGroups || []);
+      }
+
+      // Handle CUSTOMER_LIFE_CYCLE
+      const lifecycleData = getAllGroupsResponse.data.find(
+        (x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE'
+      );
+      if (lifecycleData) {
+        setLifecycleFolders(lifecycleData.folders || []);
+        setLifecycleGroups(lifecycleData.rootCustomerGroups || []);
       }
     }
   }, [getAllGroupsResponse]);
@@ -115,10 +392,13 @@ export const SchemeRulesSection = forwardRef<
     getRulesState: () => schemeRulesState,
   }));
 
-  // Notify parent when rules state changes
+  // Notify parent when rules state changes - debounced to prevent excessive re-renders
   useEffect(() => {
     if (onChange) {
-      onChange();
+      const timeoutId = setTimeout(() => {
+        onChange();
+      }, 100);
+      return () => clearTimeout(timeoutId);
     }
   }, [schemeRulesState, onChange]);
 
@@ -215,6 +495,26 @@ export const SchemeRulesSection = forwardRef<
                     deleteRuleGroup(group.id);
                   }
                 }}
+                style={{
+                  cursor:
+                    !parentGroupId &&
+                    groupIndex === 0 &&
+                    schemeRulesState.ruleGroups.length === 1
+                      ? 'not-allowed'
+                      : 'pointer',
+                  opacity:
+                    !parentGroupId &&
+                    groupIndex === 0 &&
+                    schemeRulesState.ruleGroups.length === 1
+                      ? 0.5
+                      : 1,
+                  pointerEvents:
+                    !parentGroupId &&
+                    groupIndex === 0 &&
+                    schemeRulesState.ruleGroups.length === 1
+                      ? 'none'
+                      : 'auto',
+                }}
               />
             </div>
           </div>
@@ -260,23 +560,48 @@ export const SchemeRulesSection = forwardRef<
 
                                 <div className="scheme-rule-fields">
                                   <ZoSelect
-                                    customZoContainerStyle={{ width: '50%' }}
+                                    customZoContainerStyle={{
+                                      flex: '0 0 169px',
+                                      minWidth: '169px',
+                                      maxWidth: '169px',
+                                    }}
                                     title=""
                                     value={rule.ruleType}
-                                    options={[
-                                      {
-                                        label: 'Categories',
-                                        value: 'Categories',
-                                      },
-                                      {
-                                        label: 'Product/SKU',
-                                        value: 'Product/SKU',
-                                      },
-                                      {
-                                        label: 'Customer Segments',
-                                        value: 'Customer Segments',
-                                      },
-                                    ]}
+                                    options={(() => {
+                                      // Get all rule types that are already selected in this group (excluding current rule)
+                                      const usedRuleTypes = group.rules
+                                        .filter(
+                                          (r) => r.id !== rule.id && r.ruleType
+                                        )
+                                        .map((r) => r.ruleType);
+
+                                      const allOptions = [
+                                        {
+                                          label: 'Categories',
+                                          value: 'Categories',
+                                        },
+                                        {
+                                          label: 'Product/SKU',
+                                          value: 'Product/SKU',
+                                        },
+                                        {
+                                          label: 'Customer Segments',
+                                          value: 'Customer Segments',
+                                        },
+                                        {
+                                          label: 'Repeat Frequency',
+                                          value: 'Repeat Frequency',
+                                        },
+                                      ];
+
+                                      // Filter out already used rule types (except if it's the current rule's type)
+                                      return allOptions.filter(
+                                        (option) =>
+                                          !usedRuleTypes.includes(
+                                            option.value as any
+                                          ) || option.value === rule.ruleType
+                                      );
+                                    })()}
                                     placeholder="Select Rule Type"
                                     onSelectValue={(selectedValue) => {
                                       updateRule(group.id, rule.id, {
@@ -297,7 +622,7 @@ export const SchemeRulesSection = forwardRef<
                                       });
                                     }}
                                     customInputStyle={{
-                                      width: '169px',
+                                      width: '100%',
                                       height: '36px',
                                       backgroundColor: '#fff',
                                       border: '1px solid #d9d9d9',
@@ -311,12 +636,33 @@ export const SchemeRulesSection = forwardRef<
                                     required={true}
                                   />
 
-                                  {rule.ruleType === 'Categories' ? (
+                                  {rule.ruleType === '' ? (
+                                    <div className="scheme-rule-value-selector">
+                                      <div
+                                        style={{
+                                          flex: 1,
+                                          height: '36px',
+                                          backgroundColor: '#f5f5f5',
+                                          border: '1px solid #d9d9d9',
+                                          borderRadius: '6px',
+                                          padding: '8px 12px',
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          color: '#8c8c8c',
+                                          fontSize: '14px',
+                                          fontFamily: 'Segoe-UI-Regular',
+                                          boxSizing: 'border-box',
+                                        }}
+                                      >
+                                        Select a rule type first
+                                      </div>
+                                    </div>
+                                  ) : rule.ruleType === 'Categories' ? (
                                     <div className="scheme-rule-value-selector">
                                       <CategorySelector
-                                        selectedCategories={
+                                        selectedCategories={(
                                           rule.selectedCategories || []
-                                        }
+                                        ).map((id: any) => String(id))}
                                         onChange={(selectedCategories) => {
                                           updateRule(group.id, rule.id, {
                                             selectedCategories,
@@ -326,6 +672,7 @@ export const SchemeRulesSection = forwardRef<
                                         isLoading={
                                           listCategoriesAPIResponse.isLoading
                                         }
+                                        placeholder="Select category"
                                       />
                                     </div>
                                   ) : rule.ruleType === 'Customer Segments' ? (
@@ -339,8 +686,16 @@ export const SchemeRulesSection = forwardRef<
                                             selectedSegments,
                                           });
                                         }}
-                                        folders={segmentFolders}
-                                        channels={segmentGroups}
+                                        folders={[
+                                          ...segmentFolders,
+                                          ...routeFolders,
+                                          ...lifecycleFolders,
+                                        ]}
+                                        channels={[
+                                          ...segmentGroups,
+                                          ...routeGroups,
+                                          ...lifecycleGroups,
+                                        ]}
                                         isLoading={
                                           getAllGroupsResponse.isLoading
                                         }
@@ -349,13 +704,41 @@ export const SchemeRulesSection = forwardRef<
                                   ) : rule.ruleType === 'Product/SKU' ? (
                                     <div className="scheme-rule-value-selector">
                                       <ProductSelector
-                                        selectedProducts={
+                                        selectedProducts={(
                                           rule.selectedProducts || []
-                                        }
+                                        ).map((id: any) => String(id))}
                                         onChange={(selectedProducts) => {
                                           updateRule(group.id, rule.id, {
                                             selectedProducts,
                                           });
+                                        }}
+                                      />
+                                    </div>
+                                  ) : rule.ruleType === 'Repeat Frequency' ? (
+                                    <div className="scheme-rule-frequency-input">
+                                      <input
+                                        type="number"
+                                        min="1"
+                                        placeholder="Enter frequency value"
+                                        value={rule.repeatFrequency || ''}
+                                        onChange={(e) => {
+                                          updateRule(group.id, rule.id, {
+                                            repeatFrequency: e.target.value,
+                                            selectedValue: e.target.value,
+                                          });
+                                        }}
+                                        className="frequency-number-input primary-font-regular"
+                                        style={{
+                                          flex: 1,
+                                          height: '36px',
+                                          backgroundColor: '#fff',
+                                          border: '1px solid #d9d9d9',
+                                          borderRadius: '6px',
+                                          padding: '8px 12px',
+                                          fontSize: '14px',
+                                          fontFamily: 'Segoe-UI-Regular',
+                                          outline: 'none',
+                                          width: '100%',
                                         }}
                                       />
                                     </div>
@@ -401,6 +784,20 @@ export const SchemeRulesSection = forwardRef<
                                     onClick={() =>
                                       deleteRule(group.id, rule.id)
                                     }
+                                    style={{
+                                      cursor:
+                                        groupIndex === 0 && ruleIndex === 0
+                                          ? 'not-allowed'
+                                          : 'pointer',
+                                      opacity:
+                                        groupIndex === 0 && ruleIndex === 0
+                                          ? 0.5
+                                          : 1,
+                                      pointerEvents:
+                                        groupIndex === 0 && ruleIndex === 0
+                                          ? 'none'
+                                          : 'auto',
+                                    }}
                                   />
                                 </div>
                               </div>
@@ -430,46 +827,6 @@ export const SchemeRulesSection = forwardRef<
                     {subGroupIndex < group.subGroups!.length - 1 && (
                       <div className="scheme-rule-sub-group-divider-container">
                         <div className="scheme-rule-sub-group-divider" />
-                        <div className="scheme-rule-sub-group-operator">
-                          <ZoSelect
-                            title=""
-                            value={
-                              group.subGroupOperators?.[subGroupIndex] || 'ANY'
-                            }
-                            options={[
-                              { label: 'ANY', value: 'ANY' },
-                              { label: 'ALL', value: 'ALL' },
-                            ]}
-                            placeholder=""
-                            onSelectValue={(selectedValue) => {
-                              updateSubGroupOperatorBetweenSubGroups(
-                                group.id,
-                                subGroupIndex,
-                                selectedValue as 'ANY' | 'ALL'
-                              );
-                            }}
-                            selectInputStyle={{
-                              fontSize: '12px',
-                              fontFamily: 'Segoe-UI-SemiBold',
-                              paddingRight: '0px',
-                              border: 'none',
-                            }}
-                            customInputStyle={{
-                              width: 'auto',
-                              minWidth: '60px',
-                              height: '28px',
-                              backgroundColor: '#CEEAF9',
-                              borderRadius: '4px',
-                              fontSize: '12px',
-                              paddingRight: '0px',
-                              paddingLeft: '10px',
-                              border: 'none',
-                              borderColor: 'transparent',
-                            }}
-                            fontSize={12}
-                            required={true}
-                          />
-                        </div>
                       </div>
                     )}
                   </React.Fragment>
@@ -478,18 +835,31 @@ export const SchemeRulesSection = forwardRef<
             )}
 
             <div className="scheme-rule-group-actions">
-              <button
-                className="scheme-rule-action-button"
-                onClick={() => addRule(group.id)}
-              >
-                <img
-                  src={SHARED_SVGS.AddCircle}
-                  width={20}
-                  height={20}
-                  alt=""
-                />
-                <span>Add Rule</span>
-              </button>
+              {/* Hide Add Rule button when group has subgroups or max rules reached */}
+              {!hasSubGroups && (
+                <button
+                  className={`scheme-rule-action-button ${group.rules.length >= MAX_RULES_PER_GROUP ? 'disabled' : ''}`}
+                  onClick={() => addRule(group.id)}
+                  disabled={group.rules.length >= MAX_RULES_PER_GROUP}
+                  title={
+                    group.rules.length >= MAX_RULES_PER_GROUP
+                      ? `Maximum ${MAX_RULES_PER_GROUP} rules allowed per group`
+                      : 'Add Rule'
+                  }
+                >
+                  <img
+                    src={SHARED_SVGS.AddCircle}
+                    width={20}
+                    height={20}
+                    alt=""
+                    style={{
+                      opacity:
+                        group.rules.length >= MAX_RULES_PER_GROUP ? 0.5 : 1,
+                    }}
+                  />
+                  <span>Add Rule</span>
+                </button>
+              )}
               <button
                 className="scheme-rule-action-button"
                 onClick={() => addSubGroup(group.id)}
@@ -571,47 +941,6 @@ export const SchemeRulesSection = forwardRef<
               0,
               groupIndex,
               schemeRulesState.ruleGroups.length
-            )}
-
-            {groupIndex < schemeRulesState.ruleGroups.length - 1 && (
-              <div className="scheme-rule-group-divider-container">
-                <div className="scheme-rule-group-divider" />
-                <div className="scheme-rule-group-operator">
-                  <ZoSelect
-                    title=""
-                    value={schemeRulesState.groupOperators[groupIndex] || 'ANY'}
-                    options={[
-                      { label: 'ANY', value: 'ANY' },
-                      { label: 'ALL', value: 'ALL' },
-                    ]}
-                    placeholder=""
-                    onSelectValue={(selectedValue) => {
-                      updateGroupOperatorBetweenGroups(
-                        groupIndex,
-                        selectedValue as 'ANY' | 'ALL'
-                      );
-                    }}
-                    selectInputStyle={{
-                      fontSize: '12px',
-                      fontFamily: 'Segoe-UI-SemiBold',
-                      paddingRight: '0px',
-                      border: 'none',
-                    }}
-                    customInputStyle={{
-                      width: '108px',
-                      height: '36px',
-                      backgroundColor: '#CEEAF9',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      paddingRight: '0px',
-                      border: 'none',
-                      borderColor: 'transparent',
-                    }}
-                    fontSize={12}
-                    required={true}
-                  />
-                </div>
-              </div>
             )}
           </React.Fragment>
         ))}

@@ -13,8 +13,15 @@ import type {
  * Input type for creating a turnover scheme slab
  */
 export interface TurnoverSchemeSlabInput {
-  value: number;
-  reward: number;
+  value: number; // The slab amount value (sent as-is, no conversion)
+  reward: string; // Reward description text
+}
+
+/**
+ * Hasura nested insert format for turnover scheme slabs
+ */
+export interface TurnoverSchemeSlabsInsert {
+  data: TurnoverSchemeSlabInput[];
 }
 
 /**
@@ -26,10 +33,10 @@ export interface CreateTurnoverSchemeInput {
   description?: string;
   start_date: string; // Format: YYYY-MM-DD
   end_date?: string; // Format: YYYY-MM-DD
-  group_operator?: string;
   workspace_id: string;
-  scheme_rule?: Record<string, any>;
-  slabs: TurnoverSchemeSlabInput[];
+  scheme_rule?: Record<string, any>; // JSON Rules Engine format: { "any": [...] } or { "all": [...] }
+  turnover_scheme_slabs: TurnoverSchemeSlabsInsert; // Hasura nested insert format
+  sort_order?: number;
 }
 
 /**
@@ -42,8 +49,10 @@ export interface UpdateTurnoverSchemeInput {
   description?: string;
   start_date?: string;
   end_date?: string;
-  group_operator?: string;
-  scheme_rule?: Record<string, any>;
+  scheme_rule?: Record<string, any>; // JSON Rules Engine format: { "any": [...] } or { "all": [...] }
+  fileName?: string;
+  turnover_scheme_slabs?: TurnoverSchemeSlabsInsert; // Hasura nested insert format for updating slabs
+  sort_order?: number;
 }
 
 /**
@@ -94,7 +103,7 @@ export interface GetTurnoverSchemeByIdRequest {
 export interface TurnoverSchemeSlab {
   id: string;
   value: number;
-  reward: number;
+  reward: string;
   scheme_id?: string;
 }
 
@@ -108,11 +117,12 @@ export interface TurnoverSchemeData {
   description?: string | null;
   start_date: string;
   end_date?: string | null;
-  group_operator?: string | null;
   workspace_id: string;
   scheme_rule?: Record<string, any> | null;
+  sort_order?: number | null;
   created_at?: string | null;
   updated_at?: string | null;
+  fileName?: string | null;
   turnover_scheme_slabs: TurnoverSchemeSlab[];
 }
 
@@ -161,11 +171,12 @@ export const TURNOVER_SCHEME_FIELDS = {
   description: true,
   start_date: true,
   end_date: true,
-  group_operator: true,
   workspace_id: true,
   scheme_rule: true,
+  sort_order: true,
   created_at: true,
   updated_at: true,
+  fileName: true,
   turnover_scheme_slabs: {
     id: true,
     value: true,

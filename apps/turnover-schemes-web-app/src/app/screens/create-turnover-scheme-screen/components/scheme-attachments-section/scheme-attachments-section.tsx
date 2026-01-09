@@ -8,44 +8,73 @@ import React, {
 import { Button } from '@mui/material';
 import { GetString } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
+import {
+  useAppSelector,
+  getWorkspaceId,
+  useUploadOrgsWorkspaceDocumentsMutation,
+} from '@zonofi/seller-rtk-store';
+import { UploadToS3 } from '@zonofi/common';
 import './scheme-attachments-section.scss';
 
 export interface AttachmentFile {
   id: string;
-  file: File;
+  file?: File;
   name: string;
   type: string;
+  uploaded?: boolean;
+  uploadUrl?: string;
 }
 
 export interface SchemeAttachmentsSectionRef {
   getAttachments: () => AttachmentFile[];
+  uploadAttachments: (entityId: string) => Promise<string[]>; // Returns array of permanent URLs
 }
 
 export interface SchemeAttachmentsSectionProps {
   onChange?: () => void;
+  uploadedFileName?: string;
 }
 
 export const SchemeAttachmentsSection = forwardRef<
   SchemeAttachmentsSectionRef,
   SchemeAttachmentsSectionProps
 >((props, ref) => {
-  const { onChange } = props;
+  const { onChange, uploadedFileName } = props;
   const [attachments, setAttachments] = useState<AttachmentFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [uploadDocument] = useUploadOrgsWorkspaceDocumentsMutation();
 
   const handleUploadClick = () => {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  // Convert File to base64 data URI
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  const handleFileChange = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const files = event.target.files;
     if (files && files.length > 0) {
-      const newAttachments: AttachmentFile[] = Array.from(files).map(
-        (file, index) => ({
-          id: `${Date.now()}-${index}`,
-          file,
-          name: file.name,
-          type: file.type,
+      const newAttachments: AttachmentFile[] = await Promise.all(
+        Array.from(files).map(async (file, index) => {
+          const base64Uri = await fileToBase64(file);
+          return {
+            id: `${Date.now()}-${index}`,
+            file,
+            name: file.name,
+            type: file.type,
+            uploaded: false,
+            uploadUrl: base64Uri,
+          };
         })
       );
       setAttachments((prev) => [...prev, ...newAttachments]);
@@ -68,18 +97,130 @@ export const SchemeAttachmentsSection = forwardRef<
     return SHARED_SVGS.UploadFileIcon;
   };
 
+  // Upload attachments to S3 using presigned URLs
+  const uploadAttachments = async (entityId: string): Promise<string[]> => {
+    // Early return if no attachments to upload
+    if (attachments.length === 0) {
+      return [];
+    }
+
+    const permanentUrls: string[] = [];
+
+    const uploadResults = await Promise.allSettled(
+      attachments.map(async (attachment) => {
+        if (attachment.uploaded || !attachment.uploadUrl) {
+          // If already uploaded, use existing URL
+          if (attachment.uploadUrl && !attachment.uploadUrl.includes('data:')) {
+            permanentUrls.push(attachment.uploadUrl);
+            return {
+              attachment,
+              success: true,
+              permanentUrl: attachment.uploadUrl,
+            };
+          }
+          return { attachment, success: false, error: 'No valid upload URL' };
+        }
+
+        try {
+          // Get presigned URL - this API call associates the document with the entity
+          const response = await uploadDocument({
+            sellerWorkspaceId: workspaceId,
+            body: {
+              documentType: 'turnover_schemes',
+              entityId: entityId,
+              mimeType: attachment.type,
+            },
+          }).unwrap();
+
+          if (response?.presignedUrl?.presignedUrl) {
+            const presignedUrl = response.presignedUrl.presignedUrl;
+
+            // Upload to S3
+            await UploadToS3(presignedUrl, {
+              uri: attachment.uploadUrl,
+              type: attachment.type,
+            });
+
+            // Extract permanent S3 URL from presigned URL (remove query parameters)
+            const urlObject = new URL(presignedUrl);
+            const permanentUrl = urlObject.origin + urlObject.pathname;
+
+            console.log(
+              `✅ Uploaded attachment ${attachment.name} to S3: ${permanentUrl}`
+            );
+            permanentUrls.push(permanentUrl);
+
+            // Mark as uploaded with permanent URL
+            setAttachments((prev) =>
+              prev.map((att) =>
+                att.id === attachment.id
+                  ? { ...att, uploaded: true, uploadUrl: permanentUrl }
+                  : att
+              )
+            );
+
+            return { attachment, success: true, permanentUrl };
+          } else {
+            throw new Error('No presigned URL received from API');
+          }
+        } catch (error) {
+          console.error(
+            `❌ Error uploading attachment ${attachment.name}:`,
+            error
+          );
+          return { attachment, success: false, error };
+        }
+      })
+    );
+
+    // Check if any uploads failed
+    const failures = uploadResults.filter(
+      (result) =>
+        result.status === 'rejected' ||
+        (result.status === 'fulfilled' && !result.value.success)
+    );
+
+    if (failures.length > 0) {
+      const errorMessage = `Failed to upload ${failures.length} attachment(s)`;
+      console.error(errorMessage, failures);
+      throw new Error(errorMessage);
+    }
+
+    console.log(
+      `✅ Successfully uploaded ${uploadResults.length} attachment(s) for scheme ${entityId}`
+    );
+    return permanentUrls;
+  };
+
   // Expose data via ref
   useImperativeHandle(ref, () => ({
     getAttachments: () => attachments,
+    uploadAttachments,
   }));
 
-  // Notify parent when attachments state changes
+  // Notify parent when attachments state changes - debounced to prevent excessive re-renders
   useEffect(() => {
     if (onChange) {
-      onChange();
+      const timeoutId = setTimeout(() => {
+        onChange();
+      }, 100);
+      return () => clearTimeout(timeoutId);
     }
   }, [attachments, onChange]);
 
+  useEffect(() => {
+    if (uploadedFileName) {
+      setAttachments([
+        {
+          id: uploadedFileName,
+          name: uploadedFileName,
+          type: uploadedFileName?.includes('pdf')
+            ? 'application/pdf'
+            : `image/${uploadedFileName?.split('.').pop()}`,
+        },
+      ]);
+    }
+  }, [uploadedFileName]);
   return (
     <div className="scheme-attachments-section">
       <div className="scheme-attachments-section-header">

@@ -128,6 +128,105 @@
   }
 }
 
+.campaign-create-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+
+.campaign-create-dropdown-arrow {
+  margin-left: 4px;
+}
+
+.campaign-create-dropdown-menu {
+  width: 220px;
+  min-width: 220px;
+  background: #fff;
+  padding: 8px 0;
+}
+
+.campaign-create-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(51, 167, 232, 0.1);
+  }
+}
+
+.campaign-create-dropdown-item-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.journey-campaign-dialog-paper {
+  width: 491px;
+  max-width: 92vw;
+  border-radius: 12px !important;
+  padding: 24px 24px 20px 24px;
+}
+
+.journey-campaign-dialog-title {
+  padding: 0 !important;
+  margin-bottom: 16px !important;
+  font-size: 20px !important;
+  font-family: Segoe-UI-SemiBold !important;
+  color: #000 !important;
+}
+
+.journey-campaign-dialog-content {
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.journey-campaign-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.journey-campaign-form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.journey-campaign-char-count {
+  color: #8c8c8c;
+  font-size: 12px;
+  font-family: Segoe-UI-VF;
+  margin-right: 4px;
+}
+
+.journey-campaign-dialog-actions {
+  padding: 20px 0 0 0 !important;
+  display: flex !important;
+  gap: 16px !important;
+  width: 100% !important;
+  justify-content: space-between !important;
+}
+
+.journey-campaign-cancel-btn,
+.journey-campaign-create-btn {
+  flex: 1 1 0%;
+  width: 100%;
+  height: 48px;
+  border-radius: 8px !important;
+}
+
+.journey-campaign-cancel-btn {
+  border: 1px solid #33a7e8 !important;
+  background: #ffffff !important;
+}
+
+.journey-campaign-create-btn {
+  background: #33a7e8 !important;
+  color: #fff !important;
+}
+
 .campaign-screen-product-desc:hover p {
   color: #32a7e8 !important;
   cursor: pointer !important;
@@ -227,16 +326,10 @@
   }
 }
 
-.fixActionColumn.product-data-table.tour-campaign-data-table
-  table.generic-table.table
-  tr
-  th:first-child {
+.fixActionColumn.product-data-table.tour-campaign-data-table table.generic-table.table tr th:first-child {
   padding-left: 16px !important;
 }
 
-.fixActionColumn.product-data-table.tour-campaign-data-table
-  table.generic-table.table
-  tr
-  td:first-child {
+.fixActionColumn.product-data-table.tour-campaign-data-table table.generic-table.table tr td:first-child {
   padding-left: 16px !important;
 }

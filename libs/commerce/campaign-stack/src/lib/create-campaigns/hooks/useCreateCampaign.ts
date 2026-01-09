@@ -24,7 +24,7 @@ import {
   CampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
@@ -32,8 +32,6 @@ import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 import { TemMemberListState } from './useTeamMembers';
 import moment from 'moment';
-
-const steps = ['Template', 'Details', 'Products', 'Audience', 'Settings'];
 interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -77,10 +75,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   } = props;
   const location = useLocation();
   const workspace = useAppSelector(getWorkspace);
-  const [currentStep, setCurrentStep] = useState<string>(steps[0]);
+
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [createDraftCampaign, createDraftCampaignResponse] =
     useCreateCampaignMutation();
+  const [updateJourney, updateJourneyResponse] = useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openUploadModal, setOpenUploadModal] = useState(false);
@@ -106,7 +105,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const actionToastData = useAppSelector(getActionToastData);
   const [teamMembers, setTeamMembers] = useState<TemMemberListState[]>([]);
   const [warningModalTemplate, setWarningModalTemplate] = useState(false);
-
+  const [typebotPreviewDrawerOpen, setTypebotPreviewDrawerOpen] =
+    React.useState(false);
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
@@ -114,6 +114,81 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
+  const [params, setSearchParams] = useSearchParams();
+  const journeyId = params?.get('journeyId');
+  const step = params?.get('step');
+  const botName = params?.get('botName');
+  const botId = params?.get('botId');
+  const isClosingRef = React.useRef(false);
+
+  const stripDeepLinkQueryParams = () => {
+    isClosingRef.current = true;
+    const nextParams = new URLSearchParams(params);
+    if (journeyId) {
+      nextParams.delete('journeyId');
+    }
+    if (botId) {
+      nextParams.delete('botId');
+    }
+    if (botName) {
+      nextParams.delete('botName');
+    }
+    if (step) {
+      nextParams.delete('step');
+    }
+    setSearchParams(nextParams, { replace: true });
+    setTimeout(() => {
+      isClosingRef.current = false;
+    }, 0);
+  };
+
+  // If the URL includes bot context (deep-link), seed it into campaign state on render.
+  // This is intentionally conservative: it won't override a bot already set by
+  // campaign details/draft selection.
+  useEffect(() => {
+    if (!botId) return;
+    setCampaignData((prev) => {
+      if (prev?.selectedBot?.botId) return prev;
+      return {
+        ...prev,
+        botEnable: true,
+        selectedBot: {
+          botName: botName ?? '',
+          botId,
+          status: false,
+          triggers: '',
+        },
+        selectedCampaignId: journeyId || prev?.selectedCampaignId || '',
+      };
+    });
+  }, [botId, botName, journeyId]);
+
+  const steps = React.useMemo(
+    () =>
+      journeyId
+        ? ['Templates', 'Designer', 'Audience', 'Settings']
+        : ['Templates', 'Details', 'Products', 'Audience', 'Settings'],
+    [journeyId]
+  );
+
+  const [currentStep, setCurrentStep] = useState<string>(() => {
+    return step && steps.includes(step) ? step : steps[0];
+  });
+
+  useEffect(() => {
+    if (!step) return;
+    if (!steps.includes(step)) return;
+    if (step === currentStep) return;
+    setCurrentStep(step);
+  }, []);
+
+  useEffect(() => {
+    if (isClosingRef.current) return;
+    if (params?.get('step') === currentStep) return;
+    const nextParams = new URLSearchParams(params);
+    nextParams.set('step', currentStep);
+    setSearchParams(nextParams, { replace: true });
+  }, [currentStep]);
 
   const campaignId =
     actionType === CampaignActionType.CREATE_CAMPAIGN
@@ -137,6 +212,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     handleKeyEnter,
     isNoRecords,
     getTemplates,
+    botLibraryData,
   } = useTemplates(actionType);
 
   const cancelUpload = () => {
@@ -150,6 +226,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const onCloseActionDrawer = () => {
+    stripDeepLinkQueryParams();
     if (
       actionType === CampaignActionType.CREATE_CAMPAIGN &&
       _.isUndefined(selectedDraftCampaign)
@@ -178,7 +255,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const getCampaignDetails = () => {
     getCampaign({
       workspaceId: workspace.id,
-      campaignId,
+      campaignId: journeyId ?? campaignId,
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -270,7 +347,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
-      setCurrentStep(steps[0]);
+      if (journeyId) {
+        getCampaignDetails();
+      }
     } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       if (selectedDraftCampaign) {
         setCurrentStep('Audience');
@@ -278,7 +357,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         setCurrentStep('Details');
       } else if (campaignId) {
         getCampaignDetails();
-        getTemplates();
         setCurrentStep('Details');
       }
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
@@ -288,7 +366,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       getCampaignDetails();
       setCurrentStep(steps[2]);
     }
-  }, [actionType]);
+  }, [actionType, selectedDraftCampaign, campaignId]);
 
   useEffect(() => {
     if (
@@ -302,22 +380,23 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
       const campaign = data_?.template as any;
       const campaignBody = campaign?.components?.find(
-        (x) => x?.type === 'BODY'
+        (x: any) => x?.type === 'BODY'
       );
 
       const headerBody = campaign?.components?.find(
-        (x) => x?.type === 'HEADER'
+        (x: any) => x?.type === 'HEADER'
       );
 
       const footerText =
-        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+        campaign?.components?.find((x: any) => x?.type === 'FOOTER')?.text ??
+        '';
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
       const buttons =
         campaign?.components
-          ?.find((x) => x?.type === 'BUTTONS')
-          ?.buttons?.map((x) => x?.text) ?? [];
+          ?.find((x: any) => x?.type === 'BUTTONS')
+          ?.buttons?.map((x: any) => x?.text) ?? [];
 
       const headerDetails = {
         campaignHeaderFormat: headerBody?.format ?? '',
@@ -326,56 +405,64 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       };
 
       const carouselBody = campaign?.components?.find(
-        (x) => x?.type === 'CAROUSEL'
+        (x: any) => x?.type === 'CAROUSEL'
       );
 
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
       const campaignDescription =
         campaignBody?.text.replace(
           /\*?\{\{(\d)\}\}\*?/g,
-          (_, index) => bodyTextValues[index - 1]
+          (_match: string, indexStr: string) =>
+            bodyTextValues[Number(indexStr) - 1]
         ) ?? '';
+      const campaignDescription_ = journeyId
+        ? (data_?.description ?? '')
+        : (campaignDescription ?? '');
 
       const productList =
-        carouselBody?.cards?.map((x) => {
+        carouselBody?.cards?.map((x: any) => {
           const imgUrl =
-            x?.components?.find((y) => y?.type === 'HEADER')?.example
+            x?.components?.find((y: any) => y?.type === 'HEADER')?.example
               ?.header_handle?.[0] ?? '';
-          const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+          const carouselBody_ = x?.components?.find(
+            (y: any) => y?.type === 'BODY'
+          );
           const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
 
           const productDescription =
-            x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+            x?.components?.find((y: any) => y?.type === 'BODY')?.text ?? '';
           const carouselButtons =
             x?.components
-              ?.find((y) => y?.type === 'BUTTONS')
-              ?.buttons?.map((x) => x?.text) ?? [];
+              ?.find((y: any) => y?.type === 'BUTTONS')
+              ?.buttons?.map((x: any) => x?.text) ?? [];
 
           return {
             imgUrl,
             productDescription: productDescription,
             carouselButtons,
-            messages: bodyTextValues?.map((x, index) => ({
+            messages: bodyTextValues?.map((x: any, index: number) => ({
               id: `message${index}`,
               value: x,
             })),
           };
         }) ?? [];
 
-      const messages = (bodyTextValues ?? []).map((value, index) => {
-        const key = value.replace(/^{{|}}$/g, '');
+      const messages = (bodyTextValues ?? []).map(
+        (value: any, index: number) => {
+          const key = value.replace(/^{{|}}$/g, '');
 
-        const isPredefined = Object.values(CampaignMessage).includes(
-          key as CampaignMessage
-        );
+          const isPredefined = Object.values(CampaignMessage).includes(
+            key as CampaignMessage
+          );
 
-        return {
-          id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
-          value: isPredefined ? key : value,
-          msgId: `customTemplate${index}`,
-          isActive: false,
-        };
-      });
+          return {
+            id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
+            value: isPredefined ? key : value,
+            msgId: `customTemplate${index}`,
+            isActive: false,
+          };
+        }
+      );
 
       let dateError = '';
 
@@ -402,7 +489,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
-        : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+        : campaign?.components?.some((x: any) => x?.type === 'CAROUSEL') ||
             campaign?.name?.includes('carousel')
           ? 'GALLERY'
           : 'LIST';
@@ -421,7 +508,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         footerText,
         isfooterIncludes,
         messages,
-        template: campaign,
+        ...(data_?.template ? { template: campaign } : {}),
       });
 
       const dynamicSegmentIds =
@@ -442,7 +529,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       setCampaignData({
         ...campaignData,
         campaignName: data_?.campaignName ?? '',
-        campaignDescription: campaignDescription ?? '',
+        campaignDescription: campaignDescription_ ?? '',
         messages,
         campaignType: data_.type,
         productView: productView,
@@ -489,17 +576,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         customerSegmentIds,
         routeIds,
         lifecycleIds,
-        botEnable:
-          data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
+        botEnable: botId
+          ? true
+          : data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
             ? true
             : false,
         ...(data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
           ? {
               selectedBot: {
-                botName: data_.botDetails.name ?? '',
+                botName: botName ? botName : (data_.botDetails.name ?? ''),
                 status: data_.botDetails.isEnabled,
                 triggers: data_.botDetails.startConditionDescription ?? '',
-                botId: data_.botDetails.id,
+                botId: botId ? botId : data_.botDetails.id,
               },
             }
           : {}),
@@ -548,8 +636,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
     }
   }, [getCampaignDetailsResponse]);
-
-  console.log('campaignData', campaignData);
 
   useEffect(() => {
     let dateError = '';
@@ -694,6 +780,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           (_, index) => bodyTextValues[index - 1]
         ) ?? '';
 
+      const campaignDescription_ = journeyId
+        ? (data_?.description ?? '')
+        : (campaignDescription ?? '');
+
       const productList =
         carouselBody?.cards?.map((x) => {
           const imgUrl =
@@ -745,7 +835,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       setCampaignData({
         ...campaignData,
         campaignName: data_?.name ?? '',
-        campaignDescription: campaignDescription ?? '',
+        campaignDescription: campaignDescription_ ?? '',
         messages,
         campaignType: data_.type,
         productView: productView,
@@ -830,6 +920,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [createDraftCampaignResponse]);
 
   const previewCompletedFn = () => {
+    stripDeepLinkQueryParams();
     onCloseActionDrawer();
     setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
     dispatch(updateSearchActive(false));
@@ -869,12 +960,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       currentStep === 'Details' ||
-      currentStep === 'Template'
+      currentStep === 'Templates'
     ) {
       // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
-      formData.append('name', campaignData?.campaignName);
-      formData.append('type', campaignData?.campaignType);
-      formData.append('template', JSON.stringify(template));
+      if (!journeyId) {
+        formData.append('name', campaignData?.campaignName);
+        formData.append('template', JSON.stringify(template));
+        formData.append('type', campaignData?.campaignType);
+      }
+
       formData.append(
         'imagePreview',
         campaignData?.productView === 'CUSTOM'
@@ -903,8 +997,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         }
       }
     }
-    if (campaignData?.selectedCampaignId || !_.isEmpty(campaignId)) {
-      formData.append('id', campaignData?.selectedCampaignId || campaignId);
+    if (
+      campaignData?.selectedCampaignId ||
+      !_.isEmpty(campaignId) ||
+      journeyId
+    ) {
+      const idToAppend = String(
+        campaignData?.selectedCampaignId || journeyId || campaignId || ''
+      );
+      formData.append('id', idToAppend);
     } else if (
       campId &&
       !_.isEmpty(campId) &&
@@ -1089,7 +1190,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      campaignData?.botEnable &&
+      (campaignData?.botEnable || (journeyId && !_.isEmpty(journeyId))) &&
       campaignData?.selectedBot?.botId &&
       !_.isEmpty(campaignData?.selectedBot?.botId)
     ) {
@@ -1148,9 +1249,45 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     });
   };
 
+  const updateJourneyData = () => {
+    const formData = new FormData();
+    formData.append('name', campaignData?.campaignName);
+    formData.append('description', campaignData?.campaignDescription);
+    //@ts-ignore
+    formData.append('sendNow', false);
+    formData.append('id', journeyId ?? campaignData?.selectedCampaignId ?? '');
+    updateJourney({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (updateJourneyResponse.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Journey updated successfully',
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (updateJourneyResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Failed to update Journey',
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [updateJourneyResponse]);
+
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
-      if (currentStep === 'Template') {
+      if (currentStep === 'Templates') {
         setCurrentStep('Details');
       } else if (currentStep === 'Details') {
         setCurrentStep('Products');
@@ -1353,9 +1490,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
 
-  const isCampaignSuccess =
-    createCampaignResponse?.isSuccess || createDraftCampaignResponse?.isSuccess;
-
   return {
     steps,
     currentStep,
@@ -1419,5 +1553,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setTeamMembers,
     warningModalTemplate,
     setWarningModalTemplate,
+    isJourneyFlow: journeyId && !_.isEmpty(journeyId) ? true : false,
+    journeyId,
+    botLibraryData,
+    typebotPreviewDrawerOpen,
+    setTypebotPreviewDrawerOpen,
+    updateJourneyData,
   };
 };

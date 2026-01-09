@@ -5,7 +5,7 @@ import React, {
   useMemo,
   useCallback,
 } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Search, Loader2 } from 'lucide-react';
 import { SHARED_SVGS, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import {
@@ -14,7 +14,6 @@ import {
   getWorkspaceId,
   ProductVariants,
 } from '@zonofi/seller-rtk-store';
-import Icon from 'react-native-easy-icon';
 
 interface ProductSelectorProps {
   selectedProducts: string[]; // Array of productVariantIds as strings
@@ -27,13 +26,16 @@ const TagItem: React.FC<{ mainText: string; onDelete: () => void }> = ({
   onDelete,
 }) => {
   const backGrounds = colors.productTagColors;
-  const bgColor = backGrounds[mainText.length % backGrounds.length];
+  const bgColor =
+    backGrounds && backGrounds.length > 0
+      ? backGrounds[mainText.length % backGrounds.length]
+      : undefined;
 
   return (
     <div
       className="tag-item"
       style={{
-        backgroundColor: bgColor.background,
+        backgroundColor: bgColor?.background ?? '#E5E5E5',
         padding: '2px 4px',
         borderRadius: 4,
         display: 'flex',
@@ -96,6 +98,7 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
   const [allProducts, setAllProducts] = useState<ProductVariants[]>([]);
   const [isSelectAll, setIsSelectAll] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const hasFetchedForSelectedRef = useRef<string>(''); // Track which selectedProducts we've fetched for
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getProductsList, { isLoading: isProductsLoading }] =
     useGetProductsListMutation();
@@ -108,45 +111,6 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
 
     return () => clearTimeout(timer);
   }, [searchQuery]);
-
-  // Fetch products when component mounts or search query changes
-  useEffect(() => {
-    if (isOpen) {
-      fetchProducts();
-    }
-  }, [isOpen, debouncedSearchQuery, workspaceId]);
-
-  // Update products list when allProducts changes
-  useEffect(() => {
-    if (debouncedSearchQuery) {
-      const filtered = allProducts.filter(
-        (product) =>
-          product.name
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery.toLowerCase()) ||
-          product.sku
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery.toLowerCase())
-      );
-      setProducts(filtered);
-    } else {
-      setProducts(allProducts);
-    }
-  }, [debouncedSearchQuery, allProducts]);
-
-  // Update select all state
-  useEffect(() => {
-    if (products.length > 0) {
-      const allSelected = products.every((product) =>
-        selectedProducts.includes(
-          String(product.productVariantId || product.id)
-        )
-      );
-      setIsSelectAll(allSelected);
-    } else {
-      setIsSelectAll(false);
-    }
-  }, [products, selectedProducts]);
 
   const fetchProducts = useCallback(async () => {
     try {
@@ -176,7 +140,7 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
             product.productVariants.forEach((variant) => {
               allVariants.push({
                 ...variant,
-                productId: product.id,
+                productId: variant.id,
               });
             });
           }
@@ -190,6 +154,166 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
       console.error('Error fetching products:', error);
     }
   }, [workspaceId, debouncedSearchQuery, getProductsList]);
+
+  // Fetch products when component mounts or search query changes
+  useEffect(() => {
+    if (isOpen) {
+      fetchProducts();
+    }
+  }, [isOpen, fetchProducts]);
+
+  const fetchProductsForSelectedIds = useCallback(async () => {
+    if (selectedProducts.length === 0) return;
+
+    try {
+      // selectedProducts now contains product IDs, not variant IDs
+      const productIds = selectedProducts
+        .map((id) => Number(id))
+        .filter((id) => !isNaN(id));
+
+      if (productIds.length === 0) return;
+
+      const response = await getProductsList({
+        workspaceId,
+        params: {
+          pageNo: 1,
+          pageSize: productIds.length,
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          productVariantIds: productIds, // Now using product IDs directly
+          includeFacets: false,
+          includeCategoryCodesList: false,
+          statusFilter: 'ACTIVE',
+          sortBy: 'sortOrder',
+          sortDirection: 'ASC',
+          groupByProduct: false,
+        },
+      }).unwrap();
+
+      if (response?.products) {
+        // Flatten products to get all variants
+        const allVariants: ProductVariants[] = [];
+        response.products.forEach((product) => {
+          if (product.productVariants && product.productVariants.length > 0) {
+            product.productVariants.forEach((variant) => {
+              allVariants.push({
+                ...variant,
+                productId: variant.id,
+              });
+            });
+          }
+        });
+        setAllProducts(allVariants);
+      }
+    } catch (error) {
+      console.error('Error fetching products for selected IDs:', error);
+    }
+  }, [workspaceId, getProductsList]);
+
+  // Fetch products for selected IDs when component mounts (for edit mode)
+  useEffect(() => {
+    const selectedProductsKey = [...selectedProducts].sort().join(',');
+    if (
+      selectedProducts.length > 0 &&
+      allProducts.length === 0 &&
+      !isOpen &&
+      hasFetchedForSelectedRef.current !== selectedProductsKey
+    ) {
+      hasFetchedForSelectedRef.current = selectedProductsKey;
+      // Call the function directly with current selectedProducts
+      const productIds = selectedProducts
+        .map((id) => Number(id))
+        .filter((id) => !isNaN(id));
+      if (productIds.length > 0) {
+        getProductsList({
+          workspaceId,
+          params: {
+            pageNo: 1,
+            pageSize: productIds.length,
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            productVariantIds: productIds,
+            includeFacets: false,
+            includeCategoryCodesList: false,
+            statusFilter: 'ACTIVE',
+            sortBy: 'sortOrder',
+            sortDirection: 'ASC',
+            groupByProduct: false,
+          },
+        })
+          .unwrap()
+          .then((response) => {
+            if (response?.products) {
+              const allVariants: ProductVariants[] = [];
+              response.products.forEach((product) => {
+                if (
+                  product.productVariants &&
+                  product.productVariants.length > 0
+                ) {
+                  product.productVariants.forEach((variant) => {
+                    allVariants.push({
+                      ...variant,
+                      productId: variant.id,
+                    });
+                  });
+                }
+              });
+              setAllProducts(allVariants);
+            }
+          })
+          .catch((error) => {
+            console.error('Error fetching products for selected IDs:', error);
+          });
+      }
+    }
+  }, [
+    selectedProducts,
+    workspaceId,
+    allProducts.length,
+    isOpen,
+    getProductsList,
+  ]);
+
+  // Update products list when allProducts changes
+  useEffect(() => {
+    if (debouncedSearchQuery) {
+      const filtered = allProducts.filter(
+        (product) =>
+          product.name
+            ?.toLowerCase()
+            .includes(debouncedSearchQuery.toLowerCase()) ||
+          product.sku
+            ?.toLowerCase()
+            .includes(debouncedSearchQuery.toLowerCase())
+      );
+      setProducts(filtered);
+    } else {
+      setProducts(allProducts);
+    }
+  }, [debouncedSearchQuery, allProducts]);
+
+  // Reset products when dropdown closes to prevent stale data
+  useEffect(() => {
+    if (!isOpen) {
+      setProducts([]);
+    }
+  }, [isOpen]);
+
+  // Update select all state
+  useEffect(() => {
+    if (products.length > 0) {
+      const allSelected = products.every((product) =>
+        selectedProducts.includes(
+          String(product.productVariantId || product.id)
+        )
+      );
+      setIsSelectAll(allSelected);
+    } else {
+      setIsSelectAll(false);
+    }
+  }, [products, selectedProducts]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -206,27 +330,58 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
   }, []);
 
   const handleProductClick = (productVariantId: string) => {
-    if (selectedProducts.includes(productVariantId)) {
-      onChange(selectedProducts.filter((id) => id !== productVariantId));
+    // Find the product to get its productId
+    const product = allProducts.find(
+      (p) => String(p.productVariantId || p.id) === productVariantId
+    );
+
+    if (!product || !product.productId) {
+      console.warn('Product ID not found for variant:', productVariantId);
+      return;
+    }
+
+    const productId = String(product.productId);
+
+    if (selectedProducts.includes(productId)) {
+      onChange(selectedProducts.filter((id) => id !== productId));
     } else {
-      onChange([...selectedProducts, productVariantId]);
+      onChange([...selectedProducts, productId]);
     }
   };
 
   const handleSelectAll = () => {
     if (isSelectAll) {
       // Deselect all products in current list
-      const productIds = products.map((p) =>
-        String(p.productVariantId || p.id)
-      );
+      const productIds = products
+        .map((p) => {
+          // Get productId from the variant
+          const product = allProducts.find(
+            (p2) =>
+              String(p2.productVariantId || p2.id) ===
+              String(p.productVariantId || p.id)
+          );
+          return product?.productId ? String(product.productId) : null;
+        })
+        .filter((id): id is string => id !== null);
       onChange(selectedProducts.filter((id) => !productIds.includes(id)));
     } else {
       // Select all products in current list
-      const productIds = products.map((p) =>
-        String(p.productVariantId || p.id)
-      );
+      const productIds = products
+        .map((p) => {
+          // Get productId from the variant
+          const product = allProducts.find(
+            (p2) =>
+              String(p2.productVariantId || p2.id) ===
+              String(p.productVariantId || p.id)
+          );
+          return product?.productId ? String(product.productId) : null;
+        })
+        .filter((id): id is string => id !== null);
+
+      // Deduplicate product IDs (multiple variants of same product should only add one product ID)
+      const uniqueProductIds = [...new Set(productIds)];
       const newSelected = [...selectedProducts];
-      productIds.forEach((id) => {
+      uniqueProductIds.forEach((id) => {
         if (!newSelected.includes(id)) {
           newSelected.push(id);
         }
@@ -239,40 +394,29 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
     onChange([]);
   };
 
-  const handleRemoveProduct = (productVariantId: string) => {
-    onChange(selectedProducts.filter((id) => id !== productVariantId));
+  const handleRemoveProduct = (productId: string) => {
+    onChange(selectedProducts.filter((id) => id !== productId));
   };
 
-  // Get product name by ID
-  const getProductName = (productVariantId: string): string => {
+  // Get product name by ID (now accepts product ID, not variant ID)
+  const getProductName = (productId: string): string => {
+    // Find any variant of this product
     const product = allProducts.find(
-      (p) => String(p.productVariantId || p.id) === productVariantId
+      (p) => p.productId && String(p.productId) === productId
     );
-    return product?.name || productVariantId;
+    return product?.name || productId;
   };
 
-  // Get product SKU by ID
-  const getProductSku = (productVariantId: string): string => {
+  // Get product SKU by ID (now accepts product ID, not variant ID)
+  const getProductSku = (productId: string): string => {
+    // Find any variant of this product
     const product = allProducts.find(
-      (p) => String(p.productVariantId || p.id) === productVariantId
+      (p) => p.productId && String(p.productId) === productId
     );
     return product?.sku || '';
   };
 
-  const isLoading = externalLoading || isProductsLoading;
-
-  if (isLoading && !isOpen) {
-    return (
-      <div className="form-field product-selector">
-        <span className="primary-font-regular">Choose Products</span>
-        <div className="product-select">
-          <span className="placeholder primary-font-regular">
-            Loading products...
-          </span>
-        </div>
-      </div>
-    );
-  }
+  const isLoading = externalLoading || (isProductsLoading && isOpen);
 
   return (
     <div className="form-field product-selector" ref={dropdownRef}>
@@ -320,12 +464,7 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
                   marginRight: '8px',
                 }}
               >
-                <Icon
-                  type="antdesign"
-                  name="search"
-                  size={20}
-                  color="#8c8c8c"
-                />
+                <Search size={20} color="#8c8c8c" />
               </div>
               <input
                 type="text"
@@ -404,17 +543,36 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
 
           {/* Product List */}
           <div className="product-list">
-            {isProductsLoading ? (
-              <div className="product-loading primary-font-regular">
+            {isProductsLoading && allProducts.length === 0 ? (
+              <div
+                className="product-loading primary-font-regular"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                }}
+              >
+                <Loader2 size={24} color="#32A7E8" className="spin-animation" />
                 Loading products...
               </div>
-            ) : products.length === 0 ? (
+            ) : !isProductsLoading &&
+              products.length === 0 &&
+              allProducts.length === 0 ? (
+              <div className="product-empty primary-font-regular">
+                No products found
+              </div>
+            ) : products.length === 0 && debouncedSearchQuery ? (
               <div className="product-empty primary-font-regular">
                 No products found
               </div>
             ) : (
               products.map((product) => {
-                const productId = String(
+                // Use productId for selection matching (since we store product IDs now)
+                const productId = product.productId
+                  ? String(product.productId)
+                  : String(product.productVariantId || product.id);
+                const variantId = String(
                   product.productVariantId || product.id
                 );
                 const isSelected = selectedProducts.includes(productId);
@@ -422,9 +580,9 @@ export const ProductSelector: React.FC<ProductSelectorProps> = ({
 
                 return (
                   <div
-                    key={productId}
+                    key={variantId}
                     className={`product-option primary-font-regular ${isSelected ? 'selected' : ''}`}
-                    onClick={() => handleProductClick(productId)}
+                    onClick={() => handleProductClick(variantId)}
                   >
                     <img
                       alt="checkbox"

@@ -15,6 +15,11 @@ import {
   getActionToastData,
   updateActionToastDataVisibility,
   updateTourProgress,
+  addAllCustomerContacts,
+  useOrgsUpdateCustomersMutation,
+  getCustomerContactData,
+  resetSaveTrigger,
+  getSaveTrigger,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -26,7 +31,7 @@ import {
   CustomSvg,
   Tooltip,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Drawer } from '@mui/material';
 import { View } from 'react-native';
 import CustomerCfaList from './customer-cfa-list';
@@ -35,7 +40,9 @@ import Icon from 'react-native-easy-icon';
 import './customer-details-drawer.scss';
 import { CustomFieldsView } from './common';
 import { TailSpin } from 'react-loader-spinner';
-import { MultiToast } from '@zonofi/seller-design-system';
+import { GrowCustomerContacts, MultiToast } from '@zonofi/seller-design-system';
+import { toast } from 'react-toastify';
+import { isEmpty } from 'lodash';
 export interface CustomerDetailsDrawer {
   open: boolean;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
@@ -82,10 +89,14 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
 
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const [updateCustomerAPI] = useOrgsUpdateCustomersMutation();
   const isTourActive = useAppSelector(getIsTourActive);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const getCustomerContactsDetails = useAppSelector(getCustomerContactData);
   const salesView = selectedPrincipal?.type === 'S';
+  const saveTrigger = useAppSelector(getSaveTrigger);
+  const previousTimestamp = useRef(0);
 
   // const [updateCustomerAPI, updateCustomerAPIResponse] =
   //   useAddCustomersMutation();
@@ -114,6 +125,19 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     const response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {
       let data = response.data;
+      const customerContactList = data?.contacts
+        ?.filter((item) => response?.data?.telephone !== item?.mobile)
+        .map((item) => ({
+          id: item.id,
+          email: item.email,
+          mobile: item.mobile,
+          displayName: item.displayName,
+          profileName: item.profileName,
+          communicationPreferences: item.communicationPreferences ?? [],
+
+          new: false,
+        }));
+      dispatch(addAllCustomerContacts(customerContactList));
       setCustomerDetails({
         customerCode: data?.distributorCode,
         companyName: data?.companyName,
@@ -164,6 +188,44 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
+  const onSave = async () => {
+    const contactsDetails = getCustomerContactsDetails?.map((each) => {
+      return {
+        ...(!each?.new ? { id: each?.id } : {}),
+        email: each?.email,
+        mobile: each?.mobile,
+        displayName: each?.displayName,
+        profileName: each?.profileName,
+        communicationPreferences: each?.communicationPreferences,
+      };
+    });
+    const body = {
+      senderWorkspaceId: workspaceId,
+      phone: customerDetails?.phoneNumber,
+      inviteId: customerDetails?.inviteId,
+      contacts: contactsDetails,
+      customerDetails: {
+        companyName: customerDetails?.companyName,
+        customerCode: customerDetails?.customerCode,
+        importSource: 'manual',
+        name: customerDetails.name,
+        telephone: customerDetails.telephone,
+      },
+    };
+    try {
+      await updateCustomerAPI({
+        workspaceId: workspaceId,
+        inviteId: customerDetails?.inviteId || '',
+        body: body,
+      }).unwrap();
+      handleGetCustomerDetails();
+      toast.success('Customer details updated successfully');
+    } catch (error) {
+      toast.error('Customer details failed to update');
+      console.error('Failed to update customer:', error);
+    }
+  };
+
   const tabs = [
     {
       tabOption: (focus: boolean) => (
@@ -181,6 +243,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         />
       ),
     },
+
     {
       tabOption: (focus: boolean) => (
         <DrawerTab
@@ -197,6 +260,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           handleGetCustomerDetails={handleGetCustomerDetails}
         />
       ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab focused={focus} text="Contact" />
+      ),
+      tabView: <GrowCustomerContacts module="customerDetails" />,
     },
     {
       tabOption: (focus: boolean) => (
@@ -218,6 +287,16 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       handleGetCustomerDetails();
     }
   }, [open]);
+  useEffect(() => {
+    if (
+      saveTrigger?.shouldSave &&
+      saveTrigger?.timestamp !== previousTimestamp.current
+    ) {
+      previousTimestamp.current = saveTrigger.timestamp;
+      onSave();
+      dispatch(resetSaveTrigger());
+    }
+  }, [saveTrigger]);
 
   const renderContext = (color: string, status: string, icon: any[]) => (
     <div style={{ flexDirection: 'row', alignItems: 'center' }}>

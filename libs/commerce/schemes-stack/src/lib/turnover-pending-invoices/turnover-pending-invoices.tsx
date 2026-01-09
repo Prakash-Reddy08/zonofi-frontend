@@ -9,42 +9,66 @@ import {
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { SiftScreenEnum, ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 import { TurnoverChipFilters } from '../turnover-chip-filters/turnover-chip-filters';
 import { turnOverPendingConfig } from './configs/turnover-pending-invoices';
 import {
   TurnOverPendingInvoiceListItem,
-  TurnOverPendingInvoiceStatus,
+  TurnOverInvoiceStatus,
+  TurnOverInvoiceValidationStatus,
   useTurnoverPendingInvoices,
 } from './hooks/use-turnover-pending-invoices';
 
-type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
+type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
 interface TurnoverPendingInvoicesProps {
   selectedFilter: ChipFilterType;
   onFilterChange: (filter: ChipFilterType) => void;
 }
 
-const getPendingInvoiceStatusClass = (status: TurnOverPendingInvoiceStatus) => {
+const getInvoiceStatusClass = (status: TurnOverInvoiceStatus) => {
   switch (status) {
     case 'Pending':
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
-    case 'Distributor/CFA Not Found':
+    case 'Approved':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success';
+    case 'Rejected':
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
-    case 'Buyer Not Found':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
-    case 'Duplicate Invoice':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
-    case 'Parsing Failed':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
-    case 'Product Not Found':
     default:
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
+  }
+};
+
+const getValidationStatusClass = (
+  validationStatus: TurnOverInvoiceValidationStatus | null
+) => {
+  if (!validationStatus) {
+    return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
+  }
+  switch (validationStatus) {
+    case 'Successful':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success';
+    case 'Parsing Failed':
+    case 'Distributor Not Found':
+    case 'Buyer Not Found':
+    case 'Invoice Data Incomplete':
+    case 'Products Unmapped':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
+    case 'Duplicate Invoice':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
+    case 'Partially Mapped':
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
+    case 'Parsing the invoice':
+    default:
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--info';
   }
 };
 
@@ -63,12 +87,12 @@ export const TurnoverPendingInvoices: React.FC<
     startRecord,
     endRecord,
     navigate,
+    isLoading,
     dateSelectionRange,
     setDateSelectionRange,
     openCalender,
     setOpenCalender,
-    isLoading,
-  } = useTurnoverPendingInvoices();
+  } = useTurnoverPendingInvoices({ statusFilter: ['Pending'] });
 
   const columns = useReactTableCell(turnOverPendingConfig as any);
 
@@ -142,8 +166,13 @@ export const TurnoverPendingInvoices: React.FC<
           </div>
         ),
         status: (
-          <span className={getPendingInvoiceStatusClass(inv.status)}>
+          <span className={getInvoiceStatusClass(inv.status)}>
             <GetString text={inv.status} fontSize="12px" />
+          </span>
+        ),
+        validationStatus: (
+          <span className={getValidationStatusClass(inv.validationStatus)}>
+            <GetString text={inv.validationStatus || '-'} fontSize="12px" />
           </span>
         ),
         distributorCfa: (
@@ -156,12 +185,12 @@ export const TurnoverPendingInvoices: React.FC<
                 fontColor="#595959"
                 fontStyle="semibold"
               />
-              <GetString
+              {/* <GetString
                 text={inv.distributorContactName}
                 fontSize="12px"
                 fontStyle="regular"
                 fontColor="#8C8C8C"
-              />
+              /> */}
             </div>
           </div>
         ),
@@ -170,7 +199,7 @@ export const TurnoverPendingInvoices: React.FC<
         invoiceAmount: getFormattedAmount(inv.invoiceAmount),
       };
     });
-  }, [invoices]);
+  }, [invoices, navigate]);
 
   return (
     <div className="turnover-pending-invoices">
@@ -197,8 +226,20 @@ export const TurnoverPendingInvoices: React.FC<
               pageSize,
             }}
             filter={{
-              listInputItemOptions: [],
-              stringInputItemOptions: [],
+              listInputItemOptions:
+                selectedFilter === 'pending-invoices'
+                  ? [
+                      ListInputItemOptions.turnoverInvoiceValidationStatus,
+                      ListInputItemOptions.turnoverInvoiceSeller,
+                      ListInputItemOptions.turnoverInvoiceBuyer,
+                    ]
+                  : [
+                      ListInputItemOptions.turnoverInvoiceStatus,
+                      ListInputItemOptions.turnoverInvoiceValidationStatus,
+                      ListInputItemOptions.turnoverInvoiceSeller,
+                      ListInputItemOptions.turnoverInvoiceBuyer,
+                    ],
+              showInvoiceDateFilter: true,
             }}
             columnsFilter={{
               columns: [],
@@ -234,20 +275,49 @@ export const TurnoverPendingInvoices: React.FC<
               paddingRight: 0,
             }}
           />
+          <AppliedSmartFilterView />
         </div>
 
         <div className="turnover-pending-invoices-table-wrapper">
-          <AllInclusiveTable
-            columns={columns}
-            data={tableData || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-              fontColor: '#595959',
-            }}
-            wrapperClassName="turnover-pending-invoices-table"
-          />
+          {isLoading ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                width: '100%',
+                minHeight: '400px',
+                padding: '40px 16px',
+              }}
+            >
+              <span>Loading invoices...</span>
+            </div>
+          ) : invoices.length === 0 ? (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                width: '100%',
+                minHeight: '400px',
+                padding: '40px 16px',
+              }}
+            >
+              <span>No invoices found</span>
+            </div>
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={tableData || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+                fontColor: '#595959',
+              }}
+              wrapperClassName="turnover-pending-invoices-table"
+            />
+          )}
         </div>
       </div>
     </div>

@@ -21,7 +21,7 @@ import {
 } from './hooks/use-turnover-customers';
 import { useNavigate } from 'react-router-dom';
 
-type ChipFilterType = 'pending-invoices' | 'schemes' | 'customers';
+type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
 interface TurnoverCustomersProps {
   selectedFilter: ChipFilterType;
@@ -48,6 +48,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
     setDateSelectionRange,
     openCalender,
     setOpenCalender,
+    isLoading,
   } = useTurnoverCustomers();
   const navigate = useNavigate();
 
@@ -154,7 +155,6 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
             customComponents={[<AddSchemeButton key="add-scheme" />]}
             filter={{
               listInputItemOptions: [],
-              stringInputItemOptions: [],
             }}
             columnsFilter={{
               columns: [],
@@ -173,7 +173,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               onCancelSearch: onClearSearch,
               searchData: [],
               showSearchCard: false,
-              isLoading: false,
+              isLoading: isLoading,
               showEnterIcon: true,
               placeholderText: 'Search by Customer Name',
             }}

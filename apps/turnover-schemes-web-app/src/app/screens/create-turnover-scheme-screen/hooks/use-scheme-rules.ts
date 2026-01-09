@@ -5,12 +5,21 @@ import _ from 'lodash';
 
 export interface SchemeRule {
   id: string;
-  ruleType: 'Categories' | 'Product/SKU' | 'Customer Segments';
+  ruleType:
+    | 'Categories'
+    | 'Product/SKU'
+    | 'Customer Segments'
+    | 'Repeat Frequency'
+    | ''; // Empty string for unselected rule type
   selectedValue: string;
   selectedCategories?: string[]; // For Categories rule type - array of category IDs
   selectedSegments?: string[]; // For Customer Segments rule type - array of segment IDs
   selectedProducts?: string[]; // For Product/SKU rule type - array of product variant IDs
+  repeatFrequency?: string; // For Repeat Frequency rule type
 }
+
+// Maximum number of rules allowed per group
+export const MAX_RULES_PER_GROUP = 4;
 
 export interface SchemeRuleGroup {
   id: string;
@@ -38,8 +47,9 @@ const initialSchemeRulesState: SchemeRulesState = {
           ruleType: 'Categories',
           selectedValue: '',
           selectedCategories: [],
-          selectedSegments: [],
-          selectedProducts: [],
+          selectedSegments: undefined,
+          selectedProducts: undefined,
+          repeatFrequency: undefined,
         },
       ],
     },
@@ -71,6 +81,14 @@ export const mockCustomerSegments = [
   { label: 'VIP Customers', value: 'vip' },
 ];
 
+export const repeatFrequencyOptions = [
+  { label: 'Daily', value: 'daily' },
+  { label: 'Weekly', value: 'weekly' },
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Quarterly', value: 'quarterly' },
+  { label: 'Yearly', value: 'yearly' },
+];
+
 export const useSchemeRules = () => {
   const [schemeRulesState, setSchemeRulesState] = useState<SchemeRulesState>(
     initialSchemeRulesState
@@ -86,6 +104,7 @@ export const useSchemeRules = () => {
   };
 
   const addRuleGroup = () => {
+    // New groups start with Categories as the first available type
     const newGroup: SchemeRuleGroup = {
       id: uuidv4(),
       name: `Group ${schemeRulesState.ruleGroups.length + 1}`,
@@ -96,8 +115,9 @@ export const useSchemeRules = () => {
           ruleType: 'Categories',
           selectedValue: '',
           selectedCategories: [],
-          selectedSegments: [],
-          selectedProducts: [],
+          selectedSegments: undefined,
+          selectedProducts: undefined,
+          repeatFrequency: undefined,
         },
       ],
     };
@@ -150,6 +170,29 @@ export const useSchemeRules = () => {
     }));
   };
 
+  // Helper function to get the first available rule type for a group
+  const getFirstAvailableRuleType = (
+    existingRules: SchemeRule[]
+  ): SchemeRule['ruleType'] => {
+    const allRuleTypes: SchemeRule['ruleType'][] = [
+      'Categories',
+      'Product/SKU',
+      'Customer Segments',
+      'Repeat Frequency',
+    ];
+    const usedRuleTypes = existingRules
+      .filter((rule) => rule.ruleType)
+      .map((rule) => rule.ruleType);
+
+    // Find the first rule type that's not already used
+    const availableType = allRuleTypes.find(
+      (type) => !usedRuleTypes.includes(type)
+    );
+
+    // Return the first available type, or 'Categories' if all are used (shouldn't happen normally)
+    return availableType || 'Categories';
+  };
+
   const addRule = (groupId: string) => {
     const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
       return groups.map((group) => {
@@ -157,17 +200,26 @@ export const useSchemeRules = () => {
           // If the group has sub-groups, add the rule to the first sub-group instead
           if (group.subGroups && group.subGroups.length > 0) {
             const updatedSubGroups = [...group.subGroups];
+            const targetSubGroup = updatedSubGroups[0];
+
+            // Check if max rules limit is reached
+            if (targetSubGroup.rules.length >= MAX_RULES_PER_GROUP) {
+              return group; // Don't add more rules
+            }
+
+            // Add new rule with empty ruleType - user will select from dropdown
             updatedSubGroups[0] = {
-              ...updatedSubGroups[0],
+              ...targetSubGroup,
               rules: [
-                ...updatedSubGroups[0].rules,
+                ...targetSubGroup.rules,
                 {
                   id: uuidv4(),
-                  ruleType: 'Categories',
+                  ruleType: '', // Empty - user will select
                   selectedValue: '',
-                  selectedCategories: [],
-                  selectedSegments: [],
-                  selectedProducts: [],
+                  selectedCategories: undefined,
+                  selectedSegments: undefined,
+                  selectedProducts: undefined,
+                  repeatFrequency: undefined,
                 },
               ],
             };
@@ -176,18 +228,25 @@ export const useSchemeRules = () => {
               subGroups: updatedSubGroups,
             };
           }
-          // Otherwise, add to the group's rules
+
+          // Check if max rules limit is reached
+          if (group.rules.length >= MAX_RULES_PER_GROUP) {
+            return group; // Don't add more rules
+          }
+
+          // Otherwise, add to the group's rules with empty ruleType - user will select from dropdown
           return {
             ...group,
             rules: [
               ...group.rules,
               {
                 id: uuidv4(),
-                ruleType: 'Categories',
+                ruleType: '', // Empty - user will select
                 selectedValue: '',
-                selectedCategories: [],
-                selectedSegments: [],
-                selectedProducts: [],
+                selectedCategories: undefined,
+                selectedSegments: undefined,
+                selectedProducts: undefined,
+                repeatFrequency: undefined,
               },
             ],
           };
@@ -207,6 +266,16 @@ export const useSchemeRules = () => {
   };
 
   const deleteRule = (groupId: string, ruleId: string) => {
+    // Prevent deleting the first rule in the first group
+    if (
+      schemeRulesState.ruleGroups.length > 0 &&
+      schemeRulesState.ruleGroups[0].id === groupId &&
+      schemeRulesState.ruleGroups[0].rules.length > 0 &&
+      schemeRulesState.ruleGroups[0].rules[0].id === ruleId
+    ) {
+      return; // Don't allow deleting the first rule in the first group
+    }
+
     const updateGroup = (groups: SchemeRuleGroup[]): SchemeRuleGroup[] => {
       return groups.map((group) => {
         if (group.id === groupId) {
@@ -378,6 +447,7 @@ export const useSchemeRules = () => {
 
           // Calculate the next subgroup number (1-based index)
           const nextSubGroupNumber = newSubGroups.length + 1;
+          // For new sub-group, start with Categories as the first rule type
           const newSubGroup: SchemeRuleGroup = {
             id: uuidv4(),
             name: `${group.name}.${nextSubGroupNumber}`,
@@ -388,8 +458,9 @@ export const useSchemeRules = () => {
                 ruleType: 'Categories',
                 selectedValue: '',
                 selectedCategories: [],
-                selectedSegments: [],
-                selectedProducts: [],
+                selectedSegments: undefined,
+                selectedProducts: undefined,
+                repeatFrequency: undefined,
               },
             ],
           };
@@ -551,27 +622,79 @@ export const useSchemeRules = () => {
         return mockProducts;
       case 'Customer Segments':
         return mockCustomerSegments;
+      case 'Repeat Frequency':
+        return repeatFrequencyOptions;
       default:
         return [];
     }
   };
 
+  // Helper function to recursively validate a group (including sub-groups)
+  const validateGroupRecursive = (group: SchemeRuleGroup): boolean => {
+    const hasSubGroups =
+      group.subGroups &&
+      Array.isArray(group.subGroups) &&
+      group.subGroups.length > 0;
+
+    if (hasSubGroups) {
+      // If group has sub-groups, validate each sub-group
+      return group.subGroups.every((subGroup) =>
+        validateGroupRecursive(subGroup)
+      );
+    } else {
+      // If group has no sub-groups, validate its direct rules
+      return group.rules && group.rules.length > 0;
+    }
+  };
+
   const validateRules = (): boolean => {
-    return schemeRulesState.ruleGroups.every((group) => group.rules.length > 0);
+    return schemeRulesState.ruleGroups.every((group) =>
+      validateGroupRecursive(group)
+    );
+  };
+
+  // Helper function to recursively get validation errors for a group
+  const getGroupValidationErrors = (
+    group: SchemeRuleGroup,
+    groupPath: string = ''
+  ): string[] => {
+    const errors: string[] = [];
+    const hasSubGroups =
+      group.subGroups &&
+      Array.isArray(group.subGroups) &&
+      group.subGroups.length > 0;
+
+    if (hasSubGroups) {
+      // If group has sub-groups, check each sub-group
+      group.subGroups.forEach((subGroup, subGroupIndex) => {
+        const subGroupPath = groupPath
+          ? `${groupPath}.${subGroupIndex + 1}`
+          : `${group.name}.${subGroupIndex + 1}`;
+        const subGroupErrors = getGroupValidationErrors(subGroup, subGroupPath);
+        errors.push(...subGroupErrors);
+      });
+    } else {
+      // If group has no sub-groups, check its direct rules
+      if (!group.rules || group.rules.length === 0) {
+        const groupName = groupPath || group.name;
+        errors.push(`${groupName} must have at least one rule`);
+      }
+    }
+    return errors;
   };
 
   const getValidationErrors = (): string[] => {
     const errors: string[] = [];
-    schemeRulesState.ruleGroups.forEach((group, groupIndex) => {
-      if (group.rules.length === 0) {
-        errors.push(`${group.name} must have at least one rule`);
-      }
+    schemeRulesState.ruleGroups.forEach((group) => {
+      const groupErrors = getGroupValidationErrors(group, group.name);
+      errors.push(...groupErrors);
     });
     return errors;
   };
 
   return {
     schemeRulesState,
+    setSchemeRulesState,
     onChange,
     addRuleGroup,
     deleteRuleGroup,

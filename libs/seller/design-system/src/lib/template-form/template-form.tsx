@@ -17,6 +17,8 @@ import {
   ButtonTypeEnum,
   ButtonURLSubTypeEnum,
   ButtonURLSubTypeDisplayText,
+  useLazyListSurveyFormsQuery,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { GetString, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
@@ -173,11 +175,16 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const [draggableCardItems, setDraggableCardItems] = useState<ButtonType[]>(
     []
   );
+  const [surveyFormList, setSurveyFormList] = useState<any[]>([]);
 
   const templateName = useAppSelector(getTemplateName);
   const templateLanguage = useAppSelector(getTemplateLanguage);
   const templateCategory = useAppSelector(getTemplateCategory);
   const components = useAppSelector(getTemplateComponents);
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
+  const [listSurveyFormsAPI, listSurveyFormsAPIResponse] =
+    useLazyListSurveyFormsQuery();
 
   console.log('components', components);
 
@@ -1490,16 +1497,13 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       (templateDetails?.templateData || templateDetails?.templateBody)
     ) {
       const existingComponents =
-        templateDetails?.templateData?.components ||
+        templateDetails?.templateData?.components ??
         templateDetails?.templateBody?.components;
 
-      console.log(
-        'newTest',
-        templateDetails?.templateData?.components ||
-          templateDetails?.templateBody?.components
-      );
-      // if (existingComponents)
-      //   dispatch(updateTemplateComponents(existingComponents));
+      console.log('found existing components : ', existingComponents);
+
+      if (existingComponents)
+        dispatch(updateTemplateComponents(existingComponents));
     }
   }, [screen, templateDetails]);
 
@@ -1571,21 +1575,28 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 if (button?.text && !button.text?.trim()) {
                   return null;
                 }
+                let btnUrl;
+                let btnExample;
+                if (button?.type === ButtonTypeEnum.URL) {
+                  if (
+                    ![ButtonURLSubTypeEnum.CUSTOM_URL].includes(
+                      button?._metadata?.urlSubType!
+                    )
+                  ) {
+                    btnUrl = `${getBaseUrl()}/{{1}}`;
+                  } else {
+                    btnUrl = button?.url;
+                  }
+                  btnExample = [button?.example?.[0] || ''];
+                }
                 return {
                   type: button?.type,
                   text: button?.text,
                   ...(button?.type === ButtonTypeEnum.URL && {
-                    url: !Object.values(ButtonURLSubTypeDisplayText)
-                      ?.filter(
-                        (btnTextPredefined) =>
-                          btnTextPredefined !== 'Custom URL'
-                      )
-                      ?.includes(button?.text)
-                      ? button?.url
-                      : `${getBaseUrl()}/{{1}}`,
+                    url: btnUrl,
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
-                    example: [button?.example?.[0] || ''],
+                    example: btnExample,
                   }),
                 };
               })
@@ -1660,6 +1671,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     if (component?.type === ComponentTypeEnum.BUTTONS) {
                       const validButtons = component?.buttons
                         ?.map((button) => {
+                          console.log('valid  buttons');
                           if (button?.text && !button.text?.trim()) {
                             return null;
                           }
@@ -1667,14 +1679,12 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                             type: button?.type,
                             text: button?.text,
                             ...(button?.type === ButtonTypeEnum.URL && {
-                              url: !Object.values(ButtonURLSubTypeDisplayText)
-                                ?.filter(
-                                  (btnTextPredefined) =>
-                                    btnTextPredefined !== 'Custom URL'
-                                )
-                                ?.includes(button?.text)
-                                ? button?.url
-                                : `${getBaseUrl()}/{{1}}`,
+                              url: [
+                                ButtonURLSubTypeEnum.CUSTOM_URL,
+                                ButtonURLSubTypeEnum.SURVEY_FORM,
+                              ].includes(button?._metadata?.urlSubType!)
+                                ? `${getBaseUrl()}/{{1}}`
+                                : button?.url,
                             }),
                             ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
                               example: [button?.example?.[0] || ''],
@@ -1704,6 +1714,23 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     };
     setUpdatedJson(updatedJsonData);
   }, [templateName, templateLanguage, templateCategory, components]);
+
+  useEffect(() => {
+    listSurveyFormsAPI({
+      params: {
+        pageNo: 1,
+        pageSize: 100,
+        sellerWorkspaceId,
+        workspaceId: sellerWorkspaceId,
+      },
+    })
+      .unwrap()
+      .then((res) => {
+        if (res && res.data) {
+          setSurveyFormList(res.data);
+        }
+      });
+  }, []);
 
   return (
     <>
@@ -2159,6 +2186,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   handleAddButtonsComponent={handleAddButtonsComponent}
                   items={draggableItems}
                   setItems={handleItemsChange}
+                  surveyFormList={surveyFormList}
                 />
               </>
             ) : (

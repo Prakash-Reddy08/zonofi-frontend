@@ -12,6 +12,7 @@ import {
   useContinueChatMutation,
   useLazyGetSurveyFormAnswerByIdQuery,
   useLazyGetSurveyFormByIdQuery,
+  useStartBotSessionMutation,
   useSubmitSurveyFormMutation,
 } from '@zonofi/zono-money-store';
 import { SurveySuccessful } from './survey-successful';
@@ -30,6 +31,8 @@ export const SurveyFormScreen: React.FC = () => {
 
   const { formId } = params;
   const formAnswerId = searchParams.get('formAnswerId');
+  const waConfigId = searchParams.get('waConfigId');
+  const typebotId = searchParams.get('typebotId');
 
   const [fetchSurveyFormAPI, fetchSurveyFormAPIResponse] =
     useLazyGetSurveyFormByIdQuery();
@@ -38,6 +41,7 @@ export const SurveyFormScreen: React.FC = () => {
   const [fetchSurveyAnswerByIdAPI, fetchSurveyAnswerByIdAPIResponse] =
     useLazyGetSurveyFormAnswerByIdQuery();
   const [continueChatAPI] = useContinueChatMutation();
+  const [startBotSessionAPI] = useStartBotSessionMutation();
 
   const formNameTitleMap = (formJson) => {
     let res = {};
@@ -138,21 +142,36 @@ export const SurveyFormScreen: React.FC = () => {
   }, [survey]);
 
   useEffect(() => {
-    if (
-      submitSurveyFormAPIResponse?.isSuccess &&
-      inviteData?.buyer?.waSessionId
-    ) {
-      continueChatAPI({
-        sessionId: inviteData?.buyer?.waSessionId,
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          prefilledVariables: {
-            formAnswerId: submitSurveyFormAPIResponse?.data?.id,
+    if (submitSurveyFormAPIResponse?.isSuccess) {
+      if (inviteData?.buyer?.waSessionId) {
+        continueChatAPI({
+          sessionId: inviteData?.buyer?.waSessionId,
+          params: {
+            sellerWorkspaceId: workspaceId,
           },
-        },
-      });
+          body: {
+            prefilledVariables: {
+              formAnswerId: submitSurveyFormAPIResponse?.data?.id,
+            },
+          },
+        });
+      }
+      if (waConfigId && typebotId) {
+        startBotSessionAPI({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            typebotId,
+            phone: inviteData?.buyer?.phone,
+            workspaceId,
+            waConfigId,
+            bot: {
+              prefilledVariables: submitSurveyFormAPIResponse?.data?.answers,
+            },
+          },
+        });
+      }
     }
   }, [submitSurveyFormAPIResponse, inviteData]);
 
@@ -168,29 +187,31 @@ export const SurveyFormScreen: React.FC = () => {
 
   return (
     <div className="survey-form-screen font-primary">
-      <div className="survey-form-screen-header">
-        <div className="catalog-header-seller">
-          <div className="catalog-header-seller-logo-container">
-            {inviteData?.seller?.profileImg ? (
-              <img
-                src={inviteData?.seller?.profileImg}
-                className="catalog-header-seller-logo-container-img"
-              />
-            ) : (
-              <img src={SVGS.UserProfileIcon} />
-            )}
+      {workspaceId === 'a6bc38da-6dcc-45a2-8d09-b3ab6fe5cc49' ? null : (
+        <div className="survey-form-screen-header">
+          <div className="catalog-header-seller">
+            <div className="catalog-header-seller-logo-container">
+              {inviteData?.seller?.profileImg ? (
+                <img
+                  src={inviteData?.seller?.profileImg}
+                  className="catalog-header-seller-logo-container-img"
+                />
+              ) : (
+                <img src={SVGS.UserProfileIcon} />
+              )}
+            </div>
+            <div className="catalog-header-seller-info">
+              <span className="catalog-header-seller-info-name font-primary-semibold">
+                {inviteData?.seller?.name}
+              </span>
+              <span className="catalog-header-seller-info-subtitle font-primary">
+                {fetchSurveyFormAPIResponse?.data?.title}
+              </span>
+            </div>
           </div>
-          <div className="catalog-header-seller-info">
-            <span className="catalog-header-seller-info-name font-primary-semibold">
-              {inviteData?.seller?.name}
-            </span>
-            <span className="catalog-header-seller-info-subtitle font-primary">
-              {fetchSurveyFormAPIResponse?.data?.title}
-            </span>
-          </div>
+          <div />
         </div>
-        <div />
-      </div>
+      )}
       <div className="survey-form-screen-body">
         {fetchSurveyFormAPIResponse?.isLoading ||
         fetchSurveyFormAPIResponse?.isFetching ||
