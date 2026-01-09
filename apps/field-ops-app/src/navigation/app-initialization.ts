@@ -55,7 +55,6 @@ export const useAppInitialization = () => {
   const userData = useAppSelector(getUserData);
   const { inviteId: teamMemberId = '' } = userData;
   const checkInInfo = useAppSelector(getCheckInInfo);
-  console.log('checkInInfo-==-=-=-<>>>', checkInInfo);
 
   const navigate = useNavigate();
   const location = useLocation();

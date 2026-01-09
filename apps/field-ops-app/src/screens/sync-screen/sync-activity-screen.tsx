@@ -100,6 +100,9 @@ export const SyncActivityScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Sync Pending Activities',
+        leftIcon: {
+          onPress: () => navigate(FIELD_OPS_ROUTES.HOME),
+        },
         rightIcons: [
           {
             icon: <NetworkStatus />,
