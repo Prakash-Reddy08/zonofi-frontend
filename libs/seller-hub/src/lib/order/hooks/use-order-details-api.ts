@@ -342,5 +342,6 @@ export const useOrderDetailsApi = ({
     isLoading: pODetailsApiResponse?.isLoading || false,
     onNotifyBuyer,
     notifyBuyerApiResponse,
+    triggerRefetch: PODetailsApiCall,
   };
 };
