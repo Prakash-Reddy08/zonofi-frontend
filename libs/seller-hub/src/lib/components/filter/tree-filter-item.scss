@@ -1,7 +1,7 @@
 .tree-filter-container {
   display: flex;
   flex-direction: column;
-  margin-bottom: 20px;
+  overflow: hidden;
 
   &__heading {
     font-size: 10px;
@@ -45,6 +45,7 @@
 
     &-icon {
       margin-top: 3px;
+      margin-left: 1px;
     }
   }
 }
