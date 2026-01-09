@@ -17,7 +17,7 @@ export const syncOfflineQueue = async () => {
 
   try {
     await hydrateOfflineQueue();
-    await offlineQueueInstance.syncInParallel();
+    await offlineQueueInstance.sync();
     dispatch(syncSuccess());
   } catch (e: any) {
     await hydrateOfflineQueue();

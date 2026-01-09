@@ -61,7 +61,8 @@ export const useLoadAllApiData = <T>({
         if (
           paginationMeta &&
           paginationMeta.totalCount &&
-          merged.length === paginationMeta.totalCount
+          (merged.length === paginationMeta.totalCount ||
+            paginationMeta.endRecord === paginationMeta.totalCount)
         ) {
           setCompleted(true);
         }
