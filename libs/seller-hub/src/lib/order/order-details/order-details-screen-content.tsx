@@ -39,6 +39,7 @@ import {
   POLine,
   UOM,
   APP_TYPE,
+  updateSearchKey,
 } from '@zonofi/zono-money-store';
 
 interface OrderDetailsScreenContentProps {
@@ -128,6 +129,7 @@ export const OrderDetailsScreenContent: React.FC<
 
   const onCloseReplace = () => {
     triggerRefetch();
+    dispatch(updateSearchKey(''));
     setOpenReplaceProductDrawer(false);
   };
 
