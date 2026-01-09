@@ -18,6 +18,7 @@ export interface KebabMenuProps {
     isDivider?: boolean;
     disabled?: boolean;
     className?: string;
+    nativeID?: string;
   }[];
 
   CamId?: string;
@@ -29,6 +30,8 @@ export interface KebabMenuProps {
   transformOrigin?: PopoverOrigin;
   disabled?: boolean;
   triggerElement?: React.JSX.Element;
+  onOpen?: () => void;
+  onClose?: () => void;
 }
 
 export interface KebabMenuCampaignProps {
@@ -48,6 +51,7 @@ export interface KebabMenuCampaignProps {
     isDivider?: boolean;
     disabled?: boolean;
     className?: string;
+    nativeID?: string;
   }[];
   optionsForNotPublished?: {
     text?: string;
@@ -60,6 +64,7 @@ export interface KebabMenuCampaignProps {
         >;
     onClick?: ([campaignId]: string, name: string) => void;
     disabled?: boolean;
+    nativeID?: string;
   }[];
   CamId?: string;
   payload?: any;
@@ -71,6 +76,8 @@ export interface KebabMenuCampaignProps {
   transformOrigin?: PopoverOrigin;
   disabled?: boolean;
   triggerElement?: React.JSX.Element;
+  onOpen?: () => void;
+  onClose?: () => void;
 }
 
 export interface KebabMenuCamapaignDetailsProps {
@@ -85,6 +92,7 @@ export interface KebabMenuCamapaignDetailsProps {
     onClick?: ([campaignId]: string, name: string) => void;
     disabled?: boolean;
     styles?: React.CSSProperties;
+    nativeID?: string;
   };
 }
 
@@ -100,6 +108,8 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   disabled,
   triggerElement,
   iconProps,
+  onOpen,
+  onClose,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
@@ -118,6 +128,16 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   }, [open]);
 
   console.log(iconProps, Boolean(iconProps), 'iconProps');
+  // Notify parent when open or close
+  React.useEffect(() => {
+    if (open) {
+      // menu opened
+      onOpen?.();
+    } else {
+      // menu closed
+      onClose?.();
+    }
+  }, [open]);
 
   return (
     <div
@@ -198,11 +218,11 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                       }
                     }
                   : option?.disabled
-                  ? () => {}
-                  : () => {
-                      option?.onClick!();
-                      handleClose();
-                    }
+                    ? () => {}
+                    : () => {
+                        option?.onClick!();
+                        handleClose();
+                      }
               }
             >
               <GetString
@@ -213,6 +233,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                 fontColor={option.fontColor}
                 Icon={option.icon}
                 size={option.size || 20}
+                nativeID={option.nativeID}
               />
             </MenuItem>
           );

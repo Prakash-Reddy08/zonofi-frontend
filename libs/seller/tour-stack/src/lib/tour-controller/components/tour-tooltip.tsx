@@ -39,9 +39,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
         {step?.content}
         {!step?.data?.tooltip && (
           <div
-            className={`tour-guide-popup-container-button${
-              step?.data?.goBack ? 's' : ''
-            }`}
+            className={`tour-guide-popup-container-button${step?.data?.goBack ? 's' : ''}`}
           >
             {step?.data?.goBack && (
               <span

@@ -1,0 +1,19 @@
+.filter-icon {
+  display: flex;
+  padding: 6px;
+  position: relative;
+  right: 0;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background-color: #f0f0f0;
+
+  &.red-dot {
+    width: 4px;
+    height: 4px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-radius: 50%;
+    background-color: #dd360c;
+  }
+}

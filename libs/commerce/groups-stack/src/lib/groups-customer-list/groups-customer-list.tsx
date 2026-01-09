@@ -229,7 +229,14 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         >
           <CustomHeader
             left={['action']}
-            right={['search', 'filter', 'break', 'other', 'pagination']}
+            right={[
+              'search',
+              'filter',
+              'break',
+              'other',
+              'break',
+              'pagination',
+            ]}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,
@@ -319,8 +326,8 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                       startIcon={
                         <SHARED_SVGS.AddCircleUnfilled
                           color="#33a7e8"
-                          width={20}
-                          height={20}
+                          width={18}
+                          height={18}
                         />
                       }
                       endIcon={null}
@@ -330,7 +337,8 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                       sx={{
                         color: '#33A7E8',
                         textTransform: 'none',
-                        backgroundColor: 'transparent',
+                        // backgroundColor: 'transparent',
+                        backgroundColor: '#e8f4fb',
                         borderColor: 'transparent',
                         '&:hover': {
                           backgroundColor: '#e0f2fe',
@@ -449,8 +457,8 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                   selectedCustomerGroupType === 'ROUTE'
                     ? 'route'
                     : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-                    ? 'Group'
-                    : 'Segment'
+                      ? 'Group'
+                      : 'Segment'
                 }`
           }
           textContainerStyles={{
@@ -511,9 +519,9 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                             selectedCustomerGroupType === 'ROUTE'
                               ? 'Route'
                               : selectedCustomerGroupType ===
-                                'CUSTOMER_LIFE_CYCLE'
-                              ? 'Group'
-                              : 'Segment'
+                                  'CUSTOMER_LIFE_CYCLE'
+                                ? 'Group'
+                                : 'Segment'
                           }`
                         : 'Assign'
                     }

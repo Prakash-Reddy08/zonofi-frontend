@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import {
   ArithmeticOperatorInputOptions,
   BooleanInputItem,
@@ -134,6 +134,7 @@ const initialState: FiltersState = {
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
     [SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS]: undefined,
+    [SiftScreenEnum.SEARCH_SELECT_PRODCUTS]: undefined,
     [SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS]: undefined,
     [SiftScreenEnum.INVOICE_REPORTS]: undefined,
     [SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT]: undefined,
@@ -152,10 +153,17 @@ const initialState: FiltersState = {
     [SiftScreenEnum.PRODUCTS_SCREEN]: undefined,
     [SiftScreenEnum.DYNAMIC_SEGMENT_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
+    [SiftScreenEnum.PRINCIPAL_ORDER_SCREEN]: undefined,
+    [SiftScreenEnum.PRINCIPAL_INVOICE_SCREEN]: undefined,
     [SiftScreenEnum.PAYMENTS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_SCREEN]: undefined,
     [SiftScreenEnum.GROUPS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_DETAILS_SCREEN]: undefined,
+    [SiftScreenEnum.TURNOVER_CUSTOMERS]: undefined,
+    [SiftScreenEnum.TURNOVER_SCHEMES]: undefined,
+    [SiftScreenEnum.TURNOVER_SCHEME_DETAILS]: undefined,
+    [SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS]: undefined,
+    [SiftScreenEnum.TURNOVER_PENDING_INVOICES]: undefined,
     [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
       taskStatus: [
         {
@@ -186,6 +194,7 @@ const initialState: FiltersState = {
       Dispatch: [],
       Whatsapp: [],
     },
+    channelType: [],
     routes: [],
     customerSegment: [],
     teamMember: [],
@@ -429,7 +438,7 @@ export const filtersSlice = createSlice({
         undefined;
 
       const setSelectedToFalse = (obj: any) => {
-        for (let key in obj) {
+        for (const key in obj) {
           if (typeof obj[key] === 'object' && obj[key] !== null) {
             setSelectedToFalse(obj[key]);
           } else if (key === 'selected' && obj[key] === true) {
@@ -630,7 +639,10 @@ export const filtersSlice = createSlice({
       if (state.filters.arithmeticOperatorInputItem) {
         state.filters.arithmeticOperatorInputItem[
           key as ArithmeticOperatorInputOptions
-        ] = { operator, value };
+        ] = {
+          operator,
+          value,
+        };
       }
     },
     updateEpochTimeWithScreen(

@@ -13,7 +13,6 @@ import {
 import {
   ALL_ROUTES,
   globalStyles,
-  SearchableDropdown,
   SHARED_SVGS,
   useOuterClick,
 } from '@zonofi/shared';
@@ -24,26 +23,18 @@ import { useMessageBotsDefaultSettings } from './hooks/use-message-bots-default-
 import {
   SortableContext,
   sortableKeyboardCoordinates,
-  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import {
-  ComparisonOperators,
   DefaultBotOperatorEnum,
-  DefaultBotSettingsOptionInfo,
   dispatch,
   FrequencyWeekDay,
   FrequencyWeekDays,
-  getWorkspaceId,
   RateUnit,
-  TriggerOnWeekDay,
   updateSearchActive,
   updateSearchKey,
-  useAppSelector,
-  useLazyListSurveyFormsQuery,
   WeekDayTriggerOn,
 } from '@zonofi/seller-rtk-store';
-import { CSS } from '@dnd-kit/utilities';
 import {
   closestCenter,
   DndContext,
@@ -58,7 +49,6 @@ import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
 import { Radio } from '@mui/material';
 import { SurveyFormList } from './survey-form-list';
-import { debounce } from 'lodash';
 import { BotDraggableMenuItem } from '../bot-draggable-menu-item';
 import { IOSSwitch } from '../Ios-swtich';
 
@@ -123,6 +113,8 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     removeSupportMenuSurveyFormItem,
     setSelectIntent,
     selectedIntent,
+    botCode,
+    setBotCode,
     intentOptions,
     agentSettings,
     setAgentSettings,
@@ -149,7 +141,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div
             className="message-bots-default-setting-header-title"
             onClick={() => {
-              navigate(ALL_ROUTES.AI_AGENT_WORKFLOWS.path);
+              navigate(
+                `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatFormBot ? 0 : 1}`
+              );
             }}
           >
             <img src={SHARED_SVGS.LeftArrowIcon} />
@@ -160,7 +154,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div className="message-bots-default-setting-header-btns">
             <ZoButton
               onClick={() => {
-                navigate(ALL_ROUTES.AI_AGENT_WORKFLOWS.path);
+                navigate(
+                  `${ALL_ROUTES.AI_AGENT_WORKFLOWS.path}?tab=${isPlatFormBot ? 0 : 1}`
+                );
               }}
               label={'Cancel'}
               variant="secondary"
@@ -254,6 +250,32 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                         ))}
                       </div>
                     )}
+                  </div>
+                </div>
+                <div className="message-bot-welcome-setting-top-container-language-top-container">
+                  <div className="primary-font-semibold seller-font-size-medium">
+                    Bot Code
+                  </div>
+                  <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
+                    Enter bot code
+                  </div>
+                </div>
+                <div className="message-bots-welcome-setting-body-menu-item-inputs">
+                  <div
+                    className="message-bot-welcome-menu"
+                    ref={messageDropDownRef}
+                  >
+                    <ZoInputText
+                      name="menu-option-title"
+                      onBlur={() => {}}
+                      inputFieldProps={{
+                        name: 'Name',
+                        value: botCode,
+                        onChange: (e) => {
+                          setBotCode(e?.target.value);
+                        },
+                      }}
+                    />
                   </div>
                 </div>
               </div>

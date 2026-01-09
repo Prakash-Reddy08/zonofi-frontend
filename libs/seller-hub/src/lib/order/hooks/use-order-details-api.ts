@@ -17,6 +17,9 @@ import {
   updateExtraDetails,
   ProductCardVariant,
   updateOrderStatus,
+  useNotifyToBuyerMutation,
+  UOM,
+  getOrderPricelist,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -26,16 +29,18 @@ import {
   SELLER_WEBAPP_ROUTES,
   OrderProductActionType,
 } from '../../constants';
-import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 import { toMinorCurrency } from '@zonofi/common/functions/format-amount';
+import { useCustomNavigate } from '../../helper';
 
 export const useOrderDetailsApi = ({
   orderId,
+  setOpenReplaceProductDrawer,
 }: {
-  orderId: string | undefined;
+  orderId: string | number | undefined;
+  setOpenReplaceProductDrawer?: (val: boolean) => void;
 }) => {
-  const navigate = useNavigate();
+  const { onBack } = useCustomNavigate();
   const [lineActionType, setLineActionType] =
     useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
@@ -50,6 +55,8 @@ export const useOrderDetailsApi = ({
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
+  const [notifyBuyerApi, notifyBuyerApiResponse] = useNotifyToBuyerMutation();
+  const selectedPricelist = useAppSelector(getOrderPricelist);
 
   const PODetailsApiCall = () => {
     fetchPODetailsApi({
@@ -63,6 +70,7 @@ export const useOrderDetailsApi = ({
         sortDirection: SortDirection.ASCENDING,
         includePromotionData: true,
       },
+      orderId: (orderId as string) ?? undefined,
     });
   };
   useEffect(() => {
@@ -120,7 +128,9 @@ export const useOrderDetailsApi = ({
                 unitPrice: toMinorCurrency(item?.newPrice ?? 0),
               },
         ],
-        orderId: currentOrderId,
+        orderId: item.orderId ? item.orderId.toString() : currentOrderId,
+        poFileId: poDetailsData?.pofileId,
+        priceListId: selectedPricelist?.pricelistId,
       },
     });
   };
@@ -141,6 +151,14 @@ export const useOrderDetailsApi = ({
         orderId: currentOrderId,
         poFileId: poDetailsData?.pofileId,
       },
+    });
+  };
+
+  const onNotifyBuyer = () => {
+    notifyBuyerApi({
+      sellerWorkspaceId,
+      poFileId: String(poDetailsData?.pofileId),
+      customerId: String(poDetailsData?.customerId),
     });
   };
 
@@ -253,10 +271,14 @@ export const useOrderDetailsApi = ({
     });
   }, [editRemoveOrderResponse]);
 
+  const goBack = () => {
+    onBack(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+  };
+
   useEffect(() => {
     processBasicApiResponse(
       cancelOrderRes,
-      () => navigate(-1),
+      goBack,
       'Order Cancelled Successfully',
       'Order Cancellation Failed'
     );
@@ -265,7 +287,7 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       approvePoResponse,
-      () => navigate(-1),
+      goBack,
       'Order Acknowledged Successfully',
       'Order Acknowledging Failed'
     );
@@ -274,7 +296,7 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processBasicApiResponse(
       checkoutApiResponse,
-      () => navigate(-1),
+      goBack,
       'Order Placed Successfully',
       'Order Placing Failed'
     );
@@ -299,13 +321,15 @@ export const useOrderDetailsApi = ({
         poFileId: poDetailsData?.pofileId,
         poFileLineId: lineItem?.poFileLineId,
         orderLineId: lineItem?.orderLineId,
+        orderId: lineItem?.orderId?.toString(),
       })
     );
-    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
+    setOpenReplaceProductDrawer?.(true);
   };
 
   return {
     poDetailsData,
+    setPoDetailsData,
     handleUpdate,
     onRemovePress,
     onCancelOrder,
@@ -318,5 +342,9 @@ export const useOrderDetailsApi = ({
     currentOrderId,
     onApplyDiscount,
     onReplacePress,
+    isLoading: pODetailsApiResponse?.isLoading || false,
+    onNotifyBuyer,
+    notifyBuyerApiResponse,
+    triggerRefetch: PODetailsApiCall,
   };
 };

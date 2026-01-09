@@ -15,7 +15,7 @@ import {
   useUpdatePrincipalUserMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface FormState {
   gstin: string;
@@ -75,6 +75,85 @@ const initialFormData = {
   isTrialDataNeeded: false,
 };
 
+const categories = [
+  {
+    id: SellerDetailsBusinessCategory.BRAND_OR_MANUFACTURER,
+    title: 'Brands/Manufacturer',
+    description:
+      'You produce goods or own a brand and want to distribute them through a channel of distributors or retailers.',
+  },
+  {
+    id: SellerDetailsBusinessCategory.DISTRIBUTOR_OR_WHOLESALER,
+    title: 'Distributor/Wholesaler',
+    description:
+      'You buy in bulk from manufacturers and supply products to retailers or smaller distributors.',
+  },
+  {
+    id: SellerDetailsBusinessCategory.RETAILER,
+    title: 'Retailer',
+    description:
+      'You sell products directly to end customers through a physical or online store.',
+  },
+];
+
+const accountStatusOption = [
+  {
+    id: SellerDetailsAccountStatus.LIV,
+    title: 'Live',
+  },
+  {
+    id: SellerDetailsAccountStatus.IMP,
+    title: 'Implementation',
+  },
+  {
+    id: SellerDetailsAccountStatus.HLD,
+    title: 'Hold',
+  },
+];
+
+const industries = [
+  {
+    id: SellerDetailsIndustry.AGRICULTURE,
+    title: 'Agricultural',
+    description: 'Fertilizers, Seeds, Pesticides.',
+  },
+  {
+    id: SellerDetailsIndustry.FMCG,
+    title: 'FMCG',
+    description: 'Diary, Food, Home Care.',
+  },
+  {
+    id: SellerDetailsIndustry.CONSTRUCTION,
+    title: 'Construction',
+    description: 'Iron, Steel, Cement, Paints',
+  },
+  {
+    id: SellerDetailsIndustry.PIPES,
+    title: 'Pipes',
+    description: 'Steel, PVC, Coper, CPVC',
+  },
+  {
+    id: SellerDetailsIndustry.OIL,
+    title: 'Oil',
+    description: 'Packaged Cooking Oil',
+  },
+  {
+    id: SellerDetailsIndustry.ELECTRONICS,
+    title: 'Electronic',
+    description: 'Consumer Electrical Goods',
+  },
+  {
+    id: SellerDetailsIndustry.SCENTS_AND_FRAGRANCES,
+    title: 'Scents & Fragrances',
+    description: 'Perfumes',
+  },
+  {
+    id: SellerDetailsIndustry.OTHERS,
+    title: 'Other',
+    description: 'Any Industry',
+  },
+];
+
 export const useAddPrincipalUser = ({
   onClose,
   principalUserId,
@@ -87,94 +166,6 @@ export const useAddPrincipalUser = ({
     text: 'New' | 'Edit';
   };
 }) => {
-  const categories = useMemo(
-    () => [
-      {
-        id: SellerDetailsBusinessCategory.BRAND_OR_MANUFACTURER,
-        title: 'Brands/Manufacturer',
-        description:
-          'You produce goods or own a brand and want to distribute them through a channel of distributors or retailers.',
-      },
-      {
-        id: SellerDetailsBusinessCategory.DISTRIBUTOR_OR_WHOLESALER,
-        title: 'Distributor/Wholesaler',
-        description:
-          'You buy in bulk from manufacturers and supply products to retailers or smaller distributors.',
-      },
-      {
-        id: SellerDetailsBusinessCategory.RETAILER,
-        title: 'Retailer',
-        description:
-          'You sell products directly to end customers through a physical or online store.',
-      },
-    ],
-    []
-  );
-
-  const accountStatusOption = useMemo(
-    () => [
-      {
-        id: SellerDetailsAccountStatus.LIV,
-        title: 'Live',
-      },
-      {
-        id: SellerDetailsAccountStatus.IMP,
-        title: 'Implementation',
-      },
-      {
-        id: SellerDetailsAccountStatus.HLD,
-        title: 'Hold',
-      },
-    ],
-    []
-  );
-
-  const industries = useMemo(
-    () => [
-      {
-        id: SellerDetailsIndustry.AGRICULTURE,
-        title: 'Agricultural',
-        description: 'Fertilizers, Seeds, Pesticides.',
-      },
-      {
-        id: SellerDetailsIndustry.FMCG,
-        title: 'FMCG',
-        description: 'Diary, Food, Home Care.',
-      },
-      {
-        id: SellerDetailsIndustry.CONSTRUCTION,
-        title: 'Construction',
-        description: 'Iron, Steel, Cement, Paints',
-      },
-      {
-        id: SellerDetailsIndustry.PIPES,
-        title: 'Pipes',
-        description: 'Steel, PVC, Coper, CPVC',
-      },
-      {
-        id: SellerDetailsIndustry.OIL,
-        title: 'Oil',
-        description: 'Packaged Cooking Oil',
-      },
-      {
-        id: SellerDetailsIndustry.ELECTRONICS,
-        title: 'Electronic',
-        description: 'Consumer Electrical Goods',
-      },
-      {
-        id: SellerDetailsIndustry.SCENTS_AND_FRAGRANCES,
-        title: 'Scents & Fragrances',
-        description: 'Perfumes',
-      },
-      {
-        id: SellerDetailsIndustry.OTHERS,
-        title: 'Other',
-        description: 'Any Industry',
-      },
-    ],
-    []
-  );
-
   const [showAddressFields, setShowAddressFields] = useState(false);
   const [gstToggle, setGstToggle] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -194,7 +185,6 @@ export const useAddPrincipalUser = ({
     useLazyGetPrincipalUserQuery();
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
   const [selectedCountry, setSelectedCountry] = useState<CountryObject>();
-  const dialCode = i18nService.getCurrentDialCode();
 
   const handleInputChange = (name: keyof FormState, value: string) => {
     setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -208,9 +198,7 @@ export const useAddPrincipalUser = ({
     }
 
     if (name === 'mobileNumber') {
-      if (value.length <= getPhoneMaxLength()) {
-        setFormData((prev) => ({ ...prev, [name]: value }));
-      }
+      setFormData((prev) => ({ ...prev, [name]: value }));
       return;
     }
 
@@ -269,11 +257,12 @@ export const useAddPrincipalUser = ({
     if (!formData.mobileNumber) {
       newErrors.mobileNumber = 'Mobile number is required';
     } else if (formData.mobileNumber.length) {
-      const phone =
-        isOpen.text === 'Edit'
-          ? splitPhoneNumber(formData.mobileNumber).phone
+      const phoneData = splitPhoneNumber(formData.mobileNumber);
+      const mobileNumber =
+        phoneData.dialCode === selectedCountry.dial_code
+          ? phoneData.phone
           : formData.mobileNumber;
-      if (phone.length !== getPhoneMaxLength())
+      if (mobileNumber.length !== getPhoneMaxLength())
         newErrors.mobileNumber = `Mobile number must be ${getPhoneMaxLength()} digits`;
     }
 
@@ -294,17 +283,39 @@ export const useAddPrincipalUser = ({
   };
 
   useEffect(() => {
-    const current = COUNTRIES_DATA.find(
-      (x) => x.dial_code === dialCode || x.code === 'IN'
-    );
-    setSelectedCountry(current);
-  }, [dialCode]);
+    if (isOpen.isOpen && isOpen.text === 'Edit' && formData?.mobileNumber) {
+      const phone = splitPhoneNumber(formData.mobileNumber);
+      if (phone.dialCode) {
+        i18nService.setCurrentDialCode(phone.dialCode);
+
+        const formattedDialCode = phone.dialCode.startsWith('+')
+          ? phone.dialCode
+          : `+${phone.dialCode}`;
+
+        const country =
+          COUNTRIES_DATA.find((x) => x.dial_code === formattedDialCode) ||
+          COUNTRIES_DATA.find((x) => x.code === 'IN');
+
+        setSelectedCountry(country);
+      }
+    } else {
+      // Default to India if nothing is open or editable
+      const defaultCountry = COUNTRIES_DATA.find((x) => x.code === 'IN');
+      setSelectedCountry(defaultCountry);
+    }
+  }, [isOpen.isOpen, isOpen.text, formData?.mobileNumber]);
 
   const submitForm = async () => {
     setIsSubmitting(true);
 
     const isValid = validateForm();
     console.log(isValid, 'return the isValid');
+
+    const phoneData = splitPhoneNumber(formData.mobileNumber);
+    const mobileNumber =
+      phoneData.dialCode === selectedCountry.dial_code
+        ? phoneData.phone
+        : formData.mobileNumber;
 
     if (isValid) {
       const payload: AddPrincipalUserRequest = {
@@ -322,7 +333,7 @@ export const useAddPrincipalUser = ({
         accountStatus:
           accountStatusOption?.find((i) => i.title === formData?.accountStatus)
             ?.id || formData?.accountStatus,
-        mobile: formData.mobileNumber,
+        mobile: `${selectedCountry.dial_code.slice(1)}${mobileNumber}`,
         address: {
           address1: formData.addressLine1,
           city: formData.city,

@@ -1,6 +1,4 @@
-//@ts-nocheck
 import { Api } from '../api/root-api';
-import { dispatch } from '../root';
 import {
   SendOTPRequest,
   SendOTPResponse,
@@ -32,8 +30,10 @@ import {
   updateInviteUserType,
   storeSupportUserTokens,
   updateUser,
+  updateLogInTracked,
+  onRefreshToken,
+  updateUserPermissions,
 } from './slice';
-import { updateLogInTracked } from '../channel';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -67,25 +67,6 @@ export const userApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
-      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
-      //   queryFulfilled
-      //     .then((response) => {
-      //       console.log('this is verify otp response', response);
-      //       if (response?.data?.role === 'support') {
-      //         dispatch(
-      //           userApi.endpoints.getMappedWorkspacesForSupportUser.initiate({
-      //             supportUserId: response?.data?.id,
-      //           })
-      //         );
-      //       }
-
-      //       !_.isEmpty(response?.data?.workspaceRoles) &&
-      //         dispatch(updateUserRoles(response?.data?.workspaceRoles));
-      //     })
-      //     .catch((x) => {
-      //       console.error(x);
-      //     });
-      // },
     }),
     getSupportUserWorkSpaceRole: build.query<any, any>({
       query(args) {
@@ -97,11 +78,10 @@ export const userApi = Api.injectEndpoints({
       },
     }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
-      query: (VerifyOTPRequest) => {
-        dispatch(updateOtpValue(VerifyOTPRequest));
+      query: (args) => {
         return {
           url: 'verifyotp',
-          body: VerifyOTPRequest,
+          body: args,
           method: 'POST',
         };
       },
@@ -116,13 +96,15 @@ export const userApi = Api.injectEndpoints({
       },
     }),
     verifyOTPPrincipalInvite: build.mutation<User, VerifyOTPRequest>({
-      query: (VerifyOTPRequest) => {
-        dispatch(updateOtpValue(VerifyOTPRequest));
+      query: (args) => {
         return {
           url: 'verifyotp',
-          body: VerifyOTPRequest,
+          body: args,
           method: 'POST',
         };
+      },
+      async onQueryStarted(request, { dispatch }) {
+        dispatch(updateOtpValue(request));
       },
     }),
     getUser: build.query<User, any>({
@@ -142,7 +124,7 @@ export const userApi = Api.injectEndpoints({
           params: args,
         };
       },
-      providesTags: ['userData'],
+      providesTags: ['UserData'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           dispatch(updateUser(response.data));
@@ -151,15 +133,20 @@ export const userApi = Api.injectEndpoints({
     }),
     getUserPermissions: build.query<UserPermissionsResponse[], void>({
       query: () => {
+        return {
+          url: 'workspaces/roles/details',
+          method: 'GET',
+        };
+      },
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
         dispatch(
           userApi.endpoints.trackEvent.initiate({
             eventType: TrackEventType.LOG_IN,
           })
         );
-        return {
-          url: 'workspaces/roles/details',
-          method: 'GET',
-        };
+        queryFulfilled.then((response) => {
+          dispatch(updateUserPermissions(response.data));
+        });
       },
     }),
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
@@ -185,7 +172,6 @@ export const userApi = Api.injectEndpoints({
           dispatch(updateToken(response.data.token));
           dispatch(updateRefreshToken(response.data.refreshToken));
           dispatch(updateInviteUserType(response.data.inviteUserType));
-          // dispatch(updateLoggedInOnBehalf(true));
         });
       },
     }),
@@ -197,7 +183,7 @@ export const userApi = Api.injectEndpoints({
           body: arg,
         };
       },
-      invalidatesTags: ['userData'],
+      invalidatesTags: ['UserData'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
@@ -237,10 +223,11 @@ export const userApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            response?.data?.workspaceRoles &&
+            dispatch(onRefreshToken(response.data));
+            if (response?.data?.workspaceRoles)
               dispatch(updateUserRoles(response?.data?.workspaceRoles));
           })
           .catch((x) => {
@@ -271,11 +258,6 @@ export const userApi = Api.injectEndpoints({
 
     logout: build.mutation<string, void>({
       query() {
-        dispatch(
-          userApi.endpoints.trackEvent.initiate({
-            eventType: TrackEventType.LOG_OUT,
-          })
-        );
         return {
           url: 'logout',
           method: 'PUT',
@@ -283,6 +265,13 @@ export const userApi = Api.injectEndpoints({
             return response.text();
           },
         };
+      },
+      async onQueryStarted(_, { dispatch }) {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: TrackEventType.LOG_OUT,
+          })
+        );
       },
     }),
 
@@ -310,15 +299,17 @@ export const userApi = Api.injectEndpoints({
     }),
     trackEvent: build.mutation<void, TrackEventRequest>({
       query(arg) {
-        if (arg.eventType === TrackEventType.LOG_IN) {
-          dispatch(updateLogInTracked(true));
-        }
         return {
           url: `track`,
           method: 'POST',
           body: arg,
           keepalive: true,
         };
+      },
+      async onQueryStarted(request, { dispatch }) {
+        if (request.eventType === TrackEventType.LOG_IN) {
+          dispatch(updateLogInTracked(true));
+        }
       },
     }),
   }),

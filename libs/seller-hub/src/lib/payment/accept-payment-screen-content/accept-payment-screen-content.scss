@@ -12,3 +12,20 @@
   overflow-y: auto;
   overflow-x: hidden;
 }
+
+.payment-list-screen-skeleton {
+  width: 100%;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  flex-shrink: 0;
+  padding: 0px 16px;
+  box-sizing: border-box;
+  position: sticky;
+  right: -16px;
+  background-color: #ffffff;
+}

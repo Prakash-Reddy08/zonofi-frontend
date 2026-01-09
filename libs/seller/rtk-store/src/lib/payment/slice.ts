@@ -6,8 +6,8 @@ import {
   EditedDetails,
   ReceivedPaymentsReponse,
 } from './model';
-import { RootState } from '../root';
-import { FormValue } from '../helpers';
+import { RootState } from '../root/root-types';
+import { FormValue } from '../utils/helpers/interfaces';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 

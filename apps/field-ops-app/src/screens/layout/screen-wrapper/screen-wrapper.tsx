@@ -1,7 +1,7 @@
 import React, { useRef, ReactNode, useState } from 'react';
 import './screen-wrapper.scss';
 import { Header, HeaderProps } from '../header/header';
-import { Toast } from '@zonofi/seller-hub';
+import { HeaderWithSteps } from '@zonofi/seller-hub';
 
 export interface ScreenWrapperProps {
   containerClassName?: string;
@@ -14,6 +14,10 @@ export interface ScreenWrapperProps {
   tabs?: ReactNode;
   onRefresh?: () => Promise<void> | void;
   disableScroll?: boolean;
+  showSteps?: boolean;
+  stepsProps?: {
+    currentStep: number;
+  };
 }
 
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
@@ -27,38 +31,40 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   tabs,
   onRefresh,
   disableScroll = false,
+  showSteps = false,
+  stepsProps = { currentStep: 1 },
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [pullDistance, setPullDistance] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const startY = useRef<number | null>(null);
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (scrollRef.current?.scrollTop === 0) {
-      startY.current = e.touches[0].clientY;
-    }
-  };
+  // const handleTouchStart = (e: React.TouchEvent) => {
+  //   if (scrollRef.current?.scrollTop === 0) {
+  //     startY.current = e.touches[0].clientY;
+  //   }
+  // };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (startY.current !== null && scrollRef.current?.scrollTop === 0) {
-      const distance = e.touches[0].clientY - startY.current;
-      if (distance > 0) {
-        e.preventDefault();
-        setPullDistance(distance > 120 ? 120 : distance);
-      }
-    }
-  };
+  // const handleTouchMove = (e: React.TouchEvent) => {
+  //   if (startY.current !== null && scrollRef.current?.scrollTop === 0) {
+  //     const distance = e.touches[0].clientY - startY.current;
+  //     if (distance > 0) {
+  //       e.preventDefault();
+  //       setPullDistance(distance > 120 ? 120 : distance);
+  //     }
+  //   }
+  // };
 
-  const handleTouchEnd = async () => {
-    if (pullDistance > 60 && !isRefreshing) {
-      setIsRefreshing(true);
-      if (onRefresh) await onRefresh();
-      else window.location.reload();
-    }
-    setPullDistance(0);
-    setIsRefreshing(false);
-    startY.current = null;
-  };
+  // const handleTouchEnd = async () => {
+  //   if (pullDistance > 60 && !isRefreshing) {
+  //     setIsRefreshing(true);
+  //     if (onRefresh) await onRefresh();
+  //     else window.location.reload();
+  //   }
+  //   setPullDistance(0);
+  //   setIsRefreshing(false);
+  //   startY.current = null;
+  // };
 
   return (
     <div className={`screen-container ${containerClassName}`}>
@@ -67,15 +73,7 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
         {selectCheckbox}
         {tabs}
         {chipFilters}
-      </div>
-
-      <div
-        className={`refresh-loader-wrapper ${
-          pullDistance > 0 || isRefreshing ? 'visible' : ''
-        }`}
-        style={{ top: 60 + pullDistance }}
-      >
-        <div className="refresh-loader" />
+        {showSteps && <HeaderWithSteps currentStep={stepsProps.currentStep} />}
       </div>
 
       <div
@@ -84,15 +82,15 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
         }`}
         ref={disableScroll ? undefined : scrollRef}
         onScroll={onScroll}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
+        // onTouchStart={handleTouchStart}
+        // onTouchMove={handleTouchMove}
+        // onTouchEnd={handleTouchEnd}
         style={{ transform: `translateY(${pullDistance}px)` }}
       >
         {children}
       </div>
 
-      <Toast />
+      {/*<Toast />*/}
     </div>
   );
 };

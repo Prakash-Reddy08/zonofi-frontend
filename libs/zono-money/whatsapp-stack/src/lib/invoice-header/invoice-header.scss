@@ -1,0 +1,119 @@
+.invoice-header {
+  display: flex;
+  padding: 10px 12px;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid rgba(240, 240, 240, 1);
+  z-index: 20;
+  background-color: rgba(255, 255, 255, 1);
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.invoice-header-category-not-visible {
+  box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.24);
+}
+
+.invoice-header-contents {
+  display: flex;
+  width: 100%;
+  height: auto;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.invoice-header-seller {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+
+  // &-logo {
+  //   background-color: #def0fc;
+  //   font-size: 12px;
+  //   color: #1d1d22;
+  //   width: 33px;
+  //   height: 33px;
+  //   border-radius: 50%;
+  //   text-align: center;
+  //   line-height: 30px;
+  // }
+
+  &-logo-container {
+    background-color: #def0fc;
+    width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+}
+
+.invoice-header-options {
+  display: flex;
+  gap: 16px;
+  height: 24px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.invoice-header-seller-info {
+  display: flex;
+  flex-direction: column;
+
+  &-name {
+    font-size: 14px;
+  }
+
+  &-subtitle {
+    font-size: 10px;
+    color: #7a7a7a;
+  }
+}
+
+.invoice-header-search {
+  display: flex;
+  padding: 8px 10px;
+  z-index: 30;
+  width: 100%;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  background-color: #fff;
+  // box-shadow: 0px 2px 4px 0px #00000014;
+
+  &-root {
+    display: flex;
+    flex: 1;
+    background-color: #fff;
+    border: 1px solid #32a7e8;
+    border-radius: 8px;
+    padding: 9px 10px;
+    gap: 10px;
+    align-items: center;
+
+    &-divider {
+      border-left: 1px solid #d9d9d9;
+      height: 100%;
+    }
+  }
+
+  &-input {
+    border: none;
+    flex: 1;
+    font-size: 14px;
+  }
+}

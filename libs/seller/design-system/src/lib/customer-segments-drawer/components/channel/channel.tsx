@@ -1,5 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Avatar, CustomSvg } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './channel.scss';
 import { Radio } from '@mui/material';
@@ -40,12 +39,16 @@ export const Channel: React.FC<ChannelProps> = ({
           }}
         />
       ) : (
-        <CustomSvg
-          svg={isSelected ? SVGS.CheckedComponent : SVGS.DefaultCheckComponent}
-          colors={{}}
+        <img
+          src={
+            isSelected
+              ? SHARED_SVGS.CheckBoxZonoBlue
+              : SHARED_SVGS.CheckBoxDefault
+          }
           className={`channel-checkbox ${disabled ? 'disabled' : ''}`}
           height={15}
           width={15}
+          alt=""
         />
       )}
 

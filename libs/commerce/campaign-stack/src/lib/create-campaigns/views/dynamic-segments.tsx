@@ -33,6 +33,7 @@ import { Button } from '@mui/material';
 import _ from 'lodash';
 import '../create-campaign.scss';
 import { minWidth } from '@mui/system';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface DynamicSegmentsScreenProps {
   onChange: (key: string, val: any) => void;
@@ -116,8 +117,8 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
           <img
             src={
               dynamicSegmentIds && dynamicSegmentIds?.includes(item?.id ?? '')
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
+                ? SVGS.Checked
+                : SVGS.DefaultCheck
             }
             width={'15px'}
             height={'15px'}
@@ -199,8 +200,6 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
     >
       <div
         style={{
-          ...globalStyles.pR12,
-          ...globalStyles.pL12,
           boxSizing: 'border-box',
         }}
       >

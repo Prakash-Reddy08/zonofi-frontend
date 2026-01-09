@@ -1,24 +1,30 @@
-import React from 'react';
+import { Fragment } from 'react';
 import { chatStyles } from '@zonofi/chats-common/styles';
 import { MessageVariant } from '@zonofi/chats-common/components/interface';
-import { ImageView } from './image-view';
+import { ImageView } from './image-view/image-view';
 import {
   theme,
   BannerTypeKeys,
   FileParams,
   TemplateComponentsProps,
+  ContactItem,
 } from '@zonofi/common';
-import { VideoView } from './video-view';
+import { VideoView } from './video-view/video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
 import { Banner } from './banner';
+import { AudioBubble } from './audio-bubble/audio-bubble';
+import { Avatar } from '../avatar';
+import { ContactView } from './contact-view/contact-view';
 
 export const TemplateComponents = (
-  variant: MessageVariant
+  variant: MessageVariant,
+  userName?: string
 ): TemplateComponentsProps => ({
   header: (_: string, text: string) =>
     text.length > 0 ? (
       <div
+        key={'header'}
         className={`message-header message-header-${variant} comms-font-size-regular`}
         style={chatStyles.fontSemiBold14Primary}
       >
@@ -26,7 +32,7 @@ export const TemplateComponents = (
       </div>
     ) : null,
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <Fragment key={'image'}>
       {text.length > 0 && (
         <div
           className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -35,21 +41,14 @@ export const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-        <ImageView
-          key={index}
-          link={link}
-          filename={filename}
-          templateName={templateName}
-          caption={caption}
-          generateLinkParams={generateLinkParams}
-        />
+      {file?.map((f, index) => (
+        <ImageView key={index} {...f} templateName={templateName} />
       ))}
-    </div>
+    </Fragment>
   ),
   video: (_: string, text: string, file?: FileParams[]) => {
     return (
-      <div>
+      <Fragment key={'video'}>
         {text.length > 0 && (
           <div
             className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -58,16 +57,27 @@ export const TemplateComponents = (
             {text}
           </div>
         )}
-        {file?.map(({ link }, index) => (
-          <VideoView key={index} link={link} />
+        {file?.map((f, index) => (
+          <VideoView key={index} {...f} />
         ))}
-      </div>
+      </Fragment>
     );
   },
-  body: (_: string, text: string) => <MessageBody text={text} />,
-  footer: (_: string, text: string) => <MessageBody text={text} />,
+  body: (_: string, text: string) => <MessageBody key={'body'} text={text} />,
+  footer: (_: string, text: string) => (
+    <MessageBody key={'footer'} text={text} />
+  ),
+  audio: (_x: string, _y: string, file?: FileParams[]) => {
+    return (
+      <Fragment key={'audio'}>
+        {file?.map((f, index) => (
+          <AudioBubble key={index} {...f} />
+        ))}
+      </Fragment>
+    );
+  },
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <Fragment key={'document'}>
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"
@@ -76,18 +86,17 @@ export const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ filename, generateLinkParams, link }, index) => (
+      {file?.map((f, index) => (
         <DocumentView
           key={index}
-          link={link}
-          filename={filename || templateName}
-          generateLinkParams={generateLinkParams}
+          {...f}
+          filename={f.filename || templateName}
         />
       ))}
-    </div>
+    </Fragment>
   ),
   banner: (type: string, text: string) => (
-    <Banner type={type as BannerTypeKeys} timetoken={text} />
+    <Banner key={'banner'} type={type as BannerTypeKeys} timetoken={text} />
   ),
   button: (_x: string, _y: string) => null,
   location: (_: string, text: string, locationData?: any) => {
@@ -118,11 +127,23 @@ export const TemplateComponents = (
         </div>
       );
     }
-    return <MessageBody text={text} />;
+    return <MessageBody key={'location'} text={text} />;
   },
   contact: (_: string, text: string, contactData?: any) => {
-    if (contactData?.displayName || contactData?.vcard) {
-      const { displayName, phoneNumber } = contactData;
+    // Handle both single contact and array of contacts
+    const contacts: ContactItem[] = Array.isArray(contactData)
+      ? contactData
+      : contactData
+        ? [contactData]
+        : [];
+
+    if (contacts.length === 0) {
+      return <MessageBody key={'contact'} text={text} />;
+    }
+
+    // Single contact - show full card
+    if (contacts.length === 1) {
+      const { displayName, phoneNumber } = contacts[0];
       return (
         <div
           key="contact-card"
@@ -135,12 +156,6 @@ export const TemplateComponents = (
             cursor: 'pointer',
             marginTop: '8px',
           }}
-          onClick={() => {
-            // Open contact in phone dialer if phone number is available
-            // if (phoneNumber) {
-            //   window.open(`tel:${phoneNumber}`, '_self');
-            // }
-          }}
         >
           <div
             style={{
@@ -149,23 +164,12 @@ export const TemplateComponents = (
               gap: '12px',
             }}
           >
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '50%',
-                backgroundColor: theme.nameColors?.[0] || '#632BB5',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-                fontSize: '20px',
-                fontWeight: 'bold',
-                flexShrink: 0,
-              }}
-            >
-              {displayName?.charAt(0)?.toUpperCase() || '?'}
-            </div>
+            <Avatar
+              id={phoneNumber || displayName || '-'}
+              title={displayName || 'Unknown'}
+              variant="user"
+              size="medium"
+            />
             <div
               style={{
                 flex: 1,
@@ -201,6 +205,14 @@ export const TemplateComponents = (
         </div>
       );
     }
-    return <MessageBody text={text} />;
+
+    // Multiple contacts - show compact view with "View all" button
+    return (
+      <ContactView
+        key="contact-card"
+        contacts={contacts}
+        userName={userName || ''}
+      />
+    );
   },
 });

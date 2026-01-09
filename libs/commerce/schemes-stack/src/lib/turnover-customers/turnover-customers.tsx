@@ -1,0 +1,209 @@
+import React, { useMemo } from 'react';
+import './turnover-customers.scss';
+
+import {
+  AllInclusiveTable,
+  Avatar,
+  CFA_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
+} from '@zonofi/shared';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { GetString } from '@zonofi/zo-components';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '@zonofi/common';
+import { TurnoverChipFilters } from '../turnover-chip-filters/turnover-chip-filters';
+
+import { turnOverCustomerConfig } from './configs/turnover-customers';
+import {
+  TurnOverCustomerListItem,
+  useTurnoverCustomers,
+} from './hooks/use-turnover-customers';
+import { useNavigate } from 'react-router-dom';
+
+type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
+
+interface TurnoverCustomersProps {
+  selectedFilter: ChipFilterType;
+  onFilterChange: (filter: ChipFilterType) => void;
+}
+
+export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
+  selectedFilter,
+  onFilterChange,
+}) => {
+  const {
+    customers,
+    handleKeyEnter,
+    onClearSearch,
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPageSize,
+    totalCount,
+    startRecord,
+    endRecord,
+    onViewCustomer,
+    dateSelectionRange,
+    setDateSelectionRange,
+    openCalender,
+    setOpenCalender,
+  } = useTurnoverCustomers();
+  const navigate = useNavigate();
+
+  const columns = useReactTableCell(turnOverCustomerConfig as any);
+
+  const AddSchemeButton = () => (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        padding: 10,
+        margin: '4px 2px',
+        cursor: 'pointer',
+        borderRadius: 4,
+        backgroundColor: '#EBF6FD',
+        background: '#EBF6FD',
+      }}
+      onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CREATE_TURNOVER_SCHEME)}
+    >
+      <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
+      <span
+        style={{
+          color: '#33A7E8',
+          fontSize: 16,
+        }}
+        className="primary-font-semibold"
+      >
+        Add Scheme
+      </span>
+    </div>
+  );
+
+  const tableData = useMemo(() => {
+    return customers.map((cust: TurnOverCustomerListItem) => {
+      return {
+        id: cust.id,
+        customerName: (
+          <div className="turnover-customers-name-cell">
+            <Avatar size={32} title={cust.customerName} cfa={true} />
+            <div className="turnover-customers-name-cell-text">
+              <GetString
+                text={cust.customerName}
+                fontSize="14px"
+                fontColor="#262626"
+              />
+              <GetString
+                text={cust.contactName}
+                fontSize="12px"
+                fontStyle="regular"
+                fontColor="#8C8C8C"
+              />
+            </div>
+          </div>
+        ),
+        totalInvoices: String(cust.totalInvoices),
+        totalInvoicesAmount: getFormattedAmount(cust.totalInvoicesAmount),
+        schemeSKUs: String(cust.schemeSKUs),
+        contributionAmount: getFormattedAmount(cust.contributionAmount),
+        appliedSchemes: String(cust.appliedSchemes),
+        action: (
+          <button
+            type="button"
+            className="turnover-customers-action-link"
+            onClick={() => onViewCustomer(cust.id)}
+          >
+            <GetString
+              text="View"
+              fontSize="14px"
+              fontStyle="semibold"
+              fontColor="#32A7E8"
+            />
+          </button>
+        ),
+      };
+    });
+  }, [customers, onViewCustomer]);
+
+  return (
+    <div className="turnover-customers">
+      <div className="turnover-customers-table-card">
+        <div className="turnover-customers-table-header">
+          <CustomHeader
+            left={['other']}
+            right={[
+              'search',
+              'filter',
+              'calendar',
+              'customComponent',
+              'break',
+              'pagination',
+            ]}
+            pagination={{
+              startRecord,
+              endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              setPageSize: onSelectPageSize,
+              pageSize,
+            }}
+            customComponents={[<AddSchemeButton key="add-scheme" />]}
+            filter={{
+              listInputItemOptions: [],
+            }}
+            columnsFilter={{
+              columns: [],
+              setColumns: () => {},
+            }}
+            extraJSXElements={[
+              <TurnoverChipFilters
+                key="chip-filters"
+                selectedFilter={selectedFilter}
+                onFilterChange={onFilterChange}
+              />,
+            ]}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: () => <div />,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: false,
+              showEnterIcon: true,
+              placeholderText: 'Search by Customer Name',
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            SiftScreenType={SiftScreenEnum.TURNOVER_CUSTOMERS}
+            customHeaderStyles={{
+              paddingLeft: 0,
+              paddingRight: 0,
+            }}
+          />
+        </div>
+
+        <div className="turnover-customers-table-wrapper">
+          <AllInclusiveTable
+            columns={columns}
+            data={tableData || []}
+            overrideCellWidth={true}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+              fontColor: '#595959',
+            }}
+            wrapperClassName="fixActionColumn turnover-customers-table"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

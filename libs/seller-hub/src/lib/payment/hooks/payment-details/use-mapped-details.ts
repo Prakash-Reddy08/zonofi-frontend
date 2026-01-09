@@ -47,7 +47,8 @@ export const useMappedDetails = () => {
     // Payment mode from enum
     const modeKey =
       paymentData.paymentMode?.toUpperCase() as keyof typeof PaymentModeType;
-    const mode = PaymentModeType[modeKey] as PaymentModeType | undefined;
+    const mode =
+      (PaymentModeType[modeKey] as PaymentModeType) || paymentData?.paymentMode;
 
     // Format time in IST
     const paymentTime = formatTimeIST(paymentData.paymentDate);
@@ -66,8 +67,8 @@ export const useMappedDetails = () => {
           field.key === PaymentFieldKeys.PAYMENT_TIME
             ? paymentTime
             : responseKey
-            ? paymentData[responseKey as keyof PaymentDetailsByiIdResponse]
-            : 'N/A';
+              ? paymentData[responseKey as keyof PaymentDetailsByiIdResponse]
+              : 'N/A';
 
         switch (field.key) {
           case PaymentFieldKeys.PAYMENT_MODE:

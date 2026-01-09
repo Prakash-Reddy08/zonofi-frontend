@@ -1,18 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { uniqBy } from 'lodash';
 import { getWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
-
-interface PaginationMeta {
-  startRecord: number;
-  endRecord: number;
-  totalCount: number;
-}
-
-interface PaginationMeta {
-  startRecord: number;
-  endRecord: number;
-  totalCount: number;
-}
+import { PaginationMeta } from '../types';
 
 interface UsePaginatedListProps<T> {
   fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
@@ -71,7 +61,12 @@ export const usePaginatedList = <T>({
       ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 50 <= window.innerHeight;
-        if (reachedBottom) {
+        if (
+          reachedBottom ||
+          (pageSize !== DEFAULT_PAGE_SIZE &&
+            paginationMeta &&
+            pageSize * pageNo >= paginationMeta.totalCount)
+        ) {
           paginationLock.current = true;
           setIsPageLoading(true);
           setPageNo((prev) => prev + 1);
@@ -109,7 +104,12 @@ export const usePaginatedList = <T>({
       const rect = node.getBoundingClientRect();
       const isContentBelowViewport = rect.bottom > window.innerHeight;
 
-      if (!isContentBelowViewport) {
+      if (
+        !isContentBelowViewport ||
+        (pageSize !== DEFAULT_PAGE_SIZE &&
+          paginationMeta &&
+          paginationMeta.endRecord < paginationMeta.totalCount)
+      ) {
         paginationLock.current = true;
         setIsPageLoading(true);
         setPageNo((prev) => prev + 1);
@@ -119,6 +119,8 @@ export const usePaginatedList = <T>({
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
+      const currentPageItemCount = apiResponseData.length;
+
       setData((prevData) => {
         const merged =
           pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
@@ -131,7 +133,7 @@ export const usePaginatedList = <T>({
         const { endRecord, totalCount } = paginationMeta;
         hasMoreDataRef.current = endRecord < totalCount;
       } else {
-        hasMoreDataRef.current = apiResponseData.length >= pageSize;
+        hasMoreDataRef.current = currentPageItemCount === pageSize;
       }
 
       setIsPageLoading(false);
@@ -155,8 +157,6 @@ export const usePaginatedList = <T>({
     paginationLock.current = false;
   };
 
-  const hasMoreData = hasMoreDataRef.current;
-
   return {
     data,
     pageNo,
@@ -164,7 +164,7 @@ export const usePaginatedList = <T>({
     onScroll,
     resetAll,
     isPageLoading,
-    hasMoreData,
-    isEndOfList: !hasMoreData,
+    hasMoreData: hasMoreDataRef.current,
+    isEndOfList: !hasMoreDataRef.current,
   };
 };

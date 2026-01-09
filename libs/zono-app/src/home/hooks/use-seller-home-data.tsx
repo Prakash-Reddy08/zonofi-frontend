@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
+  ConversationData,
   CustomersByOrderValueResponse,
   DailyInvoicesReportResponse,
   DailyPaymentsReportResponse,
@@ -18,6 +19,8 @@ import {
   useDailyInvoicesReportMutation,
   useDailyPaymentsReportMutation,
   useGetSalesLeaderBoardMutation,
+  useLazyGetConversationStatusesQuery,
+  useLazyGetConversationsQuery,
   useReceivedOrdersReportMutation,
   useRevenueReportMutation,
   useTopCustomersByOrderValueMutation,
@@ -35,6 +38,7 @@ interface SellerHomeData {
   salesLeaderBoardData: SalesLeaderBoardRes | null;
   customerByTopOrderValue: CustomersByOrderValueResponse | null;
   customerByBottomOrderValue: CustomersByOrderValueResponse | null;
+  currentConversation: ConversationData | null;
 }
 
 export const useSellerHomeData = (
@@ -46,28 +50,29 @@ export const useSellerHomeData = (
   const { inviteId: teamMemberId } = useAppSelector(getUserData);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [data, setData] = useState<SellerHomeData>({
-    revenueReportData: null,
-    zoAiReportData: null,
-    receivedOrdersData: [],
-    dailyPaymentsData: null,
-    dailyInvoicesData: null,
-    salesLeaderBoardData: null,
-    customerByTopOrderValue: null,
-    customerByBottomOrderValue: null,
-  });
-
   const prevDateRangeRef = useRef<DateRangeInString | null>(null);
 
-  const [fetchRevenueReport] = useRevenueReportMutation();
-  const [fetchZoAiReport] = useZoaiReportMutation();
-  const [fetchReceivedOrders] = useReceivedOrdersReportMutation();
-  const [fetchDailyPayments] = useDailyPaymentsReportMutation();
-  const [fetchDailyInvoices] = useDailyInvoicesReportMutation();
-  const [fetchSalesLeaderBoard] = useGetSalesLeaderBoardMutation();
-  const [sellerCustomerByTopOrderValue] = useTopCustomersByOrderValueMutation();
-  const [sellerCustomerByBottomOrderValue] =
+  const [fetchConversationStatuses] = useLazyGetConversationStatusesQuery();
+  const [fetchRevenueReport, fetchRevenueReportResponse] =
+    useRevenueReportMutation();
+  const [fetchZoAiReport, fetchZoAiReportResponse] = useZoaiReportMutation();
+  const [fetchReceivedOrders, fetchReceivedOrdersResponse] =
+    useReceivedOrdersReportMutation();
+  const [fetchDailyPayments, fetchDailyPaymentsResponse] =
+    useDailyPaymentsReportMutation();
+  const [fetchDailyInvoices, fetchDailyInvoicesResponse] =
+    useDailyInvoicesReportMutation();
+  const [fetchSalesLeaderBoard, fetchSalesLeaderBoardResponse] =
+    useGetSalesLeaderBoardMutation();
+  const [sellerCustomerByTopOrderValue, sellerCustomerByTopOrderValueResponse] =
     useTopCustomersByOrderValueMutation();
+  const [
+    sellerCustomerByBottomOrderValue,
+    sellerCustomerByBottomOrderValueResponse,
+  ] = useTopCustomersByOrderValueMutation();
+
+  const [fetchConversationsApi, fetchConversationsApiResponse] =
+    useLazyGetConversationsQuery();
 
   const fetchSellerHomeApis = useCallback(async () => {
     const payload = {
@@ -78,59 +83,46 @@ export const useSellerHomeData = (
     };
 
     try {
-      const zoAiReportData = await fetchZoAiReport({
-        dueDate: new Date().toISOString(),
-        sellerWorkspaceId: workspaceId,
-      }).unwrap();
-
-      const revenueReportData = await fetchRevenueReport({
-        revenueDate: moment().format('YYYY-MM-DD'),
-        sellerWorkspaceId: workspaceId,
-      }).unwrap();
-
-      const receivedOrdersData = await fetchReceivedOrders({
-        ...payload,
-        viewField: 'count',
-      }).unwrap();
-
-      const dailyPaymentsData = await fetchDailyPayments(payload).unwrap();
-
-      const dailyInvoicesData = await fetchDailyInvoices(payload).unwrap();
-
-      const salesLeaderBoardData = await fetchSalesLeaderBoard({
-        ...payload,
-        pageNo: 1,
-        pageSize: 3,
-      }).unwrap();
-
-      const customerByTopOrderValue = await sellerCustomerByTopOrderValue({
-        ...(({ teamMemberId, ...rest }) => rest)(payload),
-        sortDirection: SortDirection.DESCENDING,
-        pageNo: 1,
-        pageSize: 10,
-      }).unwrap();
-
-      const customerByBottomOrderValue = await sellerCustomerByBottomOrderValue(
-        {
+      await Promise.allSettled([
+        fetchConversationStatuses({ sellerWorkspaceId: workspaceId }),
+        fetchZoAiReport({
+          dueDate: new Date().toISOString(),
+          sellerWorkspaceId: workspaceId,
+        }),
+        fetchRevenueReport({
+          revenueDate: moment().format('YYYY-MM-DD'),
+          sellerWorkspaceId: workspaceId,
+        }),
+        fetchReceivedOrders({
+          ...payload,
+          viewField: 'count',
+        }),
+        fetchDailyPayments(payload),
+        fetchDailyInvoices(payload),
+        fetchSalesLeaderBoard({
+          ...payload,
+          pageNo: 1,
+          pageSize: 3,
+        }),
+        sellerCustomerByTopOrderValue({
+          ...(({ teamMemberId, ...rest }) => rest)(payload),
+          sortDirection: SortDirection.DESCENDING,
+          pageNo: 1,
+          pageSize: 10,
+        }),
+        sellerCustomerByBottomOrderValue({
           ...(({ teamMemberId, ...rest }) => rest)(payload),
           sortDirection: SortDirection.ASCENDING,
           pageNo: 1,
           pageSize: 10,
-        }
-      ).unwrap();
-
-      setData({
-        zoAiReportData,
-        revenueReportData,
-        receivedOrdersData: receivedOrdersData?.data || [],
-        dailyPaymentsData,
-        dailyInvoicesData,
-        salesLeaderBoardData,
-        customerByTopOrderValue,
-        customerByBottomOrderValue,
-      });
+        }),
+        fetchConversationsApi({
+          sellerWorkspaceId: workspaceId,
+          limit: 1,
+        }),
+      ]);
     } catch (error) {
-      console.error('Error in API calls:', error);
+      console.log('Error in API calls:', error);
     } finally {
       setIsLoading(false);
     }
@@ -169,6 +161,20 @@ export const useSellerHomeData = (
       fetchSellerHomeApis();
     }
   }, [isRefetch]);
+
+  const data: SellerHomeData = {
+    revenueReportData: fetchRevenueReportResponse?.data ?? null,
+    zoAiReportData: fetchZoAiReportResponse?.data ?? null,
+    receivedOrdersData: fetchReceivedOrdersResponse?.data?.data ?? [],
+    dailyPaymentsData: fetchDailyPaymentsResponse?.data ?? null,
+    dailyInvoicesData: fetchDailyInvoicesResponse?.data ?? null,
+    salesLeaderBoardData: fetchSalesLeaderBoardResponse?.data ?? null,
+    customerByTopOrderValue:
+      sellerCustomerByTopOrderValueResponse?.data ?? null,
+    customerByBottomOrderValue:
+      sellerCustomerByBottomOrderValueResponse?.data ?? null,
+    currentConversation: fetchConversationsApiResponse?.data?.data?.[0] ?? null,
+  };
 
   return { ...data, isLoading };
 };

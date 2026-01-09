@@ -1,4 +1,5 @@
 import { getConfigValue } from '@zonofi/common';
+import moment from 'moment';
 
 export const onClickBackToWhatsapp = ({
   whatsappPhoneNo,
@@ -61,3 +62,18 @@ export const onClickRaiseRequest = ({
       getConfigValue('WAPP_REDIRECT') + '?text=' + encodedMessage;
   }
 };
+
+export function isYesterday(startDate: Date, endDate: Date): boolean {
+  const start = moment(startDate).startOf('day');
+  const end = moment(endDate).startOf('day');
+  const yesterday = moment().subtract(1, 'day').startOf('day');
+
+  return start.isSame(yesterday) && end.isSame(yesterday);
+}
+export function isToday(startDate: Date, endDate: Date): boolean {
+  const start = moment(startDate.toISOString()).startOf('day');
+  const end = moment(endDate.toISOString()).startOf('day');
+  const today = moment().startOf('day');
+
+  return start.isSame(today) && end.isSame(today);
+}

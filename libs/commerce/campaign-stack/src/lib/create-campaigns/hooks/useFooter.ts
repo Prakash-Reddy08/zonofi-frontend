@@ -1,13 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { isEmpty, isUndefined } from 'lodash';
 import {
   CampaignActionType,
   isOpenDrawerProps,
   CampaignDataProps,
   AdSource,
+  useLazyListMessageBotsQuery,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyCloneMessageBotsQuery,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { fileData } from './useCreateCampaign';
 import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 interface FooterProps {
   campaignData: CampaignDataProps;
@@ -15,11 +22,30 @@ interface FooterProps {
   fileData: fileData;
   error: string;
   actionType: CampaignActionType;
+  isJourneyFlow?: boolean;
+  onChange: (key: string, val: any) => void;
+  journeyId?: string;
+  setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const useFooter = (props: FooterProps) => {
-  const { campaignData, currentStep, fileData, error, actionType } = props;
+  const {
+    campaignData,
+    currentStep,
+    fileData,
+    error,
+    actionType,
+    isJourneyFlow,
+    onChange,
+    journeyId,
+    setCurrentStep,
+  } = props;
   const { customersIds, productsIds } = campaignData;
+  const [cloneMessageBot, cloneMessageBotResponse] =
+    useLazyCloneMessageBotsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const [openAddProductDrawer, setOpenAddProductDrawer] =
     useState<isOpenDrawerProps>({
       open: false,
@@ -33,13 +59,15 @@ export const useFooter = (props: FooterProps) => {
 
   const primaryButtonStatus = useMemo(() => {
     switch (currentStep) {
+      case 'Templates':
+        return isJourneyFlow ? !_.isEmpty(campaignData?.botLibraryId) : true;
       case 'Details':
         return (
           _.isEmpty(error) &&
-          ((!_.isEmpty(fileData?.uri) &&
+          (((!_.isEmpty(fileData?.uri) || !_.isEmpty(campaignData.imageUri)) &&
             campaignData?.productView === 'LIST') ||
             campaignData?.productView === 'GALLERY' ||
-            (!_.isEmpty(fileData?.uri) &&
+            ((!_.isEmpty(fileData?.uri) || !_.isEmpty(campaignData.imageUri)) &&
               campaignData.productView === 'CUSTOM' &&
               (campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
                 campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||
@@ -59,15 +87,17 @@ export const useFooter = (props: FooterProps) => {
         return campaignData?.audienceType === 'static'
           ? !_.isEmpty(customersIds)
           : campaignData?.audienceType === 'dynamic'
-          ? campaignData?.selectedTab === 0
-            ? !_.isEmpty(campaignData?.dynamicSegmentIds)
-            : campaignData?.selectedTab === 1
-            ? !_.isEmpty(campaignData?.customerSegmentIds)
-            : !_.isEmpty(campaignData?.routeIds)
-          : campaignData?.adSource === AdSource.INDIAMART ||
-            campaignData?.audienceType === 'events'
-          ? true
-          : !_.isEmpty(campaignData?.AddId);
+            ? campaignData?.selectedTab === 0
+              ? !_.isEmpty(campaignData?.dynamicSegmentIds)
+              : campaignData?.selectedTab === 1
+                ? !_.isEmpty(campaignData?.customerSegmentIds)
+                : campaignData?.selectedTab === 2
+                  ? !_.isEmpty(campaignData?.routeIds)
+                  : !_.isEmpty(campaignData?.lifecycleIds)
+            : campaignData?.adSource === AdSource.INDIAMART ||
+                campaignData?.audienceType === 'events'
+              ? true
+              : !_.isEmpty(campaignData?.AddId);
       case 'Settings':
         return (
           (!campaignData?.scheduleEnable ||
@@ -122,6 +152,35 @@ export const useFooter = (props: FooterProps) => {
           _.isEmpty(campaignData.headerDetails?.headerText))
       : false;
 
+  useEffect(() => {
+    if (cloneMessageBotResponse?.isSuccess) {
+      onChange('botLibraryId', '');
+      onChange('selectedBot', {
+        botName: cloneMessageBotResponse?.data?.bot?.name ?? '',
+        status:
+          cloneMessageBotResponse?.data?.bot?.settings?.general
+            ?.isBrandingEnabled,
+        triggers: '',
+        botId: cloneMessageBotResponse?.data?.bot?.id ?? '',
+      });
+      setCurrentStep && setCurrentStep('Designer');
+      const path = `https://botbuilder${
+        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+      }.zotok.ai/typebots/${cloneMessageBotResponse?.data?.bot?.id}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true&title=${campaignData?.campaignName}&journeyId=${journeyId}`;
+      window.location.href = path;
+    }
+  }, [cloneMessageBotResponse]);
+
+  const cloneBotAPI = (id: string) => {
+    cloneMessageBot({
+      templateId: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+      },
+    });
+  };
+
   return {
     openAddProductDrawer,
     openAddCustomerDrawer,
@@ -129,5 +188,6 @@ export const useFooter = (props: FooterProps) => {
     setOpenAddProductDrawer,
     primaryButtonStatus,
     isSaveDisabled,
+    cloneBotAPI,
   };
 };

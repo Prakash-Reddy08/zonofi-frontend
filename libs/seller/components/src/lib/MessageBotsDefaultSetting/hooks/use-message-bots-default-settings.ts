@@ -12,6 +12,7 @@ import {
   UpdateMessageBotSettingRequest,
   useAppSelector,
   useLazyGetConnectedUsersDataApiQuery,
+  useLazyGetCustomIntentsQuery,
   useLazyListMessageBotsQuery,
   useLazyListSurveyFormsQuery,
   useUpdateMessageBotSettingMutation,
@@ -56,6 +57,8 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [settingsOptions, setSettingsOptions] = useState<
     DefaultBotSettingsOptionInfo[]
   >([]);
+  const [getCustomIntents, getCustomIntentsResponse] =
+    useLazyGetCustomIntentsQuery();
   const [enableSettings, setEnableSettings] = useState(false);
   const [logicalOperator, setLogicalOperator] =
     useState<DefaultBotOperatorEnum | null>(DefaultBotOperatorEnum.AND);
@@ -168,7 +171,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       setSettingsOptions(arrayMove(settingsOptions, oldIndex, newIndex));
     }
   };
-  const intentOptions = useMemo(
+  const defaultIntentsOptions = useMemo(
     () => [
       {
         label: 'welcome',
@@ -200,6 +203,9 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [selectedIntent, setSelectIntent] = useState<string>(
     intent || 'no intent'
   );
+
+  const [intentOptions, setintentOptions] = useState(defaultIntentsOptions);
+  const [botCode, setBotCode] = useState<string>('');
 
   const handleEnableSettings = (val: boolean) => {
     setEnableSettings(val);
@@ -327,6 +333,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
         selectedIntent && selectedIntent !== 'no intent'
           ? selectedIntent
           : null,
+      code: botCode,
       settings: {
         whatsApp: {
           ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp ??
@@ -598,7 +605,21 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     });
   }, [botId]);
   useEffect(() => {
+    if (getCustomIntentsResponse?.isSuccess) {
+      const getEachIntent =
+        getCustomIntentsResponse?.data?.map((each) => ({
+          label: each?.name,
+          value: each?.name,
+        })) ?? [];
+      console.log(getEachIntent, 'return the getEachIntent');
+      setintentOptions((prev) => [...prev, ...getEachIntent]);
+    }
+  }, [getCustomIntentsResponse]);
+  useEffect(() => {
     getConnectedUsersData({
+      sellerWorkspaceId: workspaceId,
+    });
+    getCustomIntents({
       sellerWorkspaceId: workspaceId,
     });
   }, []);
@@ -630,6 +651,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
           ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
       setBotName(fetchBotDetailsAPIResponse.data?.data?.[0]?.name);
+      setBotCode(fetchBotDetailsAPIResponse.data?.data?.[0]?.code);
       if (fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions) {
         const scheduleOptions =
           fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions;
@@ -822,6 +844,8 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     removeSupportMenuSurveyFormItem,
     setSelectIntent,
     selectedIntent,
+    botCode,
+    setBotCode,
     intentOptions,
     isValidIntent,
   };

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CategoryTag } from '../catalog-list/category-tag';
-import { isNumber } from 'lodash';
+import { camelCase, isNumber, startCase } from 'lodash';
 import {
   ProductDetails,
   ProductFacetMap,
@@ -53,9 +53,6 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
       >
         <div className="product-title-description">
           <div className="product-header">
-            <div className="product-title font-primary-semibold">
-              {productDetails?.title}
-            </div>
             <div className="product-details-categories-container">
               <div className="product-details-categories">
                 {productDetails?.segments
@@ -76,6 +73,9 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
                 ))}
               </div>
             </div>
+            <div className="product-title font-primary-semibold">
+              {startCase(camelCase(productDetails?.title))}
+            </div>
 
             {productDetails?.promotions &&
               productDetails?.promotions?.length !== 0 && (
@@ -93,8 +93,8 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
               {hidePrice
                 ? '-'
                 : productDetails?.price
-                ? getFormattedAmount(productDetails?.price)
-                : '-'}
+                  ? getFormattedAmount(productDetails?.price)
+                  : '-'}
             </div>
           </div>
 
@@ -123,7 +123,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
           </div>
         </div>
 
-        <div className="product-other-details">
+        {/* <div className="product-other-details">
           <div className="other-details-header font-primary-semibold">
             OTHER DETAILS
           </div>
@@ -155,7 +155,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

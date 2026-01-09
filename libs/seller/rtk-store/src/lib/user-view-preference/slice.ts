@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ScreenNameEnums, UserPreferenceDetail } from './model';
 import { userViewPreferenceApi } from './api';
 

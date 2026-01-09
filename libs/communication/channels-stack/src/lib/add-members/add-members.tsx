@@ -422,13 +422,13 @@ export const AddMembers: React.FC<AddMembersProps> = ({
           pagination={{
             startRecord: isCustomPagination
               ? 1
-              : customersResponse?.data?.startRecord ?? 0,
+              : (customersResponse?.data?.startRecord ?? 0),
             endRecord: isCustomPagination
               ? filteredCustomersList?.length
-              : customersResponse?.data?.endRecord ?? 0,
+              : (customersResponse?.data?.endRecord ?? 0),
             totalRecords: isCustomPagination
               ? filteredCustomersList?.length
-              : customersResponse?.data?.totalCount ?? 0,
+              : (customersResponse?.data?.totalCount ?? 0),
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
@@ -438,7 +438,10 @@ export const AddMembers: React.FC<AddMembersProps> = ({
             setPageSize: onSelectPage,
           }}
           share={
-            <ShareModal channelId={channel?.id} workspaceId={workspaceId} />
+            <ShareModal
+              channelId={channel?.id ?? ''}
+              workspaceId={workspaceId}
+            />
           }
           extraJSXElements={[
             <div
@@ -460,9 +463,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
               ))}
             </div>,
           ]}
-          extraMessage={`  Members (${
-            teamMemberResponse?.data?.data?.length ?? 0
-          })`}
+          extraMessage={`  Members (${teamMemberResponse?.data?.data?.length ?? 0})`}
         />
         <AppliedSmartFilterView />
       </div>
@@ -494,8 +495,8 @@ export const AddMembers: React.FC<AddMembersProps> = ({
             selectedType === 'customers'
               ? customersConfig
               : variant === 'create-thread'
-              ? newTeamConfig
-              : teamConfig
+                ? newTeamConfig
+                : teamConfig
           }
           type={selectedType}
           customersList={filteredCustomersList ?? []}

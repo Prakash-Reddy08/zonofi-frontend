@@ -1,10 +1,16 @@
 .payment-method-list {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   padding: 16px;
-  padding-bottom: 70px;
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .payment-method-list-container {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
   padding: 16px;
   margin-top: 12px;
   border-radius: 6px;
@@ -16,6 +22,7 @@
   }
 
   &--view {
+    display: flex;
     padding: 8px;
     background-color: #e6f0ff;
     margin: 12px 0;
@@ -31,12 +38,14 @@
 }
 
 .payment-method-card-container {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 10px;
   margin: 12px 0;
 
   &-left {
+    display: flex;
     flex-direction: row;
     align-self: baseline;
     gap: 10px;
@@ -44,12 +53,16 @@
 }
 
 .payment-method-card-view {
+  display: flex;
+  flex-direction: column;
   padding: 4px;
   border-radius: 4px;
   background-color: #f0f0f0;
 }
 
 .payment-method-card-info {
+  display: flex;
+  flex-direction: column;
   margin-left: 4px;
 
   &--title,
@@ -65,6 +78,9 @@
 }
 
 .payment-method-card-divider {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
   width: 83vw;
   align-self: flex-end;
 }
@@ -85,13 +101,16 @@
   background-color: var(--white);
 }
 
-
 .payment-method-card-notify {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 6px;
 
   &-view {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     padding: 2px 4px;
     border-radius: 4px;
     margin-top: 8px;

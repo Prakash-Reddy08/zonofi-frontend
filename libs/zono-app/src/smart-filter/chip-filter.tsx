@@ -42,8 +42,10 @@ interface ChipFilterProps {
   screen: MobileSiftScreen;
   filterKey: FilterSelectionItemOptions;
   containerStyle?: StyleProp<ViewStyle>;
+  loaderStyle?: StyleProp<ViewStyle>;
   hideUnselectedFilters?: boolean;
   openFilters?: (filter: FilterSelectionItemOptions) => void;
+  chipFilterItemStyle?: ViewStyle;
 }
 
 interface DisplayFilters {
@@ -133,6 +135,8 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   containerStyle,
   hideUnselectedFilters = false,
   openFilters,
+  chipFilterItemStyle,
+  loaderStyle = { ...globalStyles.flexRowAlCenter },
 }) => {
   const { initializeFilters } = useSmartFilter(screen);
 
@@ -237,7 +241,9 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   );
 
   return loading ? (
-    <ChipFilterLoader />
+    <View style={loaderStyle}>
+      <ChipFilterLoader />
+    </View>
   ) : (
     <View
       style={[
@@ -258,7 +264,12 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
         ]}
       >
         {displayItems.parentItems.map((item) => (
-          <ChipFilterItem key={item.id} item={item} onPress={onPress} />
+          <ChipFilterItem
+            key={item.id}
+            item={item}
+            onPress={onPress}
+            chipFilterItemStyle={chipFilterItemStyle}
+          />
         ))}
         {displayItems.parentItems.length !== 0 && (
           <Divider
@@ -270,7 +281,12 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
           />
         )}
         {displayItems.childItems.map((item) => (
-          <ChipFilterItem key={item.id} item={item} onPress={onPress} />
+          <ChipFilterItem
+            key={item.id}
+            item={item}
+            onPress={onPress}
+            chipFilterItemStyle={chipFilterItemStyle}
+          />
         ))}
       </ScrollView>
     </View>
@@ -278,7 +294,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
 };
 
 const ChipFilterLoader = () =>
-  Array(3)
+  Array(4)
     .fill(0)
     .map((_, index) => (
       <ShimmerView

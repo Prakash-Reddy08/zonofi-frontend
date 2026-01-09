@@ -1,0 +1,34 @@
+.member-chip {
+  padding: 0px 4px;
+  border-radius: 2px;
+  color: #1f1f1f;
+  font-size: 10px;
+  line-height: 14px;
+
+  &.member {
+    background-color: #ecf0f5;
+  }
+
+  &.guest {
+    background-color: #ffebc2;  
+  }
+
+  &.customer {
+    background-color: #ecf0f5;
+    }
+
+    &.cfa {
+      background-color: #e3d0ff;
+    }
+
+  &.sales {
+    background-color: #ccefe0;
+  }
+  &.contact{
+    background-color: #E6F0FF;
+  }
+
+  &.no-type {
+    display: none;
+  }
+}

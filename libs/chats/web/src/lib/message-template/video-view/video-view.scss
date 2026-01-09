@@ -1,0 +1,72 @@
+.video-wrapper {
+  position: relative;
+  object-fit: contain;
+  padding: 4px;
+
+  video.template-video {
+    width: 100%;
+    border-radius: 8px;
+    background: #000;
+    display: block;
+  }
+
+  button.download-button {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0px 2px 6px rgb(0 0 0 / 15%);
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+
+    .custom-download-icon {
+      width: 20px;
+      height: 20px;
+      position: absolute;
+      fill: #454545;
+      color: #454545;
+
+      &:hover {
+        fill: #32a7e8;
+        color: #32a7e8;
+      }
+    }
+  }
+
+  /* -------------------------------------------------- */
+  /* Play overlay */
+  /* -------------------------------------------------- */
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 1;
+
+    background: rgba(0, 0, 0, 0.25);
+    transition: background 0.15s ease-in-out;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    svg {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 10px;
+      border-radius: 50%;
+    }
+  }
+}

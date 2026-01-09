@@ -26,10 +26,7 @@ const CustomInstruction = () => {
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showError, setShowError] = useState(false);
-  const appUrl =
-    process.env.NX_APP_ENV === 'PROD'
-      ? 'https://app-prod.zono.digital/'
-      : 'https://app-qa.zono.digital/';
+  const appUrl = process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai/';
 
   const onLogout = () => {
     dispatch(logOut());
@@ -55,10 +52,7 @@ const CustomInstruction = () => {
   const navigate = useNavigate();
 
   const handleGoToWebApp = () => {
-    const url =
-      process.env.NX_APP_ENV === 'PROD'
-        ? 'https://app-prod.zono.digital/'
-        : 'https://app-qa.zono.digital/';
+    const url = process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai/';
     window.open(url, '_blank');
   };
 

@@ -26,7 +26,7 @@ export const UploadedMediaDrawer: React.FC<UploadedMediaDrawerProps> = ({
   return (
     <div className="uploaded-media-drawer">
       <UploadedMediaDrawerHeader tabs={tabs} tab={tab} setTab={setTab} />
-      <UploadedMediaDrawerBody referenceFiles={referenceFiles} tab={tab} />
+      <UploadedMediaDrawerBody referenceFiles={referenceFiles} />
     </div>
   );
 };

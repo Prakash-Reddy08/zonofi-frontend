@@ -3,9 +3,9 @@ import './general-pricing-screen.scss';
 import {
   CommonButton,
   FilterButton,
-  ProductFilters,
   ProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
+  ShareProductAction,
   SuccessModal,
   useProductList,
   View,
@@ -54,9 +54,12 @@ export const GeneralPricingScreen: React.FC = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
+    showImage,
   } = useProductList();
 
   const navigate = useNavigate();
+
+  console.log('selectedProducts :  ', Array.from(selectedProducts));
 
   return (
     <>
@@ -106,17 +109,7 @@ export const GeneralPricingScreen: React.FC = () => {
             },
           },
         }}
-        screenProps={{ onScroll }}
-        filterProps={{
-          chipFilters: (
-            <ProductFilters
-              segments={segmentFilters}
-              categories={categoryTree as CategoryTreeItem}
-              updateSelectedCategories={setSelectedCategories}
-              updateSelectedSegments={setSelectedSegment}
-            />
-          ),
-        }}
+        screenProps={{ disableScroll: true }}
       >
         <ProductList
           data={productsData}
@@ -139,6 +132,10 @@ export const GeneralPricingScreen: React.FC = () => {
           selectedProducts={selectedProducts}
           onSelectProduct={onSelectProduct}
           isEndOfList={isEndOfList}
+          segments={segmentFilters}
+          categories={categoryTree as CategoryTreeItem}
+          updateSelectedCategories={setSelectedCategories}
+          updateSelectedSegments={setSelectedSegment}
         />
       </BaseLayout>
       {Object.keys(updatedProducts).length > 0 && (
@@ -151,6 +148,11 @@ export const GeneralPricingScreen: React.FC = () => {
           />
         </View>
       )}
+      <ShareProductAction
+        selectedProducts={selectedProducts}
+        productsData={productsData}
+        showImage={showImage}
+      />
       <SuccessModal
         open={successState}
         onShare={() =>

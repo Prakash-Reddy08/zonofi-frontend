@@ -1,0 +1,359 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.customer-profile-screen {
+  @include flexGap(column, 0px);
+  width: 100%;
+  flex: 1;
+  background-color: #f1f2f4;
+  overflow: hidden;
+
+  &-header {
+    @include flexGap(row, 12px);
+    align-items: center;
+    background-color: #000000;
+    padding: 19px 16px;
+
+    .back-icon {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    &-text {
+      font-size: 16px;
+      color: #ffffff;
+      flex: 1;
+    }
+
+    .download-icon {
+      @include flexGap(row, 0px);
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      background-color: #ffffff40;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 8px);
+    padding: 12px 18px;
+    overflow-y: auto;
+
+    .customer-card {
+      @include flexGap(column, 12px);
+      border-radius: 20px;
+      padding: 16px;
+      box-sizing: border-box;
+      background-color: #ffffff;
+      box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.122);
+
+      &-details {
+        @include flexGap(row, 0px);
+        align-items: center;
+        justify-content: space-between;
+
+        &-more {
+          @include flexGap(row, 4px);
+          align-items: center;
+
+          &-icon {
+            width: 14px;
+            height: 14px;
+          }
+
+          &-text {
+            font-size: 12px;
+            color: #758195;
+            line-height: 16px;
+          }
+        }
+
+        &-info {
+          @include flexGap(row, 48px);
+          justify-content: space-between;
+          flex: 1;
+
+          &-text {
+            @include flexGap(column, 2px);
+
+            &-name {
+              @include flexGap(row, 8px);
+              align-items: center;
+
+              .details-heading {
+                font-size: 20px;
+                line-height: 28px;
+                color: #000000;
+              }
+
+              .details-tag {
+                @include flexGap(row, 2px);
+                align-items: center;
+
+                &-text {
+                  color: #1e855a;
+                  font-size: 10px;
+                }
+              }
+            }
+
+            &-more {
+              font-size: 14px;
+              line-height: 20px;
+            }
+          }
+        }
+      }
+
+      &-separator {
+        width: 100%;
+        height: 1px;
+        background-color: #f3eadf;
+      }
+
+      &-more {
+        @include flexGap(row, 8px);
+
+        &-text {
+          font-size: 12px;
+          color: #000000;
+        }
+      }
+    }
+
+    .customer-details {
+      @include flexGap(column, 12px);
+
+      &-cards {
+        @include flexGap(row, 12px);
+        width: 100%;
+
+        .data-card {
+          @include flexGap(column, 24px);
+          flex: 1;
+          background-color: #ffffff;
+          border-radius: 12px;
+          padding: 16px;
+
+          &-header {
+            @include flexGap(row, 12px);
+            justify-content: space-between;
+            align-items: center;
+
+            &-text {
+              @include flexGap(column, 2px);
+
+              .header-text {
+                font-size: 14px;
+                color: #808285;
+              }
+            }
+          }
+
+          &-value {
+            font-size: 20px;
+            color: #000000;
+
+            &.credit {
+              color: #1e855a !important;
+            }
+
+            &.debit {
+              color: #de350b !important;
+            }
+
+            &.outstanding-value {
+              color: #de350b;
+            }
+          }
+        }
+      }
+
+      &-latest {
+        @include flexGap(column, 12px);
+        width: 100%;
+
+        .latest-details-card {
+          @include flexGap(column, 8px);
+          padding: 12px;
+          background-color: #ffffff;
+          border-radius: 8px;
+
+          &-header {
+            @include flexGap(row, 0px);
+            justify-content: space-between;
+
+            &-text {
+              font-size: 12px;
+              color: #595959;
+            }
+
+            &-date {
+              @include flexGap(row, 2px);
+              align-items: center;
+              font-size: 12px;
+              color: #595959;
+            }
+          }
+
+          &-separator {
+            width: 100%;
+            height: 1px;
+            background-color: #f4f4f4;
+          }
+
+          &-body {
+            @include flexGap(row, 8px);
+            justify-content: space-between;
+            align-items: center;
+
+            &-left {
+              @include flexGap(row, 12px);
+              align-items: center;
+
+              &-text {
+                @include flexGap(column, 2px);
+
+                .heading {
+                  font-size: 14px;
+                  line-height: 20px;
+                  color: #000000;
+                }
+
+                .description {
+                  font-size: 12px;
+                  color: #8c8c8c;
+                }
+              }
+            }
+
+            &-right {
+              @include flexGap(row, 20px);
+              align-items: center;
+
+              &-text {
+                @include flexGap(column, 2px);
+
+                .description {
+                  font-size: 14px;
+                  line-height: 20px;
+                  color: #000000;
+                }
+
+                .heading {
+                  font-size: 12px;
+                  color: #8c8c8c;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      &-firm {
+        @include flexGap(row, 24px);
+        width: 100%;
+        background-color: #ffffff;
+        border-radius: 12px;
+        align-items: center;
+        padding: 16px;
+        box-sizing: border-box;
+
+        .firm-details-text {
+          font-size: 16px;
+          color: #091e42;
+          flex: 1;
+        }
+      }
+
+      &-modules {
+        @include flexGap(column, 12px);
+        padding: 20px 0px;
+        background-color: #ffffff;
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 12px;
+
+        .module {
+          @include flexGap(column, 12px);
+          transform: scale(1);
+          transition: all 0.3s ease-in;
+
+          &:active {
+            transform: scale(0.95);
+          }
+
+          /* &.disabled {
+            background-color: #f0f0f0;
+          } */
+
+          &-item {
+            @include flexGap(row, 12px);
+            justify-content: space-between;
+            padding: 4px 12px;
+            align-items: center;
+
+            &-info {
+              @include flexGap(row, 12px);
+
+              &-text {
+                font-size: 16px;
+                color: #091e42;
+                flex: 1;
+              }
+            }
+
+            &-actions {
+              display: flex;
+              flex-direction: row;
+              gap: 8px;
+            }
+          }
+
+          &-separator {
+            height: 1px;
+            width: 100%;
+            background-color: #f1f2f4;
+          }
+        }
+      }
+    }
+  }
+
+  .collect-payment-view {
+    @include flexGap(row);
+    align-items: center;
+    justify-content: space-between;
+    background-color: #ffffff;
+    padding: 12px;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+
+    &__left-content {
+      @include flexGap(row);
+      align-items: center;
+    }
+
+    &__title {
+      font-size: 14px;
+      color: #000000;
+    }
+
+    &__right-content {
+      padding: 8px;
+      border-radius: 8px;
+      background-color: #000000;
+    }
+
+    .text-color {
+      color: #ffffff;
+    }
+  }
+}

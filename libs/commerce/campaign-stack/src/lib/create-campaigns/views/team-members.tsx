@@ -19,16 +19,11 @@ import {
   ZoAvatar,
 } from '@zonofi/zo-components';
 
-import {
-  RoleStyles,
-  TeamRole,
-  TemMemberListState,
-  useTeamMembers,
-} from '../hooks/useTeamMembers';
+import { RoleStyles, TeamRole, useTeamMembers } from '../hooks/useTeamMembers';
 import '../create-campaign.scss';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 import {
-  CampaignActionType,
   CampaignDataProps,
   dispatch,
   updateActionToastDataVisibility,
@@ -40,11 +35,8 @@ import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers'
 interface TeamMembersProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  setOpenTeamMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  openTeamMemberDrawer: boolean;
-  setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
-  teamMembers: TemMemberListState[];
-  actionType?: CampaignActionType;
+  setOpenTeamMemberDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  openTeamMemberDrawer?: boolean;
 }
 
 export const TeamMembers: React.FC<TeamMembersProps> = ({
@@ -52,9 +44,6 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
   onChange,
   setOpenTeamMemberDrawer,
   openTeamMemberDrawer,
-  setTeamMembers,
-  teamMembers,
-  actionType,
 }) => {
   const {
     columns,
@@ -70,26 +59,31 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
     startRecord,
     endRecord,
     draftColumns,
-    selectedTeamMembers,
-    setSelectedTeamMembers,
     onSearchSelectEnter,
     teamMemberList,
     handleSearchSelectCancelSearch,
-    finalData,
     searchText,
     handleActiveSearchSelectCancelSearch,
     onActiveTeamMemberSearch,
     editTeamMemberDeletion,
+    searchSelectStartRecord,
+    searchSelectEndRecord,
+    searchSelectPageSize,
+    setSearchSelectPageSize,
+    searhSelectPageNo,
+    setSearhSelectPageNo,
+    campaignTeamMembers,
+    searchAddTeamMembers,
+    totalCount,
   } = useTeamMembers({
     campaignData,
     onChange,
-    teamMembers,
   });
 
   const { draftTeamMemberIds } = campaignData;
   const getColumnData = () => {
-    return finalData?.map((item: any, index) => {
-      const roleTitleRaw = item?.roletitle ?? '-';
+    return campaignTeamMembers?.data?.map((item: any, index) => {
+      const roleTitleRaw = item?.role ?? '-';
 
       const isValidRole = (Object.values(TeamRole) as string[]).includes(
         roleTitleRaw
@@ -122,9 +116,6 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
                   <span className="sales-team-container-list-right-below-mobile primary-font-regular">
                     {`+${item?.mobile}`}
                   </span>
-                  <span className="sales-team-container-list-right-below-code primary-font-regular">
-                    • Code:{item?.employeeCode}
-                  </span>
                 </div>
               </div>
             </div>
@@ -134,8 +125,8 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
               src={
                 draftTeamMemberIds &&
                 draftTeamMemberIds?.includes(item?.id ?? '')
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}
@@ -171,22 +162,12 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
             {item?.roletitle ?? '-'}
           </span>
         ),
-        type: item?.userType ?? '-',
+        type: item?.type ?? '-',
         action: (
           <div
             style={{ cursor: 'pointer' }}
             onClick={() => {
-              if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
-                editTeamMemberDeletion(item?.id);
-              }
-
-              setTeamMembers(teamMembers?.filter((x) => x?.id !== item?.id));
-
-              onChange(
-                'teamMembers',
-                campaignData?.teamMembers?.filter((x) => x?.id !== item?.id) ??
-                  []
-              );
+              editTeamMemberDeletion(item?.id);
             }}
           >
             <SHARED_SVGS.DeleteIcon color="#DD360C" height={20} width={20} />
@@ -212,8 +193,17 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
             right={['search', 'break', 'other']}
             filter={{}}
             heading={{
-              text: `${teamMembers?.length} Team Members`,
+              text: `${campaignTeamMembers?.data?.length ?? 0} Team Members`,
               fontSize: 14,
+            }}
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              setPageSize: setPageSize,
             }}
             search={{
               placeholderText: 'Search by Team Member, Mobile Number',
@@ -235,14 +225,16 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
           />
         </div>
 
-        {teamMembers?.length === 0 ? (
+        {campaignTeamMembers?.data?.length === 0 ? (
           <CreateCampaignEmptyCustomers
             setOpenCustomerUploadDrawer={() => {}}
             selectAndSearchCustomersClick={setOpenTeamMemberDrawer}
             type={'Team Member'}
             isButton={true}
           />
-        ) : searchText && searchText?.length > 0 && finalData?.length === 0 ? (
+        ) : searchText &&
+          searchText?.length > 0 &&
+          campaignTeamMembers?.data?.length === 0 ? (
           <EmptyViewNew
             imageUrl={SHARED_PNGS.NoSearchResultsImage}
             heading={'No Search Results Found'}
@@ -278,30 +270,28 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
           />
         )}
         <SearchSelectTeamMembersDrawer
-          drawerOpen={openTeamMemberDrawer}
+          drawerOpen={openTeamMemberDrawer ?? false}
           onClose={() => {
-            setOpenTeamMemberDrawer(false);
+            setOpenTeamMemberDrawer && setOpenTeamMemberDrawer(false);
           }}
           columns={columns}
           fetchTeamMembersResponse={fetchTeamMembersResponse}
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          pageSize={pageSize}
-          setPageSize={setPageSize}
+          setPageNo={setSearhSelectPageNo}
+          pageNo={searhSelectPageNo}
+          pageSize={searchSelectPageSize}
+          setPageSize={setSearchSelectPageSize}
           onChange={onChange}
           searchAddTeamMembers={() => {
-            setTeamMembers(selectedTeamMembers);
-            setOpenTeamMemberDrawer(false);
+            searchAddTeamMembers();
+            setOpenTeamMemberDrawer && setOpenTeamMemberDrawer(false);
           }}
           teamMemberList={teamMemberList}
           isSearchAndAddTeamMemberLoading={false}
           onSearchSelectEnter={onSearchSelectEnter}
           handleSearchSelectCancelSearch={handleSearchSelectCancelSearch}
-          startRecord={startRecord}
-          endRecord={endRecord}
+          startRecord={searchSelectStartRecord}
+          endRecord={searchSelectEndRecord}
           campaignData={campaignData}
-          selectedTeamMembers={selectedTeamMembers}
-          setSelectedTeamMembers={setSelectedTeamMembers}
         />
         <WarningModal
           open={warningModal?.open}
@@ -370,7 +360,7 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
                 <DualButton
                   primary={{
                     text: `${
-                      campaignData?.teamMembers?.length ===
+                      campaignTeamMembers?.data?.length ===
                       campaignData?.draftTeamMemberIds?.length
                         ? 'Remove All'
                         : 'Remove'
@@ -378,21 +368,13 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
                     styles: { fontWeight: '600' },
                     onClick: () => {
                       onChange('draftTeamMemberIds', []);
-                      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
-                        editTeamMemberDeletion();
-                      }
+                      editTeamMemberDeletion();
                       onChange(
                         'teamMembers',
                         campaignData?.teamMembers?.filter(
                           (x) =>
                             !campaignData?.draftTeamMemberIds?.includes(x?.id)
                         ) ?? []
-                      );
-                      setTeamMembers(
-                        teamMembers?.filter(
-                          (x) =>
-                            !campaignData?.draftTeamMemberIds?.includes(x?.id)
-                        )
                       );
                     },
                     disabled: false,

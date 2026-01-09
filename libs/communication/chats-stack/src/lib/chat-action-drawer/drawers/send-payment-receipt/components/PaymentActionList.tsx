@@ -10,7 +10,7 @@ import moment from 'moment';
 import React from 'react';
 
 interface PaymentsListProps {
-  columnConfig: Record<ColumnKey, ColumnConfig>;
+  columnConfig: any;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
@@ -39,7 +39,7 @@ export const PaymentActionList: React.FC<PaymentsListProps> = ({
     <AllInclusiveTable
       columns={columns}
       data={getRow()}
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn order-data-table orderReceipt"
       minHeight={'76vh'}
       maxHeight={'76vh'}
     />

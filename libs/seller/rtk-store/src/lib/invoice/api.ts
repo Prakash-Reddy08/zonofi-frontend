@@ -36,8 +36,14 @@ import {
   DeleteInvoiceReminderReq,
   GetInvoiceRemindersReq,
   DeleteInvoiceReminderRes,
-  SendInvoiceRequest,
-  SendInvoiceResponse,
+  GetTransactionTypeMapResponse,
+  GetTransactionTypeMapRequest,
+  WorkspaceTransactionTypeMapResponse,
+  WorkspaceTransactionTypeMapRequest,
+  DeleteTransactionTypeMapResponse,
+  DeleteTransactionTypeMapRequest,
+  ValidateTransactionTypeResponse,
+  ValidateTransactionTypeRequest,
 } from './model';
 import {
   addAccountDetails,
@@ -48,12 +54,16 @@ import {
   ListInputItemOptions,
   Mappings,
   MobileSiftScreen,
+} from '../filter/model';
+import {
   addListInputItems,
+  updateMobileFiltersByScreen,
+} from '../filter/slice';
+import {
   createListFiltersData,
   getStatusFilters,
   mapDataToInputItems,
-  updateMobileFiltersByScreen,
-} from '../filter';
+} from '../filter/helpers';
 import { getConfigValue, getQueryParams, isWeb } from '@zonofi/common';
 
 let INVITE_ID: string;
@@ -306,9 +316,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}api/reports/get-invoice-aging-report`,
+          url: `${getConfigValue('API_ENDPOINT')}api/reports/get-invoice-aging-report`,
           method: 'GET',
           params: params,
         };
@@ -320,9 +328,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}api/reports/get-daily-invoice-reports`,
+          url: `${getConfigValue('API_ENDPOINT')}api/reports/get-daily-invoice-reports`,
           method: 'GET',
           params: params,
         };
@@ -373,9 +379,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(
-            args.body
-          )}`,
+          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(args.body)}`,
           method: 'get',
         };
       },
@@ -500,13 +504,50 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    sendInvoice: builder.mutation<SendInvoiceResponse, SendInvoiceRequest>({
+    updateWorkspaceTransactionTypeMap: builder.mutation<
+      WorkspaceTransactionTypeMapResponse,
+      WorkspaceTransactionTypeMapRequest
+    >({
       query(args) {
         return {
-          url: '/hub/communication-v2/api/communicate/send',
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}`,
           method: 'POST',
           body: args.body,
+        };
+      },
+    }),
+    getTransactionTypeMap: builder.query<
+      GetTransactionTypeMapResponse,
+      GetTransactionTypeMapRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    deleteTransactionTypeMap: builder.mutation<
+      DeleteTransactionTypeMapResponse,
+      DeleteTransactionTypeMapRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoiceservice/workspace-transaction-type-map/${args.workspaceId}/${args.transactionTypeId}`,
+          method: 'DELETE',
+        };
+      },
+    }),
+    validateTransactionTypeMap: builder.mutation<
+      ValidateTransactionTypeResponse,
+      ValidateTransactionTypeRequest
+    >({
+      query(args) {
+        return {
+          url: `/invoice-serivce/workspace-transaction-type-map/validate/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
           params: args.params,
+          body: args.body,
         };
       },
     }),
@@ -540,5 +581,8 @@ export const {
   useScheduleInvoceReminderMutation,
   useLazyGetInvoiceRemindersQuery,
   useLazyDeleteInvoiceReminderQuery,
-  useSendInvoiceMutation,
+  useUpdateWorkspaceTransactionTypeMapMutation,
+  useLazyGetTransactionTypeMapQuery,
+  useDeleteTransactionTypeMapMutation,
+  useValidateTransactionTypeMapMutation,
 } = invoiceApi;

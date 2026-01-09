@@ -1,10 +1,14 @@
 import React, { useContext } from 'react';
-import { SHARED_SVGS, colors, globalStyles } from '@zonofi/shared';
-import { useAppSelector, getCurrentChannel } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS, Tooltip, colors, globalStyles } from '@zonofi/shared';
+import {
+  useAppSelector,
+  getCurrentChannel,
+  getSelectedCustomerDetails,
+} from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../assets';
 import { Avatar } from '@zonofi/chats-web';
 import './trigger-bot-header.scss';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, ZoAvatar } from '@zonofi/zo-components';
 
 interface ChatDetailsHeader {
   onClose: () => void;
@@ -24,13 +28,20 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   onSaveChanges,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
+  const senderName =
+    selectedCustomer?.name ||
+    currentChannel?.customerName ||
+    currentChannel?.channelName ||
+    '';
 
   return (
     <div className="trigger-bot-header">
       <section
         className="header-section"
         style={{
-          backgroundColor: showBackIcon ? '#fff' : 'transparent',
+          backgroundColor: showBackIcon ? '#fff' : '#fff',
           ...(showBackIcon
             ? { ...globalStyles.pT12, ...globalStyles.pB12 }
             : {}),
@@ -53,37 +64,41 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
           )}
 
           <div
-            style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+              gap: '2px',
+            }}
           >
             {title ? (
-              <GetString text={title} fontStyle="semibold" fontSize="12px" />
+              <GetString
+                text={title}
+                fontStyle="semibold"
+                fontSize="12px"
+                fontColor="#808285"
+              />
             ) : (
               <GetString
-                text={'trigger Bot to'}
+                text={'Trigger Bot to'}
                 fontStyle="regular"
                 fontSize="12px"
+                fontColor="#808285"
               />
             )}
 
             {subTitle ? (
               <div className="title primary-font-regular">{subTitle}</div>
             ) : (
-              currentChannel?.channelName && (
+              senderName && (
                 <div className="customer">
-                  <Avatar
+                  {/* <Avatar
                     size="mini"
-                    title={currentChannel?.channelName}
+                    title={senderName}
                     id={currentChannel?.id}
                     variant={'user'}
-                  />
-                  <span
-                    className="primary-font-semibold"
-                    style={{
-                      marginLeft: -4,
-                    }}
-                  >
-                    {currentChannel?.channelName}
-                  </span>
+                  /> */}
+                  <ZoAvatar title={senderName} />
+                  <span className="primary-font-semibold">{senderName}</span>
                 </div>
               )
             )}
@@ -100,14 +115,16 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
               <div className="edit-bot-text primary-font-regular">Save</div>
             </div>
           )}
-          <div className="header-close">
-            <COMMS_SVGS.CloseCross
-              height={22}
-              color={colors.gray.primary}
-              onClick={onClose}
-              style={{ cursor: 'pointer' }}
-            />
-          </div>
+          <Tooltip title="Close">
+            <div className="close" onClick={onClose}>
+              <COMMS_SVGS.CloseCross
+                // height={22}
+                // color={colors.gray.primary}
+                // onClick={onClose}
+                style={{ cursor: 'pointer' }}
+              />
+            </div>
+          </Tooltip>
         </div>
       </section>
     </div>

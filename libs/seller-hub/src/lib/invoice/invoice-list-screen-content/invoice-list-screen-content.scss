@@ -9,8 +9,10 @@
   transition: transform 0.2s ease;
   gap: 8px;
   padding: 14px 16px 14px 16px;
+  box-sizing: border-box;
   overflow-y: auto;
   overflow-x: hidden;
+  width: 100%;
 
   &-selected {
     padding-bottom: 100px;
@@ -25,16 +27,15 @@
 }
 
 .select-option-container {
-  flex-direction: row;
-  align-items: center;
+  display: flex;
   justify-content: space-between;
   background-color: #132c45;
   padding: 12px 16px 16px 16px;
 
   &--left {
+    display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
     gap: 5px;
 
     &-text {
@@ -52,6 +53,7 @@
 }
 
 .scrollable-content {
+  display: flex;
   overflow-y: auto;
   flex: 1;
 }
@@ -62,6 +64,8 @@
 }
 
 .tool-tip-container {
+  display: flex;
+  flex-direction: column;
   box-shadow: 0px 0px 12px 0px #00000040;
   border-radius: 6px;
   background-color: #ffffff;
@@ -75,6 +79,9 @@
   gap: 16px;
 
   &--content {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
     gap: 12px;
   }
 
@@ -99,11 +106,31 @@
 .invoice-search-info {
   display: flex;
   align-items: center;
+  align-self: flex-start;
   justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
   padding: 8px 16px 0 16px;
   font-size: 12px;
 
   .clear-btn {
     color: #dd360c;
   }
+}
+
+.invoice-list-screen-skeleton {
+  width: 100%;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  flex-shrink: 0;
+  padding: 0px 16px;
+  box-sizing: border-box;
+  position: absolute;
+  right: 0;
+  background-color: #ffffff;
 }

@@ -6,6 +6,7 @@ export interface SelectedProduct {
   qty?: number;
   orderId?: number;
   newQty?: number;
+  priceListId?: string;
 }
 
 export interface FileDetails {
@@ -37,6 +38,7 @@ export interface CheckoutScreenData {
 }
 
 export enum CurrentPage {
+  GROUP_THREADS = 'GROUP_THREADS',
   THREADS = 'THREADS',
   SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
   CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
@@ -46,5 +48,8 @@ export enum FooterFocusedAction {
   ADD_PO_NUMBER = 'ADD_PO_NUMBER',
   MODIFY_PO_NUMBER = 'MODIFY_PO_NUMBER',
   DISCOUNT = 'DISCOUNT',
+  DRAFT = 'DRAFT',
   CHECKOUT = 'CHECKOUT',
+  CANCEL_SUBMITTED = 'CANCEL_SUBMITTED',
+  APPROVE_SUBMITTED = 'APPROVE_SUBMITTED',
 }

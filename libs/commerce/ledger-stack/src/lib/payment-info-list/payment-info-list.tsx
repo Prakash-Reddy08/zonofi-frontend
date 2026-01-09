@@ -57,9 +57,9 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
         invoiceAmount: item?.invoice
           ? getFormattedAmount(item?.invoice?.invoiceAmount, true)
           : '-',
-        amountCleared: getFormattedAmount(item?.amountCleared),
+        amountCleared: getFormattedAmount(item?.amountCleared, true),
         totalSettled: item?.invoice
-          ? getFormattedAmount(item?.invoice?.paidAmount)
+          ? getFormattedAmount(item?.invoice?.paidAmount, true)
           : '-',
         totalPending: item?.invoice
           ? getFormattedAmount(

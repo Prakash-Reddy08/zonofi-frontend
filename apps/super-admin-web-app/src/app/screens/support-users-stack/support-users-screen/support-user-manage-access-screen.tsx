@@ -1,10 +1,17 @@
 import React from 'react';
-import { CustomHeader } from '@zonofi/seller-design-system';
 import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import {
+  clearAppliedFilter,
   CustomerWorkspace,
   dispatch,
+  getAppliedFilters,
   getConfigByTableKey,
   getSearchKey,
+  InputItem,
+  ListInputItemOptions,
   updateSearchKey,
   useAppSelector,
   useLazyGetCustomersQuery,
@@ -30,6 +37,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('supportUserManageAccess')
   );
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const location = useLocation();
   const headerText = location.state?.headerText;
   const [fetchCustomers, customersResponse] = useLazyGetCustomersQuery();
@@ -53,16 +61,24 @@ export const SupportUserManageAccessScreen: React.FC = () => {
   };
 
   const getCustomer = (type) => {
+    const selectedPrincipalType: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.accountStatus]?.filter(
+        (x) => x.selected
+      );
     fetchCustomers({
       pageNo: searchTerm ? 1 : pageNo,
       pageSize: searchTerm ? 20 : pageSize,
       ...(type !== 'KeyEnter' && { searchKey: searchTerm }),
+      ...(selectedPrincipalType
+        ? { accountStatus: selectedPrincipalType[0]?.id }
+        : {}),
     });
   };
 
   React.useEffect(() => {
     getCustomer('keyEnter');
-  }, [pageNo, pageSize]);
+  }, [pageNo, pageSize, appliedFilters]);
 
   React.useEffect(() => {
     if (searchTerm?.length > 2) {
@@ -71,6 +87,10 @@ export const SupportUserManageAccessScreen: React.FC = () => {
     }
     setSelectedIds([]);
   }, [searchTerm]);
+
+  React.useEffect(() => {
+    dispatch(clearAppliedFilter());
+  }, []);
 
   const customHeading = () => {
     return (
@@ -101,23 +121,74 @@ export const SupportUserManageAccessScreen: React.FC = () => {
     });
   };
 
+  // const checkboxData = {
+  //   checkboxIcon:
+  //     selectedIds?.length === customersResponse?.data?.workspaces?.length
+  //       ? SHARED_SVGS.CheckBoxBlueSVG
+  //       : selectedIds?.length > 0
+  //         ? SHARED_SVGS.Neutral
+  //         : SHARED_SVGS.CheckBoxDefault,
+  //   handleCheckboxClick: () => {
+  //     if (selectedIds?.length > 0) {
+  //       setSelectedIds([]);
+  //     } else {
+  //       setSelectedIds(
+  //         customersResponse?.data?.workspaces?.map(({ id }) => id) || []
+  //       );
+  //     }
+  //   },
+  // };
   const checkboxData = {
-    checkboxIcon:
-      selectedIds?.length === customersResponse?.data?.workspaces?.length
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : selectedIds?.length > 0
-        ? SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
+    checkboxIcon: (() => {
+      if (selectedIds.length === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      const currentPageIds: string[] =
+        customersResponse?.data?.workspaces?.map(
+          (workspace: { id: string }) => workspace.id
+        ) || [];
+
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        selectedIds.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      if (currentPageSelectedCount === currentPageIds.length) {
+        return SHARED_SVGS.CheckBoxBlueSVG;
+      }
+
+      return SHARED_SVGS.Neutral;
+    })(),
+
     handleCheckboxClick: () => {
-      if (selectedIds?.length > 0) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(
-          customersResponse?.data?.workspaces?.map(({ id }) => id) || []
+      const currentPageIds: string[] =
+        customersResponse?.data?.workspaces?.map(
+          (workspace: { id: string }) => workspace.id
+        ) || [];
+
+      const isAllSelected = currentPageIds.every((id) =>
+        selectedIds.includes(id)
+      );
+
+      if (isAllSelected) {
+        // remove only current page ids
+        setSelectedIds((prev) =>
+          prev.filter((id) => !currentPageIds.includes(id))
         );
+      } else {
+        // add only missing ids
+        setSelectedIds((prev) => [
+          ...prev,
+          ...currentPageIds.filter((id) => !prev.includes(id)),
+        ]);
       }
     },
   };
+
   const columns = useReactTableCell(
     columnConfig,
     () => {},
@@ -147,8 +218,10 @@ export const SupportUserManageAccessScreen: React.FC = () => {
           heading={{ text: 'Manage Access' }}
           customHeading={customHeading()}
           left={['heading']}
-          right={['search', 'pagination']}
-          filter={{}}
+          right={['search', 'filter', 'pagination']}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.accountStatus],
+          }}
           pagination={{
             pageNo,
             pageSize,
@@ -170,6 +243,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
             placeholderText: 'Search by user, mobile number and email Id',
           }}
         />
+        <AppliedSmartFilterView />
       </div>
       {customersResponse.isFetching ? (
         <TableSkeleton columnCount={5} />
@@ -186,7 +260,6 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       )}
       {selectedIds?.length > 0 && (
         <CustomFooter
-          // bgColor={'#132C45'}
           left={
             <div className="support-user-manage-footer-left primary-font-regular">
               <span className="support-user-manage-footer-left-count">{`${selectedIds.length} Selected`}</span>

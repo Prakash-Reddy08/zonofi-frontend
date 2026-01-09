@@ -1,28 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { globalStyles } from '@zonofi/shared';
 import {
   ThreadsSidePanelHeader,
   ThreadSideArchivedHeader,
 } from '../threads-side-panel-header';
-import {
-  dispatch,
-  resetUpdateChannelListForUnread,
-  updateChannelListSearchQuery,
-  updateCurrentChannel,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateCurrentChannel } from '@zonofi/seller-rtk-store';
 import './styles.scss';
 import { ThreadArchivedContainer } from '../thread-archived-container/thread-archived-container';
 import { ThreadsNavigatorView } from '../threads-navigator-view';
 
-export const ThreadsListLeftContainer: React.FC = () => {
-  const [isArchivedShow, setIsArchivedShow] = useState(false);
+interface ThreadsListLeftContainerProps {
+  onOpenCreateGroupDrawer: () => void;
+}
 
-  useEffect(() => {
-    return () => {
-      dispatch(updateChannelListSearchQuery(''));
-      dispatch(resetUpdateChannelListForUnread());
-    };
-  }, []);
+export const ThreadsListLeftContainer: React.FC<
+  ThreadsListLeftContainerProps
+> = ({ onOpenCreateGroupDrawer }) => {
+  const [isArchivedShow, setIsArchivedShow] = useState(false);
 
   return (
     <div
@@ -41,7 +35,9 @@ export const ThreadsListLeftContainer: React.FC = () => {
         />
       ) : (
         <>
-          <ThreadsSidePanelHeader />
+          <ThreadsSidePanelHeader
+            onOpenCreateGroupDrawer={onOpenCreateGroupDrawer}
+          />
           <ThreadsNavigatorView />
           <ThreadSideArchivedHeader
             onClickView={() => {

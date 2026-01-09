@@ -1,0 +1,30 @@
+.invoice-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f1f2f4;
+  gap: 10px;
+
+  &-header {
+    display: flex;
+    padding: 15px;
+    background-color: #fff;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.24);
+  }
+
+  iframe {
+    width: 100%;
+    flex: 1;
+    overflow: scroll;
+    border: none;
+  }
+
+  &-body {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+  }
+}

@@ -23,6 +23,7 @@ import {
   TemMemberListState,
 } from '../hooks/useTeamMembers';
 import './search-select-team-members-drawer.scss';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface SearchSelectTeamMembersDrawerProps {
   drawerOpen: boolean;
@@ -42,10 +43,6 @@ interface SearchSelectTeamMembersDrawerProps {
   startRecord: number;
   endRecord: number;
   campaignData: CampaignDataProps;
-  selectedTeamMembers: TemMemberListState[];
-  setSelectedTeamMembers: React.Dispatch<
-    React.SetStateAction<TemMemberListState[]>
-  >;
 }
 
 export const SearchSelectTeamMembersDrawer: React.FC<
@@ -68,8 +65,6 @@ export const SearchSelectTeamMembersDrawer: React.FC<
   startRecord,
   endRecord,
   campaignData,
-  setSelectedTeamMembers,
-  selectedTeamMembers,
 }) => {
   const teamMemberIds = campaignData?.teamMembers?.map((x) => x?.id);
   const getColumnData = () => {
@@ -118,8 +113,8 @@ export const SearchSelectTeamMembersDrawer: React.FC<
             <img
               src={
                 teamMemberIds && teamMemberIds?.includes(item?.id ?? '')
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
               }
               width={'15px'}
               height={'15px'}
@@ -139,9 +134,6 @@ export const SearchSelectTeamMembersDrawer: React.FC<
                       (x) => x?.id !== item?.id
                     ) ?? []
                   );
-                  setSelectedTeamMembers(
-                    selectedTeamMembers?.filter((x) => x?.id !== item?.id)
-                  );
                 } else {
                   onChange('teamMembers', [
                     ...(campaignData?.teamMembers
@@ -149,7 +141,6 @@ export const SearchSelectTeamMembersDrawer: React.FC<
                       : []),
                     { id: item?.id, name: item?.name },
                   ]);
-                  setSelectedTeamMembers([...selectedTeamMembers, item]);
                 }
               }}
             />
@@ -260,7 +251,6 @@ export const SearchSelectTeamMembersDrawer: React.FC<
         selectedIds={teamMemberIds ?? []}
         setSelectedIds={(ids) => {
           onChange('teamMembers', []);
-          setSelectedTeamMembers([]);
         }}
         searchAddTeamMembers={searchAddTeamMembers}
         isMappingLoading={false}

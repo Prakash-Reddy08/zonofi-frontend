@@ -1,12 +1,10 @@
 import {
-  ImageFileExtentions,
+  ImageFileExtensions,
   Media,
   MessageEnvelope,
   MessageType,
-  PnGcmMessageType,
-} from '@zonofi/common';
+} from '@zonofi/common/schema/message';
 import {
-  AddInfoChannelInfo,
   ChannelDetails,
   ChannelTypeEnum,
   dispatch,
@@ -17,7 +15,6 @@ import {
   getUserChannelGroups,
   getUserId,
   getWorkspaceId,
-  removeChannel,
   store,
   updateUnreadMessageCount,
   upsertChannel,
@@ -25,14 +22,14 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   updateShowTypingIndicator,
-  updateMessagesByChannelId,
 } from '@zonofi/seller-rtk-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
-import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
+import { Subscription } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
-import { formatChannelMetaData, isOwnMessage } from '../functions';
-import { ChannelMetaData } from '../types';
+import { isOwnMessage } from '../functions/is-own-messgge';
+import { formatChannelMetaData } from '../functions/format-channel-meta-data';
+import { ChannelMetaData } from '../types/interface';
 import { useGetPresignedUrl } from './get-presigned-url';
 
 export const usePubnubListener = () => {
@@ -69,7 +66,7 @@ export const usePubnubListener = () => {
         const filePromises = media.map(async (file) => {
           const { path, cUrl, cntType, name, provider } = file;
           const isImage =
-            ImageFileExtentions.includes(cntType) || cntType.includes('image');
+            ImageFileExtensions.includes(cntType) || cntType.includes('image');
           if (provider === 'redington' || path || cUrl || !isImage) return file;
           const presignedUrl = await getPresignedUrl({
             name: name ?? '',
@@ -102,17 +99,13 @@ export const usePubnubListener = () => {
 
   // Handle PubNub messages
   const handleMessage = useCallback(
-    async (
-      envelope: Required<
-        Pick<MessageEnvelope, 'channel' | 'message' | 'timetoken' | 'publisher'>
-      >
-    ) => {
-      console.log('pubnub-listener Debug: handleMessage function: ', envelope);
+    async (m: Subscription.Message) => {
+      const envelope = m as unknown as MessageEnvelope;
+      // console.log('pubnub-listener Debug: handleMessage function: ', envelope);
       try {
         const { message, channel, timetoken } = envelope;
         const {
           chnType = '',
-          pn_gcm,
           media = [],
           _id: msgId,
           text = '',
@@ -120,30 +113,6 @@ export const usePubnubListener = () => {
           cId = '',
           data,
         } = message || {};
-
-        if (pn_gcm) {
-          const { messageType, addInfo } = pn_gcm.data;
-          const { channelName, emojiId } = addInfo as AddInfoChannelInfo;
-
-          if (messageType === PnGcmMessageType.CHANNEL_MEMBER_CREATED) {
-            dispatch(
-              upsertChannel({
-                [cId]: {
-                  id: cId,
-                  channelName,
-                  emojiId,
-                  channelType: chnType,
-                  latestMessage: channelName,
-                  latestMessageTimeToken: Date.now() + '0000',
-                  type: getChannelType(chnType),
-                },
-              })
-            );
-          } else if (messageType === PnGcmMessageType.CHANNEL_MEMBER_REMOVED) {
-            dispatch(removeChannel(cId));
-          }
-          return;
-        }
 
         // Process media if present
         if (media.length > 0) {
@@ -165,7 +134,7 @@ export const usePubnubListener = () => {
         envelope.message = message;
 
         processMessage(envelope as MessageEnvelope);
-        console.log('pubnub-listener Debug: message: ', message);
+        // console.log('pubnub-listener Debug: message: ', message);
         const isMyMessage = isOwnMessage(message?.sId);
         // Update unread count and channel details
         if (channel !== currentChannel) {
@@ -212,8 +181,8 @@ export const usePubnubListener = () => {
 
   // Handle message actions
   const handleAction = useCallback(
-    (action: MessageActionEvent) => {
-      console.log('pubnub-listener Debug: handleAction function: ', action);
+    (action: Subscription.MessageAction) => {
+      // console.log('pubnub-listener Debug: handleAction function: ', action);
       try {
         const { channel, event, data } = action;
         const { type, value, actionTimetoken, messageTimetoken, uuid } = data;
@@ -267,11 +236,11 @@ export const usePubnubListener = () => {
 
   // Handle objects events
   const handleObjectsEvent = useCallback(
-    (event: BaseObjectsEvent) => {
-      console.log(
-        'pubnub-listener Debug: handleObjectsEvent function: ',
-        event
-      );
+    (event: Subscription.AppContextObject) => {
+      // console.log(
+      //   'pubnub-listener Debug: handleObjectsEvent function: ',
+      //   event
+      // );
       try {
         const { channel, message } = event;
         const { data, type } = message;
@@ -302,16 +271,9 @@ export const usePubnubListener = () => {
   // Memoize listener object
   const listener = useMemo(
     () => ({
-      message: (
-        m: Required<
-          Pick<
-            MessageEnvelope,
-            'channel' | 'message' | 'timetoken' | 'publisher'
-          >
-        >
-      ) => handleMessage(m),
-      messageAction: (m: MessageActionEvent) => handleAction(m),
-      objects: (e: BaseObjectsEvent) => handleObjectsEvent(e),
+      message: (m: Subscription.Message) => handleMessage(m),
+      messageAction: (m: Subscription.MessageAction) => handleAction(m),
+      objects: (e: Subscription.AppContextObject) => handleObjectsEvent(e),
       // presence: (e: PresenceEvent) => handlePresenceEvent(e),
       // signal: (e: SignalEvent) => handleSignalEvent(e),
       // status: (e: StatusEvent) => handleStatusEvent(e),
@@ -324,7 +286,7 @@ export const usePubnubListener = () => {
     if (!pubnub || !userId) return () => {};
 
     try {
-      pubnub.setUUID(userId);
+      pubnub.setUserId(userId);
       pubnub.addListener(listener);
 
       if (channelGroups.length > 0) {

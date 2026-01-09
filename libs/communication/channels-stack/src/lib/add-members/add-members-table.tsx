@@ -14,7 +14,6 @@ import {
   getChannelMemberRoleLoader,
   getCurrentChannel,
   getSelectedPrincipalAccount,
-  getUser,
   getUserData,
   getWorkspaceId,
   useAppSelector,
@@ -132,8 +131,8 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
                 uri: memberList?.includes(item?.id)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : selectedIds.some((id) => id === item.id)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.CheckBoxDefault,
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxDefault,
               }}
               style={{
                 height: 15,
@@ -161,7 +160,7 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
 
   const handleChangeMemberRole = (roleSlug: string, memberId: string) => {
     const addPayload: AddChannelMemberRequest = {
-      channelId: channel.id,
+      channelId: channel?.id,
       workspaceId: workspaceId,
       userId: userId,
       customerIds: [],

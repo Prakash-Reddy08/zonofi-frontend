@@ -15,7 +15,10 @@ const defaultConfig = {
     launcherLogo:
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
   },
-  welcomeMessage: 'Hi, How can I help you today?',
+  botName: {
+    isCustom: false,
+    name: 'Chat Bot',
+  },
   launcher: {
     position: 'right',
     sideSpacing: 20,
@@ -82,10 +85,12 @@ async function initChatWidget() {
 }
 
 function getScriptParameters(): ScriptParameters {
-  const scripts = document.getElementsByTagName('script');
-  const currentScript = scripts[scripts.length - 1]; // Get the current script (this launcher)
+  const currentScript = document.getElementById(
+    'zotok-chat-widget-launcher'
+  ) as HTMLScriptElement;
 
   if (currentScript && currentScript.src) {
+    console.log('Current script src:', currentScript.src);
     const url = new URL(currentScript.src);
     const params: ScriptParameters = {};
 

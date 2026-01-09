@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import {
   ALL_ROUTES,
   ScreenStepper,
@@ -10,8 +10,14 @@ import './erp-data-sync-preview-column-mapping.scss';
 import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/seller-components';
 import { Skeleton } from '@mui/material';
-import { ColumnMappingLayout } from '@zonofi/seller-erp-stack';
+import {
+  ColumnMappingDropDown,
+  ColumnMappingLayout,
+  MappingInputRow,
+  TextPair,
+} from '@zonofi/seller-erp-stack';
 import { useERPDataSyncPreviewColumnMapping } from './hooks/use-erp-data-sync-preview-column-mapping';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 export const ERPDataSyncPreviewColumnMapping: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -39,7 +45,14 @@ export const ERPDataSyncPreviewColumnMapping: React.FC = () => {
     percentage,
     rowNumber,
     onRowNumberChange,
+    fieldMappingsData,
+    setFieldMappingsData,
+    filteredOptions,
+    onChangeFieldMapping,
   } = useERPDataSyncPreviewColumnMapping();
+
+  console.log('listData: ', listData);
+  console.log('fieldMappingsData: ', fieldMappingsData);
 
   return (
     <div className="erp-column-mapping">
@@ -68,7 +81,7 @@ export const ERPDataSyncPreviewColumnMapping: React.FC = () => {
       </div>
       <div className="erp-column-mapping-body">
         {isScreenLoading ? (
-          <TableSkeleton columnCount={5} />
+          <TableSkeleton columnCount={3} />
         ) : activeStep === 'ERROR' ? (
           <div className="erp-column-mapping-error-screen">
             <span style={theme.fontConfig.regular}>Something went wrong!</span>
@@ -90,6 +103,8 @@ export const ERPDataSyncPreviewColumnMapping: React.FC = () => {
             percentage={percentage}
             rowNumber={rowNumber}
             onRowNumberChange={onRowNumberChange}
+            onChangeFieldMapping={onChangeFieldMapping}
+            fieldMappingsData={fieldMappingsData}
           />
         )}
       </div>

@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   useProductByCustomerList,
   OrderProductActionType,
   ProductList,
   getTitleByVariant,
   FilterButton,
-  ProductFilters,
+  useCustomNavigate,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -20,7 +20,7 @@ import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const AddProductScreen: React.FC = () => {
-  const navigate = useNavigate();
+  const { navigate, onBack } = useCustomNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
 
   const {
@@ -45,12 +45,16 @@ export const AddProductScreen: React.FC = () => {
     isEndOfList,
   } = useProductByCustomerList();
 
+  useEffect(() => {
+    if (!orderInfo.customerId) onBack();
+  }, [orderInfo.customerId]);
+
   return (
     <ScreenWrapper
       headerProps={{
         title: getTitleByVariant(
           orderInfo?.variantType as ProductCardVariant,
-          orderInfo.customerName
+          orderInfo.customerName ?? ''
         ),
         subtitle: `Order ID: #${orderInfo.orderRefCode}`,
         leftIcon: {
@@ -76,14 +80,7 @@ export const AddProductScreen: React.FC = () => {
           },
         ],
       }}
-      chipFilters={
-        <ProductFilters
-          segments={segmentFilters}
-          categories={categoryTree as CategoryTreeItem}
-          updateSelectedCategories={setSelectedCategories}
-          updateSelectedSegments={setSelectedSegment}
-        />
-      }
+      disableScroll={true}
     >
       <ProductList
         data={productsData}
@@ -101,6 +98,10 @@ export const AddProductScreen: React.FC = () => {
         setShowFilter={setShowFilter}
         showFilter={showFilter}
         isEndOfList={isEndOfList}
+        segments={segmentFilters}
+        categories={categoryTree as CategoryTreeItem}
+        updateSelectedCategories={setSelectedCategories}
+        updateSelectedSegments={setSelectedSegment}
       />
     </ScreenWrapper>
   );

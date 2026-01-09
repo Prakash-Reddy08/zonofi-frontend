@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   AddItemToActiveOrderRequest,
   AddItemToActiveOrderResponse,
@@ -125,6 +125,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         url: `hub/commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true&sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
+        params: { orderId: args.orderId },
       }),
     }),
     listCart: builder.query<
@@ -145,6 +146,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         url: `hub/commerce-v2/pofiles/details/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
+        params: { orderId: args.orderId },
       }),
     }),
     getOrdersLogs: builder.mutation<
@@ -225,7 +227,7 @@ export const OrderApi = zonoApi.injectEndpoints({
       query: (args) => ({
         url: `hub/commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
         method: 'POST',
-        body: args,
+        body: { ...args, random: Math.random() },
       }),
     }),
     deletePoFile: builder.mutation<DeletePoFileResponse, DeletePoFileRequest>({
@@ -293,7 +295,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         },
       }
     ),
-    notifyToBuyer: builder.mutation<any, NotifyToBuyerRequest>({
+    notifyToBuyer: builder.mutation<void, NotifyToBuyerRequest>({
       query(arg) {
         const { sellerWorkspaceId, ...body } = arg;
         return {

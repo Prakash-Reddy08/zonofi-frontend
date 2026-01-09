@@ -26,11 +26,12 @@ export enum MessageType {
   SURVEY_FORM = 'survey-form',
   UNKNOWN = 'unknown',
   TRIAL = 'trial',
+  CONTACT = 'contact',
   CONTACTS = 'contacts',
   LOCATION = 'location',
 }
 
-export const ImageFileExtentions = [
+export const ImageFileExtensions = [
   'svg',
   'gif',
   'jpeg',
@@ -42,18 +43,26 @@ export const ImageFileExtentions = [
   'sendPaymentRequestQR',
 ];
 
-export enum PnGcmMessageType {
-  TIMELINE = 'TMLN',
-  TEXT_MESSAGE = '',
-  CHANNEL_MEMBER_CREATED = 'CLMC',
-  CHANNEL_MEMBER_ADDED = 'CLMA',
-  CHANNEL_MEMBER_REMOVED = 'CLMR',
-  CHANNEL_MEMBER_UPDATED = 'CLMU',
-  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
-  WORK_SPACE_INVITE_SENT = 'WSIS',
-  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
-  TEXT = 'TEXT',
-}
+export const AudioFileExtensions = [
+  'mp3',
+  'mpeg',
+  'wav',
+  'm4a',
+  'ogg',
+  'aac',
+  'mpga',
+  'oga',
+];
+
+export const VideoFileExtensions = [
+  '.mp4',
+  '.mov',
+  '.3gp',
+  '.mkv',
+  '.avi',
+  '.m4v',
+  '.webm',
+];
 
 export enum ChatActionType {
   // SEND_PRICES = 'Send Prices',
@@ -97,8 +106,10 @@ export enum ChatActionType {
   NONE = 'None',
   VIEW_WHATSAPP_GROUP_MESSAGES = 'View Whatsapp Group Messages',
   TAG_MANAGEMENT = 'Modify Tags',
+  ADD_TAGS = 'Add Tags',
   REVIEW_AND_ACCEPT_PAYMENT = 'Review and Accept Payment',
   SURVAY_FORM_ANSWERS = 'Survey Form Answers',
+  CREATE_CUSTOMER = 'Create Customer',
 }
 
 export enum CommerceActionType {
@@ -115,7 +126,8 @@ export type MessageActionType =
   | 'reject_payment'
   | 'create_customer'
   | 'modify_tags'
-  | 'accept_payment';
+  | 'accept_payment'
+  | 'view_contact';
 
 export enum MediaType {
   AUDIO = 'audio',

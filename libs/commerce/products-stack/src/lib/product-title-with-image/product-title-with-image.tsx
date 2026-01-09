@@ -213,7 +213,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       className="tag-item"
       style={{
         backgroundColor: bgColor.background,
-        padding: '4px 8px',
+        padding: '2px 4px',
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
@@ -222,7 +222,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       <span
         style={{
           color: bgColor?.color ?? colors.white.color,
-          fontSize: 12,
+          fontSize: 10,
           ...theme.fontConfig.regular,
         }}
       >
@@ -246,7 +246,7 @@ const MoreCategories: React.FC<{ tags: { categoryName: string }[] }> = ({
           style={{
             ...theme.fontConfig.regular,
             color: theme.text.primary,
-            zIndex: 99999999,
+            // zIndex: 99999999,
           }}
         >
           {`+ ${tags.length}`}

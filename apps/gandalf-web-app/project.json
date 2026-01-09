@@ -3,19 +3,14 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/gandalf-web-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@nx/vite:build",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "compiler": "babel",
         "outputPath": "dist/apps/gandalf-web-app",
-        "index": "apps/gandalf-web-app/index.html",
-        "entry": "apps/gandalf-web-app/src/main.tsx",
-        "main": "apps/gandalf-web-app/src/main.tsx",
-        "baseHref": "/",
-        "tsConfig": "apps/gandalf-web-app/tsconfig.app.json",
         "assets": [
           "apps/gandalf-web-app/src/assets",
           "apps/gandalf-web-app/src/favicon.ico"
@@ -23,23 +18,11 @@
         "progress": true
       },
       "configurations": {
-        "production": {
-          "fileReplacements": [],
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/gandalf-web-app/webpack.config.ts"
-        },
         "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/gandalf-web-app/webpack.config.ts"
+          "mode": "development"
+        },
+        "production": {
+          "mode": "production"
         }
       }
     },
@@ -61,6 +44,7 @@
       }
     },
     "preview": {
+      "dependsOn": ["build"],
       "executor": "@nx/vite:preview-server",
       "defaultConfiguration": "development",
       "options": {
@@ -76,10 +60,14 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
+      "executor": "@nx/eslint:lint"
+    },
+    "serve-static": {
+      "executor": "@nx/web:file-server",
+      "dependsOn": ["build"],
       "options": {
-        "lintFilePatterns": ["apps/gandalf-web-app/**/*.{ts,tsx,js,jsx}"]
+        "buildTarget": "gandalf:build",
+        "spa": true
       }
     },
     "compress-before-publish": {
@@ -88,6 +76,5 @@
         "command": "node scripts/compress-build-files.js gandalf && node scripts/rename-build-files.js gandalf"
       }
     }
-  },
-  "tags": []
+  }
 }

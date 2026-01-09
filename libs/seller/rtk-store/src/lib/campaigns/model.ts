@@ -1,7 +1,7 @@
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product, Promotion } from '../products';
-import { WhatsappTemplateData } from '../channel';
 import { CustomerSegment } from '../customers';
+import { WhatsappTemplateData } from '@zonofi/common';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
@@ -100,6 +100,11 @@ export enum AdSource {
   CTWA = 'CTWA',
   META = 'METALEADGEN',
   INDIAMART = 'INDIAMART',
+}
+
+export interface campaignBotsType {
+  id: string;
+  name: string;
 }
 
 export enum RepeatTypeEnum {
@@ -384,60 +389,6 @@ export interface UpdateCampaignRequest {
   body: UpdateCampaignBodyRequest;
 }
 
-interface User {
-  firstName: string;
-  lastName: string;
-  mobile: string;
-  email: string;
-  id: string;
-}
-
-interface Product_ {
-  name: string;
-  price: number;
-  qty?: number;
-  sku?: string;
-  assetUrl?: string;
-  description?: string;
-  minOrderQty?: number;
-}
-
-interface Data {
-  id: string;
-  name: string;
-  description: string;
-  type: string;
-  sellerName: string;
-  assetUrl: string;
-  products: Product_[];
-}
-
-interface Conversation {
-  id: any;
-}
-
-export interface SendChannelCampaignRequest {
-  sellerWorkspaceId: string;
-  message: {
-    _id: string;
-    type: string;
-    sId: string;
-    cId: string;
-    cAt: number;
-    user: User;
-    data: Data;
-    intent: string;
-    workspaceId: string;
-    conversation: Conversation;
-    chnType: string;
-    _v: number;
-    source: string;
-  };
-  channelId: string;
-}
-
-export interface SendChannelCampaignResponse {}
-
 export interface CampaignType {
   id: number;
   title: string;
@@ -481,16 +432,7 @@ export interface CampaignDetails {
   source: string;
   botId: string;
   audienceType: 'static' | 'dynamic';
-  schedule: {
-    startDate: string;
-    endDate: string;
-    repeatFrequency: number;
-    repeatType: string;
-    weekDays: null;
-    triggerOnDay: null;
-    isActive: number;
-    scheduleId: string;
-  };
+  schedule: CampaignScheduleDetails;
   imagePreview: string;
   isCTWAEnabled: boolean;
   productVariants: Product[];
@@ -510,6 +452,17 @@ export interface CampaignDetails {
   endDate: string;
   repeatFrequency: string;
   repeatType: RepeatTypeEnum;
+}
+
+export interface CampaignScheduleDetails {
+  startDate: string;
+  endDate: string;
+  repeatFrequency: number;
+  repeatType: string;
+  weekDays: null;
+  triggerOnDay: null;
+  isActive: number;
+  scheduleId: string;
 }
 
 export interface CampaignFunnelDetails {
@@ -653,6 +606,16 @@ export interface RemoveProductFromCampaignRequest {
   productVariantIds: number[];
   campaignId: string;
   sellerWorkspaceId: string;
+}
+
+export interface RemoveAllProductFromCampaignRequest {
+  campaignId: string;
+  sellerWorkspaceId: string;
+  body: {
+    productVariantIds: number[];
+    productFilters?: Record<string, any>;
+    isSelectAllProducts?: boolean;
+  };
 }
 
 export interface RemoveCustomerFromCampaigntResponse {
@@ -818,6 +781,7 @@ export interface CampaignFiltersResponse {
   status: PublishStatus[];
   imagePreview: string[];
   adSource: AdSource[];
+  bots: campaignBotsType[];
   audienceType: string[];
 }
 export interface CampaignFiltersRequest {
@@ -841,32 +805,32 @@ export interface PublishCampaignRequest {
 }
 
 export interface CampaignTemplate {
-  campaignName: string;
-  campaignDescription: string;
-  productView: string;
-  productList: {
+  campaignName?: string;
+  campaignDescription?: string;
+  productView?: string;
+  productList?: {
     imgUrl: string;
     productDescription: string;
     carouselButtons: string[];
     messages: { id: string; value: string }[];
   }[];
-  messages: {
+  messages?: {
     id: string;
     value: string;
     msgId: string;
     isActive: boolean;
   }[];
-  footerText: string;
-  buttons: string[];
-  headerDetails: {
+  footerText?: string;
+  buttons?: string[];
+  headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
     dataUrl: any;
   };
-  isfooterIncludes: boolean;
-  template: WhatsappTemplateData;
-  templateDescription: string;
-  campaignTitle: string;
+  isfooterIncludes?: boolean;
+  template?: WhatsappTemplateData;
+  templateDescription?: string;
+  campaignTitle?: string;
   laguage?: string;
 }
 
@@ -899,8 +863,8 @@ export interface CampaignCustomerUploadRequest {
 
 export interface CampaignCustomerReportDownloadRequest {
   sellerWorkspaceId: string;
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
   campaignId: string;
   filters: {
     campaignStatus?: string[];
@@ -1026,6 +990,8 @@ export interface CampaignDataProps {
   productsData?: Product[];
   adSource?: AdSource;
   botEnable?: boolean;
+  botLibraryId?: string;
+  isBotEdit?: boolean;
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
@@ -1053,6 +1019,7 @@ export interface CampaignDataProps {
   dynamicSegmentIds?: string[];
   customerSegmentIds?: string[];
   routeIds?: string[];
+  lifecycleIds?: string[];
   campaignFrequency?: {
     startDate: any;
     startTime: any;
@@ -1083,15 +1050,7 @@ export interface CampaignAudienceResponse {
   statusCode: number;
   message: string;
   data: {
-    data: {
-      id: number;
-      createdAt: string;
-      dynamicSegmentId?: string;
-      customerGroupId?: string;
-      customerGroupType?: 'SEGMENT' | 'ROUTE';
-      customerId?: string;
-      name: string;
-    }[];
+    data: CampaignAudienceData[];
     total: number;
     pageNo: string;
     pageSize: string;
@@ -1110,7 +1069,20 @@ export interface CampaignAudienceRequest {
   searchKey?: string;
 }
 
+export interface CampaignAudienceData {
+  id: number;
+  createdAt: string;
+  dynamicSegmentId?: string;
+  customerGroupId?: string;
+  customerGroupType?: 'SEGMENT' | 'ROUTE' | 'CUSTOMER_LIFE_CYCLE';
+  customerId?: string;
+  name: string;
+}
+
 export interface CampaignAttemptCustomer {
+  lastMessage?: string;
+  results?: number;
+  conversationId?: string;
   stats?: MetricData;
   firstName?: string;
   firmName?: string;
@@ -1198,6 +1170,7 @@ export interface DeleteCampaignAudienceRequest {
     customerGroupIds?: string[];
     dynamicSegmentIds?: string[];
     customerIds?: string[];
+    isSelectAllCustomers?: boolean;
   };
 }
 
@@ -1218,5 +1191,51 @@ export interface DeleteBotFromCampaignRequest {
   sellerWorkspaceId: string;
   body: {
     botIds: string[];
+  };
+}
+
+export enum CampaignScheduleTimingEnum {
+  SCHEDULE = 'schedule',
+  RECURRENCE = 'recurrence',
+}
+
+export enum ActiveDateFieldEnum {
+  START = 'start',
+  END = 'end',
+}
+
+export enum RecurrenceTypeEnum {
+  DAY = 'day',
+  WEEK = 'week',
+  MONTH = 'month',
+}
+
+export enum CampaignAudienceType {
+  CUSTOMER = 'Customers',
+  DYNAMIC_SEGMENTS = 'Dynamic Segments',
+  SEGMENTS = 'Segments',
+  ROUTES = 'Routes',
+}
+export interface CampaignTeamMembersResponse {
+  teamMemberDetails: {
+    name: string;
+    mobile: string;
+    id: string;
+    type: string;
+    role: string;
+  }[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+}
+export interface CampaignTeamMembersRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    campaignId: string;
+    pageNo: number;
+    pageSize: number;
+    searchKey?: string;
   };
 }

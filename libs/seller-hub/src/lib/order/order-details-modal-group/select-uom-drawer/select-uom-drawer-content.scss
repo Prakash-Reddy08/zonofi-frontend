@@ -1,0 +1,56 @@
+.select-uom-drawer-content-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+.select-uom-drawer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 14px 12px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border-bottom: 1px solid #d9d9d9;
+  width: 100%;
+  background-color: #ffffff;
+
+  &-row {
+    display: flex;
+    flex-direction: row;
+    gap: 11px;
+    align-items: center;
+
+    &span {
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+}
+
+.select-uom-drawer-content-btn-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 12px;
+  box-sizing: border-box;
+}
+
+.select-uom-drawer-content-btn {
+  color: #ffffff;
+  border-radius: 12px;
+  background-color: #000000;
+  font-size: 16px;
+  line-height: 22px;
+  width: 100%;
+}

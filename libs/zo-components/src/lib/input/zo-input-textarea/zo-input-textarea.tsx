@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
 
-import { styled } from '@mui/system';
+import { styled } from '@mui/material/styles';
 import '../zo-input-text/zo-input-text.scss';
 import './zo-input-textarea.scss';
 
@@ -21,7 +21,7 @@ interface InputTextAreaProps {
   maxRows?: number;
 
   ref?: any;
-
+  charLimit?: number;
   // onBlur: (val: string) => void;
   onBlur?: (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
@@ -39,7 +39,13 @@ interface InputTextAreaProps {
 
   inputFieldProps?: React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
+  inputTextAreaTitleStyle?: React.CSSProperties;
+
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+
+  hideResize?: boolean;
+
+  constraintIndicator?: string;
 }
 
 const Textarea = styled(BaseTextareaAutosize)(
@@ -88,12 +94,15 @@ export const ZoInputTextArea = ({
   inputTextAreaStyle,
   containerStyles,
   inputFieldProps,
+  inputTextAreaTitleStyle,
   onChange = () => {},
+  hideResize = false,
+  constraintIndicator,
+  charLimit,
 }: InputTextAreaProps) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
   }
-  const [val, setVal] = useState('');
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
@@ -104,37 +113,43 @@ export const ZoInputTextArea = ({
     }
   }, [focusInput]);
 
-  useEffect(() => {
-    setVal(value);
-  }, [value]);
-
   // const styleContainer = {
   //   height: '84px',
   //   ...inputTextAreaStyle,
   // };
   return (
     <div className="input_text_area font-regular">
-      {title && (
-        <span
-          className={`input_text_area__title ${
-            isFocused ? 'input_text_area__focused' : ''
-          }`}
-        >
-          {title}
-          {required && <span className="input_text__asterisk">*</span>}
-        </span>
-      )}
+      <div className="input_text_area__container">
+        {title && (
+          <span
+            className={`input_text_area__title ${
+              isFocused ? 'input_text_area__focused' : ''
+            }`}
+            style={{ ...inputTextAreaTitleStyle }}
+          >
+            {title}
+            {required && <span className="input_text__asterisk">*</span>}
+          </span>
+        )}
+        {constraintIndicator && (
+          <span className="input_text_area__constraint font-regular">
+            {constraintIndicator}
+          </span>
+        )}
+      </div>
       <Textarea
         className="font-regular"
         // style={styleContainer}
         style={{
           ...inputTextAreaStyle,
+          ...(hideResize ? { resize: 'none' } : {}),
         }}
-        value={val}
+        value={value}
         required={required}
         disabled={disabled}
         minRows={minRows}
         maxRows={maxRows}
+        maxLength={charLimit}
         onFocus={(e) => {
           setIsFocused(true);
           onFocus && onFocus(e);

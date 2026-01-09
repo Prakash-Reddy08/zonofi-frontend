@@ -11,10 +11,10 @@ import {
   globalStyles,
   SHARED_SVGS,
   Tooltip,
+  heightPercentageToDP as hp,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
@@ -114,6 +114,7 @@ export interface CustomHeaderProps {
     stringInputItemOptions?: StringInputItemOptions[];
     treeInputItemOptions?: TreeInputItemOptions[];
     sales?: boolean;
+    showInvoiceDateFilter?: boolean;
   };
   columnsFilter?: {
     columns: any[];
@@ -289,9 +290,7 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
           ]}
         >
           <div
-            className={`heading ${
-              heading?.fontSize ? '' : 'custom-header-heading'
-            }`}
+            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'}`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -321,19 +320,17 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
             {heading?.text}
           </div>
           {subHeading?.text && (
-            <Text
-              style={[
-                styles.subHeading,
-                theme.fontConfig.regular,
-                {
-                  color: subHeading?.textColor || theme.text.primary,
-                  fontSize: subHeading?.fontSize ? subHeading?.fontSize : 14,
-                  ...globalStyles.mT3,
-                },
-              ]}
+            <span
+              style={{
+                ...theme.fontConfig.regular,
+                color: subHeading?.textColor || theme.text.primary,
+                fontSize: subHeading?.fontSize ? subHeading?.fontSize : 14,
+                ...globalStyles.mT3,
+                ...globalStyles.mR10,
+              }}
             >
               {subHeading?.text}
-            </Text>
+            </span>
           )}
         </View>
       ) : null,
@@ -522,7 +519,6 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
-            iconSize={iconSize}
           />
         </View>
       ) : null,
@@ -732,7 +728,7 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
+    subHeading && !subHeaderRight ? (customHeight ?? 100) : 50;
 
   useEffect(() => {
     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);

@@ -6,13 +6,13 @@ import dayjs from 'dayjs';
 
 import InvoiceDipatchNoteForm from '../create-dispatch-note/components/invoice-dipatch-note-form';
 import getString from '../create-dispatch-note/components/getString';
-import { threadUploadInvoiceintitalProps } from './chat-action-create-invoice-drawer';
 
 import {
   LoadingSpinner,
   SHARED_SVGS,
   ThemeContext,
   colors,
+  useOuterClick,
 } from '@zonofi/shared';
 import {
   Autocomplete,
@@ -39,7 +39,6 @@ import {
 import GetString from '../create-dispatch-note/components/getString';
 import { borderColor } from '@mui/system';
 import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
-import { useOuterClick } from '../../../helpers';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -47,6 +46,32 @@ interface OrderNumbers {
   orderValue: string;
   orderDate: string;
 }
+
+export const threadUploadInvoiceintitalProps = {
+  orderNumbers: [],
+  invoiceNumber: '',
+  invoiceAmount: '',
+  invoiceDate: new Date()?.toISOString(),
+  dueDate: '',
+  disableAmount: false,
+  note: '',
+  SenderPhoneNumber: '',
+  ShipToPhoneNumber: '',
+  SenderGstin: '',
+  buyersOrderNo: '',
+  deliveryNote: '',
+  deliveryNoteDate: '',
+  destination: '',
+  dispatchDocNo: '',
+  dispatchedThrough: '',
+  eWayBillNumber: '',
+  irn: '',
+  motorVehicleNo: '',
+  otherReferences: '',
+  paymentStatus: '',
+  termsOfDelivery: '',
+  totalAmount: '',
+};
 
 const fileOptionEnumDetails = (item: string) => {
   switch (item) {
@@ -296,9 +321,9 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   return (
     <div
       style={{
-        marginTop: 24,
-        marginBottom: 24,
-        paddingRight: 12,
+        marginTop: 16,
+        marginBottom: 16,
+        paddingRight: 4,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
@@ -809,7 +834,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                         height: 42,
                         padding: '6px',
                         fontSize: 14,
-                        fontFamily: 'Segoe-UI-VF-VF',
+                        fontFamily: 'Segoe-UI-VF',
                         fontWeight: 500,
                         color: `rgb(${9}, ${30}, ${66})`,
                         borderRadius: '8px',
@@ -852,7 +877,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                           height: 42,
                           padding: '6px',
                           fontSize: 14,
-                          fontFamily: 'Segoe-UI-VF-VF',
+                          fontFamily: 'Segoe-UI-VF',
                           fontWeight: 500,
                           color: `rgb(${9}, ${30}, ${66})`,
                           borderRadius: '8px',

@@ -11,6 +11,7 @@ import {
   AgentGuidanceGetResponse,
   AgentGuidanceUpdateResponse,
   AgentGuidanceUpdateRequest,
+  customIntentsResponse,
 } from './model';
 
 export const agentApi = Api.injectEndpoints({
@@ -59,9 +60,7 @@ export const agentApi = Api.injectEndpoints({
     }),
     getAgentAudience: builder.query<AudienceResponse, AudienceRequest>({
       query: (args) => ({
-        url: `hub/orgs/api/agent/audience/${
-          args.sellerWorkspaceId
-        }?${getQueryParams(args)}`,
+        url: `hub/orgs/api/agent/audience/${args.sellerWorkspaceId}?${getQueryParams(args)}`,
         method: 'GET',
       }),
     }),
@@ -76,6 +75,28 @@ export const agentApi = Api.injectEndpoints({
         body: { inviteIds },
       }),
     }),
+    updateCustomIntent: builder.mutation<any, any>({
+      query: ({ body, params }) => ({
+        url: `hub/bot/api/v1/custom-intents/${params.sellerWorkspaceId}`,
+        method: 'POST',
+        params,
+        body: body,
+      }),
+    }),
+    deleteCustomIntent: builder.mutation<any, any>({
+      query: (args) => ({
+        url: `hub/bot/api/v1/custom-intents/${args.sellerWorkspaceId}/${args?.id}`,
+        method: 'DELETE',
+        body: { sellerWorkspaceId: args.sellerWorkspaceId },
+      }),
+    }),
+    getCustomIntents: builder.query<customIntentsResponse[], AudienceRequest>({
+      query: (args) => ({
+        url: `hub/bot/api/v1/custom-intents/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: { sellerWorkspaceId: args.sellerWorkspaceId },
+      }),
+    }),
   }),
 });
 
@@ -86,4 +107,7 @@ export const {
   useUpdateAgentAudienceMutation,
   useLazyGetAgentGuidanceQuery,
   useUpdateAgentGuidanceMutation,
+  useLazyGetCustomIntentsQuery,
+  useDeleteCustomIntentMutation,
+  useUpdateCustomIntentMutation,
 } = agentApi;

@@ -6,22 +6,12 @@ import {
   scrollToItem,
   Tag,
   KeyboardAction,
+  heightPercentageToDP as hp,
 } from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  StyleSheet,
-  TextInput,
-  Text,
-  Image,
-} from 'react-native';
+import { TouchableOpacity, View, TextInput, Text, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
 import {
   addSearchKeyToList,
   dispatch,

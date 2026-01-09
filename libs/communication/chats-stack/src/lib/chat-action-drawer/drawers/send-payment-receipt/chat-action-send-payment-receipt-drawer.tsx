@@ -1,4 +1,5 @@
 import {
+  clearAppliedFilter,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -22,6 +23,7 @@ import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageType } from '@zonofi/common';
+import Popup from 'reactjs-popup';
 import { GetString } from '@zonofi/zo-components';
 import './chat-action-send-payment-receipt-drawer.scss';
 
@@ -69,6 +71,8 @@ export const ChatActionSendPaymentReceipt: React.FC<
     getRowCellDataMap,
     sendPaymentReceipt,
     getPaymentsData,
+    handlePaymentreceipt,
+    sellerPaymentActionConfig,
   } = usePaymentReceiptDrawer({ publishMessage });
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -81,6 +85,14 @@ export const ChatActionSendPaymentReceipt: React.FC<
         <div className="action-bar">
           <span className="selected-text" style={theme.fontConfig.semiBold}>
             {`${selectedOptions.length} Payment Receipt Selected`}
+          </span>
+          <span
+            className="chat-payment-clear-selection"
+            onClick={() => {
+              dispatch(clearAppliedFilter);
+            }}
+          >
+            Clear Selection
           </span>
           <button
             style={theme.fontConfig.semiBold}
@@ -104,23 +116,89 @@ export const ChatActionSendPaymentReceipt: React.FC<
 
   const renderUploadPayment = () => {
     return (
-      <div
-        className="chat-action-upload-payment-button"
-        style={theme.fontConfig.semiBold}
-        onClick={() => {}}
-      >
-        <img src={SHARED_SVGS.FileUploadBlue} />
-        <GetString
-          text="Upload"
-          fontColor="#33a7e8"
-          fontSize="14px"
-          fontStyle="semibold"
-        />
+      <div>
+        <Popup
+          trigger={
+            <div className="chat-payment-bulk-action">
+              <span className="chat-payment-bulk-action-text primary-font-regular">
+                Bulk Action
+              </span>
+              <img
+                src={SHARED_SVGS.ArrowDownBlue}
+                className="chat-payment-bulk-action-img"
+              />
+            </div>
+          }
+        >
+          <div
+            style={{
+              backgroundColor: theme.dropDown.background,
+              borderWidth: 1,
+              borderColor: '#DFE0E0',
+              borderRadius: 6,
+              borderStyle: 'solid',
+              paddingTop: 8,
+              paddingBottom: 8,
+            }}
+          >
+            {/* <div
+                  onClick={() => {
+                   
+                    getPaymentsData('download');
+                  }}
+                  style={{
+                    padding: '10px 16px',
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                    display: 'flex',
+                    gap: 8,
+                  }}
+                  className="extra-jsx-download-text"
+                >
+                  <img src={SHARED_SVGS.Download} alt="" width={20} />
+                  <span
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Download Payments
+                  </span>
+                </div> */}
+            <div
+              onClick={() => {
+                handlePaymentreceipt();
+              }}
+              style={{
+                padding: '10px 16px',
+                alignItems: 'center',
+                flexDirection: 'row',
+                display: 'flex',
+                gap: 8,
+              }}
+              className="extra-jsx-download-text"
+            >
+              <img src={SHARED_SVGS.SendArrowBlack} alt="" width={20} />
+              <span
+                style={{
+                  fontSize: 16,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  cursor: 'pointer',
+                }}
+                className="extra-jsx-download-text"
+              >
+                Send Payment Receipt
+              </span>
+            </div>
+          </div>
+        </Popup>
       </div>
     );
   };
 
-  const columnConfig = UseTableConfigSelector('SellerPayments');
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <div
@@ -134,9 +212,11 @@ export const ChatActionSendPaymentReceipt: React.FC<
         <div
           className="contents"
           style={{
-            padding: '16px 24px 0px 24px',
-            margin: '0px',
+            padding: '0px',
+            margin: '16px',
             background: 'white',
+            borderRadius: '12px',
+            border: '1px solid #d9d9d9',
           }}
         >
           <div style={{ padding: '0px 16px' }}>
@@ -145,11 +225,11 @@ export const ChatActionSendPaymentReceipt: React.FC<
               right={[
                 'search',
                 'filter',
+                'columns',
+                'calendar',
                 'break',
                 'action',
                 'break',
-                'columns',
-                'calendar',
                 'other',
                 'pagination',
               ]}
@@ -188,7 +268,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
             <AppliedSmartFilterView />
           </div>
           <PaymentActionList
-            columnConfig={columnConfig}
+            columnConfig={sellerPaymentActionConfig}
             setSortBy={setSortBy}
             getRow={getRowCellDataMap}
             sortDirection={sortDirection}

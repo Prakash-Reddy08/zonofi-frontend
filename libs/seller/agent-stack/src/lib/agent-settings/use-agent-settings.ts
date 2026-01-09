@@ -221,7 +221,7 @@ export const useAgentSettings = () => {
           title: AGENT_TASK_DISPLAY[key as AgentGuidanceTaskEnum] || key,
           prompts,
           expanded: expandedItems.includes(key as AgentGuidanceAssistantIdEnum),
-        } as GuidanceContent)
+        }) as GuidanceContent
     );
   };
 
@@ -409,10 +409,13 @@ export const useAgentSettings = () => {
   ) => {
     const agentGuidanceResponseStructure: Partial<AgentGuidanceGetResponse>[] =
       Object.entries(agentGuidance)?.map(([key, val]) => {
-        const guidanceObj = val?.reduce((acc, item) => {
-          acc[item.id as GuidanceKey] = item.prompts as AgentPrompt[];
-          return { ...acc };
-        }, {} as Record<GuidanceKey, AgentPrompt[]>);
+        const guidanceObj = val?.reduce(
+          (acc, item) => {
+            acc[item.id as GuidanceKey] = item.prompts as AgentPrompt[];
+            return { ...acc };
+          },
+          {} as Record<GuidanceKey, AgentPrompt[]>
+        );
 
         return {
           assistantId: key as GuidanceAssistantId,

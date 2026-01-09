@@ -1,9 +1,9 @@
+import React from 'react';
 import {
   AddProductGroupModalRef,
   ImageCropModal,
   UploadFile,
 } from '@zonofi/zono-app';
-import React from 'react';
 import { AddProductMediaModal } from './add-product-media-modal';
 import { CfaSelectionModal } from './cfa-selection-modal';
 import { HeadDivisionSelectionModal } from './head-division-selection-modal';

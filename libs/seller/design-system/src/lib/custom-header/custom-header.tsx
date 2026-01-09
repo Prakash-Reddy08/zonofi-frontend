@@ -124,6 +124,7 @@ export interface CustomHeaderProps {
     treeInputItemOptions?: TreeInputItemOptions[];
     listInputItemOptionsWithSearch?: ListInputItemOptionsWithSearch[];
     sales?: boolean;
+    showInvoiceDateFilter?: boolean;
   };
   columnsFilter?: {
     columns: any[];
@@ -407,7 +408,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <Hoverable>
             {(isHovered) => (
-              <Tooltip title="Search" arrow>
+              <Tooltip
+                title="Search"
+                arrow
+                open={isHovered}
+                disableHoverListener
+                disableFocusListener
+                disableTouchListener
+              >
                 <TouchableOpacity
                   style={[
                     {
@@ -455,7 +463,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: filter ? (
         <Hoverable>
           {(hovered) => (
-            <Tooltip title="Filter" arrow>
+            <Tooltip
+              title="Filter"
+              arrow
+              open={hovered && !highlight}
+              disableHoverListener
+              disableFocusListener
+              disableTouchListener
+            >
               <View
                 style={{
                   paddingHorizontal: 4,
@@ -463,28 +478,40 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               >
                 {![
                   SiftScreenEnum.CUSTOMER_SCREEN,
-
+                  SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
                   SiftScreenEnum.PRODUCTS_SCREEN,
                   SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
                   SiftScreenEnum.ORDER_DETAILS_REPORT,
                   SiftScreenEnum.ORDER_LINE_SCREEN,
                   SiftScreenEnum.INVOICE_REPORTS,
                   SiftScreenEnum.PAYMENTS_REPORT,
+                  SiftScreenEnum.PAYMENTS_SCREEN,
+                  SiftScreenEnum.PRINCIPAL_ORDER_SCREEN,
+                  SiftScreenEnum.PRINCIPAL_INVOICE_SCREEN,
                   SiftScreenEnum.SUPPLY_TRACKER,
                   SiftScreenEnum.CAMPAIGN_ATTEMPTS,
                   SiftScreenEnum.PRICE_LIST_SCREEN,
+                  SiftScreenEnum.SEARCH_SELECT_PRODCUTS,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
                   SiftScreenEnum.TYPEBOT_USER_RESPONSES,
+                  SiftScreenEnum.TURNOVER_CUSTOMERS,
+                  SiftScreenEnum.TURNOVER_SCHEMES,
+                  SiftScreenEnum.TURNOVER_SCHEME_DETAILS,
+                  SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS,
+                  SiftScreenEnum.TURNOVER_PENDING_INVOICES,
                 ].includes(SiftScreenType!) ? (
                   <SmartFilter
                     listInputItemOptions={filter.listInputItemOptions}
                     stringInputItemOptions={filter.stringInputItemOptions}
                     highlight={hovered}
+                    // highlight={highlight}
                     setHighlight={setHighlight}
                     salesPage={filter.sales}
+                    // baseColor={iconViewColor}
                     baseColor={hovered ? '#EBF6FD' : iconViewColor}
                     iconSize={iconSize}
                     SiftScreenType={SiftScreenType}
+                    showInvoiceDateFilter={filter.showInvoiceDateFilter}
                   />
                 ) : (
                   <DummySmartFilter
@@ -494,14 +521,15 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     listInputItemOptionsWithSearch={
                       filter.listInputItemOptionsWithSearch
                     }
-                    // highlight={highlight}
-                    highlight={hovered}
+                    // highlight={hovered}
+                    highlight={highlight}
                     setHighlight={setHighlight}
                     salesPage={filter.sales}
-                    // baseColor={iconViewColor}
-                    baseColor={hovered ? '#EBF6FD' : iconViewColor}
+                    baseColor={iconViewColor}
+                    // baseColor={hovered ? '#EBF6FD' : iconViewColor}
                     iconSize={iconSize}
                     SiftScreenType={SiftScreenType}
+                    showInvoiceDateFilter={filter.showInvoiceDateFilter}
                   />
                 )}
               </View>
@@ -513,54 +541,64 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'refresh',
       content: (
-        <Tooltip title="Refresh">
-          <Hoverable>
-            {(hovered) => (
-              <TouchableOpacity
-                style={[
-                  // {
-                  //   ...styles.refresh,
-                  // },
-                  {
-                    paddingHorizontal: 5,
-                    backgroundColor: iconViewColor,
-                    borderColor: iconViewColor,
-                  },
-                ]}
-                onPress={() => {
-                  dispatch(clearAppliedFilter());
-                  dispatch(updateRefreshTemplateList(true));
-                  refreshOnClickEvent && refreshOnClickEvent();
-                }}
-              >
-                {/* <Image
+        <Tooltip title="Refresh" arrow>
+          <span
+            style={{ display: 'inline-flex', paddingLeft: 4, paddingRight: 4 }}
+          >
+            <Hoverable>
+              {(hovered) => (
+                <TouchableOpacity
+                  style={[
+                    // {
+                    //   ...styles.refresh,
+                    // },
+                    {
+                      // paddingHorizontal: 5,
+                      // backgroundColor: iconViewColor,
+                      // borderColor: iconViewColor,
+                      padding: 5,
+                      backgroundColor: hovered ? '#EBF6FD' : 'transparent',
+                      borderRadius: 4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    },
+                  ]}
+                  onPress={() => {
+                    dispatch(clearAppliedFilter());
+                    dispatch(updateRefreshTemplateList(true));
+                    refreshOnClickEvent && refreshOnClickEvent();
+                  }}
+                >
+                  {/* <Image
             source={{ uri: Z_SVGS.Refresh }}
             style={{ width: 20, height: 20 }}
           /> */}
-                {isTemplateListLoading ? (
-                  <Spinner
-                    color="#32A7E8"
-                    size="small"
-                    key={'refreshSpinner'}
-                  />
-                ) : (
-                  <CustomSvg
-                    svg={Z_SVGS.Refresh}
-                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
-                    height={24}
-                    width={24}
-                  />
-                )}
-                {/* <GetString
+                  {isTemplateListLoading ? (
+                    <Spinner
+                      color="#32A7E8"
+                      size="small"
+                      key={'refreshSpinner'}
+                    />
+                  ) : (
+                    <CustomSvg
+                      svg={Z_SVGS.Refresh}
+                      colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
+                      height={24}
+                      width={24}
+                    />
+                  )}
+                  {/* <GetString
                   text="Refresh"
                   className="primary-font-regular"
                   fontColor={hovered ? '#32A7E8' : '#000000'}
                   fontSize="16px"
                   style={{ lineHeight: '22px' }}
                 /> */}
-              </TouchableOpacity>
-            )}
-          </Hoverable>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+          </span>
         </Tooltip>
       ),
     },
@@ -577,7 +615,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
-            iconSize={20}
           />
         </div>
       ) : null,
@@ -709,26 +746,45 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'settings',
       content: (
-        <Hoverable
-          style={{
-            borderRadius: '4px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: '4px',
-          }}
-        >
+        // <Hoverable
+        //   style={{
+        //     borderRadius: '4px',
+        //     display: 'flex',
+        //     flexDirection: 'column',
+        //     justifyContent: 'center',
+        //     alignItems: 'center',
+        //     padding: '4px',
+        //   }}
+        // >
+        <Hoverable>
           {(hovered) => (
-            <SHARED_SVGS.SettingsIconComponent
-              width={24}
-              height={24}
-              color={`${hovered ? '#32A7E8' : ''}`}
-              style={hovered ? { backgroundColor: '#EBF6FD' } : {}}
-              onClick={() =>
-                settings?.onSettingsOpen && settings?.onSettingsOpen()
-              }
-            />
+            <Tooltip title="Settings" arrow>
+              <div
+                onClick={() =>
+                  settings?.onSettingsOpen && settings?.onSettingsOpen()
+                }
+                style={{
+                  display: 'flex',
+                  padding: 5,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: hovered ? '#32A7E8' : '#000',
+                  background: hovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
+                }}
+              >
+                {/* <SHARED_SVGS.SettingsIconComponent
+                width={24}
+                height={24}
+                color={`${hovered ? '#32A7E8' : ''}`}
+                style={hovered ? { backgroundColor: '#EBF6FD' } : {}}
+                onClick={() =>
+                  settings?.onSettingsOpen && settings?.onSettingsOpen()
+                }
+              /> */}
+                <SHARED_SVGS.SettingsIconComponent width={24} height={24} />
+              </div>
+            </Tooltip>
           )}
         </Hoverable>
       ),
@@ -885,7 +941,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
+    subHeading && !subHeaderRight ? (customHeight ?? 100) : 60;
 
   //   useEffect(() => {
   //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
@@ -987,7 +1043,7 @@ const styles = StyleSheet.create({
     maxWidth: '110vw',
     paddingVertical: 5,
     width: '100%',
-    zIndex: 100,
+    // zIndex: 100,
   },
   heading: {
     marginRight: 10,

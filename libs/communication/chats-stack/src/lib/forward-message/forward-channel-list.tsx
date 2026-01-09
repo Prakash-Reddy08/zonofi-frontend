@@ -1,4 +1,3 @@
-import { ChannelListItem } from '@zonofi/comms-helpers';
 import { COMMS_SVGS } from '../assets';
 import { ThemeContext } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
@@ -6,7 +5,7 @@ import React, { useState } from 'react';
 import Icon from 'react-native-easy-icon';
 
 interface ForwardChannelListProps {
-  list: ChannelListItem[];
+  list: any[];
   selectedChannels: string[];
   onChannelPress: (id: string) => void;
 }
@@ -21,7 +20,7 @@ export const ForwardChannelList: React.FC<ForwardChannelListProps> = (
   const channnelIds = selectedChannels.map((x) => x);
   const folders: string[] = [];
 
-  const filterNestedList = (list: ChannelListItem[]): ChannelListItem[] => {
+  const filterNestedList = (list: any[]): any[] => {
     return list.filter((item) => {
       if (item.isFolder && item.child && item.child.length > 0) {
         folders.push(item.id);
@@ -42,7 +41,7 @@ export const ForwardChannelList: React.FC<ForwardChannelListProps> = (
     }
   };
 
-  const renderListItem = (item: ChannelListItem) => {
+  const renderListItem = (item: any) => {
     const { id, isFolder, name, child = [], iconId, isRoot } = item;
     const isExpanded = expanded.includes(id);
 
@@ -53,8 +52,8 @@ export const ForwardChannelList: React.FC<ForwardChannelListProps> = (
           isFolder
             ? 'pn-forward__container__list__folder'
             : isRoot
-            ? 'pn-forward__container__list__root-channel'
-            : ''
+              ? 'pn-forward__container__list__root-channel'
+              : ''
         }`}
       >
         <div style={{ position: 'absolute', left: 48 }}>

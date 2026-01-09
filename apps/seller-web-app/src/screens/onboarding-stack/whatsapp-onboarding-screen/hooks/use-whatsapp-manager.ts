@@ -190,7 +190,11 @@ export const useWhatsappManager = () => {
 
   const onFetchQR = () => {
     const alreadyExists = getConnectedUsersDataResponse?.data
-      ?.filter((user) => user?.status === ConnectedUsersStatusEnum.WORKING)
+      ?.filter(
+        (user) =>
+          user?.provider === 'WAHA' &&
+          user?.status === ConnectedUsersStatusEnum.WORKING
+      )
       .some((user) => user?.whatsappPhoneNo?.includes(phoneNumber));
     if (alreadyExists) {
       dispatch(
@@ -886,9 +890,7 @@ export const useWhatsappManager = () => {
       '',
     catalogueID:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.catalogId ?? '',
-    productsSynced:
-      `${getTemplateListDataRefreshResponse?.data?.catalogDetails?.productsCount}` ??
-      '',
+    productsSynced: `${getTemplateListDataRefreshResponse?.data?.catalogDetails?.productsCount}`,
     lastSyncedDate:
       getTemplateListDataRefreshResponse?.data?.catalogDetails?.lastSyncedAt ??
       '',

@@ -42,6 +42,23 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
             inputs: [
               {
                 inputType: 'textInput',
+                label: 'GST Number',
+                name: 'gstNumber',
+                required: false,
+                placeholder: 'Enter GST Number',
+                maxLength: 15,
+                inputValueType: 'alphanumeric',
+                // validation: {
+                //   pattern: /^[0-9A-Z]{15}$/,
+                //   errorMessage: 'Enter a valid 15-digit GST Number',
+                // },
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
                 label: 'Email',
                 name: 'email',
                 required: true,

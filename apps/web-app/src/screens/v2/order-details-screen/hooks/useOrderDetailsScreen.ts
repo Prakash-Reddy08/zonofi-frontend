@@ -23,6 +23,7 @@ import {
   useContinueChatMutation,
   useCancelOrderMutation,
   useGenerateRazorpayLinkMutation,
+  updateIsSideDrawerOpen,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -153,8 +154,9 @@ export const useOrderDetailsScreen = () => {
     return (
       fetchOrderResponse?.isLoading ||
       fetchPoFileResponse?.isLoading ||
-      getPoDetailsWithIdAPIResponse?.isLoading ||
-      getConfigAPIResponse?.isLoading
+      getPoDetailsWithIdAPIResponse?.isLoading
+      // ||
+      // getConfigAPIResponse?.isLoading
     );
   }, [
     fetchOrderResponse,
@@ -180,10 +182,11 @@ export const useOrderDetailsScreen = () => {
   const showFooter = useMemo(() => {
     return (
       showOrderEdit ||
-      [OrderStatusEnum.APPROVED, OrderStatusEnum.BILLED].includes(
-        orderDetails?.status as any
-      ) ||
-      orderDetails?.status?.toLowerCase()?.includes('submitted')
+      (includePaymentLink &&
+        ([OrderStatusEnum.APPROVED, OrderStatusEnum.BILLED].includes(
+          orderDetails?.status as any
+        ) ||
+          orderDetails?.status?.toLowerCase()?.includes('submitted')))
     );
   }, [showOrderEdit, orderDetails]);
   const showCancelBtn = useMemo(() => {
@@ -211,6 +214,10 @@ export const useOrderDetailsScreen = () => {
     includePaymentLink,
     primaryBtnText,
   ]);
+
+  const openDrawer = () => {
+    dispatch(updateIsSideDrawerOpen(true));
+  };
 
   const getOrder = () => {
     if (isCart) {
@@ -321,11 +328,9 @@ export const useOrderDetailsScreen = () => {
         generateRazorpayLinkAPIResponse?.data?.short_url
       ) {
         window.open(generateRazorpayLinkAPIResponse?.data?.short_url, '_self');
+        return;
       } else {
-        onClickBackToWhatsapp({
-          whatsappPhoneNo: waConfig?.whatsappPhoneNo,
-          workspaceId: seller?.workspaceId,
-        });
+        navigate(`${WEBROUTES.PAYMENT_ADVICE}/${orderId}`);
         return;
       }
     }
@@ -347,10 +352,14 @@ export const useOrderDetailsScreen = () => {
     if (isSimulation) {
       dispatch(updateCurrentTooltipIndex(3));
     }
+    let poFileIds =
+      orderDetails?.poFileIds && orderDetails?.poFileIds?.length !== 0
+        ? [...orderDetails?.poFileIds]
+        : [orderDetails?.poFileId];
     checkoutAPI({
       sellerWorkspaceId: seller?.workspaceId,
       customerId: inviteId,
-      poFileIds: [...(orderDetails?.poFileIds || orderDetails?.poFileId)],
+      poFileIds: poFileIds,
       ...(shippingAddress && {
         shippingAddress: shippingAddress,
         // billingAddress: shippingAddress,
@@ -532,6 +541,8 @@ export const useOrderDetailsScreen = () => {
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
       const orderId = editOrderResponse?.originalArgs?.body?.orderId;
+      const isDeleting =
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.quantity === 0;
       if (pvid && orderId) {
         setOrderDetails((prevState) => {
           return {
@@ -543,7 +554,13 @@ export const useOrderDetailsScreen = () => {
               ) {
                 return {
                   ...i,
-                  isLoading: true,
+                  ...(isDeleting
+                    ? {
+                        isDeleting: isDeleting,
+                      }
+                    : {
+                        isLoading: true,
+                      }),
                 };
               }
               return i;
@@ -559,6 +576,7 @@ export const useOrderDetailsScreen = () => {
             return {
               ...i,
               isLoading: false,
+              isDeleting: false,
             };
           }),
         };
@@ -728,7 +746,7 @@ export const useOrderDetailsScreen = () => {
     if (generateRazorpayLinkAPIResponse?.isSuccess) {
       setPrimaryBtnText('Make Payment');
     } else if (generateRazorpayLinkAPIResponse?.isError) {
-      setPrimaryBtnText('Back To Whatsapp');
+      setPrimaryBtnText('Generate Payment Advice');
     }
   }, [generateRazorpayLinkAPIResponse]);
   return {
@@ -763,5 +781,6 @@ export const useOrderDetailsScreen = () => {
     showCancelBtn,
     onCancelOrder,
     showFooter,
+    openDrawer,
   };
 };

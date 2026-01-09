@@ -20,10 +20,10 @@ import {
   updateSearchKey,
   updateSearchActive,
   CampaignDetails,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { DrawerWrapper } from '../../../drawer-wrapper';
+import { WhatsappTemplateData } from '@zonofi/common';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -239,10 +239,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           actionType === CampaignActionType.CREATE_CAMPAIGN
             ? 'Discard Creating Campaign'
             : actionType === CampaignActionType.CAMPAIGN_EDIT
-            ? 'Discard Campaign Edit'
-            : actionType === CampaignActionType.CUSTOMER_EDIT
-            ? 'Discard Customer Edit'
-            : 'Discard Product Edit'
+              ? 'Discard Campaign Edit'
+              : actionType === CampaignActionType.CUSTOMER_EDIT
+                ? 'Discard Customer Edit'
+                : 'Discard Product Edit'
         }
         content={
           actionType === CampaignActionType.CREATE_CAMPAIGN

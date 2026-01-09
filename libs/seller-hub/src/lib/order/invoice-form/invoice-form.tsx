@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './invoice-form.scss';
-import { Text, View } from '../../common';
-import { ZoHubInputText } from '../../components';
+import { CommonButton, ZoHubInputText } from '../../components';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -443,9 +442,15 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
     });
   };
 
-  const isLoading = useMemo(() => {
-    return createInvoiceResponse?.isLoading;
-  }, [createInvoiceResponse]);
+  const isLoading = useMemo(
+    () => createInvoiceResponse?.isLoading,
+    [createInvoiceResponse]
+  );
+
+  const isParseUploadedInvoiceLoading = useMemo(
+    () => invoiceParsedDataResponse?.isLoading,
+    [invoiceParsedDataResponse]
+  );
 
   useEffect(() => {
     if (createInvoiceResponse?.isSuccess) {
@@ -495,16 +500,16 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   }, [createInvoiceWithFileResponse]);
 
   return (
-    <View className="invoice-form-container">
-      <View className="invoice-form-container-header">
-        <Text className="invoice-form-container-header-text font-semibold">
+    <div className="invoice-form-container">
+      <div className="invoice-form-container-header">
+        <span className="invoice-form-container-header-text font-semibold">
           INVOICE DETAILS
-        </Text>
-        <Text className="invoice-form-container-header-description font-regular">
+        </span>
+        <span className="invoice-form-container-header-description font-regular">
           The information below is pre-populated from the uploaded image{' '}
-        </Text>
-      </View>
-      <View className="invoice-form-container-input font-regular">
+        </span>
+      </div>
+      <div className="invoice-form-container-input font-regular">
         <ZoHubInputText
           label="Order Numbers"
           name="Order Numbers"
@@ -701,25 +706,25 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             width: '100%',
           }}
         />
-        <View className="invoice-form-container-input-dispatch-note-form">
+        <div className="invoice-form-container-input-dispatch-note-form">
           <InvoiceDipatchNoteForm
             invoiceDetails={invoiceDetails}
             dispatchNoteData={dispatchNoteData}
             onChange={onChangeEvent}
             errorInput={errorInput}
           />
-        </View>
-      </View>
-      <View className="invoice-form-container-footer">
-        <View
-          className="invoice-form-container-footer-btn"
+        </div>
+      </div>
+      <div className="invoice-form-container-footer">
+        <CommonButton
           onPress={onCreateInvoiceBtnClick}
-        >
-          <Text className="invoice-form-container-footer-btn-text font-semibold">
-            Create Dispatch
-          </Text>
-        </View>
-      </View>
-    </View>
+          text="Create Dispatch"
+          disabled={isLoading || isParseUploadedInvoiceLoading}
+          loading={isLoading}
+          spinnerColor="#ffffff"
+          buttonStyle="invoice-form-container-footer-btn"
+        />
+      </div>
+    </div>
   );
 };

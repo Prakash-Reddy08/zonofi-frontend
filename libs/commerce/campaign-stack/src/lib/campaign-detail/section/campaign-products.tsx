@@ -10,12 +10,13 @@ import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { CampaignProductList } from '../views/campaign-product-list';
 import { SHARED_SVGS, TableSkeleton, globalStyles } from '@zonofi/shared';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from '../../create-campaigns/views/create-campaign-dropdown';
+import { DetailsDrawerData } from '../hooks/useCampaignDetail';
 
 interface CampaignProductsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -42,6 +43,9 @@ interface CampaignProductsProps {
   textInputsItems: CustomTextInputItems[];
   listInputItems: CustomListInputItems[];
   isRefreshing: boolean;
+  setDetailsDrawerData?: React.Dispatch<
+    React.SetStateAction<DetailsDrawerData>
+  >;
 }
 
 export const CampaignProducts: React.FC<CampaignProductsProps> = ({
@@ -63,6 +67,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   textInputsItems,
   listInputItems,
   isRefreshing,
+  setDetailsDrawerData,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -111,6 +116,11 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
             <div style={{ ...globalStyles.mR8, ...globalStyles.mL8 }}>
               <CreateCampaignDropdown
                 selectAndSearchClick={(bool) => {
+                  setDetailsDrawerData &&
+                    setDetailsDrawerData((prevState: any) => ({
+                      ...prevState,
+                      openProductsDrawer: true,
+                    }));
                   onAddProducts();
                 }}
                 type={'Product'}

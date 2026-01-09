@@ -8,12 +8,15 @@ import {
   ThreadsFilterRequest,
 } from '@zonofi/seller-rtk-store';
 import { useCallback } from 'react';
-import { getCustomerTagList } from '../functions';
+import {
+  convertConversationTagsToThreadTagList,
+  getCustomerTagList,
+} from '../functions';
 
 export type FiltersPayload = Omit<ThreadsFilterRequest, 'channelType'>;
 
 interface RequestThreadsList {
-  channelType: string;
+  channelType: string | string[];
   filters?: FiltersPayload;
   nextPageToken: string | undefined;
 }
@@ -75,11 +78,16 @@ export const useGetThreadsListFromApi = () => {
         visitedAt,
         tags = [],
         optedOut,
+        channelSubType,
+        channelType,
+        conversationTags,
       } = item;
       const result: Partial<ChannelDetails> = {
         id: id,
         channelName: name,
         type: ChannelTypeEnum.CUSTOMERTHREAD,
+        channelSubType: channelSubType,
+        channelType: channelType,
         lastVisitedTimeToken: visitedAt,
         latestMessage,
         latestMessageTimeToken,
@@ -90,6 +98,9 @@ export const useGetThreadsListFromApi = () => {
         sellerWorkspaceId: workspaceId,
         threadTags: getCustomerTagList(tags),
         optedOut,
+        conversationTags: convertConversationTagsToThreadTagList(
+          conversationTags || []
+        ),
       };
       return result;
     },

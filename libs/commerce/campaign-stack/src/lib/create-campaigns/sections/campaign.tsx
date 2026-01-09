@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
@@ -15,11 +15,11 @@ import Switch from 'react-js-switch';
 import _ from 'lodash';
 import { DynamicSegmentsScreen } from '../views/dynamic-segments';
 import { GroupsScreen } from '../views/groups';
-
 import { TemMemberListState } from '../hooks/useTeamMembers';
 import { SmartLeadSources } from '../views/smart-lead-sources';
 import { globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
+import { DetailsDrawerData } from '../../campaign-detail/hooks/useCampaignDetail';
 
 interface CampaignProps {
   currentStep: string;
@@ -54,6 +54,12 @@ interface CampaignProps {
   setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
   teamMembers: TemMemberListState[];
   draftCampaignId?: string;
+  detailsDrawerData?: DetailsDrawerData;
+  setDetailsDrawerData?: React.Dispatch<
+    React.SetStateAction<DetailsDrawerData>
+  >;
+  onCloseDrawer?: () => void;
+  isJourneyFlow?: boolean;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -85,30 +91,81 @@ export const Campaign: React.FC<CampaignProps> = ({
   setTeamMembers,
   teamMembers,
   draftCampaignId,
+  detailsDrawerData,
+  setDetailsDrawerData,
+  onCloseDrawer,
+  isJourneyFlow,
 }) => {
-  return (
-    <div className="create-campaign-campaign-page">
-      <div className="create-campaign-title">
-        {currentStep === 'Details'
-          ? 'Campaign Details'
-          : currentStep === 'Products'
-          ? 'Select Products'
-          : currentStep === 'Audience'
-          ? campaignData?.audienceType === 'static'
-            ? 'Choose your audiences'
-            : campaignData?.audienceType === 'dynamic'
-            ? campaignData?.selectedTab === 0
-              ? 'Choose your audiences by dynamic segments'
-              : campaignData?.selectedTab === 1
-              ? 'Choose your audiences by customer segments'
-              : 'Choose your audiences by routes'
-            : campaignData?.audienceType === 'events'
-            ? 'Events'
-            : 'Smart Lead Sources'
-          : currentStep === 'Settings'
-          ? 'Preview and publish campaign'
-          : ''}
-      </div>
+  const renderCustomerList = () => (
+    <CustomersList
+      campaignData={campaignData}
+      onChange={onChange}
+      setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+      openCustomerUploadDrawer={openCustomerUploadDrawer}
+      setOpenCustomersDrawer={setOpenCustomersDrawer}
+      openCustomersDrawer={openCustomersDrawer}
+      addCustomerSuccess={addCustomerSuccess}
+      draftCampaignId={draftCampaignId}
+      setDetailsDrawerData={setDetailsDrawerData}
+      detailsDrawerData={detailsDrawerData}
+      onCloseDrawer={onCloseDrawer}
+    />
+  );
+
+  const renderProductsList = () => (
+    <ProductsList
+      campaignData={campaignData}
+      onChange={onChange}
+      setOpenProductsDrawer={setOpenProductsDrawer}
+      openProductsDrawer={openProductsDrawer}
+      openProductUploadDrawer={openProductUploadDrawer}
+      setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+      addProductSuccess={addProductSuccess}
+      actionType={actionType}
+      draftCampaignId={draftCampaignId}
+      setDetailsDrawerData={setDetailsDrawerData}
+      detailsDrawerData={detailsDrawerData}
+      onCloseDrawer={onCloseDrawer}
+    />
+  );
+  return detailsDrawerData?.openCustomersDrawer ||
+    detailsDrawerData?.openProductsDrawer ? (
+    <>
+      {renderCustomerList()}
+      {renderProductsList()}
+    </>
+  ) : (
+    <div
+      className={`create-campaign-campaign-page ${
+        currentStep === 'Designer'
+          ? 'create-campaign-campaign-page--designer'
+          : ''
+      }`}
+    >
+      {currentStep !== 'Designer' && (
+        <div className="create-campaign-title">
+          {currentStep === 'Details'
+            ? 'Campaign Details'
+            : currentStep === 'Products'
+              ? 'Select Products'
+              : currentStep === 'Audience'
+                ? campaignData?.audienceType === 'static'
+                  ? 'Choose your audiences'
+                  : campaignData?.audienceType === 'dynamic'
+                    ? campaignData?.selectedTab === 0
+                      ? 'Choose your audiences by dynamic segments'
+                      : campaignData?.selectedTab === 1
+                        ? 'Choose your audiences by customer segments'
+                        : 'Choose your audiences by routes'
+                    : campaignData?.audienceType === 'events'
+                      ? 'Events'
+                      : 'Smart Lead Sources'
+                : currentStep === 'Settings'
+                  ? 'Preview and publish campaign'
+                  : ''}
+        </div>
+      )}
+
       {(currentStep === 'Details' || currentStep === 'Settings') && (
         <div
           style={{
@@ -151,30 +208,21 @@ export const Campaign: React.FC<CampaignProps> = ({
               setTeamMembers={setTeamMembers}
             />
           )}
-
-          <CampaignMobilePreview
-            campaignData={campaignData}
-            fileData={fileData}
-            error={error}
-            fileUploaded={fileUploaded}
-            openUploadModal={openUploadModal}
-            uploadedFileDetails={uploadedFileDetails}
-          />
+          {!isJourneyFlow && (
+            <CampaignMobilePreview
+              campaignData={campaignData}
+              fileData={fileData}
+              error={error}
+              fileUploaded={fileUploaded}
+              openUploadModal={openUploadModal}
+              uploadedFileDetails={uploadedFileDetails}
+            />
+          )}
         </div>
       )}
       {currentStep === 'Products' && (
         <div className="create-campaign-campaign-page-product">
-          <ProductsList
-            campaignData={campaignData}
-            onChange={onChange}
-            setOpenProductsDrawer={setOpenProductsDrawer}
-            openProductsDrawer={openProductsDrawer}
-            openProductUploadDrawer={openProductUploadDrawer}
-            setOpenProductUploadDrawer={setOpenProductUploadDrawer}
-            addProductSuccess={addProductSuccess}
-            actionType={actionType}
-            draftCampaignId={draftCampaignId}
-          />
+          {renderProductsList()}
           <CampaignMobilePreview
             campaignData={campaignData}
             fileData={fileData}
@@ -187,17 +235,7 @@ export const Campaign: React.FC<CampaignProps> = ({
       )}
       {currentStep === 'Audience' && (
         <div className="create-campaign-campaign-page-product">
-          {campaignData?.audienceType === 'static' && (
-            <CustomersList
-              campaignData={campaignData}
-              onChange={onChange}
-              setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-              openCustomerUploadDrawer={openCustomerUploadDrawer}
-              setOpenCustomersDrawer={setOpenCustomersDrawer}
-              openCustomersDrawer={openCustomersDrawer}
-              addCustomerSuccess={addCustomerSuccess}
-            />
-          )}
+          {campaignData?.audienceType === 'static' && renderCustomerList()}
 
           {campaignData?.audienceType === 'dynamic' &&
             campaignData?.selectedTab === 0 && (
@@ -209,21 +247,13 @@ export const Campaign: React.FC<CampaignProps> = ({
             )}
 
           {campaignData?.audienceType === 'dynamic' &&
-            campaignData?.selectedTab === 1 && (
+            (campaignData?.selectedTab === 1 ||
+              campaignData?.selectedTab === 2 ||
+              campaignData?.selectedTab === 3) && (
               <GroupsScreen
                 customerSegmentIds={campaignData?.customerSegmentIds}
                 routeIds={campaignData?.routeIds}
-                onChange={onChange}
-                fromCreate={true}
-                selectedTab={campaignData?.selectedTab}
-              />
-            )}
-
-          {campaignData?.audienceType === 'dynamic' &&
-            campaignData?.selectedTab === 2 && (
-              <GroupsScreen
-                customerSegmentIds={campaignData?.customerSegmentIds}
-                routeIds={campaignData?.routeIds}
+                lifecycleIds={campaignData?.lifecycleIds}
                 onChange={onChange}
                 fromCreate={true}
                 selectedTab={campaignData?.selectedTab}

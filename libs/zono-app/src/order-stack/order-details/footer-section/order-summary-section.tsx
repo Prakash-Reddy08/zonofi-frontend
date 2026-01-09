@@ -33,9 +33,9 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
             onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER)
           }
         >
-          <Text style={styles.textStyle}>
-            {`+${Strings.ADD_ORDER_LEVEL_DISC}`}
-          </Text>
+          <Text
+            style={styles.textStyle}
+          >{`+${Strings.ADD_ORDER_LEVEL_DISC}`}</Text>
         </TouchableEvent>
       </>
     )}

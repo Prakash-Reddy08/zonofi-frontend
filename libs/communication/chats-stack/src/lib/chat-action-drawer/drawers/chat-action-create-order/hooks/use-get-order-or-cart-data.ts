@@ -162,9 +162,17 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               packSize: line?.productVariant?.packSize,
               productVariantId: line?.productVariant?.productVariantId,
               dtProductName: '',
+              additionalUOM: line?.productVariant?.additionalUOM,
+              baseUOM: line?.productVariant?.baseUOM,
             },
             quantity: line?.quantity || 0,
             sequence: line?.sequence ?? 0,
+            facets:
+              line?.productVariant?.facetValues?.map((facet) => ({
+                facetName: facet?.facet?.name,
+                facetValue: facet?.code,
+                facetValueCode: facet?.code,
+              })) || [],
           });
         });
         return lines?.sort((a, b) => a?.sequence - b?.sequence);
@@ -253,9 +261,17 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               packSize: line?.productVariant?.packSize,
               productVariantId: line?.productVariant?.productVariantId,
               dtProductName: '',
+              additionalUOM: line?.productVariant?.additionalUOM,
+              baseUOM: line?.productVariant?.baseUOM,
             },
             quantity: line.quantity || 0,
             sequence: line.sequence ?? 0,
+            facets:
+              line?.productVariant?.facetValues?.map((facet) => ({
+                facetName: facet?.facet?.name,
+                facetValue: facet?.code,
+                facetValueCode: facet?.code,
+              })) || [],
           });
         });
         return lines?.sort((a, b) => a?.sequence - b?.sequence);

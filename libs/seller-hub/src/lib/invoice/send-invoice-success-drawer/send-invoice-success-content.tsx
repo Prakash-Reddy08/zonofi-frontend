@@ -1,6 +1,5 @@
 import React from 'react';
 import './send-invoice-success-content.scss';
-import { Text, View } from '../../common';
 import { SVGS } from '../../assets/svgs';
 import {
   getCustomerInvite,
@@ -12,11 +11,14 @@ import { onClickBackToWhatsapp } from '../../helper';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 
-interface SendInvoiceSuccessContentProps {}
+interface SendInvoiceSuccessContentProps {
+  btnText?: string;
+  btnAction?: () => void;
+}
 
 export const SendInvoiceSuccessDrawer: React.FC<
   SendInvoiceSuccessContentProps
-> = () => {
+> = ({ btnText = 'Go To WhatsApp', btnAction }) => {
   const navigate = useNavigate();
   const sentInvoices = useAppSelector(getSelectedItemIds);
   const inviteDetails = useAppSelector(getCustomerInvite);
@@ -32,33 +34,41 @@ export const SendInvoiceSuccessDrawer: React.FC<
   };
 
   return (
-    <View className="send-invoice-success-drawer">
-      <View className="send-invoice-success-drawer-content">
-        <View className="send-invoice-success-drawer-content-wrapper">
-          <View className="send-invoice-success-drawer-content-wrapper-success-icon">
+    <div className="send-invoice-success-drawer">
+      <div className="send-invoice-success-drawer-content">
+        <div className="send-invoice-success-drawer-content-wrapper">
+          <div className="send-invoice-success-drawer-content-wrapper-success-icon">
             <img
               src={SVGS.SuccesIcon}
               width={120}
               height={120}
               alt="send invoice success icon"
             />
-          </View>
-          <View className="send-invoice-success-drawer-content-wrapper-text">
-            <Text className="send-invoice-success-drawer-content-wrapper-text-title font-semibold">
+          </div>
+          <div className="send-invoice-success-drawer-content-wrapper-text">
+            <span className="send-invoice-success-drawer-content-wrapper-text-title font-semibold">
               {'Invoice Sent Successfully!'}
-            </Text>
-            <Text className="send-invoice-success-drawer-content-wrapper-text-description font-regular">
-              {sentInvoices?.length} Invoices been sent successfully
-            </Text>
-          </View>
-        </View>
+            </span>
+            <span className="send-invoice-success-drawer-content-wrapper-text-description font-regular">
+              {sentInvoices?.length} Invoice
+              {sentInvoices?.length > 1 ? 's have' : 'has'} been sent
+              successfully
+            </span>
+          </div>
+        </div>
         <CommonButton
-          text="Go To WhatsApp"
+          text={btnText}
           buttonStyle="send-invoice-success-drawer-content-button"
-          onPress={handleGoToWhatsAppClick}
+          onPress={() => {
+            if (btnAction) {
+              btnAction();
+            } else {
+              handleGoToWhatsAppClick();
+            }
+          }}
           textStyle="send-invoice-success-drawer-content-button-text font-semibold"
         />
-      </View>
-    </View>
+      </div>
+    </div>
   );
 };

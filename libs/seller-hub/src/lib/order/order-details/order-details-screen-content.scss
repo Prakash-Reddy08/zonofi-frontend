@@ -15,9 +15,27 @@
 
   &-heading {
     font-size: 20px;
-    color: #091e42;
+    color: #0067ff;
     margin-top: 2px;
     margin-bottom: 8px;
+  }
+
+  &-priceList {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    align-items: center;
+    font-size: 14px;
+    line-height: 20px;
+    color: #758195;
+
+    span {
+      color: #0067ff;
+
+      &.selected {
+        color: #000000 !important;
+      }
+    }
   }
 }
 
@@ -49,16 +67,11 @@
 }
 
 .order-details-products-wrapper {
+  display: flex;
+  flex-direction: column;
   padding: 0 12px;
   padding-bottom: 120px;
-}
-
-.order-details-product-line-card {
-  padding: 12px;
-  background-color: var(--white);
-  border-radius: 12px;
-  margin-bottom: 8px;
-  flex-direction: row;
+  gap: 8px;
 }
 
 .order-details-image {
@@ -70,13 +83,9 @@
   align-self: flex-start;
 }
 
-.order-details-product-info {
-  margin-left: 12px;
-  justify-content: space-between;
-  &-title {
-    font-size: 16px;
-    color: #091e42;
-  }
+.order-details-product-info-title {
+  font-size: 16px;
+  color: #091e42;
 }
 
 .order-details-promotions {
@@ -121,10 +130,20 @@
     background-color: #dcdfe4;
   }
 
-  &-text {
+  &-discount {
     flex: 1;
     font-size: 12px;
     color: #0067ff;
+    text-align: center;
+    align-items: center;
+    display: flex;
+    gap: 2px;
+  }
+
+  &-text {
+    flex: 1;
+    font-size: 12px;
+    color: #8c3cff;
     text-align: center;
   }
 }
@@ -132,21 +151,8 @@
 .order-details-button-view {
   display: flex;
   width: 100%;
-  &.submittedbycustomer {
-    padding: 10px 0px 0px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  &.addingitems {
-    padding: 10px 0px 0px;
-  }
-
-  &.approved {
-    padding: 10px 0px 0px;
-  }
+  gap: 10px;
+  padding: 10px 0 0;
 }
 
 .cancel-button-view,
@@ -173,27 +179,4 @@
   padding: 0;
   width: 100%;
   background-color: transparent;
-}
-
-.order-details-tabs {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  background-color: #132c45;
-
-  &-tab {
-    display: flex;
-    flex-direction: row;
-    gap: 12px;
-    padding: 16px 20px;
-    box-sizing: border-box;
-    color: #ffffff;
-    transition: all 0.4s ease-in-out;
-    background-color: transparent;
-
-    &.active {
-      color: #32a7e8;
-      border-bottom: 4px solid #32a7e8;
-    }
-  }
 }

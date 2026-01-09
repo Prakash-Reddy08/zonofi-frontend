@@ -13,8 +13,10 @@ import {
   useAppSelector,
   useCreateDispatchNoteMutation,
   useUploadWorkspaceDocumentsMutation,
+  DispatchNoteEnum,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
-import { DispatchNoteEnum, UploadToS3 } from '@zonofi/common';
+import { UploadToS3 } from '@zonofi/common';
 
 interface DispatchNoteFormProps {
   dispatchNoteData: DispatchNoteState;
@@ -28,6 +30,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
@@ -75,10 +78,10 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
 
   const onCreateDispatchNoteClick = () => {
     createDispatchNote({
-      inviteId: currentChannel.customerId || '',
+      inviteId: selectedCustomer?.id || currentChannel?.customerId || '',
       workspaceId: workspaceId,
       dispatchDocNumber: dispatchNoteData.awbLrDocketNumber,
-      dispatchDate: dispatchNoteData.dispatchDate,
+      dispatchDate: dispatchNoteData?.dispatchDate?.slice(0, 10) || '',
       numOfBoxes: dispatchNoteData.totalBox,
       totalWeightINKg: dispatchNoteData.totalWeight,
       transporterName: dispatchNoteData.transporterName,
@@ -89,6 +92,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
         dispatchNoteData.driverPhoneNumber.length === 10
           ? dispatchNoteData.driverPhoneNumber
           : '',
+      channelId: currentChannel?.id,
       destinationCity: dispatchNoteData.city,
       destinationZipCode: dispatchNoteData.pincode,
       destinationAddress: dispatchNoteData.fullAddress,
@@ -122,10 +126,12 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
           .then((presignedUrl) => {
             createDispatchNote({
               id: createDispatchNoteRes?.data?.id,
-              inviteId: currentChannel.customerId || '',
+              channelId: currentChannel?.id || '',
+              inviteId:
+                selectedCustomer?.id || currentChannel?.customerId || '',
               workspaceId: workspaceId,
               dispatchDocNumber: createDispatchNoteRes?.data.dispatchDocNumber,
-              dispatchDate: dispatchNoteData.dispatchDate,
+              dispatchDate: dispatchNoteData.dispatchDate?.slice(0, 10),
               type: getDispatchNoteEnum(),
               docs: {
                 [getDispatchNoteEnum()]: presignedUrl,

@@ -278,6 +278,7 @@ export type Languages = 'en' | 'hi';
 export type TemplateCategory = 'UTILITY' | 'MARKETING';
 
 export enum ComponentTypeEnum {
+  CAROUSEL = 'CAROUSEL',
   BODY = 'BODY',
   HEADER = 'HEADER',
   FOOTER = 'FOOTER',
@@ -297,6 +298,7 @@ export enum ButtonURLSubTypeEnum {
   VIEW_CAMPAIGN = 'campaign_url',
   REORDER = 'reorder_url',
   CUSTOM_URL = 'custom_url',
+  SURVEY_FORM = 'form_url',
 }
 
 // Display texts for button types
@@ -327,6 +329,7 @@ export const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> =
     [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
     [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
     [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
+    [ButtonURLSubTypeEnum.SURVEY_FORM]: 'Form URL',
   };
 
 export const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> =
@@ -340,6 +343,7 @@ export const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> =
       'https://mobile.zotok.ai/{{campaign_url}}',
     [ButtonURLSubTypeEnum.REORDER]: 'https://mobile.zotok.ai/{{reorder_url}}',
     [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
+    [ButtonURLSubTypeEnum.SURVEY_FORM]: 'https://mobile.zotok.ai/{{1}}',
   };
 
 export interface ButtonType {
@@ -369,7 +373,7 @@ export interface BodyComponent {
 
 export interface HeaderComponent {
   type: ComponentTypeEnum.HEADER;
-  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT';
+  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT' | 'None';
   text?: string; // Only if format is TEXT
   example?: { header_handle: string[] };
 }
@@ -389,7 +393,17 @@ export type ComponentType =
   | BodyComponent
   | HeaderComponent
   | FooterComponent
+  | CarouselComponent
   | ButtonsComponent;
+
+interface CarouselCardType {
+  components: ComponentType[];
+}
+
+export interface CarouselComponent {
+  type: ComponentTypeEnum.CAROUSEL;
+  cards: CarouselCardType[];
+}
 
 export interface TemplateFilterPayload {
   status: TemplateStatus[];
@@ -459,7 +473,6 @@ export interface WABACatalogueDetails {
   status: string;
   catalogueId?: string;
 }
-
 export interface RefreshTemplateResponse {
   message: string;
   catalogDetails: WABACatalogueDetails;

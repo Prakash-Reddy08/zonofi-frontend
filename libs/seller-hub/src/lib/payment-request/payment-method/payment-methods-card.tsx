@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
-import './payment-method-list.scss';
-import { TouchableOpacity, View, Text } from '../../common';
+import { TouchableOpacity } from '../../common';
 import {
   PaymentAccountsMethodType,
   PaymentNotificationType,
@@ -80,7 +79,7 @@ export const PaymentMethodsCard: React.FC<PaymentMethodsCardProps> = ({
         className="payment-method-card-container"
         onPress={() => onPress(item)}
       >
-        <View className="payment-method-card-container-left">
+        <div className="payment-method-card-container-left">
           <img
             src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
             width={28}
@@ -89,37 +88,37 @@ export const PaymentMethodsCard: React.FC<PaymentMethodsCardProps> = ({
             style={{ alignSelf: 'center' }}
           />
 
-          <View className="payment-method-card-view">
+          <div className="payment-method-card-view">
             <img src={icon} width={40} height={40} />
-          </View>
-        </View>
-        <View className="payment-method-card-info">
-          <Text className="payment-method-card-info--title font-regular">
+          </div>
+        </div>
+        <div className="payment-method-card-info">
+          <span className="payment-method-card-info--title font-regular">
             {title}
-          </Text>
-          <Text className="payment-method-card-info--name font-semibold">
+          </span>
+          <span className="payment-method-card-info--name font-semibold">
             {name}
-          </Text>
-          <Text className="payment-method-card-info--subtext font-regular">
+          </span>
+          <span className="payment-method-card-info--subtext font-regular">
             {subText}
-          </Text>
+          </span>
 
-          <View className="payment-method-card-notify">
+          <div className="payment-method-card-notify">
             {notificationLabels?.map((item) => (
-              <View
+              <div
                 className="payment-method-card-notify-view"
                 style={{ background: item.bg }}
               >
-                <Text
+                <span
                   className="payment-method-card-notify-text font-regular"
                   style={{ color: item.text }}
                 >
                   {item.label}
-                </Text>
-              </View>
+                </span>
+              </div>
             ))}
-          </View>
-        </View>
+          </div>
+        </div>
       </TouchableOpacity>
 
       {!isLast && <Divider className="payment-method-card-divider" />}

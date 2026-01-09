@@ -67,12 +67,14 @@ import {
   ColumnKey,
   updateMultipleColumnsState,
   getTourDataFromFirbase,
+  updateTourItemsThroughNormalFlow,
+  useGetIsUserPermitted,
   DeleteStatusEnum,
   useLazyDataFlushQuery,
+  clearCustomerContacts,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
-  Avatar,
   CFA_COMMERCE_APP_ROUTES,
   EmptyViewNew,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -88,14 +90,10 @@ import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import { CfaSelectionModal, getSelectedPaths } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
-import {
-  useGetIsUserPermitted,
-  useUserViewPreferenceUtils,
-} from '@zonofi/seller-utilities';
+import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
-import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
   sortBy: string;
@@ -262,6 +260,11 @@ const Customers: React.FC = () => {
 
     setOpenAddActionModal(true);
   };
+  useEffect(() => {
+    if (!isCustomerDetailsDrawerOpen) {
+      dispatch(clearCustomerContacts());
+    }
+  }, [isCustomerDetailsDrawerOpen]);
 
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
   const [popup, setPopup] = useState<boolean>(false);
@@ -322,6 +325,11 @@ const Customers: React.FC = () => {
   useEffect(() => {
     getPreferences();
   }, []);
+  useEffect(() => {
+    if (!isOpenDrawer?.open && !isCustomerDetailsDrawerOpen) {
+      dispatch(clearCustomerContacts());
+    }
+  }, [isOpenDrawer]);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
@@ -378,13 +386,19 @@ const Customers: React.FC = () => {
   React.useEffect(() => {
     if (
       searchText.length === 0 &&
-      !getUserViewPreferenceResponse?.isUninitialized &&
-      !getUserViewPreferenceResponse?.isFetching
+      // !getUserViewPreferenceResponse?.isUninitialized &&
+      // !getUserViewPreferenceResponse?.isFetching &&
+      response?.data?.totalCount !== totalCount
     ) {
       setIsSearchShow(false);
       buildData();
     }
-  }, [searchText, getUserViewPreferenceResponse]);
+  }, [
+    searchText,
+    // getUserViewPreferenceResponse,
+    response?.data?.totalCount,
+    totalCount,
+  ]);
 
   React.useEffect(() => {
     updatePreferences({
@@ -828,7 +842,7 @@ const Customers: React.FC = () => {
     {
       tabName: 'Customers',
       tabIcon: SHARED_SVGS.CustomersTabIconComponent,
-      tabWidth: 145,
+      tabWidth: 135,
     },
     {
       tabName: 'Groups',
@@ -1176,10 +1190,10 @@ const Customers: React.FC = () => {
               isLedgerFlow)
               ? 'cfaSelectCustomer'
               : cfaView
-              ? 'cfaCustomers'
-              : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
-              ? 'cfaSelectCustomer'
-              : 'customers',
+                ? 'cfaCustomers'
+                : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
+                  ? 'cfaSelectCustomer'
+                  : 'customers',
           toggleColumns: columnsData,
         })
       );
@@ -1197,20 +1211,18 @@ const Customers: React.FC = () => {
   }, [currentTourStepIndex, isTourActive]);
 
   useEffect(() => {
-    if (
-      (response?.isSuccess && response?.data?.customers) ||
-      (isSearchShow &&
-        customerSearchEnterListRes?.isSuccess &&
-        customerSearchEnterListRes?.data?.customers)
-    ) {
-      console.log('calling getCustomerOutstanding');
+    const shouldCall =
+      response?.isSuccess ||
+      (isSearchShow && customerSearchEnterListRes?.isSuccess);
+
+    if (shouldCall) {
       getCustomerOutstanding();
     }
-  }, [response, customerSearchEnterListRes, isSearchShow]);
-
-  useEffect(() => {
-    console.log('customerOutstandingResponse', customerOutstandingResponse);
-  }, [customerOutstandingResponse]);
+  }, [
+    response?.isSuccess,
+    customerSearchEnterListRes?.isSuccess,
+    isSearchShow,
+  ]);
 
   useEffect(() => {
     if (!isTourActive)
@@ -1276,10 +1288,10 @@ const Customers: React.FC = () => {
                 (isCfaReturnsToManualOrUploadReturnFlow
                   ? 'Find customer & create return'
                   : isCfaOrdersToManualOrderFlow
-                  ? 'Find Customer & add to cart'
-                  : isLedgerFlow
-                  ? 'Select Customer & Go to Ledger'
-                  : ''),
+                    ? 'Find Customer & add to cart'
+                    : isLedgerFlow
+                      ? 'Select Customer & Go to Ledger'
+                      : ''),
             }}
             tabs={{
               setSelectedTab: (e) => {
@@ -1383,8 +1395,8 @@ const Customers: React.FC = () => {
                     />,
                   ]
                 : loggedInUser !== 'distributor'
-                ? []
-                : []
+                  ? []
+                  : []
             }
           />
           <AppliedSmartFilterView

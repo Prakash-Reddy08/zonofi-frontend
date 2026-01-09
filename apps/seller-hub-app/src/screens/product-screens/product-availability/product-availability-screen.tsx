@@ -1,8 +1,8 @@
 import React from 'react';
 import {
   FilterButton,
-  ProductFilters,
   ProductList,
+  ShareProductAction,
   useProductList,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
@@ -43,12 +43,16 @@ export const ProductAvailablityScreen: React.FC = () => {
     segmentFilters,
     setSelectedSegment,
     isEndOfList,
+    showImage,
   } = useProductList();
 
   return (
     <BaseLayout
       headerProps={{
         title: sharing ? 'Share Availabilty' : 'Product Availability',
+        layout: {
+          usingBaseLayout: !sharing,
+        },
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
@@ -89,17 +93,7 @@ export const ProductAvailablityScreen: React.FC = () => {
           },
         },
       }}
-      screenProps={{ onScroll }}
-      filterProps={{
-        chipFilters: (
-          <ProductFilters
-            segments={segmentFilters}
-            categories={categoryTree as CategoryTreeItem}
-            updateSelectedCategories={setSelectedCategories}
-            updateSelectedSegments={setSelectedSegment}
-          />
-        ),
-      }}
+      screenProps={{ disableScroll: true }}
     >
       <ProductList
         data={productsData}
@@ -119,6 +113,15 @@ export const ProductAvailablityScreen: React.FC = () => {
         selectedProducts={selectedProducts}
         onSelectProduct={onSelectProduct}
         isEndOfList={isEndOfList}
+        segments={segmentFilters}
+        categories={categoryTree as CategoryTreeItem}
+        updateSelectedCategories={setSelectedCategories}
+        updateSelectedSegments={setSelectedSegment}
+      />
+      <ShareProductAction
+        selectedProducts={selectedProducts}
+        productsData={productsData}
+        showImage={showImage}
       />
     </BaseLayout>
   );

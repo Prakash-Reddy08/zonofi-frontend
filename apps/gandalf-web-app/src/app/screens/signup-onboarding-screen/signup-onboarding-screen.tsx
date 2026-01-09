@@ -3,21 +3,23 @@ import './signup-onboarding-screen.scss';
 import {
   AgentReadyModal,
   ConfirmationModal,
+  MobileWhatsappSimulator,
   SimulatorScreenEnum,
   WelcomeModal,
   ZonoMoneySimulator,
 } from '@zonofi/gandalf-components';
-import { MobileWhatsappSimulator } from '@zonofi/gandalf-components';
 import { useSignupOnboardingScreen } from '@zonofi/gandalf-utilities';
 
 export const SignupOnboardingScreen: React.FC = () => {
   const {
     changeToZonoMoneySimulator,
     closeConfirmationModal,
+    isSampleFileLoadError,
     navigateToLaunchScreen,
     navigateToRetrainScreen,
     navigateToSignupHome,
     openConfirmationModal,
+    setIsSampleFileLoadError,
     setSimulatorScreen,
     showAgentReadyModal,
     showConfirmationModal,
@@ -26,6 +28,7 @@ export const SignupOnboardingScreen: React.FC = () => {
     showWelcomeModal,
     simulatorScreen,
     testAIAgent,
+    trainWithSampleFile,
     viewSampleFile,
     zonoMoneyUrl,
   } = useSignupOnboardingScreen();
@@ -41,7 +44,16 @@ export const SignupOnboardingScreen: React.FC = () => {
         showErrorStrip={showErrorStrip}
         viewSampleFile={viewSampleFile}
       />
-      {showOnboardingDialog && <WelcomeModal open={showWelcomeModal} />}
+      {showOnboardingDialog && (
+        <WelcomeModal
+          open={showWelcomeModal}
+          isSampleFileLoadError={isSampleFileLoadError}
+          retrain={() => {
+            setIsSampleFileLoadError(false);
+            trainWithSampleFile();
+          }}
+        />
+      )}
       {showOnboardingDialog && (
         <AgentReadyModal onClose={testAIAgent} open={showAgentReadyModal} />
       )}

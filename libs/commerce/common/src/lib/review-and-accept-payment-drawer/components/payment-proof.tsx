@@ -1,16 +1,19 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ReviewAcceptFormData } from '../interface';
 import { GetString } from '@zonofi/zo-components';
 import { colors, SHARED_SVGS } from '@zonofi/shared';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { FileUploadOutput } from '@zonofi/common';
+import { InvoiceStatusEnum } from '@zonofi/seller-rtk-store';
 
 interface PaymentProofProps {
-  formData: ReviewAcceptFormData;
-  uploadError: string;
-  parseFile: (file: File) => void;
-  selectedUploadedFileDetails: File;
-  onPaymentProofClose: () => void;
+  formData: any;
+  uploadError?: string;
+  parseFile?: (file: File) => void;
+  selectedUploadedFileDetails: File | null;
+  onPaymentProofClose?: () => void;
+  type?: InvoiceStatusEnum | null;
+  readOnly?: boolean;
 }
 
 export const PaymentProof: React.FC<PaymentProofProps> = ({
@@ -19,30 +22,64 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
   parseFile,
   selectedUploadedFileDetails,
   onPaymentProofClose,
+  type,
+  readOnly = false,
 }) => {
+  const previewUrl = React.useMemo(() => {
+    if (!selectedUploadedFileDetails) return formData?.url;
+
+    return URL.createObjectURL(selectedUploadedFileDetails);
+  }, [selectedUploadedFileDetails, formData?.url]);
+  useEffect(() => {
+    return () => {
+      if (selectedUploadedFileDetails) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+  const isPdf = (fileOrUrl) => {
+    if (!fileOrUrl) return false;
+
+    if (typeof fileOrUrl === 'string') {
+      return fileOrUrl.toLowerCase().includes('.pdf');
+    }
+
+    return fileOrUrl.type === 'application/pdf';
+  };
+
   return (
     <div className="payment-proof">
       <div className="payment-proof-header primary-font-semibold seller-font-size-medium">
         <div className="payment-proof-header-left">
-          <span className="primary-font-semibold payment-proof-header-left-heading">
-            Payment Proof
-          </span>
+          {!readOnly && (
+            <span className="primary-font-semibold payment-proof-header-left-heading">
+              Payment Proof
+            </span>
+          )}
           <span className="primary-font-regular payment-proof-header-left-sub-heading">
             {selectedUploadedFileDetails?.name}
           </span>
         </div>
         <div className="payment-proof-header-right">
-          <span
-            className="payment-proof-header-upload"
-            onClick={() => parseFile(selectedUploadedFileDetails)}
-          >
-            <img src={SHARED_SVGS.ResendBlueIcon} alt="" /> Re-parse
-          </span>
-          <img
-            src={SHARED_SVGS.CloseCrossIcon}
-            alt=""
-            onClick={onPaymentProofClose}
-          />
+          {type !== InvoiceStatusEnum.PAYMENT_PENDING &&
+            !readOnly &&
+            selectedUploadedFileDetails && (
+              <span
+                className="payment-proof-header-upload"
+                onClick={() =>
+                  parseFile && parseFile(selectedUploadedFileDetails)
+                }
+              >
+                <img src={SHARED_SVGS.ResendBlueIcon} alt="" /> Re-parse
+              </span>
+            )}
+          {!readOnly && (
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              alt=""
+              onClick={onPaymentProofClose}
+            />
+          )}
         </div>
       </div>
       <div className="payment-proof-body">
@@ -55,24 +92,28 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
             >
               {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                 <React.Fragment>
-                  <div className="payment-proof-body-image-container-zoom-options">
-                    {/* <span className="payment-proof-body-image-container-zoom-options-fileName primary-font-regular">
+                  {!(selectedUploadedFileDetails || formData?.url)
+                    .toLowerCase()
+                    .includes('.pdf') && (
+                    <div className="payment-proof-body-image-container-zoom-options">
+                      {/* <span className="payment-proof-body-image-container-zoom-options-fileName primary-font-regular">
                       {formData?.fileName || ''}
                     </span>
                     <span className="vertical-divider"></span> */}
-                    <img
-                      src={SHARED_SVGS.MinusIconBlack}
-                      className="payment-proof-body-image-container-zoom-options-zoomout"
-                      onClick={() => zoomOut()}
-                      alt="zoomout"
-                    ></img>
-                    <img
-                      src={SHARED_SVGS.AddIcon}
-                      onClick={() => zoomIn()}
-                      className="payment-proof-body-image-container-zoom-options-zoomin"
-                      alt="zoomin"
-                    ></img>
-                  </div>
+                      <img
+                        src={SHARED_SVGS.MinusIconBlack}
+                        className="payment-proof-body-image-container-zoom-options-zoomout"
+                        onClick={() => zoomOut()}
+                        alt="zoomout"
+                      ></img>
+                      <img
+                        src={SHARED_SVGS.AddIcon}
+                        onClick={() => zoomIn()}
+                        className="payment-proof-body-image-container-zoom-options-zoomin"
+                        alt="zoomin"
+                      ></img>
+                    </div>
+                  )}
                   <TransformComponent
                     contentStyle={{
                       display: 'flex',
@@ -82,10 +123,18 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
                       height: '100%',
                     }}
                   >
-                    {selectedUploadedFileDetails && (
+                    {isPdf(selectedUploadedFileDetails || formData?.url) ? (
+                      <iframe
+                        src={previewUrl}
+                        title="Invoice PDF"
+                        width="100%"
+                        height="700px"
+                        style={{ border: 'none' }}
+                      />
+                    ) : (
                       <img
-                        src={URL.createObjectURL(selectedUploadedFileDetails)}
-                        alt=""
+                        src={previewUrl}
+                        alt="Document Preview"
                         className="payment-proof-body-image-container-image"
                       />
                     )}
@@ -96,7 +145,7 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
           </div>
         ) : uploadError?.length !== 0 ? (
           <GetString
-            text={uploadError}
+            text={uploadError ?? ''}
             fontSize="14px"
             style={{ marginTop: 5 }}
             fontColor={colors.persianRed.color}

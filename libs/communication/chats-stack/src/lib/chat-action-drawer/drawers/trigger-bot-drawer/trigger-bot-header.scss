@@ -4,16 +4,20 @@
 
 .trigger-bot-header {
   .header-section {
-    margin-block: 4px;
+    // margin-block: 4px;
     padding-left: 18px;
     padding-right: 24px;
     padding-top: 16px;
     display: flex;
     justify-content: space-between;
     width: -webkit-fill-available;
+    padding: 16px;
+    height: 40px;
+
     .header-content {
       display: flex;
       flex-direction: column;
+
       .title {
         font-size: 12px;
         line-height: 20px;
@@ -22,15 +26,20 @@
         display: flex;
         align-items: center;
       }
+
       .customer {
         display: flex;
         align-items: center;
-        font-size: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        gap: 4px;
       }
     }
+
     .bot-header-right {
       display: flex;
       align-items: center;
+
       .trigger-bot-button {
         display: flex;
         flex-direction: row;
@@ -41,19 +50,36 @@
         border-radius: 4px;
         border-style: solid;
         width: 80px;
-        background-color: #32A7E8;
+        background-color: #32a7e8;
         border-color: transparent;
         margin-right: 12px;
         cursor: pointer;
+
         .edit-bot-text {
           color: #fff;
           font-size: 16px;
           margin-bottom: 3px;
         }
       }
+
       .header-close {
         display: flex;
         gap: 12px;
+      }
+
+      .close {
+        cursor: pointer;
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+      }
+
+      .close:hover {
+        background: #ebf6fd;
+        color: #32a7e8;
       }
     }
   }

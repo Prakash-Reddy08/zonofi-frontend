@@ -43,10 +43,14 @@
   }
 }
 
+.delete-kebab-option:hover {
+  background-color: #FCEBE7 !important;
+}
+
 .kebab-menu-icon.menu-open {
   background-color: #ebf6fd;
 }
 
 .kebab-menu-each-option {
-  border-bottom: 1px solid #F0F0F0;
+  border-bottom: 1px solid #f0f0f0;
 }

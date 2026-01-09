@@ -1,7 +1,7 @@
 import React from 'react';
 import './customer-card.scss';
 import { getSelectedItemIds, useAppSelector } from '@zonofi/zono-money-store';
-import { TouchableOpacity, View, Text } from '../../common';
+import { TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
 import { Avatar, Divider } from '../../components';
 import { DividerColorVariant, SelectionModeType } from '../../constants';
@@ -17,6 +17,8 @@ interface CustomerCardProps {
   selectedItem?: boolean;
   titleKey?: string;
   fallbackKeys?: string[];
+  needCheckBoxSelection?: boolean;
+  dividerStyle?: string;
   showCountryCode?: boolean;
 }
 
@@ -30,6 +32,8 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   selectedItem = false,
   titleKey = '',
   fallbackKeys = [''],
+  needCheckBoxSelection = false,
+  dividerStyle,
   showCountryCode = false,
 }) => {
   const getDisplayTitle = (data: any): string => {
@@ -48,73 +52,83 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
       : selectedItem;
 
   return (
-    <View
-      className={`active-customer-card 
-        ${isFirst ? 'first-card' : ''} 
+    <div
+      className={`active-customer-card
+        ${isFirst ? 'first-card' : ''}
         ${isLast ? 'last-card' : ''}`}
     >
-      <View
+      <div
         className={`active-customer-card-content ${
           isLast ? 'last-card-margin' : ''
         }`}
       >
-        <TouchableOpacity
-          className="customer-selection"
-          onPress={() => onCheckboxToggle?.(customer)}
-        >
-          {selectionMode === 'multiple' && (
-            <img
-              src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
-              width={28}
-              height={28}
-              alt="checkbox"
-            />
-          )}
+        {needCheckBoxSelection ? (
+          <TouchableOpacity
+            className="customer-selection"
+            onPress={() => onCheckboxToggle?.(customer)}
+          >
+            {selectionMode === 'multiple' && (
+              <img
+                src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
+                width={28}
+                height={28}
+                alt="checkbox"
+              />
+            )}
 
-          {selectionMode === 'single' && (
-            <img
-              src={isSelected ? SVGS.SelectedRadio : SVGS.CircleUnselected}
-              width={28}
-              height={28}
-              alt="radiobutton"
-            />
-          )}
+            {selectionMode === 'single' && (
+              <img
+                src={isSelected ? SVGS.SelectedRadio : SVGS.CircleUnselected}
+                width={28}
+                height={28}
+                alt="radiobutton"
+              />
+            )}
 
+            <Avatar
+              profileUrl=""
+              id={customer?.inviteId}
+              title={getDisplayTitle(customer)}
+              size={36}
+              style={{ marginLeft: '12px', marginRight: '12px' }}
+            />
+          </TouchableOpacity>
+        ) : (
           <Avatar
             profileUrl=""
             id={customer?.inviteId}
             title={getDisplayTitle(customer)}
             size={36}
-            style={{ marginLeft: '12px', marginRight: '12px' }}
+            style={{ marginRight: '12px' }}
           />
-        </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           className="customer-details"
           onPress={() => onCustomerSelect?.(customer)}
         >
-          <View>
-            <View className="customer-details-card">
-              <Text className="customer-details-name font-medium">
+          <div>
+            <div className="customer-details-card">
+              <span className="customer-details-name font-medium">
                 {getDisplayTitle(customer)}
-              </Text>
+              </span>
               {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: '4px' }} /> */}
-            </View>
+            </div>
 
-            <Text className="customer-details-phone font-regular">
+            <span className="customer-details-phone font-regular">
               {customer?.phone ? `+${customer?.phone}` : 'N/A'}
-            </Text>
-          </View>
+            </span>
+          </div>
           <ArrowLeft color="#ffffff" width={20} height={20} />
         </TouchableOpacity>
-      </View>
+      </div>
 
       {!isLast && (
         <Divider
-          className="divider-view"
+          className={`divider-view ${dividerStyle}`}
           colorVariant={DividerColorVariant.PRIMARY}
         />
       )}
-    </View>
+    </div>
   );
 };

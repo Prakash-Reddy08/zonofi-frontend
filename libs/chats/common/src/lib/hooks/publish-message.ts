@@ -1,6 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
 import {
-  ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
   getUserId,
@@ -18,8 +17,6 @@ import {
   useSendWhatsappMessageMutation,
   updateShowTypingIndicator,
 } from '@zonofi/seller-rtk-store';
-import { usePubNub } from 'pubnub-react';
-import { updateChannelMetaData } from '../functions';
 
 interface PublishWhatsapp {
   name: string;
@@ -37,7 +34,6 @@ interface PublishWhatsapp {
 type PublishMessage = Omit<PublishMessagePayload, 'sellerWorkspaceId'>;
 
 export const usePublishMessage = () => {
-  const pubnub = usePubNub();
   const [publish] = usePublishMessageMutation();
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
   const [sendWhatsappMessage] = useSendWhatsappMessageMutation();
@@ -55,7 +51,7 @@ export const usePublishMessage = () => {
     conversationId,
   }: PublishMessage) => {
     const currentChannel = allChannels[channel];
-    const { type: channelType, sellerWorkspaceId } = currentChannel || {};
+    const { sellerWorkspaceId } = currentChannel || {};
     try {
       const payload: PublishMessagePayload = {
         sellerWorkspaceId: sellerWorkspaceId || workspaceId,

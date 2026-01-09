@@ -1,5 +1,3 @@
-import _ from 'lodash';
-
 export const SUPPORT_USER_ROUTES: any = {
   CUSTOMERS_LIST: '/support/customers',
 };
@@ -79,7 +77,7 @@ export type permissions =
   | 'po_write'
   | '';
 
-export const ALL_ROUTES: any = {
+export const ALL_ROUTES = {
   HOME_PAGE: { path: '/admin/home', permissions: [] },
   JTBD_PAGE: { path: '/admin/welcome', permissions: [] },
   PREVIEW_FLOW: { path: '/admin/preview', permissions: [] },
@@ -203,6 +201,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/cancellationRefundPolicy',
     permissions: [],
   },
+  CONTACTUS_DETAILS: {
+    path: '/admin/contactUs',
+    permissions: [],
+  },
   CREDENTIALS: {
     path: '/admin/myAccount/credentials',
     permissions: ['workspace_write'],
@@ -218,6 +220,11 @@ export const ALL_ROUTES: any = {
   },
   FILE_MANAGER: {
     path: '/admin/filemanager',
+    permissions: [],
+    isSellerPath: true,
+  },
+  PDF_TEMPLATE: {
+    path: '/admin/pdf-templates',
     permissions: [],
     isSellerPath: true,
   },
@@ -420,7 +427,7 @@ export const ALL_ROUTES: any = {
   },
   WHATSAPP_BOT_SETTING: {
     path: '/admin/whatsapp/botSetting',
-    Permissions: [],
+    permissions: [],
   },
   WHATSAPP_TEMPLATE_DETAILS: {
     path: '/admin/whatsapp/template',
@@ -431,6 +438,7 @@ export const ALL_ROUTES: any = {
     permissions: [],
   },
   AI_AGENT_WORKFLOWS: { path: '/admin/ai-agent/workflows', permissions: [] },
+  AI_AGENT_INTENTS: { path: '/admin/ai-agent/intents', permissions: [] },
   AI_AGENT_WORKFLOWS_RESPONSES: {
     path: '/admin/ai-agent/workflows/response/:id',
     permissions: [],
@@ -441,7 +449,7 @@ export const ALL_ROUTES: any = {
   AI_AGENT_GUIDANCE: { path: '/admin/ai-agent/guidance', permissions: [] },
   AI_AGENT_AUDIENCE: { path: '/admin/ai-agent/audience', permissions: [] },
   AI_AGENT_SETTINGS: { path: '/admin/ai-agent/settings', permissions: [] },
-  BOTLIBRARY: { path: '/admin/bot-library', Permissions: [] },
+  BOTLIBRARY: { path: '/admin/bot-library', permissions: [] },
   MESSAGE_BOTS_SETTING: {
     path: '/admin/bots/setting',
     permissions: [],
@@ -704,16 +712,4 @@ export const ALL_ROUTES_VARIABLES = {
     parentGroupId: string;
   }) =>
     `/admin/hierarchy/creategroups?id=${data.itemId}&name=${data.groupsName}&parentGroupId=${data.parentGroupId}`,
-};
-
-export const getZonoMoneyRoute = (r1: string, r2?: string) => {
-  let path = ALL_ROUTES['ZONO_MONEY_BASE_ROUTE'].path;
-  if (!_.isEmpty(r1)) {
-    path = `${path}/${r1}`;
-    if (r2) {
-      path = `${path}/${r2}`;
-    }
-    return path;
-  }
-  return '';
 };

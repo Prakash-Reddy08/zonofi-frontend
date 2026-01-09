@@ -12,7 +12,11 @@ import {
 } from '@zonofi/zono-money-whatsapp-stack';
 import './order-details-screen.scss';
 import { useLocation } from 'react-router-dom';
-import { getIsSimulation, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  getCustomerInvite,
+  getIsSimulation,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { Button } from '@mui/material';
 import { sendWAEventToParent } from '@zonofi/zono-money-helpers';
 
@@ -20,6 +24,9 @@ export const OrderDetailsScreenV2: React.FC = () => {
   const location = useLocation();
   const isCart = location.pathname?.includes('cart');
   const isSimulation = useAppSelector(getIsSimulation);
+  const inviteDetails = useAppSelector(getCustomerInvite);
+
+  const { seller, inviteId, waConfig, buyer } = inviteDetails;
   const {
     orderDetails,
     onChangeQuantity,
@@ -48,6 +55,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     showCancelBtn,
     onCancelOrder,
     showFooter,
+    openDrawer,
   } = useOrderDetailsScreen();
 
   if (error?.show) {
@@ -80,6 +88,22 @@ export const OrderDetailsScreenV2: React.FC = () => {
                   alt=""
                   onClick={onBackBtnClick}
                 />
+              )}
+
+              {!isCart && !isSimulation && (
+                <div
+                  className="catalog-header-seller-logo-container"
+                  onClick={openDrawer}
+                >
+                  {seller?.profileImg ? (
+                    <img
+                      src={seller?.profileImg}
+                      className="catalog-header-seller-logo-container-img"
+                    />
+                  ) : (
+                    <img src={SVGS.UserProfileIcon} />
+                  )}
+                </div>
               )}
 
               <span className=" font-primary-semibold">

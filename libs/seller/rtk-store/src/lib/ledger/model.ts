@@ -72,6 +72,8 @@ export interface CustomerLedgerResponse {
   responseStatus: string;
   divisionData: DivisionData[];
   creditLimit: number;
+  transactionTypes: string[];
+  erpTransactionTypes?: { type: string; name: string }[];
 }
 
 export interface PartyAccountBook {
@@ -88,6 +90,7 @@ export interface PartyAccountBook {
   debitAmount: number;
   balance: number;
   transactionType: string;
+  erpTransactionType?: string;
   paymentId?: string;
   divisionName?: string;
   chequeNumber?: string;
@@ -95,6 +98,7 @@ export interface PartyAccountBook {
   isProvisional?: boolean;
   type?: string;
   month?: string;
+  transactionTypeName?: string;
 }
 
 export interface Ledger {
@@ -274,3 +278,27 @@ export interface GetLedgerTrailBalanceSummaryResponse {
   netBalance: number;
   openingBalance: number;
 }
+
+export enum DocumentTypeKey {
+  INV = 'INV',
+  PYMNT = 'PYMNT',
+  DN = 'DN',
+  CN = 'CN',
+  OB = 'OB',
+  SPMNT = 'SPMNT',
+  PINV = 'PINV',
+  JCR = 'JCR',
+  JDR = 'JDR',
+}
+
+export const DocumentTypeDisplay: Record<DocumentTypeKey, string> = {
+  [DocumentTypeKey.INV]: 'Invoice',
+  [DocumentTypeKey.PYMNT]: 'Payment',
+  [DocumentTypeKey.DN]: 'Debit Note',
+  [DocumentTypeKey.CN]: 'Credit Note',
+  [DocumentTypeKey.OB]: 'Opening Balance',
+  [DocumentTypeKey.SPMNT]: 'Seller Payment',
+  [DocumentTypeKey.PINV]: 'Purchase Invoice',
+  [DocumentTypeKey.JCR]: 'Journal Credit',
+  [DocumentTypeKey.JDR]: 'Journal Debit',
+};

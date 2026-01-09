@@ -144,6 +144,8 @@ export interface OrderProduct {
   packSize: number;
   productVariantId: number;
   assetUrl: string;
+  additionalUOM?: string;
+  baseUOM?: string;
   facetValues: {
     id: number;
     code: string;
@@ -363,6 +365,8 @@ export interface POLine {
   lineDiscount?: LineDiscount;
   newQnty?: number;
   newPrice?: number;
+  baseUom?: UOM;
+  additionalUom?: UOM;
 }
 
 export interface InvoiceLineSummary {
@@ -402,6 +406,7 @@ export interface TrackPODetailsRequest {
     customerId?: string;
   };
   dispatchFilters?: boolean;
+  orderId?: string | number;
 }
 
 export interface OrderLogsRequest {
@@ -494,6 +499,7 @@ export interface ActiveOrder {
   suggestedValueWithTax: string;
   taxAmount: string;
   discount: string;
+  inviteId?: string;
   fullFillmentLocationId: string;
   CFA: string;
   headDivisionName: null;
@@ -504,24 +510,25 @@ export interface ActiveOrder {
 }
 
 export interface ActiveOrderLine {
-  id: number;
-  sku: string;
-  skuName: string;
-  divisionId: string;
-  description: string;
-  unitPrice: string;
+  id?: number;
+  sku?: string;
+  skuName?: string;
+  divisionId?: string;
+  description?: string;
+  unitPrice?: string;
   productVariantId: number;
-  quantity: number;
-  linePrice: string;
-  linePriceWithTax: string;
-  discountedLinePrice: string;
-  discountedLinePriceWithTax: string;
-  proratedLinePrice: string;
-  proratedLinePriceWithTax: string;
-  suggestedValue: string;
-  suggestedQuantity: number;
-  changedValue: string;
-  adjustments: any[];
+  quantity?: number;
+  linePrice?: string;
+  linePriceWithTax?: string;
+  discountedLinePrice?: string;
+  discountedLinePriceWithTax?: string;
+  proratedLinePrice?: string;
+  proratedLinePriceWithTax?: string;
+  suggestedValue?: string;
+  suggestedQuantity?: number;
+  changedValue?: string;
+  adjustments?: any[];
+  minOrderQty?: number;
 }
 
 export interface DeletePoFileRequest {
@@ -684,6 +691,7 @@ export interface EditOrderRequest {
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
+    priceListId?: string;
   };
 }
 
@@ -916,6 +924,10 @@ export interface ListOrderRequest {
   params: {
     workspaceId: string;
     customerWorkspaceId?: string;
+    customerId?: string;
+    startDate?: string;
+    endDate?: string;
+    searchKey?: string;
   };
   body: {
     workspaceId: string;
@@ -1186,4 +1198,30 @@ export interface CreateOrderNoteRequest {
     sellerWorkspaceId: string;
   };
   body: JsonSchema;
+}
+
+export type Cart = Record<string, CustomerCart>;
+
+export interface CustomerCart {
+  customerName: string;
+  companyName: string;
+  phone?: string;
+  customerCode?: string;
+  poFileId?: string;
+  orderAmount?: number;
+  orderId?: number;
+  tax?: number;
+  lines: ActiveOrderLine[];
+  doCheckout?: boolean;
+}
+
+export type UOM = {
+  uom: string;
+  type: 'base' | 'additional';
+  packSize: number;
+};
+
+export interface OrderPricelist {
+  pricelistId: string;
+  pricelistName: string;
 }

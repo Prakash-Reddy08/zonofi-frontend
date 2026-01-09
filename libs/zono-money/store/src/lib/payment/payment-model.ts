@@ -9,7 +9,8 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
-  docType?: string;
+  doctype?: string;
+  status?: string;
 }
 
 export interface PaymentsResponse {
@@ -225,6 +226,7 @@ export interface PaymentDetailsState {
   paymentDetails: FieldState[];
   paymentMedia: FileUploadOutput[];
   paymentInvoice: Invoice[];
+  tempId?: string;
 }
 
 export type PaymentDetailValue = string | number | undefined;
@@ -312,6 +314,16 @@ export interface GetAccountsRequest {
     workspaceId: string;
   };
 }
+export interface GetAdminAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    workspaceId: string;
+    paymentType: string;
+    inviteId: string;
+  };
+}
 
 export enum PaymentNotificationType {
   All = 'ALL',
@@ -320,6 +332,24 @@ export enum PaymentNotificationType {
 }
 
 export interface GetAccountsReponse {
+  bankAccounts: {
+    id: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolderName: string;
+    ifscCode: string;
+    paymentNotificationtype: PaymentNotificationType;
+  }[];
+  upiAccounts: {
+    id: string;
+    upiId: string;
+    mobileNo: string;
+    upiAccountHolderName: string;
+    qrCodeUrl?: string;
+    paymentNotificationtype: PaymentNotificationType;
+  }[];
+}
+export interface GetAdminAccountsResponse {
   bankAccounts: {
     id: string;
     bankName: string;
@@ -393,4 +423,17 @@ export type GenerateRazorpayLinkResponse = {
   upi_link: boolean;
   user_id: string;
   whatsapp_link: boolean;
+};
+
+export enum PaymentStatusEnum {
+  PAID = 'P',
+  SENT = 'SNT',
+  CONFIRMED = 'CNF',
+  DEFAULT = '',
+}
+
+export const PaymentStatusNames = {
+  [PaymentStatusEnum.PAID]: 'Paid',
+  [PaymentStatusEnum.SENT]: 'Sent',
+  [PaymentStatusEnum.CONFIRMED]: 'Confirmed',
 };

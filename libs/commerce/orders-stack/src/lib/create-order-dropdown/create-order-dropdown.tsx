@@ -5,7 +5,7 @@ import {
   updateHeaderVisible,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
+import { ThemeContext, ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import React, { useContext, useState, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -53,11 +53,13 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 
   const handleOpenMenu = (event) => {
     setAnchorEl(event.currentTarget);
+    setHeaderOpened(true);
   };
 
   const handleCloseMenu = () => {
     setAnchorEl(null);
     setSubmenuAnchorEl(null);
+    setHeaderOpened(false);
   };
 
   const handleOpenSubmenu = (event) => {
@@ -130,7 +132,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
         id: 'tags',
         title: 'Assign Tags',
         description: 'Assign tags to orders',
-        icon: '',
+        icon: SHARED_SVGS.TagBlackIcon,
         action: () => {
           setHandleCheckBox?.(true);
           popupRef.current?.close(); // Close the popup on click
@@ -144,7 +146,23 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
       <Button
         variant="outlined"
         onClick={handleOpenMenu}
-        startIcon={<AddCircleOutlineIcon />}
+        startIcon={
+          <SHARED_SVGS.AddCircleUnfilled
+            color="#33a7e8"
+            width={18}
+            height={18}
+          />
+        }
+        endIcon={
+          <img
+            src={SHARED_SVGS.ArrowDownBlue}
+            alt=""
+            style={{
+              transition: 'transform 0.3s ease',
+              transform: headerOpened ? 'rotate(180deg)' : 'rotate(0deg)',
+            }}
+          />
+        }
         sx={{
           color: '#33A7E8',
           textTransform: 'none',
@@ -176,6 +194,9 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
           paper: {
             style: {
               borderRadius: 8,
+              boxShadow: '0px 0px 12px 0px #00000040',
+              overflow: 'hidden',
+              marginTop: '4px',
             },
           },
         }}
@@ -197,15 +218,23 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                 alignItems: 'center',
                 width: 380,
                 gap: 1.5,
+                padding: '8px 12px!important',
+                '&:hover': {
+                  backgroundColor: '#EBF6FD !important',
+                },
               }}
             >
-              <ListItemIcon>
+              <ListItemIcon sx={{ minWidth: '24px !important' }}>
                 <img src={item.icon} width={25} alt="" />
               </ListItemIcon>
               <Box>
                 <Typography
                   className="seller-font-size-subheading primary-font-regular"
-                  sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                  sx={{
+                    whiteSpace: 'normal',
+                    wordBreak: 'break-word',
+                    color: '#000',
+                  }}
                 >
                   {item.title}
                 </Typography>
@@ -214,7 +243,11 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                     variant="body2"
                     color="text.secondary"
                     className="seller-font-size-small primary-font-regular"
-                    sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                    sx={{
+                      whiteSpace: 'normal',
+                      wordBreak: 'break-word',
+                      color: '#595959',
+                    }}
                   >
                     {item.description}
                   </Typography>
@@ -235,15 +268,22 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                 alignItems: 'center',
                 width: 380,
                 gap: 1.5,
+                padding: '8px 12px!important',
+                '&:hover': {
+                  backgroundColor: '#EBF6FD !important',
+                },
               }}
             >
-              <ListItemIcon>
-                <div>
+              <ListItemIcon sx={{ minWidth: '24px !important' }}>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
                   <img src={item.icon} width={25} alt="" />
                 </div>
               </ListItemIcon>
               <Box sx={{ flex: 1 }}>
-                <Typography className="seller-font-size-subheading primary-font-regular">
+                <Typography
+                  className="seller-font-size-subheading primary-font-regular"
+                  sx={{ color: '#000' }}
+                >
                   {item.title}
                 </Typography>
                 {item.description && (
@@ -251,7 +291,11 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                     variant="body2"
                     color="text.secondary"
                     className="seller-font-size-small primary-font-regular"
-                    sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                    sx={{
+                      whiteSpace: 'normal',
+                      wordBreak: 'break-word',
+                      color: '#595959',
+                    }}
                   >
                     {item.description}
                   </Typography>
@@ -266,6 +310,16 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
         anchorEl={submenuAnchorEl}
         open={Boolean(submenuAnchorEl)}
         onClose={handleCloseSubmenu}
+        slotProps={{
+          paper: {
+            style: {
+              borderRadius: '8px',
+              boxShadow: '0px 0px 12px 0px #00000040',
+              overflow: 'hidden',
+              marginTop: '4px',
+            },
+          },
+        }}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
       >
@@ -278,13 +332,24 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                 child.action();
                 handleCloseMenu();
               }}
-              sx={{ alignItems: 'center', gap: 1, width: 250 }}
+              sx={{
+                alignItems: 'center',
+                gap: 1,
+                width: 250,
+                padding: '8px 12px!important',
+                '&:hover': {
+                  backgroundColor: '#EBF6FD !important',
+                },
+              }}
             >
               <ListItemIcon>
                 <img src={child.image} alt={child.title} width={32} />
               </ListItemIcon>
               <Box>
-                <Typography className="seller-font-size-subheading primary-font-regular">
+                <Typography
+                  className="seller-font-size-subheading primary-font-regular"
+                  sx={{ color: '#000' }}
+                >
                   {child.title}
                 </Typography>
                 {child.description && (
@@ -292,7 +357,11 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                     variant="body2"
                     color="text.secondary"
                     className="seller-font-size-small primary-font-regular"
-                    sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+                    sx={{
+                      whiteSpace: 'normal',
+                      wordBreak: 'break-word',
+                      color: '#595959',
+                    }}
                   >
                     {child.description}
                   </Typography>

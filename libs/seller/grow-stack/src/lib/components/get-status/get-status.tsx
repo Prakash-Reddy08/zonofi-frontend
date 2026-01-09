@@ -18,10 +18,10 @@ export const GetStatus: React.FC<GetStatusProps> = ({
           status === 'Open'
             ? 'open'
             : status === 'Close'
-            ? 'closed'
-            : status === 'Assgined'
-            ? 'assigned'
-            : 'in-progress'
+              ? 'closed'
+              : status === 'Assgined'
+                ? 'assigned'
+                : 'in-progress'
         }`}
       />
       <span
@@ -29,10 +29,10 @@ export const GetStatus: React.FC<GetStatusProps> = ({
           status === 'Open'
             ? 'open'
             : status === 'Close'
-            ? 'closed'
-            : status === 'Assgined'
-            ? 'assigned'
-            : 'in-progress'
+              ? 'closed'
+              : status === 'Assgined'
+                ? 'assigned'
+                : 'in-progress'
         } primary-font-regular seller-font-size-small`}
       >
         {getStatus(status, isAssigned)}

@@ -32,6 +32,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import { isNaN } from 'lodash';
+import { LedgerSettingsDrawer } from '@zonofi/commerce-ledger-stack';
 
 export const LedgerCustomerScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -45,9 +46,10 @@ export const LedgerCustomerScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const [sortBy, setSortBy] = useState('updatedDate');
   const [sortDirection, setSortDirection] = useState('DESC');
+  const [openLedgerSettings, setOpenLedgerSettings] = useState<boolean>(false);
+
   const [ledgerCustomersData, setLedgerCustomerData] =
     useState<LedgerCustomerResponse>();
-
   const [fetchLedgerCustomersAPI, fetchLedgerCustomersAPIResponse] =
     useLedgerCustomerMutation();
   const [fetchLedgerCustomersSearchAPI, fetchLedgerCustomersSearchAPIResponse] =
@@ -79,13 +81,15 @@ export const LedgerCustomerScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateLedgerCreditLimit(item?.creditLimit));
-    dispatch(updateLedgerLastUpdatedDate(item?.lastUpdatedDate));
     dispatch(
       updateSelectedCustomerDetails({
         id: item?.inviteId,
         name: item?.customerName ?? '',
       })
     );
+    if (item?.lastUpdatedDate !== 'N/A') {
+      dispatch(updateLedgerLastUpdatedDate(item?.lastUpdatedDate));
+    }
     navigate(`${location.pathname}/${item?.inviteId}`);
   };
 
@@ -103,7 +107,7 @@ export const LedgerCustomerScreen: React.FC = () => {
   const getData = () => {
     return ledgerCustomersData?.data?.map((item, index) => {
       return {
-        sNo: item?.sNo,
+        // sNo: item?.sNo,
         customerName: (
           <ZoCustomerDetails
             customer={{
@@ -118,7 +122,12 @@ export const LedgerCustomerScreen: React.FC = () => {
         ),
         customerCode: item?.customerCode,
         creditLimit: getFormattedAmount(item?.creditLimit, true),
-        outstandingAmt: getFormattedAmount(item?.outstandingAmount, true),
+        outstandingAmt:
+          item?.outstandingAmount === 0
+            ? '₹0'
+            : `${
+                item?.outstandingAmount > 0 ? 'CR ' : 'DR '
+              } ${getFormattedAmount(Math.abs(item?.outstandingAmount), true)}`,
         lastUpdatedDate: !isNaN(new Date(item?.lastUpdatedDate)?.getTime())
           ? moment(item?.lastUpdatedDate).format('DD/MM/YYYY')
           : '-',
@@ -199,7 +208,7 @@ export const LedgerCustomerScreen: React.FC = () => {
       <div className="ledger-customer-screen-header">
         <CustomHeader
           left={['heading']}
-          right={['search', 'break', 'pagination']}
+          right={['search', 'settings', 'break', 'pagination']}
           heading={{ text: 'Ledgers' }}
           search={{
             renderSearchCard: (item, search) => <></>,
@@ -213,7 +222,8 @@ export const LedgerCustomerScreen: React.FC = () => {
               dispatch(updateSearchActive(false));
               fetchLedgerList();
             },
-            placeholderText: 'Search by SKU and Product Title',
+            placeholderText:
+              'Search by Customer Name, Customer Code, Mobile Number',
           }}
           pagination={{
             startRecord: ledgerCustomersData?.startRecord || 0,
@@ -226,6 +236,11 @@ export const LedgerCustomerScreen: React.FC = () => {
               0,
             setPageSize: setPageSize,
             pageSize: pageSize,
+          }}
+          settings={{
+            onSettingsOpen: () => {
+              setOpenLedgerSettings(true);
+            },
           }}
         />
       </div>
@@ -248,6 +263,14 @@ export const LedgerCustomerScreen: React.FC = () => {
           />
         )}
       </div>
+      {openLedgerSettings && (
+        <LedgerSettingsDrawer
+          open={openLedgerSettings}
+          onClose={() => {
+            setOpenLedgerSettings(false);
+          }}
+        />
+      )}
     </div>
   );
 };

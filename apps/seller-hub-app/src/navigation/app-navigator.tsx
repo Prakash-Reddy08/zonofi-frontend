@@ -1,5 +1,11 @@
 import React, { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import {
   LoadingScreen,
   NotificationToast,
@@ -16,6 +22,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
+import { LedgerPreviewScreen } from '../screens/ledger-screen/ledger-preview-screen';
 
 const AcceptPaymentsScreen = lazy(() =>
   import(
@@ -160,11 +167,6 @@ const SelectTemplateScreen = lazy(() =>
     default: m.SelectTemplateScreen,
   }))
 );
-const SendInvoicesScreen = lazy(() =>
-  import('../screens/invoices-screens/send-invoices/send-invoices-screen').then(
-    (m) => ({ default: m.SendInvoicesScreen })
-  )
-);
 const SendPaymentRequestScreen = lazy(() =>
   import(
     '../screens/invoices-screens/send-payment-request/send-payment-request-screen'
@@ -197,6 +199,20 @@ const ViewSelectedProductsScreen = lazy(() =>
   }))
 );
 
+const SelectCustomerListActionScreen = lazy(() =>
+  import(
+    '../screens/customer-screens/customers-list/select-customer-action-screen'
+  ).then((m) => ({
+    default: m.SelectCustomerListActionScreen,
+  }))
+);
+
+const LedgerListViewScreen = lazy(() =>
+  import('../screens/ledger-screen/seller-hub-ledger-screen')?.then((m) => ({
+    default: m.SellerHubLedgerViewScreen,
+  }))
+);
+
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
   SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
@@ -208,11 +224,14 @@ const LOGIN_REDIRECT_PATHS = ['/', SELLER_WEBAPP_ROUTES.LOGIN] as const;
 const defaultRedirectPath = SELLER_WEBAPP_ROUTES.CONVERSATION_LIST;
 
 export const AppNavigator: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspace = useAppSelector(getWorkspaceId);
+  const isAppAuthenticated = isAuthenticated && !isEmpty(workspace);
 
-  const { isLoading } = useAppInitialization();
-  const location = useLocation();
+  const { originalUrlPath } = useAppInitialization();
 
   const loginRedirect = (
     <Navigate
@@ -229,15 +248,25 @@ export const AppNavigator: React.FC = () => {
     dispatch(updateAppType(APP_TYPE.SELLER_HUB));
   }, []);
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
+  useEffect(() => {
+    if (!isAppAuthenticated) return;
+
+    if (originalUrlPath) {
+      navigate(originalUrlPath, { replace: true });
+      return;
+    }
+
+    const refUrl = location.state?.state?.refUrl;
+    if (refUrl) {
+      navigate(refUrl, { replace: true });
+    }
+  }, [isAppAuthenticated, originalUrlPath]);
 
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
         {/* Authenticated routes with workspace */}
-        {!isEmpty(workspace) && isAuthenticated && (
+        {isAppAuthenticated && (
           <>
             {/* Root and login redirects */}
             {LOGIN_REDIRECT_PATHS.map((path) => (
@@ -262,6 +291,17 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
               element={<ActiveCustomersScreen />}
             />
+
+            <Route
+              path={SELLER_WEBAPP_ROUTES.SEND_LEDGER}
+              element={
+                <SelectCustomerListActionScreen
+                  sendLedger={true}
+                  title="Send Ledger"
+                />
+              }
+            />
+
             <Route
               path={SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}
               element={<CustomerDetailsScreen />}
@@ -344,10 +384,6 @@ export const AppNavigator: React.FC = () => {
               element={<ViewSelectedInvoicesScreen />}
             />
             <Route
-              path={SELLER_WEBAPP_ROUTES.SEND_INVOICES}
-              element={<SendInvoicesScreen />}
-            />
-            <Route
               path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}
               element={<SendPaymentRequestScreen />}
             />
@@ -391,6 +427,14 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
               element={<ChoosePlan />}
             />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.LEDGER_LIST}
+              element={<LedgerListViewScreen />}
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.PREVIEW_LEDGER_PDF}
+              element={<LedgerPreviewScreen />}
+            />
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
@@ -405,16 +449,8 @@ export const AppNavigator: React.FC = () => {
           <Route path=":formId" element={<SurveyFormScreen />} />
         </Route>
 
-        {/* Loading state for authenticated users without workspace */}
-        {isAuthenticated && isEmpty(workspace) && (
-          <Route
-            path={SELLER_WEBAPP_ROUTES.LOGIN}
-            element={<LoadingScreen />}
-          />
-        )}
-
         {/* Unauthenticated routes */}
-        {!isAuthenticated && (
+        {!isAppAuthenticated && (
           <>
             <Route
               path={SELLER_WEBAPP_ROUTES.LOGIN}

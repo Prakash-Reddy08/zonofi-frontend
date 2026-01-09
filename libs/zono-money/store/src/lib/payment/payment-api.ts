@@ -1,5 +1,5 @@
 import { camelCase, startCase } from 'lodash';
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   FilterRoute,
   FilterValue,
@@ -23,6 +23,8 @@ import {
   GetAccountsRequest,
   GenerateRazorpayLinkRequest,
   GenerateRazorpayLinkResponse,
+  GetAdminAccountsRequest,
+  GetAdminAccountsResponse,
 } from './payment-model';
 
 export const paymentApi = zonoApi.injectEndpoints({
@@ -157,6 +159,19 @@ export const paymentApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getAdminAccounts: builder.mutation<
+      GetAdminAccountsResponse,
+      GetAdminAccountsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/admin/accounts/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -168,4 +183,5 @@ export const {
   useCreatePaymentTransactionMutation,
   useGetAccountsMutation,
   useGenerateRazorpayLinkMutation,
+  useGetAdminAccountsMutation,
 } = paymentApi;

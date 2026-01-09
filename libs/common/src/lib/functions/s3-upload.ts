@@ -1,38 +1,42 @@
-import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
-
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+import axios, {
+  AxiosProgressEvent,
+  AxiosRequestConfig,
+  AxiosResponse,
+} from 'axios';
 import { Buffer } from 'buffer';
 
-export const UploadToS3 = (
+export const UploadToS3 = async (
   presignedUrl: string,
   file: { type: string; uri: string },
-  onUploadProgress?: (e: any) => void
+  onUploadProgress?: (progressEvent: any) => void
 ) => {
   const options = {
     timeout: 2 * 60 * 1000,
     headers: {
-      'Content-Type': file.type,
+      'Content-Type': file.type || 'application/octet-stream',
     },
-    onUploadProgress: onUploadProgress,
+    onUploadProgress,
   };
-  let bufferValue = Buffer.from(
-    file.uri?.replace(/^data:application\/pdf;base64,/, ''),
-    'base64'
-  );
-  if (file.type?.startsWith('image')) {
-    bufferValue = Buffer.from(
-      file.uri.replace(/^data:image\/\w+;base64,/, ''),
-      'base64'
-    );
+
+  let base64Data = file.uri;
+
+  // Handle base64 URIs that include metadata like "data:audio/mp3;base64,..."
+  if (file.uri.startsWith('data:')) {
+    // Remove prefix like "data:<mime-type>;base64,"
+    base64Data = file.uri.replace(/^data:[^;]+;base64,/, '');
   }
 
+  // Convert base64 to binary buffer
+  const bufferValue = Buffer.from(base64Data, 'base64');
+
+  // Use ArrayBuffer for Axios PUT (important for binary data)
   return axios.put(presignedUrl, bufferValue.buffer, options);
 };
 
 export const uploadVideoToS3 = async (
   presignedUrl: string,
   file: { type: string; uri: string },
-  onUploadProgress?: (e: ProgressEvent) => void
+  onUploadProgress?: (e: AxiosProgressEvent) => void
 ): Promise<AxiosResponse<any>> => {
   const progressCallback = onUploadProgress ?? (() => {});
 

@@ -27,8 +27,11 @@
     border-radius: 8px;
     padding: 4px; /* Border width */
     background: linear-gradient(140.86deg, #8c3cff, #32a7e8, #2abb7f, #0067ff);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box,
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
     mask-composite: exclude;
     -webkit-mask-composite: xor;
@@ -88,13 +91,13 @@
     flex-direction: column;
     justify-content: center;
     margin-top: 4px;
-    &-value{
+    &-value {
       color: #262626;
       font-size: 18px;
       line-height: 28px;
     }
-    &-month{
-      color: #8C8C8C;
+    &-month {
+      color: #8c8c8c;
       font-size: 10px;
       line-height: 14px;
     }

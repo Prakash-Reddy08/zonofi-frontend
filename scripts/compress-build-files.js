@@ -22,24 +22,21 @@ switch (appName) {
     break;
   case 'gandalf':
     patterns = [`./dist/apps/gandalf-web-app/assets/*.js`];
-
-  case 'chat-simulator-app':
-    patterns = [
-      `./dist/apps/chat-simulator-app/*.js`,
-      `./dist/apps/chat-simulator-app/assets/*.js`,
-    ];
     break;
-
   case 'seller-hub-app':
     patterns = [
       `./dist/apps/seller-hub-app/assets/*.js`,
       `./dist/apps/seller-hub-app/*.js`,
     ];
     break;
-
+  case 'field-ops-app':
+    patterns = [
+      `./dist/apps/field-ops-app/assets/*.js`,
+      `./dist/apps/field-ops-app/*.js`,
+    ];
+    break;
   default:
-    patterns = [`./dist/apps/${appName}-web-app/*.js`];
-    // patterns = [`./dist/apps/gandalf-web-app/assets/*.js`];
+    patterns = [`./dist/apps/${appName}/*.js`];
     break;
 }
 
@@ -59,10 +56,9 @@ function gzipFile(file) {
         try {
           fs.unlinkSync(file); // delete original file
           console.log(
-            `✅ Compressed & deleted: ${path.relative(
-              '.',
-              file
-            )} → ${path.basename(dest)}`
+            `✅ Compressed: ${path.relative('.', file)} → ${path.basename(
+              dest
+            )}`
           );
           resolve();
         } catch (err) {
@@ -78,12 +74,14 @@ async function compressFiles() {
 
   // expand patterns
   for (const pattern of patterns) {
+    console.log('pattern : ', pattern);
     const files = glob.sync(pattern);
     if (files.length === 0) {
       console.warn(`⚠️ No matches for pattern: ${pattern}`);
     }
     allFiles.push(...files);
   }
+  console.log('files as per pattern : ', allFiles);
 
   // compress sequentially
   for (const file of allFiles) {

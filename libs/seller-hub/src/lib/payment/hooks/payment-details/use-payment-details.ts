@@ -4,7 +4,7 @@ import {
   dispatch,
   ErrorVariants,
   getCustomerInvite,
-  getPaymentCustomerInfo,
+  getExtraDetails,
   getWorkspaceId,
   Invoice,
   PaymentDetailsState,
@@ -22,7 +22,7 @@ import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 export function usePaymentDetails() {
   const { paymentId } = useParams();
-  const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
+  const customerData = useAppSelector(getExtraDetails);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, waConfig } = inviteDetails;
@@ -54,16 +54,6 @@ export function usePaymentDetails() {
     });
 
   useEffect(() => {
-    if (paymentCustomerInfo) {
-      setPaymentCustInfo({
-        paymentRefCode: String(paymentCustomerInfo?.paymentRefCode),
-        customerName: String(paymentCustomerInfo?.customerName),
-        status: String(paymentCustomerInfo?.status),
-      });
-    }
-  }, [paymentCustomerInfo]);
-
-  useEffect(() => {
     if (paymentId) {
       getPaymentDetailsById({
         paymentId,
@@ -77,16 +67,23 @@ export function usePaymentDetails() {
   useEffect(() => {
     if (
       paymentDetailsByIdResponse.isSuccess &&
-      paymentDetailsByIdResponse.data
+      paymentDetailsByIdResponse.data &&
+      customerData?.customerName
     ) {
       const { mappedDetails } = detailsDataMapping({
         paymentData: paymentDetailsByIdResponse?.data,
       });
 
       setMappedPaymentDetails(mappedDetails);
+      setPaymentCustInfo((prev) => ({
+        ...prev,
+        paymentRefCode: paymentDetailsByIdResponse?.data?.paymentRefCode ?? '',
+        status: paymentDetailsByIdResponse?.data?.status ?? '',
+        customerName: customerData?.customerName ?? '',
+      }));
       setisLoading(false);
     }
-  }, [paymentDetailsByIdResponse]);
+  }, [paymentDetailsByIdResponse, customerData?.customerName]);
 
   const isPermittedToAcceptReject = useMemo(() => {
     return paymentDetailsByIdResponse.data?.status === PaymentStatusEnum.SENT;

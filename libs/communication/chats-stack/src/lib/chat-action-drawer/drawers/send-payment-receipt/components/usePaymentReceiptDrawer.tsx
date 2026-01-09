@@ -1,14 +1,19 @@
 import {
   closeChatActionDrawer,
+  ColumnConfig,
   dispatch,
   getAppliedFilters,
   getCurrentChannel,
   getSearchKey,
+  getSelectedCustomerDetails,
   getSelectedFilterIds,
   getSelectedFilterValues,
   getWorkspaceId,
   ListInputItemOptions,
   PaymentList,
+  PrincipalPaymentsColumnKey,
+  updateAppliedFilters,
+  updateListInputItem,
   useAppSelector,
   useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -19,6 +24,7 @@ import { useLocation } from 'react-router-dom';
 import { CheckboxNavigate, SHARED_SVGS } from '@zonofi/shared';
 import { MessageType } from '@zonofi/common';
 import { PaymentStatusTags } from '@zonofi/seller-design-system';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -45,9 +51,11 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   );
   const [sortDirection, setSortDirection] = useState('DESC');
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
 
-  const inviteId = currentChannel?.customerId;
+  const inviteId = selectedCustomerDetails?.id || currentChannel?.customerId;
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
   const getSelectedValues = (key) =>
     getSelectedFilterValues(appliedFilters, key);
 
@@ -67,24 +75,60 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
+  const getpaymentStatus = getSelectedIds(
+    ListInputItemOptions.paymentStatus
+  )[0];
+
+  const sellerPaymentActionConfig: Record<
+    PrincipalPaymentsColumnKey,
+    ColumnConfig
+  > = {
+    paymentId: {
+      name: 'Payment Id',
+      isCheckboxField: getpaymentStatus === 'P' ? true : false,
+      isComponent: true,
+    },
+    docType: {
+      name: 'Doc Type',
+    },
+    paymentDate: {
+      name: 'Payment Date',
+    },
+    customerName: {
+      name: 'Customer Name',
+      // field: 'avatarNameStatus',
+      isComponent: true,
+    },
+    // typeOfPayment: {
+    //   name: 'Type Of Payment',
+    // },
+    modeOfPayment: {
+      name: 'Payment Mode',
+    },
+    amount: {
+      name: 'Amount',
+      sortField: 'amount',
+    },
+    status: {
+      name: 'Status',
+      isComponent: true,
+    },
+  };
+
   const getPaymentsData = async (action: string) => {
-    const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
+    console.log(getpaymentStatus, 'return the status');
     const requestObject = {
       endDate: !isEmpty(selectedDateFilters)
-        ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 23:59:59`
+        ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`
         : endDate,
       startDate: !isEmpty(selectedDateFilters)
-        ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 00:00:00`
+        ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 00:00:00`
         : startDate,
       pageNo: pageNo,
       pageSize: pageSize,
       searchKey: searchText,
       sellerWorkspaceId: workspaceId,
-      ...(status ? { status } : []),
+      ...(getpaymentStatus ? { status: getpaymentStatus } : []),
       ...(inviteId ? { inviteId } : []),
       includeSettlement: true,
     };
@@ -93,6 +137,12 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
   };
+
+  useEffect(() => {
+    if (getpaymentStatus !== 'P') {
+      setSelectedOption([]);
+    }
+  }, [getpaymentStatus]);
 
   const formatInvoices = (eachInvoice: any[]) => {
     if (!Array.isArray(eachInvoice) || eachInvoice.length === 0) return '';
@@ -105,6 +155,35 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
         .join(', ');
     }
     return '';
+  };
+
+  const handlePaymentreceipt = () => {
+    dispatch(
+      updateListInputItem({
+        key: ListInputItemOptions.paymentStatus,
+        value: [
+          { id: 'P', value: 'Paid', selected: true },
+          { id: 'F', value: 'Failed', selected: false },
+
+          {
+            id: 'C',
+            value: 'Created',
+            selected: false,
+          },
+          {
+            id: 'CNF',
+            value: 'Confirmed',
+            selected: false,
+          },
+          {
+            id: 'N',
+            value: 'Cancelled',
+            selected: false,
+          },
+        ],
+      })
+    );
+    dispatch(updateAppliedFilters());
   };
 
   const sendPaymentReceipt = () => {
@@ -120,6 +199,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
             paymentId: eachPayment?.paymentRefCode,
             paymentDate: eachPayment?.paymentDate,
             amount: eachPayment?.amountPaid,
+            status: eachPayment?.status,
             paymentType: eachPayment?.paymentMode,
             invoiceRefCode: formatInvoices(eachPayment?.invoices),
             paymentRefCode: eachPayment?.paymentRefCode,
@@ -143,37 +223,47 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   const getRowCellDataMap = () => {
     return PaymentsList?.map((item: PaymentList) => {
       return {
-        paymentId: (
-          <CheckboxNavigate
-            title={item?.paymentRefCode && item?.paymentRefCode}
-            textOverflowLimit={25}
-            image={
-              <button
-                onClick={() => handlePress(item)}
-                style={{
-                  paddingRight: 20,
-                  paddingLeft: 5,
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                }}
-              >
-                <img
-                  src={
-                    selectedOptions.some((obj) => obj.id === item.id)
-                      ? SHARED_SVGS.CheckBoxBlueSVG
-                      : SHARED_SVGS.CheckBoxDefault
-                  }
-                  alt="Check icon"
-                />
-              </button>
-            }
-            isHyperLink={false}
-            navigate={() => {
-              // handleNavigate(item?.id);
-            }}
-          />
-        ),
+        paymentId:
+          getpaymentStatus === 'P' ? (
+            <CheckboxNavigate
+              title={item?.paymentRefCode && item?.paymentRefCode}
+              textOverflowLimit={25}
+              image={
+                <button
+                  onClick={() => handlePress(item)}
+                  style={{
+                    paddingRight: 20,
+                    paddingLeft: 5,
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <img
+                    src={
+                      selectedOptions.some((obj) => obj.id === item.id)
+                        ? SHARED_SVGS.CheckBoxBlueSVG
+                        : SHARED_SVGS.CheckBoxDefault
+                    }
+                    alt="Check icon"
+                  />
+                </button>
+              }
+              isHyperLink={false}
+              navigate={() => {
+                // handleNavigate(item?.id);
+              }}
+            />
+          ) : (
+            <span
+              style={{
+                cursor: 'pointer',
+              }}
+              className="primary-font-regular"
+            >
+              {item?.paymentRefCode && item?.paymentRefCode}
+            </span>
+          ),
         // title: item?.paymentRefCode || '<Not Available>',
         // image: null,
         // isHyperLink: false,
@@ -184,14 +274,26 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
         // //   ),
         docType: item?.doctype ?? '-',
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
-        customerName: {
-          companyName: item?.customerName ? item.customerName : '-',
-          profilePic: '',
-          status: '',
-          isHyperLink: false,
-          onClick: () => {},
-          textOverflowLimit: 25,
-        },
+        // customerName: {
+        //   companyName: item?.customerName ? item.customerName : '-',
+        //   profilePic: '',
+        //   status: '',
+        //   isHyperLink: false,
+        //   onClick: () => {},
+        //   textOverflowLimit: 25,
+        // },
+        customerName: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ZoAvatar title={item?.customerName || ''} />
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}
+            >
+              <div style={{ fontSize: '14px' }}>
+                {item?.customerName || '-'}
+              </div>
+            </div>
+          </div>
+        ),
         typeOfPayment: item?.paymentType ?? '-',
         modeOfPayment: item?.paymentMode ?? '-',
         amount: item?.amountPaid,
@@ -250,5 +352,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     selectedOptions,
     sendPaymentReceipt,
     getPaymentsData,
+    handlePaymentreceipt,
+    sellerPaymentActionConfig,
   };
 };

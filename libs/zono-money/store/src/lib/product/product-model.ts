@@ -6,6 +6,7 @@ export interface ProductsRequest {
   params: ProductsRequestParams;
   workspaceId: string;
   body: ProductsRequestBody;
+  customerId?: string;
 }
 
 export interface ProductsRequestParams {
@@ -23,6 +24,7 @@ export interface ProductsRequestBody {
   includeCollections?: boolean;
   includeCategoryCodesList?: boolean;
   includeCategoryTreeList?: boolean;
+  includeFields?: string[];
   categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
@@ -40,6 +42,7 @@ export interface ProductsRequestBody {
   groupByProduct?: boolean;
   schemeType?: string[];
   segmentIds?: string[];
+  priceListId?: string;
 }
 
 export interface CategoryFilterItem {
@@ -162,6 +165,7 @@ export interface ProductVariant {
   hsnCode: string;
   upcCode: string;
   baseUom: string;
+  additionalUom?: string;
   warrentyInformation: string;
   condition: string;
   packSize: number;
@@ -263,6 +267,7 @@ export interface CatalogListData {
   productImage?: string;
   updatingQty?: boolean;
   isLoading?: boolean;
+  isDeleting?: boolean;
   categories?: ProductVariantCategory[];
   productId: number;
   pvIds: number[];
@@ -385,6 +390,29 @@ export interface ProductDetails {
   segments: ProductSegment[];
 }
 
+export interface ProductDetailsV2 {
+  title: string;
+  price: number;
+  tags: ProductVariantCategory[];
+  description: string;
+  details: {
+    ptr: string;
+    margin: string;
+    moq: number;
+  };
+  images: string[];
+  itemInCart?: {
+    quantity: number;
+    orderId?: number;
+    staging?: boolean;
+    inCart?: boolean;
+  };
+  productVariantId: number;
+  promotions: ProductPromotion[] | undefined;
+  facets: Facets[];
+  segments: ProductSegment[];
+}
+
 export interface ProductFacetDetails {
   facetName: string;
   facetCode: string;
@@ -413,6 +441,7 @@ export enum ProductCardVariant {
   EDIT_PRICE = 'edit-price',
   SHARE_PRODUCT = 'share-product',
   VIEW_PRODUCT = 'view-product',
+  ADD_TO_OFFLINE_CART = 'add-to-offline-cart',
 }
 
 export interface CreateProductResponse {

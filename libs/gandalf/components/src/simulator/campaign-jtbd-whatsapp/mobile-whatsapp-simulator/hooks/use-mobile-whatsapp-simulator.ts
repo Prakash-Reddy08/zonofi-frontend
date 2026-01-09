@@ -33,6 +33,7 @@ import {
   updateQuickUserActions,
   updateShowGetOnWhatsappStrip,
   getQuickUserActions,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -76,6 +77,8 @@ export const useMobileWhatsappSimulator = ({
     useLazySearchCustomerQuery();
   const [createTrialCampaignReq, createTrialCampaignRes] =
     useCreateTrialCampaignMutation();
+  const [getAllCustomersReq, getAllCustomersRes] =
+    useLazyGetCustomerListQuery();
   const { publishWhatsappMessage } = usePublishMessage();
 
   useMessageListCore({ channelId });
@@ -423,8 +426,28 @@ export const useMobileWhatsappSimulator = ({
       createTrialCampaignRes?.data?.statusCode === 201
     ) {
       getCampaignCustomers(createTrialCampaignRes?.data?.id);
+    } else if (createTrialCampaignRes?.data?.statusCode === 500) {
+      getAllCustomersReq({
+        workspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 10,
+      });
     }
   }, [createTrialCampaignRes]);
+
+  useEffect(() => {
+    if (getAllCustomersRes?.isSuccess && getAllCustomersRes?.data) {
+      const customers = getAllCustomersRes?.data?.customers || [];
+      if (customers.length > 0) {
+        getCustomerDetailsReq({
+          workspaceId: workspaceId,
+          inviteId: customers[0]?.id || '',
+          includeCFA: false,
+          includeInactive: false,
+        });
+      }
+    }
+  }, [getAllCustomersRes]);
 
   useEffect(() => {
     scrollToBottom();

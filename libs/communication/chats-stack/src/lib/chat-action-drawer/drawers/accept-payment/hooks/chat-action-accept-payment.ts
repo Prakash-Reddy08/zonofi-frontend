@@ -34,7 +34,6 @@ import {
   TostMsg,
   getDocumentAsync,
   getFileSize,
-  UploadFileToBotApi,
 } from '@zonofi/shared';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -149,6 +148,7 @@ export const useAcceptPayment = () => {
       paymentMode: paymentDetails?.paymentMode,
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       doctype: 'PYMNT',
+      channelId: channelId || '',
       paymentRefCode:
         paymentDetails?.paymentRefCode ||
         paymentDetails?.upiId ||
@@ -398,29 +398,6 @@ export const useAcceptPayment = () => {
     const isInvalidResponse = !res || _.isEmpty(res) || _.isNull(res);
     if (!isInvalidResponse) {
       console.log('res', res);
-    }
-  };
-
-  const parseImage = async () => {
-    if (mediafile?.fileSource) {
-      setIsFileLoading(true);
-      const file = {
-        fileSource: String(mediafile.fileSource),
-        contentType: String(mediafile.contentType),
-      };
-      const activity = {
-        type: 'upload',
-        intent: 'payment',
-        conversation: { id: uuidv4() },
-        channelId: currentChannel?.id,
-        inviteId: currentChannel?.customerId,
-        workspaceId: workspaceId,
-        sellerInviteId: currentChannel?.customerId,
-        text: 'Payment',
-        isParse: true,
-      };
-
-      await UploadFileToBotApi(workspaceId, file, activity, onSuccess, onError);
     }
   };
 

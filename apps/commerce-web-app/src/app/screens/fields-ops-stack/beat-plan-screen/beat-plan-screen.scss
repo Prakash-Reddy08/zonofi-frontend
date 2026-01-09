@@ -80,15 +80,15 @@
   overflow: hidden;
   flex: 1;
 }
-.beat-plan-count-result-container{
+.beat-plan-count-result-container {
   display: flex;
   flex-direction: row;
   gap: 8px;
   margin-bottom: 10px;
   align-items: center;
- 
-  &-clear{
-    color: #DD360C;
+
+  &-clear {
+    color: #dd360c;
     cursor: pointer;
   }
 }

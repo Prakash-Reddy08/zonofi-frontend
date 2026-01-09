@@ -21,8 +21,8 @@ export const deleteMessage = (
     pubnub.deleteMessages(
       {
         channel: channel,
-        start: Number(timetoken) - 1,
-        end: Number(timetoken),
+        start: (Number(timetoken) - 1).toString(),
+        end: String(timetoken),
       },
       (status) => {
         if (!status.error) {

@@ -30,6 +30,11 @@ export interface PublishCampaignPayload {
   customerGroupIds?: string[];
   segmentIds?: string[];
 }
+export interface DetailsDrawerData {
+  openCustomersDrawer?: boolean;
+  openCustomerUploadDrawer?: boolean;
+  openProductsDrawer?: boolean;
+}
 
 export const useCampaignDetail = ({
   removalSuccess,
@@ -63,6 +68,15 @@ export const useCampaignDetail = ({
   const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
     []
   );
+
+  const [detailsDrawerData, setDetailsDrawerData] = useState<DetailsDrawerData>(
+    {
+      openCustomersDrawer: false,
+      openCustomerUploadDrawer: false,
+      openProductsDrawer: false,
+    }
+  );
+
   const navigate = useNavigate();
   const [successModal, setSuccessModal] = useState(false);
   const [selectedVarient, setSelectedVarient] = useState('');
@@ -93,7 +107,9 @@ export const useCampaignDetail = ({
       tabName: 'Customers Stats',
       tabIcon: SHARED_SVGS.dynamicSegment,
     },
-    ...(campaignDetails?.data?.isCTWAEnabled
+    ...(campaignDetails?.data?.isCTWAEnabled ||
+    !_.isNull(campaignDetails?.data?.adSource) ||
+    !_.isNull(campaignDetails?.data?.eventTriggers)
       ? []
       : [
           {
@@ -221,5 +237,7 @@ export const useCampaignDetail = ({
     deleteCampaignItem,
     openAudienceDrawer,
     setOpenAudienceDrawer,
+    detailsDrawerData,
+    setDetailsDrawerData,
   };
 };

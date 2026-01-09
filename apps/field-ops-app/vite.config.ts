@@ -1,21 +1,21 @@
-import { defineConfig, splitVendorChunkPlugin } from 'vite';
-import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
+import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
 import path from 'path';
-import svgr from 'vite-plugin-svgr';
 import { analyzer } from 'vite-bundle-analyzer';
+import { createViteConfig } from '../../tools/vite/vite.common';
 
-export const manifestForPlugIn: Partial<VitePWAOptions> = {
+const VitePWAPluginOptions: Partial<VitePWAOptions> = {
+  strategies: 'injectManifest',
+  srcDir: 'src/sw',
+  filename: 'fo-sw.js',
   registerType: 'autoUpdate',
-  strategies: 'generateSW',
-  srcDir: 'public',
-  // filename: 'sw.js',
-  // injectManifest: {
-  //   swSrc: 'apps/fields-ops-app/public/sw.js',
-  //   globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-  //   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-  // },
+  scope: '/',
+  injectManifest: {
+    swSrc: 'src/sw/fo-sw.js',
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+    globIgnores: ['**/*.br', '**/*.gz', 'app-version.json', '**/*.ttf'],
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+  },
   includeAssets: [
     'favicon.ico',
     'favicon-16x16.png',
@@ -23,22 +23,22 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     'apple-touch-icon.png',
   ],
   manifest: {
-    name: process.env['NX_SELLER_HUB_SHORTCUT'],
-    short_name: process.env['NX_SELLER_HUB_SHORTCUT'],
-    description: 'Seller Hub PWA App',
+    name: process.env['NX_FIELD_OPS_SHORTCUT'] || 'Field Ops App',
+    short_name: process.env['NX_FIELD_OPS_SHORTCUT'],
+    description: 'Field Ops PWA App',
     icons: [
       {
-        src: '/seller/icon-192x192.png',
+        src: 'icon-192x192.png',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/seller/icon-512x512.png',
+        src: 'icon-512x512.png',
         sizes: '512x512',
         type: 'image/png',
       },
       {
-        src: '/seller/apple-touch-icon.png',
+        src: 'apple-touch-icon.png',
         sizes: '180x180',
         type: 'image/png',
       },
@@ -51,12 +51,14 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: true,
+    enabled: false,
     type: 'module',
   },
 };
 
-export default defineConfig({
+export default createViteConfig({
+  root: __dirname,
+  appName: 'field-ops-app',
   base: '/',
   server: {
     host: '0.0.0.0',
@@ -68,48 +70,48 @@ export default defineConfig({
       ],
     },
   },
-  plugins: [
-    react(),
-    svgr({
-      svgrOptions: { exportType: 'named' },
-      include: ['**/svg-kit/src/icons/**/*.svg'],
-    }),
-    nxViteTsPaths(),
-    // VitePWA({
-    //   ...manifestForPlugIn,
-    // }),
-    // splitVendorChunkPlugin(),
-    // analyzer({
-    //   analyzerMode: 'json',
-    // }),
-  ],
-  // build: {
-  //   rollupOptions: {
-  //     output: {
-  //       manualChunks(id) {
-  //         if (id.includes('node_modules')) {
-  //           // extract package name dynamically from path
-  //           const parts = id.split('node_modules/')[1].split('/');
-  //           const pkgName = parts[0].startsWith('@')
-  //             ? parts.slice(0, 2).join('/')
-  //             : parts[0];
-  //           return `vendor-${pkgName.replace('@', '').replace('/', '-')}`;
-  //         }
-  //       },
-  //     },
-  //   },
-  // },
-  resolve: {
-    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
+  svgrPlugin: {
+    svgrOptions: {
+      exportType: 'named',
+      svgo: true,
+      svgoConfig: {
+        plugins: [
+          {
+            name: 'preset-default',
+            params: {
+              overrides: {
+                removeViewBox: false,
+              },
+            },
+          },
+        ],
+      },
+    },
+    include: ['**/svg-kit/src/icons/**/*.svg'],
   },
-  define: {
-    'import.meta.vitest': undefined,
-    'process.env': JSON.stringify(
-      Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
-      )
-    ),
-    __DEV__: process.env.NODE_ENV !== 'production',
+  plugins: [
+    ViteImageOptimizer({
+      png: { quality: 80 },
+      jpeg: { quality: 80 },
+      webp: { quality: 80 },
+      svg: { multipass: true },
+    }),
+    VitePWA(VitePWAPluginOptions),
+    analyzer({
+      analyzerMode: 'json',
+    }),
+  ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // Replicate splitVendorChunkPlugin behavior
+          if (id.includes('node_modules')) {
+            return 'vendor';
+          }
+        },
+      },
+    },
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],

@@ -1,5 +1,4 @@
 import React, { ReactNode, useMemo } from 'react';
-import { View } from '../../common';
 import { isEmpty } from 'lodash';
 import { SortItem } from './sort-item';
 import { ListFilterItem } from './list-filter-item';
@@ -12,10 +11,14 @@ import {
   SortDirection,
   SortOption,
   SortOptionsMap,
+  TreeFilterKeys,
+  TreeFilterMap,
+  TreeInputData,
 } from '@zonofi/zono-money-store';
 import { DateFilterItem } from './date-filter-item';
 import { useUrlDateRange } from '../../hooks';
 import { showDateFilter } from '../../helper';
+import { TreeFilterItem } from './tree-filter-item';
 
 interface FilterRightSectionProps {
   currentIndex: number;
@@ -24,6 +27,7 @@ interface FilterRightSectionProps {
   dateRangeSelection?: DateRangeState | null;
   setDateRangeSelection?: (val: DateRangeState | null) => void;
   route?: FilterRoute;
+  dateSelectionMode?: 'date' | 'dateRange' | undefined;
 }
 
 export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
@@ -33,8 +37,9 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
   dateRangeSelection,
   setDateRangeSelection,
   route,
+  dateSelectionMode = 'dateRange',
 }) => {
-  const { sortOptions = {}, listFilter = {} } = filters;
+  const { sortOptions = {}, listFilter = {}, treeFilter = {} } = filters;
   const { dateRangeFromUrl } = useUrlDateRange();
 
   const onSortItemPress = (itemId: string, direction: SortDirection) => {
@@ -69,6 +74,38 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
     onUpdateFilter({ listFilter: updatedFilters });
   };
 
+  const onFilterTreeItemPress = (filterKey: TreeFilterKeys, itemId: string) => {
+    const filters = treeFilter?.[filterKey];
+    if (!filters?.value) return;
+
+    const updateTree = (value: TreeInputData[]): TreeInputData[] => {
+      return value.map((item) => {
+        if (item.id === itemId) {
+          return {
+            ...item,
+            selected: !item.selected,
+          };
+        } else if (item.data?.length) {
+          return {
+            ...item,
+            data: updateTree(item.data),
+          };
+        }
+        return item;
+      });
+    };
+
+    const updatedTree = updateTree(filters.value);
+    const updatedTreeFilters: Partial<TreeFilterMap> = {
+      ...treeFilter,
+      [filterKey]: {
+        ...filters,
+        value: updatedTree,
+      },
+    };
+    onUpdateFilter({ treeFilter: updatedTreeFilters });
+  };
+
   const pages: ReactNode[] = useMemo(() => {
     const filterPages: ReactNode[] = [];
 
@@ -90,6 +127,18 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
       );
     });
 
+    Object.entries(treeFilter).forEach(([filterKey, data]) => {
+      filterPages.push(
+        <TreeFilterItem
+          filterKey={filterKey as TreeFilterKeys}
+          data={data}
+          onItemPress={(id) =>
+            onFilterTreeItemPress(filterKey as TreeFilterKeys, id)
+          }
+        />
+      );
+    });
+
     if (
       showDateFilter(route as FilterRoute) &&
       dateRangeFromUrl?.startDate &&
@@ -102,6 +151,7 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
           setDateRangeSelection={
             setDateRangeSelection as (val: DateRangeState | null) => void
           }
+          dateSelectionMode={dateSelectionMode}
         />
       );
     }
@@ -109,5 +159,5 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
     return filterPages;
   }, [listFilter, sortOptions, dateRangeFromUrl]);
 
-  return <View className="filter-modal-right-box">{pages[currentIndex]}</View>;
+  return <div className="filter-modal-right-box">{pages[currentIndex]}</div>;
 };

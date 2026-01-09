@@ -47,8 +47,8 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
   const password = generatedPassword
     ? generatedPassword
     : generateSFTPPasswordAPIResponse?.isSuccess
-    ? generateSFTPPasswordAPIResponse?.data?.password
-    : '**********';
+      ? generateSFTPPasswordAPIResponse?.data?.password
+      : '**********';
   return (
     <Drawer
       open={true}

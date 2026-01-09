@@ -45,6 +45,7 @@ export const useGetSelectedSidebarKey = (
         'segments',
         'segment',
         'grow-dashboard',
+        'turnover-schemes',
       ].includes(splitLocation[2])
     ) {
       return SellerPrimarySidebarKeys.Sales;

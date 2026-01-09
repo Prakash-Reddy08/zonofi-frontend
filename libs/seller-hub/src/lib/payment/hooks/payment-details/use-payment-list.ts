@@ -9,6 +9,7 @@ import {
   getWorkspaceId,
   ListFilterKey,
   Payment,
+  updateExtraDetails,
   updatePaymentCustomerInfo,
   useAppSelector,
   useGetPaymentFilterMutation,
@@ -18,7 +19,7 @@ import {
 import moment from 'moment';
 import { camelCase, debounce, isEmpty, startCase } from 'lodash';
 import { shallowEqual } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { usePaginatedList, useUrlDateRange } from '../../../hooks';
 import {
   FIELD_OPS_ROUTES,
@@ -29,10 +30,8 @@ import { getTextFromRange } from '../../../helper';
 
 export const usePaymentList = () => {
   const navigate = useNavigate();
+  const { customerId } = useParams();
 
-  const [filterPage, setFilterPage] = useState<string>();
-  const [showFilter, setShowFilter] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
   const [isSearching, setIsSearching] = useState(false);
@@ -97,22 +96,25 @@ export const usePaymentList = () => {
         appliedFilters.listFilter?.[ListFilterKey.PaymentMode];
 
       getPaymentListApi({
-        endDate: `${moment(appliedDateRange?.endDate).format(
-          'YYYY-MM-DD'
-        )} 23:59:59`,
-        startDate: `${moment(appliedDateRange?.startDate).format(
-          'YYYY-MM-DD'
-        )} 00:00:00`,
+        endDate: `${moment(appliedDateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
+        startDate: `${moment(appliedDateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
         sellerWorkspaceId,
         includeSettlement: true,
-        ...(!isEmpty(appliedStatus) ? { status: appliedStatus } : {}),
-        ...(!isEmpty(doctype) ? { doctype } : {}),
-        ...(!isEmpty(paymentMode) ? { paymentMode } : {}),
+        ...(customerId && { inviteIds: customerId }),
+        ...(appliedStatus?.length ? { status: appliedStatus.join(',') } : {}),
+        ...(doctype?.length ? { doctype: doctype.join(',') } : {}),
+        ...(paymentMode?.length ? { paymentMode: paymentMode.join(',') } : {}),
         ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
         ...params,
       });
     },
-    [appliedDateRange, appliedStatus, appliedFilters, debouncedSearchValue]
+    [
+      appliedDateRange,
+      appliedStatus,
+      appliedFilters,
+      debouncedSearchValue,
+      customerId,
+    ]
   );
 
   const memoizedPaymentData = useMemo(() => {
@@ -175,11 +177,23 @@ export const usePaymentList = () => {
         status: item?.status,
       })
     );
-    const routeToNavigate =
-      appState === APP_TYPE.FIELDS_OPS
-        ? FIELD_OPS_ROUTES
-        : SELLER_WEBAPP_ROUTES;
-    navigate(`${routeToNavigate.PAYMENT_DETAILS}/${item?.id}`);
+    dispatch(
+      updateExtraDetails({
+        customerName: item?.customerName ?? '',
+        customerId: item?.inviteId ?? '',
+      })
+    );
+    let routeToNavigate;
+    if (customerId) {
+      routeToNavigate = item.id ?? '';
+      navigate(routeToNavigate);
+    } else {
+      routeToNavigate =
+        appState === APP_TYPE.FIELDS_OPS
+          ? FIELD_OPS_ROUTES
+          : SELLER_WEBAPP_ROUTES;
+      navigate(`${routeToNavigate.PAYMENT_DETAILS}/${item?.id}`);
+    }
   };
 
   useEffect(() => {
@@ -189,14 +203,6 @@ export const usePaymentList = () => {
   }, [getPaymentListApiResponse]);
 
   return {
-    // UI State
-    showFilter,
-    showSearch,
-    filterPage,
-    setFilterPage,
-    setShowFilter,
-    setShowSearch,
-
     // Filter & Search
     appliedDateRange,
     chips,

@@ -78,7 +78,9 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
         globalStyles.pV2,
         globalStyles.borderRd2,
         globalStyles.flexRowAlCenterJcCenter,
-        { backgroundColor: getChipColor(item?.transactionType) },
+        item?.transactionTypeName && {
+          backgroundColor: getChipColor(item?.transactionType),
+        },
       ]}
     >
       <Text
@@ -87,7 +89,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {getDocType(item?.transactionType)}
+        {item?.transactionTypeName}
       </Text>
     </View>
   );
@@ -150,7 +152,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
               { color: formattedTransaction.textColor },
             ]}
           >
-            {getFormattedAmount(formattedTransaction.amount)}
+            {getFormattedAmount(formattedTransaction.amount, true)}
           </Text>
         </View>
       </View>
@@ -173,14 +175,14 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
             { color: colors['lightTheme'].textSecondary },
           ]}
         >
-          {Strings.BAL} {getFormattedAmount(item?.balance)}
+          {Strings.BAL} {getFormattedAmount(item?.balance, true)}
         </Text>
       </View>
 
       {item?.transactionType === TransactionTypes.PAYMENT && (
         <TouchableOpacity
           style={[globalStyles.alignSelfFlexEnd]}
-          onPress={() => onPress(item?.paymentId, item?.docNumber)}
+          onPress={() => onPress(item?.paymentId || '', item?.docNumber)}
         >
           <Text
             style={[

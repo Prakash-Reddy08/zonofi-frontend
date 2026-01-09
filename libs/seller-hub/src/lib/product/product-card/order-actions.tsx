@@ -6,7 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType } from '../../constants';
-import { TouchableOpacity, View, Text } from '../../common';
+import { TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
 import { getActionLabelByVariant } from '../helper';
 import { onlyDigits } from '@zonofi/common/functions/validation-rules';
@@ -48,7 +48,7 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
 
   if (matchedItem) {
     return (
-      <View className="product-matched-view">
+      <div className="product-matched-view">
         <TouchableOpacity
           onPress={() =>
             onProductRemoveAndUpdate?.(product, OrderProductActionType.REMOVE)
@@ -58,7 +58,7 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
           <img src={SVGS.DeleteIcon} alt="" />
         </TouchableOpacity>
 
-        <View className="product-matched-edit-view">
+        <div className="product-matched-edit-view">
           <TouchableOpacity
             onPress={() => {
               const newQty = quantity - productMOQ;
@@ -103,8 +103,8 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
           >
             <img src={SVGS.PlusBlueIcon} alt="" />
           </TouchableOpacity>
-        </View>
-      </View>
+        </div>
+      </div>
     );
   }
 
@@ -119,9 +119,13 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
         variant === ProductCardVariant.ORDER_REPLACE && 'replace-padding'
       }`}
     >
-      <Text className="product-add-card-view-text font-medium">
+      <span
+        className={`product-add-card-view-text font-medium ${
+          variant === ProductCardVariant.ORDER_REPLACE && 'replace-text'
+        }`}
+      >
         {getActionLabelByVariant(variant)}
-      </Text>
+      </span>
     </TouchableOpacity>
   );
 };

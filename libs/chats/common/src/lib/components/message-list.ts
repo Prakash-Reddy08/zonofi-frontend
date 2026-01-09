@@ -1,5 +1,5 @@
 import {
-  ImageFileExtentions,
+  ImageFileExtensions,
   MessageEnvelope,
   MessagePayload,
   MessageType,
@@ -27,7 +27,7 @@ import {
   InternalNoteLastKey,
   InternalNotesApiResponse,
 } from '@zonofi/seller-rtk-store';
-import { FetchMessagesResponse } from 'pubnub';
+import PubNub from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useGetPresignedUrl } from '../hooks';
@@ -35,7 +35,7 @@ import { isEmpty } from 'lodash';
 import { usePrevious } from '../hooks/previous';
 import { groupMessagesByDay } from '../functions/group-messages-by-day';
 
-interface ProperFetchMessagesResponse extends FetchMessagesResponse {
+type ProperFetchMessagesResponse = PubNub.History.FetchMessagesResponse & {
   error: boolean;
   error_message: string;
   status: number;
@@ -44,7 +44,7 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
     start: string;
     url: string;
   };
-}
+};
 
 interface MessageListCoreProps {
   channelId: string;
@@ -71,6 +71,7 @@ const convertInternalNoteToMessage = (
     isInternalNote: true,
     timetoken: internalNote.timetoken,
     actions: {},
+    displayTimetoken: internalNote.timetoken,
   };
 };
 
@@ -147,7 +148,21 @@ export const useMessageListCore = ({
   // Memoized dispatchers
   const setMessages = useCallback(
     (messages: MessageEnvelope[]) => {
-      dispatch(updateMessagesByChannelId({ channelId, messages }));
+      const normalized = messages
+        .map((msg) => {
+          const displayTimetoken = msg.message?.eventTimestamp
+            ? String(msg.message.eventTimestamp)
+            : (msg.displayTimetoken ?? msg.timetoken);
+          return { ...msg, displayTimetoken };
+        })
+        .sort((a, b) => Number(a.timetoken) - Number(b.timetoken));
+
+      dispatch(
+        updateMessagesByChannelId({
+          channelId,
+          messages: normalized,
+        })
+      );
     },
     [channelId]
   );
@@ -166,17 +181,54 @@ export const useMessageListCore = ({
     [channelId]
   );
 
+  const lowerBoundTimetoken = useMemo(() => {
+    return messages.length ? Number(messages[0].timetoken) : 0;
+  }, [messages]);
+
+  const visibleMessages = useMemo(() => {
+    if (!messages.length) return [];
+
+    if (paginationEnd) return messages;
+
+    return messages.filter(
+      (m) => Number(m.displayTimetoken) >= lowerBoundTimetoken
+    );
+  }, [messages, lowerBoundTimetoken, paginationEnd]);
+
   // Grouped messages memo
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
-    const gMsgs = groupMessagesByDay(messages);
-    return Object.entries(gMsgs)
-      .filter(([_, msgList]) =>
-        (msgList as MessageEnvelope[]).some(({ actions }) =>
-          isEmpty(Object.keys(actions?.['deleted'] || {}))
-        )
-      )
-      .flatMap(([k, v]) => [...(v as MessageEnvelope[]), k]);
-  }, [messages]);
+    const gMsgs = groupMessagesByDay(visibleMessages);
+    const result: (string | MessageEnvelope)[] = [];
+
+    // day keys: NEWEST → OLDEST for column-reverse
+    const dayKeys = Object.keys(gMsgs)
+      .map(Number)
+      .sort((a, b) => b - a);
+
+    for (const dayKey of dayKeys) {
+      const messages = gMsgs[dayKey] as MessageEnvelope[];
+
+      let hasVisibleMessages = false;
+
+      // messages are stored OLDEST → NEWEST
+      // iterate backwards for DOM NEWEST → OLDEST
+      for (let i = messages.length - 1; i >= 0; i--) {
+        const msg = messages[i];
+
+        if (isEmpty(Object.keys(msg.actions?.['deleted'] || {}))) {
+          result.push(msg);
+          hasVisibleMessages = true;
+        }
+      }
+
+      // push day separator LAST in DOM
+      if (hasVisibleMessages) {
+        result.push(String(dayKey));
+      }
+    }
+
+    return result;
+  }, [visibleMessages]);
 
   // Scroll handlers
   const toBottom = useCallback(() => {
@@ -203,7 +255,7 @@ export const useMessageListCore = ({
       const response = await getInternalNotes({
         workspaceId,
         customerId,
-        ...internalNotePaginationKey,
+        ...(internalNotePaginationKey ?? {}),
       }).unwrap();
 
       // Check if we've reached the end of internal notes pagination
@@ -226,60 +278,6 @@ export const useMessageListCore = ({
     getInternalNotes,
   ]);
 
-  // Update media URLs
-  const updateMediaUrl = useCallback(
-    async (envelope: MessageEnvelope): Promise<MessageEnvelope> => {
-      const message = envelope?.message as unknown as MessagePayload;
-
-      if (!message?.media?.length) {
-        return envelope;
-      }
-
-      const { media = [], type, data } = message;
-      const targetChannelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-        type
-      )
-        ? data?.channel
-        : envelope?.channel;
-      const targetMessageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-        type
-      )
-        ? data?.messageId
-        : message?._id;
-
-      try {
-        const updatedMedia = await Promise.all(
-          media.map(async (file) => {
-            const { path, cUrl, cntType, name, provider } = file;
-            const isImage =
-              ImageFileExtentions.includes(cntType) ||
-              cntType.includes('image');
-
-            if (provider === 'redington' || path || cUrl || !isImage) {
-              return file;
-            }
-
-            const presignedUrl = await getPresignedUrl({
-              name: name ?? '',
-              cntType,
-              messageId: targetMessageId,
-              method: 'get',
-              channelId: targetChannelId,
-            });
-
-            return { ...file, cUrl: presignedUrl };
-          })
-        );
-
-        return { ...envelope, message: { ...message, media: updatedMedia } };
-      } catch (error) {
-        console.error('Failed to update media URLs:', error);
-        return envelope;
-      }
-    },
-    [getPresignedUrl]
-  );
-
   // Fetch message history with intelligent note merging
   const fetchHistory = useCallback(async () => {
     if (fetchingMessages) return;
@@ -301,25 +299,23 @@ export const useMessageListCore = ({
         const options = {
           channels: [channelId],
           count: 25,
-          start: (messages?.[0]?.timetoken as number) || undefined,
+          start: (messages?.[0]?.timetoken as string) || undefined,
           includeMessageActions: true,
         };
 
         const response = (await pubnub.fetchMessages(
           options
-        )) as ProperFetchMessagesResponse;
+        )) as unknown as ProperFetchMessagesResponse;
 
-        newMessages = await Promise.all(
-          (response?.channels[channelId] || []).map((m) =>
-            updateMediaUrl(m)
-          ) as unknown as MessageEnvelope[]
-        );
+        newMessages = response?.channels[
+          channelId
+        ] as unknown as MessageEnvelope[];
 
         const filteredMessages = isZoey
           ? newMessages.filter((m) => m.message?.isZoey)
           : newMessages;
 
-        allMessages = [...messages, ...filteredMessages];
+        allMessages = [...filteredMessages, ...messages];
 
         // Update message pagination state
         setPaginationEnd(!response.more && newMessages.length < 25);
@@ -359,10 +355,6 @@ export const useMessageListCore = ({
         }
       }
 
-      // Sort final merged result
-      allMessages.sort(
-        (a, b) => (a.timetoken as number) - (b.timetoken as number)
-      );
       setMessages(allMessages);
     } catch (error) {
       console.error('Failed to fetch history:', error);
@@ -376,7 +368,6 @@ export const useMessageListCore = ({
     channelId,
     messages,
     pubnub,
-    updateMediaUrl,
     isZoey,
     includeInternalNotes,
     customerId,

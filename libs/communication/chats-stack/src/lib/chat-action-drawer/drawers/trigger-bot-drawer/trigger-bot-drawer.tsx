@@ -504,10 +504,10 @@ export const TriggerBotDrawer: React.FC = () => {
                                     );
 
                                   const weekDays = isIncludes
-                                    ? recurringData.weekDays?.replace(
+                                    ? (recurringData.weekDays?.replace(
                                         item?.value,
                                         ''
-                                      ) ?? ''
+                                      ) ?? '')
                                     : recurringData.weekDays + item?.value;
                                   handleRecurringChange('weekDays', weekDays);
                                 }}
@@ -799,7 +799,14 @@ export const TriggerBotDrawer: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="message-bots" style={{ margin: 16 }}>
+          <div
+            className="message-bots"
+            style={{
+              margin: 16,
+              borderRadius: '12px',
+              border: '1px solid #d9d9d9',
+            }}
+          >
             <div className="message-bots-header">
               <CustomHeader
                 left={['tabs']}
@@ -808,8 +815,7 @@ export const TriggerBotDrawer: React.FC = () => {
                   text: 'Message Bots',
                 }}
                 pagination={{
-                  startRecord:
-                    (listBotsAPIResponse?.data?.meta?.skip || 0) + 1 ?? 0,
+                  startRecord: (listBotsAPIResponse?.data?.meta?.skip ?? 0) + 1,
                   endRecord: endRecord ?? 0,
                   totalRecords: listBotsAPIResponse?.data?.meta?.total ?? 0,
                   setPageNo: setPageNo,

@@ -572,10 +572,7 @@ export const useSettings = () => {
   };
 
   const handleGoToWebApp = () => {
-    const url =
-      process.env.NX_APP_ENV === 'PROD'
-        ? 'https://app-prod.zono.digital/'
-        : 'https://app-qa.zono.digital/';
+    const url = process.env.NX_APP_ENDPOINT || 'https://app-qa.zotok.ai/';
     window.open(url, '_blank');
   };
 

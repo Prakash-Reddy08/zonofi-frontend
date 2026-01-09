@@ -1,37 +1,124 @@
-import React, { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import styles from './gallery-view-screen.module.scss';
 import {
   ShareBar,
-  images,
   FolderList,
-  folders,
+  useFolderList,
+  Masonry,
+  FullscreenPreview,
 } from '@zonofi/zono-money-catalog-tool-stack';
 import { SVGS } from '@zonofi/zono-money-design-system';
 
 export const GalleryViewScreen: React.FC = () => {
   const { folderId } = useParams();
+  const [searchParams] = useSearchParams();
+  const { folders, images, files, loading, error } = useFolderList();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [openShareSheet, setOpenShareSheet] = useState(false);
-  const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
 
+  // Store zoom/pan state per image (by src)
+  type ZoomPanState = {
+    scale: number;
+    translate: { x: number; y: number };
+  };
+
+  const [imageZoomPan, setImageZoomPan] = useState<
+    Record<string, ZoomPanState>
+  >({});
+  const imageZoomPanRef = useRef<Record<string, ZoomPanState>>({});
+
+  const createDefaultZoomPan = () => ({
+    scale: 1,
+    translate: { x: 0, y: 0 },
+  });
+  // Maintain refs for all selected image containers
+  const selectedImageContainerRefs = useRef<Map<string, HTMLDivElement>>(
+    new Map()
+  );
+  const id = searchParams.get('id');
+
+  const imgs = (folderId ? images[folderId as keyof typeof images] : []) || [];
   const folderMeta = useMemo(() => {
-    if (!folderId) return undefined;
-    return (folders as any[]).find((f) => f.id === folderId);
-  }, [folderId]);
+    return folders?.find((f) => f.id === folderId);
+  }, [folderId, folders]);
+
+  // Ensure every image has a default zoom/pan entry so we can
+  // safely reference stored state without altering base framing.
+  useEffect(() => {
+    if (!imgs.length) return;
+    setImageZoomPan((prev) => {
+      let mutated = false;
+      const next = { ...prev };
+      imgs.forEach((img) => {
+        if (!img?.src || next[img.src]) {
+          return;
+        }
+        const defaultState = createDefaultZoomPan();
+        next[img.src] = defaultState;
+        imageZoomPanRef.current[img.src] = defaultState;
+        mutated = true;
+      });
+      return mutated ? next : prev;
+    });
+  }, [imgs]);
+
+  const updateZoomPanForImage = useCallback(
+    (src: string, updater: (current: ZoomPanState) => ZoomPanState) => {
+      setImageZoomPan((prev) => {
+        const current = prev[src] || createDefaultZoomPan();
+        const updated = updater(current);
+        imageZoomPanRef.current[src] = updated;
+        if (
+          current.scale === updated.scale &&
+          current.translate.x === updated.translate.x &&
+          current.translate.y === updated.translate.y
+        ) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [src]: updated,
+        };
+      });
+    },
+    []
+  );
 
   const handleToggleSelect = (src: string) => {
     setSelected((prev) => {
       const alreadySelected = prev.includes(src);
       if (alreadySelected) {
+        // Remove ref when deselected
+        selectedImageContainerRefs.current.delete(src);
         return prev.filter((s) => s !== src);
       }
       return [...prev, src];
     });
   };
+
+  // Clean up refs when selection changes
+  useEffect(() => {
+    const currentSelected = new Set(selected);
+    const refsToRemove: string[] = [];
+    selectedImageContainerRefs.current.forEach((_, src) => {
+      if (!currentSelected.has(src)) {
+        refsToRemove.push(src);
+      }
+    });
+    refsToRemove.forEach((src) => {
+      selectedImageContainerRefs.current.delete(src);
+    });
+  }, [selected]);
 
   const openPreview = (startSrc?: string) => {
     if (startSrc) {
@@ -40,296 +127,48 @@ export const GalleryViewScreen: React.FC = () => {
     } else if (selected.length > 0) {
       const idx = imgs.findIndex((i) => i.src === selected[0]);
       setActiveIndex(idx >= 0 ? idx : 0);
-    } else {
-      setActiveIndex(0);
-    }
+    } else setActiveIndex(0);
     setIsPreviewOpen(true);
   };
 
-  const closePreview = () => setIsPreviewOpen(false);
-
-  const tryNativeShare = async (urls: string[]) => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Shared from ZoTok Catalogue',
-          text: 'Check out these products!',
-          files: [],
-          url: urls[0],
-        });
-      } catch (e) {
-        console.error('Share failed', e);
-      }
-    }
-  };
-
-  const shareWhatsApp = (urls: string[]) => {
-    const text = encodeURIComponent(urls.join(' '));
-    const waUrl = `https://wa.me/?text=${text}`;
-    window.open(waUrl, '_blank');
-  };
-
-  const shareFacebook = (urls: string[]) => {
-    const url = encodeURIComponent(urls[0]);
-    const quote = encodeURIComponent('Check out these products!');
-    const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`;
-    window.open(fbUrl, '_blank', 'noopener');
-  };
-
-  // If there is no folder selected, show the folder list view
   if (!folderId) {
     return (
       <div className="catalog-tool">
-        <FolderList />
+        <FolderList folders={folders} images={images} files={files} />
       </div>
     );
   }
 
-  // Render a simple masonry column layout with our custom selection button
-  const Masonry = () => (
-    <div className={styles.masonry} role="list">
-      {imgs.map((img) => {
-        const isSelected = selected.includes(img.src);
-        return (
-          <div key={img.src} className={styles.masonryItem} role="listitem">
-            <div
-              className={styles.tile}
-              aria-selected={isSelected}
-              onClick={() => handleToggleSelect(img.src)}
-            >
-              <img src={img.src} alt="image" loading="lazy" />
-              <button
-                type="button"
-                aria-pressed={isSelected}
-                aria-label={isSelected ? 'Deselect' : 'Select'}
-                className={`${styles.customSelectBtn} ${
-                  isSelected ? styles.customSelectBtnSelected : ''
-                }`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleToggleSelect(img.src);
-                }}
-              >
-                {isSelected ? (
-                  <img
-                    src={SVGS.CheckBoxTick}
-                    alt="check"
-                    className={styles.customSelectIcon}
-                  />
-                ) : (
-                  <img
-                    src={SVGS.CheckBoxUnTick}
-                    alt="check"
-                    className={styles.customSelectIcon}
-                  />
-                )}
-              </button>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-
-  const FullscreenPreview: React.FC = () => {
-    if (!isPreviewOpen) return null;
-    const active = imgs[activeIndex];
-    return (
-      <div className={styles.previewOverlay} role="dialog" aria-modal="true">
-        <button
-          onClick={closePreview}
-          className={styles.closeBtn}
-          aria-label="Back"
-        >
-          <img src={SVGS.CloseIcon} aria-label="Close preview" />
-        </button>
-        {/* Top-right select/unselect control for the active image */}
-        {active &&
-          (() => {
-            const isSelected = selected.includes(active.src);
-            return (
-              <button
-                type="button"
-                aria-pressed={isSelected}
-                aria-label={isSelected ? 'Deselect' : 'Select'}
-                className={`${styles.previewSelectBtn} ${
-                  isSelected ? styles.customSelectBtnSelected : ''
-                }`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleToggleSelect(active.src);
-                }}
-              >
-                {isSelected ? (
-                  <img
-                    src={SVGS.CheckBoxTick}
-                    alt="check"
-                    className={styles.customSelectIcon}
-                  />
-                ) : (
-                  <img
-                    src={SVGS.CheckBoxUnTick}
-                    alt="check"
-                    className={styles.customSelectIcon}
-                  />
-                )}
-              </button>
-            );
-          })()}
-        <div className={styles.headerContent}>
-          {selected.length > 0 ? (
-            <>
-              <div className={styles.headerTitle}>
-                {selected.length} Selected
-              </div>
-              <div className={styles.headerSub}>{folderMeta?.name}</div>
-            </>
-          ) : null}
-        </div>
-        {active && (
-          <img className={styles.previewImage} src={active.src} alt="preview" />
-        )}
-        <div className={styles.fabStack}>
-          <button
-            className={styles.fab}
-            onClick={closePreview}
-            aria-label="Back to grid"
-          >
-            <img src={SVGS.MasonryGridIcon} alt="grid" />
-          </button>
-          <button
-            className={styles.fab}
-            onClick={() => {
-              const urls =
-                selected.length > 0 ? selected : active ? [active.src] : [];
-              if (urls.length === 0) return;
-              if (typeof (navigator as any).share === 'function') {
-                tryNativeShare(urls);
-              } else {
-                setOpenShareSheet(true);
-              }
-            }}
-            aria-label="Share"
-          >
-            <img src={SVGS.ForwardIcon} alt="forward" />
-          </button>
-        </div>
-        <div className={styles.thumbStrip} role="list">
-          {imgs.map((im, idx) => {
-            const isSelected = selected.includes(im.src);
-            return (
-              <div
-                key={im.src}
-                role="listitem"
-                className={`${styles.thumbItem} ${
-                  idx === activeIndex ? styles.thumbActive : ''
-                }`}
-                onClick={() => setActiveIndex(idx)}
-                aria-label={`Preview ${idx + 1}`}
-              >
-                <img src={im.src} alt={`thumb ${idx + 1}`} />
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  aria-label={isSelected ? 'Deselect' : 'Select'}
-                  className={`${styles.customSelectBtn} ${
-                    isSelected ? styles.customSelectBtnSelected : ''
-                  }`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggleSelect(im.src);
-                  }}
-                >
-                  {isSelected ? (
-                    <img
-                      src={SVGS.CheckBoxTick}
-                      alt="check"
-                      className={styles.customSelectIcon}
-                    />
-                  ) : (
-                    <img
-                      src={SVGS.CheckBoxUnTick}
-                      alt="check"
-                      className={styles.customSelectIcon}
-                    />
-                  )}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-        {openShareSheet && (
-          <div className={styles.shareSheet} role="dialog" aria-modal="true">
-            <div className={styles.shareSheetContent}>
-              <div className={styles.shareSheetHeader}>Share via</div>
-              <div className={styles.shareSheetButtons}>
-                <button
-                  onClick={() => {
-                    const urls =
-                      selected.length > 0
-                        ? selected
-                        : active
-                        ? [active.src]
-                        : [];
-                    shareWhatsApp(urls);
-                  }}
-                >
-                  WhatsApp
-                </button>
-                <button
-                  onClick={() => {
-                    const urls =
-                      selected.length > 0
-                        ? selected
-                        : active
-                        ? [active.src]
-                        : [];
-                    shareFacebook(urls);
-                  }}
-                >
-                  Facebook
-                </button>
-                <button
-                  onClick={() => setOpenShareSheet(false)}
-                  className={styles.cancelBtn}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <div className="catalog-tool">
       <div className={styles.galleryView}>
-        <div className={styles.headerBar}>
-          <button
-            onClick={() => {
-              if (selected.length > 0) {
-                setSelected([]);
-              } else {
-                navigate(-1);
-              }
-            }}
-            className={styles.button}
-            aria-label="Back"
-          >
-            <img src={selected.length > 0 ? SVGS.CloseIcon : SVGS.BackIcon} />
-          </button>
-          <div className={styles.headerContent}>
-            {selected.length > 0 ? (
-              <>
-                <div className={styles.headerTitle}>
-                  {selected.length} Selected
-                </div>
-                <div className={styles.headerSub}>{folderMeta?.name}</div>
-              </>
-            ) : (
-              <>
+        {!isPreviewOpen && (
+          <div className={styles.headerBar}>
+            <button
+              onClick={() => {
+                if (selected.length > 0) {
+                  setSelected([]);
+                } else {
+                  const baseRoute = id
+                    ? `${WEBROUTES.CATALOG_TOOL}?id=${id}`
+                    : WEBROUTES.CATALOG_TOOL;
+                  navigate(baseRoute);
+                }
+              }}
+              className={styles.button}
+              aria-label="Back"
+            >
+              <img src={selected.length > 0 ? SVGS.CloseIcon : SVGS.BackIcon} />
+            </button>
+            <div className={styles.headerContent}>
+              {selected.length > 0 ? (
+                <>
+                  <div className={styles.headerTitle}>
+                    {selected.length} Selected
+                  </div>
+                  <div className={styles.headerSub}>{folderMeta?.name}</div>
+                </>
+              ) : (
                 <div className={styles.headerTitleRow}>
                   <img src={SVGS.FolderIcon} alt="folder" />
                   <div className={styles.titleTextGroup}>
@@ -337,14 +176,27 @@ export const GalleryViewScreen: React.FC = () => {
                     <div className={styles.headerSub}>{imgs.length} items</div>
                   </div>
                 </div>
-              </>
-            )}
+              )}
+            </div>
+            <div className={styles.headerRight} />
           </div>
-          <div className={styles.headerRight} />
-        </div>
+        )}
 
-        <Masonry />
-        {selected.length > 0 && <ShareBar selectedImages={selected} />}
+        {!isPreviewOpen && (
+          <Masonry
+            imgs={imgs}
+            selected={selected}
+            handleToggleSelect={handleToggleSelect}
+            selectedImageContainerRefs={selectedImageContainerRefs}
+            styles={styles}
+          />
+        )}
+
+        {selected.length > 0 && (
+          <ShareBar
+            selectedImages={imgs.filter((img) => selected.includes(img.src))}
+          />
+        )}
         {imgs.length > 0 && !isPreviewOpen && (
           <button
             className={styles.previewFab}
@@ -354,7 +206,20 @@ export const GalleryViewScreen: React.FC = () => {
             <img src={SVGS.CarouselViewIcon} alt="grid" />
           </button>
         )}
-        <FullscreenPreview />
+        {}
+        <FullscreenPreview
+          imgs={imgs}
+          activeIndex={activeIndex}
+          setActiveIndex={setActiveIndex}
+          imageZoomPan={imageZoomPan}
+          isPreviewOpen={isPreviewOpen}
+          setIsPreviewOpen={setIsPreviewOpen}
+          styles={styles}
+          selected={selected}
+          folderMeta={folderMeta}
+          handleToggleSelect={handleToggleSelect}
+          updateZoomPanForImage={updateZoomPanForImage}
+        />
       </div>
     </div>
   );

@@ -1,8 +1,10 @@
-import { zonoApi } from '../api';
+import { zonoApi } from '../api/zonoApi';
 import {
   CreatePriceListRequest,
   PriceListDetailsRequest,
   PriceListDetailsResponse,
+  PriceListRequest,
+  PriceListResponse,
 } from './price-list-model';
 
 export const PriceListApi = zonoApi.injectEndpoints({
@@ -27,8 +29,24 @@ export const PriceListApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getWorkspacePricelist: builder.mutation<
+      PriceListResponse,
+      { priceListRequest: PriceListRequest }
+    >({
+      query: (args) => {
+        const { priceListRequest } = args;
+        return {
+          url: `hub/commerce-v2/pricing/all/${priceListRequest.sellerWorkspaceId}`,
+          method: 'POST',
+          body: priceListRequest,
+        };
+      },
+    }),
   }),
 });
 
-export const { useLazyPriceListDetailsQuery, useCreatePriceListMutation } =
-  PriceListApi;
+export const {
+  useLazyPriceListDetailsQuery,
+  useCreatePriceListMutation,
+  useGetWorkspacePricelistMutation,
+} = PriceListApi;

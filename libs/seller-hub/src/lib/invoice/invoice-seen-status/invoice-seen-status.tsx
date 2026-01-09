@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import './invoice-seen-status.scss';
 import { MessageStatus } from '../../constants/enum';
 import { SVGS } from '../../assets';
-import { Text, View } from '../../common';
 
 export const InvoiceSeenStatus: React.FC<{
   messageStatus: MessageStatus | null;
@@ -44,15 +43,20 @@ export const InvoiceSeenStatus: React.FC<{
   if (!statusDetails) return null;
 
   return (
-    <View className="invoice-seen-status">
+    <div className="invoice-seen-status">
       {statusDetails?.img && (
-        <img src={statusDetails.img} alt={statusDetails.text} />
+        <img
+          src={statusDetails.img}
+          alt={statusDetails.text}
+          width={'16px'}
+          height={'16px'}
+        />
       )}
-      <Text
+      <span
         className={`invoice-seen-status-text-${statusDetails.classSuffix} font-semibold`}
       >
         {statusDetails.text}
-      </Text>
-    </View>
+      </span>
+    </div>
   );
 };

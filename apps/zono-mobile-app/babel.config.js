@@ -1,8 +1,13 @@
-module.exports = {
-  presets: ['module:metro-react-native-babel-preset'],
-  plugins: [
-    '@babel/plugin-proposal-export-namespace-from',
-    'react-native-reanimated/plugin',
-    // PUT IT HERE
-  ],
+module.exports = function (api) {
+  api.cache(true);
+
+  return {
+    presets: [
+      ['module:@react-native/babel-preset', { useTransformReactJSX: true }],
+    ],
+    plugins: [
+      '@babel/plugin-proposal-export-namespace-from',
+      'react-native-reanimated/plugin', // Keep this last
+    ],
+  };
 };

@@ -354,15 +354,16 @@ export const useTriggerBotDrawer = ({}: useTriggerBotProps) => {
           },
           audience: {
             operator: DefaultBotOperatorEnum.AND,
-            customers:
-              [
-                {
-                  id: currentChannel?.customerId ?? '',
-                  name: currentChannel?.channelName ?? '',
-                  phoneNumber: currentChannel?.phoneNumber ?? '',
-                  distributorCode: currentChannel?.customerCode ?? '',
-                },
-              ] ?? [],
+            customers: currentChannel
+              ? [
+                  {
+                    id: currentChannel?.customerId ?? '',
+                    name: currentChannel?.channelName ?? '',
+                    phoneNumber: currentChannel?.phoneNumber ?? '',
+                    distributorCode: currentChannel?.customerCode ?? '',
+                  },
+                ]
+              : [],
           },
         },
       },

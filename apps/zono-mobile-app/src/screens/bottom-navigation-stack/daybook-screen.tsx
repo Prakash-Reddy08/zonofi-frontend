@@ -56,32 +56,6 @@ const FilterScreenMap: Record<DaybookRoutes, MobileSiftScreen | undefined> = {
   dispatch: MobileSiftScreen.DISPATCH,
 };
 
-const TabTitleMap: Record<
-  DaybookRoutes,
-  {
-    title: string;
-    eventType: TrackEventType;
-  }
-> = {
-  orders: { title: Strings.ORDERS, eventType: TrackEventType.CLICK_ON_ORDERS },
-  invoices: {
-    title: Strings.INVOICES,
-    eventType: TrackEventType.CLICK_INVOICES,
-  },
-  payments: {
-    title: Strings.PAYMENTS,
-    eventType: TrackEventType.CLICK_PAYMENTS,
-  },
-  checkins: {
-    title: Strings.CHECKINS,
-    eventType: TrackEventType.CLICK_CHECKINS,
-  },
-  dispatch: {
-    title: Strings.DISPATCH_NOTE,
-    eventType: TrackEventType.CLICK_DISPATCH,
-  },
-};
-
 export const DayBookScreen: React.FC<
   BottomNavigationStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
@@ -108,6 +82,35 @@ export const DayBookScreen: React.FC<
     () => FilterScreenMap[daybookRoute],
     [daybookRoute]
   );
+
+  const TabTitleMap: Record<
+    DaybookRoutes,
+    {
+      title: string;
+      eventType: TrackEventType;
+    }
+  > = {
+    orders: {
+      title: Strings.ORDERS,
+      eventType: TrackEventType.CLICK_ON_ORDERS,
+    },
+    invoices: {
+      title: Strings.INVOICES,
+      eventType: TrackEventType.CLICK_INVOICES,
+    },
+    payments: {
+      title: Strings.PAYMENTS,
+      eventType: TrackEventType.CLICK_PAYMENTS,
+    },
+    checkins: {
+      title: Strings.CHECKINS,
+      eventType: TrackEventType.CLICK_CHECKINS,
+    },
+    dispatch: {
+      title: Strings.DISPATCH_NOTE,
+      eventType: TrackEventType.CLICK_DISPATCH,
+    },
+  };
 
   const onDownloadActivityPress = () => {
     setMoreOptionsOpen(false);

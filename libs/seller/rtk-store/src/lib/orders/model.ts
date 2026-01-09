@@ -1,5 +1,5 @@
-import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
 import { Asset, Cfa, Facet, ProductSegment } from '../products';
+import { OrderImportSourceEnum, OrderStatusEnum } from '../utils/helpers/enum';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -79,6 +79,8 @@ export interface CreateOrderResponse {
   tags?: { id: number; name: string }[];
   shippingAddress: any;
   notes?: Record<string, any>;
+  priceListId?: string;
+  priceListName?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -263,6 +265,8 @@ export interface ProductVariant {
   cfas: Cfa[];
   assets: Asset[];
   productVariantId?: number;
+  additionalUOM?: string;
+  baseUOM?: string;
 }
 
 export interface ProductDetails {
@@ -798,6 +802,7 @@ export interface ListOrderRequest {
     includeDivision?: boolean;
     includeStatus?: boolean;
     skip?: number | boolean;
+    userId?: string;
   };
   dispatchFilters?: boolean;
 }
@@ -970,12 +975,14 @@ export interface OrderLineItem {
 
 export interface AddItemToActiveOrderRequest {
   customerId: string;
+  communicationChannelId?: string;
   sellerWorkspaceId: string;
   source?: string;
   fullFillmentLocationId?: string;
   poFileId?: string;
   lines: Line[];
   notes?: Record<string, any>;
+  priceListId?: string;
 }
 
 export interface Line {
@@ -1118,6 +1125,11 @@ export interface InvoiceData {
   totalItems: number;
 }
 
+export interface OrderLineFacet {
+  facetName: string;
+  facetValue: string;
+  facetValueCode: string;
+}
 export interface POLineData {
   id: string;
   divisionName: string;
@@ -1153,6 +1165,7 @@ export interface POLineData {
   assetUrl?: string;
   assetUrls?: { redirectUrl: string; filename: string }[];
   sequence?: number;
+  facets?: OrderLineFacet[];
 }
 
 export interface PoProduct {
@@ -1163,6 +1176,8 @@ export interface PoProduct {
   packSize?: number;
   productVariantId?: number;
   dtProductName?: string;
+  additionalUOM?: string;
+  baseUOM?: string;
 }
 
 export interface PoSummary {
@@ -1182,6 +1197,7 @@ export interface PoSummary {
 
 export interface OrderCheckoutRequest {
   customerId: string;
+  communicationChannelId?: string;
   sellerWorkspaceId: string;
   poFileIds?: string[];
 }
@@ -1259,6 +1275,8 @@ export interface POLines {
     assetUrl?: string;
     facetValues?: FacetValues[];
     segments?: ProductSegment[];
+    additionalUOM?: string;
+    baseUOM?: string;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1418,6 +1436,8 @@ export interface PoOrderDetailsResponse {
   }[];
   subTotal?: string;
   notes?: Record<string, any>;
+  priceListName?: string;
+  priceListId?: string;
 }
 
 export interface PoDetailsSummaryData {
@@ -1727,6 +1747,7 @@ export interface UpdateOrderRequest {
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
+    priceListId?: string;
   };
   isDispatchPOFile?: boolean;
   actionIntention?: ActionIntention;
@@ -1735,6 +1756,8 @@ export interface UpdateOrderRequest {
 export enum ActionIntention {
   DELETE = 'DELETE',
   CREATE = 'CREATE',
+  REPLACE = 'REPLACE',
+  LINE_LEVEL_DISCOUNT = 'LINE_LEVEL_DISCOUNT',
 }
 export interface UpdatedLine {
   productVariantId?: number;
@@ -2175,6 +2198,21 @@ export interface ComOrderData {
   tags?: { id: number; name: string }[];
   userType?: OrderedUserType;
   orderDiscount?: OrderDiscount;
+  shippingAddress?: ShippingAddress;
+}
+
+export interface ShippingAddress {
+  fullName?: string;
+  company?: string;
+  streetLine1?: string;
+  streetLine2?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  countryCode?: string;
+  phoneNumber?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface OrderDataLine {

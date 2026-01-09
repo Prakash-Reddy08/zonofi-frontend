@@ -46,14 +46,15 @@
 
 .sales-team-role {
   display: flex;
-  padding: 2px 4px;
+  padding: 4px 8px;
   justify-content: center;
   align-items: center;
   gap: 2px;
   border-radius: 4px;
   color: #262626;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 14px;
+  font-weight: 500;
 }
 
 .sales-team-beat-plan {
@@ -68,6 +69,11 @@
   }
 }
 
+.custom-kabab-option.deactivate-item:hover,
+.custom-kabab-option.delete-item:hover {
+  background-color: #FCEBE7 !important;
+}
+
 .fixActionColumn.product-data-table.tour-campaign-data-table .generic-table.table tr td:first-child {
   padding-left: 28px !important;
 }
@@ -75,7 +81,6 @@
 .fixActionColumn.product-data-table.tour-campaign-data-table {
   height: 92vh !important;
 }
-
 
 .sales-team-loader-container {
   flex: 1;

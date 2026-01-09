@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Drawer } from '@mui/material';
+import { Drawer, Tab, Tabs } from '@mui/material';
 import './dispatch-note-detail.scss';
 import Header from './components/drawer-header';
 import UploadDispatchDocument from './components/section/upload-dipatch-document';
@@ -9,7 +9,12 @@ import TermsAndDelivery from './components/section/terms-of-delivery';
 import ReferenceDetails from './components/section/reference';
 import { useDispatchNoteDetails } from './hooks/useDispatchDetails';
 import { Docs } from '@zonofi/seller-rtk-store';
+import { PaymentProof } from '@zonofi/commerce-common';
 
+interface dispatchSelectedInvoice {
+  name: string;
+  id: string;
+}
 export interface DispatchNoteDetailState {
   dispatchId: string;
   status: string;
@@ -27,9 +32,11 @@ export interface DispatchNoteDetailState {
   fullAddress: string;
   customerMaster: boolean;
   deliveryTerms: string;
-  selectedOrder: string[];
-  selectedInvoice: string[];
+  selectedOrder: { orderId: string; refOrderNumber: string }[];
+  selectedInvoice: dispatchSelectedInvoice[];
   docs: Docs | null;
+  url: string;
+  file: File | null;
 }
 
 export const dispatchNoteInitialState: DispatchNoteDetailState = {
@@ -52,6 +59,8 @@ export const dispatchNoteInitialState: DispatchNoteDetailState = {
   selectedOrder: [],
   selectedInvoice: [],
   docs: null,
+  url: '',
+  file: null,
 };
 
 interface DispatchNoteDetailDrawerProps {
@@ -66,6 +75,7 @@ export const DispatchNoteDetailDrawer = (
   const { dispatchId, open, onClose } = props;
   const [dispatchNoteDetails, setDispatchNoteDetails] =
     useState<DispatchNoteDetailState>(dispatchNoteInitialState);
+  const [tabs, setTabs] = useState(0);
 
   const onChange = (key: string, val: any) => {
     setDispatchNoteDetails((prevState) => {
@@ -80,6 +90,10 @@ export const DispatchNoteDetailDrawer = (
     dispatchId,
     onChange,
   });
+  const handleChange = (_, value) => {
+    setTabs(value);
+  };
+
   return (
     <Drawer
       open={open}
@@ -90,7 +104,6 @@ export const DispatchNoteDetailDrawer = (
       anchor="right"
       PaperProps={{
         sx: {
-          width: '428px',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -100,14 +113,62 @@ export const DispatchNoteDetailDrawer = (
     >
       <div className="dispatch-note-detail">
         <Header dispatchNoteDetails={dispatchNoteDetails} onClose={onClose} />
-        <UploadDispatchDocument
-          getDispatchDocuments={getDispatchDocuments}
-          dispatchNoteDetails={dispatchNoteDetails}
-        />
-        <TransporterVehicleDetails dispatchNoteDetails={dispatchNoteDetails} />
-        <DestinationDetails dispatchNoteDetails={dispatchNoteDetails} />
-        <TermsAndDelivery dispatchNoteDetails={dispatchNoteDetails} />
-        <ReferenceDetails dispatchNoteDetails={dispatchNoteDetails} />
+        <Tabs
+          value={tabs}
+          onChange={handleChange}
+          sx={{
+            backgroundColor: '#fff',
+            px: 2,
+            borderBottom: '1px solid #d9d9d9',
+            mb: 2,
+
+            '& .MuiTab-root': {
+              textTransform: 'none',
+              fontWeight: 400,
+              color: '#454545', // inactive color
+            },
+            '& .MuiTab-root.Mui-selected': {
+              color: '#32A7E8', // active color
+              fontWeight: 600,
+            },
+            '& .MuiTabs-indicator': {
+              backgroundColor: '#32A7E8', // underline
+              height: 3,
+            },
+          }}
+        >
+          <Tab label="Document" />
+          <Tab label="Dispatch Note" />
+        </Tabs>
+        {tabs === 0 ? (
+          <span className="payment-proof-document">
+            {!dispatchNoteDetails?.url ? (
+              <span className="primary-font-regular dispatch-no-data">
+                No data found
+              </span>
+            ) : (
+              <PaymentProof
+                formData={dispatchNoteDetails}
+                readOnly={true}
+                selectedUploadedFileDetails={dispatchNoteDetails?.file}
+              />
+            )}
+          </span>
+        ) : (
+          <span className="dispatch-note-detail-details-section">
+            <UploadDispatchDocument
+              getDispatchDocuments={getDispatchDocuments}
+              dispatchNoteDetails={dispatchNoteDetails}
+            />
+
+            <TransporterVehicleDetails
+              dispatchNoteDetails={dispatchNoteDetails}
+            />
+            <DestinationDetails dispatchNoteDetails={dispatchNoteDetails} />
+            <TermsAndDelivery dispatchNoteDetails={dispatchNoteDetails} />
+            <ReferenceDetails dispatchNoteDetails={dispatchNoteDetails} />
+          </span>
+        )}
       </div>
     </Drawer>
   );

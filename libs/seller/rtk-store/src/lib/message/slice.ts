@@ -1,10 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ActionDrawer, GroupMessageTimestampsProps } from './model';
-import {
-  UnreadMessageCount,
-  getGroupMessageBoundryTimestamps,
-} from '../helpers';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
@@ -13,7 +9,10 @@ import {
   MessageEnvelope,
 } from '@zonofi/common';
 import { GetWaGroupMessagesResponse } from '../waha/model';
-import { ChannelTypeEnum } from '../channel';
+import { ChannelTypeEnum } from '../channel/model';
+import { UnreadMessageCount } from '../utils/helpers/interfaces';
+import { getGroupMessageBoundryTimestamps } from './getGroupMessageBoundryTimestamps';
+
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
 interface SelectedMessageAction {
@@ -25,6 +24,18 @@ interface SelectedMessageAction {
 export interface GetWaGroupMessagesResponseWithNewMessageStatus
   extends GetWaGroupMessagesResponse {
   isNewMessage?: boolean;
+}
+
+export interface NonPlatformCustomerData {
+  id?: string;
+  displayName?: string;
+  phoneNumber?: string;
+}
+
+export interface NonPlatformTeamMemberData {
+  id?: string;
+  displayName?: string;
+  phoneNumber?: string;
 }
 
 export interface MsgState {
@@ -46,6 +57,9 @@ export interface MsgState {
   showLoader: boolean;
   isWaGroupMessagesLoading: boolean;
   isNewMessage?: boolean;
+  nonPlatformCustomerData: NonPlatformCustomerData;
+  nonPlatformTeamMemberData: NonPlatformTeamMemberData;
+  shortcutsKeyBoard: boolean;
 }
 
 export const initialMsgState: MsgState = {
@@ -62,6 +76,7 @@ export const initialMsgState: MsgState = {
     isRedirectFromZoAI: false,
   },
   scrollToBottom: false,
+
   scrollToTop: false,
   showLoader: false,
   waGroupMessagesInfo: {
@@ -75,6 +90,9 @@ export const initialMsgState: MsgState = {
     messages: [],
   },
   isWaGroupMessagesLoading: false,
+  nonPlatformCustomerData: {},
+  nonPlatformTeamMemberData: {},
+  shortcutsKeyBoard: false,
 };
 
 export const msgSlice = createSlice({
@@ -95,93 +113,37 @@ export const msgSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.msgPagination[channelId] = pagination;
     },
-    upsertMessage(
-      state,
-      action: PayloadAction<
-        Partial<MessageEnvelope & { insertAtTop?: boolean }>
-      >
-    ) {
+    upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
       const message = action.payload;
-      if (!message || !message.channel || !message.message) {
-        return;
-      }
+      if (!message?.channel || !message?.message) return;
+
       const { channel, message: messagePayload } = message;
 
-      if (!(channel.includes('_inbound_v1') && !messagePayload?.isZoey)) {
-        const start = performance.now();
-        const existingChannel = JSON.parse(
-          JSON.stringify(state.messages[channel] || [])
-        ) as MessageEnvelope[];
-        const end = performance.now();
-        console.log(
-          'time taken for parsing : ',
-          (end - start).toFixed(2),
-          ' ms'
-        );
+      message.displayTimetoken =
+        messagePayload.eventTimestamp ?? message.timetoken;
 
-        if (messagePayload._id) {
-          // Update existing message
-          const startFindingIdx = performance.now();
+      const existingChannel = state.messages[channel] ?? [];
 
-          const existingMessageIndex = existingChannel.findIndex(
-            ({ message: msg }) => {
-              return msg._id === messagePayload._id;
-            }
-          );
-          const endFindingIdx = performance.now();
-          console.log(
-            'time taken for finding index : ',
-            (endFindingIdx - startFindingIdx).toFixed(2),
-            ' ms'
-          );
-          if (existingMessageIndex !== -1) {
-            const oldMessage = {
-              ...existingChannel[existingMessageIndex],
-            };
-            const oldMedia = Object.fromEntries(
-              oldMessage?.message?.media?.map((x, index) => {
-                const media = { ...x };
-                return [media?._id || index.toString(), media];
-              }) || []
-            );
-            const media: Media[] =
-              message.message?.media?.map((item, index) => ({
-                ...oldMedia?.[item?._id || index.toString()],
-                ...item,
-              })) || [];
-            if (media.length) {
-              message.message.media = media;
-            }
-            existingChannel[existingMessageIndex] = {
-              ...oldMessage,
-              ...message,
-            };
-          } else {
-            // Insert new message
-            existingChannel.push(message as MessageEnvelope);
-          }
-        } else {
-          // Insert new message without _id
-          const newMessage = {
-            ...message,
-            message: { ...messagePayload, _id: uuidv4() },
-          } as MessageEnvelope;
-          existingChannel.push(newMessage);
-        }
+      if (!messagePayload._id) return;
 
-        // Sort messages based on timetoken
-        const startSorting = performance.now();
-        existingChannel.sort(
-          (a, b) => Number(a.timetoken) - Number(b.timetoken)
-        );
-        const endSorting = performance.now();
-        console.log(
-          'time taken for sorting : ',
-          (endSorting - startSorting).toFixed(2),
-          ' ms'
-        );
-        state.messages[channel] = existingChannel;
+      const index = existingChannel.findIndex(
+        ({ message: msg }) => msg._id === messagePayload._id
+      );
+
+      if (index !== -1) {
+        const old = existingChannel[index];
+
+        existingChannel[index] = {
+          ...old,
+          ...message,
+        };
+      } else {
+        existingChannel.push(message as MessageEnvelope);
       }
+
+      existingChannel.sort((a, b) => Number(a.timetoken) - Number(b.timetoken));
+
+      state.messages[channel] = existingChannel;
     },
     updateUnreadMessageCount(
       state,
@@ -223,11 +185,20 @@ export const msgSlice = createSlice({
     updateChatActionDrawer(state, action: PayloadAction<ActionDrawer>) {
       state.chatActionDrawer = { ...action?.payload };
     },
+    updateChatActionCustomerId(state, action: PayloadAction<string>) {
+      state.chatActionDrawer.customerId = action.payload;
+    },
+    updateChatActionDrawerOpen(state, action: PayloadAction<boolean>) {
+      state.chatActionDrawer.open = action.payload;
+    },
     closeChatActionDrawer(state) {
       state.chatActionDrawer = initialMsgState.chatActionDrawer;
     },
     updateScrollToBottom(state, action: PayloadAction<boolean>) {
       state.scrollToBottom = action.payload;
+    },
+    updateShortCut(state, action: PayloadAction<boolean>) {
+      state.shortcutsKeyBoard = action.payload;
     },
     updateScrollToTop(state, action: PayloadAction<boolean>) {
       state.scrollToTop = action.payload;
@@ -238,6 +209,7 @@ export const msgSlice = createSlice({
     updateShowLoader(state, action: PayloadAction<boolean>) {
       state.showLoader = action.payload;
     },
+
     updateWaGroupMessagesInfo(
       state,
       action: PayloadAction<GetWaGroupMessagesResponseWithNewMessageStatus>
@@ -298,6 +270,18 @@ export const msgSlice = createSlice({
         timestamp: state.timestamp,
       } = action.payload);
     },
+    updateNonPlatformCustomerData(
+      state,
+      action: PayloadAction<NonPlatformCustomerData>
+    ) {
+      state.nonPlatformCustomerData = action.payload;
+    },
+    updateNonPlatformTeamMemberData(
+      state,
+      action: PayloadAction<NonPlatformTeamMemberData>
+    ) {
+      state.nonPlatformTeamMemberData = action.payload;
+    },
   },
 });
 
@@ -309,7 +293,10 @@ export const {
   updateUnreadMessageCount,
   clearUnreadData,
   updateChatActionDrawer,
+  updateChatActionCustomerId,
+  updateChatActionDrawerOpen,
   updateScrollToBottom,
+  updateShortCut,
   updateScrollToTop,
   closeChatActionDrawer,
   updateSelectedMessage,
@@ -318,6 +305,8 @@ export const {
   updateWaGroupMessageData,
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
+  updateNonPlatformCustomerData,
+  updateNonPlatformTeamMemberData,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -430,4 +419,19 @@ export const getTotalUnreadCountByType = createSelector(
       groupThreadUnreadCount,
     };
   }
+);
+
+export const getNonPlatformCustomerData = createSelector(
+  getMsgSliceState,
+  (state) => state.nonPlatformCustomerData
+);
+
+export const getNonPlatformTeamMemberData = createSelector(
+  getMsgSliceState,
+  (state) => state.nonPlatformTeamMemberData
+);
+
+export const getShortCutsKeyBoards = createSelector(
+  getMsgSliceState,
+  (state) => state.shortcutsKeyBoard
 );

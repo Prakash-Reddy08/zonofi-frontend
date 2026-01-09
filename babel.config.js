@@ -1,0 +1,36 @@
+module.exports = function (api) {
+  api.cache(true);
+
+  return {
+    presets: [
+      [
+        '@nx/react/babel',
+        {
+          runtime: 'automatic',
+          loose: true,
+        },
+      ],
+      '@babel/preset-flow',
+    ],
+    plugins: [
+      [
+        'module-resolver',
+        {
+          alias: {
+            'react-native$': 'react-native-web',
+            'react-native-linear-gradient': 'react-native-web-linear-gradient',
+            'react-native-localization': 'react-localization',
+            'react-native-maps': 'react-native-web-maps',
+            'victory-native': 'victory',
+          },
+        },
+      ],
+
+      ['@babel/plugin-proposal-private-methods', { loose: true }],
+      ['@babel/plugin-proposal-private-property-in-object', { loose: true }],
+      ['@babel/plugin-proposal-class-properties', { loose: true }],
+      ['@babel/plugin-proposal-export-default-from'],
+      ['@babel/plugin-proposal-object-rest-spread'],
+    ],
+  };
+};

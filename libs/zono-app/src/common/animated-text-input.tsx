@@ -5,19 +5,19 @@ import React, {
   useEffect,
   useImperativeHandle,
   useRef,
+  SetStateAction,
+  Dispatch,
 } from 'react';
 import {
   Pressable,
   StyleProp,
-  TextInput as RNTextInput,
   View,
   ViewStyle,
   ColorValue,
   TextStyle,
   DimensionValue,
-  TextInput,
   InputAccessoryView,
-  Platform,
+  TextInput as RNTextInput,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -34,6 +34,16 @@ import { Text } from './text';
 import { ValidationRule, isAndroid, isIos, useInput } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../locales';
+import { TextInput } from './text-input';
+import { TouchableEvent } from './touchable-event';
+import {
+  COUNTRIES_DATA,
+  CountryObject,
+  digitCounts,
+  i18nService,
+} from '@zonofi/i18n';
+import { CountryListModal } from './country-list-modal';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -71,6 +81,10 @@ interface AnimatedTextInputProps {
   placeholder?: string;
   placeholderTextColor?: ColorValue;
   needErrorIcon?: boolean;
+  validateInput?: ValidationRule;
+  needCountryCode?: boolean;
+  setSelectedCountry?: Dispatch<SetStateAction<CountryObject>>;
+  selectedCountry?: CountryObject;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -105,6 +119,10 @@ export const AnimatedTextInput = forwardRef(
       placeholder = '',
       placeholderTextColor,
       needErrorIcon,
+      validateInput,
+      needCountryCode = false,
+      setSelectedCountry,
+      selectedCountry,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -119,7 +137,11 @@ export const AnimatedTextInput = forwardRef(
     const [inputHeight, setInputHeight] = useState<number | undefined>(
       typeof textInputheight === 'number' ? textInputheight : undefined
     );
+    const [dynamicMaxLength, setDynamicMaxLength] = useState<
+      number | undefined
+    >(maxLength);
 
+    const countryListModalRef = useRef<BottomSheetModal>(null);
     const textRef = useRef<RNTextInput>(null);
     const inputAccessoryViewID = 'done-button-accessory';
 
@@ -130,6 +152,15 @@ export const AnimatedTextInput = forwardRef(
         onValidate(isValid, value);
       }
     };
+
+    useEffect(() => {
+      if (needCountryCode && selectedCountry) {
+        const countryMaxDigits = digitCounts[selectedCountry.code] || 10;
+        setDynamicMaxLength(countryMaxDigits);
+      } else {
+        setDynamicMaxLength(maxLength);
+      }
+    }, [selectedCountry, maxLength, needCountryCode]);
 
     useEffect(() => {
       if (autofocus) onFocus();
@@ -178,7 +209,7 @@ export const AnimatedTextInput = forwardRef(
     const animatedStyle = {
       animatedText: useAnimatedStyle(() => {
         const topVal =
-          heights.containerHeight / 2 - heights.labelHeight / 2 + 15;
+          heights.containerHeight / 2 - heights.labelHeight / 2 + 14;
         return {
           top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
           fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -201,12 +232,12 @@ export const AnimatedTextInput = forwardRef(
     return (
       <>
         <View
-          onLayout={(event) => {
+          onLayout={(event) =>
             setHeights({
               containerHeight: event.nativeEvent.layout.height,
               ...heights,
-            });
-          }}
+            })
+          }
           style={[...containerStyle, globalStyles.mT2]}
         >
           <View
@@ -219,7 +250,7 @@ export const AnimatedTextInput = forwardRef(
               {
                 borderColor:
                   errors.length > 0
-                    ? colors['lightTheme'].darkRed
+                    ? colors['lightTheme'].danger
                     : bordercolor || colors['lightTheme'].black,
               },
             ]}
@@ -231,13 +262,57 @@ export const AnimatedTextInput = forwardRef(
                   prefixTextStyle || [
                     globalStyles.ttHovesRegular16,
                     globalStyles.mR6,
-                    { color: colors['lightTheme'].textPrimary },
+                    {
+                      color: colors['lightTheme'].textPrimary,
+                      opacity: editable ? 1 : 0.5,
+                    },
                   ]
                 }
               >
                 {prefix}
               </Text>
             )}
+
+            {needCountryCode && (
+              <TouchableEvent
+                style={[
+                  globalStyles.flexRowAlCenter,
+                  { opacity: editable ? 1 : 0.5 },
+                ]}
+                onPress={() => countryListModalRef.current?.present()}
+                disabled={!editable}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular16,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {`${selectedCountry?.dial_code} (${selectedCountry?.code})`}
+                </Text>
+
+                <Icon
+                  type={'entypo'}
+                  name={'chevron-thin-down'}
+                  size={15}
+                  style={[
+                    globalStyles.mL6,
+                    { marginTop: 1, color: colors['lightTheme'].black },
+                  ]}
+                />
+                <View
+                  style={[
+                    globalStyles.mH8,
+                    {
+                      width: 1.2,
+                      height: 20,
+                      backgroundColor: colors['lightTheme'].mistGray,
+                    },
+                  ]}
+                />
+              </TouchableEvent>
+            )}
+
             <TextInput
               ref={textRef}
               inputAccessoryViewID={
@@ -249,16 +324,16 @@ export const AnimatedTextInput = forwardRef(
               }
               onSubmitEditing={onSubmitEditing}
               value={text}
-              onChangeText={(text) => {
-                onChangeText?.(text);
-                setInputText?.(text);
-                checkTheValue(text);
+              onChangeText={(val) => {
+                onChangeText?.(val);
+                setInputText?.(val);
+                checkTheValue(val);
               }}
               style={[
                 globalStyles.flex1,
                 textFontStyle || globalStyles.ttHovesRegular16,
                 {
-                  opacity: !editable ? 0.5 : 1,
+                  opacity: editable ? 1 : 0.5,
                   color: colors['lightTheme'].textPrimary,
                   minHeight: textInputheight,
                   height: multiline ? inputHeight : textInputheight,
@@ -269,18 +344,14 @@ export const AnimatedTextInput = forwardRef(
                 if (multiline) {
                   const contentHeight = event.nativeEvent.contentSize.height;
                   const lineHeight = 20;
-                  const minLines = 1;
-                  const minHeight = lineHeight * minLines;
-
+                  const minHeight = lineHeight * 1;
                   const newHeight = Math.max(minHeight, contentHeight);
-                  if (newHeight !== inputHeight) {
-                    setInputHeight(newHeight);
-                  }
+                  if (newHeight !== inputHeight) setInputHeight(newHeight);
                 }
               }}
               onFocus={onFocus}
               onBlur={onBlur}
-              maxLength={maxLength}
+              maxLength={dynamicMaxLength}
               keyboardType={keyboardType}
               editable={editable}
               cursorColor={colors['lightTheme'].textPrimary}
@@ -288,6 +359,7 @@ export const AnimatedTextInput = forwardRef(
               placeholder={isFocused ? ` ${placeholder}` : ''}
               placeholderTextColor={placeholderTextColor}
               allowFontScaling={false}
+              validateInput={validateInput}
             />
             {requireCount && (
               <Text
@@ -295,11 +367,19 @@ export const AnimatedTextInput = forwardRef(
                   globalStyles.ttHovesRegular14,
                   { color: colors['lightTheme'].textPrimaryGrey },
                 ]}
-              >{`${text.length}/${maxLength}`}</Text>
+              >
+                {`${text.length}/${maxLength}`}
+              </Text>
             )}
           </View>
+
           {displayError && errors.length > 0 && (
-            <View style={globalStyles.flexRowAlCenter}>
+            <View
+              style={[
+                globalStyles.flexRowAlCenter,
+                displayErrorTop ? displayErrorTop : globalStyles.mT8,
+              ]}
+            >
               {needErrorIcon && (
                 <Icon
                   type={'antdesign'}
@@ -307,16 +387,14 @@ export const AnimatedTextInput = forwardRef(
                   style={[
                     { color: colors['lightTheme'].red },
                     globalStyles.mR4,
-                    globalStyles.mT3,
                   ]}
                 />
               )}
               <Text
                 style={[
                   globalStyles.ttHovesRegular12,
-                  displayErrorTop ? displayErrorTop : globalStyles.mT8,
                   globalStyles.textAlignCenter,
-                  { color: colors['lightTheme'].red },
+                  { color: colors['lightTheme'].danger },
                   errorTextStyle,
                 ]}
               >
@@ -324,6 +402,7 @@ export const AnimatedTextInput = forwardRef(
               </Text>
             </View>
           )}
+
           <Pressable onPress={onFocus} style={globalStyles.posAbsolute}>
             <Animated.Text
               style={[
@@ -333,16 +412,16 @@ export const AnimatedTextInput = forwardRef(
                   left: isLeftIcon && !textRef?.current?.isFocused() ? 40 : 12,
                   color:
                     errors.length > 0
-                      ? colors['lightTheme'].darkRed
+                      ? colors['lightTheme'].danger
                       : labeltextColor || colors['lightTheme'].textPrimary,
                 },
               ]}
-              onLayout={(event) => {
+              onLayout={(event) =>
                 setHeights({
                   labelHeight: event.nativeEvent.layout.height,
                   ...heights,
-                });
-              }}
+                })
+              }
             >
               {` ${label} `}
             </Animated.Text>
@@ -378,6 +457,22 @@ export const AnimatedTextInput = forwardRef(
               </View>
             </InputAccessoryView>
           )}
+
+        <CountryListModal
+          ref={countryListModalRef}
+          handleClose={() => countryListModalRef?.current?.dismiss()}
+          onCountrySelectPress={(item: CountryObject) => {
+            setSelectedCountry?.(item);
+            i18nService.setCurrentCountryCode(item.code);
+            countryListModalRef?.current?.dismiss();
+
+            if (text) {
+              onChangeText?.('');
+              checkTheValue('');
+            }
+          }}
+          currentCountry={selectedCountry}
+        />
       </>
     );
   }

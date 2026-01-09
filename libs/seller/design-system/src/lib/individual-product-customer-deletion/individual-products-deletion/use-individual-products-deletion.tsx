@@ -21,7 +21,7 @@ import React, { useState, useEffect } from 'react';
 import { ProductTitleWithImage } from '../../product-title-with-image/product-title-with-image';
 import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
-import { triggerToastMessage } from '@zonofi/seller-design-system';
+import { triggerToastMessage } from '../../trigger-toast-msg/triggr-toast-msg';
 
 interface useIndividualProductsDeletionProps {
   type: DeleteStatusEnum;
@@ -111,35 +111,36 @@ export const useIndividualProductsDeletionProps = ({
       setProductsData([]);
     }
   };
-  useEffect(() => {
-    if (deleteProductResponse?.isSuccess) {
+
+  const onDeleteProducts = async () => {
+    const paramsPayload = {
+      type: 'SELECTIVEPRODUCTS',
+      sellerWorkspaceId: workspaceId,
+    };
+
+    try {
+      await deleteProducts({
+        body: {
+          productVariantIds:
+            selectedProductVariants.map((item) =>
+              (item?.id ?? '')?.toString()
+            ) ?? [],
+        },
+        params: paramsPayload,
+      }).unwrap();
       triggerToastMessage({
-        message: `${selectedProductVariants?.length} Products deleted scuccessfully`,
+        message: `${selectedProductVariants?.length} Products deleted successfully`,
         type: 'success',
       });
+
       setSelectedProductVariants([]);
-    } else if (deleteProductResponse?.isError) {
+      dispatch(updateSearchKey(''));
+    } catch (error) {
       triggerToastMessage({
         message: `Products deletion failed`,
         type: 'error',
       });
     }
-  }, [deleteProductResponse]);
-
-  const onDeleteProducts = () => {
-    const paramsPayload = {
-      type: 'SELECTIVEPRODUCTS',
-      sellerWorkspaceId: workspaceId,
-    };
-    deleteProducts({
-      body: {
-        productVariantIds:
-          selectedProductVariants.map((item) => (item?.id ?? '')?.toString()) ??
-          [],
-      },
-      params: paramsPayload,
-    });
-    dispatch(updateSearchKey(''));
   };
 
   const productDeleteConfig: Record<any, ColumnConfig> = {
@@ -324,17 +325,7 @@ export const useIndividualProductsDeletionProps = ({
         : [];
       selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
       selectedSchemes = !_.isUndefined(findSchemes) ? findSchemes[1] : [];
-      selectedFilters
-        ?.filter(
-          (x) =>
-            x[0] !== 'Divisions' &&
-            'Status ' &&
-            'Category' &&
-            'CFA Inventory' &&
-            'Stock Level' &&
-            'CFAs'
-        )
-        ?.map((x) => (temp = [...temp, ...x[1]]));
+
       const collections = selectedCollections
         ?.filter((x) => x.selected)
         ?.map((x) => x.id);

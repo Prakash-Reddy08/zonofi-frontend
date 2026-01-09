@@ -87,7 +87,8 @@ import InfoIcon from './svgs/info_icon.svg';
 import DeleteIcon from './svgs/delete_icon.svg';
 import OppsIcon from './svgs/opps_icon.svg';
 import ZotokNewLogo from './svgs/ZoTok_Logo.svg';
-import DefaultProduct from './svgs/default-product.svg';
+// import DefaultProduct from './svgs/default-product.svg';
+import DefaultProduct from './svgs/default-product-1.svg';
 import XCircle from './svgs/x-circle.svg';
 import { ReactComponent as XCircleComponent } from './svgs/x-circle.svg';
 import SearchBlack from './svgs/search-black.svg';
@@ -148,6 +149,41 @@ import CarouselViewIcon from './svgs/carousel-view.svg';
 import BackIcon from './svgs/back-icon.svg';
 import CloseIcon from './svgs/close-icon.svg';
 import ForwardIcon from './svgs/forward-icon.svg';
+import ProductIcon from './svgs/product-img.svg';
+import SkuTag from './svgs/sku-tag.svg';
+import PriceTag from './svgs/price-tag.svg';
+import linkIcon from './svgs/share-link.svg';
+import CanvasShape from './svgs/canvas-shape.svg';
+import CanvasShapeActive from './svgs/canvas-shape-active.svg';
+import CopyIconGray from './svgs/copy.svg';
+import BankIcon from './svgs/bank-icon.svg';
+import InvoicePartiallyPaid from './svgs/invoice-partially-paid.svg';
+import InvoicePaid from './svgs/invoice-paid.svg';
+import CatalogueIcon from './svgs/catalogue-icon.svg';
+import InvoiceIconOutline from './svgs/invoice-outline.svg';
+import LedgerOutline from './svgs/ledger-outline.svg';
+import PhoneIcon from './svgs/phone-icon.svg';
+import PhoneOutlineBlack from './svgs/phone-outline-black.svg';
+import EnvelopIcon from './svgs/envelope-icon.svg';
+import EnvelopOutlineBlack from './svgs/envelope-outline-black.svg';
+import LedgerOutlineBlack from './svgs/ledger-outline-black.svg';
+import InvoiceIconOutlineBlack from './svgs/invoice-outline-black.svg';
+import CatalogueOutlineBlack from './svgs/catalogue-outline-black.svg';
+import PaymentConfirmed from './svgs/payment-confirm.svg';
+import Payment from './svgs/payment.svg';
+import PaymentOutlineBlack from './svgs/payment-outline-black.svg';
+import PaymentEmptyState from './pngs/payments-empty-state.png';
+import InvoiceEmptyState from './pngs/invoice-empty-state.png';
+import EyeIcon from './svgs/eye-icon.svg';
+import CalenderIconNew from './svgs/calender-icon.svg';
+import CalenderIconWithNew from './svgs/calendar-white.svg';
+import FiltersIcon from './svgs/filters-icon.svg';
+import EmptyLedger from './pngs/empty-ledger.png';
+import SquareCheckboxUnchecked from './svgs/square-checkbox-unchecked.svg';
+import SquareCheckboxBlack from './svgs/square-checkbox-black.svg';
+import SquareCheckboxDisabled from './svgs/square-checkbox-disabled.svg';
+import AddIconBlue from './svgs/add-icon-blue.svg';
+import MinuxIconBlue from './svgs/minus-icon-blue.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -284,6 +320,40 @@ export const SVGS = {
   CloseIcon,
   BackIcon,
   ForwardIcon,
+  ProductIcon,
+  SkuTag,
+  PriceTag,
+  linkIcon,
+  CanvasShape,
+  CanvasShapeActive,
+  CopyIconGray,
+  BankIcon,
+  InvoicePartiallyPaid,
+  InvoicePaid,
+  CatalogueIcon,
+  InvoiceIconOutline,
+  LedgerOutline,
+  PhoneIcon,
+  EnvelopIcon,
+  PaymentConfirmed,
+  Payment,
+  LedgerOutlineBlack,
+  InvoiceIconOutlineBlack,
+  CatalogueOutlineBlack,
+  PhoneOutlineBlack,
+  EnvelopOutlineBlack,
+  PaymentOutlineBlack,
+  PaymentEmptyState,
+  InvoiceEmptyState,
+  EyeIcon,
+  CalenderIconNew,
+  FiltersIcon,
+  CalenderIconWithNew,
+  SquareCheckboxBlack,
+  SquareCheckboxDisabled,
+  SquareCheckboxUnchecked,
+  AddIconBlue,
+  MinuxIconBlue,
 };
 
 export const PNGS = {
@@ -303,4 +373,5 @@ export const PNGS = {
   TruptiFeedinggheraGrey,
   TruptiFeedinggheraPurple,
   TruptiFeedinggheraRed,
+  EmptyLedger,
 };

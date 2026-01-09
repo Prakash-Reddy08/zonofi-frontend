@@ -2,16 +2,25 @@ import {
   PoOrderDetailsResponse,
   ProductCardVariant,
   dispatch,
+  getExtraDetails,
+  getOrderPricelist,
+  removeOrderPricelist,
   updateExtraDetails,
+  updateProductLineItems,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../layout';
 import { useState } from 'react';
 import {
+  FIELD_OPS_ROUTES,
+  NetworkStatus,
   OrderDetailsScreenContent,
   TouchableOpacity,
 } from '@zonofi/seller-hub';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ReactComponent as EmptyProduct } from '@zonofi/svg-icons/empty-product.svg';
 import { ReactComponent as OtherDetailsIcon } from '@zonofi/svg-icons/reports.svg';
+import './daybook-screen-order-details.scss';
 
 interface Tabs {
   title: string;
@@ -19,8 +28,15 @@ interface Tabs {
 }
 
 export const DaybookOrderDetailsScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const orderNumId = searchParams.get('orderId');
+
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
+  const selectedPricelist = useAppSelector(getOrderPricelist);
+
+  const customerDetails = useAppSelector(getExtraDetails);
 
   const onAddComponentPress = () => {
     dispatch(
@@ -30,9 +46,10 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
         customerId: orderData?.customerId ?? '',
         variantType: ProductCardVariant.ORDER_ADD,
         poFileId: orderData?.pofileId,
+        priceListId: selectedPricelist?.pricelistId,
       })
     );
-    // navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
+    navigate(`${FIELD_OPS_ROUTES.ADD_PRODUCT}/${orderNumId}`);
   };
 
   const RightAddComponent = () => (
@@ -93,25 +110,42 @@ export const DaybookOrderDetailsScreen: React.FC = () => {
   );
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Order Details',
-        ...(orderData?.orderState === 'Approved' ||
-        orderData?.orderState === 'Billed'
-          ? {}
-          : {
-              rightIcons: [
-                { icon: <RightAddComponent />, allowCustomStyle: true },
-              ],
-            }),
-      }}
-      tabs={renderTabs(tabs)}
-      disableScroll={true}
-    >
-      <OrderDetailsScreenContent
-        selectedTab={selectedTab}
-        setOrderData={setOrderData}
-      />
-    </ScreenWrapper>
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Order Details',
+          subtitle: customerDetails?.customerName,
+          leftIcon: {
+            onPress: () => {
+              dispatch(updateProductLineItems([]));
+              dispatch(removeOrderPricelist());
+              navigate(-1);
+            },
+          },
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+            ...(orderData?.orderState === 'Approved' ||
+            orderData?.orderState === 'Billed'
+              ? []
+              : [
+                  {
+                    icon: <RightAddComponent />,
+                    allowCustomStyle: true,
+                  },
+                ]),
+          ],
+        }}
+        tabs={renderTabs(tabs)}
+        disableScroll={true}
+      >
+        <OrderDetailsScreenContent
+          selectedTab={selectedTab}
+          setOrderData={setOrderData}
+        />
+      </ScreenWrapper>
+    </>
   );
 };

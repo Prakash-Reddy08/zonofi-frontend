@@ -7,12 +7,18 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { BrowserRouter } from 'react-router-dom';
 import {
   LoadingScreen,
+  TripModalGroup,
+  NetworkContextProvider,
   NotificationToastProvider,
+  Toast,
   useInstaller,
+  tripModalGroupRef,
 } from '@zonofi/seller-hub';
+import '@zonofi/seller-hub/offline-tasks/register-tasks';
 
 import { useEffect, useState } from 'react';
 import { i18nService } from '@zonofi/i18n';
+import { ErrorBoundary } from './error-boundry';
 
 export function App() {
   useInstaller();
@@ -33,9 +39,16 @@ export function App() {
       <PersistGate loading={<LoadingScreen />} persistor={persistor}>
         <BrowserRouter>
           <div className="app-container">
-            <NotificationToastProvider>
-              <AppNavigator />
-            </NotificationToastProvider>
+            <NetworkContextProvider>
+              <NotificationToastProvider>
+                <ErrorBoundary>
+                  <Toast />
+                  {/*<VersionUpdateListener />*/}
+                  <AppNavigator />
+                  <TripModalGroup ref={tripModalGroupRef} />
+                </ErrorBoundary>
+              </NotificationToastProvider>
+            </NetworkContextProvider>
           </div>
         </BrowserRouter>
       </PersistGate>

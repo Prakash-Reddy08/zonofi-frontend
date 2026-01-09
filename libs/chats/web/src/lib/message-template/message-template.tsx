@@ -21,15 +21,17 @@ import {
 import { Button } from '@mui/material';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
-  ChannelTypeEnum,
   dispatch,
   getChatActionDrawer,
+  getCurrentChannel,
+  GroupSubTypeEnum,
   updateChatActionDrawer,
+  updateSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ApplyTagPopover } from './apply-tag-popover';
+import { ApplyTagPopover } from './apply-tag/apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
@@ -39,7 +41,10 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import { TemplateComponents } from './template-components';
+import { useLocation } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { InternalNoteLabel } from './internal-note-label';
+import { ZoButton } from '@zonofi/zo-components';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -54,6 +59,8 @@ const MessageTemplateView = forwardRef(
     const {
       chat: { message: msgTheme },
     } = theme;
+
+    const currentChannel = useAppSelector(getCurrentChannel);
 
     const {
       variant,
@@ -85,47 +92,20 @@ const MessageTemplateView = forwardRef(
       customerId,
       isInternalNote,
       chnType,
+      locationData,
+      contactData,
     } = useGetMessageData(envelope);
 
-    console.log('msgType + text', msgType, text, envelope);
-
-    // Extract location data for location messages
-    const message = envelope?.message as any;
-    const locationData = message?.location
-      ? {
-          thumbnail: message.location.thumbnail,
-          latitude: message.location.latitude,
-          longitude: message.location.longitude,
-        }
-      : undefined;
-
-    // Extract contact data for contact messages
-    const contactData = message?.contact
-      ? {
-          displayName: message.contact.displayName,
-          vcard: message.contact.vcard,
-          phoneNumber: parsePhoneFromVCard(message.contact.vcard),
-        }
-      : undefined;
-
-    console.log('Contact message check:', {
-      msgType,
-      msgTypeString: String(msgType),
-      isContact:
-        String(msgType) === 'contacts' || String(msgType) === 'contact',
-      contactData,
-      hasContact: !!message?.contact,
-    });
-
-    const renderedComponents = useRenderTemplateUi(
+    const renderedComponents = useRenderTemplateUi({
+      messageId: msgId,
       template,
       bannerData,
-      TemplateComponents(variant),
+      templateUI: TemplateComponents(variant, userName),
       msgType,
       generateFileUrlPayload,
       locationData,
-      contactData
-    );
+      contactData,
+    });
 
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
@@ -162,6 +142,8 @@ const MessageTemplateView = forwardRef(
     const isPaymentTag = isPaymentSubTag(subTagValue || '');
     const isSupportTag = isSupportSubTag(subTagValue || '');
     const displayText = startCase(camelCase(tagValue || ''));
+    const pathName = useLocation().pathname;
+    const isGroupThread = pathName === ALL_ROUTES.THREAD_GROUPS_ROUTE.path;
     const tagActions = useGetTagActions({
       channelId: channelId || '',
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
@@ -169,10 +151,56 @@ const MessageTemplateView = forwardRef(
         createOrder: () => {
           dispatch(
             updateChatActionDrawer({
-              open: true,
+              open: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? true
+                  : false
+                : true,
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
               type: ChatActionType.CREATE_ORDER,
-              customerId,
+              customerId: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : ''
+                : customerId,
+              generateFileUrlPayload: generateFileUrlPayload?.('image'),
               orderText: text,
+            })
+          );
+          if (currentChannel?.channelSubType === GroupSubTypeEnum.CUST) {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: currentChannel?.customerId || '',
+                name: currentChannel?.customerName || '',
+              })
+            );
+          }
+          console.log('Create Order clicked from tag actions');
+        },
+        dispatch: () => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.CREATE_DISPATCH_NOTES,
+              customerId:
+                currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                currentChannel?.customerId
+                  ? currentChannel?.customerId
+                  : customerId,
+              generateFileUrlPayload: generateFileUrlPayload?.('image'),
+              openCustomerSelectionDrawer: isGroupThread
+                ? currentChannel?.channelSubType === GroupSubTypeEnum.CUST &&
+                  currentChannel?.customerId
+                  ? false
+                  : true
+                : false,
             })
           );
         },
@@ -181,19 +209,32 @@ const MessageTemplateView = forwardRef(
 
     const whatsappPhoneNo = envelope?.message?.waConfig?.whatsappPhoneNo;
 
+    if (isGroupThread && isInternalNote) {
+      return null;
+    }
+
     return (
       <div
         ref={ref}
         className={`message-template ${variant} ${msgType} ${
           connectedThread ? 'have-reply' : ''
-        }`}
+        }  `}
         style={{
+          ...(messageTag?.sub_tag !== 'null' &&
+          messageTag?.sub_tag &&
+          !isSupportTag
+            ? {
+                border: '1px solid #132C45',
+                padding: 0,
+                borderRadius: '6px 6px 6px 6px',
+              }
+            : {}),
           ...(customStyles || {}),
           background: isInternalNote
             ? msgTheme.background.internalNote
             : failedToSend
-            ? msgTheme.background.failure
-            : msgTheme.background[variant],
+              ? msgTheme.background.failure
+              : msgTheme.background[variant],
         }}
       >
         {variant === 'receiver' && (
@@ -256,39 +297,39 @@ const MessageTemplateView = forwardRef(
                   }}
                 />
               )}
-            {messageTag?.tag && (
-              <div className="message-tags primary-font-semibold">
-                {tagValue && (
-                  <ApplyTagPopover
-                    envelope={envelope}
-                    selectedTag={selectedTag}
-                    setSelectedTag={setSelectedTag}
-                    trigger={
-                      <div
-                        style={{
-                          backgroundColor: getMessageTagColor(tagValue),
-                          color: 'white',
-                          padding: '2px 4px',
-                          gap: 2,
-                          borderRadius: 4,
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                        className="comms-font-size-mini thread-tag"
-                      >
-                        <img
-                          src={SHARED_SVGS.TagWhiteIcon}
-                          style={{ width: 10, height: 10 }}
-                          alt=""
-                        />
-                        <span>{displayText}</span>
-                      </div>
-                    }
-                  />
-                )}
-                {subTagValue && <MessageTag tagKey={subTagValue} />}
-              </div>
-            )}
+            <div className="message-tags primary-font-semibold">
+              <ApplyTagPopover
+                envelope={envelope}
+                selectedTag={selectedTag}
+                setSelectedTag={setSelectedTag}
+                trigger={
+                  <div
+                    style={{
+                      backgroundColor: getMessageTagColor(subTagValue ?? ''),
+                      color: 'white',
+                      padding: '2px 4px',
+                      gap: 2,
+                      borderRadius: 4,
+                      marginLeft: 4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                    }}
+                    className="comms-font-size-mini thread-tag"
+                  >
+                    <img
+                      src={SHARED_SVGS.TagWhiteIcon}
+                      style={{ width: 10, height: 10 }}
+                      alt=""
+                    />
+                    <span>
+                      {displayText === '' ? 'Add Tag' : `${subTagValue}`}
+                    </span>
+                  </div>
+                }
+              />
+              {/* {subTagValue && <MessageTag tagKey={subTagValue} />} */}
+            </div>
           </div>
         )}
         {isForwarded && (
@@ -389,19 +430,24 @@ const MessageTemplateView = forwardRef(
           messageTag?.sub_tag !== 'null' &&
           messageTag?.sub_tag &&
           !isSupportTag && (
-            <span style={{ display: 'flex', padding: 6, alignItems: 'center' }}>
+            <span className="message-template-tag-action">
               {tagActions.quick.map(({ icon, title, onPress }) => (
                 <ActionButtonOnMessage
                   icon={
-                    <img
-                      src={
-                        (typeof (ChatSVGS as any)?.[icon] === 'string'
-                          ? (ChatSVGS as any)?.[icon]
-                          : '') || ''
-                      }
-                      style={{ width: 10, height: 10, marginRight: 4 }}
-                      alt=""
-                    />
+                    typeof (ChatSVGS as any)?.[icon] === 'string' ? (
+                      <img
+                        src={(ChatSVGS as any)?.[icon] || ''}
+                        style={{ width: 10, height: 10, marginRight: 4 }}
+                        alt=""
+                      />
+                    ) : (
+                      <CustomSvg
+                        svg={(ChatSVGS as any)?.[icon]}
+                        height={14}
+                        width={14}
+                        colors={{ fill: '#FFF' }}
+                      />
+                    )
                   }
                   text={title}
                   onPress={onPress}
@@ -589,23 +635,35 @@ const ActionButtonOnMessage: React.FC<{
 }> = ({ text, onPress, icon }) => {
   const { theme } = React.useContext(ThemeContext);
   return (
-    <span
-      className="action-button-message"
+    <ZoButton
+      onClick={onPress}
+      className="action-button-message primary-font-semibold action-btn-media"
       style={{
         ...theme.fontConfig.regular,
-        fontSize: 10,
-        marginRight: 4,
         cursor: 'pointer',
-        color: '#000000',
-        border: '1px solid #D9D9D9',
+        color: '#FFFF',
+        border: '1px solid #32A7E8',
         padding: '4px 8px',
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
+        gap: '4px',
+        height: '24px',
+        boxSizing: 'border-box',
+        background: '#32a7e8',
+        whiteSpace: 'nowrap',
+        width: 'fit-content',
       }}
-      onClick={onPress}
-    >
-      {icon} {text}
-    </span>
+      label={text}
+      startIcon={icon}
+    />
+
+    // <span
+    //   className="action-button-message primary-font-semibold action-btn-media"
+
+    //   onClick={onPress}
+    // >
+    //   {} {text}
+    // </span>
   );
 };

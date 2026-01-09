@@ -8,7 +8,7 @@ import { SUPER_SVGS } from '../assets';
 import { useAddPrincipalUser } from './useAddPrincipalUser';
 import { Check } from 'lucide-react';
 import { ToastComponent } from '@zonofi/seller-design-system';
-import { getPhoneMaxLength } from '@zonofi/common';
+
 interface AddPrincipalUserModalProps {
   onClose: () => void;
   isOpen: {
@@ -298,31 +298,13 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             name="mobileNumber"
             title="Mobile Number"
             inputVariant="phone"
+            inputType="number"
             placeholder="Enter Mobile Number"
             value={formData.mobileNumber}
             onBlur={(val) => {
-              // handleInputChange('mobileNumber', val);
+              handleInputChange('mobileNumber', val);
             }}
             required={true}
-            inputFieldProps={{
-              required: true,
-              name: 'mobileNumber',
-              type: 'number',
-              value: formData.mobileNumber,
-              onChange: (e: { target: { value: string } }) => {
-                const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                if (value.length <= 15) {
-                  // Allow only up to 10 digits
-                  handleInputChange('mobileNumber', value);
-                }
-              },
-              maxLength: getPhoneMaxLength(), // Ensure no more than 10 digits
-            }}
-            endAdornment={
-              <span className="phone-number primary-font-regular">
-                {formData.mobileNumber.length}/{getPhoneMaxLength()}
-              </span>
-            }
             error={!!errors.mobileNumber}
             showIcon
             helperText={

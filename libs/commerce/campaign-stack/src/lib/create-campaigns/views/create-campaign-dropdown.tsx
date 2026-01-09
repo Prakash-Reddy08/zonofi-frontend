@@ -9,7 +9,7 @@ import React, { useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 interface CreateCampaignDropdownProps {
   setOpenUploadDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
-  selectAndSearchClick: React.Dispatch<React.SetStateAction<boolean>>;
+  selectAndSearchClick?: React.Dispatch<React.SetStateAction<boolean>>;
   type: 'Customer' | 'Product' | 'Team Member';
   isButton?: boolean;
 }
@@ -34,7 +34,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
         cursor: 'pointer',
       }}
       onClick={() => {
-        selectAndSearchClick(true);
+        selectAndSearchClick && selectAndSearchClick(true);
       }}
     >
       <img

@@ -38,6 +38,18 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
 
+      - name: Free disk space on runner
+        run: |
+          echo "Disk before cleanup:"
+          df -h
+
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+
+          echo "Disk after cleanup:"
+          df -h
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:
@@ -45,26 +57,10 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
           aws-region: ap-south-1
 
-      # - name: Map environment to correct value
-      #   id: map_environment
-      #   run: |
-      #     if [ "${{ github.event.inputs.env }}" == "dev" ]; then
-      #       echo "::set-output name=mapped::pharma.dev"
-      #     elif [ "${{ github.event.inputs.env }}" == "qa" ]; then
-      #       echo "::set-output name=mapped::pharma.qa"
-      #     elif [ "${{ github.event.inputs.env }}" == "uat" ]; then
-      #       echo "::set-output name=mapped::pharma.uat"
-      #     elif [ "${{ github.event.inputs.env }}" == "prod" ]; then
-      #       echo "::set-output name=mapped::pharma.prod"
-      #     else
-      #       echo "::set-output name=mapped::pharma.qa"
-      #     fi
-
-      # Note: Node.js 20+ is required for minimatch@10.0.1 (used by electron-builder)
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.18.0'
+          node-version: '24.8.0'
           cache: 'yarn'
 
       - name: Install node modules
@@ -94,6 +90,7 @@ jobs:
         if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'zono-digital'
         run: |
           yarn publish-seller-web-app-${{ github.event.inputs.pod  }}:qa
+
       - name: Publish Zono Digital PROD
         if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'zono-digital'
         run: |

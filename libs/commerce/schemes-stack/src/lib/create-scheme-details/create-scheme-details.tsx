@@ -688,11 +688,11 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                     : '',
                                 value:
                                   createSchemeData?.schemeType == 'freeProduct'
-                                    ? createSchemeData?.slabs?.freeProduct[
+                                    ? (createSchemeData?.slabs?.freeProduct[
                                         index
-                                      ] ?? ''
-                                    : createSchemeData?.slabs
-                                        ?.discountPercentage[index] ?? '',
+                                      ] ?? '')
+                                    : (createSchemeData?.slabs
+                                        ?.discountPercentage[index] ?? ''),
                                 onChange: (e) => {
                                   if (
                                     createSchemeData?.schemeType ==
