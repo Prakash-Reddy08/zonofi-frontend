@@ -1,5 +1,4 @@
 import './replace-product-screen-content.scss';
-import { ReplaceProductCard } from './replace-product-card';
 import { ProductList, useProductByCustomerList } from '../../../product';
 import {
   CategoryTreeItem,
