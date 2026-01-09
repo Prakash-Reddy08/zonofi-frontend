@@ -18,6 +18,7 @@ import {
 } from '@zonofi/shared';
 import { CampaignFunnel } from './campaign-funnel';
 import { getFileNameFromUrl, titleTruncate } from '@zonofi/common';
+import { useSearchParams } from 'react-router-dom';
 
 interface AnalyticsProps {
   data: {
@@ -68,6 +69,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({
 }) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
+  const [searchParams] = useSearchParams();
+  const journeyId = searchParams.get('journeyId');
   const ProgressBar: React.FC<{ percentage: string; bgColor: string }> = ({
     percentage,
     bgColor,
@@ -242,7 +245,10 @@ export const Analytics: React.FC<AnalyticsProps> = ({
 
   return (
     <div className="campaign-analytics-card-wrapper">
-      <div className="campaign-analytics-card">
+      <div
+        className="campaign-analytics-card"
+        style={{ ...(journeyId ? { flex: 1, marginRight: 0 } : {}) }}
+      >
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
           <div className="campaign-analytics-card-header-customers-count">
@@ -292,47 +298,50 @@ export const Analytics: React.FC<AnalyticsProps> = ({
           isDataLoading={data?.isLoading}
         />
       </div>
-      <div
-        className="analytics-mobile-preview"
-        style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
-      >
-        <div className="analytics-mobile-preview-header">
-          <div className="analytics-mobile-preview-header-title primary-font-semibold">
-            Template Preview
-          </div>
-          <div
-            className="analytics-mobile-preview-header-chip primary-font-regular"
-            style={{
-              backgroundColor: campaignData.productView
+
+      {!journeyId && (
+        <div
+          className="analytics-mobile-preview"
+          style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
+        >
+          <div className="analytics-mobile-preview-header">
+            <div className="analytics-mobile-preview-header-title primary-font-semibold">
+              Template Preview
+            </div>
+            <div
+              className="analytics-mobile-preview-header-chip primary-font-regular"
+              style={{
+                backgroundColor: campaignData.productView
+                  ? campaignData.productView === 'LIST'
+                    ? '#8C3CFF'
+                    : campaignData.productView === 'CUSTOM'
+                      ? '#d9d9d9'
+                      : '#D99100'
+                  : '-',
+                color: campaignData.productView
+                  ? campaignData.productView === 'LIST'
+                    ? '#fff'
+                    : campaignData.productView === 'CUSTOM'
+                      ? '#000'
+                      : '#fff'
+                  : '#fff',
+              }}
+            >
+              {campaignData.productView
                 ? campaignData.productView === 'LIST'
-                  ? '#8C3CFF'
+                  ? 'One Frame'
                   : campaignData.productView === 'CUSTOM'
-                    ? '#d9d9d9'
-                    : '#D99100'
-                : '-',
-              color: campaignData.productView
-                ? campaignData.productView === 'LIST'
-                  ? '#fff'
-                  : campaignData.productView === 'CUSTOM'
-                    ? '#000'
-                    : '#fff'
-                : '#fff',
-            }}
-          >
-            {campaignData.productView
-              ? campaignData.productView === 'LIST'
-                ? 'One Frame'
-                : campaignData.productView === 'CUSTOM'
-                  ? 'Custom'
-                  : 'Carousel'
-              : '-'}
+                    ? 'Custom'
+                    : 'Carousel'
+                : '-'}
+            </div>
           </div>
+          <MobilePreview
+            campaignData={campaignData}
+            productsData={productsData}
+          />
         </div>
-        <MobilePreview
-          campaignData={campaignData}
-          productsData={productsData}
-        />
-      </div>
+      )}
     </div>
   );
 };
@@ -357,7 +366,6 @@ const MobilePreview = ({
       }[];
     }
   ) => {
-    console.log('CHECK484', campaignData);
     const product = item.productVariants?.[0];
     return (
       <div
