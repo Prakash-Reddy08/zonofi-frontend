@@ -1,5 +1,5 @@
 import React from 'react';
-import { BottomModal } from '../../components';
+import { BottomModal } from '../../../components';
 import { ReplaceProductScreenContent } from './replace-product-screen-content';
 
 export const ReplaceProductDrawer: React.FC<{
@@ -8,7 +8,6 @@ export const ReplaceProductDrawer: React.FC<{
 }> = ({ open, onClose }) => {
   return (
     <BottomModal
-      children={<ReplaceProductScreenContent onClose={onClose} />}
       onLeftAction={() => {
         onClose();
       }}
@@ -20,6 +19,8 @@ export const ReplaceProductDrawer: React.FC<{
       modalContainerStyles={{
         height: '90vh',
       }}
-    />
+    >
+      {open && <ReplaceProductScreenContent onClose={onClose} />}
+    </BottomModal>
   );
 };

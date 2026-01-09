@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BottomModal } from '../../components';
+import { BottomModal } from '../../../components';
 import {
   getWorkspaceId,
   Pricing,
@@ -11,20 +11,15 @@ import { SelectPriceListDrawerContent } from './select-price-list-drawer-content
 interface SelectPriceListDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelectPricelist: (
-    pricelistId: string | undefined,
-    pricelistName: string | undefined
-  ) => void;
-  selectedPricelistId: string | undefined;
-  selectedPricelistName: string | undefined;
+  onSelectPricelist: (pricelistId: string, pricelistName: string) => void;
+  selectedPriceList?: { pricelistId: string; pricelistName: string };
 }
 
 export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
   isOpen,
   onClose,
   onSelectPricelist,
-  selectedPricelistId,
-  selectedPricelistName,
+  selectedPriceList,
 }) => {
   const [priceList, setPriceList] = useState<Pricing[]>([]);
 
@@ -53,12 +48,12 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
     }
   }, [priceListApiResponse]);
 
-  const [selectedPricelist, setSelectedPricelist] = useState<{
+  const [currentPricelist, setCurrentPricelist] = useState<{
     pricelistId: string | undefined;
     pricelistName: string | undefined;
   }>({
-    pricelistId: selectedPricelistId,
-    pricelistName: selectedPricelistName,
+    pricelistId: selectedPriceList?.pricelistId,
+    pricelistName: selectedPriceList?.pricelistName,
   });
 
   return (
@@ -66,32 +61,28 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
       leftText="Close"
       isVisible={isOpen}
       onLeftAction={onClose}
-      children={
-        <SelectPriceListDrawerContent
-          selectedPricelist={selectedPricelist}
-          setSelectedPricelist={setSelectedPricelist}
-          priceList={priceList}
-        />
-      }
       title="Select Pricelist"
       showSearch={true}
-      modalContainerStyles={{
-        height: '55vh',
-      }}
       searchPlaceholder={'Search Pricelist'}
-      bottomButton={
-        selectedPricelist?.pricelistId !== undefined &&
-        selectedPricelist?.pricelistName !== undefined
-          ? 'Apply'
-          : undefined
+      bottomButton={'Apply'}
+      isDisabled={
+        currentPricelist?.pricelistId === undefined ||
+        currentPricelist?.pricelistName === undefined
       }
       onBottomAction={() => {
-        onSelectPricelist(
-          selectedPricelist?.pricelistId,
-          selectedPricelist?.pricelistName
-        );
+        if (currentPricelist?.pricelistId && currentPricelist?.pricelistName)
+          onSelectPricelist(
+            currentPricelist?.pricelistId,
+            currentPricelist?.pricelistName
+          );
         onClose?.();
       }}
-    />
+    >
+      <SelectPriceListDrawerContent
+        selectedPricelist={currentPricelist}
+        setSelectedPricelist={setCurrentPricelist}
+        priceList={priceList}
+      />
+    </BottomModal>
   );
 };

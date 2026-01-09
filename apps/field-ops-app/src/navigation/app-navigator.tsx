@@ -59,7 +59,6 @@ import { CustomerProfilePaymentDetailsScreen } from '../screens/customer-profile
 import { CustomerProfilePaymentScreen } from '../screens/customer-profile-transaction-screens/customer-profile-payment-screen';
 import { CustomerProfileDispatchNoteScreen } from '../screens/customer-profile-transaction-screens/customer-profile-dispatch-note-screen';
 import { SyncActivityScreen } from '../screens/sync-screen/sync-activity-screen';
-import { DaybookScreenReplaceProducts } from '../screens/field-ops-replace-product/field-ops-replace-product';
 
 const DAYBOOK_ROUTES = [
   FIELD_OPS_ROUTES.ORDERS_LIST,
@@ -243,7 +242,7 @@ export const AppNavigator: React.FC = () => {
               path={FIELD_OPS_ROUTES.ORDER_DETAILS}
               element={<DaybookOrderDetailsScreen />}
             >
-              <Route path=":orderId" element={<OrderDetailsScreenContent />} />
+              <Route path=":orderId" element={<DaybookOrderDetailsScreen />} />
             </Route>
 
             <Route
@@ -349,11 +348,6 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={FIELD_OPS_ROUTES.PREVIEW_LEDGER_PDF}
               element={<FieldOpsPreviewLedgerScreen />}
-            />
-
-            <Route
-              path={FIELD_OPS_ROUTES.ORDER_DETAILS_REPLACE_PRODUCT}
-              element={<DaybookScreenReplaceProducts />}
             />
 
             <Route

@@ -231,8 +231,10 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               listInputItemOptions: [
                 ListInputItemOptions.turnoverInvoiceStatus,
                 ListInputItemOptions.turnoverInvoiceValidationStatus,
+                ListInputItemOptions.turnoverInvoiceSeller,
+                ListInputItemOptions.turnoverInvoiceBuyer,
               ],
-              stringInputItemOptions: [],
+              showInvoiceDateFilter: true,
             }}
             columnsFilter={{
               columns: [],
@@ -278,7 +280,9 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                height: '200px',
+                width: '100%',
+                minHeight: '400px',
+                padding: '40px 16px',
               }}
             >
               <span>Loading invoices...</span>
@@ -289,7 +293,9 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                height: '200px',
+                width: '100%',
+                minHeight: '400px',
+                padding: '40px 16px',
               }}
             >
               <span>No invoices found</span>

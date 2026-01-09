@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   useProductByCustomerList,
   OrderProductActionType,
   ProductList,
   getTitleByVariant,
   FilterButton,
+  useCustomNavigate,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -19,7 +20,7 @@ import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const AddProductScreen: React.FC = () => {
-  const navigate = useNavigate();
+  const { navigate, onBack } = useCustomNavigate();
   const orderInfo = useAppSelector(getExtraDetails);
 
   const {
@@ -43,6 +44,10 @@ export const AddProductScreen: React.FC = () => {
     setSelectedSegment,
     isEndOfList,
   } = useProductByCustomerList();
+
+  useEffect(() => {
+    if (!orderInfo.customerId) onBack();
+  }, [orderInfo.customerId]);
 
   return (
     <ScreenWrapper

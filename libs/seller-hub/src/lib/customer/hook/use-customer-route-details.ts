@@ -17,7 +17,7 @@ import {
   useLazyGetGroupMembersQuery,
 } from '@zonofi/zono-money-store';
 import { FIELD_OPS_ROUTES } from '../../constants';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useLoadAllApiData } from '../../hooks';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 import { NotificationData, useNotificationToast } from '../../notification';
@@ -27,6 +27,8 @@ export const useCustomerRouteDetails = () => {
   const navigate = useNavigate();
   const { routeId } = useParams();
   const groupId = routeId;
+  const [searchParams] = useSearchParams();
+  const beatPlanId = searchParams.get('beatPlanId');
 
   const { fetchProfileLowPriority, fetchProfileHighPriority } =
     useCustomerProfileFetcher();
@@ -54,9 +56,11 @@ export const useCustomerRouteDetails = () => {
         pageNo: params.pageNo,
         pageSize: params.maxPageSize,
         groupId: groupId || '',
+        // isSendVisits: true,
+        // beatPlanId: beatPlanId || '',
       });
     },
-    [sellerWorkspaceId, groupId]
+    [sellerWorkspaceId, groupId, beatPlanId]
   );
 
   const memoizedRouteCustomerList = useMemo(
@@ -147,6 +151,18 @@ export const useCustomerRouteDetails = () => {
     [fieldOpsCustomer]
   );
 
+  const customerCountMismatching = useMemo(() => {
+    if (
+      getRouteCustomerListResponse &&
+      fieldOpsCustomer &&
+      fieldOpsCustomer?.length <
+        (getRouteCustomerListResponse?.data?.totalCount ?? 0)
+    ) {
+      return true;
+    }
+    return false;
+  }, [getRouteCustomerListResponse, fieldOpsCustomer]);
+
   const allCustomerProfilesSynced = useMemo(() => {
     if (fieldOpsCustomer && fieldOpsCustomer.length > 0) {
       return fieldOpsCustomer.every((customer) =>
@@ -183,14 +199,20 @@ export const useCustomerRouteDetails = () => {
   }, [completed, fieldOpsCustomer]);
 
   useEffect(() => {
-    if (!isPageLoading && completed && !allCustomerProfilesSynced) {
+    if (
+      !isPageLoading &&
+      completed &&
+      Object.keys(catalogDownloadStatusMap).length ===
+        fieldOpsCustomer?.length &&
+      (!allCustomerProfilesSynced || customerCountMismatching)
+    ) {
       let fieldOpsRouteCustomerListForProfileDownload =
         Object.entries(catalogDownloadStatusMap)
           .filter(([_, value]) => {
             return value.profile === false;
           })
           ?.map(([key, _]) => ({
-            id: key,
+            customerId: key,
           })) ?? [];
 
       if (fieldOpsRouteCustomerListForProfileDownload?.length === 0) {
@@ -200,18 +222,19 @@ export const useCustomerRouteDetails = () => {
       // LOW PRIORITY fetch queue
       const profileCalls = fieldOpsRouteCustomerListForProfileDownload.map(
         (customer) =>
-          fetchProfileLowPriority(customer.id)
+          fetchProfileLowPriority(customer.customerId)
             .then(() => {
               dispatch(
                 updateCustomerProfileDownloadStatus({
-                  customerId: customer.id,
+                  customerId: customer.customerId,
                   status: true,
                 })
               );
             })
             .catch((err) => {
               console.error(
-                'Error fetching customer profile (bulk sync): ' + customer.id,
+                'Error fetching customer profile (bulk sync): ' +
+                  customer.customerId,
                 err
               );
             })
@@ -226,7 +249,14 @@ export const useCustomerRouteDetails = () => {
             console.error('Error fetching one or more profiles: ', err);
           });
     }
-  }, [fieldOpsCustomer, allCustomerProfilesSynced, isPageLoading, completed]);
+  }, [
+    fieldOpsCustomer,
+    allCustomerProfilesSynced,
+    isPageLoading,
+    completed,
+    customerCountMismatching,
+    catalogDownloadStatusMap,
+  ]);
 
   return {
     fieldOpsCustomer,

@@ -1,6 +1,12 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
-import { InputText, SHARED_SVGS, ThemeContext, Tooltip } from '@zonofi/shared';
+import {
+  CustomSvg,
+  InputText,
+  SHARED_SVGS,
+  ThemeContext,
+  Tooltip,
+} from '@zonofi/shared';
 import {
   getCurrentChannel,
   getWorkspaceId,
@@ -12,6 +18,7 @@ import {
 import { COMMS_SVGS } from '../assets';
 import { Avatar } from '@zonofi/chats-web';
 import './header-drop-down.scss';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
 interface DropDownOptionProps {
   id: string;
@@ -26,8 +33,9 @@ const searchIcon = () => {
     <img
       alt="search-icon"
       src={SHARED_SVGS.searchIcon}
-      width={'26px'}
-      height={'26px'}
+      width={'24px'}
+      height={'24px'}
+      color="#454545"
       style={{ marginLeft: '6px' }}
     />
   );
@@ -39,7 +47,9 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
+  const [isUserIconHover, setIsUserIconHover] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [selectedMember, setSelectedMember] = useState<{
     firstMember: string;
     memberLength: number;
@@ -238,18 +248,42 @@ export const AssignTeamMemberDropDown: React.FC = () => {
   return (
     <div style={{ position: 'relative' }}>
       {viewportWidth ? (
-        <Tooltip title="Assign Member">
+        // <Tooltip title="Assign Member">
+        //   <div
+        //     className={`addhoverIcon ${showDropDown ? 'addhoverIcon--active' : ''}`}
+        //   >
+        //     <SHARED_SVGS.AddMember
+        //       style={{ height: 32, width: 32, cursor: 'pointer' }}
+        //       color="#808285"
+        //       onClick={() => {
+        //         setShowDropDown(!showDropDown);
+        //         setAssigne({ assign: 0, removed: 0 });
+        //         setSearchText('');
+        //       }}
+        //     />
+        //   </div>
+        // </Tooltip>
+        <Tooltip title="Assign Member" arrow>
           <div
-            className={`addhoverIcon ${showDropDown ? 'addhoverIcon--active' : ''}`}
+            className={`addhoverIcon ${
+              showDropDown ? 'addhoverIcon--active' : ''
+            }`}
+            onMouseEnter={() => setIsUserIconHover(true)}
+            onMouseLeave={() => setIsUserIconHover(false)}
+            onClick={() => {
+              setShowDropDown(!showDropDown);
+              setAssigne({ assign: 0, removed: 0 });
+              setSearchText('');
+            }}
+            style={{ cursor: 'pointer' }}
           >
-            <SHARED_SVGS.AddMember
-              style={{ height: 32, width: 32, cursor: 'pointer' }}
-              color="#808285"
-              onClick={() => {
-                setShowDropDown(!showDropDown);
-                setAssigne({ assign: 0, removed: 0 });
-                setSearchText('');
+            <CustomSvg
+              svg={SHARED_SVGS.UserCheckIcon}
+              colors={{
+                fill: showDropDown || isUserIconHover ? '#33A7E8' : '#454545',
               }}
+              width={26}
+              height={26}
             />
           </div>
         </Tooltip>
@@ -313,7 +347,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
           <InputText
             placeholder="Search Team Member"
             name={'search'}
-            borderColor="#DCDFE4"
+            borderColor={isSearchFocused ? '#32A7E8' : '#DCDFE4'}
             startAdornment={searchIcon()}
             value={searchText}
             textFeildStyleProps={{
@@ -323,6 +357,8 @@ export const AssignTeamMemberDropDown: React.FC = () => {
             onBlur={() => {}}
             inputFieldProps={{
               style: { padding: '0px 8px', height: '32px' },
+              onFocus: () => setIsSearchFocused(true),
+              onBlur: () => setIsSearchFocused(false),
               onChange: (e) => {
                 setSearchText(e.target.value);
                 searchTeamMember(e.target.value);
@@ -363,14 +399,19 @@ export const AssignTeamMemberDropDown: React.FC = () => {
                       }
                       width="12px"
                       height="12px"
-                      style={{ marginRight: '12px' }}
+                      style={{ marginRight: '8px' }}
                     />
-                    <Avatar id={item.id} size="mini" title={item.name} />
+                    {/* <Avatar id={item.id} size="mini" title={item.name} /> */}
+                    <ZoAvatar
+                      title={item.name}
+                      shape="round"
+                      variant={AvatarSizeVariants.MEDIUM}
+                    />
                     <div
                       style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        marginLeft: '4px',
+                        marginLeft: '8px',
                       }}
                     >
                       <span
@@ -378,6 +419,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
                           ...theme.fontConfig.regular,
                           fontSize: '14px',
                           color: '#414854',
+                          textTransform: 'capitalize',
                         }}
                       >
                         {item.name}

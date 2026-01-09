@@ -674,7 +674,6 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           }}
           filter={{
             listInputItemOptions: [ListInputItemOptions.schemeActiveStatus],
-            stringInputItemOptions: [],
           }}
           columnsFilter={{
             columns: [],

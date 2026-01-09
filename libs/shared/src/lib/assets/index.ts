@@ -22,6 +22,8 @@ import EyeSvg from './svgs/Union.svg';
 import blackEyeSvg from './svgs/blackEye.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import Notification from './svgs/Notification.svg?component';
+import NotificationNewIcon from './svgs/NotificationNewIcon.svg?component';
+import CartNewIcon from './svgs/CartNewIcon.svg?component';
 import DeactivateIcon from './svgs/deactivate.svg?component';
 import ExecuteIcon from './svgs/execute.svg?component';
 import PhotoIcon from './svgs/photo.svg';
@@ -107,6 +109,7 @@ import Payment from './svgs/payment.svg';
 import Message from './svgs/message.svg';
 import Minus from './svgs/minus.svg';
 import AddMember from './svgs/add-member.svg?component';
+import UserCheckIcon from './svgs/User_Check.svg?component';
 import Info from './svgs/info.svg';
 import InfoIconButton from './svgs/info.svg?component';
 import ListViewNew from './svgs/info.svg?component';
@@ -185,6 +188,7 @@ import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
 import FilterNew from './svgs/FilterNew.svg?component';
+import ZoaiIcon from './svgs/ZOAI_Icon.svg?component';
 import SearchNew from './svgs/search-new.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import AssignTeamMember from './svgs/assign-team-member.svg';
@@ -927,6 +931,8 @@ import EditBlackIcon from './svgs/editPencilIconBlack.svg';
 import CalendarNew from './pngs/calendar-new.png';
 import ParsingLoaderLottie from './lotties/parsing-loader.json';
 import KeyboardShortcut from './svgs/keyboard-shortcuts.svg';
+import KeyboardShortcutIcon from './svgs/Keyboard.svg?component';
+import InfoNewIcon from './svgs/InfoNewIcon.svg?component';
 import CopyGrey from './svgs/copy-grey.svg';
 import LibraryIcon from './svgs/library.svg';
 import LibraryImagePreview from './pngs/library-image.png';
@@ -1409,6 +1415,7 @@ export const SHARED_SVGS = {
   Payment,
   Minus,
   AddMember,
+  UserCheckIcon,
   Info,
   InfoIconButton: InfoIconButton,
   InputInfo,
@@ -1451,6 +1458,7 @@ export const SHARED_SVGS = {
   DiscountIcon,
   PlusIcon,
   FilterNew,
+  ZoaiIcon,
   NoSearchResults,
   AssignTeamMemberIcon: AssignTeamMember,
   AssignTeamMember_: AssignTeamMember_,
@@ -1493,6 +1501,8 @@ export const SHARED_SVGS = {
   DeactivateIcon,
   ExecuteIcon,
   Notification,
+  NotificationNewIcon,
+  CartNewIcon,
   MertricsIcon,
   KPIIcon,
   PinnedIcon,
@@ -1851,6 +1861,8 @@ export const SHARED_SVGS = {
   EditBlackIcon,
   profieIconSvg,
   KeyboardShortcut,
+  KeyboardShortcutIcon,
+  InfoNewIcon,
   CopyGrey,
   LibraryIcon,
   CampaignLogoBlackIcon,

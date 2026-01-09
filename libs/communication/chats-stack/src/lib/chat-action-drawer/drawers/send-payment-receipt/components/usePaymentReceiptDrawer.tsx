@@ -5,6 +5,7 @@ import {
   getAppliedFilters,
   getCurrentChannel,
   getSearchKey,
+  getSelectedCustomerDetails,
   getSelectedFilterIds,
   getSelectedFilterValues,
   getWorkspaceId,
@@ -50,8 +51,9 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   );
   const [sortDirection, setSortDirection] = useState('DESC');
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
 
-  const inviteId = currentChannel?.customerId;
+  const inviteId = selectedCustomerDetails?.id || currentChannel?.customerId;
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const getSelectedValues = (key) =>

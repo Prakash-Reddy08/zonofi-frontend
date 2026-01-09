@@ -249,71 +249,63 @@ export const useCustomerContactDrawer = ({
       toast.error('Failed to add as contact');
     }
   }, [addCustomerContactResponse]);
+  const handleSuccess = async () => {
+    if (hasProcessedResponse.current) return;
+    hasProcessedResponse.current = true;
+    const communicationPreferences = communicationTags
+      .filter((tag) => tag?.status)
+      .map((tag) => tag?.text);
 
-  useEffect(() => {
-    const handleSuccess = async () => {
-      if (hasProcessedResponse.current) return;
-      hasProcessedResponse.current = true;
-      const communicationPreferences = communicationTags
-        .filter((tag) => tag?.status)
-        .map((tag) => tag?.text);
-
-      const customerContact: CustomerContactDetailsProps = {
-        id: activeId ? activeId : uuidv4(),
-        displayName: inputFields[0]?.value ?? '',
-        profileName: inputFields[1]?.value ?? '',
-        mobile: inputFields[2]?.value ?? '',
-        email: inputFields[3]?.value ?? '',
-        communicationPreferences,
-        isPlatForm: false,
-        ...(open?.status === 'new' ? { new: true } : {}),
-      };
-      if (module !== 'comms') {
-        // For Customer drawer and Grow
-        if (open?.status !== 'new' && !isEmpty(customerContact?.displayName)) {
-          await dispatch(editCustomersContact(customerContact));
-          toast.success('Added Successfully');
-          onClose();
-        } else if (!isEmpty(customerContact?.displayName)) {
-          // update the new customer to rtk store
-
-          await dispatch(addCustomersContact(customerContact));
-
-          // directly calling onSave fn from useGrowCustomer-details-screen.ts
-          if (module === 'grow') {
-            await dispatch(triggerCustomerSave());
-          }
-
-          toast.success('Added Successfully');
-          onClose();
-        }
-      } else {
-        // For Comms
-        addCustomerContact({
-          body: {
-            mobile: customerContact?.mobile,
-            workspaceId: workspaceId,
-            ...(customerContact?.email
-              ? { email: customerContact?.email }
-              : {}),
-            displayName: customerContact?.displayName,
-            profileName: customerContact?.profileName,
-            communicationPreferences: communicationPreferences,
-            inviteId: customerSelection?.id,
-          },
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-        });
-      }
+    const customerContact: CustomerContactDetailsProps = {
+      id: activeId ? activeId : uuidv4(),
+      displayName: inputFields[0]?.value ?? '',
+      profileName: inputFields[1]?.value ?? '',
+      mobile: inputFields[2]?.value ?? '',
+      email: inputFields[3]?.value ?? '',
+      communicationPreferences,
+      isPlatForm: false,
+      ...(open?.status === 'new' ? { new: true } : {}),
     };
-    if (findCustomerContactResponse?.isSuccess) {
-      handleSuccess();
-    } else if (findCustomerContactResponse?.isError) {
-      hasProcessedResponse.current = false;
-      toast.error('Mobile number already exists.');
+    if (module !== 'comms') {
+      // For Customer drawer and Grow
+      if (open?.status !== 'new' && !isEmpty(customerContact?.displayName)) {
+        await dispatch(editCustomersContact(customerContact));
+        toast.success('Updated Successfully');
+        if (module === 'customerDetails') {
+          await dispatch(triggerCustomerSave());
+        }
+        onClose();
+      } else if (!isEmpty(customerContact?.displayName)) {
+        // update the new customer to rtk store
+        await dispatch(addCustomersContact(customerContact));
+
+        // directly calling onSave fn from useGrowCustomer-details-screen.ts
+        if (module === 'grow' || module === 'customerDetails') {
+          console.log('triggerCustomerSave');
+          await dispatch(triggerCustomerSave());
+        }
+
+        toast.success('Added Successfully');
+        onClose();
+      }
+    } else {
+      // For Comms
+      addCustomerContact({
+        body: {
+          mobile: customerContact?.mobile,
+          workspaceId: workspaceId,
+          ...(customerContact?.email ? { email: customerContact?.email } : {}),
+          displayName: customerContact?.displayName,
+          profileName: customerContact?.profileName,
+          communicationPreferences: communicationPreferences,
+          inviteId: customerSelection?.id,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
     }
-  }, [findCustomerContactResponse]);
+  };
 
   const validationRules: Record<
     string,
@@ -400,16 +392,22 @@ export const useCustomerContactDrawer = ({
     setInputFields((prev) => [...updatedFields]);
     // ❌ stop dispatch if validation fails
     if (hasError) return;
-    findCustomerContact({
-      params: {
-        phone: `${updatedFields[2]?.value ?? ''}`,
-        workspaceId: workspaceId,
-        sellerWorkspaceId: workspaceId,
-        ...(activeId && !activecustomerContactDetails?.new
-          ? { contactId: activeId }
-          : {}),
-      },
-    });
+    try {
+      await findCustomerContact({
+        params: {
+          phone: `${updatedFields[2]?.value ?? ''}`,
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
+          ...(activeId && !activecustomerContactDetails?.new
+            ? { contactId: activeId }
+            : {}),
+        },
+      }).unwrap();
+      handleSuccess();
+    } catch (error: any) {
+      hasProcessedResponse.current = false;
+      toast.error(error?.data?.message || 'Failed to add as contact');
+    }
   };
 
   return {

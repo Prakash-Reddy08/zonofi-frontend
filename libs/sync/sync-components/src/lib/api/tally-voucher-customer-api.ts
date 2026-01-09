@@ -1,15 +1,19 @@
 import {
-  getTallyVoucherCustomer,
   getTallyVoucherCustomerWithDateRange,
   getTallyVoucherCustomersWithAlterId,
 } from '../helpers/tally-voucher-customer-payload';
-import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
+import {
+  tallyCustomersGroupRequestPayload,
+  replaceSpecialCharsForNameTags,
+} from '../helpers/constants';
 import moment from 'moment';
 import {
   replaceXmlSpecialCharacters,
   addLedgerTags,
   sanitizeCompanyName,
+  getFiscalStartDateForDate,
 } from '../helpers/xml-helpers';
+
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
   hostname: string;
@@ -39,6 +43,9 @@ export const TallyVoucherCustomersAPI = async ({
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
   console.log('newFromDate', newFromDate);
 
+  const fiscalStartDate = getFiscalStartDateForDate(newFromDate);
+  console.log('fiscalStartDate', fiscalStartDate);
+
   try {
     //@ts-ignore
     voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
@@ -54,30 +61,61 @@ export const TallyVoucherCustomersAPI = async ({
     );
 
     groupNames = await extractGroupNames(voucherCustomerGroupsResponse);
-    console.log(
-      'Request Payload VoucherCustomers(Ledger): ',
-      getTallyVoucherCustomer(
-        newFromDate,
-        VOUCHERS_CUSTOMERS_ALTERID,
-        replacedCompanyName
-      )
-    );
 
-    //@ts-ignore
-    const response = await window.electron.getTallyVoucherCustomers({
-      hostname,
-      xmlReqData: getTallyVoucherCustomer(
-        newFromDate,
-        VOUCHERS_CUSTOMERS_ALTERID,
-        replacedCompanyName
-      ),
-      workspaceId: pref?.userData?.workspaceId,
-      companyGuid: replacedCompanyName,
-    });
+    let response = null;
+    if (
+      VOUCHERS_CUSTOMERS_ALTERID &&
+      VOUCHERS_CUSTOMERS_ALTERID !== undefined &&
+      VOUCHERS_CUSTOMERS_ALTERID > '0'
+    ) {
+      console.log(
+        'Request Payload VoucherCustomers(Ledger) with AlterId: ',
+        getTallyVoucherCustomersWithAlterId(
+          VOUCHERS_CUSTOMERS_ALTERID,
+          replacedCompanyName
+        )
+      );
+
+      //@ts-ignore
+      response = await window.electron.getTallyVoucherCustomers({
+        hostname,
+        xmlReqData: getTallyVoucherCustomersWithAlterId(
+          VOUCHERS_CUSTOMERS_ALTERID,
+          replacedCompanyName
+        ),
+        workspaceId: pref?.userData?.workspaceId,
+        companyGuid: replacedCompanyName,
+      });
+    } else {
+      console.log(
+        'Request Payload VoucherCustomers(Ledger) with DateRange: ',
+        getTallyVoucherCustomerWithDateRange(
+          fiscalStartDate,
+          newFromDate,
+          replacedCompanyName
+        )
+      );
+
+      //@ts-ignore
+      response = await window.electron.getTallyVoucherCustomers({
+        hostname,
+        xmlReqData: getTallyVoucherCustomerWithDateRange(
+          fiscalStartDate,
+          newFromDate,
+          replacedCompanyName
+        ),
+        workspaceId: pref?.userData?.workspaceId,
+        companyGuid: replacedCompanyName,
+      });
+    }
 
     if (response) {
       VoucherCustomersResponse = await replaceXmlSpecialCharacters(response);
-      VoucherCustomersResponse = addLedgerTags(VoucherCustomersResponse);
+      VoucherCustomersResponse = addLedgerTags(
+        VoucherCustomersResponse,
+        fiscalStartDate,
+        newFromDate
+      );
     }
 
     console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);

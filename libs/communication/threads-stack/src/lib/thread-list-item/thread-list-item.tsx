@@ -711,7 +711,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     if (channelType !== ChannelTypeEnum.GROUPTHREAD) {
       return (
         <div
-          className="thread-list-item-container"
+          className="thread-list-item-container leaveThread"
           style={{ backgroundColor: 'transparent' }}
         >
           <div className="thread-list-item">
@@ -862,17 +862,20 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
               }}
               className="pn-header__left__text comms-font-size-regular"
             >
-              {member?.name
-                ? `${member.name}${
-                    member.self
-                      ? loggedInUser === 'distributor'
-                        ? ' (You)'
-                        : userType === 'seller' && loggedInUser === 'principal'
+              <span className="membername">
+                {member?.name
+                  ? `${member.name}${
+                      member.self
+                        ? loggedInUser === 'distributor'
                           ? ' (You)'
-                          : ''
-                      : ''
-                  }`
-                : '-'}
+                          : userType === 'seller' &&
+                              loggedInUser === 'principal'
+                            ? ' (You)'
+                            : ''
+                        : ''
+                    }`
+                  : '-'}
+              </span>
               <MemberChip memberType={memberType} />
             </div>
             <div
@@ -1249,14 +1252,14 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         {bottomListItems?.map((item, index) => (
           <>
             {getListItem(item?.icon, item?.name, item?.action)}
-            {index !== 1 && <div className="hr-line" />}
+            {/* {index !== 1 && <div className="hr-line" />} */}
           </>
         ))}
       </div>
 
       {isAllowAddTeamMember && (
         <div
-          className="thread-list-item-container"
+          className="thread-list-item-container addMember"
           style={{
             ...globalStyles.pB10,
             ...(channelType === ChannelTypeEnum.GROUPTHREAD

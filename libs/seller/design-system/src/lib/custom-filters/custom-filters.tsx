@@ -62,10 +62,16 @@ export interface CustomListInputItems {
   secondaryOptions?: CustomFilterOption[];
 }
 
+export interface CustomTabContent {
+  tabId: string;
+  content: React.ReactNode;
+}
+
 interface CustomFiltersProps {
   listInputItems: CustomListInputItems[];
   textInputItems?: CustomTextInputItems[];
   tabs?: Tabs;
+  customTabContent?: CustomTabContent[];
 }
 
 interface SearchInputs {
@@ -88,6 +94,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   listInputItems,
   tabs,
   textInputItems,
+  customTabContent,
 }) => {
   const [highlight, setHighlight] = useState(false);
   const [open, setOpen] = useState(false);
@@ -349,6 +356,17 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
               <div
                 style={{ width: '100%', maxHeight: 252, overflow: 'scroll' }}
               >
+                {customTabContent?.map(
+                  (customContent) =>
+                    selectedTabIds?.includes(customContent.tabId) && (
+                      <div
+                        key={customContent.tabId}
+                        style={{ padding: '12px' }}
+                      >
+                        {customContent.content}
+                      </div>
+                    )
+                )}
                 {textInputItems?.map(
                   (item) =>
                     selectedTabIds?.includes(item?.key) && (

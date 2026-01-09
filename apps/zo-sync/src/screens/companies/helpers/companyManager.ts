@@ -21,6 +21,15 @@ export const processCompanies = async (
   activeCompanyGUID: string,
   pref: any
 ) => {
+  // Get closed companies from preferences
+  const closedCompanies = pref?.settings?.closedCompanies || [];
+  const closedCompaniesSet = new Set(
+    closedCompanies.map(
+      (closed: { guid: string; name: string }) =>
+        `${closed.name}-${closed.guid}`
+    )
+  );
+
   // Get all companies from Tally API response
   const tallyCompanies = new Set([
     ...fetchedCompanies.map((company) => `${company.name}-${company.guid}`),
@@ -30,8 +39,13 @@ export const processCompanies = async (
   ]);
 
   // Find companies that exist in preferences but not in Tally API
+  // Also filter out closed companies
   const disconnectedCompanies = existingCompanies
-    .filter((company) => !tallyCompanies.has(`${company.name}-${company.guid}`))
+    .filter(
+      (company) =>
+        !tallyCompanies.has(`${company.name}-${company.guid}`) &&
+        !closedCompaniesSet.has(`${company.name}-${company.guid}`)
+    )
     .map((company) => ({
       ...company,
       id: company.guid || `disconnected-${company.name}`,
@@ -114,17 +128,26 @@ export const processCompanies = async (
     }
   });
 
-  // Add disconnected companies
+  // Add disconnected companies (already filtered to exclude closed ones)
   disconnectedCompanies.forEach((company) => {
     if (company.guid) {
       const companyIdentifier = `${company.name}-${company.guid}`;
-      if (!companiesMap.has(companyIdentifier)) {
+      // Double check it's not in closed companies
+      if (
+        !companiesMap.has(companyIdentifier) &&
+        !closedCompaniesSet.has(companyIdentifier)
+      ) {
         companiesMap.set(companyIdentifier, company);
       }
     }
   });
 
-  return Array.from(companiesMap.values());
+  // Filter out any closed companies from the final result
+  const finalCompanies = Array.from(companiesMap.values()).filter(
+    (company) => !closedCompaniesSet.has(`${company.name}-${company.guid}`)
+  );
+
+  return finalCompanies;
 };
 
 export const parseTallyCompanies = (

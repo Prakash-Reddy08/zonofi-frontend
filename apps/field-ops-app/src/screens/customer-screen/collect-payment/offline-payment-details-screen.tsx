@@ -58,11 +58,13 @@ export const OfflinePaymentDetailsScreen: React.FC = () => {
             paymentDetails: paymentDetailsList,
             paymentMedia: paymentDetails?.media,
             paymentInvoice: paymentDetails?.selectedInvoices,
+            tempId: paymentDetails?.paymentTempId,
           };
           dispatch(updateEditPaymentDetails(paymentInfo));
           dispatch(
             updatePaymentCustomerInfo({
-              inviteId: paymentDetails?.data?.inviteId,
+              customerName: paymentDetails?.customerInfo?.customerName,
+              inviteId: paymentDetails?.customerInfo?.customerId,
             })
           );
           navigate(

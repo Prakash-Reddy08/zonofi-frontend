@@ -88,12 +88,6 @@ export const useProductByCustomerList = (props?: {
     debouncedFunction(searchKey);
   }, [searchKey]);
 
-  useEffect(() => {
-    return () => {
-      dispatch(updateProductLineItems([]));
-    };
-  }, []);
-
   const categoryTree = useMemo(() => {
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
       (category) => category?.categoryCode === '__root_category__'
@@ -305,7 +299,6 @@ export const useProductByCustomerList = (props?: {
             responseStatus: 'Success',
           })
         );
-        onBack();
       }
 
       if (lastActionRef.current === 'replaceProduct') {
@@ -319,7 +312,6 @@ export const useProductByCustomerList = (props?: {
         );
         onReplaceSuccess();
       }
-
       if (lastActionRef.current === 'addToCart') {
         dispatch(
           showToast({

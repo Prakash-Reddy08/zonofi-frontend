@@ -119,7 +119,11 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
         variant === ProductCardVariant.ORDER_REPLACE && 'replace-padding'
       }`}
     >
-      <span className="product-add-card-view-text font-medium">
+      <span
+        className={`product-add-card-view-text font-medium ${
+          variant === ProductCardVariant.ORDER_REPLACE && 'replace-text'
+        }`}
+      >
         {getActionLabelByVariant(variant)}
       </span>
     </TouchableOpacity>

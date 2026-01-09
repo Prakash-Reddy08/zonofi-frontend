@@ -154,7 +154,6 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
             customComponents={[<AddSchemeButton key="add-scheme" />]}
             filter={{
               listInputItemOptions: [],
-              stringInputItemOptions: [],
             }}
             columnsFilter={{
               columns: [],

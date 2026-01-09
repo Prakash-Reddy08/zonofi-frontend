@@ -18,6 +18,7 @@ import {
   ProductCardVariant,
   updateOrderStatus,
   useNotifyToBuyerMutation,
+  UOM,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -38,7 +39,7 @@ export const useOrderDetailsApi = ({
   orderId: string | number | undefined;
   setOpenReplaceProductDrawer?: (val: boolean) => void;
 }) => {
-  const { onBack, navigate } = useCustomNavigate();
+  const { onBack } = useCustomNavigate();
   const [lineActionType, setLineActionType] =
     useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
@@ -125,7 +126,8 @@ export const useOrderDetailsApi = ({
                 unitPrice: toMinorCurrency(item?.newPrice ?? 0),
               },
         ],
-        orderId: currentOrderId,
+        orderId: item.orderId ? item.orderId.toString() : currentOrderId,
+        poFileId: poDetailsData?.pofileId,
       },
     });
   };
@@ -324,6 +326,7 @@ export const useOrderDetailsApi = ({
 
   return {
     poDetailsData,
+    setPoDetailsData,
     handleUpdate,
     onRemovePress,
     onCancelOrder,
@@ -339,5 +342,6 @@ export const useOrderDetailsApi = ({
     isLoading: pODetailsApiResponse?.isLoading || false,
     onNotifyBuyer,
     notifyBuyerApiResponse,
+    triggerRefetch: PODetailsApiCall,
   };
 };

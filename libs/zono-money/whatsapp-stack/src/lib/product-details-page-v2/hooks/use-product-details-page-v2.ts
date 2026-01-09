@@ -22,6 +22,7 @@ export const useProductDetailsPageV2 = () => {
   const pvId = searchParams.get('pvId');
   const campaignId = searchParams.get('campaignId');
   const hideImages = searchParams.get('hImg') === 'true';
+  const hidePrice = searchParams?.get('hp') === 'true';
 
   const params = useParams();
   const { productId } = params;
@@ -66,20 +67,31 @@ export const useProductDetailsPageV2 = () => {
     return isNaN(Number(sourceOrderId));
   }, [sourceOrderId]);
 
-  // const deleteVariantFromCart = (
-  //   variant: ProductDetails,
-  //   workspaceId: string,
-  //   customerId: string
-  // ) => {
-  //   onDelete(
-  //     {
-  //       quantity: variant?.itemInCart?.quantity ?? 0,
-  //       productVariantId: variant?.productVariantId,
-  //     },
-  //     workspaceId,
-  //     customerId
-  //   );
-  // };
+  const deleteVariantFromCart = (variant: ProductDetailsV2) => {
+    onDelete(
+      {
+        sequence: '',
+        orderId: variant?.itemInCart?.orderId ?? 0,
+        skuCode: '',
+        title: '',
+        moq: 0,
+        quantity: variant?.itemInCart?.quantity ?? 0,
+        price: 0,
+        newPrice: 0,
+        total: 0,
+        newQty: 0,
+        productVariantId: variant?.productVariantId,
+        deleted: false,
+        isEdited: false,
+        promotionNames: [],
+        discountedPrice: 0,
+        discountedTotal: 0,
+        promotionIds: [],
+      },
+      workspaceId,
+      customerId
+    );
+  };
 
   const isLoading = useMemo(() => {
     return (
@@ -94,6 +106,9 @@ export const useProductDetailsPageV2 = () => {
   ]);
 
   const onAddToCart = () => {
+    const stagedVariants = productVariants?.filter(
+      (variant) => variant?.itemInCart?.staging || variant?.itemInCart?.inCart
+    );
     if (fromSource === 'order' && sourceOrderId) {
       let orderId = sourceOrderId;
       if (isPoFile) {
@@ -106,7 +121,7 @@ export const useProductDetailsPageV2 = () => {
         workspaceId,
         body: {
           customerId,
-          lines: productVariants?.map((variant) => {
+          lines: stagedVariants?.map((variant) => {
             return {
               quantity: variant?.itemInCart?.quantity || 1,
               productVariantId: variant?.productVariantId || 0,
@@ -123,7 +138,7 @@ export const useProductDetailsPageV2 = () => {
         source: 'whatsapp',
         campaignId: campaignId || '',
         ...(sourceOrderId ? { orderId: sourceOrderId } : {}),
-        lines: productVariants?.map((variant) => {
+        lines: stagedVariants?.map((variant) => {
           return {
             quantity: variant?.itemInCart?.quantity || 1,
             productVariantId: variant?.productVariantId || 0,
@@ -137,7 +152,12 @@ export const useProductDetailsPageV2 = () => {
   const onStagingTheVariant = (variantId: number) => {
     setProductVariants((prev) =>
       prev.map((variant) => {
-        if (variant?.productVariantId !== variantId) return variant;
+        if (
+          variant?.productVariantId !== variantId ||
+          variant?.itemInCart?.inCart
+        ) {
+          return variant;
+        }
 
         return {
           ...variant,
@@ -158,11 +178,11 @@ export const useProductDetailsPageV2 = () => {
         return {
           ...variant,
           itemInCart: {
+            ...variant?.itemInCart,
             quantity: Math.max(
               variant?.details?.moq,
               (variant?.itemInCart?.quantity || 0) + 1
             ),
-            staging: true,
           },
         };
       })
@@ -177,11 +197,11 @@ export const useProductDetailsPageV2 = () => {
         return {
           ...variant,
           itemInCart: {
+            ...variant?.itemInCart,
             quantity: Math.max(
               variant?.details?.moq,
               (variant?.itemInCart?.quantity || 0) - 1
             ),
-            staging: true,
           },
         };
       })
@@ -234,7 +254,16 @@ export const useProductDetailsPageV2 = () => {
             (l) => l.productVariantId === variant.productVariantId
           );
 
-          if (!match) return variant;
+          if (!match) {
+            return {
+              ...variant,
+              itemInCart: {
+                orderId: 0,
+                quantity: 0,
+                inCart: false,
+              },
+            };
+          }
 
           return {
             ...variant,
@@ -464,8 +493,10 @@ export const useProductDetailsPageV2 = () => {
   return {
     activeProductVariant,
     customerId,
+    deleteVariantFromCart,
     getProductDetailsResponse,
     hideImages,
+    hidePrice,
     isLoading,
     onAddToCart,
     onDecrementStagedVariant,

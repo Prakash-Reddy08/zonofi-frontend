@@ -3,18 +3,15 @@ import './order-line-card.scss';
 import {
   dispatch,
   ErrorVariants,
-  getCatalogConfig,
   getOrderStatus,
   LineDiscount,
   OrderDataLine,
   POLine,
   ProductCardVariant,
   showToast,
-  UOM,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
-  CatalogueView,
   OrderDiscountLevel,
   OrderProductUpdateType,
   OrderStatusEnum,
@@ -49,34 +46,21 @@ interface OrderLineCardProps {
     discountType: OrderDiscountLevel
   ) => void;
   onReplacePress?: (lineItem: POLine, type: ProductCardVariant) => void;
-  setIsUomDrawerOpen?: (val: boolean) => void;
-  selectedLine?: POLine;
-  setSelectedLineId?: (id: string) => void;
-  setSelectedLineUOM?: (line: POLine) => void;
-  selectedLineUOM?: Record<string, UOM[]>;
+  openUomModal?: (lineItem: POLine) => void;
 }
 
 export const OrderLineCard: React.FC<OrderLineCardProps> = ({
   lineItem,
   handleUpdate,
   onRemovePress,
+  showRemoveLine,
   onLineDiscountRemove,
-  showRemoveLine = true,
   onAddingLineDiscount,
   onReplacePress,
-  setIsUomDrawerOpen,
-  selectedLine,
-  setSelectedLineId,
-  setSelectedLineUOM,
-  selectedLineUOM,
+  openUomModal,
 }) => {
-  const catalogueConfig = useAppSelector(getCatalogConfig);
   const orderStatus = useAppSelector(getOrderStatus);
 
-  const showImageViaConfig = useMemo(
-    () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig]
-  );
   const productMOQ = useMemo(() => lineItem?.MOQ || 1, [lineItem]);
 
   const [editState, setEditState] = useState({ price: false, quantity: false });
@@ -186,9 +170,19 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
         Number(String(Math.ceil(Number(lineItem?.discountedUnitPrice))))
       ).toString();
 
+  const isMapped = useMemo(
+    () => !!lineItem?.productVariant.productVariantId,
+    []
+  );
+
+  const getDisplayQuantity = (quantity: number) => {
+    const displayQuantity = !isMapped ? 0 : quantity;
+    return displayQuantity;
+  };
+
   return (
     <div
-      key={lineItem.productVariantId}
+      key={lineItem.poFileLineId}
       className="order-details-product-line-card-container"
     >
       <div className="order-details-product-line-card">
@@ -197,18 +191,16 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
             <div className="order-details-product-info-header">
               <span
                 className={`order-details-product-info-${
-                  lineItem?.productVariantId ? 'title' : 'unmapped-title'
+                  isMapped ? 'title' : 'unmapped-title'
                 } font-medium`}
               >
-                {lineItem?.productVariantId
+                {isMapped
                   ? lineItem.productVariant?.translations?.[0]?.name
-                  : 'Unmapped'}
+                  : lineItem?.uploadedProductName}
               </span>
             </div>
-            {!lineItem?.productVariantId && (
-              <span className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
-                camelCase(lineItem?.uploadedProductName)
-              )}`}</span>
+            {!isMapped && (
+              <span className="order-details-product-info-parsed-text font-semibold">{`Unmapped`}</span>
             )}
 
             <div className="order-details-promotions">
@@ -265,15 +257,23 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                   onInputPriceUpdate();
                   setEditState((prev) => ({ ...prev, price: false }));
                 }}
+                disabled={!isMapped}
               />
 
               <QuantityEditorCard
                 quantity={
                   editState.quantity
                     ? inputState.quantity
-                    : Number(lineItem?.quantity)
+                    : getDisplayQuantity(Number(lineItem?.quantity))
                 }
-                price={lineItem?.discountedUnitPrice}
+                price={
+                  !isMapped
+                    ? 0
+                    : (editState.quantity
+                        ? inputState.quantity
+                        : Number(lineItem?.quantity)) *
+                      Number(lineItem?.discountedUnitPrice)
+                }
                 onQuantityChange={(val) => {
                   setEditState((prev) => ({ ...prev, quantity: true }));
                   setInputState((prev) => ({ ...prev, quantity: val }));
@@ -287,15 +287,9 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
                 onRemovePress={() => onRemovePress?.(lineItem)}
                 disable={inputState.quantity <= productMOQ}
                 showRemoveLine={false}
-                hideQuantity={!lineItem?.productVariantId}
-                baseUOM={lineItem?.productVariant?.baseUOM}
-                additionalUOM={lineItem.productVariant?.additionalUom}
-                packSize={lineItem?.productVariant?.packSize}
-                setSelectedLine={() => {
-                  setSelectedLineId?.(lineItem?.poFileLineId);
-                  setSelectedLineUOM?.(lineItem);
-                  setIsUomDrawerOpen?.(true);
-                }}
+                isUnmapped={!isMapped}
+                openUomModal={() => openUomModal?.(lineItem)}
+                product={lineItem.productVariant}
               />
             </div>
           )}
@@ -317,7 +311,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
             <img src={SVGS.ReplaceBlueIcon} width={20} height={20} />
             Replace
           </div>
-          {canEditLine && lineItem?.productVariantId && (
+          {isMapped && canEditLine && lineItem?.productVariantId && (
             <AddDiscount
               isEdit={!!lineItem?.lineDiscount?.discount}
               onPress={() =>
@@ -335,7 +329,7 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
             />
           )}
         </div>
-        {lineItem?.productVariantId && (
+        {showRemoveLine && lineItem?.productVariantId && (
           <TouchableOpacity
             className="order-details-product-line-card-actions-delete"
             onPress={() => onRemovePress?.(lineItem)}

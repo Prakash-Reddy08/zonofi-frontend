@@ -1,16 +1,3 @@
-import {
-  APP_TYPE,
-  OrderDataLine,
-  OrderDataSummary,
-  POLine,
-  PoOrderDetailsResponse,
-  ScreenOrientationType,
-  UOM,
-  getAppType,
-  getOrderStatus,
-  getScreenOrientation,
-  useAppSelector,
-} from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -25,6 +12,7 @@ import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 import { OrderInfoCard } from './order-info-card';
 import {
   OrderDiscountLevel,
+  OrderProductUpdateType,
   OrderStatusEnum,
   SELLER_WEBAPP_ROUTES,
 } from '../../constants';
@@ -33,42 +21,49 @@ import { PNGS, SVGS } from '../../assets';
 import { OrderLineCard } from '../order-line-card';
 import { OrderNoteDisplay } from '../order-note';
 import { TouchableOpacity } from '../../common';
-import { DiscountModal } from '../discount-modal';
 import { useScroll } from '../../hooks';
 import './order-details-screen-content.scss';
+import { DiscountModal } from '../order-details-modal-group/discount-modal';
+import { OrderDetailsModalGroup } from '../order-details-modal-group/order-details-modal-group';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import {
+  PoOrderDetailsResponse,
+  useAppSelector,
+  getAppType,
+  getOrderStatus,
+  getOrderPricelist,
+  dispatch,
+  updateOrderPricelist,
+  OrderDataLine,
+  OrderDataSummary,
+  POLine,
+  UOM,
+  APP_TYPE,
+} from '@zonofi/zono-money-store';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
   setOrderData?: (state: PoOrderDetailsResponse) => void;
-  setOpenReplaceProductDrawer?: (val: boolean) => void;
-  setOpenPricelistDrawer?: (val: boolean) => void;
-  selectedPricelistName?: string;
-  setIsUomDrawerOpen?: (val: boolean) => void;
-  setSelectedLineUOM?: (line: POLine) => void;
-  setSelectedLineId?: (id: string) => void;
-  selectedLineUOM?: Record<string, UOM[]>;
 }
 
 export const OrderDetailsScreenContent: React.FC<
   OrderDetailsScreenContentProps
-> = ({
-  selectedTab = 0,
-  setOrderData = () => {},
-  setOpenReplaceProductDrawer,
-  setOpenPricelistDrawer,
-  selectedPricelistName,
-  setIsUomDrawerOpen,
-  setSelectedLineUOM,
-  setSelectedLineId,
-  selectedLineUOM,
-}) => {
+> = ({ selectedTab = 0, setOrderData = () => {} }) => {
   const navigate = useNavigate();
   const { orderId } = useParams();
   const appType = useAppSelector(getAppType);
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
   const orderStatus = useAppSelector(getOrderStatus);
-  const screenOrientation = useAppSelector(getScreenOrientation);
+  const [showDiscountModal, setShowDiscountModal] = useState(false);
+  const [openReplaceProductDrawer, setOpenReplaceProductDrawer] =
+    useState<boolean>(false);
+  const [openPricelistDrawer, setOpenPriceListDrawer] =
+    useState<boolean>(false);
+  const selectedPricelist = useAppSelector(getOrderPricelist);
+  const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
+    dispatch(updateOrderPricelist({ pricelistId, pricelistName }));
+  };
 
   const {
     poDetailsData,
@@ -79,29 +74,62 @@ export const OrderDetailsScreenContent: React.FC<
     onLineDiscountRemove,
     cancelOrderRes,
     approvePoResponse,
-    onPlaceOrder,
     checkoutApiResponse,
     onApplyDiscount,
     onReplacePress,
+    onPlaceOrder,
     isLoading,
     onNotifyBuyer,
     notifyBuyerApiResponse,
+    triggerRefetch,
   } = useOrderDetailsApi({
     orderId: orderId,
     setOpenReplaceProductDrawer,
   });
+  const { orderRelatedInfo } = useOrderDetailsInfo(
+    poDetailsData as PoOrderDetailsResponse
+  );
 
-  const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showOrderSummary, setShowOrderSummary] = useState(false);
   const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
   const [orderLineDiscountData, setOrderLineDiscountData] =
     useState<OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
+  const [uomModalState, setUomModalState] = useState<{
+    open: boolean;
+    line?: POLine;
+  }>({
+    open: false,
+    line: undefined,
+  });
 
-  const { orderRelatedInfo } = useOrderDetailsInfo(
-    poDetailsData as PoOrderDetailsResponse
-  );
+  const openUomModal = (line: POLine) => {
+    setUomModalState({ open: true, line });
+  };
+
+  const closeUomModal = () => {
+    setUomModalState({ open: false, line: undefined });
+  };
+
+  const onChangeUom = (uom: UOM) => {
+    const lineItem = uomModalState.line;
+    if (lineItem) {
+      handleUpdate(
+        {
+          ...lineItem,
+          newQnty: Number(lineItem.quantity) * uom.packSize,
+        },
+        OrderProductUpdateType.QUANTITY
+      );
+    }
+    closeUomModal();
+  };
+
+  const onCloseReplace = () => {
+    triggerRefetch();
+    setOpenReplaceProductDrawer(false);
+  };
 
   const getOrderSummaryData = (): OrderDataSummary | undefined => {
     if (!poDetailsData) return;
@@ -153,18 +181,15 @@ export const OrderDetailsScreenContent: React.FC<
     if (!isEmpty(poDetailsData)) {
       setOrderData(poDetailsData);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poDetailsData]);
+
+  const orderDiscount = poDetailsData?.orderDiscount;
 
   return (
     <>
       {selectedTab === 0 ? (
         <div
-          className={
-            screenOrientation === ScreenOrientationType.PORTRAIT
-              ? 'order-details-container'
-              : undefined
-          }
+          className="order-details-container"
           ref={scrollRef}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
@@ -192,18 +217,18 @@ export const OrderDetailsScreenContent: React.FC<
             <div className="order-details-summary-card-priceList font-semibold">
               <img src={SVGS.PriceListIcon} width={20} height={20} />
               Price List:{' '}
-              {selectedPricelistName && (
+              {selectedPricelist?.pricelistName && (
                 <span className="font-semibold selected">
-                  {selectedPricelistName}
+                  {selectedPricelist?.pricelistName}
                 </span>
               )}
               <span
                 onClick={() => {
-                  setOpenPricelistDrawer?.(true);
+                  setOpenPriceListDrawer?.(true);
                 }}
                 className="font-semibold"
               >
-                {selectedPricelistName ? 'Replace' : 'Select'}
+                {selectedPricelist?.pricelistName ? 'Replace' : 'Select'}
               </span>
             </div>
           </div>
@@ -219,7 +244,6 @@ export const OrderDetailsScreenContent: React.FC<
 
                 <div className="order-details-products-wrapper">
                   {poDetailsData?.lines.map((lineItem, index) => {
-                    setSelectedLineUOM?.(lineItem);
                     return (
                       <OrderLineCard
                         key={`${lineItem.productVariantId}-${index}`}
@@ -235,10 +259,7 @@ export const OrderDetailsScreenContent: React.FC<
                           setOrderDiscountType(discountType);
                         }}
                         onReplacePress={onReplacePress}
-                        setIsUomDrawerOpen={setIsUomDrawerOpen}
-                        setSelectedLineId={setSelectedLineId}
-                        setSelectedLineUOM={setSelectedLineUOM}
-                        selectedLineUOM={selectedLineUOM}
+                        openUomModal={openUomModal}
                       />
                     );
                   })}
@@ -254,7 +275,6 @@ export const OrderDetailsScreenContent: React.FC<
         </div>
       ) : (
         <OrderNoteDisplay
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           orderNoteData={poDetailsData?.notes as Record<string, any>}
           customerId={poDetailsData?.customerId}
           shippingAddress={poDetailsData?.shippingAddress}
@@ -263,26 +283,30 @@ export const OrderDetailsScreenContent: React.FC<
       {selectedTab === 0 && !isEmpty(poDetailsData) && (
         <div className="order-details-bottom-container">
           <div className="order-details-bottom-container-view">
-            <TouchableOpacity onPress={onShowOrderSummary}>
-              <span className="order-details-bottom-container-text font-medium">
-                {'View Order Summary'}
-              </span>
-            </TouchableOpacity>
-
+            {orderDiscount?.discountType && (
+              <>
+                <span className="order-details-bottom-container-discount font-medium">
+                  <img src={SVGS.DiscountIcon} />
+                  {orderDiscount.discountType === 'percent'
+                    ? `${orderDiscount.discount}% Discount Applied of ${getFormattedAmount(Number(poDetailsData.discount))}`
+                    : `${getFormattedAmount(orderDiscount.discount)} Discount Applied`}
+                </span>
+                <div className="order-details-bottom-container-border" />
+              </>
+            )}
             {(
               [
                 OrderStatusEnum.ADDING_ITEMS,
                 OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
               ] as string[]
             ).includes(orderStatus) && (
-              <>
-                <div className="order-details-bottom-container-border" />
-                <TouchableOpacity onPress={onAddOrderLevelDiscount}>
-                  <span className="order-details-bottom-container-text font-medium">
-                    {'+ Add Order Level Discount'}
-                  </span>
-                </TouchableOpacity>
-              </>
+              <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+                <span className="order-details-bottom-container-text font-medium">
+                  {orderDiscount?.discountType
+                    ? 'Edit Discount'
+                    : '+ Add Discount'}
+                </span>
+              </TouchableOpacity>
             )}
           </div>
           <div
@@ -327,7 +351,7 @@ export const OrderDetailsScreenContent: React.FC<
                 <CommonButton
                   text="Checkout"
                   buttonStyle="accept-button-view"
-                  onPress={onAcceptOrder}
+                  onPress={onPlaceOrder}
                   endIcon={<ArrowRight color="#ffffff" />}
                   spinnerStyle="accept-button-view-spinner"
                   spinnerColor={'white'}
@@ -367,6 +391,34 @@ export const OrderDetailsScreenContent: React.FC<
         orderSummary={orderLineDiscountData}
         orderLevelDiscount={poDetailsData?.orderDiscount}
         isOrderSummary={showOrderSummary}
+      />
+      <OrderDetailsModalGroup
+        discount={{
+          open: showDiscountModal,
+          onClose: () => setShowDiscountModal(false),
+          onApply: onApplyDiscount,
+          data: lineDiscountData as OrderDataLine,
+          orderDiscountType: orderDiscountType as OrderDiscountLevel,
+          orderSummary: orderLineDiscountData,
+          orderLevelDiscount: poDetailsData?.orderDiscount,
+          isOrderSummary: showOrderSummary,
+        }}
+        replaceProduct={{
+          open: openReplaceProductDrawer,
+          onClose: onCloseReplace,
+        }}
+        pricelist={{
+          open: openPricelistDrawer,
+          onClose: () => setOpenPriceListDrawer(false),
+          onSelectPricelist: onSelectPricelist,
+          selectedPriceList: selectedPricelist,
+        }}
+        uom={{
+          open: uomModalState.open,
+          onClose: closeUomModal,
+          onUomChange: onChangeUom,
+          currentLine: uomModalState.line,
+        }}
       />
     </>
   );

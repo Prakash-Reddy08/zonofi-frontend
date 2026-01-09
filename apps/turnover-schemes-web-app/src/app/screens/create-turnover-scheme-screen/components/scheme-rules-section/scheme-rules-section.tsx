@@ -21,6 +21,7 @@ import {
   getWorkspaceId,
   getPrincipalWorkspaceDetails,
   useLazyGetAllGroupsQuery,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomerSegmentSelector } from './customer-segment-selector';
 import { ProductSelector } from './product-selector';
@@ -75,6 +76,9 @@ export const SchemeRulesSection = forwardRef<
   const [lifecycleFolders, setLifecycleFolders] = useState<any[]>([]);
   const [lifecycleGroups, setLifecycleGroups] = useState<any[]>([]);
 
+  // Products fetching for edit mode (to convert product IDs to variant IDs)
+  const [getProductsList] = useGetProductsListMutation();
+
   useEffect(() => {
     // Fetch categories when component mounts
     listCategoriesAPI({
@@ -101,9 +105,10 @@ export const SchemeRulesSection = forwardRef<
 
       if (isJsonRulesEngineFormat) {
         // Parse JSON Rules Engine format: { "any": [...] } or { "all": [...] }
+        // Can be nested: { "any": [{ "any": [...] }, { "all": [...] }] }
         const operatorKey = initialData.any ? 'any' : 'all';
-        const rules = initialData[operatorKey] || [];
-        const groupOperator = operatorKey === 'all' ? 'ALL' : 'ANY';
+        const items = initialData[operatorKey] || [];
+        const betweenGroupsOperator = operatorKey === 'all' ? 'ALL' : 'ANY';
 
         // Map fact names to rule types
         const factToRuleType: Record<
@@ -116,45 +121,168 @@ export const SchemeRulesSection = forwardRef<
           categories: 'Categories',
           customerSegmentIds: 'Customer Segments',
           sku: 'Product/SKU',
+          productId: 'Product/SKU', // New format uses productId instead of sku
           repeatFrequency: 'Repeat Frequency',
         };
 
-        const transformedRules = rules.map((rule: any, ruleIndex: number) => {
+        // Helper function to check if an item is a group (has 'any' or 'all' key) or a rule (has 'fact' key)
+        const isGroup = (item: any): boolean => {
+          return item && (item.any || item.all) && !item.fact;
+        };
+
+        // Helper function to safely convert to number, avoiding NaN
+        const safeNumber = (value: any): number | undefined => {
+          if (value === null || value === undefined || value === '') {
+            return undefined;
+          }
+          const num = Number(value);
+          return isNaN(num) ? undefined : num;
+        };
+
+        // Helper function to transform a rule
+        const transformRule = (rule: any, ruleIndex: number) => {
           const ruleType = factToRuleType[rule.fact] || 'Categories';
           const values = Array.isArray(rule.value) ? rule.value : [rule.value];
 
           return {
-            id: `rule-0-${ruleIndex}`,
+            id: `rule-${ruleIndex}`,
             ruleType: ruleType,
             selectedValue: '',
             selectedCategories:
               ruleType === 'Categories'
-                ? values.map((v: any) => Number(v))
+                ? (values
+                    .map((v: any) => safeNumber(v))
+                    .filter((v: any) => v !== undefined) as number[])
                 : undefined,
             selectedSegments:
-              ruleType === 'Customer Segments' ? values : undefined,
+              ruleType === 'Customer Segments'
+                ? values.filter((v: any) => v !== null && v !== undefined)
+                : undefined,
             selectedProducts:
               ruleType === 'Product/SKU'
-                ? values.map((v: any) => Number(v))
+                ? (values
+                    .map((v: any) => safeNumber(v))
+                    .filter((v: any) => v !== undefined) as number[])
                 : undefined,
             repeatFrequency:
               ruleType === 'Repeat Frequency'
                 ? values[0] || rule.value
                 : undefined,
+            // Store the fact type to know if we need to convert product IDs to variant IDs
+            _factType: rule.fact,
           };
-        });
+        };
 
-        transformedState = {
-          ruleGroups: [
-            {
-              id: 'group-0',
-              name: 'Group 1',
+        // Helper function to recursively parse a group structure
+        const parseGroupRecursive = (
+          groupData: any,
+          groupIndex: number,
+          parentName: string = '',
+          parentPath: string = ''
+        ): any => {
+          const operatorKey = groupData.any ? 'any' : 'all';
+          const items = groupData[operatorKey] || [];
+          const groupOperator = operatorKey === 'all' ? 'ALL' : 'ANY';
+          const groupName = parentName
+            ? `${parentName}.${groupIndex}`
+            : `Group ${groupIndex}`;
+          const groupPath = parentPath
+            ? `${parentPath}-${groupIndex}`
+            : `group-${groupIndex}`;
+
+          // Check if items are groups or rules
+          const firstItemIsGroup = items.length > 0 && isGroup(items[0]);
+
+          if (firstItemIsGroup) {
+            // This group has sub-groups
+            const subGroups: any[] = [];
+            const subGroupOperators: ('ANY' | 'ALL')[] = [];
+
+            items.forEach((subGroupItem: any, subGroupIndex: number) => {
+              const parsedSubGroup = parseGroupRecursive(
+                subGroupItem,
+                subGroupIndex + 1,
+                groupName,
+                groupPath
+              );
+              subGroups.push(parsedSubGroup);
+
+              // Add operator between sub-groups (except for the last sub-group)
+              if (subGroupIndex < items.length - 1) {
+                subGroupOperators.push(groupOperator);
+              }
+            });
+
+            return {
+              id: groupPath,
+              name: groupName,
+              groupOperator: groupOperator,
+              rules: [], // Groups with sub-groups have empty rules array
+              subGroups: subGroups,
+              subGroupOperators: subGroupOperators,
+            };
+          } else {
+            // This group has direct rules
+            const transformedRules = items.map(
+              (rule: any, ruleIndex: number) => ({
+                ...transformRule(rule, ruleIndex),
+                id: `${groupPath}-rule-${ruleIndex}`,
+              })
+            );
+
+            return {
+              id: groupPath,
+              name: groupName,
               groupOperator: groupOperator,
               rules: transformedRules,
-            },
-          ],
-          groupOperators: [groupOperator],
+            };
+          }
         };
+
+        // Check if items are groups or rules
+        const firstItemIsGroup = items.length > 0 && isGroup(items[0]);
+
+        if (firstItemIsGroup) {
+          // Multiple groups structure: { "any": [{ "any": [...] }, { "all": [...] }] }
+          const ruleGroups: any[] = [];
+          const groupOperators: ('ANY' | 'ALL')[] = [];
+
+          items.forEach((groupItem: any, groupIndex: number) => {
+            const parsedGroup = parseGroupRecursive(groupItem, groupIndex + 1);
+            ruleGroups.push(parsedGroup);
+
+            // Add operator between groups (except for the last group)
+            if (groupIndex < items.length - 1) {
+              groupOperators.push(betweenGroupsOperator);
+            }
+          });
+
+          transformedState = {
+            ruleGroups: ruleGroups,
+            groupOperators: groupOperators,
+          };
+        } else {
+          // Single group structure: { "any": [rule1, rule2] } or { "all": [rule1, rule2] }
+          const groupOperator = betweenGroupsOperator;
+          const transformedRules = items.map(
+            (rule: any, ruleIndex: number) => ({
+              ...transformRule(rule, ruleIndex),
+              id: `group-0-rule-${ruleIndex}`,
+            })
+          );
+
+          transformedState = {
+            ruleGroups: [
+              {
+                id: 'group-0',
+                name: 'Group 1',
+                groupOperator: groupOperator,
+                rules: transformedRules,
+              },
+            ],
+            groupOperators: [],
+          };
+        }
       } else {
         // Legacy format with ruleGroups (for backward compatibility)
         transformedState = {
@@ -212,6 +340,8 @@ export const SchemeRulesSection = forwardRef<
       setSchemeRulesState(transformedState);
     }
   }, [initialData, setSchemeRulesState]);
+
+  // No conversion needed - ProductSelector now stores product IDs directly
 
   useEffect(() => {
     if (listCategoriesAPIResponse?.data?.individualCategories) {
@@ -530,9 +660,9 @@ export const SchemeRulesSection = forwardRef<
                                   ) : rule.ruleType === 'Categories' ? (
                                     <div className="scheme-rule-value-selector">
                                       <CategorySelector
-                                        selectedCategories={
+                                        selectedCategories={(
                                           rule.selectedCategories || []
-                                        }
+                                        ).map((id: any) => String(id))}
                                         onChange={(selectedCategories) => {
                                           updateRule(group.id, rule.id, {
                                             selectedCategories,
@@ -574,9 +704,9 @@ export const SchemeRulesSection = forwardRef<
                                   ) : rule.ruleType === 'Product/SKU' ? (
                                     <div className="scheme-rule-value-selector">
                                       <ProductSelector
-                                        selectedProducts={
+                                        selectedProducts={(
                                           rule.selectedProducts || []
-                                        }
+                                        ).map((id: any) => String(id))}
                                         onChange={(selectedProducts) => {
                                           updateRule(group.id, rule.id, {
                                             selectedProducts,
