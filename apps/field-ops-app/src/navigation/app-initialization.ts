@@ -34,6 +34,7 @@ import {
   updateCheckInInfo,
   updateCustomerInfo,
   Address,
+  getCheckInInfo,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
@@ -53,6 +54,7 @@ export const useAppInitialization = () => {
   const workspace = workspaceDetails?.id ?? '';
   const userData = useAppSelector(getUserData);
   const { inviteId: teamMemberId = '' } = userData;
+  const checkInInfo = useAppSelector(getCheckInInfo);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -271,45 +273,46 @@ export const useAppInitialization = () => {
   }, [teamMemberId, workspace]);
 
   useEffect(() => {
-    if (workspace) {
-      fetchTodayCheckInHistory({
-        sellerWorkspaceId: workspace,
-        isActive: true,
-      })
-        .unwrap()
-        .then((data) => {
-          const visit = data?.visits?.[0];
-          if (visit?.id) {
-            dispatch(
-              updateCheckInInfo({
-                checkInId: visit?.id,
-                customerId: visit?.customerDetails?.id,
-                checkInTime: visit?.checkInTime,
-                checkInLocation: {
-                  lat: visit?.checkInLocation?.lat,
-                  lng: visit?.checkInLocation?.lng,
-                  address: visit?.checkInLocation?.address,
-                },
-              })
-            );
-            dispatch(
-              updateCustomerInfo({
-                customerAddress: visit?.customerDetails
-                  ?.physicalAddress as Address,
-                customerName:
-                  visit?.customerDetails?.companyName ??
-                  visit?.customerDetails?.name,
-                customerId: visit?.customerDetails?.id,
-                phone: visit?.customerDetails?.phone,
-              })
-            );
-          } else {
-            dispatch(updateCheckInInfo(undefined));
-            dispatch(updateCustomerInfo(undefined));
-          }
-        });
-    }
-  }, [workspace]);
+    if (!workspace || checkInInfo?.customerId) return;
+
+    fetchTodayCheckInHistory({
+      sellerWorkspaceId: workspace,
+      isActive: true,
+    })
+      .unwrap()
+      .then((data) => {
+        const visit = data?.visits?.[0];
+        if (visit?.id) {
+          dispatch(
+            updateCheckInInfo({
+              checkInId: visit?.id,
+              customerId: visit?.customerDetails?.id,
+              checkInTime: visit?.checkInTime,
+              checkInLocation: {
+                lat: visit?.checkInLocation?.lat,
+                lng: visit?.checkInLocation?.lng,
+                address: visit?.checkInLocation?.address,
+              },
+            })
+          );
+
+          dispatch(
+            updateCustomerInfo({
+              customerAddress: visit?.customerDetails
+                ?.physicalAddress as Address,
+              customerName:
+                visit?.customerDetails?.companyName ??
+                visit?.customerDetails?.name,
+              customerId: visit?.customerDetails?.id,
+              phone: visit?.customerDetails?.phone,
+            })
+          );
+        } else {
+          dispatch(updateCheckInInfo(undefined));
+          dispatch(updateCustomerInfo(undefined));
+        }
+      });
+  }, [workspace, checkInInfo?.customerId]);
 
   useEffect(() => {
     hydrateOfflineQueue();
