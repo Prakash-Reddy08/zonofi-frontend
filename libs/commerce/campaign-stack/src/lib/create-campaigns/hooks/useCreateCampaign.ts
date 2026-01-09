@@ -345,8 +345,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [uploadedFileDetails]);
 
-  console.log('actionType', actionType);
-
   useEffect(() => {
     if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       if (journeyId) {
@@ -359,7 +357,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         setCurrentStep('Details');
       } else if (campaignId) {
         getCampaignDetails();
-        getTemplates();
         setCurrentStep('Details');
       }
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
