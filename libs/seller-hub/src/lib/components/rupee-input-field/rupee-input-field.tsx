@@ -30,7 +30,7 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
     <div className="rupee-input-container">
       <span
         className="rupee-input-container-text font-medium"
-        style={{ color: inputColor }}
+        style={{ color: inputColor, height: inputHeight }}
       >
         {getCurrencySign()}
       </span>

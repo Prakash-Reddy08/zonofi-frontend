@@ -691,6 +691,7 @@ export interface EditOrderRequest {
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
+    priceListId?: string;
   };
 }
 
