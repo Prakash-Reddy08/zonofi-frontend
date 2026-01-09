@@ -22,7 +22,7 @@ export const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({
   dateSelectionMode = 'dateRange',
 }) => {
   return (
-    <>
+    <div className="date-range-selector-container">
       <View className="date-range-container">
         {[
           moment(dateState[0].startDate).format('MMMM DD, YYYY'),
@@ -48,6 +48,6 @@ export const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({
         showDateDisplay={false}
         displayMode={dateSelectionMode}
       />
-    </>
+    </div>
   );
 };

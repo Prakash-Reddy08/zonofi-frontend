@@ -19,6 +19,7 @@ import {
   updateOrderStatus,
   useNotifyToBuyerMutation,
   UOM,
+  getOrderPricelist,
 } from '@zonofi/zono-money-store';
 import {
   OrderDiscountLevel,
@@ -55,6 +56,7 @@ export const useOrderDetailsApi = ({
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
   const [notifyBuyerApi, notifyBuyerApiResponse] = useNotifyToBuyerMutation();
+  const selectedPricelist = useAppSelector(getOrderPricelist);
 
   const PODetailsApiCall = () => {
     fetchPODetailsApi({
@@ -128,6 +130,7 @@ export const useOrderDetailsApi = ({
         ],
         orderId: item.orderId ? item.orderId.toString() : currentOrderId,
         poFileId: poDetailsData?.pofileId,
+        priceListId: selectedPricelist?.pricelistId,
       },
     });
   };
@@ -342,5 +345,6 @@ export const useOrderDetailsApi = ({
     isLoading: pODetailsApiResponse?.isLoading || false,
     onNotifyBuyer,
     notifyBuyerApiResponse,
+    triggerRefetch: PODetailsApiCall,
   };
 };

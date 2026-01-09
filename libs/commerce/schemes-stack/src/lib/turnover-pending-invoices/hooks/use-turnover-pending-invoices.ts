@@ -376,10 +376,14 @@ export const useTurnoverPendingInvoices = (
       }
 
       // Filter by created_at (submitted date) instead of invoice_date
+      // Add one day to endDate and use _lt to include the entire end date
+      const endDateExclusive = moment(endDate)
+        .add(1, 'day')
+        .format('YYYY-MM-DD');
       const dateCondition = {
         created_at: {
           _gte: startDate,
-          _lte: endDate,
+          _lt: endDateExclusive,
         },
       };
 
@@ -403,10 +407,14 @@ export const useTurnoverPendingInvoices = (
           const startDate = moment(dateRange.startDate).format('YYYY-MM-DD');
           const endDate = moment(dateRange.endDate).format('YYYY-MM-DD');
 
+          // Add one day to endDate and use _lt to include the entire end date
+          const endDateExclusive = moment(endDate)
+            .add(1, 'day')
+            .format('YYYY-MM-DD');
           const invoiceDateCondition = {
             invoice_date: {
               _gte: startDate,
-              _lte: endDate,
+              _lt: endDateExclusive,
             },
           };
 

@@ -21,7 +21,7 @@
     gap: 4px;
     width: 100%;
     box-sizing: border-box;
-    overflow: hidden;
+    overflow: visible;
 
     .datepicker_title {
       font-size: 10px;
@@ -37,6 +37,19 @@
       width: 100% !important;
       max-width: 100%;
       box-sizing: border-box;
+    }
+
+    // Fix label positioning when date picker is open
+    :global(.MuiInputLabel-root) {
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    // Ensure the input field container doesn't clip the label
+    :global(.MuiOutlinedInput-root) {
+      overflow: visible;
     }
   }
 }

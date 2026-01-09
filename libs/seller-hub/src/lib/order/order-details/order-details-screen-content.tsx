@@ -1,17 +1,5 @@
-import {
-  APP_TYPE,
-  OrderDataLine,
-  OrderDataSummary,
-  POLine,
-  PoOrderDetailsResponse,
-  UOM,
-  getAppType,
-  getOrderStatus,
-  getScreenOrientation,
-  useAppSelector,
-} from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import {
@@ -38,48 +26,44 @@ import './order-details-screen-content.scss';
 import { DiscountModal } from '../order-details-modal-group/discount-modal';
 import { OrderDetailsModalGroup } from '../order-details-modal-group/order-details-modal-group';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import {
+  PoOrderDetailsResponse,
+  useAppSelector,
+  getAppType,
+  getOrderStatus,
+  getOrderPricelist,
+  dispatch,
+  updateOrderPricelist,
+  OrderDataLine,
+  OrderDataSummary,
+  POLine,
+  UOM,
+  APP_TYPE,
+  updateSearchKey,
+} from '@zonofi/zono-money-store';
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
   setOrderData?: (state: PoOrderDetailsResponse) => void;
-  selectedPricelist?: {
-    pricelistId: string;
-    pricelistName: string;
-  };
-  setSelectedPricelist: Dispatch<
-    SetStateAction<
-      | {
-          pricelistId: string;
-          pricelistName: string;
-        }
-      | undefined
-    >
-  >;
 }
 
 export const OrderDetailsScreenContent: React.FC<
   OrderDetailsScreenContentProps
-> = ({
-  selectedTab = 0,
-  setOrderData = () => {},
-  selectedPricelist,
-  setSelectedPricelist,
-}) => {
+> = ({ selectedTab = 0, setOrderData = () => {} }) => {
   const navigate = useNavigate();
   const { orderId } = useParams();
   const appType = useAppSelector(getAppType);
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
   const orderStatus = useAppSelector(getOrderStatus);
-  const screenOrientation = useAppSelector(getScreenOrientation);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [openReplaceProductDrawer, setOpenReplaceProductDrawer] =
     useState<boolean>(false);
   const [openPricelistDrawer, setOpenPriceListDrawer] =
     useState<boolean>(false);
-
+  const selectedPricelist = useAppSelector(getOrderPricelist);
   const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
-    setSelectedPricelist({ pricelistId, pricelistName });
+    dispatch(updateOrderPricelist({ pricelistId, pricelistName }));
   };
 
   const {
@@ -98,10 +82,14 @@ export const OrderDetailsScreenContent: React.FC<
     isLoading,
     onNotifyBuyer,
     notifyBuyerApiResponse,
+    triggerRefetch,
   } = useOrderDetailsApi({
     orderId: orderId,
     setOpenReplaceProductDrawer,
   });
+  const { orderRelatedInfo } = useOrderDetailsInfo(
+    poDetailsData as PoOrderDetailsResponse
+  );
 
   const [showOrderSummary, setShowOrderSummary] = useState(false);
   const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
@@ -139,9 +127,11 @@ export const OrderDetailsScreenContent: React.FC<
     closeUomModal();
   };
 
-  const { orderRelatedInfo } = useOrderDetailsInfo(
-    poDetailsData as PoOrderDetailsResponse
-  );
+  const onCloseReplace = () => {
+    triggerRefetch();
+    dispatch(updateSearchKey(''));
+    setOpenReplaceProductDrawer(false);
+  };
 
   const getOrderSummaryData = (): OrderDataSummary | undefined => {
     if (!poDetailsData) return;
@@ -295,13 +285,16 @@ export const OrderDetailsScreenContent: React.FC<
       {selectedTab === 0 && !isEmpty(poDetailsData) && (
         <div className="order-details-bottom-container">
           <div className="order-details-bottom-container-view">
-            {orderDiscount && (
-              <span className="order-details-bottom-container-discount font-medium">
-                <img src={SVGS.DiscountIcon} />
-                {orderDiscount.discountType === 'percent'
-                  ? `${orderDiscount.discount}% Discount Applied of ${getFormattedAmount(Number(poDetailsData.discount))}`
-                  : `${getFormattedAmount(orderDiscount.discount)} Discount Applied`}
-              </span>
+            {orderDiscount?.discountType && (
+              <>
+                <span className="order-details-bottom-container-discount font-medium">
+                  <img src={SVGS.DiscountIcon} />
+                  {orderDiscount.discountType === 'percent'
+                    ? `${orderDiscount.discount}% Discount Applied of ${getFormattedAmount(Number(poDetailsData.discount))}`
+                    : `${getFormattedAmount(orderDiscount.discount)} Discount Applied`}
+                </span>
+                <div className="order-details-bottom-container-border" />
+              </>
             )}
             {(
               [
@@ -309,14 +302,13 @@ export const OrderDetailsScreenContent: React.FC<
                 OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
               ] as string[]
             ).includes(orderStatus) && (
-              <>
-                <div className="order-details-bottom-container-border" />
-                <TouchableOpacity onPress={onAddOrderLevelDiscount}>
-                  <span className="order-details-bottom-container-text font-medium">
-                    {orderDiscount ? 'Edit Discount' : '+ Add Discount'}
-                  </span>
-                </TouchableOpacity>
-              </>
+              <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+                <span className="order-details-bottom-container-text font-medium">
+                  {orderDiscount?.discountType
+                    ? 'Edit Discount'
+                    : '+ Add Discount'}
+                </span>
+              </TouchableOpacity>
             )}
           </div>
           <div
@@ -415,7 +407,7 @@ export const OrderDetailsScreenContent: React.FC<
         }}
         replaceProduct={{
           open: openReplaceProductDrawer,
-          onClose: () => setOpenReplaceProductDrawer(false),
+          onClose: onCloseReplace,
         }}
         pricelist={{
           open: openPricelistDrawer,
