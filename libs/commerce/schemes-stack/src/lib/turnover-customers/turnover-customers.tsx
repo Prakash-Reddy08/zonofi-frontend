@@ -48,6 +48,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
     setDateSelectionRange,
     openCalender,
     setOpenCalender,
+    isLoading,
   } = useTurnoverCustomers();
   const navigate = useNavigate();
 
@@ -172,7 +173,7 @@ export const TurnoverCustomers: React.FC<TurnoverCustomersProps> = ({
               onCancelSearch: onClearSearch,
               searchData: [],
               showSearchCard: false,
-              isLoading: false,
+              isLoading: isLoading,
               showEnterIcon: true,
               placeholderText: 'Search by Customer Name',
             }}
