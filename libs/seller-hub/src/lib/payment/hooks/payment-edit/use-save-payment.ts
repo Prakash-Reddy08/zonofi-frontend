@@ -105,10 +105,17 @@ export const useSavePayment = ({
 
   const onSavePayment = async () => {
     const paymentPayload = createPaymentPayload();
+    if (paymentId) {
+      setSaveLoader(true);
+      await createPaymentTransaction(paymentPayload);
+      return;
+    }
     if (apptype === APP_TYPE.SELLER_HUB) {
       setSaveLoader(true);
       await createPaymentTransaction(paymentPayload);
-    } else if (apptype === APP_TYPE.FIELDS_OPS) {
+      return;
+    }
+    if (apptype === APP_TYPE.FIELDS_OPS) {
       const paymentTempId = paymentDetails.tempId?.toString() ?? uuidv4();
       await addTaskToQueue({
         type: OfflineTaskType.COLLECT_PAYMENT,
