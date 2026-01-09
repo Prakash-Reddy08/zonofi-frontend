@@ -13,7 +13,7 @@ export const InvoiceStatusChip: React.FC<InvoiceStatusChipProps> = ({
     switch (status) {
       case InvoiceStatusEnum.PAYMENT_PENDING:
         return {
-          text: 'Pending (Not Processing)',
+          text: 'Pending',
           class: 'pending-chip',
         };
       default:

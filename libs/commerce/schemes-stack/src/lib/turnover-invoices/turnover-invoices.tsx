@@ -187,12 +187,6 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
                 fontColor="#595959"
                 fontStyle="semibold"
               />
-              <GetString
-                text={inv.distributorContactName}
-                fontSize="12px"
-                fontStyle="regular"
-                fontColor="#8C8C8C"
-              />
             </div>
           </div>
         ),
@@ -229,7 +223,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
             }}
             filter={{
               listInputItemOptions: [
-                ListInputItemOptions.turnoverInvoiceStatus,
+                // ListInputItemOptions.turnoverInvoiceStatus,
                 ListInputItemOptions.turnoverInvoiceValidationStatus,
                 ListInputItemOptions.turnoverInvoiceSeller,
                 ListInputItemOptions.turnoverInvoiceBuyer,
