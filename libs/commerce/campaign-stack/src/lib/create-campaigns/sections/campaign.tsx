@@ -206,6 +206,7 @@ export const Campaign: React.FC<CampaignProps> = ({
               openTeamMemberDrawer={openTeamMemberDrawer}
               teamMembers={teamMembers}
               setTeamMembers={setTeamMembers}
+              isJourneyFlow={isJourneyFlow}
             />
           )}
           {!isJourneyFlow && (
