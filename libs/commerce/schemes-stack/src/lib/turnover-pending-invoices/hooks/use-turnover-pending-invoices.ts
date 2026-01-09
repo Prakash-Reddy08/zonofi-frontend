@@ -204,7 +204,7 @@ export const useTurnoverPendingInvoices = (
 
   // Build GraphQL where clause based on filters
   const buildWhereClause = useCallback(() => {
-    const where: Record<string, any> = {};
+    const where: Record<string, any> = { workspaceId: { _eq: workspaceId } };
 
     // Get the latest search text directly from Redux store at execution time
     // This ensures we get the most recent value even if the component hasn't re-rendered
@@ -473,6 +473,7 @@ export const useTurnoverPendingInvoices = (
               limit: pageSize,
               offset: offset,
             },
+            workspaceId: true,
             id: true,
             invoice_number: true,
             invoice_amount: true,
