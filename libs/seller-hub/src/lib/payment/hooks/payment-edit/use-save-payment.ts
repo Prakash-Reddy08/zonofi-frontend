@@ -113,7 +113,7 @@ export const useSavePayment = ({
       await addTaskToQueue({
         type: OfflineTaskType.COLLECT_PAYMENT,
         customer: currentCustomer,
-        entityKey: `${OfflineTaskType.COLLECT_PAYMENT.toLowerCase()}:${currentCustomer?.customerId}:${paymentTempId}`,
+        entityKey: `${OfflineTaskType.COLLECT_PAYMENT.toLowerCase()}:${paymentCustomerInfo?.inviteId}:${paymentTempId}`,
         payload: {
           paymentTempId,
           data: paymentPayload,
