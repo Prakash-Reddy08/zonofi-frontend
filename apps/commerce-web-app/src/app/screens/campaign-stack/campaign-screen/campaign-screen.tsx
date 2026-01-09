@@ -147,7 +147,14 @@ export const CampaignScreen: React.FC<{}> = () => {
                 setOpenCreateCampaign(true);
               } else {
                 setSelectedDraftCampaign(undefined);
-                navigate(`/admin/campaign/details/${item.id}`);
+                if (_.isNull(item?.template)) {
+                  navigate(
+                    `/admin/campaign/details/${item.id}?journeyId=${item.id}`
+                  );
+                } else {
+                  navigate(`/admin/campaign/details/${item.id}`);
+                }
+
                 if (isTourActive && activeTourTooltipIndex === 1) {
                   dispatch(
                     updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)

@@ -57,6 +57,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
       onEdit,
       onDelete,
       isAllowDelete,
+      data: campaginDetails?.data,
     });
 
   return (
