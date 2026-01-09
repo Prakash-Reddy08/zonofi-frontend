@@ -408,7 +408,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <Hoverable>
             {(isHovered) => (
-              <Tooltip title="Search" arrow>
+              <Tooltip title="Search" arrow open={isHovered}>
                 <TouchableOpacity
                   style={[
                     {
@@ -456,7 +456,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: filter ? (
         <Hoverable>
           {(hovered) => (
-            <Tooltip title="Filter" arrow>
+            <Tooltip title="Filter" arrow open={hovered}>
               <View
                 style={{
                   paddingHorizontal: 4,
