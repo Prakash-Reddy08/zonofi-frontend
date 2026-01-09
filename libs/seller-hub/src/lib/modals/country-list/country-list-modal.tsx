@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Box from '@mui/system/Box';
 import TextField from '@mui/material/TextField';
 import { SVGS } from '../../assets';
@@ -59,9 +59,23 @@ export const CountryListModal: React.FC<CountryListModalProps> = ({
   onCountrySelect,
   currentCountry,
 }) => {
+  const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
   const [searchText, setSearchText] = useState('');
   const [countryData, setCountryData] =
     useState<CountryObject[]>(COUNTRIES_DATA);
+
+  useEffect(() => {
+    if (!open || !currentCountry) return;
+
+    requestAnimationFrame(() => {
+      const node = itemRefs.current[currentCountry.code];
+      node?.scrollIntoView({
+        block: 'center',
+        behavior: 'smooth',
+      });
+    });
+  }, [open, currentCountry]);
 
   const handleSearch = (value: string) => {
     setSearchText(value);
@@ -130,6 +144,9 @@ export const CountryListModal: React.FC<CountryListModalProps> = ({
             return (
               <TouchableOpacity
                 key={item?.code}
+                containerRef={(el) => {
+                  itemRefs.current[item.code] = el;
+                }}
                 className={`country-list__view ${
                   currentCountry?.code === item?.code
                     ? 'country-list__view--selected'

@@ -145,23 +145,23 @@ export const CustomerListScreen: React.FC = () => {
               </div>
 
               {isEndOfList &&
-              showSearch &&
-              searchKey &&
-              customerData?.length === 1 ? (
-                <AddActionButton
-                  label={
-                    beatType === BeatPlanTypeEnum.Routes
-                      ? 'Assign Routes'
-                      : 'Assign Beat Plan'
-                  }
-                  onPress={onAddRoutePress}
-                />
-              ) : (
-                <AddActionButton
-                  label="Add Customer"
-                  onPress={onAddCustomerPress}
-                />
-              )}
+                showSearch &&
+                !!searchKey &&
+                (customerData?.length > 0 ? (
+                  <AddActionButton
+                    label={
+                      beatType === BeatPlanTypeEnum.Routes
+                        ? 'Assign Routes'
+                        : 'Assign Beat Plan'
+                    }
+                    onPress={onAddRoutePress}
+                  />
+                ) : (
+                  <AddActionButton
+                    label="Add Customer"
+                    onPress={onAddCustomerPress}
+                  />
+                ))}
             </>
           )}
         </div>
