@@ -1180,7 +1180,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexColAlCenterJcCenter,
-            ...globalStyles.mB20,
+            // ...globalStyles.mB20,
+            marginBottom: 12,
             width: '100%',
           }}
         >
