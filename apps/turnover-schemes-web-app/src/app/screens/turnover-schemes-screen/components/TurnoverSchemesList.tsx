@@ -8,6 +8,7 @@ import React, {
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
+  CustomSvg,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -20,7 +21,10 @@ import {
 } from '@zonofi/seller-design-system';
 import { Pressable } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { TurnoverChipFilters } from '@zonofi/commerce-schemes-stack';
+import {
+  SequenceSortOrderModal,
+  TurnoverChipFilters,
+} from '@zonofi/commerce-schemes-stack';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { KebabMenu } from '@zonofi/zo-components';
@@ -173,6 +177,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   const [schemeToDelete, setSchemeToDelete] = useState<TurnoverScheme | null>(
     null
   );
+  const [openSortOrderModal, setOpenSortOrderModal] = useState(false);
   const navigate = useNavigate();
 
   // GraphQL API hooks
@@ -653,7 +658,18 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         <CustomHeader
           left={['other']}
           right={customHeaderRightOptions}
-          customComponents={[<AddSchemeButton key="add-scheme" />]}
+          customComponents={[
+            <CustomSvg
+              svg={SHARED_SVGS.SequenceChangeIconComponent}
+              onClick={() => {
+                setOpenSortOrderModal(true);
+              }}
+              colors={{
+                fill: '#000',
+              }}
+            />,
+            <AddSchemeButton key="add-scheme" />,
+          ]}
           extraJSXElements={[
             <TurnoverChipFilters
               key="chip-filters"
@@ -820,6 +836,11 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               showButton: false,
             },
           ]}
+        />
+      )}
+      {openSortOrderModal && (
+        <SequenceSortOrderModal
+          onCloseDrawer={() => setOpenSortOrderModal(false)}
         />
       )}
     </div>
