@@ -11,7 +11,6 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { BrowserRouter } from 'react-router-dom';
 
 const App: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -49,10 +48,8 @@ const App: React.FC = () => {
         display: 'flex',
       }}
     >
-      <BrowserRouter>
-        <AppNavigator />
-        <ZoeyDrawer />
-      </BrowserRouter>
+      <AppNavigator />
+      <ZoeyDrawer />
     </div>
   );
 };
