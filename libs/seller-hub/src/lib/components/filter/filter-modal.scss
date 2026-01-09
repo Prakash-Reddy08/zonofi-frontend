@@ -106,7 +106,7 @@
 
 .filter-modal__sort-group,
 .filter-modal__list-group {
-  margin-bottom: 20px;
+  overflow: hidden;
 }
 
 .filter-modal__sort-title,
@@ -121,6 +121,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow: auto;
 }
 
 .filter-modal__sort-option-view {

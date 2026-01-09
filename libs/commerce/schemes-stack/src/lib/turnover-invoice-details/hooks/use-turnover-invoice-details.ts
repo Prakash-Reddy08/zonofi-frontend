@@ -127,17 +127,17 @@ export const useTurnoverInvoiceDetails = () => {
             turnoverinvoice_lines: {
               created_at: true,
               discount: true,
-              hsh: true,
+              hsn_code: true,
               id: true,
               invoice_id: true,
-              price: true,
+              unit_price: true,
               product_name: true,
               quantity: true,
               reason: true,
-              skucode: true,
+              sku_code: true,
               scheme_id: true,
               status: true,
-              totalamount: true,
+              total_amount: true,
               updated_at: true,
               turnover_scheme: {
                 code: true,
@@ -150,7 +150,7 @@ export const useTurnoverInvoiceDetails = () => {
                         product_name: {
                           _ilike: `%${searchText}%`,
                         },
-                        skucode: {
+                        sku_code: {
                           _ilike: `%${searchText}%`,
                         },
                       }
@@ -353,18 +353,18 @@ export const useTurnoverInvoiceDetails = () => {
     const mapped: InvoiceItem[] = apiLines.map((line) => ({
       id: line?.id,
       rowId: line?.id ?? '',
-      skuCode: line?.skucode ?? '',
+      skuCode: line?.sku_code ?? '',
       productName: line?.product_name ?? '',
-      hsn: line?.hsh ?? '',
+      hsn: line?.hsn_code ?? '',
       appliedScheme:
         line?.turnover_scheme?.name ??
         line?.turnover_scheme?.code ??
         (line?.scheme_id ? String(line.scheme_id) : '-') ??
         '-',
-      price: Number(line?.price ?? 0),
+      price: Number(line?.unit_price ?? 0),
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
-      totalAmount: Number(line?.totalamount ?? 0),
+      totalAmount: Number(line?.total_amount ?? 0),
       parsingStatus: toParsingStatus(line?.status),
     }));
 
@@ -505,7 +505,7 @@ export const useTurnoverInvoiceDetails = () => {
   const summary: UiSummary = useMemo(() => {
     const invoiceAmount = Number(apiInvoice?.invoice_amount ?? 0);
     const productsAmount = apiLines.reduce(
-      (sum, line) => sum + Number(line?.totalamount ?? 0),
+      (sum, line) => sum + Number(line?.total_amount ?? 0),
       0
     );
     const contributedAmount = apiLines.reduce(
