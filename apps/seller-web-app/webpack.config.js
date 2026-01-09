@@ -7,12 +7,6 @@ const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin'
 const { ModuleFederationPlugin } = require('webpack').container;
 const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 
-let x = {
-  PROCESS: process,
-  VERSION: process.env.VERSION,
-  NODE_ENV: process.env.NODE_ENV,
-};
-
 const envObject = Object.keys(process.env)
   .filter((k) => k !== 'NX_MF_DEV_REMOTES')
   .reduce((acc, key) => {
@@ -27,9 +21,6 @@ const envObject = Object.keys(process.env)
  * @param {import('@nx/devkit').ExecutorContext} context
  */
 module.exports = (options, context) => {
-  console.log('helooooooooooooooooo: ');
-  console.log('process: ', process);
-  console.log('x: ', x);
   return {
     mode: options.mode,
 
@@ -216,7 +207,10 @@ module.exports = (options, context) => {
       }),
       new ModuleFederationPlugin({
         name: 'seller-web-app',
-        remotes: {},
+        remotes: {
+          commerce: 'commerce@http://localhost:4201/remoteEntry.js',
+          comms: 'comms@http://localhost:4202/remoteEntry.js',
+        },
         shared: {
           react: { singleton: true, eager: false, requiredVersion: false },
           'react-dom': {
@@ -224,6 +218,8 @@ module.exports = (options, context) => {
             eager: false,
             requiredVersion: false,
           },
+          pubnub: { singleton: true, requiredVersion: false },
+          'pubnub-react': { singleton: true, requiredVersion: false },
         },
       }),
       // new BundleAnalyzerPlugin({

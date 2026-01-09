@@ -8,13 +8,12 @@
     "build": {
       "executor": "my-plugin:webpack-build",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
       "options": {
         "main": "apps/remote-app/src/main.tsx",
         "outputPath": "dist/apps/remote-app",
         "webpackConfig": "apps/remote-app/webpack.config.js",
         "tsConfig": "apps/remote-app/tsconfig.app.json",
-        "mode": "production"
+        "mode": "development"
       }
     },
     "serve": {

@@ -3,7 +3,7 @@ import { LoadingSpinner } from '@zonofi/shared';
 import { loadRemote } from '@module-federation/enhanced/runtime';
 
 const RemoteApp = lazy(() =>
-  loadRemote<{ default: React.ComponentType }>('comms/Module')
+  import('comms/Module')
     .then((module) => {
       console.log('Remote loaded:', module);
       console.log('Remote React version:', React.version);
