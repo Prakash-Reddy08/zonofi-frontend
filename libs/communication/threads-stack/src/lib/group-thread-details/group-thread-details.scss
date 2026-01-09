@@ -71,8 +71,8 @@
   }
 
   &-body {
-    @include flexGap(column, 8px);
-    padding: 8px 12px;
+    @include flexGap(column, 12px);
+    padding: 12px 12px;
     overflow-y: auto;
     flex: 1;
 
@@ -408,7 +408,7 @@
       }
 
       &-list {
-        @include flexGap(column, 8px);
+        @include flexGap(column, 0px);
         flex: 1;
       }
     }
