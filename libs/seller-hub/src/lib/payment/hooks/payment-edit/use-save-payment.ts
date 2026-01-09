@@ -14,6 +14,7 @@ import {
   PaymentDetailsMap,
   showToast,
   updateCollectPaymentSuccess,
+  updateSelectedItemIds,
   useAppSelector,
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
@@ -125,6 +126,7 @@ export const useSavePayment = ({
         },
       });
       dispatch(clearSelectedItemsMap());
+      dispatch(updateSelectedItemIds([]));
       if (isOfflineUpdate) {
         navigate(FIELD_OPS_ROUTES.SYNC);
       } else {

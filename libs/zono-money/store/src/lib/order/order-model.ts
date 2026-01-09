@@ -691,6 +691,7 @@ export interface EditOrderRequest {
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
+    priceListId?: string;
   };
 }
 
@@ -1219,3 +1220,8 @@ export type UOM = {
   type: 'base' | 'additional';
   packSize: number;
 };
+
+export interface OrderPricelist {
+  pricelistId: string;
+  pricelistName: string;
+}

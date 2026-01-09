@@ -177,7 +177,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   Opens in a new tab with a click.
                 </li>
                 <li className="primary-font-regular">
-                  Navigate between invoice light view to see pages side by side.
+                  Right-click and choose Split view to see pages side by side.
                 </li>
               </ul>
             }
@@ -428,7 +428,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {invoiceObj?.status === InvoiceStatusEnum.PAYMENT_PENDING && (
+      {invoiceObj?.status === InvoiceStatusEnum.PAYMENT_PENDING && false && (
         <div className="turnover-invoice-details-footer">
           <Menu
             open={rejectPopupOpen}

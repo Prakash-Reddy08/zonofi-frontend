@@ -16,3 +16,4 @@ export * from './turnover-pending-invoices/turnover-pending-invoices';
 export { InvoiceDateFilter } from './turnover-pending-invoices/components/invoice-date-filter';
 export * from './turnover-invoices/turnover-invoices';
 export * from './turnover-invoice-details/turnover-invoice-details';
+export * from './sequence-sort-order/sequence-sort-order-modal';

@@ -121,20 +121,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const botId = params?.get('botId');
   const isClosingRef = React.useRef(false);
 
-  const stripDeepLinkQueryParams = React.useCallback(() => {
-    if (!(journeyId || botId || botName || step)) return;
+  const stripDeepLinkQueryParams = () => {
     isClosingRef.current = true;
     const nextParams = new URLSearchParams(params);
-    nextParams.delete('journeyId');
-    nextParams.delete('botId');
-    nextParams.delete('botName');
-    nextParams.delete('step');
+    if (journeyId) {
+      nextParams.delete('journeyId');
+    }
+    if (botId) {
+      nextParams.delete('botId');
+    }
+    if (botName) {
+      nextParams.delete('botName');
+    }
+    if (step) {
+      nextParams.delete('step');
+    }
     setSearchParams(nextParams, { replace: true });
-    // Allow step-sync effect to resume on the next tick if this hook remains mounted.
     setTimeout(() => {
       isClosingRef.current = false;
     }, 0);
-  }, [journeyId, botId, botName, step, params, setSearchParams]);
+  };
 
   // If the URL includes bot context (deep-link), seed it into campaign state on render.
   // This is intentionally conservative: it won't override a bot already set by
@@ -573,17 +579,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         customerSegmentIds,
         routeIds,
         lifecycleIds,
-        botEnable:
-          data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
+        botEnable: botId
+          ? true
+          : data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
             ? true
             : false,
         ...(data_.botId && !_.isNull(data_.botId) && !_.isEmpty(data_.botId)
           ? {
               selectedBot: {
-                botName: data_.botDetails.name ?? '',
+                botName: botName ? botName : (data_.botDetails.name ?? ''),
                 status: data_.botDetails.isEnabled,
                 triggers: data_.botDetails.startConditionDescription ?? '',
-                botId: data_.botDetails.id,
+                botId: botId ? botId : data_.botDetails.id,
               },
             }
           : {}),
