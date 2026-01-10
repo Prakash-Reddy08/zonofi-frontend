@@ -56,7 +56,7 @@ export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
   const getDescription = () => {
     switch (type) {
       case OfflineTaskType.PLACE_ORDER:
-        const desc1 = `${customerCart?.lines.length} SKUs`;
+        const desc1 = `${customerCart?.lines.length ?? '#'} SKUs`;
         const desc2 = `Order Amount: ${getFormattedAmount(
           customerCart?.lines?.reduce((acc, i) => {
             return acc + Number(i?.unitPrice) * (i?.quantity || 1);

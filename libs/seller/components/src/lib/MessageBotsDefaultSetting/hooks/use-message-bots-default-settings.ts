@@ -6,9 +6,12 @@ import {
   DefaultBotSettingsOptionInfo,
   dispatch,
   ErrorVariants,
+  getActionToastData,
   getWorkspaceId,
+  MultiToastType,
   RateUnit,
   showToast,
+  updateActionToastData,
   UpdateMessageBotSettingRequest,
   useAppSelector,
   useLazyGetConnectedUsersDataApiQuery,
@@ -46,6 +49,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [params] = useSearchParams();
   const botId = params.get('id');
   const intent = params.get('intent');
+  const actionToastData = useAppSelector(getActionToastData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
     useLazyListMessageBotsQuery();
@@ -765,21 +769,29 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
 
   useEffect(() => {
     if (updateBotDetailsAPIResponse?.isSuccess) {
+      // dispatch(
+      //   showToast({
+      //     canDisplay: true,
+      //     message: updateBotDetailsAPIResponse?.data?.message,
+      //     responseStatus: 'Success',
+      //     type: ErrorVariants.SUCCESS,
+      //   })
+      // );
       dispatch(
-        showToast({
-          canDisplay: true,
-          message: updateBotDetailsAPIResponse?.data?.message,
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
+        updateActionToastData({
+          visibility: true,
+          title: 'Update bot settings',
+          description: 'The bot has been successfully updated',
+          type: MultiToastType.SUCCESS,
         })
       );
     } else if (updateBotDetailsAPIResponse?.isError) {
       dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Something Went Wrong, Please try again later.',
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to updated bot settings`,
+          description: '',
+          type: MultiToastType.ERROR,
         })
       );
     }
@@ -848,5 +860,6 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     setBotCode,
     intentOptions,
     isValidIntent,
+    actionToastData,
   };
 };

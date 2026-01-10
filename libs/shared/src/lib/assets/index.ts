@@ -938,7 +938,7 @@ import LibraryIcon from './svgs/library.svg';
 import LibraryImagePreview from './pngs/library-image.png';
 import CampaignLogoBlackIcon from './svgs/campaign-logo-black.svg';
 import ReplaceBlueIcon from './svgs/replace-blue-icon.svg';
-
+import SequenceChangeIconComponent from './svgs/sequence-change.svg?component';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1867,6 +1867,7 @@ export const SHARED_SVGS = {
   LibraryIcon,
   CampaignLogoBlackIcon,
   ReplaceBlueIcon,
+  SequenceChangeIconComponent,
 };
 
 export * from './svgs/sidebar-icons';

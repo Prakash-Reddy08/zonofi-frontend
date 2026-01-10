@@ -28,6 +28,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   Address,
   clearEditPaymentDetails,
+  clearSelectedItemIds,
+  clearSelectedItemsMap,
   dispatch,
   getCatalogDownloadStatusForCustomer,
   getCurrentCustomer,
@@ -144,6 +146,13 @@ export const CustomerProfileScreen: React.FC = () => {
       );
     }
   };
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearSelectedItemsMap());
+      dispatch(clearSelectedItemIds());
+    };
+  }, []);
 
   return (
     <ScreenWrapper
