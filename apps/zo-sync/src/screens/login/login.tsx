@@ -350,6 +350,28 @@ export const Login: React.FC = () => {
             timezone: ws.timeZone,
             countryCode: ws.isoCountryCode as CountryCode,
           });
+
+          // Store spaceName and workSpaceId in preferences
+          try {
+            // @ts-ignore
+            const preferences = await window.electron?.getPreferences();
+            if (preferences && ws.spaceName && ws.id) {
+              // @ts-ignore
+              await window.electron.setPreferences({
+                ...preferences,
+                userData: {
+                  ...preferences?.userData,
+                  spaceName: ws.spaceName,
+                  workSpaceId: ws.id,
+                },
+              });
+            }
+          } catch (prefError) {
+            console.error(
+              'Error storing spaceName and workSpaceId:',
+              prefError
+            );
+          }
         }
       } catch (e) {
         console.warn('i18n updateConfig failed after workspace fetch', e);
@@ -494,6 +516,8 @@ export const Login: React.FC = () => {
       workspacesResponse?.data?.length
     ) {
       const workspaceCode = workspacesResponse?.data[0]?.code;
+      const spaceName = workspacesResponse?.data[0]?.spaceName;
+      const workSpaceId = workspacesResponse?.data[0]?.id;
 
       // @ts-ignore
       window.electron
@@ -505,6 +529,8 @@ export const Login: React.FC = () => {
             userData: {
               ...verifyOtpResponse.data,
               code: workspaceCode,
+              spaceName: spaceName,
+              workSpaceId: workSpaceId,
             },
           });
         })

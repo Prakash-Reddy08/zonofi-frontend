@@ -12,6 +12,7 @@ import {
   extractExcludedStockGroupNames,
 } from '../helpers/xml-helpers';
 import { getTallyStockGroups } from '../helpers/tally-product-payload';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyAPIVoucherProductsProps {
   VOUCHERS_PRODUCTS_ALTERID: string;
@@ -76,6 +77,13 @@ export const TallyAPIVoucherProducts = async ({
   ]);
   const finalExcluded = Array.from(unique);
 
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = pref?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    resolvedCompanyName || '',
+    defaultWorkspaceId
+  );
+
   if (
     VOUCHERS_PRODUCTS_ALTERID &&
     VOUCHERS_PRODUCTS_ALTERID !== undefined &&
@@ -89,6 +97,7 @@ export const TallyAPIVoucherProducts = async ({
         finalExcluded
       )
     );
+    console.log('mappedWorkspaceId', mappedWorkspaceId);
 
     //@ts-ignore
     voucherProductsResponse = await window.electron.getVoucherStockItems({
@@ -98,7 +107,7 @@ export const TallyAPIVoucherProducts = async ({
         replacedCompanyName,
         finalExcluded
       ),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       companyGuid: replacedCompanyName,
     });
   } else {
@@ -119,7 +128,7 @@ export const TallyAPIVoucherProducts = async ({
         replacedCompanyName,
         finalExcluded
       ),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       companyGuid: replacedCompanyName,
     });
   }
@@ -127,14 +136,7 @@ export const TallyAPIVoucherProducts = async ({
     voucherProductsResponse = await replaceXmlSpecialCharacters(
       voucherProductsResponse
     );
-    const cfa = pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfa;
-    const cfaCode =
-      pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfaCode;
-    voucherProductsResponse = addStockItemTags(
-      voucherProductsResponse,
-      cfa,
-      cfaCode
-    );
+    voucherProductsResponse = addStockItemTags(voucherProductsResponse);
   }
   return { voucherProductsResponse };
 };

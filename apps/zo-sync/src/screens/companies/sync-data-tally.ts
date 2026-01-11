@@ -185,7 +185,7 @@ export const useSyncData = () => {
       const selectedCompaniesMap =
         (pref?.settings?.selectedCompanies as
           | Record<string, string>
-          | Record<string, { cfa: string; cfaCode: string }>) || {};
+          | Record<string, { spaceName: string; workSpaceId: string }>) || {};
       const selectedCompanyNames = Object.keys(selectedCompaniesMap);
 
       if (!batchMode && !selectedCompany && selectedCompanyNames.length > 0) {

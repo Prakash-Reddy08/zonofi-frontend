@@ -4,6 +4,7 @@ import { TallyVoucherAPI } from './tally-voucher-api';
 import { TallyVoucherCustomersAPI } from './tally-voucher-customer-api';
 import { TallyTrialBalanceAPI } from './tally-trial-balance-api';
 import { TallyAPIVoucherProducts } from './tally-voucher-product-api';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 const hasStockItem = (response: string) =>
   response &&
@@ -49,13 +50,21 @@ export const TallyAPIProductsCustomers = async ({
   const { fromDate: customerStartDate, toDate: customerToDate } =
     await getTallyFinancialYearRange(config, 'CUSTOMER');
   const companyNamePrev = preferences?.settings?.companyNamePrev;
+  const selectedCompanyName = selectedCompany || companyNamePrev || '';
+
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = preferences?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    selectedCompanyName,
+    defaultWorkspaceId
+  );
 
   console.log('preferences: ', preferences);
   const PRODUCT_ALTERID =
-    preferences?.PRODUCT_ALTERID?.[workspaceId]?.[companyNamePrev];
+    preferences?.PRODUCT_ALTERID?.[mappedWorkspaceId]?.[companyNamePrev];
   console.log('PRODUCT_ALTERID: ', PRODUCT_ALTERID);
   const CUSTOMER_ALTERID =
-    preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
+    preferences?.CUSTOMER_ALTERID?.[mappedWorkspaceId]?.[companyNamePrev];
 
   let trialBalanceResponse: string | null = null;
   let trialBalanceXmlResponse: string | null = null;
@@ -91,7 +100,7 @@ export const TallyAPIProductsCustomers = async ({
         } = await TallyCustomerAPI({
           CUSTOMER_ALTERID,
           hostname,
-          workspaceId,
+          workspaceId: mappedWorkspaceId,
           fromDate: customerStartDate,
           toDate: customerToDate,
           companyName: selectedCompany,
@@ -131,7 +140,7 @@ export const TallyAPIProductsCustomers = async ({
         const data = await TallyProductAPI({
           PRODUCT_ALTERID,
           hostname,
-          workspaceId,
+          workspaceId: mappedWorkspaceId,
           fromDate: productStartDate,
           toDate: productToDate,
           companyName: selectedCompany,
@@ -249,9 +258,17 @@ export const TallyAPIVouchers = async ({
   console.log('preferences: ', preferences);
 
   const companyNamePrev = preferences?.settings?.companyNamePrev;
+  const selectedCompanyName = selectedCompany || companyNamePrev || '';
+
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = preferences?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    selectedCompanyName,
+    defaultWorkspaceId
+  );
 
   const VOUCHERS_ALTERID =
-    preferences?.VOUCHERS_ALTERID?.[workspaceId]?.[companyNamePrev];
+    preferences?.VOUCHERS_ALTERID?.[mappedWorkspaceId]?.[companyNamePrev];
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
   if (preferences?.settings?.port && preferences?.settings?.isSyncVoucher) {
@@ -262,7 +279,7 @@ export const TallyAPIVouchers = async ({
     const voucherResult = await TallyVoucherAPI({
       VOUCHERS_ALTERID,
       hostname,
-      workspaceId: preferences?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       fromDate,
       toDate,
       companyName: selectedCompany,
@@ -303,11 +320,23 @@ export const TallyVouchersProductsCustomersAPI = async ({
   console.log('preferences: ', preferences);
 
   const companyNamePrev = preferences?.settings?.companyNamePrev;
+  const selectedCompanyName = selectedCompany || companyNamePrev || '';
+
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = preferences?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    selectedCompanyName,
+    defaultWorkspaceId
+  );
 
   const VOUCHERS_CUSTOMERS_ALTERID =
-    preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[companyNamePrev];
+    preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[mappedWorkspaceId]?.[
+      companyNamePrev
+    ];
   const VOUCHERS_PRODUCTS_ALTERID =
-    preferences?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]?.[companyNamePrev];
+    preferences?.VOUCHERS_PRODUCTS_ALTERID?.[mappedWorkspaceId]?.[
+      companyNamePrev
+    ];
 
   const { fromDate: voucherCustomerStartDate, toDate: voucherCustomerToDate } =
     await getTallyFinancialYearRange(config, 'VOUCHERCUSTOMERS');
@@ -332,7 +361,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
       const voucherCustomerData = await TallyVoucherCustomersAPI({
         VOUCHERS_CUSTOMERS_ALTERID,
         hostname,
-        workspaceId: preferences?.userData?.workspaceId,
+        workspaceId: mappedWorkspaceId,
         fromDate: voucherCustomerStartDate,
         toDate: voucherCustomerToDate,
         companyName: selectedCompany,
@@ -362,7 +391,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
       const voucherProductData = await TallyAPIVoucherProducts({
         VOUCHERS_PRODUCTS_ALTERID,
         hostname,
-        workspaceId: preferences?.userData?.workspaceId,
+        workspaceId: mappedWorkspaceId,
         fromDate: voucherProductStartDate,
         toDate: voucherProductToDate,
         companyName: selectedCompany,
@@ -466,9 +495,17 @@ export const TallyTrialBalanceAPIWrapper = async ({
   console.log('preferences for TallyTrialBalanceAPI: ', preferences);
 
   const companyNamePrev = preferences?.settings?.companyNamePrev;
+  const selectedCompanyName = selectedCompany || companyNamePrev || '';
+
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = preferences?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    selectedCompanyName,
+    defaultWorkspaceId
+  );
 
   const CUSTOMER_ALTERID =
-    preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
+    preferences?.CUSTOMER_ALTERID?.[mappedWorkspaceId]?.[companyNamePrev];
 
   const { fromDate: customerStartDate, toDate: customerToDate } =
     await getTallyFinancialYearRange(config, 'CUSTOMER');
@@ -485,7 +522,7 @@ export const TallyTrialBalanceAPIWrapper = async ({
     const trialBalanceData = await TallyTrialBalanceAPI({
       VOUCHERS_CUSTOMERS_ALTERID: CUSTOMER_ALTERID,
       hostname,
-      workspaceId: preferences?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       fromDate: customerStartDate,
       toDate: customerToDate,
       companyName: selectedCompany,
@@ -573,8 +610,8 @@ const getTallyFinancialYearRange = async (
   startDate = preferences?.settings?.startDate
     ? parseDate(preferences?.settings?.startDate)
     : today.getMonth() < 3
-    ? new Date(currentYear - 1, 3, 1)
-    : new Date(currentYear, 3, 1);
+      ? new Date(currentYear - 1, 3, 1)
+      : new Date(currentYear, 3, 1);
 
   const formatDate = (d: Date) =>
     `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(

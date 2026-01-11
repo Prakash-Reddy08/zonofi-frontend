@@ -53,6 +53,36 @@ export const hasVoucherInCombinedData = (data: string): boolean => {
   return data && /<VOUCHER\b[^>]*>/.test(data);
 };
 
+// Helper function to get mapped workspaceId for a company
+export const getMappedWorkspaceId = async (
+  companyName: string,
+  defaultWorkspaceId: string
+): Promise<string> => {
+  try {
+    // @ts-ignore
+    const preferences = await window.electron?.getPreferences();
+    const selectedCompanies =
+      (preferences?.settings?.selectedCompanies as
+        | Record<string, string>
+        | Record<string, { spaceName: string; workSpaceId: string }>) || {};
+
+    const companyMapping = selectedCompanies[companyName];
+
+    if (
+      companyMapping &&
+      typeof companyMapping === 'object' &&
+      'workSpaceId' in companyMapping
+    ) {
+      return companyMapping.workSpaceId || defaultWorkspaceId;
+    }
+
+    return defaultWorkspaceId;
+  } catch (error) {
+    console.error('Error getting mapped workspaceId:', error);
+    return defaultWorkspaceId;
+  }
+};
+
 export const updateAlterIds = async (
   workspaceId: string,
   companyNamePrev: string,
@@ -210,11 +240,23 @@ export const uploadErpFile = async (
   erpFileUploadAPI: any,
   erpSystemCode: string,
   companyCode: string,
-  sellerWorkspaceId: string
+  sellerWorkspaceId: string,
+  selectedCompany?: Company
 ): Promise<void> => {
   const formData = createFormData(xmlData);
-  const companyLabel =
-    pref?.settings?.companyNamePrev || pref?.settings?.companyName || 'Company';
+
+  // Use the currently syncing company from selectedCompanies, not companyNamePrev
+  const companyName =
+    selectedCompany?.name || pref?.settings?.companyName || '';
+  const companyGuid =
+    selectedCompany?.guid || pref?.settings?.companyGuid || '';
+  const companyLabel = companyName || 'Company';
+
+  // Get mapped workspaceId for the company
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    companyName,
+    pref?.userData?.workspaceId || sellerWorkspaceId
+  );
 
   await erpFileUploadAPI({
     params: {
@@ -222,7 +264,7 @@ export const uploadErpFile = async (
       erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
       companyCode: pref?.userData?.code || companyCode,
     },
-    workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
+    workspaceId: mappedWorkspaceId,
     body: formData,
   })
     ?.unwrap()
@@ -230,13 +272,8 @@ export const uploadErpFile = async (
       console.log('ERP file upload response:', res);
       toast.success(`${successMessage} (${companyLabel})`);
 
-      // @ts-ignore
-      const latestPref = await window.electron.getPreferences();
-      await updateAlterIds(
-        latestPref?.userData?.workspaceId || '',
-        latestPref?.settings?.companyNamePrev || '',
-        latestPref?.settings?.companyGuidPrev || ''
-      );
+      // Use the currently syncing company, not companyNamePrev from preferences
+      await updateAlterIds(mappedWorkspaceId, companyName, companyGuid);
     });
 };
 
@@ -246,7 +283,8 @@ export const uploadTrialBalance = async (
   erpFileUploadAPI: any,
   erpSystemCode: string,
   companyCode: string,
-  sellerWorkspaceId: string
+  sellerWorkspaceId: string,
+  selectedCompany?: Company
 ): Promise<void> => {
   if (!xmlData) {
     console.log('No trial balance data to upload');
@@ -254,8 +292,19 @@ export const uploadTrialBalance = async (
   }
 
   const formData = createFormData(xmlData);
-  const companyLabel =
-    pref?.settings?.companyNamePrev || pref?.settings?.companyName || 'Company';
+
+  // Use the currently syncing company from selectedCompanies, not companyNamePrev
+  const companyName =
+    selectedCompany?.name || pref?.settings?.companyName || '';
+  const companyGuid =
+    selectedCompany?.guid || pref?.settings?.companyGuid || '';
+  const companyLabel = companyName || 'Company';
+
+  // Get mapped workspaceId for the company
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    companyName,
+    pref?.userData?.workspaceId || sellerWorkspaceId
+  );
 
   await erpFileUploadAPI({
     params: {
@@ -263,7 +312,7 @@ export const uploadTrialBalance = async (
       erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
       companyCode: pref?.userData?.code || companyCode,
     },
-    workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
+    workspaceId: mappedWorkspaceId,
     body: formData,
   })
     ?.unwrap()
@@ -271,13 +320,8 @@ export const uploadTrialBalance = async (
       console.log('Trial balance upload response:', res);
       toast.success(`Successfully synced Trial Balance (${companyLabel})`);
 
-      // @ts-ignore
-      const latestPref = await window.electron.getPreferences();
-      await updateAlterIds(
-        latestPref?.userData?.workspaceId || '',
-        latestPref?.settings?.companyNamePrev || '',
-        latestPref?.settings?.companyGuidPrev || ''
-      );
+      // Use the currently syncing company, not companyNamePrev from preferences
+      await updateAlterIds(mappedWorkspaceId, companyName, companyGuid);
     });
 };
 
@@ -286,19 +330,29 @@ export const createVoucherUploadCallback = (
   erpFileUploadAPI: any,
   erpSystemCode: string,
   companyCode: string,
-  sellerWorkspaceId: string
+  sellerWorkspaceId: string,
+  selectedCompany?: Company
 ) => {
   return async (data: string): Promise<void> => {
     const formData = createFormData(data);
-    const companyLabel =
-      pref?.settings?.companyNamePrev ||
-      pref?.settings?.companyName ||
-      'Company';
+
+    // Use the currently syncing company from selectedCompanies, not companyNamePrev
+    const companyName =
+      selectedCompany?.name || pref?.settings?.companyName || '';
+    const companyGuid =
+      selectedCompany?.guid || pref?.settings?.companyGuid || '';
+    const companyLabel = companyName || 'Company';
 
     // Only show toast for voucher data, not trial balance data
     if (hasVoucherInCombinedData(data)) {
       toast.info('Initiated uploading Vouchers');
     }
+
+    // Get mapped workspaceId for the company
+    const mappedWorkspaceId = await getMappedWorkspaceId(
+      companyName,
+      pref?.userData?.workspaceId || sellerWorkspaceId
+    );
 
     await erpFileUploadAPI({
       params: {
@@ -306,7 +360,7 @@ export const createVoucherUploadCallback = (
         erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
         companyCode: pref?.userData?.code || companyCode,
       },
-      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
+      workspaceId: mappedWorkspaceId,
       body: formData,
     })
       ?.unwrap()
@@ -316,13 +370,8 @@ export const createVoucherUploadCallback = (
           toast.success(`Successfully synced Invoices (${companyLabel})`);
         }
 
-        // @ts-ignore
-        const latestPref = await window.electron.getPreferences();
-        await updateAlterIds(
-          latestPref?.userData?.workspaceId || '',
-          latestPref?.settings?.companyNamePrev || '',
-          latestPref?.settings?.companyGuidPrev || ''
-        );
+        // Use the currently syncing company, not companyNamePrev from preferences
+        await updateAlterIds(mappedWorkspaceId, companyName, companyGuid);
       });
   };
 };
@@ -381,12 +430,20 @@ export const handleProductsAndCustomers = async (
   companyCode: string,
   sellerWorkspaceId: string
 ): Promise<void> => {
+  // Get mapped workspaceId for the company
+  const companyName =
+    selectedCompany?.name || pref?.settings?.companyName || '';
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    companyName,
+    pref?.userData?.workspaceId || sellerWorkspaceId
+  );
+
   const {
     combinedXmlDataProductsCustomers,
     validDataMap,
     trialBalanceResponse,
   } = await TallyAPIProductsCustomers({
-    workspaceId: pref?.userData?.workspaceId,
+    workspaceId: mappedWorkspaceId,
     config: {
       ...config,
       isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
@@ -423,7 +480,8 @@ export const handleProductsAndCustomers = async (
       erpFileUploadAPI,
       erpSystemCode,
       companyCode,
-      sellerWorkspaceId
+      sellerWorkspaceId,
+      selectedCompany
     );
     if (validDataMap.customer) {
       // @ts-ignore
@@ -449,12 +507,20 @@ export const handleVouchersWithProductsCustomers = async (
   companyCode: string,
   sellerWorkspaceId: string
 ): Promise<void> => {
+  // Get mapped workspaceId for the company
+  const companyName =
+    selectedCompany?.name || pref?.settings?.companyName || '';
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    companyName,
+    pref?.userData?.workspaceId || sellerWorkspaceId
+  );
+
   const {
     combinedXmlDataVouchersProductsCustomers,
     validDataMaps,
     trialBalanceResponse,
   } = await TallyVouchersProductsCustomersAPI({
-    workspaceId: pref?.userData?.workspaceId,
+    workspaceId: mappedWorkspaceId,
     config,
     selectedCompany: selectedCompany?.name,
     selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
@@ -489,7 +555,7 @@ export const handleVouchersWithProductsCustomers = async (
         erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
         companyCode: pref?.userData?.code || companyCode,
       },
-      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
+      workspaceId: mappedWorkspaceId,
       body: formData,
     })
       ?.unwrap()
@@ -497,12 +563,11 @@ export const handleVouchersWithProductsCustomers = async (
         console.log('Vouchers products-customers upload response:', res);
         toast.success(successMessage);
 
-        // @ts-ignore
-        const latestPref = await window.electron.getPreferences();
+        // Use the currently syncing company, not companyNamePrev from preferences
         await updateAlterIdsForVouchers(
-          latestPref?.userData?.workspaceId || '',
-          latestPref?.settings?.companyNamePrev || '',
-          latestPref?.settings?.companyGuidPrev || ''
+          mappedWorkspaceId,
+          companyName,
+          selectedCompany?.guid || pref?.settings?.companyGuid || ''
         );
       });
   }
@@ -517,9 +582,17 @@ export const handleTrialBalanceOnce = async (
   companyCode: string,
   sellerWorkspaceId: string
 ): Promise<void> => {
+  // Get mapped workspaceId for the company
+  const companyName =
+    selectedCompany?.name || pref?.settings?.companyName || '';
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    companyName,
+    pref?.userData?.workspaceId || sellerWorkspaceId
+  );
+
   const { combinedXmlDataTrialBalance, validDataMaps, trialBalanceResponse } =
     await TallyTrialBalanceAPIWrapper({
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       config,
       selectedCompany: selectedCompany?.name,
       selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
@@ -535,7 +608,7 @@ export const handleTrialBalanceOnce = async (
         erpSystemCode: pref?.userData?.selectedErpType || erpSystemCode,
         companyCode: pref?.userData?.code || companyCode,
       },
-      workspaceId: pref?.userData?.workspaceId || sellerWorkspaceId,
+      workspaceId: mappedWorkspaceId,
       body: formData,
     })
       ?.unwrap()
@@ -543,13 +616,14 @@ export const handleTrialBalanceOnce = async (
         console.log('Trail Balance upload response:', res);
         toast.success(successMessage);
 
+        // Use the currently syncing company, not companyNamePrev from preferences
+        await updateAlterIdsForVouchers(
+          mappedWorkspaceId,
+          companyName,
+          selectedCompany?.guid || pref?.settings?.companyGuid || ''
+        );
         // @ts-ignore
         const latestPref = await window.electron.getPreferences();
-        await updateAlterIdsForVouchers(
-          latestPref?.userData?.workspaceId || '',
-          latestPref?.settings?.companyNamePrev || '',
-          latestPref?.settings?.companyGuidPrev || ''
-        );
         // @ts-ignore
         await window.electron?.setPreferences({
           ...latestPref,
@@ -574,15 +648,24 @@ export const handleVouchers = async (
   companyCode: string,
   sellerWorkspaceId: string
 ): Promise<void> => {
+  // Get mapped workspaceId for the company
+  const companyName =
+    selectedCompany?.name || pref?.settings?.companyName || '';
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    companyName,
+    pref?.userData?.workspaceId || sellerWorkspaceId
+  );
+
   const uploadVoucherDataCallback = createVoucherUploadCallback(
     pref,
     erpFileUploadAPI,
     erpSystemCode,
     companyCode,
-    sellerWorkspaceId
+    sellerWorkspaceId,
+    selectedCompany
   );
   await TallyAPIVouchers({
-    workspaceId: pref?.userData?.workspaceId,
+    workspaceId: mappedWorkspaceId,
     config,
     selectedCompany: selectedCompany?.name,
     selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,

@@ -13,6 +13,7 @@ import {
   sanitizeCompanyName,
   getFiscalStartDateForDate,
 } from '../helpers/xml-helpers';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
@@ -46,12 +47,19 @@ export const TallyVoucherCustomersAPI = async ({
   const fiscalStartDate = getFiscalStartDateForDate(newFromDate);
   console.log('fiscalStartDate', fiscalStartDate);
 
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = pref?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    resolvedCompanyName || '',
+    defaultWorkspaceId
+  );
+
   try {
     //@ts-ignore
     voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
       xmlReqData: tallyCustomersGroupRequestPayload(replacedCompanyName),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       companyGuid: replacedCompanyName,
     });
 
@@ -83,7 +91,7 @@ export const TallyVoucherCustomersAPI = async ({
           VOUCHERS_CUSTOMERS_ALTERID,
           replacedCompanyName
         ),
-        workspaceId: pref?.userData?.workspaceId,
+        workspaceId: mappedWorkspaceId,
         companyGuid: replacedCompanyName,
       });
     } else {
@@ -104,7 +112,7 @@ export const TallyVoucherCustomersAPI = async ({
           newFromDate,
           replacedCompanyName
         ),
-        workspaceId: pref?.userData?.workspaceId,
+        workspaceId: mappedWorkspaceId,
         companyGuid: replacedCompanyName,
       });
     }

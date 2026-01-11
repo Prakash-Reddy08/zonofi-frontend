@@ -13,6 +13,7 @@ import {
   getFiscalYearStartDate,
   getFiscalStartDateForDate,
 } from '../helpers/xml-helpers';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
@@ -42,6 +43,14 @@ export const TallyCustomerAPI = async ({
   console.log('fiscalStartDate', fiscalStartDate);
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
+
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = pref?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    resolvedCompanyName || '',
+    defaultWorkspaceId
+  );
+
   if (
     CUSTOMER_ALTERID &&
     CUSTOMER_ALTERID !== undefined &&
@@ -72,7 +81,7 @@ export const TallyCustomerAPI = async ({
         CUSTOMER_ALTERID,
         replacedCompanyName
       ),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
     });
     console.log('customersResponse', customersResponse);
   } else {
@@ -114,7 +123,7 @@ export const TallyCustomerAPI = async ({
         newFromDate,
         replacedCompanyNames
       ),
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
     });
     console.log('customersResponse', customersResponse);
   }
@@ -122,15 +131,10 @@ export const TallyCustomerAPI = async ({
   // Process XML responses
   if (customersResponse) {
     customersResponse = replaceSpecialCharsForNameTags(customersResponse);
-    const cfa = pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfa;
-    const cfaCode =
-      pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfaCode;
     customersResponse = addLedgerTags(
       customersResponse,
       fiscalStartDate,
-      newFromDate,
-      cfa,
-      cfaCode
+      newFromDate
     );
   }
 

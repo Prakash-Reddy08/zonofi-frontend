@@ -11,6 +11,7 @@ import {
   replaceSpecialCharacters,
   extractExcludedStockGroupNames,
 } from '../helpers/xml-helpers';
+import { getMappedWorkspaceId } from '../helpers/workspace-helpers';
 
 interface TallyProductAPIProps {
   PRODUCT_ALTERID: string;
@@ -34,6 +35,14 @@ export const TallyProductAPI = async ({
   const pref = await window.electron?.getPreferences();
   const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
   const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
+
+  // Get mapped workspaceId for the company
+  const defaultWorkspaceId = pref?.userData?.workspaceId || workspaceId;
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    resolvedCompanyName || '',
+    defaultWorkspaceId
+  );
+
   const excludedProductCategories = pref?.settings?.excludedProductCategories
     ? replaceSpecialCharacters(
         pref?.settings?.excludedProductCategories
@@ -85,7 +94,7 @@ export const TallyProductAPI = async ({
     productsResponse = await window.electron.getStockItems({
       hostname,
       xmlReqData: xmlPayload,
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       companyName: replacedCompanyName,
     });
   } else {
@@ -131,7 +140,7 @@ export const TallyProductAPI = async ({
     productsResponse = await window.electron.getStockItems({
       hostname,
       xmlReqData: xmlPayload,
-      workspaceId: pref?.userData?.workspaceId,
+      workspaceId: mappedWorkspaceId,
       companyName: replacedCompanyNames,
     });
     console.log('productsResponse: ', productsResponse);

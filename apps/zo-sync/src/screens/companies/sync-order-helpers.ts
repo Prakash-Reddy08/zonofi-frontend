@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import { ToastPosition, SyncType, SyncMode } from './enums';
 import { getToastPosition, getSyncType, getSyncMode } from './utils';
 import { Company, Preferences, SalesOrder } from './types';
+import { getMappedWorkspaceId } from './sync-data-helpers';
 import { buildHostname, shouldShowConfirmation } from './sync-data-helpers';
 
 export const getOrderResultFromResponse = (
@@ -137,10 +138,19 @@ export const fetchSalesOrders = async (
   salesOrderApi: any,
   sellerWorkspaceId: string
 ): Promise<SalesOrder[]> => {
+  // Get mapped workspaceId for the company
+  const companyName =
+    configOrder?.settings?.companyNamePrev ||
+    configOrder?.settings?.companyName ||
+    '';
+  const mappedWorkspaceId = await getMappedWorkspaceId(
+    companyName,
+    configOrder?.userData?.workspaceId || sellerWorkspaceId
+  );
+
   const response = await salesOrderApi({
     params: {
-      sellerWorkspaceId:
-        configOrder?.userData?.workspaceId || sellerWorkspaceId,
+      sellerWorkspaceId: mappedWorkspaceId,
       timestamp: epochTime,
     },
   }).unwrap();
