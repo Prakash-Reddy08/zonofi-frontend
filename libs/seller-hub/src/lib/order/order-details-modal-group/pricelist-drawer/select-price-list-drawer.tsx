@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { BottomModal } from '../../../components';
 import {
+  getOrderPricelist,
   getWorkspaceId,
+  OrderPricelist,
   Pricing,
   useAppSelector,
   useGetWorkspacePricelistMutation,
@@ -12,20 +14,32 @@ interface SelectPriceListDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectPricelist: (pricelistId: string, pricelistName: string) => void;
-  selectedPriceList?: { pricelistId: string; pricelistName: string };
 }
 
 export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
   isOpen,
   onClose,
   onSelectPricelist,
-  selectedPriceList,
 }) => {
   const [priceList, setPriceList] = useState<Pricing[]>([]);
+  const [currentPricelist, setCurrentPricelist] = useState<OrderPricelist>({
+    pricelistId: '',
+    pricelistName: '',
+  });
 
+  const selectedPricelist = useAppSelector(getOrderPricelist);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [getPriceListApi, priceListApiResponse] =
     useGetWorkspacePricelistMutation();
+
+  useEffect(() => {
+    if (selectedPricelist?.pricelistId) {
+      setCurrentPricelist({
+        pricelistId: selectedPricelist.pricelistId,
+        pricelistName: selectedPricelist.pricelistName,
+      });
+    }
+  }, [selectedPricelist]);
 
   useEffect(() => {
     if (isOpen) {
@@ -47,14 +61,6 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
       setPriceList(priceListApiResponse.data?.pricing ?? []);
     }
   }, [priceListApiResponse]);
-
-  const [currentPricelist, setCurrentPricelist] = useState<{
-    pricelistId: string | undefined;
-    pricelistName: string | undefined;
-  }>({
-    pricelistId: selectedPriceList?.pricelistId,
-    pricelistName: selectedPriceList?.pricelistName,
-  });
 
   return (
     <BottomModal

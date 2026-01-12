@@ -72,8 +72,6 @@ export const useOrderList = () => {
   );
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
-  console.log('lastPath : ', lastPath);
-
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
     if (
