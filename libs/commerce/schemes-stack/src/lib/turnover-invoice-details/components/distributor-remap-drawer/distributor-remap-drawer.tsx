@@ -9,12 +9,20 @@ interface DistributorRemapDrawerProps {
   open: boolean;
   onClose: () => void;
   invoiceName: string;
+  invoiceId: string;
+  invoiceNumber?: string;
+  invoiceDate?: string;
+  onSuccess?: () => void;
 }
 
 export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
   open,
   onClose,
   invoiceName,
+  invoiceId,
+  invoiceNumber,
+  invoiceDate,
+  onSuccess,
 }) => {
   const {
     cfas,
@@ -26,7 +34,13 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
     pagination,
     setPageNo,
     setPageSize,
-  } = useDistributorRemapDrawer({ open: open });
+    handleReplaceCfa,
+    isUpdating,
+  } = useDistributorRemapDrawer({
+    open: open,
+    invoiceId: invoiceId,
+    onSuccess: onSuccess,
+  });
 
   return (
     <Drawer
@@ -117,9 +131,30 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
                       <div className="distributor-item-actions">
                         <button
                           className="distributor-item-actions-button primary-font-semibold"
-                          onClick={() => {}}
+                          onClick={async () => {
+                            try {
+                              await handleReplaceCfa(
+                                {
+                                  id: cfa.id,
+                                  supplierName: cfa.supplierName,
+                                  cfaAddress: cfa.cfaAddress,
+                                  phone: cfa.phone,
+                                  email: '-',
+                                  // email: cfa.email,
+                                  GSTNumber: cfa.GSTNumber,
+                                },
+                                invoiceNumber,
+                                invoiceDate
+                              );
+                              onClose();
+                            } catch (error) {
+                              console.error('Failed to replace CFA:', error);
+                              // You might want to show an error toast here
+                            }
+                          }}
+                          disabled={isUpdating}
                         >
-                          Replace
+                          {isUpdating ? 'Replacing...' : 'Replace'}
                         </button>
                       </div>
                     </div>

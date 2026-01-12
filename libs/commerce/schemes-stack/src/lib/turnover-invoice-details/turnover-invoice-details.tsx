@@ -42,6 +42,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     currentInvoicedItems,
     distributorDetails,
     invoiceObj,
+    invoiceId,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -65,6 +66,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     onCloseDistrbutorRemapDrawer,
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
+    refetchInvoiceDetails,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -494,11 +496,23 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         open={openDistributorRemapDrawer}
         onClose={onCloseDistrbutorRemapDrawer}
         invoiceName={invoiceObj?.name || '-'}
+        invoiceId={invoiceId}
+        invoiceNumber={distributorDetails?.invoiceNumber}
+        invoiceDate={distributorDetails?.invoiceDate}
+        onSuccess={() => {
+          // Refetch invoice details after successful remap
+          refetchInvoiceDetails();
+        }}
       />
       <BuyerRemapDrawer
         open={openBuyerRemapDrawer}
         onClose={onCloseBuyerRemapDrawer}
         invoiceName={invoiceObj?.name || '-'}
+        invoiceId={invoiceId}
+        onSuccess={() => {
+          // Refetch invoice details after successful remap
+          refetchInvoiceDetails();
+        }}
       />
     </div>
   );
