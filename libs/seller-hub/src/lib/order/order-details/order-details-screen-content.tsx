@@ -42,6 +42,18 @@ import {
   updateSearchKey,
 } from '@zonofi/zono-money-store';
 
+const BOTTOM_ACTION_STATUS: Record<string, OrderStatusEnum[]> = {
+  [APP_TYPE.SELLER_HUB]: [
+    OrderStatusEnum.ADDING_ITEMS,
+    OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+    OrderStatusEnum.APPROVED,
+  ],
+  [APP_TYPE.FIELDS_OPS]: [
+    OrderStatusEnum.ADDING_ITEMS,
+    OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+  ],
+};
+
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
   setOrderData?: (state: PoOrderDetailsResponse) => void;
@@ -208,24 +220,10 @@ export const OrderDetailsScreenContent: React.FC<
   const orderDiscount = poDetailsData?.orderDiscount;
 
   const isBottomActionAllowed = useMemo(() => {
-    if (appType === APP_TYPE.SELLER_HUB) {
-      return (
-        [
-          OrderStatusEnum.ADDING_ITEMS,
-          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-          OrderStatusEnum.APPROVED,
-        ] as string[]
-      ).includes(orderStatus);
-    }
-    if (appType === APP_TYPE.FIELDS_OPS) {
-      return (
-        [
-          OrderStatusEnum.ADDING_ITEMS,
-          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-        ] as string[]
-      ).includes(orderStatus);
-    }
-    return false;
+    return (
+      BOTTOM_ACTION_STATUS[appType]?.includes(orderStatus as OrderStatusEnum) ??
+      false
+    );
   }, [appType, orderStatus]);
 
   return (
