@@ -76,8 +76,11 @@ export const InvoiceDateFilter: React.FC<InvoiceDateFilterProps> = ({
   }, []);
 
   return (
-    <div className="invoice-date-filter" onClick={(e) => e.stopPropagation()}>
-      <div className="invoice-date-filter-inputs">
+    <div className="invoice-date-filter">
+      <div
+        className="invoice-date-filter-inputs"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="invoice-date-filter-input">
           <ZoDatePicker
             label="From Date"
@@ -85,6 +88,7 @@ export const InvoiceDateFilter: React.FC<InvoiceDateFilterProps> = ({
             placeholder="Select"
             value={fromDate}
             onChange={(val) => setFromDate(val)}
+            hideLabelWhenValueOrOpen={true}
             endAdornment={
               <img
                 src={SHARED_SVGS.CalendarIcon}
@@ -109,6 +113,7 @@ export const InvoiceDateFilter: React.FC<InvoiceDateFilterProps> = ({
             placeholder="Select"
             value={toDate}
             onChange={(val) => setToDate(val)}
+            hideLabelWhenValueOrOpen={true}
             endAdornment={
               <img
                 src={SHARED_SVGS.CalendarIcon}
