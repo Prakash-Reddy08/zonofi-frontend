@@ -7,6 +7,9 @@ import {
   getUserData,
   useLazyGetWorkspaceDocumentQuery,
   useUpdateTurnoverInvoiceStatusMutation,
+  dispatch,
+  updateSearchActive,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -115,6 +118,8 @@ export const useTurnoverInvoiceDetails = () => {
   };
 
   const onCloseDistrbutorRemapDrawer = () => {
+    dispatch(updateSearchActive(false));
+    dispatch(updateSearchKey(''));
     setOpenDistributorRemapDrawer(false);
   };
 
