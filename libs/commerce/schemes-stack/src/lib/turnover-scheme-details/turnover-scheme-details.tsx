@@ -6,6 +6,7 @@ import {
   Avatar,
   SHARED_SVGS,
   CFA_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
@@ -528,11 +529,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
               minHeight: '400px',
             }}
           >
+            <img
+              src={
+                selectedTab === 'customers'
+                  ? SHARED_PNGS.NoCustomers
+                  : SHARED_PNGS.NoInvoicesImage
+              }
+              alt=""
+              style={{ marginBottom: '16px' }}
+            />
             <GetString
               text={
                 selectedTab === 'customers'
                   ? 'No customers found'
-                  : 'No invoices found'
+                  : 'No invoices available yet'
               }
               fontSize="16px"
               fontStyle="semibold"
