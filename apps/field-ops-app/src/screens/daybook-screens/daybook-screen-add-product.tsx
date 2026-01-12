@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   useProductByCustomerList,
   OrderProductActionType,
@@ -6,6 +6,7 @@ import {
   getTitleByVariant,
   FilterButton,
   NetworkStatus,
+  useCustomNavigate,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -21,10 +22,8 @@ import { ScreenWrapper } from '../layout';
 import './daybook-screen-add-product.scss';
 
 export const DaybookScreenAddProduct: React.FC = () => {
-  const navigate = useNavigate();
+  const { navigate, onBack } = useCustomNavigate();
   const { orderId } = useParams();
-
-  console.log('orderId : ', orderId);
 
   const orderInfo = useAppSelector(getExtraDetails);
 
@@ -49,6 +48,10 @@ export const DaybookScreenAddProduct: React.FC = () => {
     setSelectedSegment,
     isEndOfList,
   } = useProductByCustomerList();
+
+  useEffect(() => {
+    if (!orderInfo.customerId) onBack();
+  }, [orderInfo.customerId]);
 
   return (
     <ScreenWrapper

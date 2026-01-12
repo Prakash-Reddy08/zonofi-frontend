@@ -408,7 +408,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <Hoverable>
             {(isHovered) => (
-              <Tooltip title="Search" arrow>
+              <Tooltip
+                title="Search"
+                arrow
+                open={isHovered}
+                disableHoverListener
+                disableFocusListener
+                disableTouchListener
+              >
                 <TouchableOpacity
                   style={[
                     {
@@ -456,7 +463,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: filter ? (
         <Hoverable>
           {(hovered) => (
-            <Tooltip title="Filter" arrow>
+            <Tooltip
+              title="Filter"
+              arrow
+              open={hovered && !highlight}
+              disableHoverListener
+              disableFocusListener
+              disableTouchListener
+            >
               <View
                 style={{
                   paddingHorizontal: 4,
@@ -527,54 +541,64 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'refresh',
       content: (
-        <Tooltip title="Refresh">
-          <Hoverable>
-            {(hovered) => (
-              <TouchableOpacity
-                style={[
-                  // {
-                  //   ...styles.refresh,
-                  // },
-                  {
-                    paddingHorizontal: 5,
-                    backgroundColor: iconViewColor,
-                    borderColor: iconViewColor,
-                  },
-                ]}
-                onPress={() => {
-                  dispatch(clearAppliedFilter());
-                  dispatch(updateRefreshTemplateList(true));
-                  refreshOnClickEvent && refreshOnClickEvent();
-                }}
-              >
-                {/* <Image
+        <Tooltip title="Refresh" arrow>
+          <span
+            style={{ display: 'inline-flex', paddingLeft: 4, paddingRight: 4 }}
+          >
+            <Hoverable>
+              {(hovered) => (
+                <TouchableOpacity
+                  style={[
+                    // {
+                    //   ...styles.refresh,
+                    // },
+                    {
+                      // paddingHorizontal: 5,
+                      // backgroundColor: iconViewColor,
+                      // borderColor: iconViewColor,
+                      padding: 5,
+                      backgroundColor: hovered ? '#EBF6FD' : 'transparent',
+                      borderRadius: 4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    },
+                  ]}
+                  onPress={() => {
+                    dispatch(clearAppliedFilter());
+                    dispatch(updateRefreshTemplateList(true));
+                    refreshOnClickEvent && refreshOnClickEvent();
+                  }}
+                >
+                  {/* <Image
             source={{ uri: Z_SVGS.Refresh }}
             style={{ width: 20, height: 20 }}
           /> */}
-                {isTemplateListLoading ? (
-                  <Spinner
-                    color="#32A7E8"
-                    size="small"
-                    key={'refreshSpinner'}
-                  />
-                ) : (
-                  <CustomSvg
-                    svg={Z_SVGS.Refresh}
-                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
-                    height={24}
-                    width={24}
-                  />
-                )}
-                {/* <GetString
+                  {isTemplateListLoading ? (
+                    <Spinner
+                      color="#32A7E8"
+                      size="small"
+                      key={'refreshSpinner'}
+                    />
+                  ) : (
+                    <CustomSvg
+                      svg={Z_SVGS.Refresh}
+                      colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
+                      height={24}
+                      width={24}
+                    />
+                  )}
+                  {/* <GetString
                   text="Refresh"
                   className="primary-font-regular"
                   fontColor={hovered ? '#32A7E8' : '#000000'}
                   fontSize="16px"
                   style={{ lineHeight: '22px' }}
                 /> */}
-              </TouchableOpacity>
-            )}
-          </Hoverable>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+          </span>
         </Tooltip>
       ),
     },

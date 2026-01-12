@@ -14,6 +14,7 @@ import {
   PaymentDetailsMap,
   showToast,
   updateCollectPaymentSuccess,
+  updateSelectedItemIds,
   useAppSelector,
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
@@ -104,15 +105,22 @@ export const useSavePayment = ({
 
   const onSavePayment = async () => {
     const paymentPayload = createPaymentPayload();
+    if (paymentId) {
+      setSaveLoader(true);
+      await createPaymentTransaction(paymentPayload);
+      return;
+    }
     if (apptype === APP_TYPE.SELLER_HUB) {
       setSaveLoader(true);
       await createPaymentTransaction(paymentPayload);
-    } else if (apptype === APP_TYPE.FIELDS_OPS) {
-      const paymentTempId = paymentDetails.tempId ?? uuidv4();
+      return;
+    }
+    if (apptype === APP_TYPE.FIELDS_OPS) {
+      const paymentTempId = paymentDetails.tempId?.toString() ?? uuidv4();
       await addTaskToQueue({
         type: OfflineTaskType.COLLECT_PAYMENT,
         customer: currentCustomer,
-        entityKey: `${OfflineTaskType.COLLECT_PAYMENT.toLowerCase()}:${currentCustomer?.customerId}:${paymentTempId}`,
+        entityKey: `${OfflineTaskType.COLLECT_PAYMENT.toLowerCase()}:${paymentCustomerInfo?.inviteId}:${paymentTempId}`,
         payload: {
           paymentTempId,
           data: paymentPayload,
@@ -125,6 +133,7 @@ export const useSavePayment = ({
         },
       });
       dispatch(clearSelectedItemsMap());
+      dispatch(updateSelectedItemIds([]));
       if (isOfflineUpdate) {
         navigate(FIELD_OPS_ROUTES.SYNC);
       } else {

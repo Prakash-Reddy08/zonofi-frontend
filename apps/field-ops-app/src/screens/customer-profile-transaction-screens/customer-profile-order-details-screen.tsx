@@ -9,9 +9,13 @@ import { ReactComponent as EmptyProduct } from '@zonofi/svg-icons/empty-product.
 import { ReactComponent as OtherDetailsIcon } from '@zonofi/svg-icons/reports.svg';
 import {
   dispatch,
+  getOrderPricelist,
   PoOrderDetailsResponse,
   ProductCardVariant,
+  removeOrderPricelist,
   updateExtraDetails,
+  updateProductLineItems,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
@@ -28,10 +32,7 @@ export const CustomerProfileOrderDetailsScreen: React.FC = () => {
   const orderNumId = searchParams.get('orderId');
   const [orderData, setOrderData] = useState<PoOrderDetailsResponse>();
   const [selectedTab, setSelectedTab] = useState<number>(0);
-  const [selectedPricelist, setSelectedPricelist] = useState<{
-    pricelistId: string;
-    pricelistName: string;
-  }>({ pricelistId: undefined, pricelistName: undefined });
+  const selectedPricelist = useAppSelector(getOrderPricelist);
 
   const onAddComponentPress = () => {
     dispatch(
@@ -108,6 +109,13 @@ export const CustomerProfileOrderDetailsScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Order Details',
+        leftIcon: {
+          onPress: () => {
+            dispatch(updateProductLineItems([]));
+            dispatch(removeOrderPricelist());
+            navigate(-1);
+          },
+        },
         rightIcons: [
           {
             icon: <NetworkStatus />,
@@ -130,8 +138,6 @@ export const CustomerProfileOrderDetailsScreen: React.FC = () => {
       <OrderDetailsScreenContent
         selectedTab={selectedTab}
         setOrderData={setOrderData}
-        selectedPricelist={selectedPricelist}
-        setSelectedPricelist={setSelectedPricelist}
       />
     </ScreenWrapper>
   );

@@ -19,6 +19,7 @@ export const Companies: React.FC = () => {
     config,
     matchedCompanyName,
     onRefresh,
+    closeCompany,
   } = useCompanies();
 
   const {
@@ -45,6 +46,11 @@ export const Companies: React.FC = () => {
   const [companyGuid, setCompanyGuid] = useState<string>('');
   const [companyGuidPrev, setCompanyGuidPrev] = useState<string>('');
   const [selectedCompany, setSelectedCompany] = useState(null);
+  const [showCloseConfirmation, setShowCloseConfirmation] = useState(false);
+  const [companyToClose, setCompanyToClose] = useState<{
+    guid: string;
+    name: string;
+  } | null>(null);
 
   useEffect(() => {
     const updateBatchCounts = async () => {
@@ -88,6 +94,21 @@ export const Companies: React.FC = () => {
           onConfirm={handleCompanyGuidDialogConfirm}
           onCancel={handleCompanyGuidDialogCancel}
           hideWarning={true}
+        />
+      )}
+      {showCloseConfirmation && companyToClose && (
+        <WarningModal
+          message={`Once ${companyToClose.name} is removed, it will never be shown again. Do you want to continue?`}
+          onConfirm={() => {
+            closeCompany(companyToClose.guid, companyToClose.name);
+            setShowCloseConfirmation(false);
+            setCompanyToClose(null);
+          }}
+          onCancel={() => {
+            setShowCloseConfirmation(false);
+            setCompanyToClose(null);
+          }}
+          hideWarning={false}
         />
       )}
 
@@ -211,7 +232,9 @@ export const Companies: React.FC = () => {
                 return (
                   <li
                     key={`${company.id}-${company.name}-${company.status}-${index}`}
-                    className={`company-item ${isActive ? 'connected' : 'disconnected'}`}
+                    className={`company-item ${
+                      isActive ? 'connected' : 'disconnected'
+                    }`}
                   >
                     <div className="item_left_sec">
                       <div className="name">
@@ -435,6 +458,21 @@ export const Companies: React.FC = () => {
                               : 'Disconnected'}
                       </span>
                     </div>
+                    <button
+                      className="close-company-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCompanyToClose({
+                          guid: company.guid,
+                          name: company.name,
+                        });
+                        setShowCloseConfirmation(true);
+                      }}
+                      title="Close company"
+                      aria-label="Close company"
+                    >
+                      ×
+                    </button>
                   </li>
                 );
               })

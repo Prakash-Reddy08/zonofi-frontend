@@ -29,6 +29,7 @@ import Popup from 'reactjs-popup';
 import './applied-smart-filter-view.scss';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
+import dayjs from 'dayjs';
 
 interface DropDown {
   id: string;
@@ -85,7 +86,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   };
 
   const handleItemsCancellation = (key: string, value: string) => {
-    if (value === 'Applied Date') {
+    if (value === 'Applied Date' || key === 'invoiceDateRange') {
       dispatch(
         updateCalendarInputItem({
           value: '',
@@ -201,12 +202,31 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   };
 
   const RenderStringFilter = (key: string, value: string) => {
+    // Handle invoiceDateRange filter specially
+    const isInvoiceDateRange = key === 'invoiceDateRange';
+    let displayLabel = key;
+    let displayValue = value;
+
+    if (isInvoiceDateRange && value) {
+      displayLabel = 'Invoice date';
+      try {
+        const dateRange = JSON.parse(value);
+        if (dateRange.startDate && dateRange.endDate) {
+          const startDate = dayjs(dateRange.startDate).format('DD-MM-YYYY');
+          const endDate = dayjs(dateRange.endDate).format('DD-MM-YYYY');
+          displayValue = `${startDate} - ${endDate}`;
+        }
+      } catch (e) {
+        // If parsing fails, keep original value
+      }
+    }
+
     return (
       <Popup
         trigger={
           key ? (
             <View style={styles.filterContainer}>
-              {value === 'Applied Date' ? (
+              {value === 'Applied Date' || isInvoiceDateRange ? (
                 <View style={{ paddingHorizontal: 4 }}>
                   <Icon
                     name="calendar"
@@ -242,7 +262,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   { color: theme.text.primary, ...theme.fontConfig.regular },
                 ]}
               >
-                {key}
+                {displayLabel}
               </Text>
               <div>
                 <TouchableOpacity
@@ -290,7 +310,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                 { color: theme.text.primary, ...theme.fontConfig.regular },
               ]}
             >
-              {value}
+              {isInvoiceDateRange ? displayValue : value}
             </Text>
             <div>
               <TouchableOpacity

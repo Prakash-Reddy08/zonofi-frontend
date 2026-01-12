@@ -291,6 +291,8 @@ export interface PoOrderDetailsResponse {
   shippingAddress?: ShippingAddress;
   billingAddress?: ShippingAddress;
   includePaymentLink?: boolean;
+  priceListId?: string;
+  priceListName?: string;
 }
 
 export interface AllStatus {
@@ -691,6 +693,7 @@ export interface EditOrderRequest {
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
+    priceListId?: string;
   };
 }
 
@@ -1219,3 +1222,8 @@ export type UOM = {
   type: 'base' | 'additional';
   packSize: number;
 };
+
+export interface OrderPricelist {
+  pricelistId: string;
+  pricelistName: string;
+}

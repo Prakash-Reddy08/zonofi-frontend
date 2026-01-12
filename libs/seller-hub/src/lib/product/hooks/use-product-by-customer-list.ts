@@ -88,12 +88,6 @@ export const useProductByCustomerList = (props?: {
     debouncedFunction(searchKey);
   }, [searchKey]);
 
-  useEffect(() => {
-    return () => {
-      dispatch(updateProductLineItems([]));
-    };
-  }, []);
-
   const categoryTree = useMemo(() => {
     const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
       (category) => category?.categoryCode === '__root_category__'
@@ -225,6 +219,7 @@ export const useProductByCustomerList = (props?: {
             quantity,
           },
         ],
+        priceListId: orderInfo?.priceListId,
       },
     });
   };
@@ -273,6 +268,7 @@ export const useProductByCustomerList = (props?: {
         orderId: orderInfo.orderId ?? orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
+        priceListId: orderInfo?.priceListId,
       },
     });
   };

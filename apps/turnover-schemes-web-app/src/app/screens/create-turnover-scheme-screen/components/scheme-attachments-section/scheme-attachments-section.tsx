@@ -301,34 +301,36 @@ export const SchemeAttachmentsSection = forwardRef<
               </div>
             </div>
           ))}
-          <Button
-            variant="outlined"
-            startIcon={
-              <img
-                src={SHARED_SVGS.UploadIconBlue}
-                width={20}
-                height={20}
-                alt=""
-              />
-            }
-            onClick={handleUploadClick}
-            sx={{
-              color: '#32A7E8',
-              textTransform: 'none',
-              backgroundColor: 'transparent',
-              borderColor: '#32A7E8',
-              fontSize: '14px',
-              padding: '8px 16px',
-              borderRadius: '4px',
-              height: '48px',
-              '&:hover': {
-                backgroundColor: '#EBF6FD',
+          {(!attachments || attachments.length === 0) && (
+            <Button
+              variant="outlined"
+              startIcon={
+                <img
+                  src={SHARED_SVGS.UploadIconBlue}
+                  width={20}
+                  height={20}
+                  alt=""
+                />
+              }
+              onClick={handleUploadClick}
+              sx={{
+                color: '#32A7E8',
+                textTransform: 'none',
+                backgroundColor: 'transparent',
                 borderColor: '#32A7E8',
-              },
-            }}
-          >
-            <span className="primary-font-semibold">Upload</span>
-          </Button>
+                fontSize: '14px',
+                padding: '8px 16px',
+                borderRadius: '4px',
+                height: '48px',
+                '&:hover': {
+                  backgroundColor: '#EBF6FD',
+                  borderColor: '#32A7E8',
+                },
+              }}
+            >
+              <span className="primary-font-semibold">Upload</span>
+            </Button>
+          )}
           <input
             type="file"
             ref={fileInputRef}

@@ -29,7 +29,6 @@ export const InvoiceDetailsScreen: React.FC = () => {
   const { invoiceId } = useParams();
 
   const {
-    invoiceDocBlob,
     handleInvoiceDownload,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,

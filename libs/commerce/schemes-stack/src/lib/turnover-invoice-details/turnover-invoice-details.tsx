@@ -18,6 +18,8 @@ import {
 import Menu from '@mui/material/Menu';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
+import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
 
 // Helper to format currency with Rupee symbol and decimals
 const formatCurrency = (
@@ -57,6 +59,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     setRejectReason,
     isUpdating,
     getWorkspaceDocumentAPIResponse,
+    openDistributorRemapDrawer,
+    openBuyerRemapDrawer,
+    onDistributorRemapClick,
+    onCloseDistrbutorRemapDrawer,
+    onBuyerRemapClick,
+    onCloseBuyerRemapDrawer,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -177,7 +185,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   Opens in a new tab with a click.
                 </li>
                 <li className="primary-font-regular">
-                  Navigate between invoice light view to see pages side by side.
+                  Right-click and choose Split view to see pages side by side.
                 </li>
               </ul>
             }
@@ -212,7 +220,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
             <ZoButton
               label={'Remap'}
-              onClick={() => {}}
+              onClick={onDistributorRemapClick}
               startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
               className="remap-btn"
             />
@@ -288,7 +296,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
             <ZoButton
               label={'Remap'}
-              onClick={() => {}}
+              onClick={onBuyerRemapClick}
               startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
               className="remap-btn"
             />
@@ -428,7 +436,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {invoiceObj?.status === InvoiceStatusEnum.PAYMENT_PENDING && (
+      {/* {invoiceObj?.status === InvoiceStatusEnum.PAYMENT_PENDING && (
         <div className="turnover-invoice-details-footer">
           <Menu
             open={rejectPopupOpen}
@@ -495,7 +503,17 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             disabled={isUpdating}
           />
         </div>
-      )}
+      )} */}
+      <DistributorRemapDrawer
+        open={openDistributorRemapDrawer}
+        onClose={onCloseDistrbutorRemapDrawer}
+        invoiceName={invoiceObj?.name || '-'}
+      />
+      <BuyerRemapDrawer
+        open={openBuyerRemapDrawer}
+        onClose={onCloseBuyerRemapDrawer}
+        invoiceName={invoiceObj?.name || '-'}
+      />
     </div>
   );
 };

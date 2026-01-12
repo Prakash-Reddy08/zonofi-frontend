@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from 'react';
 import { PaginationMeta } from '../types';
 import { uniqBy } from 'lodash';
@@ -30,9 +29,9 @@ export const useLoadAllApiData = <T>({
   maxPageSize,
   dependencies = [],
   paginationMeta,
-  searchText,
+  searchText = '',
   searchPaths,
-  filters,
+  filters = [],
 }: UseLoadAllApiDataProps<T>) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [data, setData] = useState<T[]>([] as T[]);
@@ -40,6 +39,11 @@ export const useLoadAllApiData = <T>({
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [versionNo, setVersionNo] = useState<string | undefined>(uuidv4());
   const [completed, setCompleted] = useState<boolean>(false);
+  const [debouncedSearch, setDebouncedSearch] = useState(searchText);
+  const { getSearchResults } = useDebouncedOfflineSearch<T>({
+    searchPaths: searchPaths ?? [],
+  });
+  const { getFilteredResults } = useOfflineFilter<T>();
 
   const combinedDeps = [sellerWorkspaceId, ...dependencies];
 
@@ -61,7 +65,8 @@ export const useLoadAllApiData = <T>({
         if (
           paginationMeta &&
           paginationMeta.totalCount &&
-          merged.length === paginationMeta.totalCount
+          (merged.length === paginationMeta.totalCount ||
+            paginationMeta.endRecord === paginationMeta.totalCount)
         ) {
           setCompleted(true);
         }
@@ -82,12 +87,6 @@ export const useLoadAllApiData = <T>({
     }
   }, [apiResponseData, isLoading, isError, versionNo]);
 
-  // useEffect(() => {
-  //   if (searchText && searchedData) {
-  //     setCompleted(true);
-  //   }
-  // }, [searchText]);
-
   const resetAll = () => {
     setVersionNo(uuidv4());
     setPageNo(1);
@@ -96,19 +95,28 @@ export const useLoadAllApiData = <T>({
     setIsPageLoading(false);
   };
 
-  const searchedData = useDebouncedOfflineSearch<T>({
-    data: data as T[],
-    searchText: searchText ?? '',
-    searchPaths: searchPaths ?? [],
-  });
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchText);
+    }, 300);
 
-  const filteredData = useOfflineFilter<T>({
-    data: searchedData,
-    filters,
-  });
+    return () => clearTimeout(timer);
+  }, [searchText, 300]);
+
+  const [results, setResults] = useState<T[]>([]);
+
+  const onSearchAndFilter = () => {
+    let results = getSearchResults(data, debouncedSearch);
+    results = getFilteredResults(results, filters);
+    setResults(results);
+  };
+
+  useEffect(() => {
+    onSearchAndFilter();
+  }, [debouncedSearch, data, filters]);
 
   return {
-    data: filteredData,
+    data: results,
     raw: data,
     isPageLoading,
     resetAll,

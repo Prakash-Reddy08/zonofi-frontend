@@ -301,6 +301,10 @@ export const genqlBaseQueryWithReauth: BaseQueryFn<
     if (refreshResult.data) {
       const tokens = refreshResult.data as UserTokens;
       api.dispatch(onRefreshToken(tokens));
+
+      // Invalidate the cached client to force fresh headers with new token
+      _client = null;
+
       result = await genqlBaseQuery(args, api, extraOptions);
     } else {
       api.dispatch(logOut());

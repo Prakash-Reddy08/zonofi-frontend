@@ -443,15 +443,21 @@ export const CampaignScreen: React.FC<{}> = () => {
       <CustomPopUp
         popupRef={createCampaignMenuRef}
         event="click"
-        position={['bottom left', 'bottom right']}
+        // position={['bottom left', 'bottom right']}
         arrow={false}
+        open={popup}
         onOpen={() => setPopup(true)}
         onClose={() => setPopup(false)}
+        position={['bottom right', 'top right']}
         contentStyles={{
           padding: 0,
+          marginLeft: 4,
+          marginTop: 4,
           border: 'none',
           backgroundColor: 'transparent',
           zIndex: 100000,
+          transform: 'translateY(0px) !important',
+          boxShadow: '0px 0px 12px 0px #00000040',
         }}
         border={{
           borderWidth: 1,
@@ -463,26 +469,28 @@ export const CampaignScreen: React.FC<{}> = () => {
         padding={0}
         containerStyles={{ overflow: 'hidden' }}
         icon={
-          <div className="campaign-screen-container-create">
-            <SHARED_SVGS.AddCircleUnfilled
-              color="#33a7e8"
-              width={18}
-              height={18}
-            />
-            <GetString
-              text="Create Campaign"
-              fontSize="16px"
-              fontColor="#33A7E8"
-              fontStyle="semibold"
-            />
-            <img
-              src={SHARED_SVGS.ArrowDownBlue}
-              alt=""
-              style={{
-                transition: 'transform 0.3s ease',
-                transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-              }}
-            />
+          <div className="campaign-create-trigger">
+            <div className="campaign-screen-container-create">
+              <SHARED_SVGS.AddCircleUnfilled
+                color="#33a7e8"
+                width={18}
+                height={18}
+              />
+              <GetString
+                text="Create Campaign"
+                fontSize="16px"
+                fontColor="#33A7E8"
+                fontStyle="semibold"
+              />
+              <img
+                src={SHARED_SVGS.ArrowDownBlue}
+                alt=""
+                style={{
+                  transition: 'transform 0.3s ease',
+                  transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
+                }}
+              />
+            </div>
           </div>
         }
         content={

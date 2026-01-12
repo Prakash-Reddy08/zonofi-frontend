@@ -208,6 +208,15 @@ class OfflineQueue {
       contextByCustomer: this.contextByCustomer,
     });
   }
+
+  async clearQueue() {
+    this.queue = [];
+    this.context = {};
+    this.contextByCustomer = {};
+
+    await this.persist();
+    return true;
+  }
 }
 
 export const offlineQueue = new OfflineQueue();
