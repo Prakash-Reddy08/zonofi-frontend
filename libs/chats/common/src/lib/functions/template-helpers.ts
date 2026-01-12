@@ -42,11 +42,13 @@ const extractSubtype = (url: any): string => {
 
 export const generateMediaParams = (
   type: MessageType,
-  data: any,
+  srcdata: any,
   mimeType: 'image' | 'document',
   media: Media,
   messageId: string
 ): GenerateLinkParams => {
+  const data =
+    Array.isArray(srcdata) && srcdata.length > 0 ? srcdata[0] : srcdata;
   switch (type) {
     case MessageType.INVOICE:
       return {

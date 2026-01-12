@@ -226,6 +226,7 @@ export interface PaymentDetailsState {
   paymentDetails: FieldState[];
   paymentMedia: FileUploadOutput[];
   paymentInvoice: Invoice[];
+  tempId?: string;
 }
 
 export type PaymentDetailValue = string | number | undefined;

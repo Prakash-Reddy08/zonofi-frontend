@@ -1,4 +1,4 @@
-import React, { ReactNode, useRef, MouseEvent } from 'react';
+import React, { ReactNode, MouseEvent } from 'react';
 import './touchable-opacity.scss';
 
 interface TouchableOpacityProps {
@@ -12,6 +12,7 @@ interface TouchableOpacityProps {
   onTouchCancel?: (event: React.TouchEvent<HTMLDivElement>) => void;
   allowAnimation?: boolean;
   dataAction?: string;
+  containerRef?: React.Ref<HTMLDivElement>;
 }
 
 export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
@@ -25,6 +26,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   onTouchCancel,
   allowAnimation = true,
   dataAction = '',
+  containerRef,
 }) => {
   // const rippleRef = useRef<HTMLDivElement>(null);
   // const createRipple = (event: MouseEvent<HTMLDivElement>) => {
@@ -57,6 +59,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
 
   return (
     <div
+      ref={containerRef}
       className={`touchable-opacity ${className} ${disabled ? 'disabled' : ''}`}
       onClick={handleClick}
       tabIndex={disabled ? -1 : 0}

@@ -6,7 +6,7 @@ import {
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   useGetIsUserPermitted,
   ListInputItemOptions,
@@ -65,6 +65,8 @@ export const useCampaingScreen = () => {
     pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.CAMPAIGN_LIST);
   const userPermissions = useAppSelector(getUserPermissions);
+
+  const [params] = useSearchParams();
 
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
@@ -506,13 +508,17 @@ export const useCampaingScreen = () => {
     if (createCampaignResponse?.isSuccess && createCampaignResponse?.data) {
       const campaignId = createCampaignResponse?.data?.id;
       setOpenCreateCampaign(true);
-      navigate(`/admin/campaigns?journeyId=${campaignId}`);
+      navigate(`/admin/campaigns?journeyId=${campaignId}&step=Templates`);
     }
   }, [createCampaignResponse]);
 
-  //   useEffect(() => {
-  //     setPageNo(1);
-  //   }, [appliedSiftFilters]);
+  useEffect(() => {
+    const step = params?.get('step');
+    const journeyId = params?.get('journeyId');
+    if (step && journeyId) {
+      setOpenCreateCampaign(true);
+    }
+  }, []);
 
   useEffect(() => {
     getPreferences();

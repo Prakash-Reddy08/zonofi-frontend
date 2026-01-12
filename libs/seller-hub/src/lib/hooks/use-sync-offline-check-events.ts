@@ -1,6 +1,4 @@
 import {
-  clearAllOfflineEvents,
-  clearFirstOfflineEvents,
   dispatch,
   ErrorVariants,
   getBeatPlanScheduleIds,
@@ -9,7 +7,6 @@ import {
   getWorkspaceId,
   OfflineEvent,
   showToast,
-  updateCheckInInfo,
   useAppSelector,
   useTripCheckinMutation,
   useTripCheckoutMutation,
@@ -80,7 +77,6 @@ export const useSyncOfflineCheckEvents = () => {
           responseStatus: 'success',
         })
       );
-      dispatch(clearAllOfflineEvents());
     } catch (error) {
       console.log('Error Syncing Offline Trips', error);
       dispatch(

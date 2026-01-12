@@ -45,6 +45,7 @@ import {
   GetBotResponsesResponse,
   PublishMessageToBotPayload,
   AddChannelMemberNonPlatformRequest,
+  CloneMessageBotsResponse,
 } from './model';
 import {
   updateActionToastData,
@@ -718,7 +719,7 @@ export const communicationApi = Api.injectEndpoints({
       },
     }),
 
-    cloneMessageBots: builder.query<ListMessageBotsResponse, any>({
+    cloneMessageBots: builder.query<CloneMessageBotsResponse, any>({
       query(args) {
         return {
           url: `hub/bot/api/v1/clone/${args?.templateId}`,

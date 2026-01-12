@@ -28,7 +28,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { parsedProductsList } from '../configs/parsedProducts';
 import { SVGS } from '@zonofi/commerce-design-system';
 
@@ -86,6 +86,9 @@ export const useProductsList = (props: ProductListHookProps) => {
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const workspace = useAppSelector(getWorkspace);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
+
+  const [params] = useSearchParams();
+  const journeyId = params?.get('journeyId');
 
   const location = useLocation();
   const campaignId = draftCampaignId
@@ -593,7 +596,13 @@ export const useProductsList = (props: ProductListHookProps) => {
       }
     }
 
-    formData.append('id', campaignId);
+    formData.append(
+      'id',
+      draftCampaignId ||
+        campaignData?.selectedCampaignId ||
+        journeyId ||
+        campaignId
+    );
 
     await createCampaign({
       workspaceId: workspace.id,
@@ -606,11 +615,15 @@ export const useProductsList = (props: ProductListHookProps) => {
     if (
       (campaignData?.selectedCampaignId &&
         !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      journeyId ||
       campaignId
     ) {
       onAddProductsToCampaign(
         campaignData?.draftProductIds ?? [],
-        campaignData?.selectedCampaignId || campaignId
+        draftCampaignId ||
+          campaignData?.selectedCampaignId ||
+          journeyId ||
+          campaignId
       );
       onChange('draftProductIds', []);
 

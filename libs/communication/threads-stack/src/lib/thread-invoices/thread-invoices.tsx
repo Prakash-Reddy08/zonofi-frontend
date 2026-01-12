@@ -111,9 +111,9 @@ export const getThreadInvoiceItem = (
           }}
         >
           <img
-            src={COMMS_SVGS.ChatAvatarInvoice}
+            src={COMMS_SVGS.ChatAvatarInvoiceIcon}
             alt=""
-            style={{ height: 24, width: 24, ...globalStyles.mR8 }}
+            style={{ height: 36, width: 36, ...globalStyles.mR8 }}
           />
           <div
             style={{
@@ -122,17 +122,18 @@ export const getThreadInvoiceItem = (
             }}
           >
             <div
-              className="comms-font-size-regular thread-orders-items-font"
+              className="comms-font-size-regular thread-orders-items-font colorHover"
               style={{
                 ...theme.fontConfig.semiBold,
-                color: '#676769',
+                fontWeight: 500,
+                color: '#000',
               }}
             >{`Invoice: ${invoice?.docNumber ?? '<Not Available>'}`}</div>
             <div
               className="comms-font-size-semi-regular thread-orders-items-font"
               style={{
                 ...theme.fontConfig.regular,
-                color: '#676769',
+                color: '#595959',
               }}
             >{`${moment(invoice?.invoiceDate).format('Do MMM')}${
               invoice?.dueDate && renderDays(invoice?.dueDate) !== 0
@@ -151,8 +152,8 @@ export const getThreadInvoiceItem = (
           <div
             className="comms-font-size-regular thread-orders-items-font"
             style={{
-              ...theme.fontConfig.semiBold,
-              color: '#676769',
+              ...theme.fontConfig.regular,
+              color: '#262626',
             }}
           >
             {getFormattedAmount(Number(invoice?.invoiceAmount), true)}
@@ -162,14 +163,14 @@ export const getThreadInvoiceItem = (
               <Icon
                 type="entypo"
                 name="chevron-thin-right"
-                size={24}
-                color={'#808285'}
+                size={20}
+                color={'#262626'}
               />
             </div>
           )}
         </div>
       </li>
-      {showHr && <div className="thread-invoice-hr-line" />}
+      {/* {showHr && <div className="thread-invoice-hr-line" />} */}
     </>
   );
 };
@@ -275,7 +276,11 @@ export const ThreadInvoices: React.FC<ThreadInvoiceProps> = ({ goBack }) => {
             >
               <ul className="thread-orders-items-ul">
                 <p
-                  style={{ ...theme.fontConfig.semiBold, color: '#808285' }}
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontWeight: 500,
+                    color: '#595959',
+                  }}
                   className="comms-font-size-regular thread-order-time-stamp-text thread-orders-items-font"
                 >
                   {x ?? ''}

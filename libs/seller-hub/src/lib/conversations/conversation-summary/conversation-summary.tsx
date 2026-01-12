@@ -26,6 +26,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   status,
   metadata,
   summary,
+  customerLifeCyclePaths = [],
 }) => {
   const { assignedTo = [], tags = [] } = metadata ?? {};
 
@@ -42,6 +43,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
       )}
       <div className="conversation-summary-tags">
         <ConversationTags
+          customerLifeCyclePaths={customerLifeCyclePaths}
           tags={tags}
           findTagType={findTagType}
           visibleCount={tags.length}

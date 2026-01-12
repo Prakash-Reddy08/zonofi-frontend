@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './field-ops-customer-list.scss';
 import {
   SVGS,
@@ -11,7 +11,6 @@ import {
   useCatalogDownlaodForCustomer,
   SelectAllToggleInHeader,
   FIELD_OPS_ROUTES,
-  VirtualizedList,
   ChipFilters,
   useNetworkContext,
   offlineQueue,
@@ -40,13 +39,27 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
   const { networkStatus } = useNetworkContext();
 
   const selectedCustomerIds = useAppSelector(getSelectedItemIds);
-  const activityCount = offlineQueue.getSize();
+  const [activityCount, setActivityCount] = useState(offlineQueue.getSize());
   const customerProfileDownloadStatus = useAppSelector(
     getCustomerProfileSyncStatusForCustomer
   );
   const allCatalogsDownloaded = useAppSelector(
     allCustomerCatalogDownloadStatus
   );
+
+  useEffect(() => {
+    let lastCount = offlineQueue.getSize();
+
+    const id = setInterval(() => {
+      const current = offlineQueue.getSize();
+      if (current !== lastCount) {
+        lastCount = current;
+        setActivityCount(current);
+      }
+    }, 500);
+
+    return () => clearInterval(id);
+  }, []);
 
   const {
     fieldOpsCustomer,
@@ -198,6 +211,7 @@ export const FieldOpsCustomerListScreen: React.FC = () => {
                   id: route?.routeId,
                   name: route?.route?.name,
                   numberOfCustomers: route?.route?.customerCount ?? 0,
+                  beatPlanId: route?.beatPlanId ?? '',
                 }}
                 isFirst={index === 0}
                 isLast={index === routeData?.length - 1}

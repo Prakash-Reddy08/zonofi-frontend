@@ -18,6 +18,8 @@ import {
 import Menu from '@mui/material/Menu';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
+import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
 
 // Helper to format currency with Rupee symbol and decimals
 const formatCurrency = (
@@ -57,6 +59,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     setRejectReason,
     isUpdating,
     getWorkspaceDocumentAPIResponse,
+    openDistributorRemapDrawer,
+    openBuyerRemapDrawer,
+    onDistributorRemapClick,
+    onCloseDistrbutorRemapDrawer,
+    onBuyerRemapClick,
+    onCloseBuyerRemapDrawer,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -212,7 +220,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
             <ZoButton
               label={'Remap'}
-              onClick={() => {}}
+              onClick={onDistributorRemapClick}
               startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
               className="remap-btn"
             />
@@ -288,7 +296,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
             <ZoButton
               label={'Remap'}
-              onClick={() => {}}
+              onClick={onBuyerRemapClick}
               startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
               className="remap-btn"
             />
@@ -496,6 +504,16 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           />
         </div>
       )}
+      <DistributorRemapDrawer
+        open={openDistributorRemapDrawer}
+        onClose={onCloseDistrbutorRemapDrawer}
+        invoiceName={invoiceObj?.name || '-'}
+      />
+      <BuyerRemapDrawer
+        open={openBuyerRemapDrawer}
+        onClose={onCloseBuyerRemapDrawer}
+        invoiceName={invoiceObj?.name || '-'}
+      />
     </div>
   );
 };

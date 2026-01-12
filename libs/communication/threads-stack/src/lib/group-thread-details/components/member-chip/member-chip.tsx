@@ -12,6 +12,7 @@ const memberTypeMap = {
   customer: { className: 'customer', label: 'Customer' },
   cfa: { className: 'cfa', label: 'CFA' },
   sales: { className: 'sales', label: 'Sales' },
+  contact: { className: 'contact', label: 'Contact' },
 } as const;
 
 export const MemberChip: React.FC<MemberChipProps> = ({ memberType }) => {

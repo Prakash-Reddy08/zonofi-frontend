@@ -159,11 +159,11 @@ export const useUploadFiles = () => {
         return;
       }
 
-      const { matchedFiles, unmatchedFiles } = splitFilesBySftpUpload(files);
+      // const { matchedFiles, unmatchedFiles } = splitFilesBySftpUpload(files);
 
-      console.log(
-        `Matched files: ${matchedFiles.length}, Unmatched files: ${unmatchedFiles.length}`
-      );
+      // console.log(
+      //   `Matched files: ${matchedFiles.length}, Unmatched files: ${unmatchedFiles.length}`
+      // );
 
       const allUploadStatus: UploadStatus[] = [];
 
@@ -186,9 +186,9 @@ export const useUploadFiles = () => {
 
           const uploadResponse = await uploadDocument({
             params: {
-              workspaceId: workspaceId || configData.userData?.workspaceId,
+              workspaceId: configData.userData?.workspaceId || workspaceId,
               sellerWorkspaceId:
-                workspaceId || configData.userData?.workspaceId,
+                configData.userData?.workspaceId || workspaceId,
             },
             body: {
               files: fileNames.map((fileName, index) => ({
@@ -220,13 +220,14 @@ export const useUploadFiles = () => {
         await uploadFileChunks(files, isSftpUpload);
         await triggerSFTPSync();
       } else {
-        await uploadFileChunks(matchedFiles, false);
-
-        await uploadFileChunks(unmatchedFiles, true);
+        // Commented out matched/unmatched files concept - normal flow for tally upload
+        // await uploadFileChunks(matchedFiles, false);
+        // await uploadFileChunks(unmatchedFiles, true);
+        await uploadFileChunks(files, false);
       }
-      if (unmatchedFiles.length > 0) {
-        await triggerSFTPSync();
-      }
+      // if (unmatchedFiles.length > 0) {
+      //   await triggerSFTPSync();
+      // }
 
       if (allUploadStatus.length) {
         // @ts-ignore
@@ -268,8 +269,8 @@ export const useUploadFiles = () => {
       // Get presigned URL for log upload
       const uploadResponse = await uploadDocument({
         params: {
-          workspaceId: workspaceId || configData?.userData?.workspaceId,
-          sellerWorkspaceId: workspaceId || configData?.userData?.workspaceId,
+          workspaceId: configData?.userData?.workspaceId || workspaceId,
+          sellerWorkspaceId: configData?.userData?.workspaceId || workspaceId,
         },
         body: {
           files: [

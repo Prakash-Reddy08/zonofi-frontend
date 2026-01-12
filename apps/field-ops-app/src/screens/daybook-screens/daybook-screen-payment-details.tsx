@@ -3,7 +3,6 @@ import {
   NetworkStatus,
   PaymentDetailsScreenContent,
   PaymentStatusEnum,
-  SVGS,
   TouchableOpacity,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
@@ -20,6 +19,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import Popup from 'reactjs-popup';
+import { SVGS } from '../../assets';
 
 export const DaybookScreenPaymentDetails: React.FC = () => {
   const navigate = useNavigate();
@@ -30,26 +30,6 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
   const [paymentInfo, setPaymentInfo] = useState<PaymentDetailsState>();
   const [response, setResponse] = useState<PaymentDetailsByiIdResponse>();
 
-  const toolTipAction = [
-    {
-      icon: SVGS.PencilIcon,
-      text: 'Edit',
-      onPress: () => {
-        dispatch(updateEditPaymentDetails(paymentInfo!));
-        dispatch(
-          updatePaymentCustomerInfo({
-            paymentRefCode: paymentCustInfo?.paymentRefCode,
-            customerName: paymentCustInfo?.customerName,
-            status: paymentCustInfo?.status,
-            createdBy: response?.createdBy,
-            inviteId: response?.inviteId,
-          })
-        );
-        navigate(`${FIELD_OPS_ROUTES.EDIT_PAYMENT}/${paymentId}`);
-      },
-    },
-  ];
-
   const paymentCustInfo = useMemo(() => {
     return {
       paymentRefCode: String(paymentCustomerInfo?.paymentRefCode),
@@ -57,6 +37,29 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
       status: String(paymentCustomerInfo?.status),
     };
   }, [paymentCustomerInfo]);
+
+  const toolTipAction = useMemo(
+    () => [
+      {
+        icon: SVGS.PencilIcon,
+        text: 'Edit',
+        onPress: () => {
+          dispatch(updateEditPaymentDetails(paymentInfo!));
+          dispatch(
+            updatePaymentCustomerInfo({
+              paymentRefCode: paymentCustInfo?.paymentRefCode,
+              customerName: paymentCustInfo?.customerName,
+              status: paymentCustInfo?.status,
+              createdBy: response?.createdBy,
+              inviteId: response?.inviteId,
+            })
+          );
+          navigate(`${FIELD_OPS_ROUTES.EDIT_PAYMENT}/${paymentId}`);
+        },
+      },
+    ],
+    [paymentInfo, response, paymentCustInfo]
+  );
 
   const isPermittedToAcceptReject = useMemo(() => {
     return response && response?.status === PaymentStatusEnum.SENT;

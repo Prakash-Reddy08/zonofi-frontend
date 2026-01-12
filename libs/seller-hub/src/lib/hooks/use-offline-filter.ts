@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback } from 'react';
 
 export type Primitive = string | number | boolean;
 
@@ -15,11 +15,6 @@ export type FilterConfig<T> =
       values?: Primitive[];
     };
 
-interface OfflineFilterProps<T> {
-  data: T[];
-  filters?: FilterConfig<T>[];
-}
-
 const hasValue = (value: unknown): boolean => {
   if (value === null || value === undefined) return false;
   if (typeof value === 'string') return value.trim().length > 0;
@@ -27,54 +22,54 @@ const hasValue = (value: unknown): boolean => {
   return true;
 };
 
-export function useOfflineFilter<T>({
-  data,
-  filters = [],
-}: OfflineFilterProps<T>): T[] {
-  const filteredData = useMemo(() => {
-    if (filters.length === 0) return data;
+export function useOfflineFilter<T>() {
+  const getFilteredResults = useCallback(
+    (data: T[], filters?: FilterConfig<T>[]): T[] => {
+      if (!filters || filters.length === 0) return data;
 
-    const activeFilters = filters.filter((filter) => {
-      if (filter.type === 'field') {
-        return hasValue(filter.value);
-      }
-      if (filter.type === 'array-object') {
-        return hasValue(filter.values);
-      }
-      return false;
-    });
-
-    // ✅ No active filters → return full data
-    if (activeFilters.length === 0) return data;
-
-    return data.filter((item) =>
-      activeFilters.every((filter) => {
-        // 🔹 Simple field filter
+      const activeFilters = filters.filter((filter) => {
         if (filter.type === 'field') {
-          const value = (item as any)[filter.field];
+          return hasValue(filter.value);
+        }
+        if (filter.type === 'array-object') {
+          return hasValue(filter.values);
+        }
+        return false;
+      });
 
-          if (Array.isArray(filter.value)) {
-            return filter.value.includes(value);
+      // ✅ No active filters → return full data
+      if (activeFilters.length === 0) return data;
+
+      return data.filter((item) =>
+        activeFilters.every((filter) => {
+          // 🔹 Simple field filter
+          if (filter.type === 'field') {
+            const value = (item as any)[filter.field];
+
+            if (Array.isArray(filter.value)) {
+              return filter.value.includes(value);
+            }
+
+            return value === filter.value;
           }
 
-          return value === filter.value;
-        }
+          // 🔹 Array of objects filter
+          if (filter.type === 'array-object') {
+            const array = (item as any)[filter.field];
 
-        // 🔹 Array of objects filter
-        if (filter.type === 'array-object') {
-          const array = (item as any)[filter.field];
+            if (!Array.isArray(array)) return false;
 
-          if (!Array.isArray(array)) return false;
+            return array.some((obj) =>
+              filter.values!.includes(obj?.[filter.matchOn])
+            );
+          }
 
-          return array.some((obj) =>
-            filter.values!.includes(obj?.[filter.matchOn])
-          );
-        }
+          return true;
+        })
+      );
+    },
+    []
+  );
 
-        return true;
-      })
-    );
-  }, [data, filters]);
-
-  return filteredData;
+  return { getFilteredResults };
 }

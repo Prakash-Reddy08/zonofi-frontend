@@ -1,12 +1,6 @@
 import { useParams } from 'react-router-dom';
-import {
-  DisplayNotificationObject,
-  FIELD_OPS_ROUTES,
-  SVGS,
-  useCustomNavigate,
-  useNetworkContext,
-  useNotificationToast,
-} from '@zonofi/seller-hub';
+import { useNetworkContext } from '../../network';
+import { useNotificationToast } from '../../notification';
 import {
   FetchCustomerProfileResponse,
   getCatalogDownloadStatusForCustomer,
@@ -19,6 +13,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useCustomerProfileFetcher } from './use-customer-profile-fetcher';
 import { isEmpty } from 'lodash';
+import { useCustomNavigate } from '../../helper';
+import { DisplayNotificationObject } from '../../types';
+import { FIELD_OPS_ROUTES } from '../../constants';
+import { SVGS } from '../../assets';
 
 export const useCustomerProfileScreen = () => {
   const { onBack, navigate } = useCustomNavigate();
