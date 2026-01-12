@@ -158,6 +158,9 @@ export const orderDataSlice = createSlice({
 
       delete state.cart[action.payload];
     },
+    resetOrderCart(state) {
+      state.cart = {};
+    },
   },
 });
 
@@ -174,6 +177,7 @@ export const {
   addBulkItemsToCart,
   updateOrderPricelist,
   removeOrderPricelist,
+  resetOrderCart,
 } = orderDataSlice.actions;
 
 export const getOrderDataSliceState = (

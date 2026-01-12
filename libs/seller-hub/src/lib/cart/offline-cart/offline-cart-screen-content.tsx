@@ -32,10 +32,9 @@ export const OfflineCartScreenContent: React.FC = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
   const currentCustomer = useAppSelector(getCurrentCustomer);
-
   const { networkStatus } = useNetworkContext();
-
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
   const cartData = useAppSelector((state) =>
     getCartByCustomer(state, customerId || '')
   );

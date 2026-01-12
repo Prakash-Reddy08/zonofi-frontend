@@ -13,6 +13,7 @@ import { TripInfoModal } from './trip-info/trip-info-modal';
 import {
   dispatch,
   getCheckInInfo,
+  resetOrderCart,
   updateCheckInInfo,
   updateCustomerInfo,
   useAppSelector,
@@ -92,6 +93,7 @@ export const TripModalGroup = forwardRef(
         await offlineQueue.clearQueue();
         dispatch(updateCheckInInfo(undefined));
         dispatch(updateCustomerInfo(undefined));
+        dispatch(resetOrderCart());
       }
     };
 
