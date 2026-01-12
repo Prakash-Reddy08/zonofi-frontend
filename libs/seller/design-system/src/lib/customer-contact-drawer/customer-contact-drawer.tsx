@@ -77,6 +77,14 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
           />
         </div>
         <div className="customer-contact-drawer-body">
+          {module === 'CustomerasContact' && (
+            <div className="customer-contact-drawer-body-details">
+              <div className="customer-contact-drawer-body-details-init"></div>
+              <span className="customer-contact-drawer-body-details-init-title primary-font-semibold">
+                Basic details
+              </span>
+            </div>
+          )}
           <div className="customer-contact-drawer-body-details">
             <div className="customer-contact-drawer-body-details-init">
               <span className="customer-contact-drawer-body-details-init-title primary-font-semibold">
