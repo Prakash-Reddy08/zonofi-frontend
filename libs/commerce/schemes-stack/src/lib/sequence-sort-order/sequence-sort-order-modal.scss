@@ -119,6 +119,11 @@
     background: #e6f0ff;
     color: #2563eb;
   }
+
+  &.expired {
+    background: #fff1f0;
+    color: #cf1322;
+  }
 }
 
 .btn-cancel {

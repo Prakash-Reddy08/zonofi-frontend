@@ -51,11 +51,7 @@ export const SyncActivityCustomerCard: React.FC<
       </div>
       <div className="task-container">
         {displayTasks.map((task, index) => (
-          <SyncTaskItemCard
-            key={index}
-            task={task}
-            customerId={customer.customerId}
-          />
+          <SyncTaskItemCard key={index} task={task} customer={customer} />
         ))}
       </div>
     </div>

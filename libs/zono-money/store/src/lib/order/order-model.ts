@@ -291,6 +291,8 @@ export interface PoOrderDetailsResponse {
   shippingAddress?: ShippingAddress;
   billingAddress?: ShippingAddress;
   includePaymentLink?: boolean;
+  priceListId?: string;
+  priceListName?: string;
 }
 
 export interface AllStatus {

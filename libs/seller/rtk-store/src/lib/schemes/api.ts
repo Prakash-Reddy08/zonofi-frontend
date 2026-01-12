@@ -19,6 +19,10 @@ import {
   CreateSchemeDiscountRequest,
   CreateTrailSchemeResponse,
   CreateTrailSchemeRequest,
+  UpdateTurnoverInvoiceStatusRequest,
+  UpdateTurnoverInvoiceStatusResponse,
+  UpdateTurnoverSchemeSortOrderRequest,
+  UpdateTurnoverSchemeSortOrderResponse,
 } from './model';
 
 export const schemesApi = Api.injectEndpoints({
@@ -175,6 +179,41 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
+    updateTurnoverInvoiceStatus: builder.mutation<
+      UpdateTurnoverInvoiceStatusResponse,
+      UpdateTurnoverInvoiceStatusRequest
+    >({
+      query(arg) {
+        const { invoiceId, sellerWorkspaceId, status, remarks } = arg;
+        return {
+          url: `hub/proxy/api/turnover-invoices/${invoiceId}/update-status`,
+          method: 'PUT',
+          body: {
+            status,
+            remarks,
+          },
+          params: {
+            sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+    updateTurnoverSchemeSortOrder: builder.mutation<
+      UpdateTurnoverSchemeSortOrderResponse,
+      UpdateTurnoverSchemeSortOrderRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, schemes } = arg;
+        return {
+          url: `hub/proxy/api/turnover-schemes/update/sort-order`,
+          method: 'PUT',
+          body: schemes,
+          params: {
+            sellerWorkspaceId,
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -185,4 +224,6 @@ export const {
   useGetAllSchemesMutation,
   useCreateTrailSchemeMutation,
   useUpdateProductSchemeMutation,
+  useUpdateTurnoverInvoiceStatusMutation,
+  useUpdateTurnoverSchemeSortOrderMutation,
 } = schemesApi;

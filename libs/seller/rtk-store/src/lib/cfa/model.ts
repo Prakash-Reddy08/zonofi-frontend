@@ -111,6 +111,7 @@ export interface Location {
   city?: string;
   cityName?: string;
   minOrderQty?: number;
+  cfaAddress?: string;
 }
 export interface DivisionDaum {
   id: string;
