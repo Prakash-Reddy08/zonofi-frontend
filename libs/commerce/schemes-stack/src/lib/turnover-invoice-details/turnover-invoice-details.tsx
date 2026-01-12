@@ -79,14 +79,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
       return {
-        skuCode: (
-          <EditableCell
-            rowId={item?.rowId}
-            field={'skuCode'}
-            value={item?.skuCode}
-            updateItem={updateItem}
-          />
-        ),
+        skuCode: item?.skuCode || '-',
         productName: (
           <div className="product">
             <span className="product-name primary-font-regular">
@@ -97,14 +90,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
           </div>
         ),
-        hsn: (
-          <EditableCell
-            rowId={item?.rowId}
-            field={'hsn'}
-            value={item?.hsn}
-            updateItem={updateItem}
-          />
-        ),
+        hsn: item?.hsn || '-',
         qty: (
           <EditableCell
             rowId={item?.rowId}
