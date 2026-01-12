@@ -204,7 +204,7 @@ export const useTurnoverPendingInvoices = (
 
   // Build GraphQL where clause based on filters
   const buildWhereClause = useCallback(() => {
-    const where: Record<string, any> = {};
+    const where: Record<string, any> = { workspaceId: { _eq: workspaceId } };
 
     // Get the latest search text directly from Redux store at execution time
     // This ensures we get the most recent value even if the component hasn't re-rendered
@@ -355,25 +355,24 @@ export const useTurnoverPendingInvoices = (
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
       : [];
 
-    // Use dateSelectionRange if calendarInputItem is empty (default dates)
-    if (!_.isEmpty(selectedDateFilters) || dateSelectionRange) {
+    // Check if calendarInputItem has valid (non-empty) values
+    // When calendar is cleared, calendarInputItem values are set to empty strings
+    // selectedDateFilters will be the key (date string) or empty string when cleared
+    const hasValidDateFilter =
+      !_.isEmpty(selectedDateFilters) &&
+      typeof selectedDateFilters === 'string' &&
+      selectedDateFilters.trim() !== '';
+
+    // Only apply date filter if user has explicitly selected dates from calendar
+    // When cleared, show all records (no date filter)
+    // Use dateSelectionRange for the actual date values
+    if (hasValidDateFilter && dateSelectionRange) {
       let startDate: string;
       let endDate: string;
 
-      if (!_.isEmpty(selectedDateFilters)) {
-        // Use dates from applied filters
-        const dateRange = selectedDateFilters as any;
-        startDate = moment(
-          dateRange.startDate || dateSelectionRange.startDate
-        ).format('YYYY-MM-DD');
-        endDate = moment(
-          dateRange.endDate || dateSelectionRange.endDate
-        ).format('YYYY-MM-DD');
-      } else {
-        // Use default date range
-        startDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
-        endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
-      }
+      // Use dates from dateSelectionRange state (the actual date range)
+      startDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
+      endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
 
       // Filter by created_at (submitted date) instead of invoice_date
       // Add one day to endDate and use _lt to include the entire end date
@@ -481,6 +480,7 @@ export const useTurnoverPendingInvoices = (
               limit: pageSize,
               offset: offset,
             },
+            workspaceId: true,
             id: true,
             invoice_number: true,
             invoice_amount: true,

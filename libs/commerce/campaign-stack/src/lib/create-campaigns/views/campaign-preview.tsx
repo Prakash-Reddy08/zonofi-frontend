@@ -67,7 +67,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   return (
     <div
       className="campaign-preview-wrapper"
-      style={{ ...(isJourneyFlow && { width: '100%' }) }}
+      style={{ ...(isJourneyFlow ? { width: '100%' } : {}) }}
     >
       <div className="campaign-preview">
         {campaignData?.audienceType !== 'events' &&

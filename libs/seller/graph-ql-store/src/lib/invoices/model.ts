@@ -61,17 +61,17 @@ export interface TurnoverInvoiceDetailsRecord {
 export interface TurnoverInvoiceLine {
   created_at: string; // ISO string
   discount: number;
-  hsh: string | null;
+  hsn_code: string | null;
   id: string;
   invoice_id: string;
-  price: number;
+  unit_price: number;
   product_name: string;
   quantity: number;
   reason: string;
-  skucode: string;
+  sku_code: string;
   scheme_id: string | null;
   status: 'Pending' | 'Approved' | 'Rejected';
-  totalamount: number;
+  total_amount: number;
   updated_at: string; // ISO string
   turnover_scheme: {
     code: string;

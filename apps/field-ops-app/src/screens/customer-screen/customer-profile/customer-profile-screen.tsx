@@ -28,6 +28,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   Address,
   clearEditPaymentDetails,
+  clearSelectedItemIds,
+  clearSelectedItemsMap,
   dispatch,
   getCatalogDownloadStatusForCustomer,
   getCurrentCustomer,
@@ -105,16 +107,14 @@ export const CustomerProfileScreen: React.FC = () => {
   const onCheckOutPress = () => setShowCheckOutModal(true);
 
   useEffect(() => {
-    if (currentCustomer?.customerId !== customerId) {
-      dispatch(
-        updateCurrentCustomer({
-          customerId,
-          customerName: customerName,
-          phone,
-        })
-      );
-    }
-  }, [currentCustomer, customerId]);
+    dispatch(
+      updateCurrentCustomer({
+        customerId,
+        customerName,
+        phone,
+      })
+    );
+  }, [customerId, customerName, phone]);
 
   const onCollectPress = () => {
     if (isClockedIn) {
@@ -144,6 +144,13 @@ export const CustomerProfileScreen: React.FC = () => {
       );
     }
   };
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearSelectedItemsMap());
+      dispatch(clearSelectedItemIds());
+    };
+  }, []);
 
   return (
     <ScreenWrapper

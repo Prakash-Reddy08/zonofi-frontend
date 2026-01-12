@@ -219,6 +219,7 @@ export const useProductByCustomerList = (props?: {
             quantity,
           },
         ],
+        priceListId: orderInfo?.priceListId,
       },
     });
   };
@@ -267,6 +268,7 @@ export const useProductByCustomerList = (props?: {
         orderId: orderInfo.orderId ?? orderId,
         poFileId: orderInfo?.poFileId,
         lines: [lineItem],
+        priceListId: orderInfo?.priceListId,
       },
     });
   };

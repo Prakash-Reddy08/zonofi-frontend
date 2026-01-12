@@ -59,10 +59,7 @@ export const useInvoiceDownload = (id?: string) => {
   };
 
   const handleSendBulkInvoice = async () => {
-    console.log('handleSendBulkInvoice called', selectedInvoicesMap);
     if (selectedInvoicesMap?.length === 0) return;
-    console.log('selectedInvoicesMap : ', selectedInvoicesMap);
-
     const payload: PublishMessagePayload[] = selectedInvoicesMap.map(
       (invoice: Invoice) => {
         const messageId = uuidv4();

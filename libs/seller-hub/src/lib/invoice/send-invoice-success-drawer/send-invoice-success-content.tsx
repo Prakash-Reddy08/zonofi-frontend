@@ -2,13 +2,15 @@ import React from 'react';
 import './send-invoice-success-content.scss';
 import { SVGS } from '../../assets/svgs';
 import {
+  APP_TYPE,
+  getAppType,
   getCustomerInvite,
   getSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { CommonButton } from '../../components';
 import { onClickBackToWhatsapp } from '../../helper';
-import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { FIELD_OPS_ROUTES, SELLER_WEBAPP_ROUTES } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 
 interface SendInvoiceSuccessContentProps {
@@ -19,6 +21,7 @@ interface SendInvoiceSuccessContentProps {
 export const SendInvoiceSuccessDrawer: React.FC<
   SendInvoiceSuccessContentProps
 > = ({ btnText = 'Go To WhatsApp', btnAction }) => {
+  const appType = useAppSelector(getAppType);
   const navigate = useNavigate();
   const sentInvoices = useAppSelector(getSelectedItemIds);
   const inviteDetails = useAppSelector(getCustomerInvite);
@@ -26,7 +29,10 @@ export const SendInvoiceSuccessDrawer: React.FC<
   const { seller, waConfig } = inviteDetails;
 
   const handleGoToWhatsAppClick = () => {
-    navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
+    const navigationRoute =
+      appType === APP_TYPE.FIELDS_OPS ? FIELD_OPS_ROUTES : SELLER_WEBAPP_ROUTES;
+
+    navigate(navigationRoute.INVOICES_LIST);
     onClickBackToWhatsapp({
       whatsappPhoneNo: waConfig?.whatsappPhoneNo,
       workspaceId: seller?.workspaceId,
@@ -51,7 +57,7 @@ export const SendInvoiceSuccessDrawer: React.FC<
             </span>
             <span className="send-invoice-success-drawer-content-wrapper-text-description font-regular">
               {sentInvoices?.length} Invoice
-              {sentInvoices?.length > 1 ? 's have' : 'has'} been sent
+              {sentInvoices?.length > 1 ? 's have' : ' has'} been sent
               successfully
             </span>
           </div>
