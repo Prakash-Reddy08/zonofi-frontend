@@ -150,9 +150,17 @@ export const Companies: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (workspaceId) {
-      fetchWorkspaces();
-    }
+    const load = async () => {
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+      const prefWorkspaceId = pref?.userData?.workspaceId;
+
+      if (prefWorkspaceId || workspaceId) {
+        fetchWorkspaces();
+      }
+    };
+
+    load();
   }, [workspaceId, fetchWorkspaces]);
 
   const persistSelections = async (
