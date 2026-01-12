@@ -21,6 +21,8 @@ interface TurnoverScheme {
   schemeCode?: string;
   startDate?: string;
   endDate?: string;
+  sortOrder?: number | null;
+  createdAt?: string | null;
 }
 
 interface Props {
@@ -42,10 +44,63 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
   const [updateSortOrder, { isLoading: isUpdating }] =
     useUpdateTurnoverSchemeSortOrderMutation();
 
-  // Update schemes when props change
+  // Sort schemes based on sort_order: items with sort_order > 0 first (ascending), then items with 0/null at bottom (by created_at desc)
+  const sortSchemesBySortOrder = React.useCallback(
+    (schemesToSort: TurnoverScheme[]): TurnoverScheme[] => {
+      return [...schemesToSort].sort((a, b) => {
+        const sortOrderA = a.sortOrder ?? 0;
+        const sortOrderB = b.sortOrder ?? 0;
+
+        // Items with sort_order > 0 come first, sorted ascending
+        if (sortOrderA > 0 && sortOrderB > 0) {
+          return sortOrderA - sortOrderB;
+        }
+        // Items with sort_order > 0 come before items with 0/null
+        if (sortOrderA > 0 && sortOrderB <= 0) {
+          return -1;
+        }
+        if (sortOrderA <= 0 && sortOrderB > 0) {
+          return 1;
+        }
+        // Both have 0/null, sort by created_at desc
+        const createdA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return createdB - createdA;
+      });
+    },
+    []
+  );
+
+  // Update schemes when props change and sort them
   React.useEffect(() => {
-    setSchemes(initialSchemes);
-  }, [initialSchemes]);
+    console.log(
+      '[SequenceSortOrderModal] Initial schemes received (unsorted):',
+      {
+        count: initialSchemes.length,
+        schemes: initialSchemes.map((s) => ({
+          id: s.id,
+          name: s.name,
+          schemeCode: s.schemeCode,
+          sortOrder: s.sortOrder,
+          createdAt: s.createdAt,
+        })),
+      }
+    );
+
+    const sorted = sortSchemesBySortOrder(initialSchemes);
+    console.log('[SequenceSortOrderModal] Schemes after sorting:', {
+      count: sorted.length,
+      schemes: sorted.map((s, index) => ({
+        position: index + 1,
+        id: s.id,
+        name: s.name,
+        schemeCode: s.schemeCode,
+        sortOrder: s.sortOrder,
+      })),
+    });
+
+    setSchemes(sorted);
+  }, [initialSchemes, sortSchemesBySortOrder]);
 
   const onDragEnd = (result: any) => {
     if (!result.destination) return;
@@ -53,6 +108,23 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
     const items = Array.from(schemes);
     const [moved] = items.splice(result.source.index, 1);
     items.splice(result.destination.index, 0, moved);
+
+    console.log('[SequenceSortOrderModal] Drag ended - New order:', {
+      movedItem: {
+        id: moved.id,
+        name: moved.name,
+        schemeCode: moved.schemeCode,
+      },
+      fromIndex: result.source.index,
+      toIndex: result.destination.index,
+      newOrder: items.map((s, index) => ({
+        index: index + 1,
+        id: s.id,
+        name: s.name,
+        schemeCode: s.schemeCode,
+      })),
+    });
+
     setSchemes(items);
   };
 
@@ -68,19 +140,56 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
         sortOrder: index + 1,
       }));
 
-      await updateSortOrder({
+      console.log('[SequenceSortOrderModal] Saving sort order - Payload:', {
+        sellerWorkspaceId: workspaceId,
+        schemes: sortOrderData,
+        schemesWithNames: sortOrderData.map((item) => {
+          const scheme = schemes.find((s) => s.id === item.id);
+          return {
+            ...item,
+            name: scheme?.name,
+            schemeCode: scheme?.schemeCode,
+          };
+        }),
+      });
+
+      const response = await updateSortOrder({
         sellerWorkspaceId: workspaceId,
         schemes: sortOrderData,
       }).unwrap();
 
+      console.log(
+        '[SequenceSortOrderModal] Sort order updated successfully - Response:',
+        response
+      );
+      console.log(
+        '[SequenceSortOrderModal] Current schemes state after save:',
+        {
+          count: schemes.length,
+          schemes: schemes.map((s, index) => ({
+            index: index + 1,
+            id: s.id,
+            name: s.name,
+            schemeCode: s.schemeCode,
+            expectedSortOrder: index + 1,
+          })),
+        }
+      );
+
       setIsEditMode(false);
       // Call onSaveSuccess callback to refetch the list
       if (onSaveSuccess) {
+        console.log(
+          '[SequenceSortOrderModal] Calling onSaveSuccess to refetch list...'
+        );
         onSaveSuccess();
       }
       // Optionally close the drawer or show success message
     } catch (error) {
-      console.error('Error updating sort order:', error);
+      console.error(
+        '[SequenceSortOrderModal] Error updating sort order:',
+        error
+      );
       // Optionally show error message
     }
   };
