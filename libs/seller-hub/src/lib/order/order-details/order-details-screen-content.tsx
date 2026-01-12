@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { isEmpty } from 'lodash';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
@@ -87,6 +87,13 @@ export const OrderDetailsScreenContent: React.FC<
     orderId: orderId,
     setOpenReplaceProductDrawer,
   });
+
+  const canEditLine = useMemo(() => {
+    return (
+      orderStatus === OrderStatusEnum.ADDING_ITEMS ||
+      orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+    );
+  }, [orderStatus]);
 
   useEffect(() => {
     if (poDetailsData?.priceListId && poDetailsData?.priceListName) {
@@ -200,6 +207,27 @@ export const OrderDetailsScreenContent: React.FC<
 
   const orderDiscount = poDetailsData?.orderDiscount;
 
+  const isBottomActionAllowed = useMemo(() => {
+    if (appType === APP_TYPE.SELLER_HUB) {
+      return (
+        [
+          OrderStatusEnum.ADDING_ITEMS,
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+          OrderStatusEnum.APPROVED,
+        ] as string[]
+      ).includes(orderStatus);
+    }
+    if (appType === APP_TYPE.FIELDS_OPS) {
+      return (
+        [
+          OrderStatusEnum.ADDING_ITEMS,
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+        ] as string[]
+      ).includes(orderStatus);
+    }
+    return false;
+  }, [appType, orderStatus]);
+
   return (
     <>
       {selectedTab === 0 ? (
@@ -237,14 +265,16 @@ export const OrderDetailsScreenContent: React.FC<
                   {selectedPricelist?.pricelistName}
                 </span>
               )}
-              <span
-                onClick={() => {
-                  setOpenPriceListDrawer?.(true);
-                }}
-                className="font-semibold"
-              >
-                {selectedPricelist?.pricelistName ? 'Replace' : 'Select'}
-              </span>
+              {canEditLine && (
+                <span
+                  onClick={() => {
+                    setOpenPriceListDrawer?.(true);
+                  }}
+                  className="font-semibold"
+                >
+                  {selectedPricelist?.pricelistName ? 'Replace' : 'Select'}
+                </span>
+              )}
             </div>
           </div>
 
@@ -295,108 +325,105 @@ export const OrderDetailsScreenContent: React.FC<
           shippingAddress={poDetailsData?.shippingAddress}
         />
       )}
-      {selectedTab === 0 && !isEmpty(poDetailsData) && (
-        <div className="order-details-bottom-container">
-          <div className="order-details-bottom-container-view">
-            {orderDiscount?.discountType && (
-              <>
-                <span className="order-details-bottom-container-discount font-medium">
-                  <img src={SVGS.DiscountIcon} />
-                  {orderDiscount.discountType === 'percent'
-                    ? `${orderDiscount.discount}% Discount Applied of ${getFormattedAmount(Number(poDetailsData.discount))}`
-                    : `${getFormattedAmount(orderDiscount.discount)} Discount Applied`}
-                </span>
-                <div className="order-details-bottom-container-border" />
-              </>
-            )}
-            {(
-              [
-                OrderStatusEnum.ADDING_ITEMS,
-                OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-              ] as string[]
-            ).includes(orderStatus) && (
-              <TouchableOpacity onPress={onAddOrderLevelDiscount}>
-                <span className="order-details-bottom-container-text font-medium">
-                  {orderDiscount?.discountType
-                    ? 'Edit Discount'
-                    : '+ Add Discount'}
-                </span>
-              </TouchableOpacity>
-            )}
-          </div>
-          <div
-            className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
-          >
-            {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
-              <>
-                <CommonButton
-                  text="Cancel Order"
-                  buttonStyle="cancel-button-view"
-                  onPress={onCancelOrder}
-                  spinnerColor={'white'}
-                  endIcon={SVGS.CloseWhite}
-                  spinnerStyle="cancel-button-view-spinner"
-                  loading={cancelOrderRes.isLoading}
-                  spinnerSize={20}
-                />
-                <CommonButton
-                  text="Accept Order"
-                  buttonStyle="accept-button-view"
-                  onPress={onAcceptOrder}
-                  endIcon={<ArrowRight color="#ffffff" />}
-                  spinnerStyle="accept-button-view-spinner"
-                  spinnerColor={'white'}
-                  spinnerSize={20}
-                  loading={approvePoResponse.isLoading}
-                />
-              </>
-            )}
-
-            {orderStatus === OrderStatusEnum.ADDING_ITEMS && (
-              <>
-                <CommonButton
-                  text="Ask Confirmation"
-                  onPress={onNotifyBuyer}
-                  spinnerColor={'white'}
-                  endIcon={<ArrowRight color="#ffffff" />}
-                  spinnerStyle="accept-button-view-spinner"
-                  loading={notifyBuyerApiResponse.isLoading}
-                  spinnerSize={20}
-                />
-                <CommonButton
-                  text="Checkout"
-                  buttonStyle="accept-button-view"
-                  onPress={onPlaceOrder}
-                  endIcon={<ArrowRight color="#ffffff" />}
-                  spinnerStyle="accept-button-view-spinner"
-                  spinnerColor={'white'}
-                  spinnerSize={20}
-                  loading={checkoutApiResponse.isLoading}
-                />
-              </>
-            )}
-            {appType === APP_TYPE.SELLER_HUB &&
-              orderStatus === OrderStatusEnum.APPROVED && (
-                <CommonButton
-                  text="Upload Invoice"
-                  onPress={() => {
-                    navigate(
-                      `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
-                        poDetailsData?.pofileId
-                      }?customerName=${
-                        poDetailsData?.customerName || 'N/A'
-                      }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
-                        poDetailsData?.customerId
-                      }&refOrderNo=${
-                        poDetailsData?.refOrderNumber
-                      }&orderNumId=${orderNumId}`
-                    );
-                  }}
-                />
+      {selectedTab === 0 &&
+        !isEmpty(poDetailsData) &&
+        isBottomActionAllowed && (
+          <div className="order-details-bottom-container">
+            <div className="order-details-bottom-container-view">
+              {orderDiscount?.discountType && (
+                <>
+                  <span className="order-details-bottom-container-discount font-medium">
+                    <img src={SVGS.DiscountIcon} />
+                    {orderDiscount.discountType === 'percent'
+                      ? `${orderDiscount.discount}% Discount Applied of ${getFormattedAmount(Number(poDetailsData.discount))}`
+                      : `${getFormattedAmount(orderDiscount.discount)} Discount Applied`}
+                  </span>
+                  <div className="order-details-bottom-container-border" />
+                </>
               )}
+              {canEditLine && (
+                <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+                  <span className="order-details-bottom-container-text font-medium">
+                    {orderDiscount?.discountType
+                      ? 'Edit Discount'
+                      : '+ Add Discount'}
+                  </span>
+                </TouchableOpacity>
+              )}
+            </div>
+            <div
+              className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
+            >
+              {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
+                <>
+                  <CommonButton
+                    text="Cancel Order"
+                    buttonStyle="cancel-button-view"
+                    onPress={onCancelOrder}
+                    spinnerColor={'white'}
+                    endIcon={SVGS.CloseWhite}
+                    spinnerStyle="cancel-button-view-spinner"
+                    loading={cancelOrderRes.isLoading}
+                    spinnerSize={20}
+                  />
+                  <CommonButton
+                    text="Accept Order"
+                    buttonStyle="accept-button-view"
+                    onPress={onAcceptOrder}
+                    endIcon={<ArrowRight color="#ffffff" />}
+                    spinnerStyle="accept-button-view-spinner"
+                    spinnerColor={'white'}
+                    spinnerSize={20}
+                    loading={approvePoResponse.isLoading}
+                  />
+                </>
+              )}
+
+              {orderStatus === OrderStatusEnum.ADDING_ITEMS && (
+                <>
+                  <CommonButton
+                    text="Ask Confirmation"
+                    onPress={onNotifyBuyer}
+                    spinnerColor={'white'}
+                    endIcon={<ArrowRight color="#ffffff" />}
+                    spinnerStyle="accept-button-view-spinner"
+                    loading={notifyBuyerApiResponse.isLoading}
+                    spinnerSize={20}
+                  />
+                  <CommonButton
+                    text="Checkout"
+                    buttonStyle="accept-button-view"
+                    onPress={onPlaceOrder}
+                    endIcon={<ArrowRight color="#ffffff" />}
+                    spinnerStyle="accept-button-view-spinner"
+                    spinnerColor={'white'}
+                    spinnerSize={20}
+                    loading={checkoutApiResponse.isLoading}
+                  />
+                </>
+              )}
+              {appType === APP_TYPE.SELLER_HUB &&
+                orderStatus === OrderStatusEnum.APPROVED && (
+                  <CommonButton
+                    text="Upload Invoice"
+                    onPress={() => {
+                      navigate(
+                        `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
+                          poDetailsData?.pofileId
+                        }?customerName=${
+                          poDetailsData?.customerName || 'N/A'
+                        }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
+                          poDetailsData?.customerId
+                        }&refOrderNo=${
+                          poDetailsData?.refOrderNumber
+                        }&orderNumId=${orderNumId}`
+                      );
+                    }}
+                  />
+                )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
       <DiscountModal
         open={showDiscountModal}
         onClose={() => setShowDiscountModal(false)}
