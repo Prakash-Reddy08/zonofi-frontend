@@ -2,8 +2,10 @@ import React from 'react';
 import {
   dispatch,
   getCartByCustomer,
+  OfflineCurrentCustomerMetadata,
   OfflineTaskType,
   store,
+  updateExtraDetails,
   updateOfflinePaymentDetails,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../assets';
@@ -15,15 +17,16 @@ import { TouchableOpacity } from '../common';
 
 interface SyncTransactionCardProps {
   type: OfflineTaskType;
-  customerId: string;
+  customer: OfflineCurrentCustomerMetadata;
   payload: any;
 }
 
 export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
   type,
-  customerId,
+  customer,
   payload,
 }) => {
+  const { customerId } = customer;
   const customerCart = getCartByCustomer(store.getState(), customerId);
   const navigate = useNavigate();
 
@@ -73,6 +76,7 @@ export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
   const onNavigate = () => {
     switch (type) {
       case OfflineTaskType.PLACE_ORDER:
+        dispatch(updateExtraDetails({ ...customer }));
         navigate(
           `${FIELD_OPS_ROUTES.OFFLINE_CART.replace(':customerId', customerId)}`
         );
