@@ -19,8 +19,8 @@ export type Scalars = {
 /** ordering argument of a cursor */
 export type cursor_ordering = 'ASC' | 'DESC';
 
-/** columns and relationships of "customer_contribution" */
-export interface customer_contribution {
+/** columns and relationships of "customer_scheme_contribution" */
+export interface customer_scheme_contribution {
   company_name: Scalars['String'] | null;
   contribution: Scalars['numeric'];
   contribution_sku: Scalars['Int'];
@@ -29,47 +29,49 @@ export interface customer_contribution {
   customer_name: Scalars['String'] | null;
   id: Scalars['uuid'];
   scheme_id: Scalars['uuid'];
+  /** An object relationship */
+  turnover_scheme: turnover_scheme;
   workspaceId: Scalars['String'];
-  __typename: 'customer_contribution';
+  __typename: 'customer_scheme_contribution';
 }
 
-/** aggregated selection of "customer_contribution" */
-export interface customer_contribution_aggregate {
-  aggregate: customer_contribution_aggregate_fields | null;
-  nodes: customer_contribution[];
-  __typename: 'customer_contribution_aggregate';
+/** aggregated selection of "customer_scheme_contribution" */
+export interface customer_scheme_contribution_aggregate {
+  aggregate: customer_scheme_contribution_aggregate_fields | null;
+  nodes: customer_scheme_contribution[];
+  __typename: 'customer_scheme_contribution_aggregate';
 }
 
-/** aggregate fields of "customer_contribution" */
-export interface customer_contribution_aggregate_fields {
-  avg: customer_contribution_avg_fields | null;
+/** aggregate fields of "customer_scheme_contribution" */
+export interface customer_scheme_contribution_aggregate_fields {
+  avg: customer_scheme_contribution_avg_fields | null;
   count: Scalars['Int'];
-  max: customer_contribution_max_fields | null;
-  min: customer_contribution_min_fields | null;
-  stddev: customer_contribution_stddev_fields | null;
-  stddev_pop: customer_contribution_stddev_pop_fields | null;
-  stddev_samp: customer_contribution_stddev_samp_fields | null;
-  sum: customer_contribution_sum_fields | null;
-  var_pop: customer_contribution_var_pop_fields | null;
-  var_samp: customer_contribution_var_samp_fields | null;
-  variance: customer_contribution_variance_fields | null;
-  __typename: 'customer_contribution_aggregate_fields';
+  max: customer_scheme_contribution_max_fields | null;
+  min: customer_scheme_contribution_min_fields | null;
+  stddev: customer_scheme_contribution_stddev_fields | null;
+  stddev_pop: customer_scheme_contribution_stddev_pop_fields | null;
+  stddev_samp: customer_scheme_contribution_stddev_samp_fields | null;
+  sum: customer_scheme_contribution_sum_fields | null;
+  var_pop: customer_scheme_contribution_var_pop_fields | null;
+  var_samp: customer_scheme_contribution_var_samp_fields | null;
+  variance: customer_scheme_contribution_variance_fields | null;
+  __typename: 'customer_scheme_contribution_aggregate_fields';
 }
 
 /** aggregate avg on columns */
-export interface customer_contribution_avg_fields {
+export interface customer_scheme_contribution_avg_fields {
   contribution: Scalars['Float'] | null;
   contribution_sku: Scalars['Float'] | null;
-  __typename: 'customer_contribution_avg_fields';
+  __typename: 'customer_scheme_contribution_avg_fields';
 }
 
-/** unique or primary key constraints on table "customer_contribution" */
-export type customer_contribution_constraint =
+/** unique or primary key constraints on table "customer_scheme_contribution" */
+export type customer_scheme_contribution_constraint =
   | 'customer_contribution_pkey'
   | 'customer_contribution_scheme_id_customer_id_workspaceId_key';
 
 /** aggregate max on columns */
-export interface customer_contribution_max_fields {
+export interface customer_scheme_contribution_max_fields {
   company_name: Scalars['String'] | null;
   contribution: Scalars['numeric'] | null;
   contribution_sku: Scalars['Int'] | null;
@@ -79,11 +81,11 @@ export interface customer_contribution_max_fields {
   id: Scalars['uuid'] | null;
   scheme_id: Scalars['uuid'] | null;
   workspaceId: Scalars['String'] | null;
-  __typename: 'customer_contribution_max_fields';
+  __typename: 'customer_scheme_contribution_max_fields';
 }
 
 /** aggregate min on columns */
-export interface customer_contribution_min_fields {
+export interface customer_scheme_contribution_min_fields {
   company_name: Scalars['String'] | null;
   contribution: Scalars['numeric'] | null;
   contribution_sku: Scalars['Int'] | null;
@@ -93,20 +95,20 @@ export interface customer_contribution_min_fields {
   id: Scalars['uuid'] | null;
   scheme_id: Scalars['uuid'] | null;
   workspaceId: Scalars['String'] | null;
-  __typename: 'customer_contribution_min_fields';
+  __typename: 'customer_scheme_contribution_min_fields';
 }
 
-/** response of any mutation on the table "customer_contribution" */
-export interface customer_contribution_mutation_response {
+/** response of any mutation on the table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_mutation_response {
   /** number of rows affected by the mutation */
   affected_rows: Scalars['Int'];
   /** data from the rows affected by the mutation */
-  returning: customer_contribution[];
-  __typename: 'customer_contribution_mutation_response';
+  returning: customer_scheme_contribution[];
+  __typename: 'customer_scheme_contribution_mutation_response';
 }
 
-/** select columns of table "customer_contribution" */
-export type customer_contribution_select_column =
+/** select columns of table "customer_scheme_contribution" */
+export type customer_scheme_contribution_select_column =
   | 'company_name'
   | 'contribution'
   | 'contribution_sku'
@@ -118,35 +120,35 @@ export type customer_contribution_select_column =
   | 'workspaceId';
 
 /** aggregate stddev on columns */
-export interface customer_contribution_stddev_fields {
+export interface customer_scheme_contribution_stddev_fields {
   contribution: Scalars['Float'] | null;
   contribution_sku: Scalars['Float'] | null;
-  __typename: 'customer_contribution_stddev_fields';
+  __typename: 'customer_scheme_contribution_stddev_fields';
 }
 
 /** aggregate stddev_pop on columns */
-export interface customer_contribution_stddev_pop_fields {
+export interface customer_scheme_contribution_stddev_pop_fields {
   contribution: Scalars['Float'] | null;
   contribution_sku: Scalars['Float'] | null;
-  __typename: 'customer_contribution_stddev_pop_fields';
+  __typename: 'customer_scheme_contribution_stddev_pop_fields';
 }
 
 /** aggregate stddev_samp on columns */
-export interface customer_contribution_stddev_samp_fields {
+export interface customer_scheme_contribution_stddev_samp_fields {
   contribution: Scalars['Float'] | null;
   contribution_sku: Scalars['Float'] | null;
-  __typename: 'customer_contribution_stddev_samp_fields';
+  __typename: 'customer_scheme_contribution_stddev_samp_fields';
 }
 
 /** aggregate sum on columns */
-export interface customer_contribution_sum_fields {
+export interface customer_scheme_contribution_sum_fields {
   contribution: Scalars['numeric'] | null;
   contribution_sku: Scalars['Int'] | null;
-  __typename: 'customer_contribution_sum_fields';
+  __typename: 'customer_scheme_contribution_sum_fields';
 }
 
-/** update columns of table "customer_contribution" */
-export type customer_contribution_update_column =
+/** update columns of table "customer_scheme_contribution" */
+export type customer_scheme_contribution_update_column =
   | 'company_name'
   | 'contribution'
   | 'contribution_sku'
@@ -158,32 +160,32 @@ export type customer_contribution_update_column =
   | 'workspaceId';
 
 /** aggregate var_pop on columns */
-export interface customer_contribution_var_pop_fields {
+export interface customer_scheme_contribution_var_pop_fields {
   contribution: Scalars['Float'] | null;
   contribution_sku: Scalars['Float'] | null;
-  __typename: 'customer_contribution_var_pop_fields';
+  __typename: 'customer_scheme_contribution_var_pop_fields';
 }
 
 /** aggregate var_samp on columns */
-export interface customer_contribution_var_samp_fields {
+export interface customer_scheme_contribution_var_samp_fields {
   contribution: Scalars['Float'] | null;
   contribution_sku: Scalars['Float'] | null;
-  __typename: 'customer_contribution_var_samp_fields';
+  __typename: 'customer_scheme_contribution_var_samp_fields';
 }
 
 /** aggregate variance on columns */
-export interface customer_contribution_variance_fields {
+export interface customer_scheme_contribution_variance_fields {
   contribution: Scalars['Float'] | null;
   contribution_sku: Scalars['Float'] | null;
-  __typename: 'customer_contribution_variance_fields';
+  __typename: 'customer_scheme_contribution_variance_fields';
 }
 
 /** mutation root */
 export interface mutation_root {
-  /** delete data from the table: "customer_contribution" */
-  delete_customer_contribution: customer_contribution_mutation_response | null;
-  /** delete single row from the table: "customer_contribution" */
-  delete_customer_contribution_by_pk: customer_contribution | null;
+  /** delete data from the table: "customer_scheme_contribution" */
+  delete_customer_scheme_contribution: customer_scheme_contribution_mutation_response | null;
+  /** delete single row from the table: "customer_scheme_contribution" */
+  delete_customer_scheme_contribution_by_pk: customer_scheme_contribution | null;
   /** delete data from the table: "turnover_customer" */
   delete_turnover_customer: turnover_customer_mutation_response | null;
   /** delete single row from the table: "turnover_customer" */
@@ -212,10 +214,10 @@ export interface mutation_root {
   delete_turnoverinvoice_line: turnoverinvoice_line_mutation_response | null;
   /** delete single row from the table: "turnoverinvoice_line" */
   delete_turnoverinvoice_line_by_pk: turnoverinvoice_line | null;
-  /** insert data into the table: "customer_contribution" */
-  insert_customer_contribution: customer_contribution_mutation_response | null;
-  /** insert a single row into the table: "customer_contribution" */
-  insert_customer_contribution_one: customer_contribution | null;
+  /** insert data into the table: "customer_scheme_contribution" */
+  insert_customer_scheme_contribution: customer_scheme_contribution_mutation_response | null;
+  /** insert a single row into the table: "customer_scheme_contribution" */
+  insert_customer_scheme_contribution_one: customer_scheme_contribution | null;
   /** insert data into the table: "turnover_customer" */
   insert_turnover_customer: turnover_customer_mutation_response | null;
   /** insert a single row into the table: "turnover_customer" */
@@ -244,13 +246,13 @@ export interface mutation_root {
   insert_turnoverinvoice_line_one: turnoverinvoice_line | null;
   /** insert a single row into the table: "turnoverinvoice" */
   insert_turnoverinvoice_one: turnoverinvoice | null;
-  /** update data of the table: "customer_contribution" */
-  update_customer_contribution: customer_contribution_mutation_response | null;
-  /** update single row of the table: "customer_contribution" */
-  update_customer_contribution_by_pk: customer_contribution | null;
-  /** update multiples rows of table: "customer_contribution" */
-  update_customer_contribution_many:
-    | (customer_contribution_mutation_response | null)[]
+  /** update data of the table: "customer_scheme_contribution" */
+  update_customer_scheme_contribution: customer_scheme_contribution_mutation_response | null;
+  /** update single row of the table: "customer_scheme_contribution" */
+  update_customer_scheme_contribution_by_pk: customer_scheme_contribution | null;
+  /** update multiples rows of table: "customer_scheme_contribution" */
+  update_customer_scheme_contribution_many:
+    | (customer_scheme_contribution_mutation_response | null)[]
     | null;
   /** update data of the table: "turnover_customer" */
   update_turnover_customer: turnover_customer_mutation_response | null;
@@ -321,12 +323,12 @@ export type order_by =
   | 'desc_nulls_last';
 
 export interface query_root {
-  /** fetch data from the table: "customer_contribution" */
-  customer_contribution: customer_contribution[];
-  /** fetch aggregated fields from the table: "customer_contribution" */
-  customer_contribution_aggregate: customer_contribution_aggregate;
-  /** fetch data from the table: "customer_contribution" using primary key columns */
-  customer_contribution_by_pk: customer_contribution | null;
+  /** fetch data from the table: "customer_scheme_contribution" */
+  customer_scheme_contribution: customer_scheme_contribution[];
+  /** fetch aggregated fields from the table: "customer_scheme_contribution" */
+  customer_scheme_contribution_aggregate: customer_scheme_contribution_aggregate;
+  /** fetch data from the table: "customer_scheme_contribution" using primary key columns */
+  customer_scheme_contribution_by_pk: customer_scheme_contribution | null;
   /** fetch data from the table: "turnover_customer" */
   turnover_customer: turnover_customer[];
   /** fetch aggregated fields from the table: "turnover_customer" */
@@ -373,14 +375,14 @@ export interface query_root {
 }
 
 export interface subscription_root {
-  /** fetch data from the table: "customer_contribution" */
-  customer_contribution: customer_contribution[];
-  /** fetch aggregated fields from the table: "customer_contribution" */
-  customer_contribution_aggregate: customer_contribution_aggregate;
-  /** fetch data from the table: "customer_contribution" using primary key columns */
-  customer_contribution_by_pk: customer_contribution | null;
-  /** fetch data from the table in a streaming manner: "customer_contribution" */
-  customer_contribution_stream: customer_contribution[];
+  /** fetch data from the table: "customer_scheme_contribution" */
+  customer_scheme_contribution: customer_scheme_contribution[];
+  /** fetch aggregated fields from the table: "customer_scheme_contribution" */
+  customer_scheme_contribution_aggregate: customer_scheme_contribution_aggregate;
+  /** fetch data from the table: "customer_scheme_contribution" using primary key columns */
+  customer_scheme_contribution_by_pk: customer_scheme_contribution | null;
+  /** fetch data from the table in a streaming manner: "customer_scheme_contribution" */
+  customer_scheme_contribution_stream: customer_scheme_contribution[];
   /** fetch data from the table: "turnover_customer" */
   turnover_customer: turnover_customer[];
   /** fetch aggregated fields from the table: "turnover_customer" */
@@ -699,6 +701,10 @@ export type turnover_invoice_validation_status_update_column =
 export interface turnover_scheme {
   code: Scalars['String'];
   created_at: Scalars['timestamp'] | null;
+  /** An array relationship */
+  customer_scheme_contributions: customer_scheme_contribution[];
+  /** An aggregate relationship */
+  customer_scheme_contributions_aggregate: customer_scheme_contribution_aggregate;
   description: Scalars['String'] | null;
   end_date: Scalars['date'] | null;
   fileName: Scalars['String'] | null;
@@ -995,7 +1001,7 @@ export interface turnover_scheme_variance_fields {
 export interface turnoverinvoice {
   approved_rejected_by: Scalars['String'] | null;
   buyername: Scalars['String'] | null;
-  cess: Scalars['String'] | null;
+  cess: Scalars['Int'] | null;
   cfa_id: Scalars['String'] | null;
   cgst: Scalars['numeric'] | null;
   created_at: Scalars['timestamp'] | null;
@@ -1011,7 +1017,9 @@ export interface turnoverinvoice {
   invoice_date: Scalars['date'] | null;
   invoice_file: Scalars['String'] | null;
   invoice_number: Scalars['String'] | null;
-  reason: Scalars['String'] | null;
+  issues: Scalars['json'] | null;
+  lastUpdatedBy: Scalars['String'] | null;
+  remark: Scalars['String'] | null;
   roundOff: Scalars['numeric'] | null;
   secondary_discount: Scalars['numeric'] | null;
   sellername: Scalars['String'] | null;
@@ -1056,6 +1064,7 @@ export interface turnoverinvoice_aggregate_fields {
 
 /** aggregate avg on columns */
 export interface turnoverinvoice_avg_fields {
+  cess: Scalars['Float'] | null;
   cgst: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
@@ -1206,14 +1215,16 @@ export interface turnoverinvoice_line {
   id: Scalars['uuid'];
   igst: Scalars['numeric'] | null;
   invoice_id: Scalars['uuid'];
+  issues: Scalars['json'] | null;
+  lastUpdatedBy: Scalars['String'] | null;
   product_name: Scalars['String'];
   product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'];
-  reason: Scalars['String'] | null;
+  remark: Scalars['String'] | null;
   scheme_id: Scalars['uuid'] | null;
   secondary_discount: Scalars['numeric'] | null;
   sgst: Scalars['numeric'] | null;
-  sku_code: Scalars['String'];
+  sku_code: Scalars['String'] | null;
   status: Scalars['String'] | null;
   total_amount: Scalars['numeric'];
   total_amount_with_tax: Scalars['numeric'] | null;
@@ -1286,10 +1297,11 @@ export interface turnoverinvoice_line_max_fields {
   id: Scalars['uuid'] | null;
   igst: Scalars['numeric'] | null;
   invoice_id: Scalars['uuid'] | null;
+  lastUpdatedBy: Scalars['String'] | null;
   product_name: Scalars['String'] | null;
   product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
-  reason: Scalars['String'] | null;
+  remark: Scalars['String'] | null;
   scheme_id: Scalars['uuid'] | null;
   secondary_discount: Scalars['numeric'] | null;
   sgst: Scalars['numeric'] | null;
@@ -1317,10 +1329,11 @@ export interface turnoverinvoice_line_min_fields {
   id: Scalars['uuid'] | null;
   igst: Scalars['numeric'] | null;
   invoice_id: Scalars['uuid'] | null;
+  lastUpdatedBy: Scalars['String'] | null;
   product_name: Scalars['String'] | null;
   product_variant_id: Scalars['String'] | null;
   quantity: Scalars['Int'] | null;
-  reason: Scalars['String'] | null;
+  remark: Scalars['String'] | null;
   scheme_id: Scalars['uuid'] | null;
   secondary_discount: Scalars['numeric'] | null;
   sgst: Scalars['numeric'] | null;
@@ -1357,10 +1370,12 @@ export type turnoverinvoice_line_select_column =
   | 'id'
   | 'igst'
   | 'invoice_id'
+  | 'issues'
+  | 'lastUpdatedBy'
   | 'product_name'
   | 'product_variant_id'
   | 'quantity'
-  | 'reason'
+  | 'remark'
   | 'scheme_id'
   | 'secondary_discount'
   | 'sgst'
@@ -1462,10 +1477,12 @@ export type turnoverinvoice_line_update_column =
   | 'id'
   | 'igst'
   | 'invoice_id'
+  | 'issues'
+  | 'lastUpdatedBy'
   | 'product_name'
   | 'product_variant_id'
   | 'quantity'
-  | 'reason'
+  | 'remark'
   | 'scheme_id'
   | 'secondary_discount'
   | 'sgst'
@@ -1539,7 +1556,7 @@ export interface turnoverinvoice_line_variance_fields {
 export interface turnoverinvoice_max_fields {
   approved_rejected_by: Scalars['String'] | null;
   buyername: Scalars['String'] | null;
-  cess: Scalars['String'] | null;
+  cess: Scalars['Int'] | null;
   cfa_id: Scalars['String'] | null;
   cgst: Scalars['numeric'] | null;
   created_at: Scalars['timestamp'] | null;
@@ -1555,7 +1572,8 @@ export interface turnoverinvoice_max_fields {
   invoice_date: Scalars['date'] | null;
   invoice_file: Scalars['String'] | null;
   invoice_number: Scalars['String'] | null;
-  reason: Scalars['String'] | null;
+  lastUpdatedBy: Scalars['String'] | null;
+  remark: Scalars['String'] | null;
   roundOff: Scalars['numeric'] | null;
   secondary_discount: Scalars['numeric'] | null;
   sellername: Scalars['String'] | null;
@@ -1572,7 +1590,7 @@ export interface turnoverinvoice_max_fields {
 export interface turnoverinvoice_min_fields {
   approved_rejected_by: Scalars['String'] | null;
   buyername: Scalars['String'] | null;
-  cess: Scalars['String'] | null;
+  cess: Scalars['Int'] | null;
   cfa_id: Scalars['String'] | null;
   cgst: Scalars['numeric'] | null;
   created_at: Scalars['timestamp'] | null;
@@ -1588,7 +1606,8 @@ export interface turnoverinvoice_min_fields {
   invoice_date: Scalars['date'] | null;
   invoice_file: Scalars['String'] | null;
   invoice_number: Scalars['String'] | null;
-  reason: Scalars['String'] | null;
+  lastUpdatedBy: Scalars['String'] | null;
+  remark: Scalars['String'] | null;
   roundOff: Scalars['numeric'] | null;
   secondary_discount: Scalars['numeric'] | null;
   sellername: Scalars['String'] | null;
@@ -1630,7 +1649,9 @@ export type turnoverinvoice_select_column =
   | 'invoice_date'
   | 'invoice_file'
   | 'invoice_number'
-  | 'reason'
+  | 'issues'
+  | 'lastUpdatedBy'
+  | 'remark'
   | 'roundOff'
   | 'secondary_discount'
   | 'sellername'
@@ -1644,6 +1665,7 @@ export type turnoverinvoice_select_column =
 
 /** aggregate stddev on columns */
 export interface turnoverinvoice_stddev_fields {
+  cess: Scalars['Float'] | null;
   cgst: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
@@ -1661,6 +1683,7 @@ export interface turnoverinvoice_stddev_fields {
 
 /** aggregate stddev_pop on columns */
 export interface turnoverinvoice_stddev_pop_fields {
+  cess: Scalars['Float'] | null;
   cgst: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
@@ -1678,6 +1701,7 @@ export interface turnoverinvoice_stddev_pop_fields {
 
 /** aggregate stddev_samp on columns */
 export interface turnoverinvoice_stddev_samp_fields {
+  cess: Scalars['Float'] | null;
   cgst: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
@@ -1695,6 +1719,7 @@ export interface turnoverinvoice_stddev_samp_fields {
 
 /** aggregate sum on columns */
 export interface turnoverinvoice_sum_fields {
+  cess: Scalars['Int'] | null;
   cgst: Scalars['numeric'] | null;
   cumulative_discount: Scalars['numeric'] | null;
   discount: Scalars['numeric'] | null;
@@ -1730,7 +1755,9 @@ export type turnoverinvoice_update_column =
   | 'invoice_date'
   | 'invoice_file'
   | 'invoice_number'
-  | 'reason'
+  | 'issues'
+  | 'lastUpdatedBy'
+  | 'remark'
   | 'roundOff'
   | 'secondary_discount'
   | 'sellername'
@@ -1744,6 +1771,7 @@ export type turnoverinvoice_update_column =
 
 /** aggregate var_pop on columns */
 export interface turnoverinvoice_var_pop_fields {
+  cess: Scalars['Float'] | null;
   cgst: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
@@ -1761,6 +1789,7 @@ export interface turnoverinvoice_var_pop_fields {
 
 /** aggregate var_samp on columns */
 export interface turnoverinvoice_var_samp_fields {
+  cess: Scalars['Float'] | null;
   cgst: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
@@ -1778,6 +1807,7 @@ export interface turnoverinvoice_var_samp_fields {
 
 /** aggregate variance on columns */
 export interface turnoverinvoice_variance_fields {
+  cess: Scalars['Float'] | null;
   cgst: Scalars['Float'] | null;
   cumulative_discount: Scalars['Float'] | null;
   discount: Scalars['Float'] | null;
@@ -1843,8 +1873,8 @@ export interface String_comparison_exp {
   _similar?: Scalars['String'] | null;
 }
 
-/** columns and relationships of "customer_contribution" */
-export interface customer_contributionGenqlSelection {
+/** columns and relationships of "customer_scheme_contribution" */
+export interface customer_scheme_contributionGenqlSelection {
   company_name?: boolean | number;
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
@@ -1853,57 +1883,98 @@ export interface customer_contributionGenqlSelection {
   customer_name?: boolean | number;
   id?: boolean | number;
   scheme_id?: boolean | number;
+  /** An object relationship */
+  turnover_scheme?: turnover_schemeGenqlSelection;
   workspaceId?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
-/** aggregated selection of "customer_contribution" */
-export interface customer_contribution_aggregateGenqlSelection {
-  aggregate?: customer_contribution_aggregate_fieldsGenqlSelection;
-  nodes?: customer_contributionGenqlSelection;
+/** aggregated selection of "customer_scheme_contribution" */
+export interface customer_scheme_contribution_aggregateGenqlSelection {
+  aggregate?: customer_scheme_contribution_aggregate_fieldsGenqlSelection;
+  nodes?: customer_scheme_contributionGenqlSelection;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
-/** aggregate fields of "customer_contribution" */
-export interface customer_contribution_aggregate_fieldsGenqlSelection {
-  avg?: customer_contribution_avg_fieldsGenqlSelection;
+export interface customer_scheme_contribution_aggregate_bool_exp {
+  count?: customer_scheme_contribution_aggregate_bool_exp_count | null;
+}
+
+export interface customer_scheme_contribution_aggregate_bool_exp_count {
+  arguments?: customer_scheme_contribution_select_column[] | null;
+  distinct?: Scalars['Boolean'] | null;
+  filter?: customer_scheme_contribution_bool_exp | null;
+  predicate: Int_comparison_exp;
+}
+
+/** aggregate fields of "customer_scheme_contribution" */
+export interface customer_scheme_contribution_aggregate_fieldsGenqlSelection {
+  avg?: customer_scheme_contribution_avg_fieldsGenqlSelection;
   count?:
     | {
         __args: {
-          columns?: customer_contribution_select_column[] | null;
+          columns?: customer_scheme_contribution_select_column[] | null;
           distinct?: Scalars['Boolean'] | null;
         };
       }
     | boolean
     | number;
-  max?: customer_contribution_max_fieldsGenqlSelection;
-  min?: customer_contribution_min_fieldsGenqlSelection;
-  stddev?: customer_contribution_stddev_fieldsGenqlSelection;
-  stddev_pop?: customer_contribution_stddev_pop_fieldsGenqlSelection;
-  stddev_samp?: customer_contribution_stddev_samp_fieldsGenqlSelection;
-  sum?: customer_contribution_sum_fieldsGenqlSelection;
-  var_pop?: customer_contribution_var_pop_fieldsGenqlSelection;
-  var_samp?: customer_contribution_var_samp_fieldsGenqlSelection;
-  variance?: customer_contribution_variance_fieldsGenqlSelection;
+  max?: customer_scheme_contribution_max_fieldsGenqlSelection;
+  min?: customer_scheme_contribution_min_fieldsGenqlSelection;
+  stddev?: customer_scheme_contribution_stddev_fieldsGenqlSelection;
+  stddev_pop?: customer_scheme_contribution_stddev_pop_fieldsGenqlSelection;
+  stddev_samp?: customer_scheme_contribution_stddev_samp_fieldsGenqlSelection;
+  sum?: customer_scheme_contribution_sum_fieldsGenqlSelection;
+  var_pop?: customer_scheme_contribution_var_pop_fieldsGenqlSelection;
+  var_samp?: customer_scheme_contribution_var_samp_fieldsGenqlSelection;
+  variance?: customer_scheme_contribution_variance_fieldsGenqlSelection;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
+/** order by aggregate values of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_aggregate_order_by {
+  avg?: customer_scheme_contribution_avg_order_by | null;
+  count?: order_by | null;
+  max?: customer_scheme_contribution_max_order_by | null;
+  min?: customer_scheme_contribution_min_order_by | null;
+  stddev?: customer_scheme_contribution_stddev_order_by | null;
+  stddev_pop?: customer_scheme_contribution_stddev_pop_order_by | null;
+  stddev_samp?: customer_scheme_contribution_stddev_samp_order_by | null;
+  sum?: customer_scheme_contribution_sum_order_by | null;
+  var_pop?: customer_scheme_contribution_var_pop_order_by | null;
+  var_samp?: customer_scheme_contribution_var_samp_order_by | null;
+  variance?: customer_scheme_contribution_variance_order_by | null;
+}
+
+/** input type for inserting array relation for remote table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_arr_rel_insert_input {
+  data: customer_scheme_contribution_insert_input[];
+  /** upsert condition */
+  on_conflict?: customer_scheme_contribution_on_conflict | null;
+}
+
 /** aggregate avg on columns */
-export interface customer_contribution_avg_fieldsGenqlSelection {
+export interface customer_scheme_contribution_avg_fieldsGenqlSelection {
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
-/** Boolean expression to filter rows from the table "customer_contribution". All fields are combined with a logical 'AND'. */
-export interface customer_contribution_bool_exp {
-  _and?: customer_contribution_bool_exp[] | null;
-  _not?: customer_contribution_bool_exp | null;
-  _or?: customer_contribution_bool_exp[] | null;
+/** order by avg() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_avg_order_by {
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
+}
+
+/** Boolean expression to filter rows from the table "customer_scheme_contribution". All fields are combined with a logical 'AND'. */
+export interface customer_scheme_contribution_bool_exp {
+  _and?: customer_scheme_contribution_bool_exp[] | null;
+  _not?: customer_scheme_contribution_bool_exp | null;
+  _or?: customer_scheme_contribution_bool_exp[] | null;
   company_name?: String_comparison_exp | null;
   contribution?: numeric_comparison_exp | null;
   contribution_sku?: Int_comparison_exp | null;
@@ -1912,17 +1983,18 @@ export interface customer_contribution_bool_exp {
   customer_name?: String_comparison_exp | null;
   id?: uuid_comparison_exp | null;
   scheme_id?: uuid_comparison_exp | null;
+  turnover_scheme?: turnover_scheme_bool_exp | null;
   workspaceId?: String_comparison_exp | null;
 }
 
-/** input type for incrementing numeric columns in table "customer_contribution" */
-export interface customer_contribution_inc_input {
+/** input type for incrementing numeric columns in table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_inc_input {
   contribution?: Scalars['numeric'] | null;
   contribution_sku?: Scalars['Int'] | null;
 }
 
-/** input type for inserting data into table "customer_contribution" */
-export interface customer_contribution_insert_input {
+/** input type for inserting data into table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_insert_input {
   company_name?: Scalars['String'] | null;
   contribution?: Scalars['numeric'] | null;
   contribution_sku?: Scalars['Int'] | null;
@@ -1931,11 +2003,12 @@ export interface customer_contribution_insert_input {
   customer_name?: Scalars['String'] | null;
   id?: Scalars['uuid'] | null;
   scheme_id?: Scalars['uuid'] | null;
+  turnover_scheme?: turnover_scheme_obj_rel_insert_input | null;
   workspaceId?: Scalars['String'] | null;
 }
 
 /** aggregate max on columns */
-export interface customer_contribution_max_fieldsGenqlSelection {
+export interface customer_scheme_contribution_max_fieldsGenqlSelection {
   company_name?: boolean | number;
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
@@ -1949,40 +2022,8 @@ export interface customer_contribution_max_fieldsGenqlSelection {
   __scalar?: boolean | number;
 }
 
-/** aggregate min on columns */
-export interface customer_contribution_min_fieldsGenqlSelection {
-  company_name?: boolean | number;
-  contribution?: boolean | number;
-  contribution_sku?: boolean | number;
-  created_at?: boolean | number;
-  customer_id?: boolean | number;
-  customer_name?: boolean | number;
-  id?: boolean | number;
-  scheme_id?: boolean | number;
-  workspaceId?: boolean | number;
-  __typename?: boolean | number;
-  __scalar?: boolean | number;
-}
-
-/** response of any mutation on the table "customer_contribution" */
-export interface customer_contribution_mutation_responseGenqlSelection {
-  /** number of rows affected by the mutation */
-  affected_rows?: boolean | number;
-  /** data from the rows affected by the mutation */
-  returning?: customer_contributionGenqlSelection;
-  __typename?: boolean | number;
-  __scalar?: boolean | number;
-}
-
-/** on_conflict condition type for table "customer_contribution" */
-export interface customer_contribution_on_conflict {
-  constraint: customer_contribution_constraint;
-  update_columns?: customer_contribution_update_column[];
-  where?: customer_contribution_bool_exp | null;
-}
-
-/** Ordering options when selecting data from "customer_contribution". */
-export interface customer_contribution_order_by {
+/** order by max() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_max_order_by {
   company_name?: order_by | null;
   contribution?: order_by | null;
   contribution_sku?: order_by | null;
@@ -1994,13 +2035,72 @@ export interface customer_contribution_order_by {
   workspaceId?: order_by | null;
 }
 
-/** primary key columns input for table: customer_contribution */
-export interface customer_contribution_pk_columns_input {
+/** aggregate min on columns */
+export interface customer_scheme_contribution_min_fieldsGenqlSelection {
+  company_name?: boolean | number;
+  contribution?: boolean | number;
+  contribution_sku?: boolean | number;
+  created_at?: boolean | number;
+  customer_id?: boolean | number;
+  customer_name?: boolean | number;
+  id?: boolean | number;
+  scheme_id?: boolean | number;
+  workspaceId?: boolean | number;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** order by min() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_min_order_by {
+  company_name?: order_by | null;
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
+  created_at?: order_by | null;
+  customer_id?: order_by | null;
+  customer_name?: order_by | null;
+  id?: order_by | null;
+  scheme_id?: order_by | null;
+  workspaceId?: order_by | null;
+}
+
+/** response of any mutation on the table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_mutation_responseGenqlSelection {
+  /** number of rows affected by the mutation */
+  affected_rows?: boolean | number;
+  /** data from the rows affected by the mutation */
+  returning?: customer_scheme_contributionGenqlSelection;
+  __typename?: boolean | number;
+  __scalar?: boolean | number;
+}
+
+/** on_conflict condition type for table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_on_conflict {
+  constraint: customer_scheme_contribution_constraint;
+  update_columns?: customer_scheme_contribution_update_column[];
+  where?: customer_scheme_contribution_bool_exp | null;
+}
+
+/** Ordering options when selecting data from "customer_scheme_contribution". */
+export interface customer_scheme_contribution_order_by {
+  company_name?: order_by | null;
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
+  created_at?: order_by | null;
+  customer_id?: order_by | null;
+  customer_name?: order_by | null;
+  id?: order_by | null;
+  scheme_id?: order_by | null;
+  turnover_scheme?: turnover_scheme_order_by | null;
+  workspaceId?: order_by | null;
+}
+
+/** primary key columns input for table: customer_scheme_contribution */
+export interface customer_scheme_contribution_pk_columns_input {
   id: Scalars['uuid'];
 }
 
-/** input type for updating data in table "customer_contribution" */
-export interface customer_contribution_set_input {
+/** input type for updating data in table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_set_input {
   company_name?: Scalars['String'] | null;
   contribution?: Scalars['numeric'] | null;
   contribution_sku?: Scalars['Int'] | null;
@@ -2013,39 +2113,57 @@ export interface customer_contribution_set_input {
 }
 
 /** aggregate stddev on columns */
-export interface customer_contribution_stddev_fieldsGenqlSelection {
+export interface customer_scheme_contribution_stddev_fieldsGenqlSelection {
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** order by stddev() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_stddev_order_by {
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
 }
 
 /** aggregate stddev_pop on columns */
-export interface customer_contribution_stddev_pop_fieldsGenqlSelection {
+export interface customer_scheme_contribution_stddev_pop_fieldsGenqlSelection {
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** order by stddev_pop() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_stddev_pop_order_by {
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
 }
 
 /** aggregate stddev_samp on columns */
-export interface customer_contribution_stddev_samp_fieldsGenqlSelection {
+export interface customer_scheme_contribution_stddev_samp_fieldsGenqlSelection {
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
-/** Streaming cursor of the table "customer_contribution" */
-export interface customer_contribution_stream_cursor_input {
+/** order by stddev_samp() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_stddev_samp_order_by {
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
+}
+
+/** Streaming cursor of the table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_stream_cursor_input {
   /** Stream column input with initial value */
-  initial_value: customer_contribution_stream_cursor_value_input;
+  initial_value: customer_scheme_contribution_stream_cursor_value_input;
   /** cursor ordering */
   ordering?: cursor_ordering | null;
 }
 
 /** Initial value of the column from where the streaming should start */
-export interface customer_contribution_stream_cursor_value_input {
+export interface customer_scheme_contribution_stream_cursor_value_input {
   company_name?: Scalars['String'] | null;
   contribution?: Scalars['numeric'] | null;
   contribution_sku?: Scalars['Int'] | null;
@@ -2058,44 +2176,68 @@ export interface customer_contribution_stream_cursor_value_input {
 }
 
 /** aggregate sum on columns */
-export interface customer_contribution_sum_fieldsGenqlSelection {
+export interface customer_scheme_contribution_sum_fieldsGenqlSelection {
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
-export interface customer_contribution_updates {
+/** order by sum() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_sum_order_by {
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
+}
+
+export interface customer_scheme_contribution_updates {
   /** increments the numeric columns with given value of the filtered values */
-  _inc?: customer_contribution_inc_input | null;
+  _inc?: customer_scheme_contribution_inc_input | null;
   /** sets the columns of the filtered rows to the given values */
-  _set?: customer_contribution_set_input | null;
+  _set?: customer_scheme_contribution_set_input | null;
   /** filter the rows which have to be updated */
-  where: customer_contribution_bool_exp;
+  where: customer_scheme_contribution_bool_exp;
 }
 
 /** aggregate var_pop on columns */
-export interface customer_contribution_var_pop_fieldsGenqlSelection {
+export interface customer_scheme_contribution_var_pop_fieldsGenqlSelection {
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** order by var_pop() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_var_pop_order_by {
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
 }
 
 /** aggregate var_samp on columns */
-export interface customer_contribution_var_samp_fieldsGenqlSelection {
+export interface customer_scheme_contribution_var_samp_fieldsGenqlSelection {
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
 }
 
+/** order by var_samp() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_var_samp_order_by {
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
+}
+
 /** aggregate variance on columns */
-export interface customer_contribution_variance_fieldsGenqlSelection {
+export interface customer_scheme_contribution_variance_fieldsGenqlSelection {
   contribution?: boolean | number;
   contribution_sku?: boolean | number;
   __typename?: boolean | number;
   __scalar?: boolean | number;
+}
+
+/** order by variance() on columns of table "customer_scheme_contribution" */
+export interface customer_scheme_contribution_variance_order_by {
+  contribution?: order_by | null;
+  contribution_sku?: order_by | null;
 }
 
 /** Boolean expression to compare columns of type "date". All fields are combined with logical 'AND'. */
@@ -2154,15 +2296,15 @@ export interface jsonb_comparison_exp {
 
 /** mutation root */
 export interface mutation_rootGenqlSelection {
-  /** delete data from the table: "customer_contribution" */
-  delete_customer_contribution?: customer_contribution_mutation_responseGenqlSelection & {
+  /** delete data from the table: "customer_scheme_contribution" */
+  delete_customer_scheme_contribution?: customer_scheme_contribution_mutation_responseGenqlSelection & {
     __args: {
       /** filter the rows which have to be deleted */
-      where: customer_contribution_bool_exp;
+      where: customer_scheme_contribution_bool_exp;
     };
   };
-  /** delete single row from the table: "customer_contribution" */
-  delete_customer_contribution_by_pk?: customer_contributionGenqlSelection & {
+  /** delete single row from the table: "customer_scheme_contribution" */
+  delete_customer_scheme_contribution_by_pk?: customer_scheme_contributionGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
   /** delete data from the table: "turnover_customer" */
@@ -2242,22 +2384,22 @@ export interface mutation_rootGenqlSelection {
   delete_turnoverinvoice_line_by_pk?: turnoverinvoice_lineGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
-  /** insert data into the table: "customer_contribution" */
-  insert_customer_contribution?: customer_contribution_mutation_responseGenqlSelection & {
+  /** insert data into the table: "customer_scheme_contribution" */
+  insert_customer_scheme_contribution?: customer_scheme_contribution_mutation_responseGenqlSelection & {
     __args: {
       /** the rows to be inserted */
-      objects: customer_contribution_insert_input[];
+      objects: customer_scheme_contribution_insert_input[];
       /** upsert condition */
-      on_conflict?: customer_contribution_on_conflict | null;
+      on_conflict?: customer_scheme_contribution_on_conflict | null;
     };
   };
-  /** insert a single row into the table: "customer_contribution" */
-  insert_customer_contribution_one?: customer_contributionGenqlSelection & {
+  /** insert a single row into the table: "customer_scheme_contribution" */
+  insert_customer_scheme_contribution_one?: customer_scheme_contributionGenqlSelection & {
     __args: {
       /** the row to be inserted */
-      object: customer_contribution_insert_input;
+      object: customer_scheme_contribution_insert_input;
       /** upsert condition */
-      on_conflict?: customer_contribution_on_conflict | null;
+      on_conflict?: customer_scheme_contribution_on_conflict | null;
     };
   };
   /** insert data into the table: "turnover_customer" */
@@ -2386,32 +2528,32 @@ export interface mutation_rootGenqlSelection {
       on_conflict?: turnoverinvoice_on_conflict | null;
     };
   };
-  /** update data of the table: "customer_contribution" */
-  update_customer_contribution?: customer_contribution_mutation_responseGenqlSelection & {
+  /** update data of the table: "customer_scheme_contribution" */
+  update_customer_scheme_contribution?: customer_scheme_contribution_mutation_responseGenqlSelection & {
     __args: {
       /** increments the numeric columns with given value of the filtered values */
-      _inc?: customer_contribution_inc_input | null;
+      _inc?: customer_scheme_contribution_inc_input | null;
       /** sets the columns of the filtered rows to the given values */
-      _set?: customer_contribution_set_input | null;
+      _set?: customer_scheme_contribution_set_input | null;
       /** filter the rows which have to be updated */
-      where: customer_contribution_bool_exp;
+      where: customer_scheme_contribution_bool_exp;
     };
   };
-  /** update single row of the table: "customer_contribution" */
-  update_customer_contribution_by_pk?: customer_contributionGenqlSelection & {
+  /** update single row of the table: "customer_scheme_contribution" */
+  update_customer_scheme_contribution_by_pk?: customer_scheme_contributionGenqlSelection & {
     __args: {
       /** increments the numeric columns with given value of the filtered values */
-      _inc?: customer_contribution_inc_input | null;
+      _inc?: customer_scheme_contribution_inc_input | null;
       /** sets the columns of the filtered rows to the given values */
-      _set?: customer_contribution_set_input | null;
-      pk_columns: customer_contribution_pk_columns_input;
+      _set?: customer_scheme_contribution_set_input | null;
+      pk_columns: customer_scheme_contribution_pk_columns_input;
     };
   };
-  /** update multiples rows of table: "customer_contribution" */
-  update_customer_contribution_many?: customer_contribution_mutation_responseGenqlSelection & {
+  /** update multiples rows of table: "customer_scheme_contribution" */
+  update_customer_scheme_contribution_many?: customer_scheme_contribution_mutation_responseGenqlSelection & {
     __args: {
       /** updates to execute, in order */
-      updates: customer_contribution_updates[];
+      updates: customer_scheme_contribution_updates[];
     };
   };
   /** update data of the table: "turnover_customer" */
@@ -2640,38 +2782,38 @@ export interface numeric_comparison_exp {
 }
 
 export interface query_rootGenqlSelection {
-  /** fetch data from the table: "customer_contribution" */
-  customer_contribution?: customer_contributionGenqlSelection & {
+  /** fetch data from the table: "customer_scheme_contribution" */
+  customer_scheme_contribution?: customer_scheme_contributionGenqlSelection & {
     __args?: {
       /** distinct select on columns */
-      distinct_on?: customer_contribution_select_column[] | null;
+      distinct_on?: customer_scheme_contribution_select_column[] | null;
       /** limit the number of rows returned */
       limit?: Scalars['Int'] | null;
       /** skip the first n rows. Use only with order_by */
       offset?: Scalars['Int'] | null;
       /** sort the rows by one or more columns */
-      order_by?: customer_contribution_order_by[] | null;
+      order_by?: customer_scheme_contribution_order_by[] | null;
       /** filter the rows returned */
-      where?: customer_contribution_bool_exp | null;
+      where?: customer_scheme_contribution_bool_exp | null;
     };
   };
-  /** fetch aggregated fields from the table: "customer_contribution" */
-  customer_contribution_aggregate?: customer_contribution_aggregateGenqlSelection & {
+  /** fetch aggregated fields from the table: "customer_scheme_contribution" */
+  customer_scheme_contribution_aggregate?: customer_scheme_contribution_aggregateGenqlSelection & {
     __args?: {
       /** distinct select on columns */
-      distinct_on?: customer_contribution_select_column[] | null;
+      distinct_on?: customer_scheme_contribution_select_column[] | null;
       /** limit the number of rows returned */
       limit?: Scalars['Int'] | null;
       /** skip the first n rows. Use only with order_by */
       offset?: Scalars['Int'] | null;
       /** sort the rows by one or more columns */
-      order_by?: customer_contribution_order_by[] | null;
+      order_by?: customer_scheme_contribution_order_by[] | null;
       /** filter the rows returned */
-      where?: customer_contribution_bool_exp | null;
+      where?: customer_scheme_contribution_bool_exp | null;
     };
   };
-  /** fetch data from the table: "customer_contribution" using primary key columns */
-  customer_contribution_by_pk?: customer_contributionGenqlSelection & {
+  /** fetch data from the table: "customer_scheme_contribution" using primary key columns */
+  customer_scheme_contribution_by_pk?: customer_scheme_contributionGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
   /** fetch data from the table: "turnover_customer" */
@@ -2917,49 +3059,49 @@ export interface query_rootGenqlSelection {
 }
 
 export interface subscription_rootGenqlSelection {
-  /** fetch data from the table: "customer_contribution" */
-  customer_contribution?: customer_contributionGenqlSelection & {
+  /** fetch data from the table: "customer_scheme_contribution" */
+  customer_scheme_contribution?: customer_scheme_contributionGenqlSelection & {
     __args?: {
       /** distinct select on columns */
-      distinct_on?: customer_contribution_select_column[] | null;
+      distinct_on?: customer_scheme_contribution_select_column[] | null;
       /** limit the number of rows returned */
       limit?: Scalars['Int'] | null;
       /** skip the first n rows. Use only with order_by */
       offset?: Scalars['Int'] | null;
       /** sort the rows by one or more columns */
-      order_by?: customer_contribution_order_by[] | null;
+      order_by?: customer_scheme_contribution_order_by[] | null;
       /** filter the rows returned */
-      where?: customer_contribution_bool_exp | null;
+      where?: customer_scheme_contribution_bool_exp | null;
     };
   };
-  /** fetch aggregated fields from the table: "customer_contribution" */
-  customer_contribution_aggregate?: customer_contribution_aggregateGenqlSelection & {
+  /** fetch aggregated fields from the table: "customer_scheme_contribution" */
+  customer_scheme_contribution_aggregate?: customer_scheme_contribution_aggregateGenqlSelection & {
     __args?: {
       /** distinct select on columns */
-      distinct_on?: customer_contribution_select_column[] | null;
+      distinct_on?: customer_scheme_contribution_select_column[] | null;
       /** limit the number of rows returned */
       limit?: Scalars['Int'] | null;
       /** skip the first n rows. Use only with order_by */
       offset?: Scalars['Int'] | null;
       /** sort the rows by one or more columns */
-      order_by?: customer_contribution_order_by[] | null;
+      order_by?: customer_scheme_contribution_order_by[] | null;
       /** filter the rows returned */
-      where?: customer_contribution_bool_exp | null;
+      where?: customer_scheme_contribution_bool_exp | null;
     };
   };
-  /** fetch data from the table: "customer_contribution" using primary key columns */
-  customer_contribution_by_pk?: customer_contributionGenqlSelection & {
+  /** fetch data from the table: "customer_scheme_contribution" using primary key columns */
+  customer_scheme_contribution_by_pk?: customer_scheme_contributionGenqlSelection & {
     __args: { id: Scalars['uuid'] };
   };
-  /** fetch data from the table in a streaming manner: "customer_contribution" */
-  customer_contribution_stream?: customer_contributionGenqlSelection & {
+  /** fetch data from the table in a streaming manner: "customer_scheme_contribution" */
+  customer_scheme_contribution_stream?: customer_scheme_contributionGenqlSelection & {
     __args: {
       /** maximum number of rows returned in a single batch */
       batch_size: Scalars['Int'];
       /** cursor to stream the results returned by the query */
-      cursor: (customer_contribution_stream_cursor_input | null)[];
+      cursor: (customer_scheme_contribution_stream_cursor_input | null)[];
       /** filter the rows returned */
-      where?: customer_contribution_bool_exp | null;
+      where?: customer_scheme_contribution_bool_exp | null;
     };
   };
   /** fetch data from the table: "turnover_customer" */
@@ -3716,6 +3858,36 @@ export interface turnover_invoice_validation_status_updates {
 export interface turnover_schemeGenqlSelection {
   code?: boolean | number;
   created_at?: boolean | number;
+  /** An array relationship */
+  customer_scheme_contributions?: customer_scheme_contributionGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: customer_scheme_contribution_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: customer_scheme_contribution_order_by[] | null;
+      /** filter the rows returned */
+      where?: customer_scheme_contribution_bool_exp | null;
+    };
+  };
+  /** An aggregate relationship */
+  customer_scheme_contributions_aggregate?: customer_scheme_contribution_aggregateGenqlSelection & {
+    __args?: {
+      /** distinct select on columns */
+      distinct_on?: customer_scheme_contribution_select_column[] | null;
+      /** limit the number of rows returned */
+      limit?: Scalars['Int'] | null;
+      /** skip the first n rows. Use only with order_by */
+      offset?: Scalars['Int'] | null;
+      /** sort the rows by one or more columns */
+      order_by?: customer_scheme_contribution_order_by[] | null;
+      /** filter the rows returned */
+      where?: customer_scheme_contribution_bool_exp | null;
+    };
+  };
   description?: boolean | number;
   end_date?: boolean | number;
   fileName?: boolean | number;
@@ -3850,6 +4022,8 @@ export interface turnover_scheme_bool_exp {
   _or?: turnover_scheme_bool_exp[] | null;
   code?: String_comparison_exp | null;
   created_at?: timestamp_comparison_exp | null;
+  customer_scheme_contributions?: customer_scheme_contribution_bool_exp | null;
+  customer_scheme_contributions_aggregate?: customer_scheme_contribution_aggregate_bool_exp | null;
   description?: String_comparison_exp | null;
   end_date?: date_comparison_exp | null;
   fileName?: String_comparison_exp | null;
@@ -3890,6 +4064,7 @@ export interface turnover_scheme_inc_input {
 export interface turnover_scheme_insert_input {
   code?: Scalars['String'] | null;
   created_at?: Scalars['timestamp'] | null;
+  customer_scheme_contributions?: customer_scheme_contribution_arr_rel_insert_input | null;
   description?: Scalars['String'] | null;
   end_date?: Scalars['date'] | null;
   fileName?: Scalars['String'] | null;
@@ -3966,6 +4141,7 @@ export interface turnover_scheme_on_conflict {
 export interface turnover_scheme_order_by {
   code?: order_by | null;
   created_at?: order_by | null;
+  customer_scheme_contributions_aggregate?: customer_scheme_contribution_aggregate_order_by | null;
   description?: order_by | null;
   end_date?: order_by | null;
   fileName?: order_by | null;
@@ -4413,7 +4589,17 @@ export interface turnoverinvoiceGenqlSelection {
   invoice_date?: boolean | number;
   invoice_file?: boolean | number;
   invoice_number?: boolean | number;
-  reason?: boolean | number;
+  issues?:
+    | {
+        __args: {
+          /** JSON select path */
+          path?: Scalars['String'] | null;
+        };
+      }
+    | boolean
+    | number;
+  lastUpdatedBy?: boolean | number;
+  remark?: boolean | number;
   roundOff?: boolean | number;
   secondary_discount?: boolean | number;
   sellername?: boolean | number;
@@ -4495,6 +4681,7 @@ export interface turnoverinvoice_aggregate_fieldsGenqlSelection {
 
 /** aggregate avg on columns */
 export interface turnoverinvoice_avg_fieldsGenqlSelection {
+  cess?: boolean | number;
   cgst?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -4518,7 +4705,7 @@ export interface turnoverinvoice_bool_exp {
   _or?: turnoverinvoice_bool_exp[] | null;
   approved_rejected_by?: String_comparison_exp | null;
   buyername?: String_comparison_exp | null;
-  cess?: String_comparison_exp | null;
+  cess?: Int_comparison_exp | null;
   cfa_id?: String_comparison_exp | null;
   cgst?: numeric_comparison_exp | null;
   created_at?: timestamp_comparison_exp | null;
@@ -4534,7 +4721,9 @@ export interface turnoverinvoice_bool_exp {
   invoice_date?: date_comparison_exp | null;
   invoice_file?: String_comparison_exp | null;
   invoice_number?: String_comparison_exp | null;
-  reason?: String_comparison_exp | null;
+  issues?: json_comparison_exp | null;
+  lastUpdatedBy?: String_comparison_exp | null;
+  remark?: String_comparison_exp | null;
   roundOff?: numeric_comparison_exp | null;
   secondary_discount?: numeric_comparison_exp | null;
   sellername?: String_comparison_exp | null;
@@ -4811,6 +5000,7 @@ export interface turnoverinvoice_details_updates {
 
 /** input type for incrementing numeric columns in table "turnoverinvoice" */
 export interface turnoverinvoice_inc_input {
+  cess?: Scalars['Int'] | null;
   cgst?: Scalars['numeric'] | null;
   cumulative_discount?: Scalars['numeric'] | null;
   discount?: Scalars['numeric'] | null;
@@ -4829,7 +5019,7 @@ export interface turnoverinvoice_inc_input {
 export interface turnoverinvoice_insert_input {
   approved_rejected_by?: Scalars['String'] | null;
   buyername?: Scalars['String'] | null;
-  cess?: Scalars['String'] | null;
+  cess?: Scalars['Int'] | null;
   cfa_id?: Scalars['String'] | null;
   cgst?: Scalars['numeric'] | null;
   created_at?: Scalars['timestamp'] | null;
@@ -4845,7 +5035,9 @@ export interface turnoverinvoice_insert_input {
   invoice_date?: Scalars['date'] | null;
   invoice_file?: Scalars['String'] | null;
   invoice_number?: Scalars['String'] | null;
-  reason?: Scalars['String'] | null;
+  issues?: Scalars['json'] | null;
+  lastUpdatedBy?: Scalars['String'] | null;
+  remark?: Scalars['String'] | null;
   roundOff?: Scalars['numeric'] | null;
   secondary_discount?: Scalars['numeric'] | null;
   sellername?: Scalars['String'] | null;
@@ -4873,10 +5065,20 @@ export interface turnoverinvoice_lineGenqlSelection {
   id?: boolean | number;
   igst?: boolean | number;
   invoice_id?: boolean | number;
+  issues?:
+    | {
+        __args: {
+          /** JSON select path */
+          path?: Scalars['String'] | null;
+        };
+      }
+    | boolean
+    | number;
+  lastUpdatedBy?: boolean | number;
   product_name?: boolean | number;
   product_variant_id?: boolean | number;
   quantity?: boolean | number;
-  reason?: boolean | number;
+  remark?: boolean | number;
   scheme_id?: boolean | number;
   secondary_discount?: boolean | number;
   sgst?: boolean | number;
@@ -5016,10 +5218,12 @@ export interface turnoverinvoice_line_bool_exp {
   id?: uuid_comparison_exp | null;
   igst?: numeric_comparison_exp | null;
   invoice_id?: uuid_comparison_exp | null;
+  issues?: json_comparison_exp | null;
+  lastUpdatedBy?: String_comparison_exp | null;
   product_name?: String_comparison_exp | null;
   product_variant_id?: String_comparison_exp | null;
   quantity?: Int_comparison_exp | null;
-  reason?: String_comparison_exp | null;
+  remark?: String_comparison_exp | null;
   scheme_id?: uuid_comparison_exp | null;
   secondary_discount?: numeric_comparison_exp | null;
   sgst?: numeric_comparison_exp | null;
@@ -5066,10 +5270,12 @@ export interface turnoverinvoice_line_insert_input {
   id?: Scalars['uuid'] | null;
   igst?: Scalars['numeric'] | null;
   invoice_id?: Scalars['uuid'] | null;
+  issues?: Scalars['json'] | null;
+  lastUpdatedBy?: Scalars['String'] | null;
   product_name?: Scalars['String'] | null;
   product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
-  reason?: Scalars['String'] | null;
+  remark?: Scalars['String'] | null;
   scheme_id?: Scalars['uuid'] | null;
   secondary_discount?: Scalars['numeric'] | null;
   sgst?: Scalars['numeric'] | null;
@@ -5098,10 +5304,11 @@ export interface turnoverinvoice_line_max_fieldsGenqlSelection {
   id?: boolean | number;
   igst?: boolean | number;
   invoice_id?: boolean | number;
+  lastUpdatedBy?: boolean | number;
   product_name?: boolean | number;
   product_variant_id?: boolean | number;
   quantity?: boolean | number;
-  reason?: boolean | number;
+  remark?: boolean | number;
   scheme_id?: boolean | number;
   secondary_discount?: boolean | number;
   sgst?: boolean | number;
@@ -5130,10 +5337,11 @@ export interface turnoverinvoice_line_max_order_by {
   id?: order_by | null;
   igst?: order_by | null;
   invoice_id?: order_by | null;
+  lastUpdatedBy?: order_by | null;
   product_name?: order_by | null;
   product_variant_id?: order_by | null;
   quantity?: order_by | null;
-  reason?: order_by | null;
+  remark?: order_by | null;
   scheme_id?: order_by | null;
   secondary_discount?: order_by | null;
   sgst?: order_by | null;
@@ -5160,10 +5368,11 @@ export interface turnoverinvoice_line_min_fieldsGenqlSelection {
   id?: boolean | number;
   igst?: boolean | number;
   invoice_id?: boolean | number;
+  lastUpdatedBy?: boolean | number;
   product_name?: boolean | number;
   product_variant_id?: boolean | number;
   quantity?: boolean | number;
-  reason?: boolean | number;
+  remark?: boolean | number;
   scheme_id?: boolean | number;
   secondary_discount?: boolean | number;
   sgst?: boolean | number;
@@ -5192,10 +5401,11 @@ export interface turnoverinvoice_line_min_order_by {
   id?: order_by | null;
   igst?: order_by | null;
   invoice_id?: order_by | null;
+  lastUpdatedBy?: order_by | null;
   product_name?: order_by | null;
   product_variant_id?: order_by | null;
   quantity?: order_by | null;
-  reason?: order_by | null;
+  remark?: order_by | null;
   scheme_id?: order_by | null;
   secondary_discount?: order_by | null;
   sgst?: order_by | null;
@@ -5239,10 +5449,12 @@ export interface turnoverinvoice_line_order_by {
   id?: order_by | null;
   igst?: order_by | null;
   invoice_id?: order_by | null;
+  issues?: order_by | null;
+  lastUpdatedBy?: order_by | null;
   product_name?: order_by | null;
   product_variant_id?: order_by | null;
   quantity?: order_by | null;
-  reason?: order_by | null;
+  remark?: order_by | null;
   scheme_id?: order_by | null;
   secondary_discount?: order_by | null;
   sgst?: order_by | null;
@@ -5276,10 +5488,12 @@ export interface turnoverinvoice_line_set_input {
   id?: Scalars['uuid'] | null;
   igst?: Scalars['numeric'] | null;
   invoice_id?: Scalars['uuid'] | null;
+  issues?: Scalars['json'] | null;
+  lastUpdatedBy?: Scalars['String'] | null;
   product_name?: Scalars['String'] | null;
   product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
-  reason?: Scalars['String'] | null;
+  remark?: Scalars['String'] | null;
   scheme_id?: Scalars['uuid'] | null;
   secondary_discount?: Scalars['numeric'] | null;
   sgst?: Scalars['numeric'] | null;
@@ -5428,10 +5642,12 @@ export interface turnoverinvoice_line_stream_cursor_value_input {
   id?: Scalars['uuid'] | null;
   igst?: Scalars['numeric'] | null;
   invoice_id?: Scalars['uuid'] | null;
+  issues?: Scalars['json'] | null;
+  lastUpdatedBy?: Scalars['String'] | null;
   product_name?: Scalars['String'] | null;
   product_variant_id?: Scalars['String'] | null;
   quantity?: Scalars['Int'] | null;
-  reason?: Scalars['String'] | null;
+  remark?: Scalars['String'] | null;
   scheme_id?: Scalars['uuid'] | null;
   secondary_discount?: Scalars['numeric'] | null;
   sgst?: Scalars['numeric'] | null;
@@ -5626,7 +5842,8 @@ export interface turnoverinvoice_max_fieldsGenqlSelection {
   invoice_date?: boolean | number;
   invoice_file?: boolean | number;
   invoice_number?: boolean | number;
-  reason?: boolean | number;
+  lastUpdatedBy?: boolean | number;
+  remark?: boolean | number;
   roundOff?: boolean | number;
   secondary_discount?: boolean | number;
   sellername?: boolean | number;
@@ -5660,7 +5877,8 @@ export interface turnoverinvoice_min_fieldsGenqlSelection {
   invoice_date?: boolean | number;
   invoice_file?: boolean | number;
   invoice_number?: boolean | number;
-  reason?: boolean | number;
+  lastUpdatedBy?: boolean | number;
+  remark?: boolean | number;
   roundOff?: boolean | number;
   secondary_discount?: boolean | number;
   sellername?: boolean | number;
@@ -5718,7 +5936,9 @@ export interface turnoverinvoice_order_by {
   invoice_date?: order_by | null;
   invoice_file?: order_by | null;
   invoice_number?: order_by | null;
-  reason?: order_by | null;
+  issues?: order_by | null;
+  lastUpdatedBy?: order_by | null;
+  remark?: order_by | null;
   roundOff?: order_by | null;
   secondary_discount?: order_by | null;
   sellername?: order_by | null;
@@ -5742,7 +5962,7 @@ export interface turnoverinvoice_pk_columns_input {
 export interface turnoverinvoice_set_input {
   approved_rejected_by?: Scalars['String'] | null;
   buyername?: Scalars['String'] | null;
-  cess?: Scalars['String'] | null;
+  cess?: Scalars['Int'] | null;
   cfa_id?: Scalars['String'] | null;
   cgst?: Scalars['numeric'] | null;
   created_at?: Scalars['timestamp'] | null;
@@ -5758,7 +5978,9 @@ export interface turnoverinvoice_set_input {
   invoice_date?: Scalars['date'] | null;
   invoice_file?: Scalars['String'] | null;
   invoice_number?: Scalars['String'] | null;
-  reason?: Scalars['String'] | null;
+  issues?: Scalars['json'] | null;
+  lastUpdatedBy?: Scalars['String'] | null;
+  remark?: Scalars['String'] | null;
   roundOff?: Scalars['numeric'] | null;
   secondary_discount?: Scalars['numeric'] | null;
   sellername?: Scalars['String'] | null;
@@ -5773,6 +5995,7 @@ export interface turnoverinvoice_set_input {
 
 /** aggregate stddev on columns */
 export interface turnoverinvoice_stddev_fieldsGenqlSelection {
+  cess?: boolean | number;
   cgst?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -5791,6 +6014,7 @@ export interface turnoverinvoice_stddev_fieldsGenqlSelection {
 
 /** aggregate stddev_pop on columns */
 export interface turnoverinvoice_stddev_pop_fieldsGenqlSelection {
+  cess?: boolean | number;
   cgst?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -5809,6 +6033,7 @@ export interface turnoverinvoice_stddev_pop_fieldsGenqlSelection {
 
 /** aggregate stddev_samp on columns */
 export interface turnoverinvoice_stddev_samp_fieldsGenqlSelection {
+  cess?: boolean | number;
   cgst?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -5837,7 +6062,7 @@ export interface turnoverinvoice_stream_cursor_input {
 export interface turnoverinvoice_stream_cursor_value_input {
   approved_rejected_by?: Scalars['String'] | null;
   buyername?: Scalars['String'] | null;
-  cess?: Scalars['String'] | null;
+  cess?: Scalars['Int'] | null;
   cfa_id?: Scalars['String'] | null;
   cgst?: Scalars['numeric'] | null;
   created_at?: Scalars['timestamp'] | null;
@@ -5853,7 +6078,9 @@ export interface turnoverinvoice_stream_cursor_value_input {
   invoice_date?: Scalars['date'] | null;
   invoice_file?: Scalars['String'] | null;
   invoice_number?: Scalars['String'] | null;
-  reason?: Scalars['String'] | null;
+  issues?: Scalars['json'] | null;
+  lastUpdatedBy?: Scalars['String'] | null;
+  remark?: Scalars['String'] | null;
   roundOff?: Scalars['numeric'] | null;
   secondary_discount?: Scalars['numeric'] | null;
   sellername?: Scalars['String'] | null;
@@ -5868,6 +6095,7 @@ export interface turnoverinvoice_stream_cursor_value_input {
 
 /** aggregate sum on columns */
 export interface turnoverinvoice_sum_fieldsGenqlSelection {
+  cess?: boolean | number;
   cgst?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -5895,6 +6123,7 @@ export interface turnoverinvoice_updates {
 
 /** aggregate var_pop on columns */
 export interface turnoverinvoice_var_pop_fieldsGenqlSelection {
+  cess?: boolean | number;
   cgst?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -5913,6 +6142,7 @@ export interface turnoverinvoice_var_pop_fieldsGenqlSelection {
 
 /** aggregate var_samp on columns */
 export interface turnoverinvoice_var_samp_fieldsGenqlSelection {
+  cess?: boolean | number;
   cgst?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -5931,6 +6161,7 @@ export interface turnoverinvoice_var_samp_fieldsGenqlSelection {
 
 /** aggregate variance on columns */
 export interface turnoverinvoice_variance_fieldsGenqlSelection {
+  cess?: boolean | number;
   cgst?: boolean | number;
   cumulative_discount?: boolean | number;
   discount?: boolean | number;
@@ -5964,204 +6195,209 @@ export type QueryGenqlSelection = query_rootGenqlSelection;
 export type MutationGenqlSelection = mutation_rootGenqlSelection;
 export type SubscriptionGenqlSelection = subscription_rootGenqlSelection;
 
-const customer_contribution_possibleTypes: string[] = ['customer_contribution'];
-export const iscustomer_contribution = (
-  obj?: { __typename?: any } | null
-): obj is customer_contribution => {
-  if (!obj?.__typename)
-    throw new Error('__typename is missing in "iscustomer_contribution"');
-  return customer_contribution_possibleTypes.includes(obj.__typename);
-};
-
-const customer_contribution_aggregate_possibleTypes: string[] = [
-  'customer_contribution_aggregate',
+const customer_scheme_contribution_possibleTypes: string[] = [
+  'customer_scheme_contribution',
 ];
-export const iscustomer_contribution_aggregate = (
+export const iscustomer_scheme_contribution = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_aggregate => {
+): obj is customer_scheme_contribution => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_aggregate"'
+      '__typename is missing in "iscustomer_scheme_contribution"'
     );
-  return customer_contribution_aggregate_possibleTypes.includes(obj.__typename);
+  return customer_scheme_contribution_possibleTypes.includes(obj.__typename);
 };
 
-const customer_contribution_aggregate_fields_possibleTypes: string[] = [
-  'customer_contribution_aggregate_fields',
+const customer_scheme_contribution_aggregate_possibleTypes: string[] = [
+  'customer_scheme_contribution_aggregate',
 ];
-export const iscustomer_contribution_aggregate_fields = (
+export const iscustomer_scheme_contribution_aggregate = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_aggregate_fields => {
+): obj is customer_scheme_contribution_aggregate => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_aggregate_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_aggregate"'
     );
-  return customer_contribution_aggregate_fields_possibleTypes.includes(
+  return customer_scheme_contribution_aggregate_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_avg_fields_possibleTypes: string[] = [
-  'customer_contribution_avg_fields',
+const customer_scheme_contribution_aggregate_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_aggregate_fields',
 ];
-export const iscustomer_contribution_avg_fields = (
+export const iscustomer_scheme_contribution_aggregate_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_avg_fields => {
+): obj is customer_scheme_contribution_aggregate_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_avg_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_aggregate_fields"'
     );
-  return customer_contribution_avg_fields_possibleTypes.includes(
+  return customer_scheme_contribution_aggregate_fields_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_max_fields_possibleTypes: string[] = [
-  'customer_contribution_max_fields',
+const customer_scheme_contribution_avg_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_avg_fields',
 ];
-export const iscustomer_contribution_max_fields = (
+export const iscustomer_scheme_contribution_avg_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_max_fields => {
+): obj is customer_scheme_contribution_avg_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_max_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_avg_fields"'
     );
-  return customer_contribution_max_fields_possibleTypes.includes(
+  return customer_scheme_contribution_avg_fields_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_min_fields_possibleTypes: string[] = [
-  'customer_contribution_min_fields',
+const customer_scheme_contribution_max_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_max_fields',
 ];
-export const iscustomer_contribution_min_fields = (
+export const iscustomer_scheme_contribution_max_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_min_fields => {
+): obj is customer_scheme_contribution_max_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_min_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_max_fields"'
     );
-  return customer_contribution_min_fields_possibleTypes.includes(
+  return customer_scheme_contribution_max_fields_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_mutation_response_possibleTypes: string[] = [
-  'customer_contribution_mutation_response',
+const customer_scheme_contribution_min_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_min_fields',
 ];
-export const iscustomer_contribution_mutation_response = (
+export const iscustomer_scheme_contribution_min_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_mutation_response => {
+): obj is customer_scheme_contribution_min_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_mutation_response"'
+      '__typename is missing in "iscustomer_scheme_contribution_min_fields"'
     );
-  return customer_contribution_mutation_response_possibleTypes.includes(
+  return customer_scheme_contribution_min_fields_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_stddev_fields_possibleTypes: string[] = [
-  'customer_contribution_stddev_fields',
+const customer_scheme_contribution_mutation_response_possibleTypes: string[] = [
+  'customer_scheme_contribution_mutation_response',
 ];
-export const iscustomer_contribution_stddev_fields = (
+export const iscustomer_scheme_contribution_mutation_response = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_stddev_fields => {
+): obj is customer_scheme_contribution_mutation_response => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_stddev_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_mutation_response"'
     );
-  return customer_contribution_stddev_fields_possibleTypes.includes(
+  return customer_scheme_contribution_mutation_response_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_stddev_pop_fields_possibleTypes: string[] = [
-  'customer_contribution_stddev_pop_fields',
+const customer_scheme_contribution_stddev_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_stddev_fields',
 ];
-export const iscustomer_contribution_stddev_pop_fields = (
+export const iscustomer_scheme_contribution_stddev_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_stddev_pop_fields => {
+): obj is customer_scheme_contribution_stddev_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_stddev_pop_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_stddev_fields"'
     );
-  return customer_contribution_stddev_pop_fields_possibleTypes.includes(
+  return customer_scheme_contribution_stddev_fields_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_stddev_samp_fields_possibleTypes: string[] = [
-  'customer_contribution_stddev_samp_fields',
+const customer_scheme_contribution_stddev_pop_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_stddev_pop_fields',
 ];
-export const iscustomer_contribution_stddev_samp_fields = (
+export const iscustomer_scheme_contribution_stddev_pop_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_stddev_samp_fields => {
+): obj is customer_scheme_contribution_stddev_pop_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_stddev_samp_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_stddev_pop_fields"'
     );
-  return customer_contribution_stddev_samp_fields_possibleTypes.includes(
+  return customer_scheme_contribution_stddev_pop_fields_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_sum_fields_possibleTypes: string[] = [
-  'customer_contribution_sum_fields',
-];
-export const iscustomer_contribution_sum_fields = (
+const customer_scheme_contribution_stddev_samp_fields_possibleTypes: string[] =
+  ['customer_scheme_contribution_stddev_samp_fields'];
+export const iscustomer_scheme_contribution_stddev_samp_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_sum_fields => {
+): obj is customer_scheme_contribution_stddev_samp_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_sum_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_stddev_samp_fields"'
     );
-  return customer_contribution_sum_fields_possibleTypes.includes(
+  return customer_scheme_contribution_stddev_samp_fields_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_var_pop_fields_possibleTypes: string[] = [
-  'customer_contribution_var_pop_fields',
+const customer_scheme_contribution_sum_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_sum_fields',
 ];
-export const iscustomer_contribution_var_pop_fields = (
+export const iscustomer_scheme_contribution_sum_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_var_pop_fields => {
+): obj is customer_scheme_contribution_sum_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_var_pop_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_sum_fields"'
     );
-  return customer_contribution_var_pop_fields_possibleTypes.includes(
+  return customer_scheme_contribution_sum_fields_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_var_samp_fields_possibleTypes: string[] = [
-  'customer_contribution_var_samp_fields',
+const customer_scheme_contribution_var_pop_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_var_pop_fields',
 ];
-export const iscustomer_contribution_var_samp_fields = (
+export const iscustomer_scheme_contribution_var_pop_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_var_samp_fields => {
+): obj is customer_scheme_contribution_var_pop_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_var_samp_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_var_pop_fields"'
     );
-  return customer_contribution_var_samp_fields_possibleTypes.includes(
+  return customer_scheme_contribution_var_pop_fields_possibleTypes.includes(
     obj.__typename
   );
 };
 
-const customer_contribution_variance_fields_possibleTypes: string[] = [
-  'customer_contribution_variance_fields',
+const customer_scheme_contribution_var_samp_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_var_samp_fields',
 ];
-export const iscustomer_contribution_variance_fields = (
+export const iscustomer_scheme_contribution_var_samp_fields = (
   obj?: { __typename?: any } | null
-): obj is customer_contribution_variance_fields => {
+): obj is customer_scheme_contribution_var_samp_fields => {
   if (!obj?.__typename)
     throw new Error(
-      '__typename is missing in "iscustomer_contribution_variance_fields"'
+      '__typename is missing in "iscustomer_scheme_contribution_var_samp_fields"'
     );
-  return customer_contribution_variance_fields_possibleTypes.includes(
+  return customer_scheme_contribution_var_samp_fields_possibleTypes.includes(
+    obj.__typename
+  );
+};
+
+const customer_scheme_contribution_variance_fields_possibleTypes: string[] = [
+  'customer_scheme_contribution_variance_fields',
+];
+export const iscustomer_scheme_contribution_variance_fields = (
+  obj?: { __typename?: any } | null
+): obj is customer_scheme_contribution_variance_fields => {
+  if (!obj?.__typename)
+    throw new Error(
+      '__typename is missing in "iscustomer_scheme_contribution_variance_fields"'
+    );
+  return customer_scheme_contribution_variance_fields_possibleTypes.includes(
     obj.__typename
   );
 };
@@ -7310,13 +7546,13 @@ export const enumCursorOrdering = {
   DESC: 'DESC' as const,
 };
 
-export const enumCustomerContributionConstraint = {
+export const enumCustomerSchemeContributionConstraint = {
   customer_contribution_pkey: 'customer_contribution_pkey' as const,
   customer_contribution_scheme_id_customer_id_workspaceId_key:
     'customer_contribution_scheme_id_customer_id_workspaceId_key' as const,
 };
 
-export const enumCustomerContributionSelectColumn = {
+export const enumCustomerSchemeContributionSelectColumn = {
   company_name: 'company_name' as const,
   contribution: 'contribution' as const,
   contribution_sku: 'contribution_sku' as const,
@@ -7328,7 +7564,7 @@ export const enumCustomerContributionSelectColumn = {
   workspaceId: 'workspaceId' as const,
 };
 
-export const enumCustomerContributionUpdateColumn = {
+export const enumCustomerSchemeContributionUpdateColumn = {
   company_name: 'company_name' as const,
   contribution: 'contribution' as const,
   contribution_sku: 'contribution_sku' as const,
@@ -7520,10 +7756,12 @@ export const enumTurnoverinvoiceLineSelectColumn = {
   id: 'id' as const,
   igst: 'igst' as const,
   invoice_id: 'invoice_id' as const,
+  issues: 'issues' as const,
+  lastUpdatedBy: 'lastUpdatedBy' as const,
   product_name: 'product_name' as const,
   product_variant_id: 'product_variant_id' as const,
   quantity: 'quantity' as const,
-  reason: 'reason' as const,
+  remark: 'remark' as const,
   scheme_id: 'scheme_id' as const,
   secondary_discount: 'secondary_discount' as const,
   sgst: 'sgst' as const,
@@ -7549,10 +7787,12 @@ export const enumTurnoverinvoiceLineUpdateColumn = {
   id: 'id' as const,
   igst: 'igst' as const,
   invoice_id: 'invoice_id' as const,
+  issues: 'issues' as const,
+  lastUpdatedBy: 'lastUpdatedBy' as const,
   product_name: 'product_name' as const,
   product_variant_id: 'product_variant_id' as const,
   quantity: 'quantity' as const,
-  reason: 'reason' as const,
+  remark: 'remark' as const,
   scheme_id: 'scheme_id' as const,
   secondary_discount: 'secondary_discount' as const,
   sgst: 'sgst' as const,
@@ -7585,7 +7825,9 @@ export const enumTurnoverinvoiceSelectColumn = {
   invoice_date: 'invoice_date' as const,
   invoice_file: 'invoice_file' as const,
   invoice_number: 'invoice_number' as const,
-  reason: 'reason' as const,
+  issues: 'issues' as const,
+  lastUpdatedBy: 'lastUpdatedBy' as const,
+  remark: 'remark' as const,
   roundOff: 'roundOff' as const,
   secondary_discount: 'secondary_discount' as const,
   sellername: 'sellername' as const,
@@ -7617,7 +7859,9 @@ export const enumTurnoverinvoiceUpdateColumn = {
   invoice_date: 'invoice_date' as const,
   invoice_file: 'invoice_file' as const,
   invoice_number: 'invoice_number' as const,
-  reason: 'reason' as const,
+  issues: 'issues' as const,
+  lastUpdatedBy: 'lastUpdatedBy' as const,
+  remark: 'remark' as const,
   roundOff: 'roundOff' as const,
   secondary_discount: 'secondary_discount' as const,
   sellername: 'sellername' as const,
