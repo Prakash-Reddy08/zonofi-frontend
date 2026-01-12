@@ -84,7 +84,7 @@ export const GetString: React.FC<getStringProps> = ({
         )
       ) : null}
       <span
-        id={nativeID}
+        // id={nativeID}
         style={{
           fontSize: fontSize || '14px',
           color: fontColor || '#000',
