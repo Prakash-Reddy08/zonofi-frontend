@@ -107,16 +107,14 @@ export const CustomerProfileScreen: React.FC = () => {
   const onCheckOutPress = () => setShowCheckOutModal(true);
 
   useEffect(() => {
-    if (currentCustomer?.customerId !== customerId) {
-      dispatch(
-        updateCurrentCustomer({
-          customerId,
-          customerName: customerName,
-          phone,
-        })
-      );
-    }
-  }, [currentCustomer, customerId]);
+    dispatch(
+      updateCurrentCustomer({
+        customerId,
+        customerName,
+        phone,
+      })
+    );
+  }, [customerId, customerName, phone]);
 
   const onCollectPress = () => {
     if (isClockedIn) {
