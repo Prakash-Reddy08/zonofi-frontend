@@ -133,11 +133,14 @@ interface SortOrderScheme {
   schemeCode?: string;
   startDate?: string;
   endDate?: string;
+  sortOrder?: number | null;
+  createdAt?: string | null;
 }
 
 const transformSchemeForSortOrder = (
   schemes: TurnoverSchemeData[]
 ): SortOrderScheme[] => {
+  // Don't sort here - let the modal handle sorting based on sort_order
   return schemes.map((scheme) => {
     const startDate = moment(scheme.start_date).format('DD/MM/YYYY');
     const endDate = scheme.end_date
@@ -163,6 +166,8 @@ const transformSchemeForSortOrder = (
       schemeCode: scheme.code,
       startDate: scheme.start_date,
       endDate: scheme.end_date || undefined,
+      sortOrder: scheme.sort_order ?? null,
+      createdAt: scheme.created_at ?? null,
     };
   });
 };
@@ -324,7 +329,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           turnover_scheme: {
             __args: {
               where: whereClause,
-              order_by: [{ created_at: 'desc' }],
+              order_by: [
+                { sort_order: 'asc_nulls_last' as const },
+                { created_at: 'desc' as const },
+              ],
               limit: pageSize,
               offset: offset,
             },
@@ -424,9 +432,41 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   // Transform API data to display format
   const schemes = useMemo(() => {
     if (!schemesResponse?.turnover_scheme) return [];
-    return transformSchemeData(
+    const transformed = transformSchemeData(
       schemesResponse.turnover_scheme as TurnoverSchemeData[]
     );
+    // Sort schemes: items with sort_order > 0 first (ascending), then items with 0/null at bottom (by created_at desc)
+    return transformed.sort((a, b) => {
+      const schemeA = (
+        schemesResponse.turnover_scheme as TurnoverSchemeData[]
+      ).find((s) => s.id === a.id);
+      const schemeB = (
+        schemesResponse.turnover_scheme as TurnoverSchemeData[]
+      ).find((s) => s.id === b.id);
+
+      const sortOrderA = schemeA?.sort_order ?? 0;
+      const sortOrderB = schemeB?.sort_order ?? 0;
+
+      // Items with sort_order > 0 come first, sorted ascending
+      if (sortOrderA > 0 && sortOrderB > 0) {
+        return sortOrderA - sortOrderB;
+      }
+      // Items with sort_order > 0 come before items with 0/null
+      if (sortOrderA > 0 && sortOrderB <= 0) {
+        return -1;
+      }
+      if (sortOrderA <= 0 && sortOrderB > 0) {
+        return 1;
+      }
+      // Both have 0/null, sort by created_at desc
+      const createdA = schemeA?.created_at
+        ? new Date(schemeA.created_at).getTime()
+        : 0;
+      const createdB = schemeB?.created_at
+        ? new Date(schemeB.created_at).getTime()
+        : 0;
+      return createdB - createdA;
+    });
   }, [schemesResponse]);
 
   // Calculate pagination
@@ -946,8 +986,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
           }
           isLoading={isLoadingAllSchemes}
           onSaveSuccess={() => {
-            // Refetch the schemes list after successful save
+            // Refetch both the main schemes list and the modal's schemes after successful save
             fetchSchemesData(true);
+            // Also refetch the schemes for the modal to show updated sort order
+            fetchAllSchemesForSortOrder();
           }}
         />
       )}

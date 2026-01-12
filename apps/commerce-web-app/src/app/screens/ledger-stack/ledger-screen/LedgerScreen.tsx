@@ -545,8 +545,8 @@ export const LedgerScreen: React.FC = () => {
       dispatch(clearAppliedFilter());
     let heading =
       summaryData?.outStandingBalance || summaryData?.outStandingBalance > 0
-        ? 'To Receive'
-        : 'To Pay';
+        ? 'To Pay'
+        : 'To Receive';
     (selected !== 'Credited' || selectedTab === 1) &&
       (selected !== heading || selectedTab === 0) &&
       setSelected('');
