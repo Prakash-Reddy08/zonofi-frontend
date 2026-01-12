@@ -558,6 +558,7 @@ export const useTurnoverInvoiceDetails = () => {
     distributorDetails,
     invoicedItems,
     invoiceObj,
+    invoiceId,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -585,5 +586,6 @@ export const useTurnoverInvoiceDetails = () => {
     onCloseDistrbutorRemapDrawer,
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
+    refetchInvoiceDetails,
   };
 };
