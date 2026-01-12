@@ -4,80 +4,49 @@ import React, { useState } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import './sequence-sort-order-modal.scss';
 import { ZoButton } from '@zonofi/zo-components';
+import {
+  useUpdateTurnoverSchemeSortOrderMutation,
+  useAppSelector,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
-type SchemeStatus = 'Active' | 'Coming Soon';
+type SchemeStatus = 'Active' | 'Coming Soon' | 'Upcoming' | 'Expired';
 
 interface TurnoverScheme {
   id: string;
   name: string;
   validity: string;
   status: SchemeStatus;
+  schemeCode?: string;
+  startDate?: string;
+  endDate?: string;
 }
-
-const initialSchemes: TurnoverScheme[] = [
-  {
-    id: '1',
-    name: 'New year 26',
-    validity: '19/02 - 20/03/2025',
-    status: 'Coming Soon',
-  },
-  {
-    id: '2',
-    name: 'Summer 20',
-    validity: '19/02 - 20/03/2025',
-    status: 'Active',
-  },
-  {
-    id: '3',
-    name: 'This new year new scheme all new',
-    validity: '19/02 - 20/03/2025',
-    status: 'Active',
-  },
-  {
-    id: '4',
-    name: 'Summer 20',
-    validity: '19/02 - 20/03/2025',
-    status: 'Active',
-  },
-  {
-    id: '5',
-    name: 'Summer 20',
-    validity: '19/02 - 20/03/2025',
-    status: 'Active',
-  },
-  {
-    id: '6',
-    name: 'Summer 20',
-    validity: '19/02 - 20/03/2025',
-    status: 'Active',
-  },
-  {
-    id: '7',
-    name: 'Summer 20',
-    validity: '19/02 - 20/03/2025',
-    status: 'Active',
-  },
-  {
-    id: '8',
-    name: 'Summer 20',
-    validity: '19/02 - 20/03/2025',
-    status: 'Coming Soon',
-  },
-  {
-    id: '9',
-    name: 'Summer 20',
-    validity: '19/02/2025 - 20/03/2026',
-    status: 'Active',
-  },
-];
 
 interface Props {
   onCloseDrawer: () => void;
+  schemes: TurnoverScheme[];
+  isLoading?: boolean;
+  onSaveSuccess?: () => void;
 }
 
-export const SequenceSortOrderModal: React.FC<Props> = ({ onCloseDrawer }) => {
-  const [schemes, setSchemes] = useState(initialSchemes);
+export const SequenceSortOrderModal: React.FC<Props> = ({
+  onCloseDrawer,
+  schemes: initialSchemes,
+  isLoading: isLoadingSchemes = false,
+  onSaveSuccess,
+}) => {
+  const [schemes, setSchemes] = useState<TurnoverScheme[]>(initialSchemes);
   const [isEditMode, setIsEditMode] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [updateSortOrder, { isLoading: isUpdating }] =
+    useUpdateTurnoverSchemeSortOrderMutation();
+
+  // Update schemes when props change
+  React.useEffect(() => {
+    setSchemes(initialSchemes);
+  }, [initialSchemes]);
+
   const onDragEnd = (result: any) => {
     if (!result.destination) return;
 
@@ -85,6 +54,40 @@ export const SequenceSortOrderModal: React.FC<Props> = ({ onCloseDrawer }) => {
     const [moved] = items.splice(result.source.index, 1);
     items.splice(result.destination.index, 0, moved);
     setSchemes(items);
+  };
+
+  const handleSave = async () => {
+    if (!workspaceId) {
+      console.error('Workspace ID is required');
+      return;
+    }
+
+    try {
+      const sortOrderData = schemes.map((scheme, index) => ({
+        id: scheme.id,
+        sortOrder: index + 1,
+      }));
+
+      await updateSortOrder({
+        sellerWorkspaceId: workspaceId,
+        schemes: sortOrderData,
+      }).unwrap();
+
+      setIsEditMode(false);
+      // Call onSaveSuccess callback to refetch the list
+      if (onSaveSuccess) {
+        onSaveSuccess();
+      }
+      // Optionally close the drawer or show success message
+    } catch (error) {
+      console.error('Error updating sort order:', error);
+      // Optionally show error message
+    }
+  };
+
+  const handleCancel = () => {
+    setIsEditMode(false);
+    // Optionally reset schemes to original order
   };
 
   return (
@@ -109,7 +112,9 @@ export const SequenceSortOrderModal: React.FC<Props> = ({ onCloseDrawer }) => {
             Sort Order (Sequence)
           </div>
           <div className="sequence-sort-order-modal-header-text-sub-title  primary-font-regular">
-            for New year 26
+            {schemes.length > 0
+              ? `for ${schemes[0]?.schemeCode || schemes[0]?.name || 'Schemes'}`
+              : 'for Schemes'}
           </div>
         </div>
         <div className="sequence-sort-order-modal-header-right">
@@ -132,86 +137,109 @@ export const SequenceSortOrderModal: React.FC<Props> = ({ onCloseDrawer }) => {
       </div>
 
       <div className="sequence-sort-order-modal-body">
-        <div className="sequence-table">
-          <div className="sequence-table-header primary-font-semibold seller-font-size-regular">
-            <span>Scheme Name</span>
-            <span>Validity</span>
-            <span>Status</span>
+        {isLoadingSchemes ? (
+          <div className="sequence-sort-order-modal-body-empty">
+            Loading schemes...
           </div>
+        ) : schemes.length === 0 ? (
+          <div className="sequence-sort-order-modal-body-empty">
+            No schemes found
+          </div>
+        ) : (
+          <div className="sequence-table">
+            <div className="sequence-table-header primary-font-semibold seller-font-size-regular">
+              <span>Scheme Name</span>
+              <span>Validity</span>
+              <span>Status</span>
+            </div>
 
-          <DragDropContext onDragEnd={onDragEnd}>
-            <Droppable droppableId="schemes">
-              {(provided) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.droppableProps}
-                  style={{
-                    background: '#fff',
-                    borderRadius: '0 0 8px 8px',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {schemes.map((scheme, index) => {
-                    const isLast = index === schemes.length - 1;
-                    return (
-                      <Draggable
-                        key={scheme.id}
-                        draggableId={scheme.id}
-                        index={index}
-                        isDragDisabled={!isEditMode}
-                      >
-                        {(provided, snapshot) => (
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            className={`sequence-row ${snapshot.isDragging ? 'dragging' : ''}`}
-                            // style={{
-                            //   ...({
-                            //     borderRadius: isLast ? '0 0 8px 8px' : '',
-                            //   } as any),
-                            // }}
-                          >
-                            <div className="sequence-row-name primary-font-regular seller-font-size-regular">
-                              {isEditMode && (
-                                <img
-                                  {...provided.dragHandleProps}
-                                  className="drag-handle"
-                                  src={SHARED_SVGS.GroupIcon}
-                                />
-                              )}
-                              {scheme.name}
+            <DragDropContext onDragEnd={onDragEnd}>
+              <Droppable droppableId="schemes">
+                {(provided) => (
+                  <div
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    style={{
+                      background: '#fff',
+                      borderRadius: '0 0 8px 8px',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {schemes.map((scheme, index) => {
+                      const isLast = index === schemes.length - 1;
+                      return (
+                        <Draggable
+                          key={scheme.id}
+                          draggableId={scheme.id}
+                          index={index}
+                          isDragDisabled={!isEditMode}
+                        >
+                          {(provided, snapshot) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              className={`sequence-row ${snapshot.isDragging ? 'dragging' : ''}`}
+                              // style={{
+                              //   ...({
+                              //     borderRadius: isLast ? '0 0 8px 8px' : '',
+                              //   } as any),
+                              // }}
+                            >
+                              <div className="sequence-row-name primary-font-regular seller-font-size-regular">
+                                {isEditMode && (
+                                  <img
+                                    {...provided.dragHandleProps}
+                                    className="drag-handle"
+                                    src={SHARED_SVGS.GroupIcon}
+                                  />
+                                )}
+                                {scheme.name}
+                              </div>
+                              <div className="primary-font-regular seller-font-size-regular">
+                                {scheme.validity}
+                              </div>
+                              <div>
+                                <span
+                                  className={`status-pill primary-font-regular seller-font-size-regular ${
+                                    scheme.status === 'Active'
+                                      ? 'active'
+                                      : scheme.status === 'Upcoming'
+                                        ? 'coming'
+                                        : scheme.status === 'Expired'
+                                          ? 'expired'
+                                          : 'coming'
+                                  }`}
+                                >
+                                  {scheme.status}
+                                </span>
+                              </div>
                             </div>
-                            <div className="primary-font-regular seller-font-size-regular">
-                              {scheme.validity}
-                            </div>
-                            <div>
-                              <span
-                                className={`status-pill primary-font-regular seller-font-size-regular ${scheme.status === 'Active' ? 'active' : 'coming'}`}
-                              >
-                                {scheme.status}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                      </Draggable>
-                    );
-                  })}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </DragDropContext>
-        </div>
+                          )}
+                        </Draggable>
+                      );
+                    })}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
+          </div>
+        )}
       </div>
 
       {isEditMode && (
         <div className="sequence-sort-order-modal-footer">
           <ZoButton
             variant={'secondaryDanger'}
-            onClick={() => setIsEditMode(false)}
+            onClick={handleCancel}
             label={'Cancel'}
+            disabled={isUpdating}
           />
-          <ZoButton onClick={() => {}} label={'Save'} />
+          <ZoButton
+            onClick={handleSave}
+            label={isUpdating ? 'Saving...' : 'Save'}
+            disabled={isUpdating}
+          />
         </div>
       )}
     </Drawer>
