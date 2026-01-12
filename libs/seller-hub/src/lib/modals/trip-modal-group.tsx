@@ -10,7 +10,13 @@ import React, {
 import { TripInfoTaskType, TripModalGroupRef } from '../types';
 import { ClockInModal } from './clock-in/clock-in-modal';
 import { TripInfoModal } from './trip-info/trip-info-modal';
-import { getCheckInInfo, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getCheckInInfo,
+  updateCheckInInfo,
+  updateCustomerInfo,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../constants';
 import { offlineQueue } from '../queue/offline';
@@ -84,6 +90,8 @@ export const TripModalGroup = forwardRef(
       setTripInfoModalOpen(false);
       if (tripInfoType === TripInfoTaskType.NOT_SYNCED) {
         await offlineQueue.clearQueue();
+        dispatch(updateCheckInInfo(undefined));
+        dispatch(updateCustomerInfo(undefined));
       }
     };
 
