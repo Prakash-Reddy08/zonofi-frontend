@@ -1,20 +1,13 @@
-import { CustomRadio } from '../../../components';
-import { Pricing } from '@zonofi/zono-money-store';
-import './price-list-drawer-content.scss';
 import { Dispatch, SetStateAction } from 'react';
+import { CustomRadio } from '../../../components';
+import { OrderPricelist, Pricing } from '@zonofi/zono-money-store';
+import './price-list-drawer-content.scss';
+import { TouchableOpacity } from '@zonofi/seller-hub/common';
 
 interface SelectPriceListDrawerContentProps {
   priceList?: Pricing[];
-  selectedPricelist: {
-    pricelistId: string | undefined;
-    pricelistName: string | undefined;
-  };
-  setSelectedPricelist: Dispatch<
-    SetStateAction<{
-      pricelistId: string | undefined;
-      pricelistName: string | undefined;
-    }>
-  >;
+  selectedPricelist: OrderPricelist;
+  setSelectedPricelist: Dispatch<SetStateAction<OrderPricelist>>;
 }
 
 export const SelectPriceListDrawerContent: React.FC<
@@ -24,20 +17,22 @@ export const SelectPriceListDrawerContent: React.FC<
     <div className="price-list-drawer-content">
       {Boolean(priceList)
         ? priceList?.map((item) => (
-            <div className="price-list-item">
+            <TouchableOpacity
+              className="price-list-item"
+              onPress={() =>
+                setSelectedPricelist({
+                  pricelistId: item.priceListId,
+                  pricelistName: item.name,
+                })
+              }
+            >
               <CustomRadio
                 checked={item?.priceListId === selectedPricelist?.pricelistId}
-                onSelect={() =>
-                  setSelectedPricelist({
-                    pricelistId: item.priceListId,
-                    pricelistName: item.name,
-                  })
-                }
               />
               <span className="price-list-item-name font-semibold">
                 {item.name}
               </span>
-            </div>
+            </TouchableOpacity>
           ))
         : 'No price lists found'}
     </div>

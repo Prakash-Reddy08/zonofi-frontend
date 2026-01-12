@@ -1,5 +1,5 @@
-import { isEmpty } from 'lodash';
 import { useEffect, useState } from 'react';
+import { isEmpty } from 'lodash';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import {
@@ -87,6 +87,19 @@ export const OrderDetailsScreenContent: React.FC<
     orderId: orderId,
     setOpenReplaceProductDrawer,
   });
+
+  useEffect(() => {
+    if (poDetailsData?.priceListId && poDetailsData?.priceListName) {
+      const { priceListId, priceListName } = poDetailsData;
+      dispatch(
+        updateOrderPricelist({
+          pricelistId: priceListId,
+          pricelistName: priceListName,
+        })
+      );
+    }
+  }, [poDetailsData?.priceListId, poDetailsData?.priceListName]);
+
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse
   );
@@ -413,7 +426,6 @@ export const OrderDetailsScreenContent: React.FC<
           open: openPricelistDrawer,
           onClose: () => setOpenPriceListDrawer(false),
           onSelectPricelist: onSelectPricelist,
-          selectedPriceList: selectedPricelist,
         }}
         uom={{
           open: uomModalState.open,
