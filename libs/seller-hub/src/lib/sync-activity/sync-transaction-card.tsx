@@ -9,7 +9,7 @@ import {
 import { SVGS } from '../assets';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import { useNavigate } from 'react-router-dom';
-import { FIELD_OPS_ROUTES } from '../constants';
+import { FIELD_OPS_ROUTES, PaymentModeType } from '../constants';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { TouchableOpacity } from '../common';
 
@@ -64,7 +64,7 @@ export const SyncTransactionCard: React.FC<SyncTransactionCardProps> = ({
         )}`;
         return `${desc1}  •  ${desc2}`;
       case OfflineTaskType.COLLECT_PAYMENT:
-        return `Payment Type: ${payload?.data?.paymentType}  •  Amt. Paid: ₹${payload?.data?.amountPaid}`;
+        return `Payment Mode: ${PaymentModeType[payload?.data?.paymentMode as keyof typeof PaymentModeType]}  •  Amt. Paid: ₹${payload?.data?.amountPaid}`;
       default:
         return null;
     }
