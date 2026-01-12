@@ -179,6 +179,28 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
 
           {item.status === 'P' &&
             renderReInviteOptions(inviteId, senderWorkspaceId)}
+          <div
+            className="popup-row"
+            onClick={() => {
+              updateCustomer();
+            }}
+          >
+            <img
+              src={SHARED_SVGS.AddCircleBlackIcon}
+              alt={'make as contact'}
+              className="popup-icon"
+            />
+            <span
+              className="popup-text"
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              id="generic-table-cell-text"
+            >
+              Make as Contact
+            </span>
+          </div>
 
           <div
             className="popup-row"
@@ -208,30 +230,6 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               id="generic-table-cell-text"
             >
               {item?.isActive === 1 ? 'Lock' : 'Unlock'}
-            </span>
-          </div>
-
-          <div
-            className="popup-row"
-            onClick={() => {
-              console.log('Enter Keeeee');
-              updateCustomer();
-            }}
-          >
-            <img
-              src={SHARED_SVGS.PlusIcon}
-              alt={'make as contact'}
-              className="popup-icon"
-            />
-            <span
-              className="popup-text"
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-              id="generic-table-cell-text"
-            >
-              Make as Contact
             </span>
           </div>
 

@@ -720,14 +720,18 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           inviteViaEmail: inviteViaEmail,
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           updateCustomer: () => {
-            console.log(item, 'return the active');
-            updateEditCustomersContact({
-              id: item?.inviteId,
-              displayName: item?.spaceName ?? '',
-              email: item?.email ?? '',
-              profileName: item?.companyName,
-              new: false,
-            });
+            dispatch(
+              updateEditCustomersContact({
+                id: item?.inviteId,
+                displayName: item?.companyName ?? '',
+                email: item?.email ?? '',
+                profileName: item?.companyName,
+
+                new: false,
+                mobile: item?.mobile,
+              })
+            );
+
             setCustomerContact(true);
           },
           setData: (val: any) => setData(val),

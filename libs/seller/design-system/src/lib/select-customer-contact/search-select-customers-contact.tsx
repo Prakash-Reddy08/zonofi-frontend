@@ -46,12 +46,6 @@ export const SearchSelectCustomersDrawer: React.FC<
   showTrialCustomers,
   setSuccessModal,
 }) => {
-  const campaignData = useAppSelector(getCampaignData);
-  const activecustomerContactDetails = useAppSelector(
-    getActiveCustomerContactDetails
-  );
-  console.log(activecustomerContactDetails, 'retrun the aciteCustomers');
-
   const onChange = (key: string, val: any) => {
     dispatch(
       onChangeCampaignData({
@@ -79,7 +73,6 @@ export const SearchSelectCustomersDrawer: React.FC<
     customerContactDrawer,
     setCustomerContactDrawer,
   } = useSearchSelectCustomers({
-    campaignData,
     onChange,
     drawerOpen,
     onClose,

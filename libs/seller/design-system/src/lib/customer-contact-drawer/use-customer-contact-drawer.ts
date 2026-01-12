@@ -196,12 +196,21 @@ export const useCustomerContactDrawer = ({
     // ✅ Update communication tags
     const updatedCommunicationTags = communicationTagList.map((tag) => ({
       ...tag,
-      status: activecustomerContactDetails.communicationPreferences.includes(
-        tag.text
-      ),
+      status: activecustomerContactDetails?.communicationPreferences
+        ? activecustomerContactDetails.communicationPreferences.includes(
+            tag.text
+          )
+        : [],
     }));
-
-    setCommunicationTags((prev) => [...updatedCommunicationTags]);
+    if (updatedCommunicationTags)
+      setCommunicationTags((prev) =>
+        prev.map((tag) => ({
+          ...tag,
+          status: updatedCommunicationTags.some(
+            (updated) => updated.text === tag.text
+          ),
+        }))
+      );
   }, [open]);
 
   //Thread add contact (search for customers invite - useEffect)
@@ -396,17 +405,23 @@ export const useCustomerContactDrawer = ({
     // ❌ stop dispatch if validation fails
     if (hasError) return;
     if (module === 'CustomerAsContact') {
-      customerAsContactReq({
-        body: {
-          targetCustomerInviteId: 'e8079ef2-753a-4fde-ac7b-1f319e94e9a0',
-          sourceCustomerInviteId: '9062464f-720f-4e61-a2f3-ec013c0db05e',
-          communicationPreferences:
-            activecustomerContactDetails?.communicationPreferences,
-          isActive: true,
-          profileName: activecustomerContactDetails?.profileName,
-          email: activecustomerContactDetails?.email,
-        },
-      });
+      try {
+        customerAsContactReq({
+          body: {
+            targetCustomerInviteId: activecustomerContactDetails?.customerId,
+            sourceCustomerInviteId: activecustomerContactDetails?.id,
+            communicationPreferences:
+              activecustomerContactDetails?.communicationPreferences,
+            isActive: true,
+            profileName: activecustomerContactDetails?.profileName,
+            email: activecustomerContactDetails?.email,
+          },
+        });
+        toast.success('Successfully Updated');
+      } catch {
+        toast.error('Failed to add as contact');
+      }
+
       return;
     }
     try {
@@ -438,5 +453,6 @@ export const useCustomerContactDrawer = ({
     options,
     setSearchText,
     searchText,
+    activecustomerContactDetails,
   };
 };
