@@ -186,7 +186,7 @@ export const schemesApi = Api.injectEndpoints({
       query(arg) {
         const { invoiceId, sellerWorkspaceId, status, remarks } = arg;
         return {
-          url: `proxy/api/turnover-invoices/${invoiceId}/update-status`,
+          url: `hub/proxy/api/turnover-invoices/${invoiceId}/update-status`,
           method: 'PUT',
           body: {
             status,
@@ -205,7 +205,7 @@ export const schemesApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId, schemes } = arg;
         return {
-          url: `proxy/api/turnover-schemes/update/sort-order`,
+          url: `hub/proxy/api/turnover-schemes/update/sort-order`,
           method: 'PUT',
           body: schemes,
           params: {
