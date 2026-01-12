@@ -6,6 +6,7 @@ import {
   GroupTypeEnum,
   useAppSelector,
   useCreateGroupThreadMutation,
+  useLazyDeleteCustomerContactQuery,
   useLazySearchCustomerQuery,
   useUpdateGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
@@ -57,6 +58,8 @@ export const useGroupThreadDetails = ({
   const [updateGroupReq, updateGroupRes] = useCreateGroupThreadMutation();
   const [updateGroupMembersReq, updateGroupMembersRes] =
     useUpdateGroupMembersMutation();
+  const [contactDeleteRequest, contactDeleteResponse] =
+    useLazyDeleteCustomerContactQuery();
   const [subTypeError, setSubTypeError] = useState<string>('');
   const [selectedDetailsTab, setSelectedDetailsTab] = useState<number>(0);
 
@@ -151,6 +154,15 @@ export const useGroupThreadDetails = ({
     });
   };
 
+  const onDeleteContact = (id) => {
+    contactDeleteRequest({
+      id: id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
   const onUpdateChannelSubtype = () => {
     if (
       channelSubtype &&
@@ -198,7 +210,7 @@ export const useGroupThreadDetails = ({
   }, []);
 
   useEffect(() => {
-    if (updateGroupMembersRes.isSuccess) {
+    if (updateGroupMembersRes.isSuccess || contactDeleteResponse?.isSuccess) {
       setTagCustomerWarningData?.({
         open: false,
         content: '',
@@ -210,14 +222,20 @@ export const useGroupThreadDetails = ({
         message: 'Member removed successfully',
       });
       getChannelDetails(channel?.id ?? '');
-    } else if (updateGroupMembersRes.isLoading) {
+    } else if (
+      updateGroupMembersRes.isLoading ||
+      contactDeleteResponse?.isLoading
+    ) {
       setTagCustomerWarningData?.({
         open: tagCustomerWarningData.open,
         content: tagCustomerWarningData.content,
         isLoading: true,
         onConfirm: tagCustomerWarningData.onConfirm,
       });
-    } else if (updateGroupMembersRes.isError) {
+    } else if (
+      updateGroupMembersRes.isError ||
+      contactDeleteResponse?.isError
+    ) {
       setTagCustomerWarningData?.({
         open: tagCustomerWarningData?.open,
         content: tagCustomerWarningData?.content,
@@ -225,7 +243,7 @@ export const useGroupThreadDetails = ({
         onConfirm: tagCustomerWarningData?.onConfirm,
       });
     }
-  }, [updateGroupMembersRes]);
+  }, [updateGroupMembersRes, contactDeleteResponse]);
 
   useEffect(() => {
     if (updateGroupRes.isError) {
@@ -308,7 +326,9 @@ export const useGroupThreadDetails = ({
     description: channel?.description,
     groupName: channel?.channelName || '',
     nonPlatformMembers: channel?.nonPlatformMembers || [],
+    contacts: channel?.contacts || [],
     onRemoveCustomerFromGroup,
+    onDeleteContact,
     onUpdateChannelSubtype,
     profilePic: channel?.profilePic,
     selectedCustomer,

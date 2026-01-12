@@ -17,13 +17,16 @@ export const useGrowCustomerContacts = () => {
     status: 'new',
   });
   let contactId = '';
+  const [showDeletePopup, setShowDeletePopup] = useState({
+    isOpen: false,
+    index: 0,
+  });
 
   const [customerDeleteRequest, customerDeleteResponse] =
     useLazyDeleteCustomerContactQuery();
   const contactIdRef = useRef<string>('');
 
   const getCustomerContactsDetails = useAppSelector(getCustomerContactData);
-  console.log(getCustomerContactsDetails, 'getCustomerContactsDetails');
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -45,7 +48,7 @@ export const useGrowCustomerContacts = () => {
   useEffect(() => {
     // after delete existen customer delete from rtk store instead of calling Get customer API
     if (customerDeleteResponse?.isSuccess) {
-      if (contactId) dispatch(removeCustomerContacts(contactIdRef.current));
+      dispatch(removeCustomerContacts(contactIdRef.current));
       contactIdRef.current = '';
     }
   }, [customerDeleteResponse]);
@@ -55,5 +58,7 @@ export const useGrowCustomerContacts = () => {
     customerContactDrawer,
     setCustomerContactDrawer,
     deleteContact,
+    showDeletePopup,
+    setShowDeletePopup,
   };
 };

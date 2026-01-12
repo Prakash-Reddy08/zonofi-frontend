@@ -29,7 +29,7 @@ export const PaymentMediaCard: React.FC<PaymentMediaCardProps> = ({
             key={`${media.lastModified}-${index}`}
             media={media}
             onThreeDotPress={(item) => onThreeDotPress?.(item)}
-            isDisable
+            // isDisable
           />
         ))}
       </div>

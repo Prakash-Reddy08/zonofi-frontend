@@ -875,19 +875,18 @@ export const useCustomerAddDrawerV2 = ({
         });
       });
 
-      const customerContactList = customerDetailsResponse?.contacts.map(
-        (item) => ({
+      const customerContactList = customerDetailsResponse?.contacts
+        .filter((item) => customerDetailsResponse?.telephone !== item?.mobile)
+        .map((item) => ({
           id: item.id,
           email: item.email,
           mobile: item.mobile,
           displayName: item.displayName,
           profileName: item.profileName,
           communicationPreferences: item.communicationPreferences ?? [],
-          isPlatForm:
-            customerDetailsResponse?.telephone === item?.mobile ? true : false,
+          isPlatForm: false,
           new: false,
-        })
-      );
+        }));
       dispatch(addAllCustomerContacts(customerContactList));
 
       setFormData({

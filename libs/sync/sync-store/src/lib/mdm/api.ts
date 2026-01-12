@@ -16,6 +16,10 @@ import {
   UploadWorkspaceDocumentResponse,
   TriggerSFTPRequest,
   ErpSyncSettingsResponse,
+  SyncWorkspaceRequest,
+  SyncWorkspaceResponse,
+  GetSyncWorkspaceRequest,
+  GetSyncWorkspaceResponse,
 } from './model';
 
 export const erpApi = Api.injectEndpoints({
@@ -185,9 +189,36 @@ export const erpApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: 'mdm-integration/erp-sync/settings',
+          url: '/mdm-integration/erp-sync/settings',
           method: 'GET',
           params: args?.params,
+        };
+      },
+    }),
+    syncWorkspace: builder.mutation<
+      SyncWorkspaceResponse,
+      SyncWorkspaceRequest
+    >({
+      query(args) {
+        const { params, body } = args;
+        const { sellerWorkspaceId } = params;
+        return {
+          url: `mdm-integration/zosync/${sellerWorkspaceId}/settings`,
+          method: 'POST',
+          body,
+        };
+      },
+    }),
+    getSyncWorkspace: builder.query<
+      GetSyncWorkspaceResponse,
+      GetSyncWorkspaceRequest
+    >({
+      query(args) {
+        const { params } = args;
+        const { sellerWorkspaceId } = params;
+        return {
+          url: `mdm-integration/zosync/${sellerWorkspaceId}/settings`,
+          method: 'GET',
         };
       },
     }),
@@ -207,4 +238,7 @@ export const {
   useResetAlterIdMutation,
   useTriggerSFTPMutation,
   useUpdateErpSyncAdvancedSettingsMutation,
+  useSyncWorkspaceMutation,
+  useLazyGetSyncWorkspaceQuery,
+  useGetSyncWorkspaceQuery,
 } = erpApi;

@@ -59,6 +59,9 @@ export const ConversationHeaderRightSection: React.FC<
     customerId: customerId ?? '',
   });
 
+  const [isCartIconHover, setIsCartIconHover] = React.useState(false);
+  const [isNotifyIconHover, setIsNotifyIconHover] = React.useState(false);
+
   const onUpdateThread = () => {
     updateThread({
       sellerWorkspaceId,
@@ -214,23 +217,28 @@ export const ConversationHeaderRightSection: React.FC<
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.flexRowAlCenter,
+          gap: '2px',
         }}
       >
         {loggedInUser !== 'distributor' && (
-          <Tooltip title="Cart (Ctrl + l)">
+          <Tooltip title="Cart (Ctrl + l)" arrow>
             <div
               className="conversation-view-cart-container"
+              onMouseEnter={() => setIsCartIconHover(true)}
+              onMouseLeave={() => setIsCartIconHover(false)}
               onClick={onCartOpen}
             >
               <CustomSvg
-                svg={ChatSVGS.CartIcon}
+                svg={SHARED_SVGS.CartNewIcon}
                 colors={{
-                  fill: '#3E3C3C',
+                  fill: isCartIconHover ? '#33A7E8' : '#454545',
                 }}
+                width={28}
+                height={28}
               />
               <div
                 className="conversation-view-cart-bubble"
-                style={{ backgroundColor: colors.vividSkyBlue.color }}
+                style={{ backgroundColor: '#DD360C' }}
               >
                 <span
                   className="conversation-view-cart-count"
@@ -249,13 +257,15 @@ export const ConversationHeaderRightSection: React.FC<
           </Tooltip>
         )}
         <AssignTeamMemberDropDown />
-        <Tooltip title="Activities">
+        <Tooltip title="Activities" arrow>
           <div
-            style={{
-              backgroundColor: isActiveActivities ? '#E8F4FA' : 'transparent',
-              borderColor: isActiveActivities ? '#32A7E8' : 'transparent',
-            }}
+            // style={{
+            //   backgroundColor: isActiveActivities ? '#E8F4FA' : 'transparent',
+            //   borderColor: isActiveActivities ? '#32A7E8' : 'transparent',
+            // }}
             className="conversation-icon-hover-view"
+            onMouseEnter={() => setIsNotifyIconHover(true)}
+            onMouseLeave={() => setIsNotifyIconHover(false)}
             onClick={() => {
               if (isActiveActivities) {
                 dispatch(
@@ -283,10 +293,15 @@ export const ConversationHeaderRightSection: React.FC<
             }}
           >
             <CustomSvg
-              svg={SHARED_SVGS.Notification}
+              svg={SHARED_SVGS.NotificationNewIcon}
               colors={{
-                fill: isActiveActivities ? '#33A7E8' : '#808285',
+                fill:
+                  isActiveActivities || isNotifyIconHover
+                    ? '#33A7E8'
+                    : '#454545',
               }}
+              width={24}
+              height={24}
             />
             {unreadIssuesCount > 0 && (
               <div

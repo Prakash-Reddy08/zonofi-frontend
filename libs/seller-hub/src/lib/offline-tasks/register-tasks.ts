@@ -1,9 +1,12 @@
 import {
   AddItemToActiveOrderResponse,
   clearCartByCustomer,
+  CreatePaymentTransactionResponse,
+  customerApi,
   dispatch,
   OfflineTaskType,
   OrderApi,
+  paymentApi,
   tripApi,
 } from '@zonofi/zono-money-store';
 import { registerTask, TaskHandler } from '../queue/offline/task-registry';
@@ -12,6 +15,8 @@ import {
   convertCheckOutPayload,
   convertOrderPayload,
 } from './task-payload';
+import { isEmpty } from 'lodash';
+import { UploadToS3 } from '@zonofi/common';
 
 const checkInHandler: TaskHandler<OfflineTaskType.CHECK_IN> = async (
   payload,
@@ -54,7 +59,6 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
   customer,
   ctx
 ) => {
-  console.log('context updated by checkIn : ', ctx);
   const customerId = customer?.customerId ?? '';
   const orderPayload = convertOrderPayload(customerId);
   let response: AddItemToActiveOrderResponse | undefined = undefined;
@@ -70,6 +74,7 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
             quantity,
             operator: 'add',
           })) ?? [],
+        source: 'whatsapp',
       })
     ).unwrap();
   }
@@ -87,3 +92,43 @@ const placeOrderHandler: TaskHandler<OfflineTaskType.PLACE_ORDER> = async (
 };
 
 registerTask(OfflineTaskType.PLACE_ORDER, placeOrderHandler);
+
+const collectPaymentHandler: TaskHandler<
+  OfflineTaskType.COLLECT_PAYMENT
+> = async (payload, customer) => {
+  let paymentRes: CreatePaymentTransactionResponse | undefined = undefined;
+  let mediaRes: { presignedUrl: string } | undefined = undefined;
+  if (isEmpty(payload?.data)) return;
+  paymentRes = await dispatch(
+    paymentApi.endpoints.createPaymentTransaction.initiate(payload?.data)
+  ).unwrap();
+
+  if (payload?.media?.length > 0 && paymentRes?.id) {
+    const { media } = payload;
+    const filesToUpload = media.filter(
+      (file) => !(file?.uri as string)?.startsWith('https://')
+    );
+    const uploadPromises = filesToUpload.map(async (item, index) => {
+      mediaRes = await dispatch(
+        customerApi.endpoints.uploadWorkspaceDocuments.initiate({
+          workspaceId: payload?.data?.sellerWorkspaceId,
+          documentType: 'payment',
+          entityId: paymentRes?.id,
+          mimeType: item?.type || 'image/jpeg',
+          subType: 'transactions',
+          sequenceNo: index + 1,
+        })
+      ).unwrap();
+
+      if (mediaRes?.presignedUrl && item.uri) {
+        await UploadToS3(mediaRes.presignedUrl, {
+          uri: item?.uri as string,
+          type: item?.type || 'image/jpeg',
+        });
+      }
+    });
+    await Promise.all(uploadPromises);
+  }
+};
+
+registerTask(OfflineTaskType.COLLECT_PAYMENT, collectPaymentHandler);

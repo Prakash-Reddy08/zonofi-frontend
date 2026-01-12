@@ -5,6 +5,8 @@ import {
   dispatch,
   FilterRoute,
   getExtraDetails,
+  removeSearchKey,
+  updateIsSelectedAll,
   updateSendInvoiceType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -15,6 +17,7 @@ import {
   FilterModal,
   NetworkStatus,
   useCustomDateRange,
+  useCustomNavigate,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { useMemo, useState } from 'react';
@@ -37,11 +40,24 @@ export const CustomerProfilePaymentScreen: React.FC = () => {
     [showSearch]
   );
 
+  const { onBack } = useCustomNavigate();
+
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Payments',
-        subtitle: customerDetails?.customerName ?? '',
+        subtitle:
+          customerDetails?.customerName ?? customerDetails?.companyName ?? '',
+        leftIcon: {
+          onPress: () => {
+            setShowSearch(false);
+            dispatch(clearSelectedItemsMap());
+            dispatch(clearSelectedItemIds());
+            dispatch(updateIsSelectedAll(false));
+            dispatch(removeSearchKey());
+            onBack();
+          },
+        },
         rightIcons: [
           {
             icon: <NetworkStatus />,

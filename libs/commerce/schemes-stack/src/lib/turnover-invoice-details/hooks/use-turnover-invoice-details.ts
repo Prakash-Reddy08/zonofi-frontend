@@ -103,8 +103,28 @@ export const useTurnoverInvoiceDetails = () => {
     totalRecords: number;
     lastPage: number;
   }>({ startRecord: 0, endRecord: 0, totalRecords: 0, lastPage: 0 });
+  const [openDistributorRemapDrawer, setOpenDistributorRemapDrawer] =
+    useState<boolean>(false);
+  const [openBuyerRemapDrawer, setOpenBuyerRemapDrawer] =
+    useState<boolean>(false);
 
   const rejectPopupOpen = Boolean(popupAnchor);
+
+  const onDistributorRemapClick = () => {
+    setOpenDistributorRemapDrawer(true);
+  };
+
+  const onCloseDistrbutorRemapDrawer = () => {
+    setOpenDistributorRemapDrawer(false);
+  };
+
+  const onBuyerRemapClick = () => {
+    setOpenBuyerRemapDrawer(true);
+  };
+
+  const onCloseBuyerRemapDrawer = () => {
+    setOpenBuyerRemapDrawer(false);
+  };
 
   // Helper function to build the invoice details query
   const buildInvoiceDetailsQuery = useCallback(() => {
@@ -549,5 +569,11 @@ export const useTurnoverInvoiceDetails = () => {
       updateTurnoverInvoiceResponse.isLoading ||
       updateTurnoverInvoiceStatusResponse.isLoading,
     getWorkspaceDocumentAPIResponse,
+    openDistributorRemapDrawer,
+    openBuyerRemapDrawer,
+    onDistributorRemapClick,
+    onCloseDistrbutorRemapDrawer,
+    onBuyerRemapClick,
+    onCloseBuyerRemapDrawer,
   };
 };

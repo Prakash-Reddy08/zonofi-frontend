@@ -21,6 +21,10 @@ export interface CustomerContactDetailsProps {
 interface customerContactState {
   customerContactDetails: CustomerContactDetailsProps[];
   activeCustomerContactDetails: CustomerContactDetailsProps;
+  triggerSave: {
+    shouldSave: boolean;
+    timestamp: number;
+  };
 }
 
 const initialState: customerContactState = {
@@ -33,6 +37,10 @@ const initialState: customerContactState = {
     profileName: '',
     communicationPreferences: [],
     isPlatForm: false,
+  },
+  triggerSave: {
+    shouldSave: false,
+    timestamp: 0,
   },
 };
 
@@ -82,6 +90,19 @@ export const customerContactSlice = createSlice({
     ) {
       state.activeCustomerContactDetails = action.payload;
     },
+    triggerCustomerSave(state) {
+      state.triggerSave = {
+        shouldSave: true,
+        timestamp: Date.now(),
+      };
+    },
+    // Reset trigger after save is processed
+    resetSaveTrigger(state) {
+      state.triggerSave = {
+        shouldSave: false,
+        timestamp: 0,
+      };
+    },
     clearCustomerContacts(state) {
       state.customerContactDetails = [];
     },
@@ -111,6 +132,8 @@ export const {
   clearCustomerContacts,
   addAllCustomerContacts,
   removeCustomerContacts,
+  triggerCustomerSave,
+  resetSaveTrigger,
 } = customerContactSlice.actions;
 
 /* =======================
@@ -129,6 +152,10 @@ export const getCustomerContactData = createSelector(
 export const getActiveCustomerContactDetails = createSelector(
   getCustomerContactSliceState,
   (state) => state.activeCustomerContactDetails
+);
+export const getSaveTrigger = createSelector(
+  getCustomerContactSliceState,
+  (state) => state.triggerSave
 );
 
 /* =======================

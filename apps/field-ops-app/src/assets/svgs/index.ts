@@ -20,8 +20,10 @@ import InvoicesIcon from './invoices-icon.svg';
 import LedgerIcon from './ledger-icon.svg';
 import OrdersIcon from './orders-icon.svg';
 import PaymentsIcon from './payments-icon.svg';
+import CollectPaymentIcon from './collect-payment-icon.svg';
 
 export const SVGS = {
+  CollectPaymentIcon,
   UserIcon,
   ArrowRight,
   BackIcon,

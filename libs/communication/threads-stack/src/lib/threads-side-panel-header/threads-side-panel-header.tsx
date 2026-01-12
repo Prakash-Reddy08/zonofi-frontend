@@ -113,6 +113,8 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
     }
   }
 
+  const [isZoeyIconHover, setIsZoeyIconHover] = React.useState(false);
+
   // return focus to the button when we transitioned from !open -> open
   const prevOpen = useRef(open);
 
@@ -200,19 +202,22 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.alignItemsCenter,
-          gap: 8,
+          gap: 2,
+          marginRight: '4px',
         }}
       >
         <div className="thread-left-spotlight-tooltip-container">
-          <button
-            onClick={() => openSpotlightSearch()}
-            className="thread-left-spotlight-icon-btn"
-          >
-            <COMMS_SVGS.Search className="thread-left-spotlight-icon-btn-svg" />
-          </button>
-          <span className="tooltip-text comms-font-size-medium primary-font-regular">
+          <Tooltip title="Spotlight search (Ctrl + F)" arrow>
+            <button
+              onClick={() => openSpotlightSearch()}
+              className="thread-left-spotlight-icon-btn"
+            >
+              <COMMS_SVGS.Search className="thread-left-spotlight-icon-btn-svg" />
+            </button>
+          </Tooltip>
+          {/* <span className="tooltip-text comms-font-size-medium primary-font-regular">
             Spotlight search (Ctrl + F)
-          </span>
+          </span> */}
         </div>
         <ThreadsSpotlightSearch
           isSpotlightSearchOpen={isSpotlightSearchOpen}
@@ -225,19 +230,32 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
         )}
         {loggedInUserType !== 'distributor' ? (
           <div className="thread-left-panel-zoey-btn-container">
-            <Button
-              className="thread-left-panel-zoey-btn comms-font-size-regular"
-              variant="contained"
-              onClick={onClick}
-              style={{ ...theme.fontConfig.medium }}
-            >
-              <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
-              ZöAI
-            </Button>
+            <Tooltip title="ZöAI" arrow>
+              <Button
+                className="thread-left-panel-zoey-btn comms-font-size-regular"
+                variant="contained"
+                onClick={onClick}
+                style={{ ...theme.fontConfig.medium }}
+                onMouseEnter={() => setIsZoeyIconHover(true)}
+                onMouseLeave={() => setIsZoeyIconHover(false)}
+              >
+                {/* <COMMS_SVGS.ZoeyIcon className="thread-left-panel-zoey-icon" />
+              ZöAI */}
+                <CustomSvg
+                  svg={SHARED_SVGS.ZoaiIcon}
+                  colors={{
+                    fill: isZoeyIconHover ? '#8C3CFF' : '#8C3CFF',
+                  }}
+                  width={32}
+                  height={32}
+                  className="thread-left-panel-zoey-icon-new"
+                />
+              </Button>
+            </Tooltip>
           </div>
         ) : null}
         {loggedInUserType === 'principal' && (
-          <Tooltip title="Settings">
+          <Tooltip title="Settings" arrow>
             <Button
               ref={anchorRef}
               id="composition-button"
@@ -268,10 +286,10 @@ export const ThreadsSidePanelHeader: React.FC<ThreadsSidePanelHeaderProps> = ({
             >
               <CustomSvg
                 svg={SHARED_SVGS.KebabMenuIcon2}
-                height={30}
-                width={30}
+                height={32}
+                width={32}
                 colors={{
-                  fill: open ? theme.filter.highlight : theme.filter.text,
+                  fill: open ? theme.filter.highlight : '#454545',
                 }}
               />
             </Button>

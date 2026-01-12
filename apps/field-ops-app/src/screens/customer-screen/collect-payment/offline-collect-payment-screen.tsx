@@ -1,0 +1,68 @@
+import React, { useState } from 'react';
+import {
+  FileUploadOutput,
+  getPaymentCustomerInfo,
+  PaymentDetailsMap,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import {
+  PaymentEditScreenContent,
+  PaymentModeType,
+  useInitializePaymentData,
+} from '@zonofi/seller-hub';
+import { ScreenWrapper } from '../../layout';
+import { SelectInvoicesModal } from '../../select-invoices';
+import { useParams } from 'react-router-dom';
+
+export const OfflineCollectPaymentScreen: React.FC = () => {
+  const { customerId } = useParams();
+  const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
+
+  const [showInvoiceModal, setShowInvoiceModal] = useState<boolean>(false);
+  const [paymentDetailsState, setPaymentDetails] = useState<PaymentDetailsMap>(
+    {} as PaymentDetailsMap
+  );
+  const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
+  const [paymentState, setPaymentState] = useState<{
+    paymentMode: PaymentModeType | null;
+    paymentType: string;
+  }>({
+    paymentMode: null,
+    paymentType: '',
+  });
+
+  const { handleBackState } = useInitializePaymentData({
+    setPaymentDetails,
+    setPaymentState,
+    setUploadedMedia,
+  });
+
+  return (
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: customerId ? 'Edit payment' : 'Collect Payment',
+          subtitle: paymentCustomerInfo?.customerName,
+          leftIcon: {
+            onPress: handleBackState,
+          },
+        }}
+        disableScroll
+      >
+        <PaymentEditScreenContent
+          paymentDetails={paymentDetailsState}
+          setPaymentDetails={setPaymentDetails}
+          uploadedMedia={uploadedMedia}
+          setUploadedMedia={setUploadedMedia}
+          paymentState={paymentState}
+          setPaymentState={setPaymentState}
+          onSelectInvoices={() => setShowInvoiceModal(true)}
+        />
+      </ScreenWrapper>
+      <SelectInvoicesModal
+        open={showInvoiceModal}
+        onClose={() => setShowInvoiceModal(false)}
+      />
+    </>
+  );
+};

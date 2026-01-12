@@ -5,48 +5,60 @@ import { CommonButton } from '../../components';
 import './trip-info-modal.scss';
 import { TripInfoTaskType } from '../../types';
 import { getCustomerInfo, useAppSelector } from '@zonofi/zono-money-store';
-import { useNetworkContext } from '../../network';
+import { TouchableOpacity } from '../../common';
 
 interface TripInfoModalProps {
   open: boolean;
-  onClose: () => void;
-  onPress: () => void;
   type: TripInfoTaskType;
+  onClose: () => void;
+  onPrimaryPress: () => void;
+  onSecondaryPress?: () => void;
 }
 
 export const TripInfoModal: React.FC<TripInfoModalProps> = ({
   open,
-  onClose,
-  onPress,
   type,
+  onClose,
+  onPrimaryPress,
+  onSecondaryPress,
 }) => {
   const customerInfo = useAppSelector(getCustomerInfo);
-  const { networkStatus: isOnline } = useNetworkContext();
 
   const tripInfoConfig = {
     [TripInfoTaskType.NOT_CLOCKED_IN]: {
       image: SVGS.NoClockInIcon,
       heading: 'Clock In Required',
       subHeading: 'You need to clock in before performing any other actions.',
-      buttonText: 'Clock In',
+      primaryText: 'Clock In',
+      secondaryText: '',
     },
     [TripInfoTaskType.ALREADY_CHECKED_IN]: {
       image: SVGS.ConfirmCheckOut,
       heading: 'Existing Check In',
       subHeading: `You have already checked in for ${customerInfo?.customerName}.`,
-      buttonText: `Go to Customer`,
+      primaryText: `Go to Customer`,
+      secondaryText: '',
     },
     [TripInfoTaskType.NOT_CHECKED_OUT]: {
       image: SVGS.ConfirmCheckOut,
       heading: 'Missed Check Out',
       subHeading: `You haven't finished last trip for ${customerInfo?.customerName}.`,
-      buttonText: `Go to Customer`,
+      primaryText: `Go to Customer`,
+      secondaryText: '',
     },
     [TripInfoTaskType.NOT_CHECKED_IN]: {
       image: SVGS.ConfirmCheckOut,
       heading: 'Check In Required',
       subHeading: 'You need to check in before performing any other actions.',
-      buttonText: `Check In`,
+      primaryText: `Check In`,
+      secondaryText: '',
+    },
+    [TripInfoTaskType.NOT_SYNCED]: {
+      image: SVGS.PendingActivity,
+      heading: 'Pending Activities',
+      subHeading: 'You have pending activities, sync before logout',
+      primaryText: `Go to Sync`,
+      secondaryText: 'Discard Activities',
     },
   };
 
@@ -76,10 +88,20 @@ export const TripInfoModal: React.FC<TripInfoModalProps> = ({
         </div>
 
         <CommonButton
-          text={config?.buttonText}
-          onPress={onPress}
-          buttonStyle={'clockin-modal__confirm-btn'}
+          text={config?.primaryText}
+          onPress={onPrimaryPress}
+          buttonStyle={'trip__primary-btn'}
         />
+        {config?.secondaryText && (
+          <TouchableOpacity
+            onPress={() => onSecondaryPress?.()}
+            className="trip__secondary-btn"
+          >
+            <div className="trip__secondary-btn-text font-semibold">
+              {config?.secondaryText}
+            </div>
+          </TouchableOpacity>
+        )}
       </Box>
     </SwipeableDrawer>
   );

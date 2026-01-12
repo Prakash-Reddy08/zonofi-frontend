@@ -22,6 +22,7 @@ import TagIconGray from './tag-icon-gray.svg';
 import UserIconGray from './user-icon-gray.svg';
 import EmptyProduct from './empty-product.svg';
 import DiscountIcon from './discount-icon.svg';
+import DiscountIconPurple from './discount-icon-purple.svg';
 import MinusIcon from './minus-icon.svg';
 import PlusIcon from './plus-icon.svg';
 import DeleteIcon from './delete-icon.svg';
@@ -150,8 +151,10 @@ import addBlueIcon from './addblue.svg';
 import minusBlueIcon from './minusblue.svg';
 import NoAssignRoutes from './no-assign-routes.svg';
 import PriceListIcon from './price-list.svg';
+import PendingActivity from './pending-activity.svg';
 
 export const SVGS = {
+  PendingActivity,
   ArrowRightBlackFill,
   NoAssignRoutes,
   CustomersTree,
@@ -304,4 +307,5 @@ export const SVGS = {
   addBlueIcon,
   minusBlueIcon,
   PriceListIcon,
+  DiscountIconPurple,
 };

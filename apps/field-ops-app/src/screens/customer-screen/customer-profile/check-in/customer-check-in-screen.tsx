@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   addTaskToQueue,
   CheckInInfoView,
+  FIELD_OPS_ROUTES,
   MapComponent,
   NetworkStatus,
   useCurrentLocation,
@@ -44,7 +45,9 @@ export const CustomerCheckInScreen: React.FC = () => {
   const onCheckInSuccess = (data: CheckInInfo) => {
     dispatch(updateCheckInInfo(data));
     setTimeout(() => {
-      navigate(-1);
+      navigate(
+        `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', data?.customerId)}`
+      );
       dispatch(
         showToast({
           message: 'Check-In Successful',

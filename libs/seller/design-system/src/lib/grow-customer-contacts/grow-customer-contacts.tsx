@@ -24,11 +24,15 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
     customerContactDrawer,
     setCustomerContactDrawer,
     deleteContact,
+    showDeletePopup,
+    setShowDeletePopup,
   } = useGrowCustomerContacts();
   return (
     <div className="grow-customer-contact-container">
-      {contactsList?.length > 0 && module === 'grow' && (
-        <div className="grow-customer-contact-container-header">
+      {contactsList?.length > 0 && (
+        <div
+          className={`grow-customer-contact-container-header ${module === 'customerDetails' ? 'customer-details' : ''}`}
+        >
           <span className="grow-customer-contact-container-header-title primary-font-semibold">
             Contact ({contactsList?.length})
           </span>
@@ -53,7 +57,7 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
             {' '}
             {module === 'customerDetails'
               ? 'No contacts added yet'
-              : 'No contacts added yet  would you like to add now?}'}
+              : 'No contacts added yet  would you like to add now?'}
           </span>
           {module === 'grow' && (
             <ZoButton
@@ -89,7 +93,7 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
           className="grow-customer-contact-list"
           style={{ marginTop: module === 'customerDetails' ? 8 : 0 }}
         >
-          {contactsList?.map((each: CustomerContactDetailsProps) => (
+          {contactsList?.map((each: CustomerContactDetailsProps, index) => (
             <div
               key={each?.id}
               className="grow-customer-contact-list-each"
@@ -106,7 +110,7 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                   </span>
                 </div>
               </div>
-              {!each?.isPlatForm && (
+              {!each?.isPlatForm && module === 'grow' && (
                 <span className="grow-customer-contact-list-each-right">
                   {' '}
                   <KebabMenu
@@ -127,7 +131,10 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                         icon: SHARED_SVGS.RemoveMinusRedIcon,
                         text: 'Remove',
                         onClick: () => {
-                          deleteContact(each?.id, each?.new ?? true);
+                          setShowDeletePopup({
+                            isOpen: true,
+                            index: index,
+                          });
                         },
                         fontColor: '#DD360C',
                       },
@@ -143,12 +150,60 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                   />
                 </span>
               )}
+              {showDeletePopup?.isOpen && showDeletePopup?.index === index && (
+                <div className="deletePopupWrapper">
+                  <div className="deletePopup">
+                    <h4>Remove Contact</h4>
+                    <p>Are you sure you want to remove this contact?</p>
+                    <div className="popupButtons">
+                      <button
+                        className="cancel"
+                        onClick={() =>
+                          setShowDeletePopup({
+                            isOpen: false,
+                            index: 0,
+                          })
+                        }
+                        style={{
+                          padding: '6px 12px',
+                          backgroundColor: '#fff',
+                          border: '1px solid #ccc',
+                          borderRadius: 4,
+                          fontWeight: '600',
+                        }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        className="delete"
+                        onClick={(e) => {
+                          deleteContact(each?.id, each?.new ?? true);
+                          setShowDeletePopup({
+                            isOpen: false,
+                            index: 0,
+                          });
+                        }}
+                        style={{
+                          padding: '6px 12px',
+                          backgroundColor: '#DD360C',
+                          color: '#fff',
+                          border: 'none',
+                          borderRadius: 4,
+                          fontWeight: '600',
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
       )}
       <CustomerContactDrawer
-        module="grow"
+        module={module}
         open={customerContactDrawer}
         onClose={() => {
           setCustomerContactDrawer({

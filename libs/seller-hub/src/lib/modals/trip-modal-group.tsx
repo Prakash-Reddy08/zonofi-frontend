@@ -10,9 +10,16 @@ import React, {
 import { TripInfoTaskType, TripModalGroupRef } from '../types';
 import { ClockInModal } from './clock-in/clock-in-modal';
 import { TripInfoModal } from './trip-info/trip-info-modal';
-import { getCheckInInfo, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getCheckInInfo,
+  updateCheckInInfo,
+  updateCustomerInfo,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../constants';
+import { offlineQueue } from '../queue/offline';
 
 export const tripModalGroupRef = createRef<TripModalGroupRef>();
 
@@ -51,11 +58,12 @@ export const TripModalGroup = forwardRef(
       },
     }));
 
-    const onTripInfoModalPress = useCallback(() => {
+    const onPrimaryTripButtonPress = useCallback(() => {
       const isCustomerPage =
         location.pathname === FIELD_OPS_ROUTES.CUSTOMER_LIST;
+      setTripInfoModalOpen(false);
+
       if (tripInfoType === TripInfoTaskType.NOT_CLOCKED_IN) {
-        setTripInfoModalOpen(false);
         setClockInModalOpen(true);
       } else if (
         tripInfoType &&
@@ -64,19 +72,28 @@ export const TripModalGroup = forwardRef(
           TripInfoTaskType.NOT_CHECKED_OUT,
         ].includes(tripInfoType)
       ) {
-        setTripInfoModalOpen(false);
         navigate(
           `${FIELD_OPS_ROUTES.CUSTOMER_PROFILE?.replace(':customerId', customerId)}`,
           { replace: !isCustomerPage }
         );
       } else if (tripInfoType === TripInfoTaskType.NOT_CHECKED_IN) {
-        setTripInfoModalOpen(false);
         navigate(
           `${FIELD_OPS_ROUTES.CUSTOMER_CHECK_IN?.replace(':customerId', customerId)}`,
           { replace: !isCustomerPage }
         );
+      } else if (tripInfoType === TripInfoTaskType.NOT_SYNCED) {
+        navigate(FIELD_OPS_ROUTES.SYNC);
       }
     }, [customerId, tripInfoType]);
+
+    const onSecondaryTripButtonPress = async () => {
+      setTripInfoModalOpen(false);
+      if (tripInfoType === TripInfoTaskType.NOT_SYNCED) {
+        await offlineQueue.clearQueue();
+        dispatch(updateCheckInInfo(undefined));
+        dispatch(updateCustomerInfo(undefined));
+      }
+    };
 
     return (
       <React.Fragment>
@@ -87,8 +104,9 @@ export const TripModalGroup = forwardRef(
         <TripInfoModal
           open={tripInfoModalOpen}
           onClose={() => setTripInfoModalOpen(false)}
-          onPress={onTripInfoModalPress}
+          onPrimaryPress={onPrimaryTripButtonPress}
           type={tripInfoType as TripInfoTaskType}
+          onSecondaryPress={onSecondaryTripButtonPress}
         />
       </React.Fragment>
     );

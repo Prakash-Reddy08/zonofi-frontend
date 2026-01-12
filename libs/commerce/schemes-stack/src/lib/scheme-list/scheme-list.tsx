@@ -469,7 +469,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                               fontWeight: 400,
                             },
                           ]}
-                          nativeID="generic-table-cell-text"
+                          // nativeID="generic-table-cell-text"
                         >
                           {item?.enabled ? 'Deactivate' : 'Activate'}
                         </Text>
@@ -516,7 +516,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                             fontWeight: 400,
                           },
                         ]}
-                        nativeID="generic-table-cell-text"
+                        // nativeID="generic-table-cell-text"
                       >
                         Delete
                       </Text>

@@ -8,8 +8,7 @@
   --header__fontFamily: var(--chat__font-semibold);
 }
 
-.pn-header:hover {
-}
+.pn-header:hover {}
 
 .pn-header {
   display: var(--header__display);
@@ -24,6 +23,7 @@
   z-index: 'revert-layer';
   background: white;
   cursor: pointer;
+
   & &__left {
     display: var(--header__display);
     flex-direction: var(--header__flexDirection);
@@ -45,11 +45,11 @@
 }
 
 .thread-orders-items-list-container {
-  padding: 10px;
+  padding: 12px;
   overflow-y: scroll;
   padding-top: 0px;
   height: 88.8vh;
-  width: 97.3%;
+  width: 95.3%;
 }
 
 .thread-orders-items-ul {
@@ -65,7 +65,7 @@
   list-style-type: none;
   padding-top: 12px;
   padding-bottom: 12px;
-  margin-top: 8px;
+  margin-top: 12px;
   margin-bottom: 0px;
 }
 
@@ -79,10 +79,16 @@
   padding-right: 12px;
   padding-top: 4px;
   padding-bottom: 4px;
+
   &:hover {
     background-color: #e8f4fb;
+
+    .colorHover {
+      color: #32a7e8 !important;
+    }
   }
 }
+
 .thread-orders-items-font {
   font-size: 12px;
 }

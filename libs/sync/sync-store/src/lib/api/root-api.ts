@@ -14,9 +14,10 @@ import {
   logOut,
   onRefreshToken,
 } from '@zonofi/sync-store';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 const query = fetchBaseQuery({
-  baseUrl: process.env['NX_API_ENDPOINT'],
+  baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
     if (!headers.has('authorization') && accessToken) {

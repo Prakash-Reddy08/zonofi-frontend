@@ -22,6 +22,7 @@ import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
 import { CampaignProductUploadDrawer } from './views/campaign-products-upload-drawer';
 import _ from 'lodash';
+import { TypebotPreviewDrawer } from './views/typebot-preview-drawer';
 
 interface CreateCampaignProps {
   onClose: () => void;
@@ -130,6 +131,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     isCreationPage,
     isJourneyFlow,
     botLibraryData,
+    typebotPreviewDrawerOpen,
+    setTypebotPreviewDrawerOpen,
+    journeyId,
+    updateJourneyData,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -213,6 +218,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           })
         );
       }}
+      isJourneyFlow={isJourneyFlow}
     />
   );
 
@@ -263,6 +269,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             setWarningModalTemplate={setWarningModalTemplate}
             isCreationPage={isCreationPage}
             isJourneyFlow={isJourneyFlow}
+            journeyId={journeyId ?? ''}
+            updateJourneyData={updateJourneyData}
           />
           {currentStep === 'Templates' ? (
             <Templates
@@ -293,7 +301,13 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               setCurrentStep={setCurrentStep}
               botLibraryData={botLibraryData}
               onChange={onChange}
-              botLibraryId={campaignData?.botLibraryId}
+              campaignData={campaignData}
+              setTypebotPreviewDrawerOpen={setTypebotPreviewDrawerOpen}
+              typebotPreviewDrawerOpen={typebotPreviewDrawerOpen}
+              journeyId={journeyId ?? ''}
+              onClickPublish={async (publishedNow: boolean) => {
+                await onClickPublish(publishedNow);
+              }}
             />
           ) : (
             <>

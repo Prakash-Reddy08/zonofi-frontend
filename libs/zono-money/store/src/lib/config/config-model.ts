@@ -30,6 +30,11 @@ export enum CatalogueView {
   ListView = 'ListView',
 }
 
+export enum ProductDetailsPageView {
+  VariantView = 'VariantView',
+  FacetView = 'FacetView',
+}
+
 export interface Config {
   pricingStrategy?: string;
   cfaApprovalRequired?: boolean;
@@ -44,6 +49,7 @@ export interface Config {
   orderSplitBy?: OrderSplitBy;
   catalogueView?: CatalogueView;
   displayCataloguePrices?: string;
+  productDetailsPage?: ProductDetailsPageView;
 }
 
 export interface ConfigDetailsRequest {

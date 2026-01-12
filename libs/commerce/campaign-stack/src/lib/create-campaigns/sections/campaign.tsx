@@ -1,18 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
-import { getConfigValue } from '@zonofi/common';
 import {
   CampaignActionType,
   CampaignDataProps,
-  useAppSelector,
-  getWorkspaceId,
-  getRefreshToken,
-  getToken,
 } from '@zonofi/seller-rtk-store';
 import { AudienceType } from '../views/audience-type';
 import Switch from 'react-js-switch';
@@ -64,6 +59,7 @@ interface CampaignProps {
     React.SetStateAction<DetailsDrawerData>
   >;
   onCloseDrawer?: () => void;
+  isJourneyFlow?: boolean;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -98,19 +94,8 @@ export const Campaign: React.FC<CampaignProps> = ({
   detailsDrawerData,
   setDetailsDrawerData,
   onCloseDrawer,
+  isJourneyFlow,
 }) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const token = useAppSelector(getToken);
-  const refreshToken = useAppSelector(getRefreshToken);
-
-  const iframeUrl = campaignData?.isBotEdit
-    ? `https://botbuilder${
-        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${campaignData?.botLibraryId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`
-    : `https://botbuilder${
-        getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&library=true`;
-
   const renderCustomerList = () => (
     <CustomersList
       campaignData={campaignData}
@@ -221,28 +206,19 @@ export const Campaign: React.FC<CampaignProps> = ({
               openTeamMemberDrawer={openTeamMemberDrawer}
               teamMembers={teamMembers}
               setTeamMembers={setTeamMembers}
+              isJourneyFlow={isJourneyFlow}
             />
           )}
-
-          <CampaignMobilePreview
-            campaignData={campaignData}
-            fileData={fileData}
-            error={error}
-            fileUploaded={fileUploaded}
-            openUploadModal={openUploadModal}
-            uploadedFileDetails={uploadedFileDetails}
-          />
-        </div>
-      )}
-
-      {currentStep === 'Designer' && (
-        <div className="create-campaign-campaign-page-designer">
-          <iframe
-            src={iframeUrl}
-            width="100%"
-            height="100%"
-            className="create-campaign-designer-iframe"
-          />
+          {!isJourneyFlow && (
+            <CampaignMobilePreview
+              campaignData={campaignData}
+              fileData={fileData}
+              error={error}
+              fileUploaded={fileUploaded}
+              openUploadModal={openUploadModal}
+              uploadedFileDetails={uploadedFileDetails}
+            />
+          )}
         </div>
       )}
       {currentStep === 'Products' && (

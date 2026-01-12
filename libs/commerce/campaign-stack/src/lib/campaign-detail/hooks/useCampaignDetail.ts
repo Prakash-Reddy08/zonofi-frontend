@@ -20,7 +20,7 @@ import {
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export interface PublishCampaignPayload {
@@ -48,6 +48,8 @@ export const useCampaignDetail = ({
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
+  const [searchParams] = useSearchParams();
+  const journeyId = searchParams.get('journeyId');
   const isTourActive = useAppSelector(getIsTourActive);
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const [getCampaign, getCampaignDetailsResponse] =
@@ -117,10 +119,14 @@ export const useCampaignDetail = ({
             tabIcon: SHARED_SVGS.CustomersIcon,
           },
         ]),
-    {
-      tabName: 'Products',
-      tabIcon: SHARED_SVGS.ProductIcon,
-    },
+    ...(!journeyId
+      ? [
+          {
+            tabName: 'Products',
+            tabIcon: SHARED_SVGS.ProductIcon,
+          },
+        ]
+      : []),
   ];
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {

@@ -9,6 +9,7 @@ import {
   useCreateCustomerContactMutation,
   addCustomersContact,
   editCustomersContact,
+  triggerCustomerSave,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -16,6 +17,7 @@ import { toast } from 'react-toastify';
 import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
 import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
+import { isEmpty } from 'lodash';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
@@ -46,6 +48,7 @@ export const useCustomerContactDrawer = ({
   const activecustomerContactDetails = useAppSelector(
     getActiveCustomerContactDetails
   );
+
   const [activeId, setActiveId] = useState<string>('');
   const [customerSelection, setCustomerSelection] = useState<{
     id: string;
@@ -146,6 +149,7 @@ export const useCustomerContactDrawer = ({
     if (open?.status === 'new') {
       setInputFields(inputFiledsList);
       setCommunicationTags(communicationTagList);
+      setActiveId('');
       return;
     }
 
@@ -245,60 +249,63 @@ export const useCustomerContactDrawer = ({
       toast.error('Failed to add as contact');
     }
   }, [addCustomerContactResponse]);
+  const handleSuccess = async () => {
+    if (hasProcessedResponse.current) return;
+    hasProcessedResponse.current = true;
+    const communicationPreferences = communicationTags
+      .filter((tag) => tag?.status)
+      .map((tag) => tag?.text);
 
-  useEffect(() => {
-    const handleSuccess = async () => {
-      if (hasProcessedResponse.current) return;
-      hasProcessedResponse.current = true;
-      const communicationPreferences = communicationTags
-        .filter((tag) => tag?.status)
-        .map((tag) => tag?.text);
+    const customerContact: CustomerContactDetailsProps = {
+      id: activeId ? activeId : uuidv4(),
+      displayName: inputFields[0]?.value ?? '',
+      profileName: inputFields[1]?.value ?? '',
+      mobile: inputFields[2]?.value ?? '',
+      email: inputFields[3]?.value ?? '',
+      communicationPreferences,
+      isPlatForm: false,
+      ...(open?.status === 'new' ? { new: true } : {}),
+    };
+    if (module !== 'comms') {
+      // For Customer drawer and Grow
+      if (open?.status !== 'new' && !isEmpty(customerContact?.displayName)) {
+        await dispatch(editCustomersContact(customerContact));
+        toast.success('Updated Successfully');
+        if (module === 'customerDetails') {
+          await dispatch(triggerCustomerSave());
+        }
+        onClose();
+      } else if (!isEmpty(customerContact?.displayName)) {
+        // update the new customer to rtk store
+        await dispatch(addCustomersContact(customerContact));
 
-      const customerContact: CustomerContactDetailsProps = {
-        id: activeId ? activeId : uuidv4(),
-        displayName: inputFields[0]?.value ?? '',
-        profileName: inputFields[1]?.value ?? '',
-        mobile: inputFields[2]?.value ?? '',
-        email: inputFields[3]?.value ?? '',
-        communicationPreferences,
-        isPlatForm: false,
-        ...(open?.status === 'new' ? { new: true } : {}),
-      };
-      if (module !== 'comms') {
-        // For Customer drawer and Grow
-        if (open?.status !== 'new') {
-          await dispatch(editCustomersContact(customerContact));
-        } else {
-          await dispatch(addCustomersContact(customerContact));
+        // directly calling onSave fn from useGrowCustomer-details-screen.ts
+        if (module === 'grow' || module === 'customerDetails') {
+          console.log('triggerCustomerSave');
+          await dispatch(triggerCustomerSave());
         }
 
         toast.success('Added Successfully');
         onClose();
-      } else {
-        // For Comms
-        addCustomerContact({
-          body: {
-            mobile: customerContact?.mobile,
-            workspaceId: workspaceId,
-            email: customerContact?.email,
-            displayName: customerContact?.displayName,
-            profileName: customerContact?.profileName,
-            communicationPreferences: communicationPreferences,
-            inviteId: customerSelection?.id,
-          },
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-        });
       }
-    };
-    if (findCustomerContactResponse?.isSuccess) {
-      handleSuccess();
-    } else if (findCustomerContactResponse?.isError) {
-      hasProcessedResponse.current = false;
-      toast.error('Mobile number already exists.');
+    } else {
+      // For Comms
+      addCustomerContact({
+        body: {
+          mobile: customerContact?.mobile,
+          workspaceId: workspaceId,
+          ...(customerContact?.email ? { email: customerContact?.email } : {}),
+          displayName: customerContact?.displayName,
+          profileName: customerContact?.profileName,
+          communicationPreferences: communicationPreferences,
+          inviteId: customerSelection?.id,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
     }
-  }, [findCustomerContactResponse?.data]);
+  };
 
   const validationRules: Record<
     string,
@@ -313,7 +320,8 @@ export const useCustomerContactDrawer = ({
         message: 'Invalid Phone Number',
       };
     },
-    Email: (val, isEdit) => {
+
+    'Email ID': (val, isEdit) => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       return {
         error: val.length > 0 && !emailRegex.test(val),
@@ -384,14 +392,22 @@ export const useCustomerContactDrawer = ({
     setInputFields((prev) => [...updatedFields]);
     // ❌ stop dispatch if validation fails
     if (hasError) return;
-    findCustomerContact({
-      params: {
-        phone: `${i18nService.getCurrentDialCode()}${updatedFields[2]?.value ?? ''}`,
-        workspaceId: workspaceId,
-        sellerWorkspaceId: workspaceId,
-        ...(activeId ? { contactId: activeId } : {}),
-      },
-    });
+    try {
+      await findCustomerContact({
+        params: {
+          phone: `${updatedFields[2]?.value ?? ''}`,
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
+          ...(activeId && !activecustomerContactDetails?.new
+            ? { contactId: activeId }
+            : {}),
+        },
+      }).unwrap();
+      handleSuccess();
+    } catch (error: any) {
+      hasProcessedResponse.current = false;
+      toast.error(error?.data?.message || 'Failed to add as contact');
+    }
   };
 
   return {
