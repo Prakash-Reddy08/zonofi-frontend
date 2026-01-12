@@ -40,11 +40,16 @@ import {
   getUserData,
   getWorkspaceId,
   OutstandingCustomersResponse,
+  updateEditCustomersContact,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Modal as RNModal } from '@zonofi/shared';
-import { CustomerSegmentDrawer, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  CustomerSegmentDrawer,
+  SearchSelectCustomersDrawer,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -156,7 +161,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [shareInvite, shareInviteResponse] = useLazyGetShareInviteQuery();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
+  const [customerContact, setCustomerContact] = useState(false);
+  console.log(customerContact, 'return the customerContactS');
   const [editGroupModal, setEditGroupModal] = useState(false);
+  console.log(editGroupModal, 'return the editGroupModal');
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
   const [segmentDrawerType, setSegmentDrawerType] = useState<
     null | 'remove' | 'assign'
@@ -711,6 +719,17 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           fetchCustomerStatus: fetchCustomerStatus,
           inviteViaEmail: inviteViaEmail,
           setEditGroupModal: (val: any) => setEditGroupModal(val),
+          updateCustomer: () => {
+            console.log(item, 'return the active');
+            updateEditCustomersContact({
+              id: item?.inviteId,
+              displayName: item?.spaceName ?? '',
+              email: item?.email ?? '',
+              profileName: item?.companyName,
+              new: false,
+            });
+            setCustomerContact(true);
+          },
           setData: (val: any) => setData(val),
           shareLinkHandler: () => {
             shareInvite({
@@ -1234,6 +1253,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             refreshCustomerScreen?.();
             setSelectedRows([]);
           }}
+        />
+      )}
+      {customerContact && (
+        <SearchSelectCustomersDrawer
+          drawerOpen={customerContact}
+          onClose={() => {
+            setCustomerContact(false);
+          }}
+          setSuccessModal={() => {}}
         />
       )}
     </>

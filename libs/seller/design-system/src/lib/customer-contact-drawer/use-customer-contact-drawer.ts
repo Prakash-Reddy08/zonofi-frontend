@@ -10,6 +10,7 @@ import {
   addCustomersContact,
   editCustomersContact,
   triggerCustomerSave,
+  useCustomerAsContactMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -60,6 +61,8 @@ export const useCustomerContactDrawer = ({
   const digitMaxCount = getPhoneMaxLength();
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+  const [customerAsContactReq, customerAsContactResponse] =
+    useCustomerAsContactMutation();
 
   const [addCustomerContact, addCustomerContactResponse] =
     useCreateCustomerContactMutation();
@@ -392,6 +395,20 @@ export const useCustomerContactDrawer = ({
     setInputFields((prev) => [...updatedFields]);
     // ❌ stop dispatch if validation fails
     if (hasError) return;
+    if (module === 'CustomerAsContact') {
+      customerAsContactReq({
+        body: {
+          targetCustomerInviteId: 'e8079ef2-753a-4fde-ac7b-1f319e94e9a0',
+          sourceCustomerInviteId: '9062464f-720f-4e61-a2f3-ec013c0db05e',
+          communicationPreferences:
+            activecustomerContactDetails?.communicationPreferences,
+          isActive: true,
+          profileName: activecustomerContactDetails?.profileName,
+          email: activecustomerContactDetails?.email,
+        },
+      });
+      return;
+    }
     try {
       await findCustomerContact({
         params: {
