@@ -6,6 +6,7 @@ import {
   getSearchKey,
   getUserData,
   useLazyGetWorkspaceDocumentQuery,
+  useUpdateTurnoverInvoiceStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -75,6 +76,8 @@ export const useTurnoverInvoiceDetails = () => {
     useLazyGetTurnoverInvoicesDetailsQuery();
   const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
     useUpdateTurnoverInvoiceMutation();
+  const [updateTurnoverInvoiceStatus, updateTurnoverInvoiceStatusResponse] =
+    useUpdateTurnoverInvoiceStatusMutation();
   const [getWorkspaceDocumentAPI, getWorkspaceDocumentAPIResponse] =
     useLazyGetWorkspaceDocumentQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -220,30 +223,17 @@ export const useTurnoverInvoiceDetails = () => {
   };
 
   const handleApprove = useCallback(async () => {
-    if (!invoiceId || !workspaceId || !userData?.id) {
+    if (!invoiceId || !workspaceId) {
       console.error('Missing required data for approval');
       return;
     }
 
     try {
-      await updateTurnoverInvoice({
+      await updateTurnoverInvoiceStatus({
+        invoiceId,
         sellerWorkspaceId: workspaceId,
-        query: {
-          update_turnoverinvoice_by_pk: {
-            __args: {
-              pk_columns: {
-                id: invoiceId,
-              },
-              _set: {
-                status: 'Approved',
-                approved_rejected_by: userData.id,
-              },
-            },
-            id: true,
-            status: true,
-            approved_rejected_by: true,
-          },
-        },
+        status: 'approved',
+        remarks: 'Invoice verified and approved',
       }).unwrap();
 
       // Refetch invoice details to get updated data
@@ -254,13 +244,12 @@ export const useTurnoverInvoiceDetails = () => {
   }, [
     invoiceId,
     workspaceId,
-    userData?.id,
-    updateTurnoverInvoice,
+    updateTurnoverInvoiceStatus,
     refetchInvoiceDetails,
   ]);
 
   const handleReject = useCallback(async () => {
-    if (!invoiceId || !workspaceId || !userData?.id) {
+    if (!invoiceId || !workspaceId) {
       console.error('Missing required data for rejection');
       return;
     }
@@ -272,26 +261,11 @@ export const useTurnoverInvoiceDetails = () => {
     }
 
     try {
-      await updateTurnoverInvoice({
+      await updateTurnoverInvoiceStatus({
+        invoiceId,
         sellerWorkspaceId: workspaceId,
-        query: {
-          update_turnoverinvoice_by_pk: {
-            __args: {
-              pk_columns: {
-                id: invoiceId,
-              },
-              _set: {
-                status: 'Rejected',
-                approved_rejected_by: userData.id,
-                reason: rejectReason.trim(),
-              },
-            },
-            id: true,
-            status: true,
-            approved_rejected_by: true,
-            reason: true,
-          },
-        },
+        status: 'rejected',
+        remarks: rejectReason.trim(),
       }).unwrap();
 
       // Close the reject popup and clear reason
@@ -305,9 +279,8 @@ export const useTurnoverInvoiceDetails = () => {
   }, [
     invoiceId,
     workspaceId,
-    userData?.id,
     rejectReason,
-    updateTurnoverInvoice,
+    updateTurnoverInvoiceStatus,
     refetchInvoiceDetails,
     closeRejectPopup,
   ]);
@@ -572,7 +545,9 @@ export const useTurnoverInvoiceDetails = () => {
     handleReject,
     rejectReason,
     setRejectReason,
-    isUpdating: updateTurnoverInvoiceResponse.isLoading,
+    isUpdating:
+      updateTurnoverInvoiceResponse.isLoading ||
+      updateTurnoverInvoiceStatusResponse.isLoading,
     getWorkspaceDocumentAPIResponse,
   };
 };

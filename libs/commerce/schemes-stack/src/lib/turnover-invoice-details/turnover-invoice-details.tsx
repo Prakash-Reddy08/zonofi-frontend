@@ -428,7 +428,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {/* {invoiceObj?.status === InvoiceStatusEnum.PAYMENT_PENDING && (
+      {invoiceObj?.status === InvoiceStatusEnum.PAYMENT_PENDING && (
         <div className="turnover-invoice-details-footer">
           <Menu
             open={rejectPopupOpen}
@@ -495,7 +495,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             disabled={isUpdating}
           />
         </div>
-      )} */}
+      )}
     </div>
   );
 };

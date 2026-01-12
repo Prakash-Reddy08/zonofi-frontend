@@ -122,6 +122,51 @@ const transformSchemeData = (
   }));
 };
 
+// Transform scheme data for sort order modal
+type SchemeStatusForModal = 'Active' | 'Coming Soon' | 'Upcoming' | 'Expired';
+
+interface SortOrderScheme {
+  id: string;
+  name: string;
+  validity: string;
+  status: SchemeStatusForModal;
+  schemeCode?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+const transformSchemeForSortOrder = (
+  schemes: TurnoverSchemeData[]
+): SortOrderScheme[] => {
+  return schemes.map((scheme) => {
+    const startDate = moment(scheme.start_date).format('DD/MM/YYYY');
+    const endDate = scheme.end_date
+      ? moment(scheme.end_date).format('DD/MM/YYYY')
+      : null;
+    const validity = endDate ? `${startDate} - ${endDate}` : startDate;
+    const statusValue = getSchemeStatus(scheme.start_date, scheme.end_date);
+    // Map status values to match modal's expected types
+    const status: SchemeStatusForModal =
+      statusValue === 'Upcoming'
+        ? 'Upcoming'
+        : statusValue === 'Expired'
+          ? 'Expired'
+          : statusValue === 'Active'
+            ? 'Active'
+            : 'Coming Soon';
+
+    return {
+      id: scheme.id,
+      name: scheme.name,
+      validity,
+      status,
+      schemeCode: scheme.code,
+      startDate: scheme.start_date,
+      endDate: scheme.end_date || undefined,
+    };
+  });
+};
+
 const columnConfig: any = {
   schemes: {
     name: 'Schemes',
@@ -183,6 +228,10 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   // GraphQL API hooks
   const [fetchSchemes, { data: schemesResponse, isLoading, isFetching }] =
     useLazyGetTurnoverSchemesQuery();
+  const [
+    fetchAllSchemesForSort,
+    { data: allSchemesResponse, isLoading: isLoadingAllSchemes },
+  ] = useLazyGetTurnoverSchemesQuery();
   const [deleteTurnoverScheme, { isLoading: isDeleting }] =
     useDeleteTurnoverSchemeMutation();
 
@@ -287,6 +336,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
             end_date: true,
             workspace_id: true,
             scheme_rule: true,
+            sort_order: true,
             created_at: true,
             updated_at: true,
             turnover_scheme_slabs: {
@@ -324,6 +374,52 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
     if (searchKey) return;
     fetchSchemesData(true);
   }, [fetchSchemesData, searchKey]);
+
+  // Fetch all schemes for sort order modal (without pagination)
+  const fetchAllSchemesForSortOrder = useCallback(() => {
+    if (!workspaceId) return;
+
+    const whereClause = buildWhereClause();
+
+    fetchAllSchemesForSort({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        turnover_scheme: {
+          __args: {
+            where: whereClause,
+            order_by: [
+              { sort_order: 'asc_nulls_last' as const },
+              { created_at: 'desc' as const },
+            ],
+            // Fetch all schemes without pagination for sort order
+          },
+          id: true,
+          code: true,
+          name: true,
+          description: true,
+          start_date: true,
+          end_date: true,
+          workspace_id: true,
+          scheme_rule: true,
+          sort_order: true,
+          created_at: true,
+          updated_at: true,
+          turnover_scheme_slabs: {
+            id: true,
+            value: true,
+            reward: true,
+          },
+        },
+      },
+    });
+  }, [workspaceId, buildWhereClause, fetchAllSchemesForSort]);
+
+  // Fetch all schemes when opening sort order modal
+  useEffect(() => {
+    if (openSortOrderModal) {
+      fetchAllSchemesForSortOrder();
+    }
+  }, [openSortOrderModal, fetchAllSchemesForSortOrder]);
 
   // Transform API data to display format
   const schemes = useMemo(() => {
@@ -841,6 +937,18 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
       {openSortOrderModal && (
         <SequenceSortOrderModal
           onCloseDrawer={() => setOpenSortOrderModal(false)}
+          schemes={
+            allSchemesResponse?.turnover_scheme
+              ? transformSchemeForSortOrder(
+                  allSchemesResponse.turnover_scheme as TurnoverSchemeData[]
+                )
+              : []
+          }
+          isLoading={isLoadingAllSchemes}
+          onSaveSuccess={() => {
+            // Refetch the schemes list after successful save
+            fetchSchemesData(true);
+          }}
         />
       )}
     </div>
