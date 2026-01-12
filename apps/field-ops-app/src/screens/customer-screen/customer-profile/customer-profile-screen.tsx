@@ -32,7 +32,7 @@ import {
   clearSelectedItemsMap,
   dispatch,
   getCatalogDownloadStatusForCustomer,
-  getCurrentCustomer,
+  getFieldAutomationConfig,
   updateCurrentCustomer,
   updateCustomerInfo,
   updatePaymentCustomerInfo,
@@ -44,8 +44,8 @@ export const CustomerProfileScreen: React.FC = () => {
   const navigate = useNavigate();
   const { networkStatus } = useNetworkContext();
   const { downloadCatalogForCustomers } = useCatalogDownlaodForCustomer();
-  const currentCustomer = useAppSelector(getCurrentCustomer);
-
+  const { disableRetailingWithoutCheckIn } =
+    useAppSelector(getFieldAutomationConfig) || {};
   const customerCatalogDownloadStatus = useAppSelector(
     getCatalogDownloadStatusForCustomer
   );
@@ -116,19 +116,25 @@ export const CustomerProfileScreen: React.FC = () => {
     );
   }, [customerId, customerName, phone]);
 
+  const proceedToCollectPayment = () => {
+    dispatch(
+      updatePaymentCustomerInfo({
+        customerName,
+        inviteId: customerId,
+      })
+    );
+    dispatch(clearEditPaymentDetails());
+    navigate(FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT);
+  };
+
   const onCollectPress = () => {
     if (isClockedIn) {
       if (isCustomerCheckedIn) {
-        dispatch(
-          updatePaymentCustomerInfo({
-            customerName: customerName,
-            inviteId: customerId,
-          })
-        );
-        dispatch(clearEditPaymentDetails());
-        navigate(FIELD_OPS_ROUTES.OFFLINE_COLLECT_PAYMENT);
+        proceedToCollectPayment();
       } else {
-        if (alreadyCheckedInCustomerExist) {
+        if (!disableRetailingWithoutCheckIn) {
+          proceedToCollectPayment();
+        } else if (alreadyCheckedInCustomerExist) {
           tripModalGroupRef?.current?.openTripInfoModal(
             TripInfoTaskType.NOT_CHECKED_OUT
           );

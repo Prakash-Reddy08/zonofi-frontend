@@ -11,9 +11,7 @@ import { getExtraDetails, useAppSelector } from '@zonofi/zono-money-store';
 export const OfflineCartScreen: React.FC = () => {
   const navigate = useNavigate();
   const { customerId } = useParams();
-
   const customerDetails = useAppSelector(getExtraDetails);
-
   const { networkStatus } = useNetworkContext();
 
   const onAddComponentPress = () => {
