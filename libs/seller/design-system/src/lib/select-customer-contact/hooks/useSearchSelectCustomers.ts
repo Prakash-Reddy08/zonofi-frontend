@@ -30,7 +30,6 @@ import { useSearchParams } from 'react-router-dom';
 import { getSelectedPaths } from '../../get-selected-paths/get-selected-paths';
 
 interface CustomersListHookProps {
-  campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   drawerOpen: boolean;
   onClose: () => void;
@@ -39,15 +38,8 @@ interface CustomersListHookProps {
 }
 
 export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
-  const {
-    campaignData,
-    onChange,
-    drawerOpen,
-    onClose,
-    setSuccessModal,
-    showTrialCustomers,
-  } = props;
-  const { customersIds, assignedCustomerIds } = campaignData;
+  const { onChange, drawerOpen, onClose, setSuccessModal, showTrialCustomers } =
+    props;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
 
@@ -102,92 +94,6 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
     return selectedItems;
   };
 
-  const checkboxData = {
-    checkboxIcon: (() => {
-      if (!customersIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
-      }
-
-      const currentPageIds =
-        customersListResponse?.data?.customers
-          ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
-          )
-          ?.map((item) => item.id) || [];
-
-      const currentPageSelectedCount = currentPageIds.filter((id) =>
-        customersIds?.includes(id)
-      ).length;
-
-      if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
-      }
-      if (currentPageSelectedCount === currentPageIds.length) {
-        return SHARED_SVGS.CheckBoxZonoBlue;
-      }
-      return SHARED_SVGS.Neutral;
-    })(),
-    handleCheckboxClick: () => {
-      const currentPageIds =
-        customersListResponse?.data?.customers
-          ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
-          )
-          ?.map((item) => item.id) || [];
-
-      if (currentPageIds?.every((id) => customersIds?.includes(id))) {
-        // Deselect only the customers from current page
-        const currentPageIds = customersListResponse?.data?.customers
-          ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
-          )
-          ?.map((item) => item.id);
-        const newSelectedIds = customersIds?.filter(
-          (id) => !currentPageIds?.includes(id)
-        );
-        onChange('customersIds', newSelectedIds);
-      } else {
-        // Add current page customers to existing selection
-        const currentPageIds =
-          customersListResponse?.data?.customers
-            ?.filter(
-              (x) =>
-                !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
-            )
-            ?.map((item) => item.id) ?? [];
-        const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
-
-        onChange('customersIds', newSelectedIds);
-      }
-    },
-  };
-
-  const onPublishCustomersToCampaign = async (
-    customerIds: string[],
-    campaignId: string
-  ) => {
-    const formData = new FormData();
-    //@ts-ignore
-    formData.append('sendNow', true);
-
-    const newCustomerIds = customerIds?.filter(
-      (id) => !campaignData.assignedCustomerIds?.includes(id)
-    );
-    if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-      newCustomerIds.forEach((id) => {
-        !_.isUndefined(id) && formData.append('customerIds[]', id);
-      });
-    }
-
-    formData.append('id', campaignId);
-
-    await createCampaign({
-      workspaceId: workspace.id,
-      sellerWorkspaceId: workspace.id,
-      body: formData,
-    });
-  };
-
   useEffect(() => {
     buildData();
   }, [
@@ -209,18 +115,8 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       setSuccessModal(true);
       onClose();
     } else {
-      if (
-        campaignData?.selectedCampaignId &&
-        !_.isEmpty(campaignData?.selectedCampaignId)
-      ) {
-        onPublishCustomersToCampaign(
-          customersIds ?? [],
-          campaignData?.selectedCampaignId
-        );
-        onChange('customersIds', []);
-        dispatch(updateSearchKey(''));
-        dispatch(updateSearchActive(false));
-      }
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
     }
   };
 

@@ -35,6 +35,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     options,
     searchText,
     setSearchText,
+    activecustomerContactDetails,
   } = useCustomerContactDrawer({ onClose, open, module });
   return (
     <Drawer
@@ -81,7 +82,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
             <div className="customer-contact-drawer-body-details">
               <div className="customer-contact-drawer-body-details-init"></div>
               <span className="customer-contact-drawer-body-details-init-title primary-font-semibold">
-                Basic details
+                Adding to {activecustomerContactDetails?.companyName}
               </span>
             </div>
           )}
