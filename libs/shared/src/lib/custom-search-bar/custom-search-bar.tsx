@@ -27,7 +27,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import EmptyView from '../empty-view/empty-view';
 import { SHARED_SVGS } from '../assets';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { textInputValidate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -471,7 +471,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     height: 36,
     borderWidth: 1,

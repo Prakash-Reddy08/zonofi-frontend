@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, ScrollView, ActivityIndicator } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import CollapsibleHeader from './remove';
 import {
   useLazyGetAssignedCustomerInfoQuery,
@@ -151,7 +151,7 @@ const GroupOperations = (props: any) => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     marginBottom: '90rem',

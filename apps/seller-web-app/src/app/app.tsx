@@ -14,7 +14,6 @@ import {
   persistor as graphQLPersistor,
   store as graphQLStore,
 } from '@zonofi/graph-ql-store';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from '../firebase.config';
@@ -29,10 +28,10 @@ import { Controller } from './controller';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
-const rem = 1;
-EStyleSheet.build({
-  $rem: rem,
-});
+// const rem = 1;
+// EStyleSheet.build({
+//   $rem: rem,
+// });
 
 // Firebase setup for web
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);

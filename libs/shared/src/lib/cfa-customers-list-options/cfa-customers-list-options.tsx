@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
 import { colors } from '../colors/colors';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface cfaCustomersListProps {
@@ -77,7 +77,7 @@ export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   placeOrderIcon: {
     marginLeft: 8,
     marginTop: 1,

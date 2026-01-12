@@ -73,7 +73,7 @@ import {
   MultiToast,
 } from '@zonofi/seller-design-system';
 import _, { isEmpty } from 'lodash';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
 import { ZoButton } from '@zonofi/zo-components';
@@ -1050,7 +1050,7 @@ export const SchemesScreen: React.FC = () => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   buttonText: {
     color: colors.white.color,
     fontSize: 16,

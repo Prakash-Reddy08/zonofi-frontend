@@ -12,7 +12,7 @@ import {
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
 import _, { isEmpty } from 'lodash';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
@@ -839,7 +839,7 @@ export const InvoicesScreen: React.FC = () => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   iconView: {
     width: '52rem',
     height: '52rem',

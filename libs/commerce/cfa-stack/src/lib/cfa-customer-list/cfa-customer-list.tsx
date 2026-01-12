@@ -18,7 +18,7 @@ import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { hash, textInputValidate, titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -354,7 +354,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   tagContainer: {
     borderRadius: 3,
     paddingHorizontal: 4,

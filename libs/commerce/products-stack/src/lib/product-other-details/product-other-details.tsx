@@ -4,7 +4,7 @@ import React from 'react';
 import { colors, DetailsItem } from '@zonofi/shared';
 import { DetailsSection } from '@zonofi/shared';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 export interface ProductOtherDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
@@ -150,7 +150,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 10,
     paddingVertical: 20,

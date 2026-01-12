@@ -2,7 +2,7 @@ import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import _ from 'lodash';
 import { maxWidth } from '@mui/system';
 
@@ -59,7 +59,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
 
 export default NewSwitchTabs;
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   tabButtons: {
     flexDirection: 'row',
     alignItems: 'center',

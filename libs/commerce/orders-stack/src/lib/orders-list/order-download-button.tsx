@@ -292,9 +292,9 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   button: {
     paddingVertical: 0,
     borderRadius: 4,

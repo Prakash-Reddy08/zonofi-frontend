@@ -16,7 +16,7 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
 import { isWeb, splitPhoneNumber, textInputValidate } from '@zonofi/common';
@@ -403,7 +403,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   );
 };
 
-const Styles = EStyleSheet.create({
+const Styles = StyleSheet.create({
   container: {
     width: '100%',
     borderRadius: 3,

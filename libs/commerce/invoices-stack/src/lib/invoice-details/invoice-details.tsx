@@ -102,10 +102,10 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { getConfigValue } from '@zonofi/common';
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
     height: '85vh',

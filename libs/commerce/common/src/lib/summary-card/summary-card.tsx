@@ -2,7 +2,7 @@ import { ThemeContext, TogglePopUp } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import './summary-card-style.css';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */
@@ -96,7 +96,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     minWidth: 190,

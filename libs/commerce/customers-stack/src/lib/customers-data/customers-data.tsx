@@ -47,7 +47,7 @@ import { Modal as RNModal } from '@zonofi/shared';
 import { CustomerSegmentDrawer, Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from './components/chips';
@@ -1240,7 +1240,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   shareLinkContainer: {
     padding: 20,
     backgroundColor: 'white',

@@ -1,7 +1,7 @@
 import React, { useContext, useRef, useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { StyleSheet } from 'react-native';
 import { isWeb } from '@zonofi/common';
 import {
   CustomPopUp,
@@ -371,7 +371,7 @@ export const Profile: React.FC<ProfileProps> = ({
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   imageView: {
     width: 100,
     height: 100,

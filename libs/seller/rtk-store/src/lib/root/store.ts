@@ -56,12 +56,12 @@ const pReducer = persistReducer(persistConfig, rootReducer);
 const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
   const result = next(action);
   const appVersion = getAppVersion(store.getState());
-  const version = process.env['VERSION'];
-  if (version && appVersion !== version) {
-    console.log('versionUpdated', version);
-    store.dispatch(updateAppVersion(version));
-    store.dispatch(resetTableConfig());
-  }
+  // const version = process.env['VERSION'];
+  // if (version && appVersion !== version) {
+  //   console.log('versionUpdated', version);
+  //   store.dispatch(updateAppVersion(version));
+  //   store.dispatch(resetTableConfig());
+  // }
   return result;
 };
 
