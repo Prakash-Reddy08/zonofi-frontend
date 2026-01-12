@@ -225,6 +225,7 @@ module.exports = (options, context) => ({
         'pubnub-react': { singleton: true, requiredVersion: false },
         '@zonofi/seller-rtk-store': { singleton: true, requiredVersion: false },
         'react-router-dom': { singleton: true, requiredVersion: false },
+        '@zonofi/i18n': { singleton: true, requiredVersion: false },
       },
     }),
     // new BundleAnalyzerPlugin({

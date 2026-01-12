@@ -225,6 +225,7 @@ module.exports = (options, context) => {
             requiredVersion: false,
           },
           'react-router-dom': { singleton: true, requiredVersion: false },
+          '@zonofi/i18n': { singleton: true, requiredVersion: false },
         },
       }),
       // new BundleAnalyzerPlugin({
