@@ -9,12 +9,16 @@ interface BuyerRemapDrawerProps {
   open: boolean;
   onClose: () => void;
   invoiceName: string;
+  invoiceId: string;
+  onSuccess?: () => void;
 }
 
 export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
   open,
   onClose,
   invoiceName,
+  invoiceId,
+  onSuccess,
 }) => {
   const {
     customers,
@@ -26,7 +30,13 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
     searchKey,
     setPageNo,
     setPageSize,
-  } = useBuyerRemapDrawer({ open: open });
+    handleReplaceBuyer,
+    isUpdating,
+  } = useBuyerRemapDrawer({
+    open: open,
+    invoiceId: invoiceId,
+    onSuccess: onSuccess,
+  });
 
   return (
     <Drawer
@@ -114,9 +124,24 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
                       <div className="buyer-item-actions">
                         <button
                           className="buyer-item-actions-button primary-font-semibold"
-                          onClick={() => {}}
+                          onClick={async () => {
+                            try {
+                              await handleReplaceBuyer({
+                                id: customer.id,
+                                companyName: customer.companyName,
+                                name: customer.name,
+                                address: customer.address,
+                                gstin: customer.gstin,
+                              });
+                              onClose();
+                            } catch (error) {
+                              console.error('Failed to replace buyer:', error);
+                              // You might want to show an error toast here
+                            }
+                          }}
+                          disabled={isUpdating}
                         >
-                          Replace
+                          {isUpdating ? 'Replacing...' : 'Replace'}
                         </button>
                       </div>
                     </div>

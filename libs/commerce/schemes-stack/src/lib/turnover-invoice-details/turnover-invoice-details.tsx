@@ -508,6 +508,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         open={openBuyerRemapDrawer}
         onClose={onCloseBuyerRemapDrawer}
         invoiceName={invoiceObj?.name || '-'}
+        invoiceId={invoiceId}
+        onSuccess={() => {
+          // Refetch invoice details after successful remap
+          refetchInvoiceDetails();
+        }}
       />
     </div>
   );
