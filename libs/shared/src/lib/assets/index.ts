@@ -574,6 +574,7 @@ import ConnectSuccess from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/connect-error.svg';
 import ConnectLoading from './pngs/connect-loading.png';
 import RadioSelected from './svgs/radio-selected.svg';
+import InactiveRadio from './svgs/Inactive-radio.svg';
 import RadioUnselected from './svgs/radio-unselected.svg';
 import AppsAndConsent from './svgs/apps-consent.svg?component';
 import Synchronize from './svgs/synchronize.svg?component';
@@ -1625,6 +1626,7 @@ export const SHARED_SVGS = {
   BulkUploadSuccess,
   HourGlass,
   RadioSelected,
+  InactiveRadio,
   RadioUnselected,
   AppsAndConsent,
   Synchronize,

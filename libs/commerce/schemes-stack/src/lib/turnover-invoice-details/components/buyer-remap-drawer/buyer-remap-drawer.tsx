@@ -4,17 +4,22 @@ import { Avatar, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import React from 'react';
 import './buyer-remap-drawer.scss';
 import { useBuyerRemapDrawer } from './hooks/use-buyer-remap-drawer';
+import { splitPhoneNumber } from '@zonofi/common';
 
 interface BuyerRemapDrawerProps {
   open: boolean;
   onClose: () => void;
   invoiceName: string;
+  invoiceId: string;
+  onSuccess?: () => void;
 }
 
 export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
   open,
   onClose,
   invoiceName,
+  invoiceId,
+  onSuccess,
 }) => {
   const {
     customers,
@@ -23,10 +28,15 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
     pageNo,
     pageSize,
     pagination,
-    searchKey,
     setPageNo,
     setPageSize,
-  } = useBuyerRemapDrawer({ open: open });
+    handleReplaceBuyer,
+    isUpdating,
+  } = useBuyerRemapDrawer({
+    open: open,
+    invoiceId: invoiceId,
+    onSuccess: onSuccess,
+  });
 
   return (
     <Drawer
@@ -35,7 +45,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '30%',
+          width: '40%',
           overflowX: 'hidden',
           zIndex: 999999,
           display: 'flex',
@@ -53,6 +63,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
                 placeholderText: 'Search Buyer',
                 handleKeyEnter: onSearchBuyer,
                 showEnterIcon: true,
+                searchActiveScreen: 'buyer-remap-drawer',
               }}
               pagination={{
                 startRecord: pagination?.startRecord,
@@ -98,29 +109,53 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
                   </span>
                 </div>
                 <div className="buyer-remap-drawer-body-table-items">
-                  {customers?.map((customer) => (
-                    <div className="buyer-item">
-                      <div className="buyer-item-firmName">
-                        <Avatar title={customer?.companyName} />
-                        <div className="buyer-item-firmName-details">
-                          <span className="buyer-item-firmName-details-heading primary-font-regular">
-                            {customer?.companyName}
-                          </span>
-                          <span className="buyer-item-firmName-details-text primary-font-regular">
-                            {`${customer?.name ?? '-'} • ${customer?.mobile}`}
-                          </span>
+                  {customers?.map((customer) => {
+                    const phone = splitPhoneNumber(customer?.mobile ?? '');
+                    const mobileNumber =
+                      `${phone?.dialCode} ${phone?.phone}`.trim();
+                    return (
+                      <div className="buyer-item">
+                        <div className="buyer-item-firmName">
+                          <Avatar title={customer?.companyName} />
+                          <div className="buyer-item-firmName-details">
+                            <span className="buyer-item-firmName-details-heading primary-font-regular">
+                              {customer?.companyName}
+                            </span>
+                            <span className="buyer-item-firmName-details-text primary-font-regular">
+                              {`${customer?.name ?? '-'} • ${mobileNumber}`}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="buyer-item-actions">
+                          <button
+                            className="buyer-item-actions-button primary-font-semibold"
+                            onClick={async () => {
+                              try {
+                                await handleReplaceBuyer({
+                                  id: customer.id,
+                                  companyName: customer.companyName,
+                                  name: customer.name,
+                                  address: customer.address,
+                                  gstin: customer.gstin,
+                                  email: customer?.email,
+                                });
+                                onClose();
+                              } catch (error) {
+                                console.error(
+                                  'Failed to replace buyer:',
+                                  error
+                                );
+                                // You might want to show an error toast here
+                              }
+                            }}
+                            disabled={isUpdating}
+                          >
+                            {isUpdating ? 'Replacing...' : 'Replace'}
+                          </button>
                         </div>
                       </div>
-                      <div className="buyer-item-actions">
-                        <button
-                          className="buyer-item-actions-button primary-font-semibold"
-                          onClick={() => {}}
-                        >
-                          Replace
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </>
             )}

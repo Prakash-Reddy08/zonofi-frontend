@@ -228,6 +228,7 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+
     getCustomerPartyAccount: builder.query<
       CustomerPartyAccountResponse,
       CustomerPartyAccountRequest
@@ -798,6 +799,16 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    customerAsContact: builder.mutation<any, any>({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customers/contacts/convert`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
     createCustomerContact: builder.mutation<
       createCustomerContactResponse,
       createCustomerContactRequest
@@ -881,4 +892,5 @@ export const {
   useGetCustomerOutstandingMutation,
   useLazyFindCustomerContactQuery,
   useCreateCustomerContactMutation,
+  useCustomerAsContactMutation,
 } = customersApi;

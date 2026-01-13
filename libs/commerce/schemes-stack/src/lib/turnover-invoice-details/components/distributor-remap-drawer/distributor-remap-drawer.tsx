@@ -4,29 +4,43 @@ import { Avatar, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import React from 'react';
 import './distributor-remap-drawer.scss';
 import { useDistributorRemapDrawer } from './hooks/use-distributor-remap-drawer';
+import { splitPhoneNumber } from '@zonofi/common';
 
 interface DistributorRemapDrawerProps {
   open: boolean;
   onClose: () => void;
   invoiceName: string;
+  invoiceId: string;
+  invoiceNumber?: string;
+  invoiceDate?: string;
+  onSuccess?: () => void;
 }
 
 export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
   open,
   onClose,
   invoiceName,
+  invoiceId,
+  invoiceNumber,
+  invoiceDate,
+  onSuccess,
 }) => {
   const {
     cfas,
     isLoading,
     onSearchCfaLocations,
-    searchKey,
     pageNo,
     pageSize,
     pagination,
     setPageNo,
     setPageSize,
-  } = useDistributorRemapDrawer({ open: open });
+    handleReplaceCfa,
+    isUpdating,
+  } = useDistributorRemapDrawer({
+    open: open,
+    invoiceId: invoiceId,
+    onSuccess: onSuccess,
+  });
 
   return (
     <Drawer
@@ -35,7 +49,7 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '30%',
+          width: '40%',
           overflowX: 'hidden',
           zIndex: 999999,
           display: 'flex',
@@ -53,6 +67,7 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
                 placeholderText: 'Search CFA Locations',
                 handleKeyEnter: onSearchCfaLocations,
                 showEnterIcon: true,
+                searchActiveScreen: 'distributor-remap-drawer',
               }}
               pagination={{
                 startRecord: pagination?.startRecord,
@@ -98,32 +113,58 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
                   </span>
                 </div>
                 <div className="distributor-remap-drawer-body-table-items">
-                  {cfas?.map((cfa) => (
-                    <div className="distributor-item">
-                      <div className="distributor-item-firmName">
-                        <Avatar title={cfa?.supplierName} />
-                        <div className="distributor-item-firmName-details">
-                          <span className="distributor-item-firmName-details-heading primary-font-regular">
-                            {cfa?.supplierName}
-                          </span>
-                          <span className="distributor-item-firmName-details-text primary-font-regular">
-                            {`${cfa?.phone || '-'} • ${cfa?.GSTNumber || '-'}`}
-                          </span>
-                          <span className="distributor-item-firmName-details-text primary-font-regular">
-                            {cfa?.cfaAddress || '-'}
-                          </span>
+                  {cfas?.map((cfa) => {
+                    const phone = splitPhoneNumber(cfa?.phone ?? '-');
+                    const mobileNumber =
+                      `${phone?.dialCode} ${phone?.phone}`.trim();
+                    return (
+                      <div className="distributor-item">
+                        <div className="distributor-item-firmName">
+                          <Avatar title={cfa?.supplierName} />
+                          <div className="distributor-item-firmName-details">
+                            <span className="distributor-item-firmName-details-heading primary-font-regular">
+                              {cfa?.supplierName}
+                            </span>
+                            <span className="distributor-item-firmName-details-text primary-font-regular">
+                              {`${mobileNumber || '-'} • ${cfa?.GSTNumber || '-'}`}
+                            </span>
+                            <span className="distributor-item-firmName-details-text primary-font-regular">
+                              {cfa?.cfaAddress || '-'}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="distributor-item-actions">
+                          <button
+                            className="distributor-item-actions-button primary-font-semibold"
+                            onClick={async () => {
+                              try {
+                                await handleReplaceCfa(
+                                  {
+                                    id: cfa.id,
+                                    supplierName: cfa.supplierName,
+                                    cfaAddress: cfa.cfaAddress,
+                                    phone: cfa.phone,
+                                    email: '-',
+                                    // email: cfa.email,
+                                    GSTNumber: cfa.GSTNumber,
+                                  },
+                                  invoiceNumber,
+                                  invoiceDate
+                                );
+                                onClose();
+                              } catch (error) {
+                                console.error('Failed to replace CFA:', error);
+                                // You might want to show an error toast here
+                              }
+                            }}
+                            disabled={isUpdating}
+                          >
+                            {isUpdating ? 'Replacing...' : 'Replace'}
+                          </button>
                         </div>
                       </div>
-                      <div className="distributor-item-actions">
-                        <button
-                          className="distributor-item-actions-button primary-font-semibold"
-                          onClick={() => {}}
-                        >
-                          Replace
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </>
             )}

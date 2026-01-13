@@ -42,6 +42,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     currentInvoicedItems,
     distributorDetails,
     invoiceObj,
+    invoiceId,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -65,6 +66,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     onCloseDistrbutorRemapDrawer,
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
+    refetchInvoiceDetails,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -79,14 +81,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
       return {
-        skuCode: (
-          <EditableCell
-            rowId={item?.rowId}
-            field={'skuCode'}
-            value={item?.skuCode}
-            updateItem={updateItem}
-          />
-        ),
+        skuCode: item?.skuCode || '-',
         productName: (
           <div className="product">
             <span className="product-name primary-font-regular">
@@ -97,14 +92,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
           </div>
         ),
-        hsn: (
-          <EditableCell
-            rowId={item?.rowId}
-            field={'hsn'}
-            value={item?.hsn}
-            updateItem={updateItem}
-          />
-        ),
+        hsn: item?.hsn || '-',
         qty: (
           <EditableCell
             rowId={item?.rowId}
@@ -508,11 +496,23 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         open={openDistributorRemapDrawer}
         onClose={onCloseDistrbutorRemapDrawer}
         invoiceName={invoiceObj?.name || '-'}
+        invoiceId={invoiceId}
+        invoiceNumber={distributorDetails?.invoiceNumber}
+        invoiceDate={distributorDetails?.invoiceDate}
+        onSuccess={() => {
+          // Refetch invoice details after successful remap
+          refetchInvoiceDetails();
+        }}
       />
       <BuyerRemapDrawer
         open={openBuyerRemapDrawer}
         onClose={onCloseBuyerRemapDrawer}
         invoiceName={invoiceObj?.name || '-'}
+        invoiceId={invoiceId}
+        onSuccess={() => {
+          // Refetch invoice details after successful remap
+          refetchInvoiceDetails();
+        }}
       />
     </div>
   );

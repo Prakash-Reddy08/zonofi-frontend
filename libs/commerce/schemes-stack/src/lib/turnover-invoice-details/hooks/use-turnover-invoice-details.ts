@@ -7,6 +7,9 @@ import {
   getUserData,
   useLazyGetWorkspaceDocumentQuery,
   useUpdateTurnoverInvoiceStatusMutation,
+  dispatch,
+  updateSearchActive,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -115,6 +118,8 @@ export const useTurnoverInvoiceDetails = () => {
   };
 
   const onCloseDistrbutorRemapDrawer = () => {
+    dispatch(updateSearchActive(false));
+    dispatch(updateSearchKey(''));
     setOpenDistributorRemapDrawer(false);
   };
 
@@ -257,7 +262,7 @@ export const useTurnoverInvoiceDetails = () => {
       await updateTurnoverInvoiceStatus({
         invoiceId,
         sellerWorkspaceId: workspaceId,
-        status: 'approved',
+        status: 'APPROVED',
         remarks: 'Invoice verified and approved',
       }).unwrap();
 
@@ -289,7 +294,7 @@ export const useTurnoverInvoiceDetails = () => {
       await updateTurnoverInvoiceStatus({
         invoiceId,
         sellerWorkspaceId: workspaceId,
-        status: 'rejected',
+        status: 'REJECTED',
         remarks: rejectReason.trim(),
       }).unwrap();
 
@@ -416,7 +421,7 @@ export const useTurnoverInvoiceDetails = () => {
     const approvedRejectedBy = apiInvoice?.approved_rejected_by ?? undefined;
     const approvedRejectedDate = apiInvoice?.invoice_date ?? undefined;
 
-    if (apiInvoice?.status === 'Approved') {
+    if (apiInvoice?.status === 'APPROVED') {
       return {
         name,
         status,
@@ -427,7 +432,7 @@ export const useTurnoverInvoiceDetails = () => {
       };
     }
 
-    if (apiInvoice?.status === 'Rejected') {
+    if (apiInvoice?.status === 'REJECTED') {
       return {
         name,
         status,
@@ -452,6 +457,8 @@ export const useTurnoverInvoiceDetails = () => {
           address?: string;
           gstin?: string;
           name?: string;
+          email?: string;
+          phone_number?: string;
         }
       | null
       | undefined;
@@ -463,8 +470,8 @@ export const useTurnoverInvoiceDetails = () => {
         turnoverInvoiceDetails?.company_name ??
         '-',
       address: distributorData?.address ?? '-',
-      phone: '-', // not available in turnoverinvoice_details
-      emailId: '-', // not available in turnoverinvoice_details
+      phone: distributorData?.phone_number ?? '-',
+      emailId: distributorData?.email ?? '-',
       gstNumber: distributorData?.gstin ?? '-',
       invoiceNumber: apiInvoice?.invoice_number ?? '-',
       invoiceDate: apiInvoice?.invoice_date ?? '-',
@@ -478,6 +485,8 @@ export const useTurnoverInvoiceDetails = () => {
           address?: string;
           gstin?: string;
           name?: string;
+          phone_number?: string;
+          email?: string;
         }
       | null
       | undefined;
@@ -492,8 +501,8 @@ export const useTurnoverInvoiceDetails = () => {
         buyerDataFromDetails?.address ??
         apiDetail?.buyerdetails?.address ??
         '-',
-      phone: '-', // not available in turnoverinvoice_details
-      emailId: '-', // not available in turnoverinvoice_details
+      phone: buyerDataFromDetails?.phone_number ?? '-',
+      emailId: buyerDataFromDetails?.email ?? '-',
       gstNumber:
         buyerDataFromDetails?.gstin ?? apiDetail?.buyerdetails?.gstin ?? '-',
       invoiceDate: apiInvoice?.invoice_date ?? '-',
@@ -553,6 +562,7 @@ export const useTurnoverInvoiceDetails = () => {
     distributorDetails,
     invoicedItems,
     invoiceObj,
+    invoiceId,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -580,5 +590,6 @@ export const useTurnoverInvoiceDetails = () => {
     onCloseDistrbutorRemapDrawer,
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
+    refetchInvoiceDetails,
   };
 };

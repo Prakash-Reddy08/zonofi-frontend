@@ -35,13 +35,13 @@ import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/t
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
-    case 'Approved':
+    case 'APPROVED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--approved';
-    case 'Rejected':
+    case 'REJECTED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--rejected';
     case 'Pending (Duplicate)':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending-duplicate';
-    case 'Pending':
+    case 'PENDING':
     default:
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending';
   }

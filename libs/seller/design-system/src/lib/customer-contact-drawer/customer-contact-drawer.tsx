@@ -35,6 +35,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     options,
     searchText,
     setSearchText,
+    activecustomerContactDetails,
   } = useCustomerContactDrawer({ onClose, open, module });
   return (
     <Drawer
@@ -77,6 +78,14 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
           />
         </div>
         <div className="customer-contact-drawer-body">
+          {module === 'CustomerasContact' && (
+            <div className="customer-contact-drawer-body-details">
+              <div className="customer-contact-drawer-body-details-init"></div>
+              <span className="customer-contact-drawer-body-details-init-title primary-font-semibold">
+                Adding to {activecustomerContactDetails?.companyName}
+              </span>
+            </div>
+          )}
           <div className="customer-contact-drawer-body-details">
             <div className="customer-contact-drawer-body-details-init">
               <span className="customer-contact-drawer-body-details-init-title primary-font-semibold">
@@ -166,6 +175,11 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                       lineHeight: '20px',
                       fontFamily: 'Segoe-UI-VF',
                     }}
+                    disabled={
+                      (each?.label === 'Email ID' ||
+                        each?.label === 'Mobile Number') &&
+                      module === 'CustomerasContact'
+                    }
                     onBlur={(value) => {
                       handleChange(index, value);
                     }}
