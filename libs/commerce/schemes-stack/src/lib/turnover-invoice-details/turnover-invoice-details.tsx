@@ -134,7 +134,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : (
           item?.price
         ),
-        discount: isEditable ? (
+        discountPercentage: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
             field={'discount'}

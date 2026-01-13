@@ -28,8 +28,8 @@ export const turnoverInvoiceDetailsConfig: Record<
     name: 'QTY',
     isComponent: true,
   },
-  discount: {
-    name: 'Discount',
+  discountPercentage: {
+    name: 'Discount Percentage',
     isComponent: true,
   },
   totalAmount: {

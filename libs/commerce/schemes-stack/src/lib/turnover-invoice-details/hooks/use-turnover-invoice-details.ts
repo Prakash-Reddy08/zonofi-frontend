@@ -20,6 +20,7 @@ import {
 } from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { toMajorCurrency } from '@zonofi/common';
 
 type UiInvoiceObj = {
   name: string;
@@ -379,10 +380,10 @@ export const useTurnoverInvoiceDetails = () => {
         line?.turnover_scheme?.code ??
         (line?.scheme_id ? String(line.scheme_id) : '-') ??
         '-',
-      price: Number(line?.unit_price ?? 0),
+      price: toMajorCurrency(Number(line?.unit_price ?? 0)),
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
-      totalAmount: Number(line?.total_amount ?? 0),
+      totalAmount: toMajorCurrency(Number(line?.total_amount ?? 0)),
       parsingStatus: line?.status,
       remarks: line?.remark ?? '-',
     }));
@@ -536,14 +537,12 @@ export const useTurnoverInvoiceDetails = () => {
 
   const summary: UiSummary = useMemo(() => {
     const invoiceAmount = Number(apiInvoice?.invoice_amount ?? 0);
-    const productsAmount = apiLines.reduce(
-      (sum, line) => sum + Number(line?.total_amount ?? 0),
-      0
-    );
-    const contributedAmount = apiLines.reduce(
-      (sum, line) => sum + Number(line?.discount ?? 0),
-      0
-    );
+    const productsAmount = apiLines
+      .filter((line) => line.status === 'MAPPED')
+      .reduce((sum, line) => sum + Number(line?.total_amount ?? 0), 0);
+    const contributedAmount = apiLines
+      ?.filter((line) => line.status === 'MAPPED' && line.scheme_id)
+      .reduce((sum, line) => sum + Number(line?.discount ?? 0), 0);
 
     return {
       totalAmount: String(invoiceAmount),

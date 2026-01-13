@@ -1264,7 +1264,7 @@ export type TurnoverInvoiceDetailsColumnKey =
   | 'appliedScheme'
   | 'price'
   | 'qty'
-  | 'discount'
+  | 'discountPercentage'
   | 'totalAmount'
   | 'remarks'
   | 'parsingStatus';
