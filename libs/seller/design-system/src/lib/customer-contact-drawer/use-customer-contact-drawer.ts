@@ -196,25 +196,13 @@ export const useCustomerContactDrawer = ({
     // ✅ Update communication tags
     const updatedCommunicationTags = communicationTagList.map((tag) => ({
       ...tag,
-      status: activecustomerContactDetails?.communicationPreferences
+      status: activecustomerContactDetails.communicationPreferences
         ? activecustomerContactDetails.communicationPreferences.includes(
             tag.text
           )
-        : [],
+        : false,
     }));
-    console.log(
-      updatedCommunicationTags,
-      'return the updatedCommunicationTags'
-    );
-    if (updatedCommunicationTags)
-      setCommunicationTags((prev) =>
-        prev.map((tag) => ({
-          ...tag,
-          status: updatedCommunicationTags.some(
-            (updated) => updated.text === tag.text
-          ),
-        }))
-      );
+    setCommunicationTags((prev) => [...updatedCommunicationTags]);
   }, [open]);
 
   //Thread add contact (search for customers invite - useEffect)
