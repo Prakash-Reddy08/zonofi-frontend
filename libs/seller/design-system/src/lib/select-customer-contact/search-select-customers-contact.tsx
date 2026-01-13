@@ -301,6 +301,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                 isOpen: false,
                 status: 'new',
               });
+              onClose();
             }}
           />
         }

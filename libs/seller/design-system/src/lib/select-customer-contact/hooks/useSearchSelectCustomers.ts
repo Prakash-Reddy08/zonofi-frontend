@@ -100,6 +100,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
     pageNo,
     pageSize,
     drawerOpen,
+    searchKey,
     drawerOpen ? Object.keys(appliedFilters)?.length && appliedFilters : null,
   ]);
 
