@@ -133,14 +133,14 @@ export const useDistributorRemapDrawer = ({
   };
 
   useEffect(() => {
-    if (open) {
+    if (open && searchKey === '') {
       getAllLocationsReq({
         workspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
       });
     }
-  }, [open, pageNo, pageSize, workspaceId]);
+  }, [open, pageNo, pageSize, searchKey, workspaceId]);
 
   useEffect(() => {
     if (open) {
