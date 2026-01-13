@@ -6,7 +6,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import {
   CustomerContactDetailsProps,
   dispatch,
-  updateEditCustomersContact,
+  updateActiveCustomerContact,
 } from '@zonofi/seller-rtk-store';
 import { useGrowCustomerContacts } from './use-grow-customer-contacts';
 import { CustomerContactDrawer } from 'libs/seller/design-system/src/lib/customer-contact-drawer/customer-contact-drawer';
@@ -119,7 +119,7 @@ export const GrowCustomerContacts: React.FC<GrowCustomerContactsProps> = ({
                         icon: SHARED_SVGS.EditBlackIcon,
                         text: 'Edit',
                         onClick: async () => {
-                          await dispatch(updateEditCustomersContact(each));
+                          await dispatch(updateActiveCustomerContact(each));
                           setCustomerContactDrawer({
                             isOpen: true,
                             status: 'edit',

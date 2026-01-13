@@ -65,7 +65,7 @@ export const customerContactSlice = createSlice({
         action.payload,
       ];
     },
-    editCustomersContact(
+    editAllCustomerContacts(
       state,
       action: PayloadAction<CustomerContactDetailsProps>
     ) {
@@ -81,19 +81,7 @@ export const customerContactSlice = createSlice({
     ) {
       state.customerContactDetails = action.payload;
     },
-    clearActiveCustomerContact(state) {
-      state.activeCustomerContactDetails = {
-        id: '',
-        mobile: '',
-        email: '',
-        displayName: '',
-        profileName: '',
-        communicationPreferences: [],
-        isPlatForm: false,
-        customerId: '',
-      };
-    },
-    updateEditCustomersContact(
+    updateActiveCustomerContact(
       state,
       action: PayloadAction<CustomerContactDetailsProps>
     ) {
@@ -134,10 +122,9 @@ export const customerContactSlice = createSlice({
 ======================= */
 
 export const {
-  editCustomersContact,
+  editAllCustomerContacts,
   addCustomersContact,
-  updateEditCustomersContact,
-  clearActiveCustomerContact,
+  updateActiveCustomerContact,
   clearCustomerContacts,
   addAllCustomerContacts,
   removeCustomerContacts,

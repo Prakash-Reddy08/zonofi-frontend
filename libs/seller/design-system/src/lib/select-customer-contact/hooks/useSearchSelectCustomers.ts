@@ -73,7 +73,6 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
     isOpen: false,
     status: 'new',
   });
-
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
 
