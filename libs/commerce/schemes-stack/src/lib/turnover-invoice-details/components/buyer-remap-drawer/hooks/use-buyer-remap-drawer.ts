@@ -56,6 +56,7 @@ export const useBuyerRemapDrawer = ({
     address?: string;
     gstin?: string;
     email?: string;
+    phone?: string;
   }) => {
     if (!invoiceId || !workspaceId) {
       console.error('Missing required data for buyer remap');
@@ -69,6 +70,7 @@ export const useBuyerRemapDrawer = ({
         address: customer.address || '-',
         gstin: customer.gstin || '',
         email: customer.email || '',
+        phone_number: customer.phone || '',
       };
 
       // Build the mutation query to update both turnover_invoice and turnover_invoice_details
@@ -126,14 +128,14 @@ export const useBuyerRemapDrawer = ({
   };
 
   useEffect(() => {
-    if (open) {
+    if (open && searchKey === '') {
       getCustomersReq({
         workspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
       });
     }
-  }, [open, pageNo, pageSize, workspaceId]);
+  }, [open, pageNo, pageSize, searchKey, workspaceId]);
 
   useEffect(() => {
     if (open) {

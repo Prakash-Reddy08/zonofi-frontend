@@ -107,7 +107,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <EditableCell
             rowId={item?.rowId}
             field={'qty'}
-            value={item?.qty}
+            value={item?.hsn}
             updateItem={updateItem}
           />
         ) : (
@@ -144,16 +144,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         ) : (
           item?.discount
         ),
-        totalAmount: isEditable ? (
-          <EditableCell
-            rowId={item?.rowId}
-            field={'totalAmount'}
-            value={item?.totalAmount}
-            updateItem={updateItem}
-          />
-        ) : (
-          item?.totalAmount
-        ),
+        totalAmount: item?.totalAmount,
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
       };

@@ -145,6 +145,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
                                   address: customer.address,
                                   gstin: customer.gstin,
                                   email: customer?.email,
+                                  phone: customer?.phone,
                                 });
                                 onClose();
                               } catch (error) {
