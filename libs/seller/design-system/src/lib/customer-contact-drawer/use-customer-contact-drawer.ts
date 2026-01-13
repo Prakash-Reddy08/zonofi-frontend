@@ -415,7 +415,9 @@ export const useCustomerContactDrawer = ({
             sellerWorkspaceId: workspaceId,
           },
         });
+
         toast.success('Successfully Updated');
+        onClose();
       } catch {
         toast.error('Failed to add as contact');
       }

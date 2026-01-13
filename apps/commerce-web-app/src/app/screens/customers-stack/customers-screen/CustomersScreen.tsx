@@ -18,6 +18,7 @@ import {
   HeaderFeatures,
   IndividualProductCustomerDeletionFooter,
   MultiToast,
+  SearchSelectCustomersDrawer,
   Toast,
   triggerToastMessage,
 } from '@zonofi/seller-design-system';
@@ -72,6 +73,7 @@ import {
   DeleteStatusEnum,
   useLazyDataFlushQuery,
   clearCustomerContacts,
+  clearAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -177,6 +179,7 @@ const Customers: React.FC = () => {
   const [removeCustomers, setRemoveCustomers] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
+  const [customerContact, setCustomerContact] = useState(false);
   const [segmentDrawerType, setSegmentDrawerType] = useState<
     null | 'remove' | 'assign'
   >(null);
@@ -1528,6 +1531,7 @@ const Customers: React.FC = () => {
               setSelectedAction={setSelectedAction}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
+              setCustomerContact={setCustomerContact}
             />
           </div>
         )}
@@ -1676,6 +1680,21 @@ const Customers: React.FC = () => {
           onViewStatus={() => {
             navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
           }}
+        />
+      )}
+      {customerContact && (
+        <SearchSelectCustomersDrawer
+          drawerOpen={customerContact}
+          onClose={() => {
+            setCustomerContact(false);
+            dispatch(
+              clearAppliedFiltersByScreen({
+                screen: SiftScreenEnum.CUSTOEMER_CONTACT_SELECTION,
+              })
+            );
+            dispatch(clearAppliedFilter());
+          }}
+          setSuccessModal={() => {}}
         />
       )}
     </>
