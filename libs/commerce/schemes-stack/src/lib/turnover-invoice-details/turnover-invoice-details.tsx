@@ -68,6 +68,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     onCloseBuyerRemapDrawer,
     refetchInvoiceDetails,
     isEditable,
+    navigateBack,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -163,9 +164,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && handleBack()}
-            onClick={() => {
-              navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
-            }}
+            onClick={navigateBack}
           />
           <span className="invoice-name primary-font-semibold">
             {invoiceObj?.name ?? '-'}

@@ -138,9 +138,9 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               className="turnover-pending-invoices-invoice-link"
               onClick={() => {
                 navigate(
-                  PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                  `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
                     inv.id
-                  )
+                  )}?type=invoices`
                 );
               }}
             >
