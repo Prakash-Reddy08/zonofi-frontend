@@ -210,6 +210,8 @@ module.exports = (options, context) => {
         remotes: {
           commerce: 'commerce@http://localhost:4201/remoteEntry.js',
           comms: 'comms@http://localhost:4202/remoteEntry.js',
+          support: 'support@http://localhost:4203/remoteEntry.js',
+          super_admin: 'super_admin@http://localhost:4204/remoteEntry.js',
         },
         shared: {
           react: { singleton: true, eager: false, requiredVersion: false },
