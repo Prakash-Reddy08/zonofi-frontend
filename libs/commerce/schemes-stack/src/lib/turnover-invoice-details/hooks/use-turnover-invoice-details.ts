@@ -19,6 +19,7 @@ import {
   useUpdateTurnoverInvoiceMutation,
 } from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 type UiInvoiceObj = {
   name: string;
@@ -61,6 +62,8 @@ const toInvoiceStatusEnum = (status?: string | null): InvoiceStatusEnum => {
 };
 
 export const useTurnoverInvoiceDetails = () => {
+  const params = new URLSearchParams(window.location.search);
+  const type = params.get('type');
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
     useLazyGetTurnoverInvoicesDetailsQuery();
@@ -443,6 +446,11 @@ export const useTurnoverInvoiceDetails = () => {
     return apiInvoice?.status === 'PENDING';
   }, [apiInvoice]);
 
+  const navigateBack = () => {
+    const url = `${CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES}${type === 'invoices' ? '?type=' + type : ''}`;
+    navigate(url);
+  };
+
   const distributorDetails: UiPartyDetails = useMemo(() => {
     const distributorData = turnoverInvoiceDetails?.distributordetails as
       | {
@@ -584,5 +592,6 @@ export const useTurnoverInvoiceDetails = () => {
     onCloseBuyerRemapDrawer,
     refetchInvoiceDetails,
     isEditable,
+    navigateBack,
   };
 };
