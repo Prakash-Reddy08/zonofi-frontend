@@ -91,9 +91,9 @@ enum cursor_ordering {
 }
 
 """
-columns and relationships of "customer_contribution"
+columns and relationships of "customer_scheme_contribution"
 """
-type customer_contribution {
+type customer_scheme_contribution {
   company_name: String
   contribution: numeric!
   contribution_sku: Int!
@@ -102,47 +102,96 @@ type customer_contribution {
   customer_name: String
   id: uuid!
   scheme_id: uuid!
+
+  """An object relationship"""
+  turnover_scheme: turnover_scheme!
   workspaceId: String!
 }
 
 """
-aggregated selection of "customer_contribution"
+aggregated selection of "customer_scheme_contribution"
 """
-type customer_contribution_aggregate {
-  aggregate: customer_contribution_aggregate_fields
-  nodes: [customer_contribution!]!
+type customer_scheme_contribution_aggregate {
+  aggregate: customer_scheme_contribution_aggregate_fields
+  nodes: [customer_scheme_contribution!]!
+}
+
+input customer_scheme_contribution_aggregate_bool_exp {
+  count: customer_scheme_contribution_aggregate_bool_exp_count
+}
+
+input customer_scheme_contribution_aggregate_bool_exp_count {
+  arguments: [customer_scheme_contribution_select_column!]
+  distinct: Boolean
+  filter: customer_scheme_contribution_bool_exp
+  predicate: Int_comparison_exp!
 }
 
 """
-aggregate fields of "customer_contribution"
+aggregate fields of "customer_scheme_contribution"
 """
-type customer_contribution_aggregate_fields {
-  avg: customer_contribution_avg_fields
-  count(columns: [customer_contribution_select_column!], distinct: Boolean): Int!
-  max: customer_contribution_max_fields
-  min: customer_contribution_min_fields
-  stddev: customer_contribution_stddev_fields
-  stddev_pop: customer_contribution_stddev_pop_fields
-  stddev_samp: customer_contribution_stddev_samp_fields
-  sum: customer_contribution_sum_fields
-  var_pop: customer_contribution_var_pop_fields
-  var_samp: customer_contribution_var_samp_fields
-  variance: customer_contribution_variance_fields
+type customer_scheme_contribution_aggregate_fields {
+  avg: customer_scheme_contribution_avg_fields
+  count(columns: [customer_scheme_contribution_select_column!], distinct: Boolean): Int!
+  max: customer_scheme_contribution_max_fields
+  min: customer_scheme_contribution_min_fields
+  stddev: customer_scheme_contribution_stddev_fields
+  stddev_pop: customer_scheme_contribution_stddev_pop_fields
+  stddev_samp: customer_scheme_contribution_stddev_samp_fields
+  sum: customer_scheme_contribution_sum_fields
+  var_pop: customer_scheme_contribution_var_pop_fields
+  var_samp: customer_scheme_contribution_var_samp_fields
+  variance: customer_scheme_contribution_variance_fields
+}
+
+"""
+order by aggregate values of table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_aggregate_order_by {
+  avg: customer_scheme_contribution_avg_order_by
+  count: order_by
+  max: customer_scheme_contribution_max_order_by
+  min: customer_scheme_contribution_min_order_by
+  stddev: customer_scheme_contribution_stddev_order_by
+  stddev_pop: customer_scheme_contribution_stddev_pop_order_by
+  stddev_samp: customer_scheme_contribution_stddev_samp_order_by
+  sum: customer_scheme_contribution_sum_order_by
+  var_pop: customer_scheme_contribution_var_pop_order_by
+  var_samp: customer_scheme_contribution_var_samp_order_by
+  variance: customer_scheme_contribution_variance_order_by
+}
+
+"""
+input type for inserting array relation for remote table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_arr_rel_insert_input {
+  data: [customer_scheme_contribution_insert_input!]!
+
+  """upsert condition"""
+  on_conflict: customer_scheme_contribution_on_conflict
 }
 
 """aggregate avg on columns"""
-type customer_contribution_avg_fields {
+type customer_scheme_contribution_avg_fields {
   contribution: Float
   contribution_sku: Float
 }
 
 """
-Boolean expression to filter rows from the table "customer_contribution". All fields are combined with a logical 'AND'.
+order by avg() on columns of table "customer_scheme_contribution"
 """
-input customer_contribution_bool_exp {
-  _and: [customer_contribution_bool_exp!]
-  _not: customer_contribution_bool_exp
-  _or: [customer_contribution_bool_exp!]
+input customer_scheme_contribution_avg_order_by {
+  contribution: order_by
+  contribution_sku: order_by
+}
+
+"""
+Boolean expression to filter rows from the table "customer_scheme_contribution". All fields are combined with a logical 'AND'.
+"""
+input customer_scheme_contribution_bool_exp {
+  _and: [customer_scheme_contribution_bool_exp!]
+  _not: customer_scheme_contribution_bool_exp
+  _or: [customer_scheme_contribution_bool_exp!]
   company_name: String_comparison_exp
   contribution: numeric_comparison_exp
   contribution_sku: Int_comparison_exp
@@ -151,13 +200,14 @@ input customer_contribution_bool_exp {
   customer_name: String_comparison_exp
   id: uuid_comparison_exp
   scheme_id: uuid_comparison_exp
+  turnover_scheme: turnover_scheme_bool_exp
   workspaceId: String_comparison_exp
 }
 
 """
-unique or primary key constraints on table "customer_contribution"
+unique or primary key constraints on table "customer_scheme_contribution"
 """
-enum customer_contribution_constraint {
+enum customer_scheme_contribution_constraint {
   """
   unique or primary key constraint on columns "id"
   """
@@ -170,17 +220,17 @@ enum customer_contribution_constraint {
 }
 
 """
-input type for incrementing numeric columns in table "customer_contribution"
+input type for incrementing numeric columns in table "customer_scheme_contribution"
 """
-input customer_contribution_inc_input {
+input customer_scheme_contribution_inc_input {
   contribution: numeric
   contribution_sku: Int
 }
 
 """
-input type for inserting data into table "customer_contribution"
+input type for inserting data into table "customer_scheme_contribution"
 """
-input customer_contribution_insert_input {
+input customer_scheme_contribution_insert_input {
   company_name: String
   contribution: numeric
   contribution_sku: Int
@@ -189,24 +239,12 @@ input customer_contribution_insert_input {
   customer_name: String
   id: uuid
   scheme_id: uuid
+  turnover_scheme: turnover_scheme_obj_rel_insert_input
   workspaceId: String
 }
 
 """aggregate max on columns"""
-type customer_contribution_max_fields {
-  company_name: String
-  contribution: numeric
-  contribution_sku: Int
-  created_at: timestamp
-  customer_id: String
-  customer_name: String
-  id: uuid
-  scheme_id: uuid
-  workspaceId: String
-}
-
-"""aggregate min on columns"""
-type customer_contribution_min_fields {
+type customer_scheme_contribution_max_fields {
   company_name: String
   contribution: numeric
   contribution_sku: Int
@@ -219,27 +257,9 @@ type customer_contribution_min_fields {
 }
 
 """
-response of any mutation on the table "customer_contribution"
+order by max() on columns of table "customer_scheme_contribution"
 """
-type customer_contribution_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [customer_contribution!]!
-}
-
-"""
-on_conflict condition type for table "customer_contribution"
-"""
-input customer_contribution_on_conflict {
-  constraint: customer_contribution_constraint!
-  update_columns: [customer_contribution_update_column!]! = []
-  where: customer_contribution_bool_exp
-}
-
-"""Ordering options when selecting data from "customer_contribution"."""
-input customer_contribution_order_by {
+input customer_scheme_contribution_max_order_by {
   company_name: order_by
   contribution: order_by
   contribution_sku: order_by
@@ -251,15 +271,79 @@ input customer_contribution_order_by {
   workspaceId: order_by
 }
 
-"""primary key columns input for table: customer_contribution"""
-input customer_contribution_pk_columns_input {
+"""aggregate min on columns"""
+type customer_scheme_contribution_min_fields {
+  company_name: String
+  contribution: numeric
+  contribution_sku: Int
+  created_at: timestamp
+  customer_id: String
+  customer_name: String
+  id: uuid
+  scheme_id: uuid
+  workspaceId: String
+}
+
+"""
+order by min() on columns of table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_min_order_by {
+  company_name: order_by
+  contribution: order_by
+  contribution_sku: order_by
+  created_at: order_by
+  customer_id: order_by
+  customer_name: order_by
+  id: order_by
+  scheme_id: order_by
+  workspaceId: order_by
+}
+
+"""
+response of any mutation on the table "customer_scheme_contribution"
+"""
+type customer_scheme_contribution_mutation_response {
+  """number of rows affected by the mutation"""
+  affected_rows: Int!
+
+  """data from the rows affected by the mutation"""
+  returning: [customer_scheme_contribution!]!
+}
+
+"""
+on_conflict condition type for table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_on_conflict {
+  constraint: customer_scheme_contribution_constraint!
+  update_columns: [customer_scheme_contribution_update_column!]! = []
+  where: customer_scheme_contribution_bool_exp
+}
+
+"""
+Ordering options when selecting data from "customer_scheme_contribution".
+"""
+input customer_scheme_contribution_order_by {
+  company_name: order_by
+  contribution: order_by
+  contribution_sku: order_by
+  created_at: order_by
+  customer_id: order_by
+  customer_name: order_by
+  id: order_by
+  scheme_id: order_by
+  turnover_scheme: turnover_scheme_order_by
+  workspaceId: order_by
+}
+
+"""primary key columns input for table: customer_scheme_contribution"""
+input customer_scheme_contribution_pk_columns_input {
   id: uuid!
 }
 
 """
-select columns of table "customer_contribution"
+select columns of table "customer_scheme_contribution"
 """
-enum customer_contribution_select_column {
+enum customer_scheme_contribution_select_column {
   """column name"""
   company_name
 
@@ -289,9 +373,9 @@ enum customer_contribution_select_column {
 }
 
 """
-input type for updating data in table "customer_contribution"
+input type for updating data in table "customer_scheme_contribution"
 """
-input customer_contribution_set_input {
+input customer_scheme_contribution_set_input {
   company_name: String
   contribution: numeric
   contribution_sku: Int
@@ -304,36 +388,60 @@ input customer_contribution_set_input {
 }
 
 """aggregate stddev on columns"""
-type customer_contribution_stddev_fields {
+type customer_scheme_contribution_stddev_fields {
   contribution: Float
   contribution_sku: Float
+}
+
+"""
+order by stddev() on columns of table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_stddev_order_by {
+  contribution: order_by
+  contribution_sku: order_by
 }
 
 """aggregate stddev_pop on columns"""
-type customer_contribution_stddev_pop_fields {
+type customer_scheme_contribution_stddev_pop_fields {
   contribution: Float
   contribution_sku: Float
+}
+
+"""
+order by stddev_pop() on columns of table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_stddev_pop_order_by {
+  contribution: order_by
+  contribution_sku: order_by
 }
 
 """aggregate stddev_samp on columns"""
-type customer_contribution_stddev_samp_fields {
+type customer_scheme_contribution_stddev_samp_fields {
   contribution: Float
   contribution_sku: Float
 }
 
 """
-Streaming cursor of the table "customer_contribution"
+order by stddev_samp() on columns of table "customer_scheme_contribution"
 """
-input customer_contribution_stream_cursor_input {
+input customer_scheme_contribution_stddev_samp_order_by {
+  contribution: order_by
+  contribution_sku: order_by
+}
+
+"""
+Streaming cursor of the table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_stream_cursor_input {
   """Stream column input with initial value"""
-  initial_value: customer_contribution_stream_cursor_value_input!
+  initial_value: customer_scheme_contribution_stream_cursor_value_input!
 
   """cursor ordering"""
   ordering: cursor_ordering
 }
 
 """Initial value of the column from where the streaming should start"""
-input customer_contribution_stream_cursor_value_input {
+input customer_scheme_contribution_stream_cursor_value_input {
   company_name: String
   contribution: numeric
   contribution_sku: Int
@@ -346,15 +454,23 @@ input customer_contribution_stream_cursor_value_input {
 }
 
 """aggregate sum on columns"""
-type customer_contribution_sum_fields {
+type customer_scheme_contribution_sum_fields {
   contribution: numeric
   contribution_sku: Int
 }
 
 """
-update columns of table "customer_contribution"
+order by sum() on columns of table "customer_scheme_contribution"
 """
-enum customer_contribution_update_column {
+input customer_scheme_contribution_sum_order_by {
+  contribution: order_by
+  contribution_sku: order_by
+}
+
+"""
+update columns of table "customer_scheme_contribution"
+"""
+enum customer_scheme_contribution_update_column {
   """column name"""
   company_name
 
@@ -383,33 +499,57 @@ enum customer_contribution_update_column {
   workspaceId
 }
 
-input customer_contribution_updates {
+input customer_scheme_contribution_updates {
   """increments the numeric columns with given value of the filtered values"""
-  _inc: customer_contribution_inc_input
+  _inc: customer_scheme_contribution_inc_input
 
   """sets the columns of the filtered rows to the given values"""
-  _set: customer_contribution_set_input
+  _set: customer_scheme_contribution_set_input
 
   """filter the rows which have to be updated"""
-  where: customer_contribution_bool_exp!
+  where: customer_scheme_contribution_bool_exp!
 }
 
 """aggregate var_pop on columns"""
-type customer_contribution_var_pop_fields {
+type customer_scheme_contribution_var_pop_fields {
   contribution: Float
   contribution_sku: Float
+}
+
+"""
+order by var_pop() on columns of table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_var_pop_order_by {
+  contribution: order_by
+  contribution_sku: order_by
 }
 
 """aggregate var_samp on columns"""
-type customer_contribution_var_samp_fields {
+type customer_scheme_contribution_var_samp_fields {
   contribution: Float
   contribution_sku: Float
 }
 
+"""
+order by var_samp() on columns of table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_var_samp_order_by {
+  contribution: order_by
+  contribution_sku: order_by
+}
+
 """aggregate variance on columns"""
-type customer_contribution_variance_fields {
+type customer_scheme_contribution_variance_fields {
   contribution: Float
   contribution_sku: Float
+}
+
+"""
+order by variance() on columns of table "customer_scheme_contribution"
+"""
+input customer_scheme_contribution_variance_order_by {
+  contribution: order_by
+  contribution_sku: order_by
 }
 
 scalar date
@@ -486,17 +626,17 @@ input jsonb_comparison_exp {
 """mutation root"""
 type mutation_root {
   """
-  delete data from the table: "customer_contribution"
+  delete data from the table: "customer_scheme_contribution"
   """
-  delete_customer_contribution(
+  delete_customer_scheme_contribution(
     """filter the rows which have to be deleted"""
-    where: customer_contribution_bool_exp!
-  ): customer_contribution_mutation_response
+    where: customer_scheme_contribution_bool_exp!
+  ): customer_scheme_contribution_mutation_response
 
   """
-  delete single row from the table: "customer_contribution"
+  delete single row from the table: "customer_scheme_contribution"
   """
-  delete_customer_contribution_by_pk(id: uuid!): customer_contribution
+  delete_customer_scheme_contribution_by_pk(id: uuid!): customer_scheme_contribution
 
   """
   delete data from the table: "turnover_customer"
@@ -590,26 +730,26 @@ type mutation_root {
   delete_turnoverinvoice_line_by_pk(id: uuid!): turnoverinvoice_line
 
   """
-  insert data into the table: "customer_contribution"
+  insert data into the table: "customer_scheme_contribution"
   """
-  insert_customer_contribution(
+  insert_customer_scheme_contribution(
     """the rows to be inserted"""
-    objects: [customer_contribution_insert_input!]!
+    objects: [customer_scheme_contribution_insert_input!]!
 
     """upsert condition"""
-    on_conflict: customer_contribution_on_conflict
-  ): customer_contribution_mutation_response
+    on_conflict: customer_scheme_contribution_on_conflict
+  ): customer_scheme_contribution_mutation_response
 
   """
-  insert a single row into the table: "customer_contribution"
+  insert a single row into the table: "customer_scheme_contribution"
   """
-  insert_customer_contribution_one(
+  insert_customer_scheme_contribution_one(
     """the row to be inserted"""
-    object: customer_contribution_insert_input!
+    object: customer_scheme_contribution_insert_input!
 
     """upsert condition"""
-    on_conflict: customer_contribution_on_conflict
-  ): customer_contribution
+    on_conflict: customer_scheme_contribution_on_conflict
+  ): customer_scheme_contribution
 
   """
   insert data into the table: "turnover_customer"
@@ -766,38 +906,38 @@ type mutation_root {
   ): turnoverinvoice
 
   """
-  update data of the table: "customer_contribution"
+  update data of the table: "customer_scheme_contribution"
   """
-  update_customer_contribution(
+  update_customer_scheme_contribution(
     """increments the numeric columns with given value of the filtered values"""
-    _inc: customer_contribution_inc_input
+    _inc: customer_scheme_contribution_inc_input
 
     """sets the columns of the filtered rows to the given values"""
-    _set: customer_contribution_set_input
+    _set: customer_scheme_contribution_set_input
 
     """filter the rows which have to be updated"""
-    where: customer_contribution_bool_exp!
-  ): customer_contribution_mutation_response
+    where: customer_scheme_contribution_bool_exp!
+  ): customer_scheme_contribution_mutation_response
 
   """
-  update single row of the table: "customer_contribution"
+  update single row of the table: "customer_scheme_contribution"
   """
-  update_customer_contribution_by_pk(
+  update_customer_scheme_contribution_by_pk(
     """increments the numeric columns with given value of the filtered values"""
-    _inc: customer_contribution_inc_input
+    _inc: customer_scheme_contribution_inc_input
 
     """sets the columns of the filtered rows to the given values"""
-    _set: customer_contribution_set_input
-    pk_columns: customer_contribution_pk_columns_input!
-  ): customer_contribution
+    _set: customer_scheme_contribution_set_input
+    pk_columns: customer_scheme_contribution_pk_columns_input!
+  ): customer_scheme_contribution
 
   """
-  update multiples rows of table: "customer_contribution"
+  update multiples rows of table: "customer_scheme_contribution"
   """
-  update_customer_contribution_many(
+  update_customer_scheme_contribution_many(
     """updates to execute, in order"""
-    updates: [customer_contribution_updates!]!
-  ): [customer_contribution_mutation_response]
+    updates: [customer_scheme_contribution_updates!]!
+  ): [customer_scheme_contribution_mutation_response]
 
   """
   update data of the table: "turnover_customer"
@@ -1108,11 +1248,11 @@ enum order_by {
 
 type query_root {
   """
-  fetch data from the table: "customer_contribution"
+  fetch data from the table: "customer_scheme_contribution"
   """
-  customer_contribution(
+  customer_scheme_contribution(
     """distinct select on columns"""
-    distinct_on: [customer_contribution_select_column!]
+    distinct_on: [customer_scheme_contribution_select_column!]
 
     """limit the number of rows returned"""
     limit: Int
@@ -1121,18 +1261,18 @@ type query_root {
     offset: Int
 
     """sort the rows by one or more columns"""
-    order_by: [customer_contribution_order_by!]
+    order_by: [customer_scheme_contribution_order_by!]
 
     """filter the rows returned"""
-    where: customer_contribution_bool_exp
-  ): [customer_contribution!]!
+    where: customer_scheme_contribution_bool_exp
+  ): [customer_scheme_contribution!]!
 
   """
-  fetch aggregated fields from the table: "customer_contribution"
+  fetch aggregated fields from the table: "customer_scheme_contribution"
   """
-  customer_contribution_aggregate(
+  customer_scheme_contribution_aggregate(
     """distinct select on columns"""
-    distinct_on: [customer_contribution_select_column!]
+    distinct_on: [customer_scheme_contribution_select_column!]
 
     """limit the number of rows returned"""
     limit: Int
@@ -1141,16 +1281,16 @@ type query_root {
     offset: Int
 
     """sort the rows by one or more columns"""
-    order_by: [customer_contribution_order_by!]
+    order_by: [customer_scheme_contribution_order_by!]
 
     """filter the rows returned"""
-    where: customer_contribution_bool_exp
-  ): customer_contribution_aggregate!
+    where: customer_scheme_contribution_bool_exp
+  ): customer_scheme_contribution_aggregate!
 
   """
-  fetch data from the table: "customer_contribution" using primary key columns
+  fetch data from the table: "customer_scheme_contribution" using primary key columns
   """
-  customer_contribution_by_pk(id: uuid!): customer_contribution
+  customer_scheme_contribution_by_pk(id: uuid!): customer_scheme_contribution
 
   """
   fetch data from the table: "turnover_customer"
@@ -1462,11 +1602,11 @@ type query_root {
 
 type subscription_root {
   """
-  fetch data from the table: "customer_contribution"
+  fetch data from the table: "customer_scheme_contribution"
   """
-  customer_contribution(
+  customer_scheme_contribution(
     """distinct select on columns"""
-    distinct_on: [customer_contribution_select_column!]
+    distinct_on: [customer_scheme_contribution_select_column!]
 
     """limit the number of rows returned"""
     limit: Int
@@ -1475,18 +1615,18 @@ type subscription_root {
     offset: Int
 
     """sort the rows by one or more columns"""
-    order_by: [customer_contribution_order_by!]
+    order_by: [customer_scheme_contribution_order_by!]
 
     """filter the rows returned"""
-    where: customer_contribution_bool_exp
-  ): [customer_contribution!]!
+    where: customer_scheme_contribution_bool_exp
+  ): [customer_scheme_contribution!]!
 
   """
-  fetch aggregated fields from the table: "customer_contribution"
+  fetch aggregated fields from the table: "customer_scheme_contribution"
   """
-  customer_contribution_aggregate(
+  customer_scheme_contribution_aggregate(
     """distinct select on columns"""
-    distinct_on: [customer_contribution_select_column!]
+    distinct_on: [customer_scheme_contribution_select_column!]
 
     """limit the number of rows returned"""
     limit: Int
@@ -1495,30 +1635,30 @@ type subscription_root {
     offset: Int
 
     """sort the rows by one or more columns"""
-    order_by: [customer_contribution_order_by!]
+    order_by: [customer_scheme_contribution_order_by!]
 
     """filter the rows returned"""
-    where: customer_contribution_bool_exp
-  ): customer_contribution_aggregate!
+    where: customer_scheme_contribution_bool_exp
+  ): customer_scheme_contribution_aggregate!
 
   """
-  fetch data from the table: "customer_contribution" using primary key columns
+  fetch data from the table: "customer_scheme_contribution" using primary key columns
   """
-  customer_contribution_by_pk(id: uuid!): customer_contribution
+  customer_scheme_contribution_by_pk(id: uuid!): customer_scheme_contribution
 
   """
-  fetch data from the table in a streaming manner: "customer_contribution"
+  fetch data from the table in a streaming manner: "customer_scheme_contribution"
   """
-  customer_contribution_stream(
+  customer_scheme_contribution_stream(
     """maximum number of rows returned in a single batch"""
     batch_size: Int!
 
     """cursor to stream the results returned by the query"""
-    cursor: [customer_contribution_stream_cursor_input]!
+    cursor: [customer_scheme_contribution_stream_cursor_input]!
 
     """filter the rows returned"""
-    where: customer_contribution_bool_exp
-  ): [customer_contribution!]!
+    where: customer_scheme_contribution_bool_exp
+  ): [customer_scheme_contribution!]!
 
   """
   fetch data from the table: "turnover_customer"
@@ -2485,6 +2625,42 @@ columns and relationships of "turnover_scheme"
 type turnover_scheme {
   code: String!
   created_at: timestamp
+
+  """An array relationship"""
+  customer_scheme_contributions(
+    """distinct select on columns"""
+    distinct_on: [customer_scheme_contribution_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [customer_scheme_contribution_order_by!]
+
+    """filter the rows returned"""
+    where: customer_scheme_contribution_bool_exp
+  ): [customer_scheme_contribution!]!
+
+  """An aggregate relationship"""
+  customer_scheme_contributions_aggregate(
+    """distinct select on columns"""
+    distinct_on: [customer_scheme_contribution_select_column!]
+
+    """limit the number of rows returned"""
+    limit: Int
+
+    """skip the first n rows. Use only with order_by"""
+    offset: Int
+
+    """sort the rows by one or more columns"""
+    order_by: [customer_scheme_contribution_order_by!]
+
+    """filter the rows returned"""
+    where: customer_scheme_contribution_bool_exp
+  ): customer_scheme_contribution_aggregate!
   description: String
   end_date: date
   fileName: String
@@ -2616,6 +2792,8 @@ input turnover_scheme_bool_exp {
   _or: [turnover_scheme_bool_exp!]
   code: String_comparison_exp
   created_at: timestamp_comparison_exp
+  customer_scheme_contributions: customer_scheme_contribution_bool_exp
+  customer_scheme_contributions_aggregate: customer_scheme_contribution_aggregate_bool_exp
   description: String_comparison_exp
   end_date: date_comparison_exp
   fileName: String_comparison_exp
@@ -2681,6 +2859,7 @@ input type for inserting data into table "turnover_scheme"
 input turnover_scheme_insert_input {
   code: String
   created_at: timestamp
+  customer_scheme_contributions: customer_scheme_contribution_arr_rel_insert_input
   description: String
   end_date: date
   fileName: String
@@ -2759,6 +2938,7 @@ input turnover_scheme_on_conflict {
 input turnover_scheme_order_by {
   code: order_by
   created_at: order_by
+  customer_scheme_contributions_aggregate: customer_scheme_contribution_aggregate_order_by
   description: order_by
   end_date: order_by
   fileName: order_by
@@ -3335,7 +3515,7 @@ columns and relationships of "turnoverinvoice"
 type turnoverinvoice {
   approved_rejected_by: String
   buyername: String
-  cess: String
+  cess: Int
   cfa_id: String
   cgst: numeric
   created_at: timestamp
@@ -3351,7 +3531,12 @@ type turnoverinvoice {
   invoice_date: date
   invoice_file: String
   invoice_number: String
-  reason: String
+  issues(
+    """JSON select path"""
+    path: String
+  ): json
+  lastUpdatedBy: String
+  remark: String
   roundOff: numeric
   secondary_discount: numeric
   sellername: String
@@ -3430,6 +3615,7 @@ type turnoverinvoice_aggregate_fields {
 
 """aggregate avg on columns"""
 type turnoverinvoice_avg_fields {
+  cess: Float
   cgst: Float
   cumulative_discount: Float
   discount: Float
@@ -3453,7 +3639,7 @@ input turnoverinvoice_bool_exp {
   _or: [turnoverinvoice_bool_exp!]
   approved_rejected_by: String_comparison_exp
   buyername: String_comparison_exp
-  cess: String_comparison_exp
+  cess: Int_comparison_exp
   cfa_id: String_comparison_exp
   cgst: numeric_comparison_exp
   created_at: timestamp_comparison_exp
@@ -3469,7 +3655,9 @@ input turnoverinvoice_bool_exp {
   invoice_date: date_comparison_exp
   invoice_file: String_comparison_exp
   invoice_number: String_comparison_exp
-  reason: String_comparison_exp
+  issues: json_comparison_exp
+  lastUpdatedBy: String_comparison_exp
+  remark: String_comparison_exp
   roundOff: numeric_comparison_exp
   secondary_discount: numeric_comparison_exp
   sellername: String_comparison_exp
@@ -3858,6 +4046,7 @@ input turnoverinvoice_details_updates {
 input type for incrementing numeric columns in table "turnoverinvoice"
 """
 input turnoverinvoice_inc_input {
+  cess: Int
   cgst: numeric
   cumulative_discount: numeric
   discount: numeric
@@ -3878,7 +4067,7 @@ input type for inserting data into table "turnoverinvoice"
 input turnoverinvoice_insert_input {
   approved_rejected_by: String
   buyername: String
-  cess: String
+  cess: Int
   cfa_id: String
   cgst: numeric
   created_at: timestamp
@@ -3894,7 +4083,9 @@ input turnoverinvoice_insert_input {
   invoice_date: date
   invoice_file: String
   invoice_number: String
-  reason: String
+  issues: json
+  lastUpdatedBy: String
+  remark: String
   roundOff: numeric
   secondary_discount: numeric
   sellername: String
@@ -3924,14 +4115,19 @@ type turnoverinvoice_line {
   id: uuid!
   igst: numeric
   invoice_id: uuid!
+  issues(
+    """JSON select path"""
+    path: String
+  ): json
+  lastUpdatedBy: String
   product_name: String!
   product_variant_id: String
   quantity: Int!
-  reason: String
+  remark: String
   scheme_id: uuid
   secondary_discount: numeric
   sgst: numeric
-  sku_code: String!
+  sku_code: String
   status: String
   total_amount: numeric!
   total_amount_with_tax: numeric
@@ -4066,10 +4262,12 @@ input turnoverinvoice_line_bool_exp {
   id: uuid_comparison_exp
   igst: numeric_comparison_exp
   invoice_id: uuid_comparison_exp
+  issues: json_comparison_exp
+  lastUpdatedBy: String_comparison_exp
   product_name: String_comparison_exp
   product_variant_id: String_comparison_exp
   quantity: Int_comparison_exp
-  reason: String_comparison_exp
+  remark: String_comparison_exp
   scheme_id: uuid_comparison_exp
   secondary_discount: numeric_comparison_exp
   sgst: numeric_comparison_exp
@@ -4130,10 +4328,12 @@ input turnoverinvoice_line_insert_input {
   id: uuid
   igst: numeric
   invoice_id: uuid
+  issues: json
+  lastUpdatedBy: String
   product_name: String
   product_variant_id: String
   quantity: Int
-  reason: String
+  remark: String
   scheme_id: uuid
   secondary_discount: numeric
   sgst: numeric
@@ -4162,10 +4362,11 @@ type turnoverinvoice_line_max_fields {
   id: uuid
   igst: numeric
   invoice_id: uuid
+  lastUpdatedBy: String
   product_name: String
   product_variant_id: String
   quantity: Int
-  reason: String
+  remark: String
   scheme_id: uuid
   secondary_discount: numeric
   sgst: numeric
@@ -4194,10 +4395,11 @@ input turnoverinvoice_line_max_order_by {
   id: order_by
   igst: order_by
   invoice_id: order_by
+  lastUpdatedBy: order_by
   product_name: order_by
   product_variant_id: order_by
   quantity: order_by
-  reason: order_by
+  remark: order_by
   scheme_id: order_by
   secondary_discount: order_by
   sgst: order_by
@@ -4224,10 +4426,11 @@ type turnoverinvoice_line_min_fields {
   id: uuid
   igst: numeric
   invoice_id: uuid
+  lastUpdatedBy: String
   product_name: String
   product_variant_id: String
   quantity: Int
-  reason: String
+  remark: String
   scheme_id: uuid
   secondary_discount: numeric
   sgst: numeric
@@ -4256,10 +4459,11 @@ input turnoverinvoice_line_min_order_by {
   id: order_by
   igst: order_by
   invoice_id: order_by
+  lastUpdatedBy: order_by
   product_name: order_by
   product_variant_id: order_by
   quantity: order_by
-  reason: order_by
+  remark: order_by
   scheme_id: order_by
   secondary_discount: order_by
   sgst: order_by
@@ -4306,10 +4510,12 @@ input turnoverinvoice_line_order_by {
   id: order_by
   igst: order_by
   invoice_id: order_by
+  issues: order_by
+  lastUpdatedBy: order_by
   product_name: order_by
   product_variant_id: order_by
   quantity: order_by
-  reason: order_by
+  remark: order_by
   scheme_id: order_by
   secondary_discount: order_by
   sgst: order_by
@@ -4368,6 +4574,12 @@ enum turnoverinvoice_line_select_column {
   invoice_id
 
   """column name"""
+  issues
+
+  """column name"""
+  lastUpdatedBy
+
+  """column name"""
   product_name
 
   """column name"""
@@ -4377,7 +4589,7 @@ enum turnoverinvoice_line_select_column {
   quantity
 
   """column name"""
-  reason
+  remark
 
   """column name"""
   scheme_id
@@ -4428,10 +4640,12 @@ input turnoverinvoice_line_set_input {
   id: uuid
   igst: numeric
   invoice_id: uuid
+  issues: json
+  lastUpdatedBy: String
   product_name: String
   product_variant_id: String
   quantity: Int
-  reason: String
+  remark: String
   scheme_id: uuid
   secondary_discount: numeric
   sgst: numeric
@@ -4583,10 +4797,12 @@ input turnoverinvoice_line_stream_cursor_value_input {
   id: uuid
   igst: numeric
   invoice_id: uuid
+  issues: json
+  lastUpdatedBy: String
   product_name: String
   product_variant_id: String
   quantity: Int
-  reason: String
+  remark: String
   scheme_id: uuid
   secondary_discount: numeric
   sgst: numeric
@@ -4676,6 +4892,12 @@ enum turnoverinvoice_line_update_column {
   invoice_id
 
   """column name"""
+  issues
+
+  """column name"""
+  lastUpdatedBy
+
+  """column name"""
   product_name
 
   """column name"""
@@ -4685,7 +4907,7 @@ enum turnoverinvoice_line_update_column {
   quantity
 
   """column name"""
-  reason
+  remark
 
   """column name"""
   scheme_id
@@ -4850,7 +5072,7 @@ input turnoverinvoice_line_variance_order_by {
 type turnoverinvoice_max_fields {
   approved_rejected_by: String
   buyername: String
-  cess: String
+  cess: Int
   cfa_id: String
   cgst: numeric
   created_at: timestamp
@@ -4866,7 +5088,8 @@ type turnoverinvoice_max_fields {
   invoice_date: date
   invoice_file: String
   invoice_number: String
-  reason: String
+  lastUpdatedBy: String
+  remark: String
   roundOff: numeric
   secondary_discount: numeric
   sellername: String
@@ -4882,7 +5105,7 @@ type turnoverinvoice_max_fields {
 type turnoverinvoice_min_fields {
   approved_rejected_by: String
   buyername: String
-  cess: String
+  cess: Int
   cfa_id: String
   cgst: numeric
   created_at: timestamp
@@ -4898,7 +5121,8 @@ type turnoverinvoice_min_fields {
   invoice_date: date
   invoice_file: String
   invoice_number: String
-  reason: String
+  lastUpdatedBy: String
+  remark: String
   roundOff: numeric
   secondary_discount: numeric
   sellername: String
@@ -4960,7 +5184,9 @@ input turnoverinvoice_order_by {
   invoice_date: order_by
   invoice_file: order_by
   invoice_number: order_by
-  reason: order_by
+  issues: order_by
+  lastUpdatedBy: order_by
+  remark: order_by
   roundOff: order_by
   secondary_discount: order_by
   sellername: order_by
@@ -5039,7 +5265,13 @@ enum turnoverinvoice_select_column {
   invoice_number
 
   """column name"""
-  reason
+  issues
+
+  """column name"""
+  lastUpdatedBy
+
+  """column name"""
+  remark
 
   """column name"""
   roundOff
@@ -5078,7 +5310,7 @@ input type for updating data in table "turnoverinvoice"
 input turnoverinvoice_set_input {
   approved_rejected_by: String
   buyername: String
-  cess: String
+  cess: Int
   cfa_id: String
   cgst: numeric
   created_at: timestamp
@@ -5094,7 +5326,9 @@ input turnoverinvoice_set_input {
   invoice_date: date
   invoice_file: String
   invoice_number: String
-  reason: String
+  issues: json
+  lastUpdatedBy: String
+  remark: String
   roundOff: numeric
   secondary_discount: numeric
   sellername: String
@@ -5109,6 +5343,7 @@ input turnoverinvoice_set_input {
 
 """aggregate stddev on columns"""
 type turnoverinvoice_stddev_fields {
+  cess: Float
   cgst: Float
   cumulative_discount: Float
   discount: Float
@@ -5125,6 +5360,7 @@ type turnoverinvoice_stddev_fields {
 
 """aggregate stddev_pop on columns"""
 type turnoverinvoice_stddev_pop_fields {
+  cess: Float
   cgst: Float
   cumulative_discount: Float
   discount: Float
@@ -5141,6 +5377,7 @@ type turnoverinvoice_stddev_pop_fields {
 
 """aggregate stddev_samp on columns"""
 type turnoverinvoice_stddev_samp_fields {
+  cess: Float
   cgst: Float
   cumulative_discount: Float
   discount: Float
@@ -5170,7 +5407,7 @@ input turnoverinvoice_stream_cursor_input {
 input turnoverinvoice_stream_cursor_value_input {
   approved_rejected_by: String
   buyername: String
-  cess: String
+  cess: Int
   cfa_id: String
   cgst: numeric
   created_at: timestamp
@@ -5186,7 +5423,9 @@ input turnoverinvoice_stream_cursor_value_input {
   invoice_date: date
   invoice_file: String
   invoice_number: String
-  reason: String
+  issues: json
+  lastUpdatedBy: String
+  remark: String
   roundOff: numeric
   secondary_discount: numeric
   sellername: String
@@ -5201,6 +5440,7 @@ input turnoverinvoice_stream_cursor_value_input {
 
 """aggregate sum on columns"""
 type turnoverinvoice_sum_fields {
+  cess: Int
   cgst: numeric
   cumulative_discount: numeric
   discount: numeric
@@ -5274,7 +5514,13 @@ enum turnoverinvoice_update_column {
   invoice_number
 
   """column name"""
-  reason
+  issues
+
+  """column name"""
+  lastUpdatedBy
+
+  """column name"""
+  remark
 
   """column name"""
   roundOff
@@ -5320,6 +5566,7 @@ input turnoverinvoice_updates {
 
 """aggregate var_pop on columns"""
 type turnoverinvoice_var_pop_fields {
+  cess: Float
   cgst: Float
   cumulative_discount: Float
   discount: Float
@@ -5336,6 +5583,7 @@ type turnoverinvoice_var_pop_fields {
 
 """aggregate var_samp on columns"""
 type turnoverinvoice_var_samp_fields {
+  cess: Float
   cgst: Float
   cumulative_discount: Float
   discount: Float
@@ -5352,6 +5600,7 @@ type turnoverinvoice_var_samp_fields {
 
 """aggregate variance on columns"""
 type turnoverinvoice_variance_fields {
+  cess: Float
   cgst: Float
   cumulative_discount: Float
   discount: Float

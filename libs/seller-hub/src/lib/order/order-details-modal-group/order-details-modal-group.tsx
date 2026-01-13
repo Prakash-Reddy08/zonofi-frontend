@@ -37,7 +37,6 @@ interface OrderDetailsModalGroupProps {
   replaceProduct: ModalBaseProps;
   pricelist: ModalBaseProps & {
     onSelectPricelist: (pricelistId: string, pricelistName: string) => void;
-    selectedPriceList?: { pricelistId: string; pricelistName: string };
   };
   uom: ModalBaseProps & {
     onUomChange: (uom: UOM) => void;
@@ -59,7 +58,6 @@ export const OrderDetailsModalGroup: React.FC<OrderDetailsModalGroupProps> = ({
         isOpen={pricelist.open}
         onClose={pricelist.onClose}
         onSelectPricelist={pricelist.onSelectPricelist}
-        selectedPriceList={pricelist.selectedPriceList}
       />
       <SelectUOMDrawer {...uom} />
     </>

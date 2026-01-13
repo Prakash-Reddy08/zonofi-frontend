@@ -40,11 +40,16 @@ import {
   getUserData,
   getWorkspaceId,
   OutstandingCustomersResponse,
+  updateEditCustomersContact,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Modal as RNModal } from '@zonofi/shared';
-import { CustomerSegmentDrawer, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  CustomerSegmentDrawer,
+  SearchSelectCustomersDrawer,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
@@ -107,6 +112,7 @@ interface CustomerListProps {
   selectedRows: CustomerData[];
   setSelectedRows: React.Dispatch<React.SetStateAction<CustomerData[]>>;
   customerOutstandingResponse?: OutstandingCustomersResponse[];
+  setCustomerContact?: (val: boolean) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -141,6 +147,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   selectedRows,
   setSelectedRows,
   customerOutstandingResponse,
+  setCustomerContact,
 }) => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const userData = useAppSelector(getUserData);
@@ -157,6 +164,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
+  console.log(editGroupModal, 'return the editGroupModal');
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
   const [segmentDrawerType, setSegmentDrawerType] = useState<
     null | 'remove' | 'assign'
@@ -711,6 +719,21 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           fetchCustomerStatus: fetchCustomerStatus,
           inviteViaEmail: inviteViaEmail,
           setEditGroupModal: (val: any) => setEditGroupModal(val),
+          updateCustomer: () => {
+            dispatch(
+              updateEditCustomersContact({
+                id: item?.inviteId,
+                displayName: item?.companyName ?? '',
+                email: item?.email ?? '',
+                profileName: item?.companyName,
+
+                new: false,
+                mobile: item?.mobile,
+              })
+            );
+
+            setCustomerContact && setCustomerContact(true);
+          },
           setData: (val: any) => setData(val),
           shareLinkHandler: () => {
             shareInvite({

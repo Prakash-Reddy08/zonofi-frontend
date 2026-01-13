@@ -595,6 +595,7 @@ export const useReactTableCell = (
             shareLinkHandler={value.shareLinkHandler}
             setData={value.setData}
             alignment={alignment || 'flex-end'}
+            updateCustomer={value.updateCustomer}
             onClickEdit={value.onClickEdit}
           />
         );
