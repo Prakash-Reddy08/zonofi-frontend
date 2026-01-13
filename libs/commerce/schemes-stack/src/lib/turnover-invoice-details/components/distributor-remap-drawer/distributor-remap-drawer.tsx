@@ -14,6 +14,11 @@ interface DistributorRemapDrawerProps {
   invoiceNumber?: string;
   invoiceDate?: string;
   onSuccess?: () => void;
+  setToastObj: (val: {
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }) => void;
 }
 
 export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
@@ -24,6 +29,7 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
   invoiceNumber,
   invoiceDate,
   onSuccess,
+  setToastObj,
 }) => {
   const {
     cfas,
@@ -40,6 +46,7 @@ export const DistributorRemapDrawer: React.FC<DistributorRemapDrawerProps> = ({
     open: open,
     invoiceId: invoiceId,
     onSuccess: onSuccess,
+    setToastObj: setToastObj,
   });
 
   return (

@@ -13,10 +13,16 @@ export const useBuyerRemapDrawer = ({
   open,
   invoiceId,
   onSuccess,
+  setToastObj,
 }: {
   open: boolean;
   invoiceId: string;
   onSuccess?: () => void;
+  setToastObj: (val: {
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }) => void;
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -99,11 +105,21 @@ export const useBuyerRemapDrawer = ({
         query: mutationQuery,
       }).unwrap();
 
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Buyer Remapped Successfully',
+        type: 'success',
+      });
       // Call success callback if provided
       if (onSuccess) {
         onSuccess();
       }
     } catch (error) {
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Something went wrong while remapping the buyer',
+        type: 'error',
+      });
       console.error('Error updating buyer:', error);
       throw error;
     }
