@@ -105,6 +105,8 @@ import Media from './svgs/media.svg';
 import Invoice from './svgs/invoice.svg';
 import OrderComp from './svgs/order.svg?component';
 import Order from './svgs/order.svg';
+import CampaignNewIcon from './svgs/CampaignNewIcon.svg';
+import FinanaceNewIcon from './svgs/FinanaceNewIcon.svg';
 import Payment from './svgs/payment.svg';
 import Message from './svgs/message.svg';
 import Minus from './svgs/minus.svg';
@@ -1412,6 +1414,8 @@ export const SHARED_SVGS = {
   Message,
   Media,
   Order,
+  CampaignNewIcon,
+  FinanaceNewIcon,
   OrderComp,
   Invoice,
   Payment,
