@@ -1,6 +1,8 @@
 import {
+  dispatch,
   getSearchKey,
   getWorkspaceId,
+  updateSearchActiveScreen,
   useAppSelector,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
@@ -47,6 +49,7 @@ export const useBuyerRemapDrawer = ({
     name?: string;
     address?: string;
     gstin?: string;
+    email?: string;
   }) => {
     if (!invoiceId || !workspaceId) {
       console.error('Missing required data for buyer remap');
@@ -59,6 +62,7 @@ export const useBuyerRemapDrawer = ({
         name: customer.companyName || customer.name || '-',
         address: customer.address || '-',
         gstin: customer.gstin || '',
+        email: customer.email || '',
       };
 
       // Build the mutation query to update both turnover_invoice and turnover_invoice_details
@@ -114,6 +118,14 @@ export const useBuyerRemapDrawer = ({
       });
     }
   }, [open, pageNo, pageSize, workspaceId]);
+
+  useEffect(() => {
+    if (open) {
+      dispatch(updateSearchActiveScreen('buyer-remap-drawer'));
+    } else {
+      dispatch(updateSearchActiveScreen(''));
+    }
+  }, [open]);
 
   useEffect(() => {
     if (getCustomersRes?.isSuccess) {

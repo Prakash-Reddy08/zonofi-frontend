@@ -1,6 +1,8 @@
 import {
+  dispatch,
   getSearchKey,
   getWorkspaceId,
+  updateSearchActiveScreen,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -123,6 +125,14 @@ export const useDistributorRemapDrawer = ({
       });
     }
   }, [open, pageNo, pageSize, workspaceId]);
+
+  useEffect(() => {
+    if (open) {
+      dispatch(updateSearchActiveScreen('distributor-remap-drawer'));
+    } else {
+      dispatch(updateSearchActiveScreen(''));
+    }
+  }, [open]);
 
   useEffect(() => {
     if (getAllLocationsRes?.isSuccess) {
