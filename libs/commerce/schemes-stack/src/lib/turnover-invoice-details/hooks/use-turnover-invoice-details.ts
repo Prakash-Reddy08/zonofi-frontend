@@ -22,7 +22,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 type UiInvoiceObj = {
   name: string;
-  status: InvoiceStatusEnum;
+  status: 'APPROVED' | 'REJECTED' | 'PENDING';
   submittedBy: string;
   submittedDate: string;
   approvedBy?: string;
@@ -57,19 +57,6 @@ const toInvoiceStatusEnum = (status?: string | null): InvoiceStatusEnum => {
       return InvoiceStatusEnum.CANCELLED;
     default:
       return InvoiceStatusEnum.PAYMENT_PENDING;
-  }
-};
-
-const toParsingStatus = (
-  status?: string | null
-): InvoiceItem['parsingStatus'] => {
-  switch (status) {
-    case 'Rejected':
-      return 'Failed';
-    case 'Approved':
-    case 'Pending':
-    default:
-      return 'Existing Product';
   }
 };
 
@@ -368,7 +355,8 @@ export const useTurnoverInvoiceDetails = () => {
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
       totalAmount: Number(line?.total_amount ?? 0),
-      parsingStatus: toParsingStatus(line?.status),
+      parsingStatus: line?.status,
+      remarks: line?.remark ?? '-',
     }));
 
     setInvoicedItems(mapped);
@@ -414,7 +402,7 @@ export const useTurnoverInvoiceDetails = () => {
       apiInvoice?.id ||
       (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
 
-    const status = toInvoiceStatusEnum(apiInvoice?.status);
+    const status = apiInvoice?.status || 'PENDING';
     const submittedBy = apiInvoice?.submittedby ?? '-';
     const submittedDate = apiInvoice?.created_at ?? '-';
 
@@ -450,6 +438,10 @@ export const useTurnoverInvoiceDetails = () => {
       submittedDate,
     };
   }, [apiInvoice, invoiceId]);
+
+  const isEditable = useMemo(() => {
+    return apiInvoice?.status === 'PENDING';
+  }, [apiInvoice]);
 
   const distributorDetails: UiPartyDetails = useMemo(() => {
     const distributorData = turnoverInvoiceDetails?.distributordetails as
@@ -591,5 +583,6 @@ export const useTurnoverInvoiceDetails = () => {
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
     refetchInvoiceDetails,
+    isEditable,
   };
 };

@@ -1266,6 +1266,7 @@ export type TurnoverInvoiceDetailsColumnKey =
   | 'qty'
   | 'discount'
   | 'totalAmount'
+  | 'remarks'
   | 'parsingStatus';
 
 export type TableKey =

@@ -40,4 +40,7 @@ export const turnoverInvoiceDetailsConfig: Record<
     name: 'Parsing Status',
     isComponent: true,
   },
+  remarks: {
+    name: 'Remarks',
+  },
 };
