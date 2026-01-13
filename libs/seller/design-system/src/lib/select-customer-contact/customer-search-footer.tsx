@@ -3,6 +3,7 @@ import { globalStyles } from '@zonofi/shared';
 import { DualButton, GetString, ZoSelect } from '@zonofi/zo-components';
 import _ from 'lodash';
 import {
+  dispatch,
   getActiveCustomerContactDetails,
   updateEditCustomersContact,
   useAppSelector,
@@ -76,8 +77,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
               companyName: selectedCustomer.companyName,
               mobileNo: selectedCustomer?.mobile,
             };
-            console.log(updateObjCustomer, 'updatedObject');
-            updateEditCustomersContact(updateObjCustomer);
+            dispatch(updateEditCustomersContact(updateObjCustomer));
             setCustomerContactDrawer({
               isOpen: true,
               status: 'edit',

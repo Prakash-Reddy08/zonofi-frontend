@@ -404,7 +404,8 @@ export const useCustomerContactDrawer = ({
     setInputFields((prev) => [...updatedFields]);
     // ❌ stop dispatch if validation fails
     if (hasError) return;
-    if (module === 'CustomerAsContact') {
+    if (module === 'CustomerasContact') {
+      console.log('module contact trigger');
       try {
         customerAsContactReq({
           body: {
@@ -414,31 +415,35 @@ export const useCustomerContactDrawer = ({
               activecustomerContactDetails?.communicationPreferences,
             isActive: true,
             profileName: activecustomerContactDetails?.profileName,
-            email: activecustomerContactDetails?.email,
+            ...(activecustomerContactDetails?.email
+              ? { email: activecustomerContactDetails?.email }
+              : {}),
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
           },
         });
         toast.success('Successfully Updated');
       } catch {
         toast.error('Failed to add as contact');
       }
-
-      return;
-    }
-    try {
-      await findCustomerContact({
-        params: {
-          phone: `${updatedFields[2]?.value ?? ''}`,
-          workspaceId: workspaceId,
-          sellerWorkspaceId: workspaceId,
-          ...(activeId && !activecustomerContactDetails?.new
-            ? { contactId: activeId }
-            : {}),
-        },
-      }).unwrap();
-      handleSuccess();
-    } catch (error: any) {
-      hasProcessedResponse.current = false;
-      toast.error(error?.data?.message || 'Failed to add as contact');
+    } else {
+      try {
+        await findCustomerContact({
+          params: {
+            phone: `${updatedFields[2]?.value ?? ''}`,
+            workspaceId: workspaceId,
+            sellerWorkspaceId: workspaceId,
+            ...(activeId && !activecustomerContactDetails?.new
+              ? { contactId: activeId }
+              : {}),
+          },
+        }).unwrap();
+        handleSuccess();
+      } catch (error: any) {
+        hasProcessedResponse.current = false;
+        toast.error(error?.data?.message || 'Failed to add as contact');
+      }
     }
   };
 
