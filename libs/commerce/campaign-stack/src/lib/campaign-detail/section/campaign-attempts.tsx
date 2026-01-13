@@ -31,6 +31,7 @@ interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
 }
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
+import { useSearchParams } from 'react-router-dom';
 
 interface CampaignAttemptsProps {
   openCampaignDrawer?: boolean;
@@ -102,6 +103,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   const token = useAppSelector(getToken);
   const refreshToken = useAppSelector(getRefreshToken);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [searchParams] = useSearchParams();
+  const journeyId = searchParams.get('journeyId');
 
   const mergeMetricsByInviteId = (data: any[]) => {
     const result: Record<string, ModifiedCustomers> = {};
@@ -335,7 +338,13 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
     <div className="customer-products-list">
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
         <CustomHeader
-          left={selectedTab === 1 ? ['newTabs'] : ['newTabs', 'other']}
+          left={
+            !journeyId
+              ? ['other']
+              : selectedTab === 1
+                ? ['newTabs']
+                : ['newTabs', 'other']
+          }
           right={
             selectedTab === 1
               ? []
