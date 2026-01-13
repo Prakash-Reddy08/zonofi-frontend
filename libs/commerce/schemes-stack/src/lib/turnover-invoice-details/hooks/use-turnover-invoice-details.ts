@@ -10,6 +10,7 @@ import {
   dispatch,
   updateSearchActive,
   updateSearchKey,
+  getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -78,6 +79,7 @@ export const useTurnoverInvoiceDetails = () => {
   const userData = useAppSelector(getUserData);
 
   const searchText = useAppSelector(getSearchKey);
+  const searchActiveScreen = useAppSelector(getSearchActiveScreen);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -174,7 +176,7 @@ export const useTurnoverInvoiceDetails = () => {
               },
               __args: {
                 where: {
-                  ...(searchText
+                  ...(searchText && searchActiveScreen === ''
                     ? {
                         product_name: {
                           _ilike: `%${searchText}%`,
