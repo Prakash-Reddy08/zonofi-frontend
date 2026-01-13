@@ -32,6 +32,7 @@ type UiInvoiceObj = {
   approvedDate?: string;
   rejectedBy?: string;
   rejectedDate?: string;
+  remarks?: string;
 };
 
 type UiPartyDetails = {
@@ -151,6 +152,7 @@ export const useTurnoverInvoiceDetails = () => {
             submittedby: true,
             invoice_file: true,
             remark: true,
+            // remarks: true,
             issues: true,
             lastUpdatedBy: true,
             turnoverinvoice_lines: {

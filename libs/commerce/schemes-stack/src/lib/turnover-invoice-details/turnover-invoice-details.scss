@@ -54,7 +54,9 @@
       @include flexGap(row, 12px);
       align-items: center;
 
-      .submitted-by {
+      .submitted-by,
+      .rejected-by,
+      .approved-by {
         @include flexGap(column, 0px);
 
         &-heading {
@@ -279,6 +281,33 @@
             font-size: 14px;
             font-weight: 400;
             color: #262626;
+          }
+        }
+      }
+
+      .rejection-reason {
+        @include flexGap(column, 4px);
+
+        &-header {
+          color: #8c8c8c;
+          font-size: 12px;
+          line-height: 16px;
+        }
+
+        &-content {
+          @include flexGap(row, 8px);
+          align-items: center;
+          background-color: #fcebe7;
+          height: 80px;
+          border-radius: 8px;
+          font-size: 32px;
+          line-height: 40px;
+          padding: 8px 12px;
+
+          &-text {
+            font-size: 12px;
+            line-height: 16px;
+            color: #454545;
           }
         }
       }
