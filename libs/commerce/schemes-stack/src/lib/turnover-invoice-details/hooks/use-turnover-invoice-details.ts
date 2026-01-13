@@ -457,6 +457,8 @@ export const useTurnoverInvoiceDetails = () => {
           address?: string;
           gstin?: string;
           name?: string;
+          email?: string;
+          phone_number?: string;
         }
       | null
       | undefined;
@@ -468,8 +470,8 @@ export const useTurnoverInvoiceDetails = () => {
         turnoverInvoiceDetails?.company_name ??
         '-',
       address: distributorData?.address ?? '-',
-      phone: '-', // not available in turnoverinvoice_details
-      emailId: '-', // not available in turnoverinvoice_details
+      phone: distributorData?.phone_number ?? '-',
+      emailId: distributorData?.email ?? '-',
       gstNumber: distributorData?.gstin ?? '-',
       invoiceNumber: apiInvoice?.invoice_number ?? '-',
       invoiceDate: apiInvoice?.invoice_date ?? '-',
@@ -483,6 +485,8 @@ export const useTurnoverInvoiceDetails = () => {
           address?: string;
           gstin?: string;
           name?: string;
+          phone_number?: string;
+          email?: string;
         }
       | null
       | undefined;
@@ -497,8 +501,8 @@ export const useTurnoverInvoiceDetails = () => {
         buyerDataFromDetails?.address ??
         apiDetail?.buyerdetails?.address ??
         '-',
-      phone: '-', // not available in turnoverinvoice_details
-      emailId: '-', // not available in turnoverinvoice_details
+      phone: buyerDataFromDetails?.phone_number ?? '-',
+      emailId: buyerDataFromDetails?.email ?? '-',
       gstNumber:
         buyerDataFromDetails?.gstin ?? apiDetail?.buyerdetails?.gstin ?? '-',
       invoiceDate: apiInvoice?.invoice_date ?? '-',
