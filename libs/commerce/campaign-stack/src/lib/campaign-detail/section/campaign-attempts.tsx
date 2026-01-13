@@ -338,17 +338,13 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
     <div className="customer-products-list">
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
         <CustomHeader
-          left={
-            !journeyId
-              ? ['other']
-              : selectedTab === 1
-                ? ['newTabs']
-                : ['newTabs', 'other']
-          }
+          left={!journeyId ? ['other'] : ['newTabs']}
           right={
             selectedTab === 1
               ? []
-              : ['search', 'filter', 'action', 'break', 'pagination']
+              : !journeyId
+                ? ['search', 'filter', 'action', 'break', 'pagination']
+                : ['other', 'search', 'filter', 'action', 'break', 'pagination']
           }
           customHeight={60}
           pagination={{
