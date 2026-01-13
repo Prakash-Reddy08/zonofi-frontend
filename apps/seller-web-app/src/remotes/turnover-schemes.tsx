@@ -3,7 +3,7 @@ import { LoadingSpinner } from '@zonofi/shared';
 import { loadRemote } from '@module-federation/enhanced/runtime';
 
 const RemoteApp = lazy(() =>
-  loadRemote<{ default: React.ComponentType }>('turnover-schemes/Module')
+  import('turnover_schemes/Module')
     .then((module) => {
       console.log('Remote loaded:', module);
       return module;

@@ -212,6 +212,8 @@ module.exports = (options, context) => {
           comms: 'comms@http://localhost:4202/remoteEntry.js',
           support: 'support@http://localhost:4203/remoteEntry.js',
           super_admin: 'super_admin@http://localhost:4204/remoteEntry.js',
+          turnover_schemes:
+            'turnover_schemes@http://localhost:4205/remoteEntry.js',
         },
         shared: {
           react: { singleton: true, eager: false, requiredVersion: false },
