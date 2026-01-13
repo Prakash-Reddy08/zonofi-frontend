@@ -6,6 +6,7 @@ import {
   Avatar,
   SHARED_SVGS,
   CFA_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
@@ -34,13 +35,13 @@ import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/t
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
-    case 'Approved':
+    case 'APPROVED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--approved';
-    case 'Rejected':
+    case 'REJECTED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--rejected';
     case 'Pending (Duplicate)':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending-duplicate';
-    case 'Pending':
+    case 'PENDING':
     default:
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending';
   }
@@ -528,11 +529,20 @@ export const TurnoverSchemeDetails: React.FC = () => {
               minHeight: '400px',
             }}
           >
+            <img
+              src={
+                selectedTab === 'customers'
+                  ? SHARED_PNGS.NoCustomers
+                  : SHARED_PNGS.NoInvoicesImage
+              }
+              alt=""
+              style={{ marginBottom: '16px' }}
+            />
             <GetString
               text={
                 selectedTab === 'customers'
                   ? 'No customers found'
-                  : 'No invoices found'
+                  : 'No invoices available yet'
               }
               fontSize="16px"
               fontStyle="semibold"

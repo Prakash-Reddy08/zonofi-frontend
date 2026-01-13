@@ -1,18 +1,19 @@
+import React, { useCallback, useMemo } from 'react';
 import {
+  BottomModal,
   createBlobObj,
   FIELD_OPS_ROUTES,
   handleShare,
   InvoiceActions,
   InvoiceDetailsScreenContent,
   NetworkStatus,
+  SendInvoiceSuccessDrawer,
   useInvoiceDownload,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
-import React, { useCallback, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ScreenWrapper } from '../layout';
 import {
-  Invoice,
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
@@ -22,23 +23,25 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
+
 export const DaybookScreenInvoiceDetails: React.FC = () => {
   const navigate = useNavigate();
-
   const { invoiceId } = useParams();
 
   const selectedItemsMap = useAppSelector(getSelectedItems);
-
   const customerDetails = useAppSelector(getExtraDetails);
-
-  const { handleInvoiceDownload } = useInvoiceDownload(invoiceId!);
-
+  const {
+    handleInvoiceDownload,
+    handleSendBulkInvoice,
+    showSendInvoiceSuccessModal,
+    setShowSendInvoiceSuccessModal,
+  } = useInvoiceDownload(invoiceId!);
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
   const onInvoicePress = useCallback(() => {
     if (selectedItemsMap) {
       updateRange(appliedDateRange);
-      navigate(FIELD_OPS_ROUTES.SEND_INVOICES);
+      handleSendBulkInvoice();
     }
   }, [selectedItemsMap]);
 
@@ -82,55 +85,70 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
     : undefined;
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Invoice Details',
-        subtitle: customerDetails?.customerName ?? '',
-        leftIcon: {
-          onPress: () => {
-            dispatch(clearSelectedItemsMap());
-            dispatch(clearSelectedItemIds());
-            dispatch(updateSendInvoiceType(''));
-            navigate(-1);
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Invoice Details',
+          subtitle: customerDetails?.customerName ?? '',
+          leftIcon: {
+            onPress: () => {
+              dispatch(clearSelectedItemsMap());
+              dispatch(clearSelectedItemIds());
+              dispatch(updateSendInvoiceType(''));
+              navigate(-1);
+            },
           },
-        },
-        rightIcons: [
-          {
-            icon: <NetworkStatus />,
-            allowCustomStyle: true,
-          },
-          ...(allowShareAndDownload
-            ? [
-                {
-                  icon: <DownloadIcon color="#ffffff" />,
-                  onPress: () => {
-                    if (
-                      selectedItemsMap &&
-                      invoiceId &&
-                      selectedItemsMap[invoiceId]
-                    ) {
-                      handleInvoiceDownload(
-                        selectedItemsMap[invoiceId]?.docs?.[0]?.url
-                      );
-                    }
+          rightIcons: [
+            {
+              icon: <NetworkStatus />,
+              allowCustomStyle: true,
+            },
+            ...(allowShareAndDownload
+              ? [
+                  {
+                    icon: <DownloadIcon color="#ffffff" />,
+                    onPress: () => {
+                      if (
+                        selectedItemsMap &&
+                        invoiceId &&
+                        selectedItemsMap[invoiceId]
+                      ) {
+                        handleInvoiceDownload(
+                          selectedItemsMap[invoiceId]?.docs?.[0]?.url
+                        );
+                      }
+                    },
                   },
-                },
-              ]
-            : []),
-          {
-            icon: (
-              <InvoiceActions
-                onInvoicePress={onInvoicePress}
-                onPaymentRequest={onPaymentRequest}
-                onShareInvoice={onShareInvoice}
-              />
-            ),
-          },
-        ],
-      }}
-      disableScroll={true}
-    >
-      <InvoiceDetailsScreenContent />
-    </ScreenWrapper>
+                ]
+              : []),
+            {
+              icon: (
+                <InvoiceActions
+                  onInvoicePress={onInvoicePress}
+                  onPaymentRequest={onPaymentRequest}
+                  onShareInvoice={onShareInvoice}
+                />
+              ),
+            },
+          ],
+        }}
+        disableScroll={true}
+      >
+        <InvoiceDetailsScreenContent />
+      </ScreenWrapper>
+      <BottomModal
+        children={<SendInvoiceSuccessDrawer />}
+        isVisible={showSendInvoiceSuccessModal}
+        onLeftAction={() => {
+          dispatch(updateSendInvoiceType(''));
+          dispatch(clearSelectedItemsMap());
+          dispatch(clearSelectedItemIds());
+          setShowSendInvoiceSuccessModal(false);
+          navigate(FIELD_OPS_ROUTES.INVOICES_LIST);
+        }}
+        showHeader={false}
+        showDivider={false}
+      />
+    </>
   );
 };

@@ -448,11 +448,11 @@ export const getTallySalesOrderInsert = (
                                               Number(item?.linePrice)
                                             )}</AMOUNT>
                                             <ACTUALQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</ACTUALQTY>
+                                              item?.uom || ''
+                                            }</ACTUALQTY>
                                             <BILLEDQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</BILLEDQTY>
+                                              item?.uom || ''
+                                            }</BILLEDQTY>
                                             <ORDERDUEDATE JD="45626" P="${
                                               order?.date
                                             }">${order?.date}</ORDERDUEDATE>

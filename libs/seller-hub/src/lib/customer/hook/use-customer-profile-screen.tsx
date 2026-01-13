@@ -26,6 +26,7 @@ export const useCustomerProfileScreen = () => {
   const catalogDownloadData = useAppSelector(
     getCatalogDownloadStatusForCustomer
   );
+
   const clockInInfo = useAppSelector(getClockInInfo);
   const checkInInfo = useAppSelector(getCheckInInfo);
 

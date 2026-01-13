@@ -1,0 +1,71 @@
+.customer-list-actions {
+  display: flex;
+  flex-direction: row;
+}
+
+.dots-icon {
+  color: #000;
+  font-size: 24px;
+  font-weight: 500;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border-radius: 4px;
+  background-color: transparent;
+  transition: all 0.2s ease;
+
+  
+  &.active {
+    color: #32A7E8;
+    background-color: #EBF6FD;
+  }
+
+  &:hover {
+    color: #32A7E8;
+    background-color: #EBF6FD;
+  }
+
+  img {
+    display: block;
+  }
+}
+
+.popup-container {
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.29);
+  background-color: #fff;
+  border: 1px solid rgba(201, 204, 214, 0.5);
+  border-radius: 4px;
+  padding: 8px 0;
+  margin-top: -4px;
+  min-width: 110px;
+}
+
+.popup-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  background-color: #fff;
+  transition: background-color 0.2s ease;
+  gap: 12px;
+
+  &:hover {
+    background-color: #EBF6FD;
+  }
+}
+
+.popup-icon {
+  height: 20px;
+  width: 20px;
+  object-fit: contain;
+}
+
+.popup-text {
+  font-size: 16px;
+  font-weight: 400;
+}

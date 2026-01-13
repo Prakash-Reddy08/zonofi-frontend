@@ -185,7 +185,9 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
       key={lineItem.poFileLineId}
       className="order-details-product-line-card-container"
     >
-      <div className="order-details-product-line-card">
+      <div
+        className={`order-details-product-line-card ${canEditLine ? '' : 'product-line-card-radius'}`}
+      >
         <div className="order-details-product-info">
           <div className="order-details-product-info-container">
             <div className="order-details-product-info-header">
@@ -295,50 +297,52 @@ export const OrderLineCard: React.FC<OrderLineCardProps> = ({
           )}
         </div>
       </div>
-      <div className="order-details-product-line-card-actions font-semibold">
-        <div className="order-details-product-line-card-actions-left">
-          <div
-            className="order-details-product-line-card-actions-replace"
-            onClick={() =>
-              onReplacePress?.(
-                lineItem,
-                lineItem?.productVariantId
-                  ? ProductCardVariant.ORDER_REPLACE
-                  : ProductCardVariant.ORDER_MAP
-              )
-            }
-          >
-            <img src={SVGS.ReplaceBlueIcon} width={20} height={20} />
-            Replace
-          </div>
-          {isMapped && canEditLine && lineItem?.productVariantId && (
-            <AddDiscount
-              isEdit={!!lineItem?.lineDiscount?.discount}
-              onPress={() =>
-                onAddingLineDiscount?.(
-                  {
-                    productVariantId: lineItem?.productVariantId,
-                    price: Number(lineItem?.unitPrice),
-                    newQty: inputState.quantity,
-                    quantity: Number(lineItem?.quantity),
-                    title: lineItem.productVariant?.translations?.[0]?.name,
-                  },
-                  'item'
+      {canEditLine && (
+        <div className="order-details-product-line-card-actions font-semibold">
+          <div className="order-details-product-line-card-actions-left">
+            <div
+              className="order-details-product-line-card-actions-replace"
+              onClick={() =>
+                onReplacePress?.(
+                  lineItem,
+                  lineItem?.productVariantId
+                    ? ProductCardVariant.ORDER_REPLACE
+                    : ProductCardVariant.ORDER_MAP
                 )
               }
-            />
+            >
+              <img src={SVGS.ReplaceBlueIcon} width={20} height={20} />
+              Replace
+            </div>
+            {isMapped && lineItem?.productVariantId && (
+              <AddDiscount
+                isEdit={!!lineItem?.lineDiscount?.discount}
+                onPress={() =>
+                  onAddingLineDiscount?.(
+                    {
+                      productVariantId: lineItem?.productVariantId,
+                      price: Number(lineItem?.unitPrice),
+                      newQty: inputState.quantity,
+                      quantity: Number(lineItem?.quantity),
+                      title: lineItem.productVariant?.translations?.[0]?.name,
+                    },
+                    'item'
+                  )
+                }
+              />
+            )}
+          </div>
+          {showRemoveLine && lineItem?.productVariantId && (
+            <TouchableOpacity
+              className="order-details-product-line-card-actions-delete"
+              onPress={() => onRemovePress?.(lineItem)}
+            >
+              <img src={SVGS.DeleteIcon} width={20} height={20} />
+              Remove
+            </TouchableOpacity>
           )}
         </div>
-        {showRemoveLine && lineItem?.productVariantId && (
-          <TouchableOpacity
-            className="order-details-product-line-card-actions-delete"
-            onPress={() => onRemovePress?.(lineItem)}
-          >
-            <img src={SVGS.DeleteIcon} width={20} height={20} />
-            Remove
-          </TouchableOpacity>
-        )}
-      </div>
+      )}
     </div>
   );
 };

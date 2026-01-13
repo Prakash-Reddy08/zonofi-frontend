@@ -52,10 +52,10 @@ export type TurnOverSchemeCustomer = {
 };
 
 export type TurnOverSchemeInvoiceStatus =
-  | 'Pending'
+  | 'PENDING'
   | 'Pending (Duplicate)'
-  | 'Approved'
-  | 'Rejected';
+  | 'APPROVED'
+  | 'REJECTED';
 
 export type TurnOverSchemeInvoice = {
   id: string;
@@ -278,7 +278,7 @@ export const useTurnoverSchemeDetails = () => {
       id: 'inv-1',
       invoiceNumber: 'INV001',
       invoiceDate: '10/11/2025',
-      status: 'Pending',
+      status: 'PENDING',
       seller: { name: 'Agra Chemicals Pvt Ltd', contactName: 'Nisha Patel' },
       buyerName: 'Vihaan Bhat',
       invoicesAmount: 20000,
@@ -289,7 +289,7 @@ export const useTurnoverSchemeDetails = () => {
       id: 'inv-2',
       invoiceNumber: 'INV001',
       invoiceDate: '10/11/2025',
-      status: 'Rejected',
+      status: 'REJECTED',
       seller: { name: 'Haldirams Foods Ltd', contactName: 'Saanvi Sharma' },
       buyerName: 'Aditya Iyer',
       invoicesAmount: 70000,
@@ -300,7 +300,7 @@ export const useTurnoverSchemeDetails = () => {
       id: 'inv-3',
       invoiceNumber: 'INV001',
       invoiceDate: '10/11/2025',
-      status: 'Approved',
+      status: 'APPROVED',
       seller: { name: 'Durables India Pvt Ltd', contactName: 'Atharv Reddy' },
       buyerName: 'Nisha Saxena',
       invoicesAmount: 53415,
@@ -311,7 +311,7 @@ export const useTurnoverSchemeDetails = () => {
       id: 'inv-4',
       invoiceNumber: 'INV001',
       invoiceDate: '10/11/2025',
-      status: 'Approved',
+      status: 'APPROVED',
       seller: { name: 'Federal Mogul Goetze India Ltd', contactName: 'Phone' },
       buyerName: 'Navya Sharma',
       invoicesAmount: 32394,
@@ -322,7 +322,7 @@ export const useTurnoverSchemeDetails = () => {
       id: 'inv-5',
       invoiceNumber: 'INV001',
       invoiceDate: '10/11/2025',
-      status: 'Approved',
+      status: 'APPROVED',
       seller: { name: 'Emami Agrotech Ltd', contactName: 'Diya Singh' },
       buyerName: 'Diya Menon',
       invoicesAmount: 50377,
@@ -344,7 +344,7 @@ export const useTurnoverSchemeDetails = () => {
       id: 'inv-7',
       invoiceNumber: 'INV001',
       invoiceDate: '10/11/2025',
-      status: 'Approved',
+      status: 'APPROVED',
       seller: { name: 'Jindal Stainless Ltd', contactName: 'Aditi Nair' },
       buyerName: 'Pari Nair',
       invoicesAmount: 80618,
@@ -374,9 +374,9 @@ export const useTurnoverSchemeDetails = () => {
           x.status.startsWith('Pending')
         );
       case 'approved':
-        return turnOverSchemeInvoices.filter((x) => x.status === 'Approved');
+        return turnOverSchemeInvoices.filter((x) => x.status === 'APPROVED');
       case 'rejected':
-        return turnOverSchemeInvoices.filter((x) => x.status === 'Rejected');
+        return turnOverSchemeInvoices.filter((x) => x.status === 'REJECTED');
       case 'all':
       default:
         return turnOverSchemeInvoices;

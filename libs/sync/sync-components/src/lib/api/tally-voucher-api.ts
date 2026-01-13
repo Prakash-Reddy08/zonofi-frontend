@@ -183,9 +183,8 @@ export const TallyVoucherAPI = async ({
                 companyGuid || preferences?.settings?.companyGuidPrev,
             });
             if (vouchersResponse) {
-              vouchersResponse = await replaceXmlSpecialCharacters(
-                vouchersResponse
-              );
+              vouchersResponse =
+                await replaceXmlSpecialCharacters(vouchersResponse);
               vouchersResponse = addVoucherTags(vouchersResponse);
             }
             console.log('vouchersResponse: ', vouchersResponse);

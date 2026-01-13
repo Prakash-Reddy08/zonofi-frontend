@@ -67,10 +67,12 @@ export interface TurnoverInvoiceLine {
   unit_price: number;
   product_name: string;
   quantity: number;
-  reason: string;
+  remark: string | null;
+  issues: Array<{ field: string; description: string }> | null;
+  lastUpdatedBy: string | null;
   sku_code: string;
   scheme_id: string | null;
-  status: 'Pending' | 'Approved' | 'Rejected';
+  status: 'MAPPED' | 'UNMAPPED';
   total_amount: number;
   updated_at: string; // ISO string
   turnover_scheme: {
@@ -93,8 +95,11 @@ export interface TurnoverInvoiceDetail {
     invoice_date: string; // YYYY-MM-DD
     invoice_number: string;
     sellername: string;
-    status: 'Pending' | 'Approved' | 'Rejected';
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
     submittedby: string;
+    remark: string | null;
+    issues: Array<{ field: string; description: string }> | null;
+    lastUpdatedBy: string | null;
     turnoverinvoice_lines: TurnoverInvoiceLine[];
     invoice_file?: string | null;
     turnoverinvoice_lines_aggregate: {

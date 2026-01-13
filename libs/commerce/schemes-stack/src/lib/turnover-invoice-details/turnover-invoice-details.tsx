@@ -18,6 +18,8 @@ import {
 import Menu from '@mui/material/Menu';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
+import { BuyerRemapDrawer } from './components/buyer-remap-drawer/buyer-remap-drawer';
 
 // Helper to format currency with Rupee symbol and decimals
 const formatCurrency = (
@@ -40,6 +42,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     currentInvoicedItems,
     distributorDetails,
     invoiceObj,
+    invoiceId,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -57,6 +60,15 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     setRejectReason,
     isUpdating,
     getWorkspaceDocumentAPIResponse,
+    openDistributorRemapDrawer,
+    openBuyerRemapDrawer,
+    onDistributorRemapClick,
+    onCloseDistrbutorRemapDrawer,
+    onBuyerRemapClick,
+    onCloseBuyerRemapDrawer,
+    refetchInvoiceDetails,
+    isEditable,
+    navigateBack,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -71,65 +83,71 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const getColumnData = useMemo(() => {
     return currentInvoicedItems?.map((item) => {
       return {
-        skuCode: (
-          <EditableCell
-            rowId={item?.rowId}
-            field={'skuCode'}
-            value={item?.skuCode}
-            updateItem={updateItem}
-          />
-        ),
+        skuCode: item?.skuCode || '-',
         productName: (
           <div className="product">
             <span className="product-name primary-font-regular">
               {item?.productName}
             </span>
-            <span className="text-btn primary-font-semibold">
-              Replace Product
-            </span>
+            {isEditable && (
+              <span className="text-btn primary-font-semibold">
+                Replace Product
+              </span>
+            )}
           </div>
         ),
-        hsn: (
-          <EditableCell
-            rowId={item?.rowId}
-            field={'hsn'}
-            value={item?.hsn}
-            updateItem={updateItem}
-          />
-        ),
-        qty: (
+        hsn: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
             field={'qty'}
             value={item?.qty}
             updateItem={updateItem}
           />
+        ) : (
+          item?.hsn || '-'
+        ),
+        qty: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'qty'}
+            value={item?.qty}
+            updateItem={updateItem}
+          />
+        ) : (
+          item?.qty || '-'
         ),
         appliedScheme: item?.appliedScheme || '-',
-        price: (
+        price: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
             field={'price'}
             value={item?.price}
             updateItem={updateItem}
           />
+        ) : (
+          item?.price
         ),
-        discount: (
+        discount: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
             field={'discount'}
             value={item?.discount}
             updateItem={updateItem}
           />
+        ) : (
+          item?.discount
         ),
-        totalAmount: (
+        totalAmount: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
             field={'totalAmount'}
             value={item?.totalAmount}
             updateItem={updateItem}
           />
+        ) : (
+          item?.totalAmount
         ),
+        remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
       };
     });
@@ -146,9 +164,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && handleBack()}
-            onClick={() => {
-              navigate(CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES);
-            }}
+            onClick={navigateBack}
           />
           <span className="invoice-name primary-font-semibold">
             {invoiceObj?.name ?? '-'}
@@ -199,9 +215,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <img src={SHARED_SVGS.Navigation} alt="" />
             </a>
           </ZoTooltip>
-          {invoiceObj?.status !== InvoiceStatusEnum.PAYMENT_PENDING && (
-            <img src={SHARED_SVGS.EditIconBlack} alt="" className="edit-icon" />
-          )}
         </div>
       </div>
       <div className="turnover-invoice-details-summary">
@@ -210,12 +223,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             <span className="summary-card-header-text primary-font-bold">
               Distributor / CFA Details
             </span>
-            <ZoButton
-              label={'Remap'}
-              onClick={() => {}}
-              startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
-              className="remap-btn"
-            />
+            {isEditable && (
+              <ZoButton
+                label={'Remap'}
+                onClick={onDistributorRemapClick}
+                startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
+                className="remap-btn"
+              />
+            )}
           </div>
           <div className="summary-card-body">
             <div className="summary-card-body-item">
@@ -286,12 +301,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             <span className="summary-card-header-text primary-font-bold">
               Buyer Details
             </span>
-            <ZoButton
-              label={'Remap'}
-              onClick={() => {}}
-              startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
-              className="remap-btn"
-            />
+            {isEditable && (
+              <ZoButton
+                label={'Remap'}
+                onClick={onBuyerRemapClick}
+                startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
+                className="remap-btn"
+              />
+            )}
           </div>
           <div className="summary-card-body">
             <div className="summary-card-body-item">
@@ -428,7 +445,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {/* {invoiceObj?.status === InvoiceStatusEnum.PAYMENT_PENDING && (
+      {invoiceObj?.status === 'PENDING' && (
         <div className="turnover-invoice-details-footer">
           <Menu
             open={rejectPopupOpen}
@@ -495,7 +512,29 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             disabled={isUpdating}
           />
         </div>
-      )} */}
+      )}
+      <DistributorRemapDrawer
+        open={openDistributorRemapDrawer}
+        onClose={onCloseDistrbutorRemapDrawer}
+        invoiceName={invoiceObj?.name || '-'}
+        invoiceId={invoiceId}
+        invoiceNumber={distributorDetails?.invoiceNumber}
+        invoiceDate={distributorDetails?.invoiceDate}
+        onSuccess={() => {
+          // Refetch invoice details after successful remap
+          refetchInvoiceDetails();
+        }}
+      />
+      <BuyerRemapDrawer
+        open={openBuyerRemapDrawer}
+        onClose={onCloseBuyerRemapDrawer}
+        invoiceName={invoiceObj?.name || '-'}
+        invoiceId={invoiceId}
+        onSuccess={() => {
+          // Refetch invoice details after successful remap
+          refetchInvoiceDetails();
+        }}
+      />
     </div>
   );
 };

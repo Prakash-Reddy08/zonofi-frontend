@@ -10,6 +10,7 @@ import {
   addCustomersContact,
   editCustomersContact,
   triggerCustomerSave,
+  useCustomerAsContactMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -60,6 +61,8 @@ export const useCustomerContactDrawer = ({
   const digitMaxCount = getPhoneMaxLength();
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+  const [customerAsContactReq, customerAsContactResponse] =
+    useCustomerAsContactMutation();
 
   const [addCustomerContact, addCustomerContactResponse] =
     useCreateCustomerContactMutation();
@@ -193,11 +196,12 @@ export const useCustomerContactDrawer = ({
     // ✅ Update communication tags
     const updatedCommunicationTags = communicationTagList.map((tag) => ({
       ...tag,
-      status: activecustomerContactDetails.communicationPreferences.includes(
-        tag.text
-      ),
+      status: activecustomerContactDetails.communicationPreferences
+        ? activecustomerContactDetails.communicationPreferences.includes(
+            tag.text
+          )
+        : false,
     }));
-
     setCommunicationTags((prev) => [...updatedCommunicationTags]);
   }, [open]);
 
@@ -392,21 +396,46 @@ export const useCustomerContactDrawer = ({
     setInputFields((prev) => [...updatedFields]);
     // ❌ stop dispatch if validation fails
     if (hasError) return;
-    try {
-      await findCustomerContact({
-        params: {
-          phone: `${updatedFields[2]?.value ?? ''}`,
-          workspaceId: workspaceId,
-          sellerWorkspaceId: workspaceId,
-          ...(activeId && !activecustomerContactDetails?.new
-            ? { contactId: activeId }
-            : {}),
-        },
-      }).unwrap();
-      handleSuccess();
-    } catch (error: any) {
-      hasProcessedResponse.current = false;
-      toast.error(error?.data?.message || 'Failed to add as contact');
+    if (module === 'CustomerasContact') {
+      console.log('module contact trigger');
+      try {
+        customerAsContactReq({
+          body: {
+            targetCustomerInviteId: activecustomerContactDetails?.customerId,
+            sourceCustomerInviteId: activecustomerContactDetails?.id,
+            communicationPreferences:
+              activecustomerContactDetails?.communicationPreferences,
+            isActive: true,
+            profileName: activecustomerContactDetails?.profileName,
+            ...(activecustomerContactDetails?.email
+              ? { email: activecustomerContactDetails?.email }
+              : {}),
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+        toast.success('Successfully Updated');
+      } catch {
+        toast.error('Failed to add as contact');
+      }
+    } else {
+      try {
+        await findCustomerContact({
+          params: {
+            phone: `${updatedFields[2]?.value ?? ''}`,
+            workspaceId: workspaceId,
+            sellerWorkspaceId: workspaceId,
+            ...(activeId && !activecustomerContactDetails?.new
+              ? { contactId: activeId }
+              : {}),
+          },
+        }).unwrap();
+        handleSuccess();
+      } catch (error: any) {
+        hasProcessedResponse.current = false;
+        toast.error(error?.data?.message || 'Failed to add as contact');
+      }
     }
   };
 
@@ -421,5 +450,6 @@ export const useCustomerContactDrawer = ({
     options,
     setSearchText,
     searchText,
+    activecustomerContactDetails,
   };
 };

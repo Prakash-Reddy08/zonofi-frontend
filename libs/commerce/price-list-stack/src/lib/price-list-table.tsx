@@ -167,7 +167,7 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                     ...theme.fontConfig.regular,
                     fontWeight: 400,
                   }}
-                  nativeID="generic-table-cell-text"
+                  // nativeID="generic-table-cell-text"
                 >
                   {!isActive ? 'Activate' : 'Deactivate'}
                 </Text>
@@ -210,7 +210,7 @@ const DotsMenu: React.FC<DotsMenuProps> = ({
                     ...theme.fontConfig.regular,
                     fontWeight: 400,
                   }}
-                  nativeID="generic-table-cell-text"
+                  // nativeID="generic-table-cell-text"
                 >
                   Delete
                 </Text>

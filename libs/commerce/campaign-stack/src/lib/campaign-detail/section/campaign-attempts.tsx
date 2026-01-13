@@ -19,13 +19,19 @@ import {
   ListInputItemOptionsWithSearch,
   MetricData,
   SiftScreenEnum,
+  useAppSelector,
   useGetIsUserPermitted,
+  getToken,
+  getRefreshToken,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
   stats: MetricData[];
 }
 import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
+import { useSearchParams } from 'react-router-dom';
 
 interface CampaignAttemptsProps {
   openCampaignDrawer?: boolean;
@@ -63,6 +69,7 @@ interface CampaignAttemptsProps {
   setAttemptId: React.Dispatch<React.SetStateAction<string>>;
   attemptId: string;
   isCTWAEnabled: boolean;
+  botId: string;
 }
 
 export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
@@ -88,8 +95,17 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   attemptId,
   setAttemptId,
   isCTWAEnabled,
+  botId,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(0);
+
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [searchParams] = useSearchParams();
+  const journeyId = searchParams.get('journeyId');
+
   const mergeMetricsByInviteId = (data: any[]) => {
     const result: Record<string, ModifiedCustomers> = {};
 
@@ -121,6 +137,17 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
   };
+
+  const tabs = [
+    {
+      tabName: 'Customers',
+      tabWidth: 135,
+    },
+    {
+      tabName: 'Workflow',
+      tabWidth: 130,
+    },
+  ];
 
   const getTableData = (data: CampaignAttemptCustomer[]) => {
     return data?.map((item, index) => {
@@ -303,12 +330,22 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
     </div>
   );
 
+  const iframeUrl = `https://botbuilder${
+    getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
+  }.zotok.ai/typebots/${botId}/edit?token=${token}&refreshToken=${refreshToken}&workspaceId=${workspaceId}&isGuest=true`;
+
   return (
     <div className="customer-products-list">
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
         <CustomHeader
-          left={['other']}
-          right={['search', 'filter', 'action', 'break', 'pagination']}
+          left={!journeyId ? ['other'] : ['newTabs']}
+          right={
+            selectedTab === 1
+              ? []
+              : !journeyId
+                ? ['search', 'filter', 'action', 'break', 'pagination']
+                : ['other', 'search', 'filter', 'action', 'break', 'pagination']
+          }
           customHeight={60}
           pagination={{
             startRecord: startRecord,
@@ -331,6 +368,28 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           SiftScreenType={SiftScreenEnum.CAMPAIGN_ATTEMPTS}
           iconSize={25}
           extraJSXElements={isCTWAEnabled ? [] : [renderDatesDropDown()]}
+          tabs={{
+            setSelectedTab: (e) => {
+              setSelectedTab(e);
+            },
+            selectedTab: selectedTab,
+            tabContent: tabs,
+            tabButtonContainerStyles: {
+              paddingLeft: 0,
+              marginLeft: 0,
+              paddingBottom: 0,
+            },
+            tabTextStyle: {
+              fontSize: '16px',
+              lineHeight: '22px',
+            },
+            tabButtonStyle: {
+              minWidth: '195px',
+              height: '58px',
+            },
+            tabHeight: 58,
+            changeHoverState: true,
+          }}
           search={{
             searchActiveScreen: 'campaignCustomers',
             handleKeyEnter: handleKeyEnter,
@@ -342,53 +401,68 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           actionJsxElement={renderDownlodAction()}
         />
       </div>
-
-      <AppliedSiftFilterView />
-      {isLoading ? (
-        <div style={{ width: '100%', display: 'flex' }}>
-          <TableSkeleton columnCount={7} />
-        </div>
-      ) : customerIds?.length === 0 || isError ? (
-        <div
-          style={{
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexColAlCenterJcCenter,
-          }}
-        >
-          <img
-            src={SHARED_SVGS.NoResults}
-            style={{ height: 180, width: 180 }}
-          />
-          <GetString
-            text={'No Results Found'}
-            fontStyle={'semibold'}
-            fontColor={'#626F86'}
-            style={{
-              textAlign: 'center',
-            }}
-          />
-        </div>
+      {selectedTab === 0 ? (
+        <>
+          <AppliedSiftFilterView />
+          {isLoading ? (
+            <div style={{ width: '100%', display: 'flex' }}>
+              <TableSkeleton columnCount={7} />
+            </div>
+          ) : customerIds?.length === 0 || isError ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColAlCenterJcCenter,
+              }}
+            >
+              <img
+                src={SHARED_SVGS.NoResults}
+                style={{ height: 180, width: 180 }}
+              />
+              <GetString
+                text={'No Results Found'}
+                fontStyle={'semibold'}
+                fontColor={'#626F86'}
+                style={{
+                  textAlign: 'center',
+                }}
+              />
+            </div>
+          ) : (
+            <div style={{ overflow: 'scroll', height: '100%' }}>
+              <AllInclusiveTable
+                columns={columns}
+                data={getTableData(customers || [])}
+                overrideCellWidth={true}
+                columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
+                TableStyles={{ height: '100%' }}
+                cellStyles={{
+                  verticalAlign: 'top',
+                  paddingTop: '12px',
+                  borderBottom: '1px solid #F0F0F0',
+                  backgroundColor: '#FCFCFC',
+                }}
+                isLastColumnFixed={true}
+                tableContainerStyles={{ overflow: 'inherit' }}
+                wrapperClassName={
+                  'fixLastRow product-data-table tour-campaign-data-table'
+                }
+              />
+            </div>
+          )}
+        </>
       ) : (
-        <div style={{ overflow: 'scroll', height: '100%' }}>
-          <AllInclusiveTable
-            columns={columns}
-            data={getTableData(customers || [])}
-            overrideCellWidth={true}
-            columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
-            TableStyles={{ height: '100%' }}
-            cellStyles={{
-              verticalAlign: 'top',
-              paddingTop: '12px',
-              borderBottom: '1px solid #F0F0F0',
-              backgroundColor: '#FCFCFC',
-            }}
-            isLastColumnFixed={true}
-            tableContainerStyles={{ overflow: 'inherit' }}
-            wrapperClassName={
-              'fixLastRow product-data-table tour-campaign-data-table'
-            }
+        <>
+          <div
+            style={{ height: 1, width: '100%', backgroundColor: '#D9D9D9' }}
           />
-        </div>
+          <iframe
+            src={iframeUrl}
+            width="100%"
+            height="100%"
+            className="typebot-preview-drawer-iframe"
+          />
+        </>
       )}
     </div>
   );

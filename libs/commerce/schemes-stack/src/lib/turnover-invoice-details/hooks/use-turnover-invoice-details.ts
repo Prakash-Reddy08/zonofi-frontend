@@ -6,6 +6,10 @@ import {
   getSearchKey,
   getUserData,
   useLazyGetWorkspaceDocumentQuery,
+  useUpdateTurnoverInvoiceStatusMutation,
+  dispatch,
+  updateSearchActive,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -15,10 +19,11 @@ import {
   useUpdateTurnoverInvoiceMutation,
 } from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 type UiInvoiceObj = {
   name: string;
-  status: InvoiceStatusEnum;
+  status: 'APPROVED' | 'REJECTED' | 'PENDING';
   submittedBy: string;
   submittedDate: string;
   approvedBy?: string;
@@ -56,25 +61,16 @@ const toInvoiceStatusEnum = (status?: string | null): InvoiceStatusEnum => {
   }
 };
 
-const toParsingStatus = (
-  status?: string | null
-): InvoiceItem['parsingStatus'] => {
-  switch (status) {
-    case 'Rejected':
-      return 'Failed';
-    case 'Approved':
-    case 'Pending':
-    default:
-      return 'Existing Product';
-  }
-};
-
 export const useTurnoverInvoiceDetails = () => {
+  const params = new URLSearchParams(window.location.search);
+  const type = params.get('type');
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
     useLazyGetTurnoverInvoicesDetailsQuery();
   const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
     useUpdateTurnoverInvoiceMutation();
+  const [updateTurnoverInvoiceStatus, updateTurnoverInvoiceStatusResponse] =
+    useUpdateTurnoverInvoiceStatusMutation();
   const [getWorkspaceDocumentAPI, getWorkspaceDocumentAPIResponse] =
     useLazyGetWorkspaceDocumentQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -100,8 +96,30 @@ export const useTurnoverInvoiceDetails = () => {
     totalRecords: number;
     lastPage: number;
   }>({ startRecord: 0, endRecord: 0, totalRecords: 0, lastPage: 0 });
+  const [openDistributorRemapDrawer, setOpenDistributorRemapDrawer] =
+    useState<boolean>(false);
+  const [openBuyerRemapDrawer, setOpenBuyerRemapDrawer] =
+    useState<boolean>(false);
 
   const rejectPopupOpen = Boolean(popupAnchor);
+
+  const onDistributorRemapClick = () => {
+    setOpenDistributorRemapDrawer(true);
+  };
+
+  const onCloseDistrbutorRemapDrawer = () => {
+    dispatch(updateSearchActive(false));
+    dispatch(updateSearchKey(''));
+    setOpenDistributorRemapDrawer(false);
+  };
+
+  const onBuyerRemapClick = () => {
+    setOpenBuyerRemapDrawer(true);
+  };
+
+  const onCloseBuyerRemapDrawer = () => {
+    setOpenBuyerRemapDrawer(false);
+  };
 
   // Helper function to build the invoice details query
   const buildInvoiceDetailsQuery = useCallback(() => {
@@ -124,6 +142,9 @@ export const useTurnoverInvoiceDetails = () => {
             status: true,
             submittedby: true,
             invoice_file: true,
+            remark: true,
+            issues: true,
+            lastUpdatedBy: true,
             turnoverinvoice_lines: {
               created_at: true,
               discount: true,
@@ -133,7 +154,9 @@ export const useTurnoverInvoiceDetails = () => {
               unit_price: true,
               product_name: true,
               quantity: true,
-              reason: true,
+              remark: true,
+              issues: true,
+              lastUpdatedBy: true,
               sku_code: true,
               scheme_id: true,
               status: true,
@@ -220,30 +243,17 @@ export const useTurnoverInvoiceDetails = () => {
   };
 
   const handleApprove = useCallback(async () => {
-    if (!invoiceId || !workspaceId || !userData?.id) {
+    if (!invoiceId || !workspaceId) {
       console.error('Missing required data for approval');
       return;
     }
 
     try {
-      await updateTurnoverInvoice({
+      await updateTurnoverInvoiceStatus({
+        invoiceId,
         sellerWorkspaceId: workspaceId,
-        query: {
-          update_turnoverinvoice_by_pk: {
-            __args: {
-              pk_columns: {
-                id: invoiceId,
-              },
-              _set: {
-                status: 'Approved',
-                approved_rejected_by: userData.id,
-              },
-            },
-            id: true,
-            status: true,
-            approved_rejected_by: true,
-          },
-        },
+        status: 'APPROVED',
+        remarks: 'Invoice verified and approved',
       }).unwrap();
 
       // Refetch invoice details to get updated data
@@ -254,13 +264,12 @@ export const useTurnoverInvoiceDetails = () => {
   }, [
     invoiceId,
     workspaceId,
-    userData?.id,
-    updateTurnoverInvoice,
+    updateTurnoverInvoiceStatus,
     refetchInvoiceDetails,
   ]);
 
   const handleReject = useCallback(async () => {
-    if (!invoiceId || !workspaceId || !userData?.id) {
+    if (!invoiceId || !workspaceId) {
       console.error('Missing required data for rejection');
       return;
     }
@@ -272,26 +281,11 @@ export const useTurnoverInvoiceDetails = () => {
     }
 
     try {
-      await updateTurnoverInvoice({
+      await updateTurnoverInvoiceStatus({
+        invoiceId,
         sellerWorkspaceId: workspaceId,
-        query: {
-          update_turnoverinvoice_by_pk: {
-            __args: {
-              pk_columns: {
-                id: invoiceId,
-              },
-              _set: {
-                status: 'Rejected',
-                approved_rejected_by: userData.id,
-                reason: rejectReason.trim(),
-              },
-            },
-            id: true,
-            status: true,
-            approved_rejected_by: true,
-            reason: true,
-          },
-        },
+        status: 'REJECTED',
+        remarks: rejectReason.trim(),
       }).unwrap();
 
       // Close the reject popup and clear reason
@@ -305,9 +299,8 @@ export const useTurnoverInvoiceDetails = () => {
   }, [
     invoiceId,
     workspaceId,
-    userData?.id,
     rejectReason,
-    updateTurnoverInvoice,
+    updateTurnoverInvoiceStatus,
     refetchInvoiceDetails,
     closeRejectPopup,
   ]);
@@ -365,7 +358,8 @@ export const useTurnoverInvoiceDetails = () => {
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
       totalAmount: Number(line?.total_amount ?? 0),
-      parsingStatus: toParsingStatus(line?.status),
+      parsingStatus: line?.status,
+      remarks: line?.remark ?? '-',
     }));
 
     setInvoicedItems(mapped);
@@ -411,14 +405,14 @@ export const useTurnoverInvoiceDetails = () => {
       apiInvoice?.id ||
       (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
 
-    const status = toInvoiceStatusEnum(apiInvoice?.status);
+    const status = apiInvoice?.status || 'PENDING';
     const submittedBy = apiInvoice?.submittedby ?? '-';
     const submittedDate = apiInvoice?.created_at ?? '-';
 
     const approvedRejectedBy = apiInvoice?.approved_rejected_by ?? undefined;
     const approvedRejectedDate = apiInvoice?.invoice_date ?? undefined;
 
-    if (apiInvoice?.status === 'Approved') {
+    if (apiInvoice?.status === 'APPROVED') {
       return {
         name,
         status,
@@ -429,7 +423,7 @@ export const useTurnoverInvoiceDetails = () => {
       };
     }
 
-    if (apiInvoice?.status === 'Rejected') {
+    if (apiInvoice?.status === 'REJECTED') {
       return {
         name,
         status,
@@ -448,12 +442,23 @@ export const useTurnoverInvoiceDetails = () => {
     };
   }, [apiInvoice, invoiceId]);
 
+  const isEditable = useMemo(() => {
+    return apiInvoice?.status === 'PENDING';
+  }, [apiInvoice]);
+
+  const navigateBack = () => {
+    const url = `${CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES}${type === 'invoices' ? '?type=' + type : ''}`;
+    navigate(url);
+  };
+
   const distributorDetails: UiPartyDetails = useMemo(() => {
     const distributorData = turnoverInvoiceDetails?.distributordetails as
       | {
           address?: string;
           gstin?: string;
           name?: string;
+          email?: string;
+          phone_number?: string;
         }
       | null
       | undefined;
@@ -465,8 +470,8 @@ export const useTurnoverInvoiceDetails = () => {
         turnoverInvoiceDetails?.company_name ??
         '-',
       address: distributorData?.address ?? '-',
-      phone: '-', // not available in turnoverinvoice_details
-      emailId: '-', // not available in turnoverinvoice_details
+      phone: distributorData?.phone_number ?? '-',
+      emailId: distributorData?.email ?? '-',
       gstNumber: distributorData?.gstin ?? '-',
       invoiceNumber: apiInvoice?.invoice_number ?? '-',
       invoiceDate: apiInvoice?.invoice_date ?? '-',
@@ -480,6 +485,8 @@ export const useTurnoverInvoiceDetails = () => {
           address?: string;
           gstin?: string;
           name?: string;
+          phone_number?: string;
+          email?: string;
         }
       | null
       | undefined;
@@ -494,8 +501,8 @@ export const useTurnoverInvoiceDetails = () => {
         buyerDataFromDetails?.address ??
         apiDetail?.buyerdetails?.address ??
         '-',
-      phone: '-', // not available in turnoverinvoice_details
-      emailId: '-', // not available in turnoverinvoice_details
+      phone: buyerDataFromDetails?.phone_number ?? '-',
+      emailId: buyerDataFromDetails?.email ?? '-',
       gstNumber:
         buyerDataFromDetails?.gstin ?? apiDetail?.buyerdetails?.gstin ?? '-',
       invoiceDate: apiInvoice?.invoice_date ?? '-',
@@ -555,6 +562,7 @@ export const useTurnoverInvoiceDetails = () => {
     distributorDetails,
     invoicedItems,
     invoiceObj,
+    invoiceId,
     openRejectPopup,
     pageNo,
     pageSize,
@@ -572,7 +580,18 @@ export const useTurnoverInvoiceDetails = () => {
     handleReject,
     rejectReason,
     setRejectReason,
-    isUpdating: updateTurnoverInvoiceResponse.isLoading,
+    isUpdating:
+      updateTurnoverInvoiceResponse.isLoading ||
+      updateTurnoverInvoiceStatusResponse.isLoading,
     getWorkspaceDocumentAPIResponse,
+    openDistributorRemapDrawer,
+    openBuyerRemapDrawer,
+    onDistributorRemapClick,
+    onCloseDistrbutorRemapDrawer,
+    onBuyerRemapClick,
+    onCloseBuyerRemapDrawer,
+    refetchInvoiceDetails,
+    isEditable,
+    navigateBack,
   };
 };

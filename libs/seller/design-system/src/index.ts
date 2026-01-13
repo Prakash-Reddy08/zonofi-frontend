@@ -77,3 +77,5 @@ export * from './lib/select-item-tag/select-item-tag';
 export * from './lib/customer-contact/customer-contact';
 
 export * from './lib/grow-customer-contacts';
+
+export * from './lib/select-customer-contact/search-select-customers-contact';

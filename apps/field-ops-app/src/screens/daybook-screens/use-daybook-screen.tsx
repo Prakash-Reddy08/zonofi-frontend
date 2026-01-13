@@ -39,7 +39,6 @@ export const useDaybookScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const path = location.pathname;
-  console.log('path : ', path);
 
   const { searchResult, isSearchListApiLoading } = useOrderSearch();
 
