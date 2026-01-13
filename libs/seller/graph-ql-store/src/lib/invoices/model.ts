@@ -95,7 +95,7 @@ export interface TurnoverInvoiceDetail {
     invoice_date: string; // YYYY-MM-DD
     invoice_number: string;
     sellername: string;
-    status: 'Pending' | 'Approved' | 'Rejected';
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
     submittedby: string;
     remark: string | null;
     issues: Array<{ field: string; description: string }> | null;

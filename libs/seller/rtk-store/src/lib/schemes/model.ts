@@ -365,7 +365,7 @@ export enum SchemeTypes {
 export interface UpdateTurnoverInvoiceStatusRequest {
   invoiceId: string;
   sellerWorkspaceId: string;
-  status: 'approved' | 'rejected';
+  status: 'APPROVED' | 'REJECTED';
   remarks: string;
 }
 
