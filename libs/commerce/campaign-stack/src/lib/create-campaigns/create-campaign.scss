@@ -380,6 +380,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
     overflow: scroll;
+    scrollbar-width: thin;
+    -ms-overflow-style: none;
   }
 
   .campaign-template-journey-card {
