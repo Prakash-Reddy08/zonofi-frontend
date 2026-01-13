@@ -262,7 +262,7 @@ export const useTurnoverInvoiceDetails = () => {
       await updateTurnoverInvoiceStatus({
         invoiceId,
         sellerWorkspaceId: workspaceId,
-        status: 'approved',
+        status: 'APPROVED',
         remarks: 'Invoice verified and approved',
       }).unwrap();
 
@@ -294,7 +294,7 @@ export const useTurnoverInvoiceDetails = () => {
       await updateTurnoverInvoiceStatus({
         invoiceId,
         sellerWorkspaceId: workspaceId,
-        status: 'rejected',
+        status: 'REJECTED',
         remarks: rejectReason.trim(),
       }).unwrap();
 
@@ -421,7 +421,7 @@ export const useTurnoverInvoiceDetails = () => {
     const approvedRejectedBy = apiInvoice?.approved_rejected_by ?? undefined;
     const approvedRejectedDate = apiInvoice?.invoice_date ?? undefined;
 
-    if (apiInvoice?.status === 'Approved') {
+    if (apiInvoice?.status === 'APPROVED') {
       return {
         name,
         status,
@@ -432,7 +432,7 @@ export const useTurnoverInvoiceDetails = () => {
       };
     }
 
-    if (apiInvoice?.status === 'Rejected') {
+    if (apiInvoice?.status === 'REJECTED') {
       return {
         name,
         status,
