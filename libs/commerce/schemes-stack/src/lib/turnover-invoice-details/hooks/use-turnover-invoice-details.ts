@@ -100,6 +100,11 @@ export const useTurnoverInvoiceDetails = () => {
     useState<boolean>(false);
   const [openBuyerRemapDrawer, setOpenBuyerRemapDrawer] =
     useState<boolean>(false);
+  const [toastObj, setToastObj] = useState<{
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }>({ displayToast: false, toastMessage: '', type: 'success' });
 
   const rejectPopupOpen = Boolean(popupAnchor);
 
@@ -257,9 +262,19 @@ export const useTurnoverInvoiceDetails = () => {
       }).unwrap();
 
       // Refetch invoice details to get updated data
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Invoice Approved Successfully',
+        type: 'success',
+      });
       refetchInvoiceDetails();
     } catch (error) {
       console.error('Error approving invoice:', error);
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Something went wrong while approving the invoice',
+        type: 'error',
+      });
     }
   }, [
     invoiceId,
@@ -292,9 +307,19 @@ export const useTurnoverInvoiceDetails = () => {
       closeRejectPopup();
 
       // Refetch invoice details to get updated data
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Invoice Rejected Successfully',
+        type: 'success',
+      });
       refetchInvoiceDetails();
     } catch (error) {
       console.error('Error rejecting invoice:', error);
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Something went wrong while rejecting the invoice',
+        type: 'error',
+      });
     }
   }, [
     invoiceId,
@@ -554,6 +579,15 @@ export const useTurnoverInvoiceDetails = () => {
     isError: getTurnoverInvoicesDetailsResponse?.isError,
   };
 
+  useEffect(() => {
+    if (toastObj.displayToast) {
+      setToastObj((prev) => ({
+        ...prev,
+        displayToast: false,
+      }));
+    }
+  }, [toastObj]);
+
   return {
     buyerDetails,
     closeRejectPopup,
@@ -593,5 +627,7 @@ export const useTurnoverInvoiceDetails = () => {
     refetchInvoiceDetails,
     isEditable,
     navigateBack,
+    setToastObj,
+    toastObj,
   };
 };

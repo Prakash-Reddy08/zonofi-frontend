@@ -12,6 +12,11 @@ interface BuyerRemapDrawerProps {
   invoiceName: string;
   invoiceId: string;
   onSuccess?: () => void;
+  setToastObj: (val: {
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }) => void;
 }
 
 export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
@@ -20,6 +25,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
   invoiceName,
   invoiceId,
   onSuccess,
+  setToastObj,
 }) => {
   const {
     customers,
@@ -36,6 +42,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
     open: open,
     invoiceId: invoiceId,
     onSuccess: onSuccess,
+    setToastObj: setToastObj,
   });
 
   return (

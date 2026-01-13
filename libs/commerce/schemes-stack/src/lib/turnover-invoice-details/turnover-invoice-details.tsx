@@ -6,7 +6,12 @@ import {
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTurnoverInvoiceDetails } from './hooks';
-import { ZoButton, ZoInputTextArea, ZoTooltip } from '@zonofi/zo-components';
+import {
+  ZoButton,
+  ZoInputTextArea,
+  ZoToast,
+  ZoTooltip,
+} from '@zonofi/zo-components';
 import './turnover-invoice-details.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { InvoiceStatusEnum } from '@zonofi/seller-rtk-store';
@@ -69,6 +74,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     refetchInvoiceDetails,
     isEditable,
     navigateBack,
+    setToastObj,
+    toastObj,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -524,6 +531,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
         }}
+        setToastObj={setToastObj}
       />
       <BuyerRemapDrawer
         open={openBuyerRemapDrawer}
@@ -534,6 +542,18 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           // Refetch invoice details after successful remap
           refetchInvoiceDetails();
         }}
+        setToastObj={setToastObj}
+      />
+      <ZoToast
+        displayToast={toastObj.displayToast}
+        toastMessage={toastObj.toastMessage}
+        startAdornment={
+          toastObj.type === 'success' ? (
+            <SHARED_SVGS.VerificationSuccess />
+          ) : (
+            <SHARED_SVGS.ErrorInfoComponent />
+          )
+        }
       />
     </div>
   );

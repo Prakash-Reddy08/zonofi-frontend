@@ -13,10 +13,16 @@ export const useDistributorRemapDrawer = ({
   open,
   invoiceId,
   onSuccess,
+  setToastObj,
 }: {
   open: boolean;
   invoiceId: string;
   onSuccess?: () => void;
+  setToastObj: (val: {
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }) => void;
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -107,10 +113,20 @@ export const useDistributorRemapDrawer = ({
       }).unwrap();
 
       // Call success callback if provided
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Distributor / CFA Remapped Successfully',
+        type: 'success',
+      });
       if (onSuccess) {
         onSuccess();
       }
     } catch (error) {
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Something went wrong while remapping Distributor / CFA',
+        type: 'error',
+      });
       console.error('Error updating CFA:', error);
       throw error;
     }
