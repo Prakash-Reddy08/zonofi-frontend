@@ -20,6 +20,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../assets';
+import './daybook-payment-details.scss';
 
 export const DaybookScreenPaymentDetails: React.FC = () => {
   const navigate = useNavigate();
@@ -41,6 +42,7 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
   const toolTipAction = useMemo(
     () => [
       {
+        key: 'editPayment',
         icon: SVGS.PencilIcon,
         text: 'Edit',
         onPress: () => {
@@ -56,6 +58,12 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
           );
           navigate(`${FIELD_OPS_ROUTES.EDIT_PAYMENT}/${paymentId}`);
         },
+      },
+      {
+        key: 'sendPayment',
+        icon: SVGS.SendPayment,
+        text: 'Send Payment',
+        onPress: () => {},
       },
     ],
     [paymentInfo, response, paymentCustInfo]
@@ -89,9 +97,9 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
                   arrow={false}
                 >
                   <div className="tool-tip-view">
-                    {toolTipAction.map((item, index) => (
+                    {toolTipAction.map((item) => (
                       <TouchableOpacity
-                        key={index}
+                        key={item.key}
                         className="tool-tip-view--content"
                         onPress={item.onPress}
                       >

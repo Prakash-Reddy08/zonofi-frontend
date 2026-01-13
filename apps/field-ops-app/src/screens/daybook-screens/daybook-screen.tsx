@@ -17,6 +17,7 @@ import {
   DateRangeFilter,
   InvoiceActions,
   NetworkStatus,
+  PaymentActions,
 } from '@zonofi/seller-hub';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 import { useDaybookScreen } from './use-daybook-screen';
@@ -92,6 +93,9 @@ export const DaybookScreen: React.FC = () => {
                   onPaymentRequest={onPaymentRequest}
                 />
               ),
+            },
+            path === FIELD_OPS_ROUTES.PAYMENT && {
+              icon: <PaymentActions onSendPayment={() => {}} />,
             },
           ],
         }}
