@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from 'react';
-import { CustomRadio } from '../../../components';
+import { CustomRadio, ListSkeleton } from '../../../components';
 import { OrderPricelist, Pricing } from '@zonofi/zono-money-store';
 import './price-list-drawer-content.scss';
 import { TouchableOpacity } from '@zonofi/seller-hub/common';
@@ -8,16 +8,32 @@ interface SelectPriceListDrawerContentProps {
   priceList?: Pricing[];
   selectedPricelist: OrderPricelist;
   setSelectedPricelist: Dispatch<SetStateAction<OrderPricelist>>;
+  isloading?: boolean;
 }
 
 export const SelectPriceListDrawerContent: React.FC<
   SelectPriceListDrawerContentProps
-> = ({ priceList, selectedPricelist, setSelectedPricelist }) => {
+> = ({ priceList, selectedPricelist, setSelectedPricelist, isloading }) => {
+  if (isloading) {
+    return <ListSkeleton height={20} length={6} />;
+  }
+
+  if (priceList?.length === 0 && !isloading) {
+    return (
+      <div className="no-price-list-items">
+        <div className="no-price-list-items--text font-semibold">
+          {'No price lists found'}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="price-list-drawer-content">
-      {priceList && priceList?.length > 0 ? (
+      {priceList &&
         priceList?.map((item) => (
           <TouchableOpacity
+            key={item.priceListId}
             className="price-list-item"
             onPress={() =>
               setSelectedPricelist({
@@ -33,14 +49,7 @@ export const SelectPriceListDrawerContent: React.FC<
               {item.name}
             </span>
           </TouchableOpacity>
-        ))
-      ) : (
-        <div className="no-price-list-items">
-          <div className="no-price-list-items--text font-semibold">
-            {'No price lists found'}
-          </div>
-        </div>
-      )}
+        ))}
     </div>
   );
 };
