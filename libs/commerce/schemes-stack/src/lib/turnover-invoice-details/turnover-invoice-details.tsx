@@ -67,6 +67,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
     refetchInvoiceDetails,
+    isEditable,
   } = useTurnoverInvoiceDetails();
 
   const handleBack = () => {
@@ -87,45 +88,65 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             <span className="product-name primary-font-regular">
               {item?.productName}
             </span>
-            <span className="text-btn primary-font-semibold">
-              Replace Product
-            </span>
+            {isEditable && (
+              <span className="text-btn primary-font-semibold">
+                Replace Product
+              </span>
+            )}
           </div>
         ),
-        hsn: item?.hsn || '-',
-        qty: (
+        hsn: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
             field={'qty'}
             value={item?.qty}
             updateItem={updateItem}
           />
+        ) : (
+          item?.hsn || '-'
+        ),
+        qty: isEditable ? (
+          <EditableCell
+            rowId={item?.rowId}
+            field={'qty'}
+            value={item?.qty}
+            updateItem={updateItem}
+          />
+        ) : (
+          item?.qty || '-'
         ),
         appliedScheme: item?.appliedScheme || '-',
-        price: (
+        price: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
             field={'price'}
             value={item?.price}
             updateItem={updateItem}
           />
+        ) : (
+          item?.price
         ),
-        discount: (
+        discount: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
             field={'discount'}
             value={item?.discount}
             updateItem={updateItem}
           />
+        ) : (
+          item?.discount
         ),
-        totalAmount: (
+        totalAmount: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
             field={'totalAmount'}
             value={item?.totalAmount}
             updateItem={updateItem}
           />
+        ) : (
+          item?.totalAmount
         ),
+        remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
       };
     });
@@ -195,9 +216,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               <img src={SHARED_SVGS.Navigation} alt="" />
             </a>
           </ZoTooltip>
-          {invoiceObj?.status !== InvoiceStatusEnum.PAYMENT_PENDING && (
-            <img src={SHARED_SVGS.EditIconBlack} alt="" className="edit-icon" />
-          )}
         </div>
       </div>
       <div className="turnover-invoice-details-summary">
@@ -206,12 +224,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             <span className="summary-card-header-text primary-font-bold">
               Distributor / CFA Details
             </span>
-            <ZoButton
-              label={'Remap'}
-              onClick={onDistributorRemapClick}
-              startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
-              className="remap-btn"
-            />
+            {isEditable && (
+              <ZoButton
+                label={'Remap'}
+                onClick={onDistributorRemapClick}
+                startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
+                className="remap-btn"
+              />
+            )}
           </div>
           <div className="summary-card-body">
             <div className="summary-card-body-item">
@@ -282,12 +302,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             <span className="summary-card-header-text primary-font-bold">
               Buyer Details
             </span>
-            <ZoButton
-              label={'Remap'}
-              onClick={onBuyerRemapClick}
-              startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
-              className="remap-btn"
-            />
+            {isEditable && (
+              <ZoButton
+                label={'Remap'}
+                onClick={onBuyerRemapClick}
+                startIcon={<img src={SHARED_SVGS.ReplaceBlueIcon} alt="" />}
+                className="remap-btn"
+              />
+            )}
           </div>
           <div className="summary-card-body">
             <div className="summary-card-body-item">
@@ -424,7 +446,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
       </div>
-      {invoiceObj?.status === InvoiceStatusEnum.PAYMENT_PENDING && (
+      {invoiceObj?.status === 'PENDING' && (
         <div className="turnover-invoice-details-footer">
           <Menu
             open={rejectPopupOpen}

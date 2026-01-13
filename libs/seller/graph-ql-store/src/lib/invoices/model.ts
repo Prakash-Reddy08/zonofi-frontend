@@ -72,7 +72,7 @@ export interface TurnoverInvoiceLine {
   lastUpdatedBy: string | null;
   sku_code: string;
   scheme_id: string | null;
-  status: 'Pending' | 'Approved' | 'Rejected';
+  status: 'MAPPED' | 'UNMAPPED';
   total_amount: number;
   updated_at: string; // ISO string
   turnover_scheme: {
