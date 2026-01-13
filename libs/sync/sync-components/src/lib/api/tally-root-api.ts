@@ -573,8 +573,8 @@ const getTallyFinancialYearRange = async (
   startDate = preferences?.settings?.startDate
     ? parseDate(preferences?.settings?.startDate)
     : today.getMonth() < 3
-    ? new Date(currentYear - 1, 3, 1)
-    : new Date(currentYear, 3, 1);
+      ? new Date(currentYear - 1, 3, 1)
+      : new Date(currentYear, 3, 1);
 
   const formatDate = (d: Date) =>
     `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(

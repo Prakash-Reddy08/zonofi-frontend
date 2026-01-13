@@ -294,6 +294,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                       fontStyle="regular"
                       fontColor="#5F5F6E"
                       style={{ marginTop: 6 }}
+                      truncateValue={90}
                     />
 
                     <button
