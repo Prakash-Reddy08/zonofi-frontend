@@ -15,6 +15,16 @@ export const InvoiceStatusChip: React.FC<InvoiceStatusChipProps> = ({
           text: 'Pending',
           class: 'pending-chip',
         };
+      case 'APPROVED':
+        return {
+          text: 'Approved',
+          class: 'approved-chip',
+        };
+      case 'REJECTED':
+        return {
+          text: 'Rejected',
+          class: 'rejected-chip',
+        };
       default:
         return {
           text: '',

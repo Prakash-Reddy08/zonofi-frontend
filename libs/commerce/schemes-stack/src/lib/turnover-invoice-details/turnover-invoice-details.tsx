@@ -167,11 +167,42 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           <span className="invoice-name primary-font-semibold">
             {invoiceObj?.name ?? '-'}
           </span>
-          <InvoiceStatusChip
-            status={invoiceObj?.status ?? InvoiceStatusEnum.PAYMENT_PENDING}
-          />
+          <InvoiceStatusChip status={invoiceObj?.status} />
         </div>
         <div className="turnover-invoice-details-header-right">
+          {invoiceObj?.status === 'APPROVED' ? (
+            <>
+              <div className="approved-by">
+                <span className="approved-by-heading primary-font-semibold">
+                  ✅ Approved by:
+                </span>
+                <span className="approved-by-name primary-font-regular">
+                  {invoiceObj?.submittedBy ?? '-'};{' '}
+                  {invoiceObj?.submittedDate
+                    ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+                    : '-'}
+                </span>
+              </div>
+              <div className="header-right-separator" />
+            </>
+          ) : (
+            invoiceObj?.status === 'REJECTED' && (
+              <>
+                <div className="rejected-by">
+                  <span className="rejected-by-heading primary-font-semibold">
+                    ❌ Rejected by:
+                  </span>
+                  <span className="rejected-by-name primary-font-regular">
+                    {invoiceObj?.submittedBy ?? '-'};{' '}
+                    {invoiceObj?.submittedDate
+                      ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
+                      : '-'}
+                  </span>
+                </div>
+                <div className="header-right-separator" />
+              </>
+            )
+          )}
           <div className="submitted-by">
             <span className="submitted-by-heading primary-font-semibold">
               Submitted by:
@@ -396,20 +427,33 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="contribution-amount">
-            <span className="contribution-amount-header primary-font-semibold">
-              Contribution Amount
-            </span>
-            <div className="contribution-amount-content primary-font-bold">
-              <span className="contribution-rupee">₹</span>
-              <span className="contribution-main">
-                {formatCurrency(summary?.contributedAmount).main}
+          {invoiceObj?.status !== 'REJECTED' ? (
+            <div className="contribution-amount">
+              <span className="contribution-amount-header primary-font-semibold">
+                Contribution Amount
               </span>
-              <span className="contribution-decimal">
-                {formatCurrency(summary?.contributedAmount).decimal}
-              </span>
+              <div className="contribution-amount-content primary-font-bold">
+                <span className="contribution-rupee">₹</span>
+                <span className="contribution-main">
+                  {formatCurrency(summary?.contributedAmount).main}
+                </span>
+                <span className="contribution-decimal">
+                  {formatCurrency(summary?.contributedAmount).decimal}
+                </span>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="rejection-reason">
+              <span className="rejection-reason-header primary-font-semibold">
+                Reason for Rejection
+              </span>
+              <div className="rejection-reason-content primary-font-regular">
+                <span className="rejection-reason-content-text">
+                  {invoiceObj?.remarks || '-'}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
       <div className="turnover-invoice-details-table">

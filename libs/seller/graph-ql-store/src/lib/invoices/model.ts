@@ -98,6 +98,7 @@ export interface TurnoverInvoiceDetail {
     status: 'PENDING' | 'APPROVED' | 'REJECTED';
     submittedby: string;
     remark: string | null;
+    remarks?: string | null;
     issues: Array<{ field: string; description: string }> | null;
     lastUpdatedBy: string | null;
     turnoverinvoice_lines: TurnoverInvoiceLine[];
