@@ -202,6 +202,10 @@ export const useCustomerContactDrawer = ({
           )
         : [],
     }));
+    console.log(
+      updatedCommunicationTags,
+      'return the updatedCommunicationTags'
+    );
     if (updatedCommunicationTags)
       setCommunicationTags((prev) =>
         prev.map((tag) => ({

@@ -40,7 +40,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         <GetString
-          text={`${selectedCustomer?.name} Customers Selected`}
+          text={`${selectedCustomer?.companyName} Selected`}
           fontColor="#fff"
           fontSize="12px"
         />

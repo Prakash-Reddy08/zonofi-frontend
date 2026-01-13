@@ -175,6 +175,11 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                       lineHeight: '20px',
                       fontFamily: 'Segoe-UI-VF',
                     }}
+                    disabled={
+                      (each?.label === 'Email ID' ||
+                        each?.label === 'Mobile Number') &&
+                      module === 'CustomerasContact'
+                    }
                     onBlur={(value) => {
                       handleChange(index, value);
                     }}

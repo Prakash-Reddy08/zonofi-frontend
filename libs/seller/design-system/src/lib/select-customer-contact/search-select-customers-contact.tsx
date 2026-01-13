@@ -54,6 +54,9 @@ export const SearchSelectCustomersDrawer: React.FC<
       })
     );
   };
+  const activecustomerContactDetails = useAppSelector(
+    getActiveCustomerContactDetails
+  );
 
   const {
     columns,
@@ -101,9 +104,11 @@ export const SearchSelectCustomersDrawer: React.FC<
         image: (
           <img
             src={
-              item?.id === selectedCustomer?.id
-                ? SHARED_SVGS?.RadioSelected
-                : SHARED_SVGS.RadioUnselected
+              activecustomerContactDetails?.id === item?.id
+                ? SHARED_SVGS.InactiveRadio
+                : selectedCustomer?.id === item?.id
+                  ? SHARED_SVGS?.RadioSelected
+                  : SHARED_SVGS.RadioUnselected
             }
             width={'20px'}
             height={'20px'}
@@ -113,12 +118,14 @@ export const SearchSelectCustomersDrawer: React.FC<
               cursor: 'pointer',
             }}
             onClick={() => {
-              setSelectedCustomer({
-                id: item?.id,
-                name: item?.spaceName ?? '',
-                companyName: item?.companyName ?? '',
-                mobile: item?.mobile ?? '',
-              });
+              if (activecustomerContactDetails?.id !== item?.id) {
+                setSelectedCustomer({
+                  id: item?.id,
+                  name: item?.spaceName ?? '',
+                  companyName: item?.companyName ?? '',
+                  mobile: item?.mobile ?? '',
+                });
+              }
             }}
             alt=""
           />
@@ -185,6 +192,11 @@ export const SearchSelectCustomersDrawer: React.FC<
             heading={{
               text: 'Make as a Contact',
               fontSize: 16,
+            }}
+            subHeading={{
+              text: activecustomerContactDetails?.displayName ?? '',
+              fontSize: 12,
+              textColor: '#8c8c8c8c',
             }}
             pagination={{
               startRecord: customersListResponse?.data?.startRecord || 0,
