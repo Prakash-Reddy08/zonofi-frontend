@@ -15,26 +15,32 @@ export const SelectPriceListDrawerContent: React.FC<
 > = ({ priceList, selectedPricelist, setSelectedPricelist }) => {
   return (
     <div className="price-list-drawer-content">
-      {Boolean(priceList)
-        ? priceList?.map((item) => (
-            <TouchableOpacity
-              className="price-list-item"
-              onPress={() =>
-                setSelectedPricelist({
-                  pricelistId: item.priceListId,
-                  pricelistName: item.name,
-                })
-              }
-            >
-              <CustomRadio
-                checked={item?.priceListId === selectedPricelist?.pricelistId}
-              />
-              <span className="price-list-item-name font-semibold">
-                {item.name}
-              </span>
-            </TouchableOpacity>
-          ))
-        : 'No price lists found'}
+      {priceList && priceList?.length > 0 ? (
+        priceList?.map((item) => (
+          <TouchableOpacity
+            className="price-list-item"
+            onPress={() =>
+              setSelectedPricelist({
+                pricelistId: item.priceListId,
+                pricelistName: item.name,
+              })
+            }
+          >
+            <CustomRadio
+              checked={item?.priceListId === selectedPricelist?.pricelistId}
+            />
+            <span className="price-list-item-name font-semibold">
+              {item.name}
+            </span>
+          </TouchableOpacity>
+        ))
+      ) : (
+        <div className="no-price-list-items">
+          <div className="no-price-list-items--text font-semibold">
+            {'No price lists found'}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

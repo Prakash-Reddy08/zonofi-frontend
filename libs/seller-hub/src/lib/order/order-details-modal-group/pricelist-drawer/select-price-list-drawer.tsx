@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { BottomModal } from '../../../components';
 import {
+  dispatch,
   getOrderPricelist,
+  getSearchKey,
   getWorkspaceId,
   OrderPricelist,
   Pricing,
+  removeSearchKey,
   useAppSelector,
   useGetWorkspacePricelistMutation,
 } from '@zonofi/zono-money-store';
 import { SelectPriceListDrawerContent } from './select-price-list-drawer-content';
+import { isEmpty, isUndefined } from 'lodash';
 
 interface SelectPriceListDrawerProps {
   isOpen: boolean;
@@ -27,6 +31,7 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
     pricelistName: '',
   });
 
+  const searchKey = useAppSelector(getSearchKey);
   const selectedPricelist = useAppSelector(getOrderPricelist);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [getPriceListApi, priceListApiResponse] =
@@ -51,10 +56,11 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
           workspaceId: sellerWorkspaceId,
           status: 'Active',
           criteria: [],
+          ...(searchKey && searchKey.length > 2 ? { searchKey } : {}),
         },
       });
     }
-  }, [isOpen, sellerWorkspaceId]);
+  }, [isOpen, searchKey]);
 
   useEffect(() => {
     if (priceListApiResponse.isSuccess && priceListApiResponse.data) {
@@ -71,16 +77,14 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
       showSearch={true}
       searchPlaceholder={'Search Pricelist'}
       bottomButton={'Apply'}
-      isDisabled={
-        currentPricelist?.pricelistId === undefined ||
-        currentPricelist?.pricelistName === undefined
-      }
+      isDisabled={isEmpty(priceList) || isUndefined(currentPricelist)}
       onBottomAction={() => {
         if (currentPricelist?.pricelistId && currentPricelist?.pricelistName)
           onSelectPricelist(
             currentPricelist?.pricelistId,
             currentPricelist?.pricelistName
           );
+        dispatch(removeSearchKey());
         onClose?.();
       }}
     >
