@@ -56,7 +56,7 @@ export const SelectPriceListDrawer: React.FC<SelectPriceListDrawerProps> = ({
         priceListRequest: {
           sellerWorkspaceId,
           pageNo: 1,
-          pageSize: 20,
+          pageSize: 50,
           workspaceId: sellerWorkspaceId,
           status: 'Active',
           criteria: [],
