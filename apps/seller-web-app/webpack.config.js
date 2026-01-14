@@ -5,6 +5,7 @@ const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin'
 const { ModuleFederationPlugin } = require('webpack').container;
 const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 const commonConfig = require('../../tools/webpack/webpack.common.v2');
+const cdnUrls = require('./src/assets/cdn-urls.json');
 
 const envObject = Object.keys(process.env)
   .filter((k) => k !== 'NX_MF_DEV_REMOTES')
@@ -56,14 +57,7 @@ module.exports = (options, context) => ({
     }),
     new ModuleFederationPlugin({
       name: 'seller-web-app',
-      remotes: {
-        commerce: 'commerce@http://localhost:4201/remoteEntry.js',
-        comms: 'comms@http://localhost:4202/remoteEntry.js',
-        support: 'support@http://localhost:4203/remoteEntry.js',
-        super_admin: 'super_admin@http://localhost:4204/remoteEntry.js',
-        turnover_schemes:
-          'turnover_schemes@http://localhost:4205/remoteEntry.js',
-      },
+      remotes: cdnUrls.qa,
       shared: {
         react: { singleton: true, eager: false, requiredVersion: false },
         'react-dom': {
