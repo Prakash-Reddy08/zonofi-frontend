@@ -347,6 +347,9 @@
         color: #595959;
         font-size: 14px;
         line-height: 20px;
+        width: 250px;
+        text-overflow: ellipsis;
+        overflow: hidden;
       }
 
       .text-btn {

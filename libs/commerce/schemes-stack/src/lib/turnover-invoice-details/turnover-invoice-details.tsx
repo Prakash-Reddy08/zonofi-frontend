@@ -93,14 +93,20 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         skuCode: item?.skuCode || '-',
         productName: (
           <div className="product">
-            <span className="product-name primary-font-regular">
-              {item?.productName}
-            </span>
-            {isEditable && (
+            <ZoTooltip
+              title="item?.productName"
+              hideIcon={true}
+              arrowDirection={'bottom'}
+            >
+              <span className="product-name primary-font-regular">
+                {item?.productName}
+              </span>
+            </ZoTooltip>
+            {/* {isEditable && (
               <span className="text-btn primary-font-semibold">
                 Replace Product
               </span>
-            )}
+            )} */}
           </div>
         ),
         hsn: isEditable ? (

@@ -115,7 +115,7 @@ export enum ListInputItemOptions {
   pendingInvoiceStatus = 'Pending Invoice Status',
   turnoverInvoiceStatus = 'Status',
   turnoverInvoiceValidationStatus = 'Validation Status',
-  turnoverInvoiceSeller = 'Seller',
+  turnoverInvoiceSeller = 'Distributor / CFA',
   turnoverInvoiceBuyer = 'Buyer',
 }
 
