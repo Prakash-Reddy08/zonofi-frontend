@@ -883,6 +883,34 @@ export const getAppliedFiltersByScreen = (
   );
 };
 
+export const getValidAppliedFiltersByScreen = (
+  screen: SiftScreenEnum | undefined
+) => {
+  return createSelector(getFiltersSliceState, (state) => {
+    const currentScreenFilters = screen ? state?.sift?.[screen] : {};
+    const currentScreenKeys =
+      currentScreenFilters && !_.isEmpty(currentScreenFilters)
+        ? Object.keys(currentScreenFilters)
+        : [];
+    const shiftScreenAppliedFilters =
+      screen && state?.sift && state?.sift?.[SiftScreenEnum.APPLIED_FILTERS]
+        ? state?.sift?.[SiftScreenEnum.APPLIED_FILTERS]?.[screen]
+        : {};
+
+    let validAppliedFilters = {};
+    !_.isEmpty(shiftScreenAppliedFilters) &&
+      Object.keys(shiftScreenAppliedFilters)?.forEach((key) => {
+        if (currentScreenKeys?.includes(key)) {
+          validAppliedFilters = {
+            ...validAppliedFilters,
+            [key]: shiftScreenAppliedFilters[key],
+          };
+        }
+      });
+    return validAppliedFilters;
+  });
+};
+
 export const getAppliedThreadsFilter = createSelector(
   getFiltersSliceState,
   (state) => state?.threadsFilters
