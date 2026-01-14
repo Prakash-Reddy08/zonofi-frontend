@@ -20,10 +20,10 @@ import {
   FilterRoute,
   getIsSelectedAll,
   getSelectedItemIds,
-  getSendInvoiceType,
+  getSendType,
   Invoice,
   updateIsSelectedAll,
-  updateSendInvoiceType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../layout';
@@ -33,7 +33,7 @@ import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 
 export const InvoiceListScreen: React.FC = () => {
-  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const sendInvoicesType = useAppSelector(getSendType);
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
 
@@ -48,19 +48,19 @@ export const InvoiceListScreen: React.FC = () => {
 
   const onInvoicePress = useCallback(() => {
     setSelectInvoice(true);
-    dispatch(updateSendInvoiceType('sendInvoices'));
+    dispatch(updateSendType('sendInvoices'));
     updateRange(appliedDateRange);
   }, []);
 
   const onPaymentRequest = useCallback(() => {
     setSelectInvoice(true);
-    dispatch(updateSendInvoiceType('paymentRequest'));
+    dispatch(updateSendType('paymentRequest'));
     updateRange(appliedDateRange);
   }, []);
 
   const onShareInvoice = useCallback(() => {
     setSelectInvoice(true);
-    dispatch(updateSendInvoiceType('shareInvoice'));
+    dispatch(updateSendType('shareInvoice'));
     updateRange(appliedDateRange);
   }, []);
 
@@ -115,7 +115,7 @@ export const InvoiceListScreen: React.FC = () => {
               sendInvoicesType?.length !== 0
                 ? () => {
                     setSelectInvoice(false);
-                    dispatch(updateSendInvoiceType(''));
+                    dispatch(updateSendType(''));
                     dispatch(clearSelectedItemIds());
                     dispatch(clearSelectedItemsMap());
                   }

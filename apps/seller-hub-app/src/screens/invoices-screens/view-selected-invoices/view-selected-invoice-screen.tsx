@@ -15,15 +15,15 @@ import {
   dispatch,
   getAppState,
   getSelectedItemIds,
-  getSendInvoiceType,
-  updateSendInvoiceType,
+  getSendType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 
 export const ViewSelectedInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
-  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const sendInvoicesType = useAppSelector(getSendType);
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
   const appState = useAppSelector(getAppState);
 
@@ -86,7 +86,7 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
         children={<SendInvoiceSuccessDrawer />}
         isVisible={showSendInvoiceSuccessModal}
         onLeftAction={() => {
-          dispatch(updateSendInvoiceType(''));
+          dispatch(updateSendType(''));
           setShowSendInvoiceSuccessModal(false);
           dispatch(clearSelectedItemsMap());
           dispatch(clearSelectedItemIds());

@@ -6,7 +6,7 @@ import {
   getAppState,
   getSearchKey,
   getSelectedItemIds,
-  getSendInvoiceType,
+  getSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useInvoiceList } from '../hooks';
@@ -35,7 +35,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 interface InvoiceListScreenContentProps {
   setInvoiceData?: React.Dispatch<React.SetStateAction<Invoice[]>>;
   selectInvoice?: boolean;
-  setSelectInvoice?: (value: boolean) => void;
   setShowSearch?: (val: boolean) => void;
   searchConfig?: SearchConfig;
   setShowFilter?: (val: boolean) => void;
@@ -46,7 +45,6 @@ export const InvoiceListScreenContent: React.FC<
 > = ({
   setInvoiceData = () => {},
   selectInvoice = false,
-  setSelectInvoice = () => {},
   searchConfig = {} as SearchConfig,
   setShowSearch = () => {},
   setShowFilter = () => {},
@@ -64,11 +62,11 @@ export const InvoiceListScreenContent: React.FC<
     onScroll,
     chips,
     handleShareInvoice,
-  } = useInvoiceList({ selectInvoice, setSelectInvoice });
+  } = useInvoiceList({ selectInvoice });
 
   const appState = useAppSelector(getAppState);
   const searchKey = useAppSelector(getSearchKey);
-  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const sendType = useAppSelector(getSendType);
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
 
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
@@ -161,9 +159,7 @@ export const InvoiceListScreenContent: React.FC<
               key={invoiceItem.id}
               invoiceItem={invoiceItem}
               onInvoiceItemPress={onInvoiceItemPress}
-              showSelection={sendInvoicesType?.length !== 0}
-              setSelectInvoice={setSelectInvoice}
-              selectionModeEnabled={sendInvoicesType?.length !== 0}
+              showSelection={sendType?.length !== 0}
               onShareInvoice={(invoiceItem: Invoice) =>
                 handleShareInvoice(invoiceItem)
               }

@@ -4,9 +4,9 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
-  getSendInvoiceType,
+  getSendType,
   getWorkspace,
-  updateSendInvoiceType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
@@ -27,7 +27,7 @@ export const DaybookScreen: React.FC = () => {
   const { pathname: path } = useLocation();
 
   const workspace = useAppSelector(getWorkspace);
-  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const sendType = useAppSelector(getSendType);
 
   const {
     filterPage,
@@ -40,10 +40,14 @@ export const DaybookScreen: React.FC = () => {
     renderTabs,
     setShowFilter,
     setSelectInvoice,
+    setSelectPayment,
     appliedDateRange,
     applyNewDateRange,
     filterProps,
+    onSendPayment,
   } = useDaybookScreen();
+
+  console.log('filterProps-==-=--=<>>>', filterProps);
 
   return (
     <>
@@ -54,17 +58,18 @@ export const DaybookScreen: React.FC = () => {
           leftIcon: {
             icon: <ArrowLeft color="#ffffff" />,
             onPress:
-              sendInvoicesType?.length !== 0
+              sendType?.length !== 0
                 ? () => {
                     setSelectInvoice(false);
-                    dispatch(updateSendInvoiceType(''));
+                    setSelectPayment(false);
+                    dispatch(updateSendType(''));
                     dispatch(clearSelectedItemIds());
                     dispatch(clearSelectedItemsMap());
                   }
                 : undefined,
           },
           layout: {
-            usingBaseLayout: sendInvoicesType?.length === 0,
+            usingBaseLayout: sendType?.length === 0,
           },
           rightIcons: [
             {
@@ -95,7 +100,7 @@ export const DaybookScreen: React.FC = () => {
               ),
             },
             path === FIELD_OPS_ROUTES.PAYMENT && {
-              icon: <PaymentActions onSendPayment={() => {}} />,
+              icon: <PaymentActions onSendPayment={onSendPayment} />,
             },
           ],
         }}
