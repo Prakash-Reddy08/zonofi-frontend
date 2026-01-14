@@ -71,8 +71,8 @@ export const useDistributorRemapDrawer = ({
       const distributorDetails = {
         name: cfa.supplierName || '-',
         address: cfa.cfaAddress || '-',
-        phone: cfa.phone || '-',
-        emailId: cfa.email || '-',
+        phone_number: cfa.phone || '-',
+        email: cfa.email || '-',
         gstin: cfa.GSTNumber || '-',
         invoiceNumber: invoiceNumber || '-',
         invoiceDate: invoiceDate || '-',

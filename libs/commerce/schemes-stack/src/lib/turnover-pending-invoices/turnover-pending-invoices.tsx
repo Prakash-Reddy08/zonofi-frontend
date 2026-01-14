@@ -6,7 +6,9 @@ import {
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  EmptyViewNew,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import {
@@ -293,18 +295,10 @@ export const TurnoverPendingInvoices: React.FC<
               <span>Loading invoices...</span>
             </div>
           ) : invoices.length === 0 ? (
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                width: '100%',
-                minHeight: '400px',
-                padding: '40px 16px',
-              }}
-            >
-              <span>No invoices found</span>
-            </div>
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoInvoicesImage}
+              text={'No Invoices Available to Show'}
+            />
           ) : (
             <AllInclusiveTable
               columns={columns}

@@ -93,14 +93,14 @@ const INVOICE_STATUS_OPTIONS: TurnOverInvoiceStatus[] = [
 
 // Validation status filter options
 const VALIDATION_STATUS_OPTIONS: TurnOverInvoiceValidationStatus[] = [
-  'Parsing the invoice',
-  'Parsing Failed',
+  // 'Parsing the invoice',
+  // 'Parsing Failed',
   'Distributor Not Found',
   'Buyer Not Found',
-  'Invoice Data Incomplete',
+  // 'Invoice Data Incomplete',
   'Duplicate Invoice',
-  'Products Unmapped',
-  'Partially Mapped',
+  // 'Products Unmapped',
+  // 'Partially Mapped',
   'Successful',
 ];
 
