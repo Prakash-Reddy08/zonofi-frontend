@@ -1730,6 +1730,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       updateAppliedFiltersByScreen({ screen: SiftScreenType })
                     );
                   }
+                  setHighlight?.(false);
                   ref?.current?.close();
                 }}
               >

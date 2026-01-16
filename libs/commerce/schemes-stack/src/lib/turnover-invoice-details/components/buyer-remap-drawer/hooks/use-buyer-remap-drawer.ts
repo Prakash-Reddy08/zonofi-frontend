@@ -1,4 +1,5 @@
 import {
+  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -306,6 +307,7 @@ export const useBuyerRemapDrawer = ({
     if (open) {
       dispatch(updateSearchActiveScreen('buyer-remap-drawer'));
     } else {
+      dispatch(clearAppliedFilter());
       dispatch(updateSearchActiveScreen(''));
     }
   }, [open]);
