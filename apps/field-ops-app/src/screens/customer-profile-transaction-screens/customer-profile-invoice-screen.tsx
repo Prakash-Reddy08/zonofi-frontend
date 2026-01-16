@@ -136,7 +136,6 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
       <InvoiceListScreenContent
         setInvoiceData={setInvoiceData}
         selectInvoice={selectInvoice}
-        setSelectInvoice={setSelectInvoice}
         setShowSearch={setShowSearch}
         searchConfig={searchProps}
         setShowFilter={setShowFilter}
