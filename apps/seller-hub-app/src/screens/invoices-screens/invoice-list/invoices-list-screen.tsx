@@ -10,7 +10,6 @@ import {
   InvoiceListScreenContent,
   handleSelectAll,
   getInvoiceTitle,
-  handleShare,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -78,7 +77,7 @@ export const InvoiceListScreen: React.FC = () => {
     }
   };
 
-  const renderSelectAllInvoicesCheckboxInHeader = () => {
+  const renderSelectAllCheckboxInHeader = () => {
     return (
       <div className="select-option-container">
         <TouchableOpacity
@@ -161,14 +160,13 @@ export const InvoiceListScreen: React.FC = () => {
         screenProps={{ disableScroll: true }}
         filterProps={{
           ...(sendInvoicesType?.length !== 0 && {
-            selectCheckbox: renderSelectAllInvoicesCheckboxInHeader(),
+            selectCheckbox: renderSelectAllCheckboxInHeader(),
           }),
         }}
       >
         <InvoiceListScreenContent
           setInvoiceData={setInvoiceData}
           selectInvoice={selectInvoice}
-          setSelectInvoice={setSelectInvoice}
         />
       </BaseLayout>
 
