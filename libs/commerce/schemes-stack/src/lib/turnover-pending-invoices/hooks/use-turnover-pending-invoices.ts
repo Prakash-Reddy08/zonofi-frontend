@@ -282,14 +282,6 @@ export const useTurnoverPendingInvoices = (
           } else {
             where._and.push(statusCondition);
           }
-        } else if (where.status) {
-          // Merge with existing status filter
-          const existingStatuses = Array.isArray(where.status._in)
-            ? where.status._in
-            : [];
-          where.status._in = [
-            ...new Set([...existingStatuses, ...dbStatusValues]),
-          ];
         } else if (where._or) {
           where._and = [{ _or: where._or }, statusCondition];
           delete where._or;

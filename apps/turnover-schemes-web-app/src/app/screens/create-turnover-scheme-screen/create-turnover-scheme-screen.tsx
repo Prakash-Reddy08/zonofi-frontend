@@ -204,7 +204,8 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
       !schemeData.schemeName ||
       !schemeData.schemeCode ||
       !schemeData.fromDate ||
-      !schemeData.toDate
+      !schemeData.toDate ||
+      !schemeData.sortOrder
     ) {
       console.log('❌ FAILED: Basic fields validation');
       console.log('=== isFormValid Debug End ===');
