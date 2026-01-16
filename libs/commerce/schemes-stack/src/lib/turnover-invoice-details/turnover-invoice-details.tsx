@@ -21,6 +21,7 @@ import {
   ParsingStatusChip,
 } from './components';
 import Menu from '@mui/material/Menu';
+import { Dialog, Button } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { DistributorRemapDrawer } from './components/distributor-remap-drawer/distributor-remap-drawer';
@@ -59,8 +60,14 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     summary,
     updateItem,
     navigate,
-    handleApprove,
-    handleReject,
+    handleApproveClick,
+    handleApproveConfirm,
+    handleApproveCancel,
+    handleRejectConfirmClick,
+    handleRejectConfirm,
+    handleRejectCancel,
+    approveConfirmDialogOpen,
+    rejectConfirmDialogOpen,
     rejectReason,
     setRejectReason,
     isUpdating,
@@ -531,7 +538,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               </div>
               <div className="reject-popup-buttons">
                 <ZoButton
-                  onClick={handleReject}
+                  onClick={handleRejectConfirmClick}
                   className="reject-btn"
                   label={'Reject'}
                   disabled={isUpdating || !rejectReason.trim()}
@@ -553,7 +560,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             disabled={isUpdating}
           />
           <ZoButton
-            onClick={handleApprove}
+            onClick={handleApproveClick}
             label={'Approve'}
             className="approve-btn"
             startIcon={<img src={SHARED_SVGS.WhiteTick} alt="" />}
@@ -561,6 +568,192 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           />
         </div>
       )}
+
+      {/* Approve Confirmation Dialog */}
+      <Dialog
+        open={approveConfirmDialogOpen}
+        onClose={handleApproveCancel}
+        PaperProps={{
+          sx: {
+            borderRadius: '8px',
+            padding: '24px',
+            minWidth: '400px',
+          },
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '18px',
+              fontFamily: 'Segoe-UI-SemiBold',
+              color: '#101828',
+            }}
+            className="primary-font-semibold"
+          >
+            Approve Invoice
+          </div>
+          <div
+            style={{
+              fontSize: '14px',
+              fontFamily: 'Segoe-UI-Regular',
+              color: '#667085',
+            }}
+            className="primary-font-regular"
+          >
+            Are you sure you want to approve{' '}
+            <span style={{ fontFamily: 'Segoe-UI-SemiBold' }}>
+              {invoiceObj?.name}
+            </span>
+            ? This action will mark the invoice as approved.
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              marginTop: '8px',
+            }}
+          >
+            <Button
+              onClick={handleApproveCancel}
+              disabled={isUpdating}
+              sx={{
+                textTransform: 'none',
+                color: '#667085',
+                fontFamily: 'Segoe-UI-Regular',
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleApproveConfirm}
+              disabled={isUpdating}
+              variant="contained"
+              sx={{
+                textTransform: 'none',
+                backgroundColor: '#33A7E8',
+                fontFamily: 'Segoe-UI-SemiBold',
+                '&:hover': {
+                  backgroundColor: '#2A8FD4',
+                },
+              }}
+            >
+              {isUpdating ? 'Approving...' : 'Approve'}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      {/* Reject Confirmation Dialog */}
+      <Dialog
+        open={rejectConfirmDialogOpen}
+        onClose={handleRejectCancel}
+        PaperProps={{
+          sx: {
+            borderRadius: '8px',
+            padding: '24px',
+            minWidth: '400px',
+          },
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '18px',
+              fontFamily: 'Segoe-UI-SemiBold',
+              color: '#101828',
+            }}
+            className="primary-font-semibold"
+          >
+            Reject Invoice
+          </div>
+          <div
+            style={{
+              fontSize: '14px',
+              fontFamily: 'Segoe-UI-Regular',
+              color: '#667085',
+            }}
+            className="primary-font-regular"
+          >
+            Are you sure you want to reject{' '}
+            <span style={{ fontFamily: 'Segoe-UI-SemiBold' }}>
+              {invoiceObj?.name}
+            </span>
+            ? This action cannot be undone.
+          </div>
+          {rejectReason && (
+            <div
+              style={{
+                fontSize: '14px',
+                fontFamily: 'Segoe-UI-Regular',
+                color: '#101828',
+                backgroundColor: '#F9FAFB',
+                padding: '12px',
+                borderRadius: '4px',
+              }}
+              className="primary-font-regular"
+            >
+              <div
+                style={{
+                  fontFamily: 'Segoe-UI-SemiBold',
+                  marginBottom: '4px',
+                }}
+                className="primary-font-semibold"
+              >
+                Reason:
+              </div>
+              {rejectReason}
+            </div>
+          )}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              marginTop: '8px',
+            }}
+          >
+            <Button
+              onClick={handleRejectCancel}
+              disabled={isUpdating}
+              sx={{
+                textTransform: 'none',
+                color: '#667085',
+                fontFamily: 'Segoe-UI-Regular',
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleRejectConfirm}
+              disabled={isUpdating}
+              variant="contained"
+              sx={{
+                textTransform: 'none',
+                backgroundColor: '#DD360C',
+                fontFamily: 'Segoe-UI-SemiBold',
+                '&:hover': {
+                  backgroundColor: '#C02E0A',
+                },
+              }}
+            >
+              {isUpdating ? 'Rejecting...' : 'Reject'}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
       <DistributorRemapDrawer
         open={openDistributorRemapDrawer}
         onClose={onCloseDistrbutorRemapDrawer}

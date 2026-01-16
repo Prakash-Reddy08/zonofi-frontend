@@ -50,6 +50,7 @@ const VALIDATION_STATUS_MAP: Record<string, TurnOverInvoiceValidationStatus> = {
   INCOMPLETE_DATA: 'Invoice Data Incomplete',
   UNMAPPED_PRODUCT: 'Products Unmapped',
   PARTIALLY_MAPPED: 'Partially Mapped',
+  DUPLICATE_INVOICE: 'Duplicate Invoice',
   SUCCESSFUL: 'Successful',
 };
 
@@ -63,7 +64,7 @@ const VALIDATION_STATUS_REVERSE_MAP: Record<
   'Distributor Not Found': 'DISTRIBUTOR_NOT_FOUND',
   'Buyer Not Found': 'BUYER_NOT_FOUND',
   'Invoice Data Incomplete': 'INCOMPLETE_DATA',
-  'Duplicate Invoice': '', // This might be a status value, not validation status
+  'Duplicate Invoice': 'DUPLICATE_INVOICE',
   'Products Unmapped': 'UNMAPPED_PRODUCT',
   'Partially Mapped': 'PARTIALLY_MAPPED',
   Successful: 'SUCCESSFUL',
@@ -125,6 +126,11 @@ export const useTurnoverPendingInvoices = (
   // State to track minimum loading time for better UX
   const [isMinimumLoading, setIsMinimumLoading] = useState(false);
   const loadingTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Refs to accumulate unique sellers and buyers across all pages
+  const accumulatedSellersRef = useRef<Set<string>>(new Set());
+  const accumulatedBuyersRef = useRef<Set<string>>(new Set());
+  const filterOptionsFetchedKeyRef = useRef<string>('');
 
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(7, 'days').format()),
@@ -443,6 +449,61 @@ export const useTurnoverPendingInvoices = (
     options,
   ]);
 
+  // Build where clause for fetching filter options (excludes seller/buyer filters to get all options)
+  const buildFilterOptionsWhereClause = useCallback(() => {
+    const where: Record<string, any> = { workspaceId: { _eq: workspaceId } };
+
+    // Add status filter from options (e.g., only 'Pending' for pending invoices)
+    if (options?.statusFilter && options.statusFilter.length > 0) {
+      const dbStatusValues = options.statusFilter
+        .map((status) => INVOICE_STATUS_REVERSE_MAP[status])
+        .filter((val) => val !== undefined);
+      if (dbStatusValues.length > 0) {
+        where.status = { _in: dbStatusValues };
+      }
+    }
+
+    // Add date filters if they exist (but exclude seller/buyer filters)
+    if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
+      const startDate = moment(dateSelectionRange.startDate).format(
+        'YYYY-MM-DD'
+      );
+      const endDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
+      const endDateExclusive = moment(endDate)
+        .add(1, 'day')
+        .format('YYYY-MM-DD');
+      where.created_at = {
+        _gte: startDate,
+        _lt: endDateExclusive,
+      };
+    }
+
+    // Add validation status filter (but exclude seller/buyer filters)
+    const selectedValidationStatus = getSelectedValidationStatusFilter();
+    if (selectedValidationStatus.length > 0) {
+      const enumValues = selectedValidationStatus
+        .map(
+          (status) =>
+            VALIDATION_STATUS_REVERSE_MAP[
+              status as TurnOverInvoiceValidationStatus
+            ]
+        )
+        .filter((val) => val !== '');
+
+      if (enumValues.length > 0) {
+        where.validationStatus = { _in: enumValues };
+      }
+    }
+
+    return Object.keys(where).length > 0 ? where : undefined;
+  }, [
+    workspaceId,
+    options?.statusFilter,
+    dateSelectionRange?.startDate,
+    dateSelectionRange?.endDate,
+    getSelectedValidationStatusFilter,
+  ]);
+
   // Fetch pending invoices with filters
   const fetchPendingInvoices = useCallback(
     (resetPage = false) => {
@@ -520,7 +581,14 @@ export const useTurnoverPendingInvoices = (
 
   // Re-fetch when filters change (including date filters via calendarInputItem)
   useEffect(() => {
+    // Reset accumulated sellers and buyers when filters change
+    // This ensures filter options reflect the filtered dataset
+    accumulatedSellersRef.current.clear();
+    accumulatedBuyersRef.current.clear();
+    // Reset filter options fetched key so we refetch with new filters
+    filterOptionsFetchedKeyRef.current = '';
     fetchPendingInvoices(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appliedFilters]);
 
   // Cleanup timer on unmount
@@ -532,30 +600,113 @@ export const useTurnoverPendingInvoices = (
     };
   }, []);
 
+  // Use a separate query instance for filter options to avoid overwriting main query
+  const [getTurnoverInvoicesForFilters, getTurnoverInvoicesForFiltersResponse] =
+    useLazyGetTurnoverInvoicesQuery();
+
+  // Fetch all unique sellers and buyers for filter options (across all pages)
+  const fetchFilterOptions = useCallback(() => {
+    if (!workspaceId) return;
+
+    const whereClause = buildFilterOptionsWhereClause();
+
+    // Fetch all invoices (with large limit) to get all unique sellers and buyers
+    getTurnoverInvoicesForFilters({
+      sellerWorkspaceId: workspaceId,
+      query: {
+        turnoverinvoice: {
+          __args: {
+            ...(whereClause && { where: whereClause }),
+            order_by: [{ created_at: 'desc' }],
+            limit: 10000, // Large limit to get all records for filter options
+            offset: 0,
+          },
+          sellername: true,
+          buyername: true,
+        },
+      },
+    });
+  }, [
+    workspaceId,
+    buildFilterOptionsWhereClause,
+    getTurnoverInvoicesForFilters,
+  ]);
+
+  // Fetch filter options on mount and when relevant filters change
+  useEffect(() => {
+    if (!workspaceId) return;
+
+    // Only fetch filter options when seller/buyer filters are not applied
+    // This ensures we get all available options
+    const selectedSellers = getSelectedSellerFilter();
+    const selectedBuyers = getSelectedBuyerFilter();
+
+    // Skip if seller/buyer filters are applied (we don't need to fetch all options)
+    if (selectedSellers.length > 0 || selectedBuyers.length > 0) {
+      filterOptionsFetchedKeyRef.current = '';
+      return;
+    }
+
+    // Create a stable key to track if we've already fetched for these filter conditions
+    const statusFilterKey = JSON.stringify(options?.statusFilter || []);
+    const dateRangeKey =
+      dateSelectionRange?.startDate && dateSelectionRange?.endDate
+        ? `${moment(dateSelectionRange.startDate).format('YYYY-MM-DD')}-${moment(dateSelectionRange.endDate).format('YYYY-MM-DD')}`
+        : '';
+    const validationStatusKey = JSON.stringify(
+      getSelectedValidationStatusFilter()
+    );
+    const filterKey = `${statusFilterKey}-${dateRangeKey}-${validationStatusKey}`;
+
+    // Only fetch if we haven't fetched for these exact filter conditions
+    if (filterOptionsFetchedKeyRef.current !== filterKey) {
+      filterOptionsFetchedKeyRef.current = filterKey;
+      fetchFilterOptions();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    workspaceId,
+    options?.statusFilter,
+    dateSelectionRange?.startDate,
+    dateSelectionRange?.endDate,
+    // Only include appliedFilters for validation status changes, not for all changes
+    // to avoid infinite loops when filter options are populated
+  ]);
+
   // Populate seller and buyer filter options from invoice data
-  // Use useMemo to avoid unnecessary re-renders
+  // Use filter options query response to get all unique sellers and buyers
   const sellerAndBuyerOptions = useMemo(() => {
-    const invoiceData =
+    // Use filter options query response if available, otherwise use main query response
+    const filterOptionsData =
+      getTurnoverInvoicesForFiltersResponse?.data?.turnoverinvoice || [];
+    const mainQueryData =
       getTurnoverInvoicesResponse?.data?.turnoverinvoice || [];
 
-    // Get unique sellers
+    // Prefer filter options data (has all records), fallback to main query data
+    const invoiceData =
+      filterOptionsData.length > 0 ? filterOptionsData : mainQueryData;
+
+    // Extract unique sellers
     const uniqueSellers = _.uniqBy(
       invoiceData
         .map((inv) => inv.sellername)
         .filter((name) => name && name.trim()),
       (name) => name
-    );
+    ).sort();
 
-    // Get unique buyers
+    // Extract unique buyers
     const uniqueBuyers = _.uniqBy(
       invoiceData
         .map((inv) => inv.buyername)
         .filter((name) => name && name.trim()),
       (name) => name
-    );
+    ).sort();
 
     return { uniqueSellers, uniqueBuyers };
-  }, [getTurnoverInvoicesResponse?.data?.turnoverinvoice]);
+  }, [
+    getTurnoverInvoicesForFiltersResponse?.data?.turnoverinvoice,
+    getTurnoverInvoicesResponse?.data?.turnoverinvoice,
+  ]);
 
   // Populate filter options only when data changes
   useEffect(() => {
