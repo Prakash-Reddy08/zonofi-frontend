@@ -94,7 +94,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         productName: (
           <div className="product">
             <ZoTooltip
-              title="item?.productName"
+              title={item?.productName}
               hideIcon={true}
               arrowDirection={'bottom'}
             >

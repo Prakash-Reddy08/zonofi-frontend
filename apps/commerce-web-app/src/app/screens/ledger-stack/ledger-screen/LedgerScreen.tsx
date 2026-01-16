@@ -349,15 +349,12 @@ export const LedgerScreen: React.FC = () => {
   };
 
   const firstCardConfig = useMemo(() => {
-    let heading = summaryData?.closingBalance > 0 ? 'To Receive' : 'To Pay';
-    let color =
-      heading === 'To Receive'
-        ? colors.middleGreen.color
-        : theme.orderStatusTags.cancelled.text;
+    // Rename to "Closing Balance" with DR/CR prefix (DR for positive, CR for negative)
+    const closingBalanceValue = summaryData?.closingBalance ?? 0;
     return {
-      heading,
-      value: Math.abs(summaryData?.closingBalance ?? 0),
-      color,
+      heading: 'Closing Balance',
+      value: closingBalanceValue, // Pass signed value to let SummaryCard handle DR/CR prefix
+      color: theme.text.primary,
       isButton: true,
       buttonAction: () => {
         dispatch(clearAppliedFilter());
@@ -563,9 +560,12 @@ export const LedgerScreen: React.FC = () => {
 
   useEffect(() => {
     if (fetchLedgerSummaryAPIResponse?.isSuccess) {
+      // Transform opening balance: Current is Credits - Debits, Expected is Debits - Credits
+      const apiOpeningBalance =
+        fetchLedgerSummaryAPIResponse?.data?.openingBalance ?? 0;
       setSummaryData({
         creditLimit: customerLedgerCreditLimit,
-        openingBalance: fetchLedgerSummaryAPIResponse?.data?.openingBalance,
+        openingBalance: -apiOpeningBalance, // Negate to convert from Credits-Debits to Debits-Credits
         closingBalance: fetchLedgerSummaryAPIResponse?.data?.closingBalance,
         outStandingBalance: fetchLedgerSummaryAPIResponse?.data?.netBalance,
       });
