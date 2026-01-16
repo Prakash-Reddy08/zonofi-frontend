@@ -109,6 +109,10 @@ export const useTurnoverInvoiceDetails = () => {
     toastMessage: string;
     type: 'success' | 'error';
   }>({ displayToast: false, toastMessage: '', type: 'success' });
+  const [approveConfirmDialogOpen, setApproveConfirmDialogOpen] =
+    useState<boolean>(false);
+  const [rejectConfirmDialogOpen, setRejectConfirmDialogOpen] =
+    useState<boolean>(false);
 
   const rejectPopupOpen = Boolean(popupAnchor);
 
@@ -252,7 +256,11 @@ export const useTurnoverInvoiceDetails = () => {
     setRejectReason('');
   };
 
-  const handleApprove = useCallback(async () => {
+  const handleApproveClick = useCallback(() => {
+    setApproveConfirmDialogOpen(true);
+  }, []);
+
+  const handleApproveConfirm = useCallback(async () => {
     if (!invoiceId || !workspaceId) {
       console.error('Missing required data for approval');
       return;
@@ -265,6 +273,9 @@ export const useTurnoverInvoiceDetails = () => {
         status: 'APPROVED',
         remarks: 'Invoice verified and approved',
       }).unwrap();
+
+      // Close confirmation dialog
+      setApproveConfirmDialogOpen(false);
 
       // Refetch invoice details to get updated data
       setToastObj({
@@ -288,7 +299,20 @@ export const useTurnoverInvoiceDetails = () => {
     refetchInvoiceDetails,
   ]);
 
-  const handleReject = useCallback(async () => {
+  const handleApproveCancel = useCallback(() => {
+    setApproveConfirmDialogOpen(false);
+  }, []);
+
+  const handleRejectConfirmClick = useCallback(() => {
+    if (!rejectReason.trim()) {
+      // You might want to show an error message here
+      console.error('Reject reason is required');
+      return;
+    }
+    setRejectConfirmDialogOpen(true);
+  }, [rejectReason]);
+
+  const handleRejectConfirm = useCallback(async () => {
     if (!invoiceId || !workspaceId) {
       console.error('Missing required data for rejection');
       return;
@@ -308,8 +332,9 @@ export const useTurnoverInvoiceDetails = () => {
         remarks: rejectReason.trim(),
       }).unwrap();
 
-      // Close the reject popup and clear reason
+      // Close the reject popup and confirmation dialog, clear reason
       closeRejectPopup();
+      setRejectConfirmDialogOpen(false);
 
       // Refetch invoice details to get updated data
       setToastObj({
@@ -334,6 +359,10 @@ export const useTurnoverInvoiceDetails = () => {
     refetchInvoiceDetails,
     closeRejectPopup,
   ]);
+
+  const handleRejectCancel = useCallback(() => {
+    setRejectConfirmDialogOpen(false);
+  }, []);
 
   const columnConfig = useAppSelector(
     getConfigByTableKey('turnoverInvoiceDetailsConfig')
@@ -613,8 +642,14 @@ export const useTurnoverInvoiceDetails = () => {
     updateItem,
     data,
     navigate,
-    handleApprove,
-    handleReject,
+    handleApproveClick,
+    handleApproveConfirm,
+    handleApproveCancel,
+    handleRejectConfirmClick,
+    handleRejectConfirm,
+    handleRejectCancel,
+    approveConfirmDialogOpen,
+    rejectConfirmDialogOpen,
     rejectReason,
     setRejectReason,
     isUpdating:

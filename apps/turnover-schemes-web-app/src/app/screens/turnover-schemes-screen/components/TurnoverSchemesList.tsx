@@ -9,6 +9,8 @@ import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -850,7 +852,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
         />
         <AppliedSmartFilterView />
       </div>
-      <div style={{ flex: 1, overflow: 'auto' }}>
+      <div style={{ display: 'flex', flex: 1, overflow: 'auto' }}>
         {isLoading || isFetching ? (
           <div
             style={{
@@ -858,21 +860,16 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
               justifyContent: 'center',
               alignItems: 'center',
               height: '200px',
+              flex: 1,
             }}
           >
             <span>Loading schemes...</span>
           </div>
         ) : schemes.length === 0 ? (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              height: '200px',
-            }}
-          >
-            <span>No schemes found</span>
-          </div>
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoSchemesImage}
+            text={'No Schemes Available to Show'}
+          />
         ) : (
           <AllInclusiveTable
             columns={columns}
