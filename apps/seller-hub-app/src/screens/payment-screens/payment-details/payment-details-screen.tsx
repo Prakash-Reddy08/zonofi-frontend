@@ -8,6 +8,9 @@ import {
   TouchableOpacity,
   PaymentDetailsScreenContent,
   PaymentStatusEnum,
+  useSendPayment,
+  BottomModal,
+  SendInvoiceSuccessDrawer,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../layout';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -32,6 +35,24 @@ export const PaymentDetailsScreen: React.FC = () => {
   const [paymentInfo, setPaymentInfo] = useState<PaymentDetailsState>();
   const [response, setResponse] = useState<PaymentDetailsByiIdResponse>();
 
+  const payments = useMemo(
+    () =>
+      response
+        ? [
+            {
+              id: response.id,
+              inviteId: response.inviteId,
+              amountPaid: response.amountPaid,
+              paymentDate: response.paymentDate,
+              paymentRefCode: response.paymentRefCode,
+              paymentMode: response.paymentMode,
+              invoices: response.paymentInvoiceMap,
+            },
+          ]
+        : [],
+    [response]
+  );
+
   const paymentCustInfo = useMemo(() => {
     return {
       paymentRefCode: String(paymentCustomerInfo?.paymentRefCode),
@@ -39,6 +60,11 @@ export const PaymentDetailsScreen: React.FC = () => {
       status: String(paymentCustomerInfo?.status),
     };
   }, [paymentCustomerInfo]);
+
+  const { sendPayment, showSuccessModal, onSuccessClose } = useSendPayment(
+    payments,
+    () => navigate(SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS)
+  );
 
   const toolTipAction = useMemo(
     () => [
@@ -58,6 +84,12 @@ export const PaymentDetailsScreen: React.FC = () => {
           );
           navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}/${paymentId}`);
         },
+      },
+      {
+        key: 'sendPayment',
+        icon: SVGS.SendPayment,
+        text: 'Send Payment',
+        onPress: sendPayment,
       },
     ],
     [paymentInfo, response, paymentCustInfo]
@@ -94,7 +126,7 @@ export const PaymentDetailsScreen: React.FC = () => {
                         onPress={item.onPress}
                       >
                         <img src={item.icon} alt="" />
-                        <Text className="tool-tip-view--text font-semiBold">
+                        <Text className="tool-tip-view--text font-semibold">
                           {item.text}
                         </Text>
                       </TouchableOpacity>
@@ -110,6 +142,18 @@ export const PaymentDetailsScreen: React.FC = () => {
       <PaymentDetailsScreenContent
         setPaymentInfo={setPaymentInfo}
         setResponse={setResponse}
+      />
+      <BottomModal
+        children={
+          <SendInvoiceSuccessDrawer
+            successHeading={'Payment Sent Successfully!'}
+            successDescription={'Payment has been sent successfully'}
+          />
+        }
+        isVisible={showSuccessModal}
+        onLeftAction={onSuccessClose}
+        showHeader={false}
+        showDivider={false}
       />
     </ScreenWrapper>
   );

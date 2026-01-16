@@ -15,7 +15,11 @@ import { usePaymentList } from '../hooks';
 import { SVGS } from '../../assets';
 import { PaymentCard } from '../payment-card';
 import './accept-payment-screen-content.scss';
-import { FIELD_OPS_ROUTES, SearchConfig } from '../../constants';
+import {
+  FIELD_OPS_ROUTES,
+  SearchConfig,
+  SELLER_WEBAPP_ROUTES,
+} from '../../constants';
 import {
   APP_TYPE,
   FilterRoute,
@@ -84,7 +88,11 @@ export const AcceptPaymentScreenContent: React.FC<AccpetPaymentScreenProps> = ({
       : undefined;
 
   const onContinuePress = () => {
-    navigate(FIELD_OPS_ROUTES.VIEW_SELECTED_PAYMENTS);
+    const routeToNavigate =
+      appState === APP_TYPE.SELLER_HUB
+        ? SELLER_WEBAPP_ROUTES
+        : FIELD_OPS_ROUTES;
+    navigate(routeToNavigate.VIEW_SELECTED_PAYMENTS);
   };
 
   return (
