@@ -16,12 +16,18 @@ import { useNavigate } from 'react-router-dom';
 interface SendInvoiceSuccessContentProps {
   btnText?: string;
   btnAction?: () => void;
+  successHeading?: string;
   successDescription?: string;
 }
 
 export const SendInvoiceSuccessDrawer: React.FC<
   SendInvoiceSuccessContentProps
-> = ({ btnText = 'Go To WhatsApp', btnAction, successDescription = '' }) => {
+> = ({
+  btnText = 'Go To WhatsApp',
+  btnAction,
+  successHeading = '',
+  successDescription = '',
+}) => {
   const appType = useAppSelector(getAppType);
   const navigate = useNavigate();
   const sentInvoices = useAppSelector(getSelectedItemIds);
@@ -49,12 +55,12 @@ export const SendInvoiceSuccessDrawer: React.FC<
               src={SVGS.SuccesIcon}
               width={120}
               height={120}
-              alt="send invoice success icon"
+              alt="send success icon"
             />
           </div>
           <div className="send-invoice-success-drawer-content-wrapper-text">
             <span className="send-invoice-success-drawer-content-wrapper-text-title font-semibold">
-              {'Invoice Sent Successfully!'}
+              {successHeading || 'Invoice Sent Successfully!'}
             </span>
             <span className="send-invoice-success-drawer-content-wrapper-text-description font-regular">
               {successDescription ||
