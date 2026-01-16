@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AcceptPaymentScreenContent,
@@ -59,7 +59,6 @@ export const useDaybookScreen = () => {
   const [invoiceData, setInvoiceData] = useState<Invoice[]>([] as Invoice[]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const [paymentData, setPaymentData] = useState<Payment[]>([] as Payment[]);
-  const [selectPayment, setSelectPayment] = useState<boolean>(false);
 
   const onInvoicePress = useCallback(() => {
     setSelectInvoice(true);
@@ -72,7 +71,6 @@ export const useDaybookScreen = () => {
   }, []);
 
   const onSendPayment = useCallback(() => {
-    setSelectPayment(true);
     dispatch(updateSendType('sendPayment'));
   }, []);
 
@@ -219,7 +217,6 @@ export const useDaybookScreen = () => {
             setShowSearch={setShowSearch}
             searchConfig={searchProps}
             setShowFilter={setShowFilter}
-            selectPayment={selectPayment}
           />
         );
       case FIELD_OPS_ROUTES.DISPATCH_NOTES:
@@ -262,7 +259,6 @@ export const useDaybookScreen = () => {
     setInvoiceData,
     selectInvoice,
     setSelectInvoice,
-    setSelectPayment,
     renderTabContent,
     filterRoute,
     onInvoicePress,

@@ -40,14 +40,11 @@ export const DaybookScreen: React.FC = () => {
     renderTabs,
     setShowFilter,
     setSelectInvoice,
-    setSelectPayment,
     appliedDateRange,
     applyNewDateRange,
     filterProps,
     onSendPayment,
   } = useDaybookScreen();
-
-  console.log('filterProps-==-=--=<>>>', filterProps);
 
   return (
     <>
@@ -61,7 +58,6 @@ export const DaybookScreen: React.FC = () => {
               sendType?.length !== 0
                 ? () => {
                     setSelectInvoice(false);
-                    setSelectPayment(false);
                     dispatch(updateSendType(''));
                     dispatch(clearSelectedItemIds());
                     dispatch(clearSelectedItemsMap());

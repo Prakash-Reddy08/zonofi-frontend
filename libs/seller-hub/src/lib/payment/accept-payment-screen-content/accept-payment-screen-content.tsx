@@ -15,7 +15,7 @@ import { usePaymentList } from '../hooks';
 import { SVGS } from '../../assets';
 import { PaymentCard } from '../payment-card';
 import './accept-payment-screen-content.scss';
-import { SearchConfig } from '../../constants';
+import { FIELD_OPS_ROUTES, SearchConfig } from '../../constants';
 import {
   APP_TYPE,
   FilterRoute,
@@ -25,14 +25,13 @@ import {
   Payment,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface AccpetPaymentScreenProps {
   setPaymentData?: React.Dispatch<React.SetStateAction<Payment[]>>;
   searchConfig?: SearchConfig;
   setShowSearch?: (val: boolean) => void;
   setShowFilter?: (val: boolean) => void;
-  selectPayment?: boolean;
 }
 
 export const AcceptPaymentScreenContent: React.FC<AccpetPaymentScreenProps> = ({
@@ -40,7 +39,6 @@ export const AcceptPaymentScreenContent: React.FC<AccpetPaymentScreenProps> = ({
   searchConfig = {} as SearchConfig,
   setShowSearch = () => {},
   setShowFilter = () => {},
-  selectPayment,
 }) => {
   const path = useLocation().pathname;
   const {
@@ -53,6 +51,7 @@ export const AcceptPaymentScreenContent: React.FC<AccpetPaymentScreenProps> = ({
     isEndOfList,
   } = usePaymentList();
 
+  const navigate = useNavigate();
   const appState = useAppSelector(getAppState);
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
@@ -84,7 +83,9 @@ export const AcceptPaymentScreenContent: React.FC<AccpetPaymentScreenProps> = ({
         }
       : undefined;
 
-  const onContinuePress = () => {};
+  const onContinuePress = () => {
+    navigate(FIELD_OPS_ROUTES.VIEW_SELECTED_PAYMENTS);
+  };
 
   return (
     <>
