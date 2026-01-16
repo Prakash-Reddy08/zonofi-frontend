@@ -66,77 +66,84 @@ export const PaymentDetailsScreen: React.FC = () => {
     () => navigate(SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS)
   );
 
-  const toolTipAction = useMemo(
-    () => [
-      {
-        icon: SVGS.PencilIcon,
-        text: 'Edit',
-        onPress: () => {
-          dispatch(updateEditPaymentDetails(paymentInfo!));
-          dispatch(
-            updatePaymentCustomerInfo({
-              paymentRefCode: paymentCustInfo?.paymentRefCode,
-              customerName: paymentCustInfo?.customerName,
-              status: paymentCustInfo?.status,
-              createdBy: response?.createdBy,
-              inviteId: response?.inviteId,
-            })
-          );
-          navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}/${paymentId}`);
+  const isPermittedToAcceptReject = useMemo(() => {
+    return response && response?.status === PaymentStatusEnum.SENT;
+  }, [response]);
+
+  const toolTipAction = useMemo(() => {
+    if (isPermittedToAcceptReject) {
+      return [
+        {
+          icon: SVGS.PencilIcon,
+          text: 'Edit',
+          onPress: () => {
+            dispatch(updateEditPaymentDetails(paymentInfo!));
+            dispatch(
+              updatePaymentCustomerInfo({
+                paymentRefCode: paymentCustInfo?.paymentRefCode,
+                customerName: paymentCustInfo?.customerName,
+                status: paymentCustInfo?.status,
+                createdBy: response?.createdBy,
+                inviteId: response?.inviteId,
+              })
+            );
+            navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}/${paymentId}`);
+          },
         },
-      },
+      ];
+    }
+    return [
       {
         key: 'sendPayment',
         icon: SVGS.SendPayment,
         text: 'Send Payment',
         onPress: sendPayment,
       },
-    ],
-    [paymentInfo, response, paymentCustInfo]
-  );
-
-  const isPermittedToAcceptReject = useMemo(() => {
-    return response && response?.status === PaymentStatusEnum.SENT;
-  }, [response]);
+    ];
+  }, [
+    isPermittedToAcceptReject,
+    paymentInfo,
+    paymentCustInfo,
+    response,
+    paymentId,
+  ]);
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Payment Details',
-        ...(isPermittedToAcceptReject && {
-          rightIcons: [
-            {
-              icon: (
-                <Popup
-                  trigger={
-                    <div className="popup-trigger">
-                      <ThreeDot color="#ffffff" />
-                    </div>
-                  }
-                  position="bottom right"
-                  closeOnDocumentClick
-                  nested
-                  arrow={false}
-                >
-                  <View className="tool-tip-view">
-                    {toolTipAction.map((item, index) => (
-                      <TouchableOpacity
-                        key={index}
-                        className="tool-tip-view--content"
-                        onPress={item.onPress}
-                      >
-                        <img src={item.icon} alt="" />
-                        <Text className="tool-tip-view--text font-semibold">
-                          {item.text}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </Popup>
-              ),
-            },
-          ],
-        }),
+        rightIcons: [
+          {
+            icon: (
+              <Popup
+                trigger={
+                  <div className="popup-trigger">
+                    <ThreeDot color="#ffffff" />
+                  </div>
+                }
+                position="bottom right"
+                closeOnDocumentClick
+                nested
+                arrow={false}
+              >
+                <View className="tool-tip-view">
+                  {toolTipAction.map((item, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      className="tool-tip-view--content"
+                      onPress={item.onPress}
+                    >
+                      <img src={item.icon} alt="" />
+                      <Text className="tool-tip-view--text font-semibold">
+                        {item.text}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </Popup>
+            ),
+          },
+        ],
       }}
     >
       <PaymentDetailsScreenContent

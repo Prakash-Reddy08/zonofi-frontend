@@ -65,82 +65,88 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
     };
   }, [paymentCustomerInfo]);
 
-  const toolTipAction = useMemo(
-    () => [
-      {
-        key: 'editPayment',
-        icon: SVGS.PencilIcon,
-        text: 'Edit',
-        onPress: () => {
-          dispatch(updateEditPaymentDetails(paymentInfo!));
-          dispatch(
-            updatePaymentCustomerInfo({
-              paymentRefCode: paymentCustInfo?.paymentRefCode,
-              customerName: paymentCustInfo?.customerName,
-              status: paymentCustInfo?.status,
-              createdBy: response?.createdBy,
-              inviteId: response?.inviteId,
-            })
-          );
-          navigate(`${FIELD_OPS_ROUTES.EDIT_PAYMENT}/${paymentId}`);
+  const isPermittedToAcceptReject = useMemo(() => {
+    return response && response?.status === PaymentStatusEnum.SENT;
+  }, [response]);
+
+  const toolTipAction = useMemo(() => {
+    if (isPermittedToAcceptReject) {
+      return [
+        {
+          icon: SVGS.PencilIcon,
+          text: 'Edit',
+          onPress: () => {
+            dispatch(updateEditPaymentDetails(paymentInfo!));
+            dispatch(
+              updatePaymentCustomerInfo({
+                paymentRefCode: paymentCustInfo?.paymentRefCode,
+                customerName: paymentCustInfo?.customerName,
+                status: paymentCustInfo?.status,
+                createdBy: response?.createdBy,
+                inviteId: response?.inviteId,
+              })
+            );
+            navigate(`${FIELD_OPS_ROUTES.EDIT_PAYMENT}/${paymentId}`);
+          },
         },
-      },
+      ];
+    }
+    return [
       {
         key: 'sendPayment',
         icon: SVGS.SendPayment,
         text: 'Send Payment',
         onPress: sendPayment,
       },
-    ],
-    [paymentInfo, response, paymentCustInfo]
-  );
-
-  const isPermittedToAcceptReject = useMemo(() => {
-    return response && response?.status === PaymentStatusEnum.SENT;
-  }, [response]);
+    ];
+  }, [
+    isPermittedToAcceptReject,
+    paymentInfo,
+    paymentCustInfo,
+    response,
+    paymentId,
+  ]);
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Payment Details',
-        ...(isPermittedToAcceptReject && {
-          rightIcons: [
-            {
-              icon: <NetworkStatus />,
-              allowCustomStyle: true,
-            },
-            {
-              icon: (
-                <Popup
-                  trigger={
-                    <div className="popup-trigger">
-                      <ThreeDot color="#ffffff" />
-                    </div>
-                  }
-                  position="bottom right"
-                  closeOnDocumentClick
-                  nested
-                  arrow={false}
-                >
-                  <div className="tool-tip-view">
-                    {toolTipAction.map((item) => (
-                      <TouchableOpacity
-                        key={item.key}
-                        className="tool-tip-view--content"
-                        onPress={item.onPress}
-                      >
-                        <img src={item.icon} alt="" />
-                        <span className="tool-tip-view--text font-semiBold">
-                          {item.text}
-                        </span>
-                      </TouchableOpacity>
-                    ))}
+        rightIcons: [
+          {
+            icon: <NetworkStatus />,
+            allowCustomStyle: true,
+          },
+          {
+            icon: (
+              <Popup
+                trigger={
+                  <div className="popup-trigger">
+                    <ThreeDot color="#ffffff" />
                   </div>
-                </Popup>
-              ),
-            },
-          ],
-        }),
+                }
+                position="bottom right"
+                closeOnDocumentClick
+                nested
+                arrow={false}
+              >
+                <div className="tool-tip-view">
+                  {toolTipAction.map((item) => (
+                    <TouchableOpacity
+                      key={item.key}
+                      className="tool-tip-view--content"
+                      onPress={item.onPress}
+                    >
+                      <img src={item.icon} alt="" />
+                      <span className="tool-tip-view--text font-semiBold">
+                        {item.text}
+                      </span>
+                    </TouchableOpacity>
+                  ))}
+                </div>
+              </Popup>
+            ),
+          },
+        ],
       }}
       disableScroll={true}
     >
