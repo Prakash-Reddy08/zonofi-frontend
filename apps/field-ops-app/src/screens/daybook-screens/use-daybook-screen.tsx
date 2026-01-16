@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AcceptPaymentScreenContent,
@@ -67,12 +67,6 @@ export const useDaybookScreen = () => {
     dispatch(clearSelectedItemsMap());
   };
 
-  useEffect(() => {
-    return () => {
-      clearAll();
-    };
-  }, []);
-
   const onInvoicePress = useCallback(() => {
     setSelectInvoice(true);
     dispatch(updateSendType('sendInvoices'));
@@ -94,7 +88,7 @@ export const useDaybookScreen = () => {
     if (nextValue) {
       // Selecting all
       handleSelectAll(
-        path === FIELD_OPS_ROUTES.ORDERS_LIST ? invoiceData : paymentData
+        path === FIELD_OPS_ROUTES.INVOICES_LIST ? invoiceData : paymentData
       );
     } else {
       // Unselecting all
@@ -158,6 +152,10 @@ export const useDaybookScreen = () => {
           selectCheckbox: (
             <SelectAllToggleInHeader
               handleToggleSelectAll={handleToggleSelectAll}
+              handleClearSelection={() => {
+                dispatch(clearSelectedItemIds());
+                dispatch(clearSelectedItemsMap());
+              }}
             />
           ),
         }),
