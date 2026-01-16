@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AcceptPaymentScreenContent,
@@ -59,6 +59,19 @@ export const useDaybookScreen = () => {
   const [invoiceData, setInvoiceData] = useState<Invoice[]>([] as Invoice[]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const [paymentData, setPaymentData] = useState<Payment[]>([] as Payment[]);
+
+  const clearAll = () => {
+    dispatch(updateSendType(''));
+    dispatch(updateIsSelectedAll(false));
+    dispatch(clearSelectedItemIds());
+    dispatch(clearSelectedItemsMap());
+  };
+
+  useEffect(() => {
+    return () => {
+      clearAll();
+    };
+  }, []);
 
   const onInvoicePress = useCallback(() => {
     setSelectInvoice(true);
@@ -181,6 +194,7 @@ export const useDaybookScreen = () => {
             setShowSearch(false);
             setShowFilter(false);
             navigate(tab.route);
+            clearAll();
           }}
         >
           {tab.title}
