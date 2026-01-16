@@ -63,7 +63,7 @@ const VALIDATION_STATUS_REVERSE_MAP: Record<
   'Distributor Not Found': 'DISTRIBUTOR_NOT_FOUND',
   'Buyer Not Found': 'BUYER_NOT_FOUND',
   'Invoice Data Incomplete': 'INCOMPLETE_DATA',
-  'Duplicate Invoice': '', // This might be a status value, not validation status
+  'Duplicate Invoice': 'DUPLICATE_INVOICE', // This might be a status value, not validation status
   'Products Unmapped': 'UNMAPPED_PRODUCT',
   'Partially Mapped': 'PARTIALLY_MAPPED',
   Successful: 'SUCCESSFUL',
@@ -276,14 +276,6 @@ export const useTurnoverPendingInvoices = (
           } else {
             where._and.push(statusCondition);
           }
-        } else if (where.status) {
-          // Merge with existing status filter
-          const existingStatuses = Array.isArray(where.status._in)
-            ? where.status._in
-            : [];
-          where.status._in = [
-            ...new Set([...existingStatuses, ...dbStatusValues]),
-          ];
         } else if (where._or) {
           where._and = [{ _or: where._or }, statusCondition];
           delete where._or;

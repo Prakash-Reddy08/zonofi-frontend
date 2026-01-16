@@ -1,5 +1,8 @@
 import Drawer from '@mui/material/Drawer';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { Avatar, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import React from 'react';
 import './buyer-remap-drawer.scss';
@@ -124,6 +127,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
             onClick={onClose}
           />
         </div>
+        <AppliedSmartFilterView />
         <div className="buyer-remap-drawer-body">
           <div className="buyer-remap-drawer-body-table">
             {isLoading ? (
