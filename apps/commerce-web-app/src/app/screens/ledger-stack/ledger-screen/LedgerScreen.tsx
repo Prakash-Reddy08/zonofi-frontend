@@ -560,12 +560,13 @@ export const LedgerScreen: React.FC = () => {
 
   useEffect(() => {
     if (fetchLedgerSummaryAPIResponse?.isSuccess) {
-      // Transform opening balance: Current is Credits - Debits, Expected is Debits - Credits
+      // Keep original opening balance value - prefix logic in SummaryCard will handle the transformation
+      // API returns Credits - Debits, but we display as Debits - Credits with inverted prefix logic
       const apiOpeningBalance =
         fetchLedgerSummaryAPIResponse?.data?.openingBalance ?? 0;
       setSummaryData({
         creditLimit: customerLedgerCreditLimit,
-        openingBalance: -apiOpeningBalance, // Negate to convert from Credits-Debits to Debits-Credits
+        openingBalance: apiOpeningBalance, // Keep original value, prefix will be inverted in SummaryCard
         closingBalance: fetchLedgerSummaryAPIResponse?.data?.closingBalance,
         outStandingBalance: fetchLedgerSummaryAPIResponse?.data?.netBalance,
       });
