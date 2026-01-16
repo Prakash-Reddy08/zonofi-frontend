@@ -154,21 +154,23 @@ export const InvoiceListScreenContent: React.FC<
             message={'No Invoices Found'}
           />
         ) : (
-          invoiceData?.map((invoiceItem) => (
-            <InvoiceCard
-              key={invoiceItem.id}
-              invoiceItem={invoiceItem}
-              onInvoiceItemPress={onInvoiceItemPress}
-              showSelection={sendType?.length !== 0}
-              onShareInvoice={(invoiceItem: Invoice) =>
-                handleShareInvoice(invoiceItem)
-              }
-            />
-          ))
+          <>
+            {invoiceData?.map((invoiceItem) => (
+              <InvoiceCard
+                key={invoiceItem.id}
+                invoiceItem={invoiceItem}
+                onInvoiceItemPress={onInvoiceItemPress}
+                showSelection={sendType?.length !== 0}
+                onShareInvoice={(invoiceItem: Invoice) =>
+                  handleShareInvoice(invoiceItem)
+                }
+              />
+            ))}
+            <div ref={lastItemRef} className="invoice-last-item" />
+            {!isEndOfList && <SpinnerLoader />}
+            {isEndOfList && <EndListView />}
+          </>
         )}
-        <div ref={lastItemRef} className="invoice-last-item" />
-        {!isEndOfList && <SpinnerLoader />}
-        {isEndOfList && <EndListView />}
       </div>
       {selectedInvoiceIds?.length > 0 && (
         <div className="continue-bottom-button">
