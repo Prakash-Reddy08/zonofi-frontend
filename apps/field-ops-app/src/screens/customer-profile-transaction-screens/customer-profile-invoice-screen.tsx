@@ -16,14 +16,14 @@ import {
   useAppSelector,
   Invoice,
   dispatch,
-  updateSendInvoiceType,
+  updateSendType,
   updateIsSelectedAll,
   clearSelectedItemIds,
   clearSelectedItemsMap,
   getIsSelectedAll,
   FilterRoute,
   DateRangeState,
-  getSendInvoiceType,
+  getSendType,
   removeSearchKey,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../layout';
@@ -36,7 +36,7 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
 
   const customerDetails = useAppSelector(getExtraDetails);
   const isSelectedAll = useAppSelector(getIsSelectedAll);
-  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const sendInvoicesType = useAppSelector(getSendType);
 
   const [invoiceData, setInvoiceData] = useState<Invoice[]>([] as Invoice[]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
@@ -46,12 +46,12 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
 
   const onInvoicePress = useCallback(() => {
     setSelectInvoice(true);
-    dispatch(updateSendInvoiceType('sendInvoices'));
+    dispatch(updateSendType('sendInvoices'));
   }, []);
 
   const onPaymentRequest = useCallback(() => {
     setSelectInvoice(true);
-    dispatch(updateSendInvoiceType('paymentRequest'));
+    dispatch(updateSendType('paymentRequest'));
   }, []);
 
   const searchProps = useMemo(
@@ -88,7 +88,7 @@ export const CustomerProfileInvoiceScreen: React.FC = () => {
             setShowSearch(false);
             dispatch(clearSelectedItemsMap());
             dispatch(clearSelectedItemIds());
-            dispatch(updateSendInvoiceType(''));
+            dispatch(updateSendType(''));
             dispatch(updateIsSelectedAll(false));
             dispatch(removeSearchKey());
             onBack();

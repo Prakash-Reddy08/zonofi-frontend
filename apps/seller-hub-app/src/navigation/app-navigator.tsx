@@ -191,6 +191,13 @@ const ViewSelectedInvoicesScreen = lazy(() =>
     default: m.ViewSelectedInvoicesScreen,
   }))
 );
+const ViewPaymentSelectedScreen = lazy(() =>
+  import('../screens/payment-screens/view-selected/view-selected-payment').then(
+    (m) => ({
+      default: m.ViewPaymentSelectedScreen,
+    })
+  )
+);
 const ViewSelectedProductsScreen = lazy(() =>
   import(
     '../screens/product-screens/view-selected-products/view-selected-products-screen'
@@ -382,6 +389,10 @@ export const AppNavigator: React.FC = () => {
             <Route
               path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES}
               element={<ViewSelectedInvoicesScreen />}
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_PAYMENTS}
+              element={<ViewPaymentSelectedScreen />}
             />
             <Route
               path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}

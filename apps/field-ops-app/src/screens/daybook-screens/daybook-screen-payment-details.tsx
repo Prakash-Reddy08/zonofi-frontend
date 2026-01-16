@@ -1,9 +1,13 @@
+import React, { useMemo, useState } from 'react';
 import {
+  BottomModal,
   FIELD_OPS_ROUTES,
   NetworkStatus,
   PaymentDetailsScreenContent,
   PaymentStatusEnum,
+  SendInvoiceSuccessDrawer,
   TouchableOpacity,
+  useSendPayment,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../layout';
 import {
@@ -15,11 +19,11 @@ import {
   updatePaymentCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../assets';
+import './daybook-payment-details.scss';
 
 export const DaybookScreenPaymentDetails: React.FC = () => {
   const navigate = useNavigate();
@@ -29,6 +33,29 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
 
   const [paymentInfo, setPaymentInfo] = useState<PaymentDetailsState>();
   const [response, setResponse] = useState<PaymentDetailsByiIdResponse>();
+
+  const payments = useMemo(
+    () =>
+      response
+        ? [
+            {
+              id: response.id,
+              inviteId: response.inviteId,
+              amountPaid: response.amountPaid,
+              paymentDate: response.paymentDate,
+              paymentRefCode: response.paymentRefCode,
+              paymentMode: response.paymentMode,
+              invoices: response.paymentInvoiceMap,
+            },
+          ]
+        : [],
+    [response]
+  );
+
+  const { sendPayment, showSuccessModal, onSuccessClose } = useSendPayment(
+    payments,
+    () => navigate(FIELD_OPS_ROUTES.PAYMENT)
+  );
 
   const paymentCustInfo = useMemo(() => {
     return {
@@ -41,6 +68,7 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
   const toolTipAction = useMemo(
     () => [
       {
+        key: 'editPayment',
         icon: SVGS.PencilIcon,
         text: 'Edit',
         onPress: () => {
@@ -56,6 +84,12 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
           );
           navigate(`${FIELD_OPS_ROUTES.EDIT_PAYMENT}/${paymentId}`);
         },
+      },
+      {
+        key: 'sendPayment',
+        icon: SVGS.SendPayment,
+        text: 'Send Payment',
+        onPress: sendPayment,
       },
     ],
     [paymentInfo, response, paymentCustInfo]
@@ -89,9 +123,9 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
                   arrow={false}
                 >
                   <div className="tool-tip-view">
-                    {toolTipAction.map((item, index) => (
+                    {toolTipAction.map((item) => (
                       <TouchableOpacity
-                        key={index}
+                        key={item.key}
                         className="tool-tip-view--content"
                         onPress={item.onPress}
                       >
@@ -113,6 +147,18 @@ export const DaybookScreenPaymentDetails: React.FC = () => {
       <PaymentDetailsScreenContent
         setPaymentInfo={setPaymentInfo}
         setResponse={setResponse}
+      />
+      <BottomModal
+        children={
+          <SendInvoiceSuccessDrawer
+            successHeading={'Payment Sent Successfully!'}
+            successDescription={'Payment has been sent successfully'}
+          />
+        }
+        isVisible={showSuccessModal}
+        onLeftAction={onSuccessClose}
+        showHeader={false}
+        showDivider={false}
       />
     </ScreenWrapper>
   );
