@@ -5,6 +5,11 @@ import React from 'react';
 import './buyer-remap-drawer.scss';
 import { useBuyerRemapDrawer } from './hooks/use-buyer-remap-drawer';
 import { splitPhoneNumber } from '@zonofi/common';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+  TreeInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface BuyerRemapDrawerProps {
   open: boolean;
@@ -12,6 +17,11 @@ interface BuyerRemapDrawerProps {
   invoiceName: string;
   invoiceId: string;
   onSuccess?: () => void;
+  setToastObj: (val: {
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }) => void;
 }
 
 export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
@@ -20,6 +30,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
   invoiceName,
   invoiceId,
   onSuccess,
+  setToastObj,
 }) => {
   const {
     customers,
@@ -36,6 +47,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
     open: open,
     invoiceId: invoiceId,
     onSuccess: onSuccess,
+    setToastObj: setToastObj,
   });
 
   return (
@@ -58,12 +70,30 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
           <div className="buyer-remap-drawer-header-left">
             <CustomHeader
               left={['other']}
-              right={['search', 'break', 'pagination']}
+              right={['search', 'filter', 'break', 'pagination']}
               search={{
                 placeholderText: 'Search Buyer',
                 handleKeyEnter: onSearchBuyer,
                 showEnterIcon: true,
                 searchActiveScreen: 'buyer-remap-drawer',
+              }}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.cfa,
+                  ListInputItemOptions.divisions,
+                  // ListInputItemOptions.groups,
+                  ListInputItemOptions.customerStatus,
+                ],
+                stringInputItemOptions: [
+                  StringInputItemOptions.customerCode,
+                  StringInputItemOptions.mobileNumber,
+                ],
+                treeInputItemOptions: [
+                  TreeInputItemOptions.threadRoutes,
+                  TreeInputItemOptions.threadSegments,
+                  TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                  TreeInputItemOptions.threadDynamicSegments,
+                ],
               }}
               pagination={{
                 startRecord: pagination?.startRecord,
@@ -138,6 +168,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
                                   address: customer.address,
                                   gstin: customer.gstin,
                                   email: customer?.email,
+                                  phone: customer?.phone,
                                 });
                                 onClose();
                               } catch (error) {

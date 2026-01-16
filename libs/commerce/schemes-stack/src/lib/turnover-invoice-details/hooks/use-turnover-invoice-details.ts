@@ -10,6 +10,7 @@ import {
   dispatch,
   updateSearchActive,
   updateSearchKey,
+  getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -19,16 +20,19 @@ import {
   useUpdateTurnoverInvoiceMutation,
 } from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { toMajorCurrency } from '@zonofi/common';
 
 type UiInvoiceObj = {
   name: string;
-  status: InvoiceStatusEnum;
+  status: 'APPROVED' | 'REJECTED' | 'PENDING';
   submittedBy: string;
   submittedDate: string;
   approvedBy?: string;
   approvedDate?: string;
   rejectedBy?: string;
   rejectedDate?: string;
+  remarks?: string;
 };
 
 type UiPartyDetails = {
@@ -60,20 +64,9 @@ const toInvoiceStatusEnum = (status?: string | null): InvoiceStatusEnum => {
   }
 };
 
-const toParsingStatus = (
-  status?: string | null
-): InvoiceItem['parsingStatus'] => {
-  switch (status) {
-    case 'Rejected':
-      return 'Failed';
-    case 'Approved':
-    case 'Pending':
-    default:
-      return 'Existing Product';
-  }
-};
-
 export const useTurnoverInvoiceDetails = () => {
+  const params = new URLSearchParams(window.location.search);
+  const type = params.get('type');
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
     useLazyGetTurnoverInvoicesDetailsQuery();
@@ -87,6 +80,7 @@ export const useTurnoverInvoiceDetails = () => {
   const userData = useAppSelector(getUserData);
 
   const searchText = useAppSelector(getSearchKey);
+  const searchActiveScreen = useAppSelector(getSearchActiveScreen);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -110,6 +104,11 @@ export const useTurnoverInvoiceDetails = () => {
     useState<boolean>(false);
   const [openBuyerRemapDrawer, setOpenBuyerRemapDrawer] =
     useState<boolean>(false);
+  const [toastObj, setToastObj] = useState<{
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }>({ displayToast: false, toastMessage: '', type: 'success' });
 
   const rejectPopupOpen = Boolean(popupAnchor);
 
@@ -153,6 +152,7 @@ export const useTurnoverInvoiceDetails = () => {
             submittedby: true,
             invoice_file: true,
             remark: true,
+            // remarks: true,
             issues: true,
             lastUpdatedBy: true,
             turnoverinvoice_lines: {
@@ -178,7 +178,7 @@ export const useTurnoverInvoiceDetails = () => {
               },
               __args: {
                 where: {
-                  ...(searchText
+                  ...(searchText && searchActiveScreen === ''
                     ? {
                         product_name: {
                           _ilike: `%${searchText}%`,
@@ -267,9 +267,19 @@ export const useTurnoverInvoiceDetails = () => {
       }).unwrap();
 
       // Refetch invoice details to get updated data
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Invoice Approved Successfully',
+        type: 'success',
+      });
       refetchInvoiceDetails();
     } catch (error) {
       console.error('Error approving invoice:', error);
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Something went wrong while approving the invoice',
+        type: 'error',
+      });
     }
   }, [
     invoiceId,
@@ -302,9 +312,19 @@ export const useTurnoverInvoiceDetails = () => {
       closeRejectPopup();
 
       // Refetch invoice details to get updated data
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Invoice Rejected Successfully',
+        type: 'success',
+      });
       refetchInvoiceDetails();
     } catch (error) {
       console.error('Error rejecting invoice:', error);
+      setToastObj({
+        displayToast: true,
+        toastMessage: 'Something went wrong while rejecting the invoice',
+        type: 'error',
+      });
     }
   }, [
     invoiceId,
@@ -364,11 +384,12 @@ export const useTurnoverInvoiceDetails = () => {
         line?.turnover_scheme?.code ??
         (line?.scheme_id ? String(line.scheme_id) : '-') ??
         '-',
-      price: Number(line?.unit_price ?? 0),
+      price: toMajorCurrency(Number(line?.unit_price ?? 0)),
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
-      totalAmount: Number(line?.total_amount ?? 0),
-      parsingStatus: toParsingStatus(line?.status),
+      totalAmount: toMajorCurrency(Number(line?.total_amount ?? 0)),
+      parsingStatus: line?.status,
+      remarks: line?.remark ?? '-',
     }));
 
     setInvoicedItems(mapped);
@@ -414,7 +435,7 @@ export const useTurnoverInvoiceDetails = () => {
       apiInvoice?.id ||
       (invoiceId ? `INV - ${invoiceId}` : 'Invoice');
 
-    const status = toInvoiceStatusEnum(apiInvoice?.status);
+    const status = apiInvoice?.status || 'PENDING';
     const submittedBy = apiInvoice?.submittedby ?? '-';
     const submittedDate = apiInvoice?.created_at ?? '-';
 
@@ -450,6 +471,15 @@ export const useTurnoverInvoiceDetails = () => {
       submittedDate,
     };
   }, [apiInvoice, invoiceId]);
+
+  const isEditable = useMemo(() => {
+    return apiInvoice?.status === 'PENDING';
+  }, [apiInvoice]);
+
+  const navigateBack = () => {
+    const url = `${CFA_COMMERCE_APP_ROUTES.TURNOVER_SCHEMES_INVOICES}${type === 'invoices' ? '?type=' + type : ''}`;
+    navigate(url);
+  };
 
   const distributorDetails: UiPartyDetails = useMemo(() => {
     const distributorData = turnoverInvoiceDetails?.distributordetails as
@@ -511,14 +541,12 @@ export const useTurnoverInvoiceDetails = () => {
 
   const summary: UiSummary = useMemo(() => {
     const invoiceAmount = Number(apiInvoice?.invoice_amount ?? 0);
-    const productsAmount = apiLines.reduce(
-      (sum, line) => sum + Number(line?.total_amount ?? 0),
-      0
-    );
-    const contributedAmount = apiLines.reduce(
-      (sum, line) => sum + Number(line?.discount ?? 0),
-      0
-    );
+    const productsAmount = apiLines
+      .filter((line) => line.status === 'MAPPED')
+      .reduce((sum, line) => sum + Number(line?.total_amount ?? 0), 0);
+    const contributedAmount = apiLines
+      ?.filter((line) => line.status === 'MAPPED' && line.scheme_id)
+      .reduce((sum, line) => sum + Number(line?.discount ?? 0), 0);
 
     return {
       totalAmount: String(invoiceAmount),
@@ -553,6 +581,15 @@ export const useTurnoverInvoiceDetails = () => {
     isLoading: getTurnoverInvoicesDetailsResponse?.isLoading,
     isError: getTurnoverInvoicesDetailsResponse?.isError,
   };
+
+  useEffect(() => {
+    if (toastObj.displayToast) {
+      setToastObj((prev) => ({
+        ...prev,
+        displayToast: false,
+      }));
+    }
+  }, [toastObj]);
 
   return {
     buyerDetails,
@@ -591,5 +628,9 @@ export const useTurnoverInvoiceDetails = () => {
     onBuyerRemapClick,
     onCloseBuyerRemapDrawer,
     refetchInvoiceDetails,
+    isEditable,
+    navigateBack,
+    setToastObj,
+    toastObj,
   };
 };

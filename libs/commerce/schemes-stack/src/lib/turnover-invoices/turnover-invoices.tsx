@@ -5,7 +5,9 @@ import {
   AllInclusiveTable,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
+  EmptyViewNew,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import {
@@ -138,9 +140,9 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               className="turnover-pending-invoices-invoice-link"
               onClick={() => {
                 navigate(
-                  PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                  `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
                     inv.id
-                  )
+                  )}?type=invoices`
                 );
               }}
             >
@@ -223,7 +225,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
             }}
             filter={{
               listInputItemOptions: [
-                // ListInputItemOptions.turnoverInvoiceStatus,
+                ListInputItemOptions.turnoverInvoiceStatus,
                 ListInputItemOptions.turnoverInvoiceValidationStatus,
                 ListInputItemOptions.turnoverInvoiceSeller,
                 ListInputItemOptions.turnoverInvoiceBuyer,
@@ -282,18 +284,10 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               <span>Loading invoices...</span>
             </div>
           ) : invoices.length === 0 ? (
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                width: '100%',
-                minHeight: '400px',
-                padding: '40px 16px',
-              }}
-            >
-              <span>No invoices found</span>
-            </div>
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoInvoicesImage}
+              text={'No Invoices Available to Show'}
+            />
           ) : (
             <AllInclusiveTable
               columns={columns}

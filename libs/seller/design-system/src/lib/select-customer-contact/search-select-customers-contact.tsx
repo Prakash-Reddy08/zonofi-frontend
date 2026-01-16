@@ -9,9 +9,16 @@ import {
   Avatar,
   SHARED_SVGS,
   TableSkeleton,
+  Tooltip,
   globalStyles,
 } from '@zonofi/shared';
-import { DrawerWrapperNew, GetStatus, GetString } from '@zonofi/zo-components';
+import {
+  AvatarSizeVariants,
+  DrawerWrapperNew,
+  GetStatus,
+  GetString,
+  ZoAvatar,
+} from '@zonofi/zo-components';
 import {
   CustomerData,
   ListInputItemOptions,
@@ -88,7 +95,12 @@ export const SearchSelectCustomersDrawer: React.FC<
       firmName: {
         title: (
           <div className="campaign-customer-list-avatar-name">
-            <Avatar size={32} title={item.companyName} cfa={true} />
+            {/* <Avatar size={32} title={item.companyName} cfa={true} /> */}
+            <ZoAvatar
+              title={item.companyName}
+              variant={AvatarSizeVariants.LARGE}
+              shape="round"
+            />
             <div
               style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
             >
@@ -146,15 +158,17 @@ export const SearchSelectCustomersDrawer: React.FC<
   };
 
   const renderColseIcon = () => (
-    <div
-      className="create-campaign-drawer-header-coin-close-btn"
-      style={{ ...globalStyles.mR14 }}
-    >
-      <SHARED_SVGS.CloseCross
-        onClick={() => onClose()}
-        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-      />
-    </div>
+    <Tooltip title="Close" arrow>
+      <div
+        className="create-campaign-drawer-header-coin-close-btn"
+        style={{ marginRight: 8 }}
+      >
+        <SHARED_SVGS.CloseIconNewComp
+          onClick={() => onClose()}
+          style={{ width: '20px', height: '20px', cursor: 'pointer' }}
+        />
+      </div>
+    </Tooltip>
   );
   const trialCustomersIds = customerTrialData?.map((x) => x?.id);
 
@@ -287,6 +301,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                 isOpen: false,
                 status: 'new',
               });
+              onClose();
             }}
           />
         }
