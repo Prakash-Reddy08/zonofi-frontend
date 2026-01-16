@@ -1,10 +1,18 @@
 import Drawer from '@mui/material/Drawer';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { Avatar, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import React from 'react';
 import './buyer-remap-drawer.scss';
 import { useBuyerRemapDrawer } from './hooks/use-buyer-remap-drawer';
 import { splitPhoneNumber } from '@zonofi/common';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+  TreeInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface BuyerRemapDrawerProps {
   open: boolean;
@@ -12,6 +20,11 @@ interface BuyerRemapDrawerProps {
   invoiceName: string;
   invoiceId: string;
   onSuccess?: () => void;
+  setToastObj: (val: {
+    displayToast: boolean;
+    toastMessage: string;
+    type: 'success' | 'error';
+  }) => void;
 }
 
 export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
@@ -20,6 +33,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
   invoiceName,
   invoiceId,
   onSuccess,
+  setToastObj,
 }) => {
   const {
     customers,
@@ -36,6 +50,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
     open: open,
     invoiceId: invoiceId,
     onSuccess: onSuccess,
+    setToastObj: setToastObj,
   });
 
   return (
@@ -58,12 +73,30 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
           <div className="buyer-remap-drawer-header-left">
             <CustomHeader
               left={['other']}
-              right={['search', 'break', 'pagination']}
+              right={['search', 'filter', 'break', 'pagination']}
               search={{
                 placeholderText: 'Search Buyer',
                 handleKeyEnter: onSearchBuyer,
                 showEnterIcon: true,
                 searchActiveScreen: 'buyer-remap-drawer',
+              }}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.cfa,
+                  ListInputItemOptions.divisions,
+                  // ListInputItemOptions.groups,
+                  ListInputItemOptions.customerStatus,
+                ],
+                stringInputItemOptions: [
+                  StringInputItemOptions.customerCode,
+                  StringInputItemOptions.mobileNumber,
+                ],
+                treeInputItemOptions: [
+                  TreeInputItemOptions.threadRoutes,
+                  TreeInputItemOptions.threadSegments,
+                  TreeInputItemOptions.threadCustomerLifeCycleGroups,
+                  TreeInputItemOptions.threadDynamicSegments,
+                ],
               }}
               pagination={{
                 startRecord: pagination?.startRecord,
@@ -94,6 +127,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
             onClick={onClose}
           />
         </div>
+        <AppliedSmartFilterView />
         <div className="buyer-remap-drawer-body">
           <div className="buyer-remap-drawer-body-table">
             {isLoading ? (
@@ -138,6 +172,7 @@ export const BuyerRemapDrawer: React.FC<BuyerRemapDrawerProps> = ({
                                   address: customer.address,
                                   gstin: customer.gstin,
                                   email: customer?.email,
+                                  phone: customer?.phone,
                                 });
                                 onClose();
                               } catch (error) {

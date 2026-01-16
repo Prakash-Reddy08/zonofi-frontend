@@ -6,13 +6,21 @@ export const LedgerRowClosing = ({
 }: {
   closingBalance: number | string;
   isTrialBalanceLoading?: boolean;
-}) => (
-  <div className="ledger-grid-closing ledger-view-closing font-regular  font-primary-regular">
-    <span className="ledger-view-closing-text font-semibold font-primary-semibold">
-      Closing Balance (To Pay)
-    </span>
-    <span className="ledger-view-closing-amount font-semibold font-primary-semibold">
-      {closingBalance ? getFormattedAmount(Number(closingBalance), true) : '-'}
-    </span>
-  </div>
-);
+}) => {
+  const balanceValue = Number(closingBalance) || 0;
+  const prefix = balanceValue >= 0 ? 'DR ' : 'CR ';
+  const displayValue = Math.abs(balanceValue);
+
+  return (
+    <div className="ledger-grid-closing ledger-view-closing font-regular  font-primary-regular">
+      <span className="ledger-view-closing-text font-semibold font-primary-semibold">
+        Closing Balance
+      </span>
+      <span className="ledger-view-closing-amount font-semibold font-primary-semibold">
+        {closingBalance
+          ? `${prefix}${getFormattedAmount(displayValue, true)}`
+          : '-'}
+      </span>
+    </div>
+  );
+};

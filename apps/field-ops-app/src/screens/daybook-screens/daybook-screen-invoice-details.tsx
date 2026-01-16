@@ -19,7 +19,7 @@ import {
   dispatch,
   getExtraDetails,
   getSelectedItems,
-  updateSendInvoiceType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
@@ -94,7 +94,7 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
             onPress: () => {
               dispatch(clearSelectedItemsMap());
               dispatch(clearSelectedItemIds());
-              dispatch(updateSendInvoiceType(''));
+              dispatch(updateSendType(''));
               navigate(-1);
             },
           },
@@ -140,7 +140,7 @@ export const DaybookScreenInvoiceDetails: React.FC = () => {
         children={<SendInvoiceSuccessDrawer />}
         isVisible={showSendInvoiceSuccessModal}
         onLeftAction={() => {
-          dispatch(updateSendInvoiceType(''));
+          dispatch(updateSendType(''));
           dispatch(clearSelectedItemsMap());
           dispatch(clearSelectedItemIds());
           setShowSendInvoiceSuccessModal(false);

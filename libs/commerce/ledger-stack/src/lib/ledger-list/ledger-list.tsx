@@ -157,7 +157,11 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           : '-',
         balance: (
           <Text style={{ color: theme.text.primary, ...textStyle }}>
-            {getFormattedAmount(ledger.balance, true)}
+            {ledger.balance === 0
+              ? getFormattedAmount(0, true)
+              : ledger.balance > 0
+                ? `DR ${getFormattedAmount(ledger.balance, true)}`
+                : `CR ${getFormattedAmount(Math.abs(ledger.balance), true)}`}
           </Text>
         ),
         action:

@@ -103,30 +103,32 @@ export const DispatchNoteListContent: React.FC<
           message={'No Dispatch Notes Found'}
         />
       ) : (
-        dispatchNoteListData?.map((dispatchNote) => (
-          <DispatchNoteCard
-            key={dispatchNote?.id}
-            dispatchNoteItem={dispatchNote}
-            onDeletePress={() => {}}
-            isDisable={false}
-            showDeletion={false}
-            onDispatchNotePress={() => {
-              dispatch(
-                updateExtraDetails({
-                  customerName: dispatchNote?.customerName ?? '',
-                  customerId: dispatchNote?.inviteId ?? '',
-                })
-              );
-              navigate(
-                `${FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS.replace(':dispatchNoteId', dispatchNote.id)}?dispatchDocNo=${dispatchNote.dispatchDocNumber}&dispatchStatus=${dispatchNote?.status}`
-              );
-            }}
-          />
-        ))
+        <>
+          {dispatchNoteListData?.map((dispatchNote) => (
+            <DispatchNoteCard
+              key={dispatchNote?.id}
+              dispatchNoteItem={dispatchNote}
+              onDeletePress={() => {}}
+              isDisable={false}
+              showDeletion={false}
+              onDispatchNotePress={() => {
+                dispatch(
+                  updateExtraDetails({
+                    customerName: dispatchNote?.customerName ?? '',
+                    customerId: dispatchNote?.inviteId ?? '',
+                  })
+                );
+                navigate(
+                  `${FIELD_OPS_ROUTES.DISPATCH_NOTE_DETAILS.replace(':dispatchNoteId', dispatchNote.id)}?dispatchDocNo=${dispatchNote.dispatchDocNumber}&dispatchStatus=${dispatchNote?.status}`
+                );
+              }}
+            />
+          ))}
+          <div ref={lastItemRef} className="dispatch-note-last-item" />
+          {!isEndOfList && <SpinnerLoader />}
+          {isEndOfList && <EndListView />}
+        </>
       )}
-      <div ref={lastItemRef} className="dispatch-note-last-item" />
-      {!isEndOfList && <SpinnerLoader />}
-      {isEndOfList && !isEmpty(dispatchNoteListData) && <EndListView />}
     </div>
   );
 };

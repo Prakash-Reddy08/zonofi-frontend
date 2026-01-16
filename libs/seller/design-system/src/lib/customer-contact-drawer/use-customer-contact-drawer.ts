@@ -125,13 +125,13 @@ export const useCustomerContactDrawer = ({
     },
     {
       text: 'Campaign',
-      icon: SHARED_SVGS?.Order,
+      icon: SHARED_SVGS?.CampaignNewIcon,
       status: false,
       para: 'If enabled, the contact will receive catalogue messages (products, prices, offers, new stock).',
     },
     {
       text: 'Finance',
-      icon: SHARED_SVGS?.Order,
+      icon: SHARED_SVGS?.FinanaceNewIcon,
       status: false,
       para: 'If enabled, the contact will receive finance messages (invoices, payment links, receipts, dues reminders).',
     },
@@ -415,7 +415,9 @@ export const useCustomerContactDrawer = ({
             sellerWorkspaceId: workspaceId,
           },
         });
+
         toast.success('Successfully Updated');
+        onClose();
       } catch {
         toast.error('Failed to add as contact');
       }

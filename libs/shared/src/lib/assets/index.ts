@@ -105,6 +105,8 @@ import Media from './svgs/media.svg';
 import Invoice from './svgs/invoice.svg';
 import OrderComp from './svgs/order.svg?component';
 import Order from './svgs/order.svg';
+import CampaignNewIcon from './svgs/CampaignNewIcon.svg';
+import FinanaceNewIcon from './svgs/FinanaceNewIcon.svg';
 import Payment from './svgs/payment.svg';
 import Message from './svgs/message.svg';
 import Minus from './svgs/minus.svg';
@@ -825,6 +827,7 @@ import SwitchHost from './svgs/switch-host.svg';
 import SupportUser from './svgs/support-user.svg';
 import KeyBlack from './svgs/key-black.svg';
 import ErrorInfo from './svgs/error-info.svg';
+import ErrorInfoComponent from './svgs/error-info.svg?component';
 import EditMapping from './svgs/edit-mapping.svg';
 import ScannIcon from './svgs/scan-icon.svg';
 import PlayButton from './svgs/play-button.svg';
@@ -1411,6 +1414,8 @@ export const SHARED_SVGS = {
   Message,
   Media,
   Order,
+  CampaignNewIcon,
+  FinanaceNewIcon,
   OrderComp,
   Invoice,
   Payment,
@@ -1775,6 +1780,7 @@ export const SHARED_SVGS = {
   PublishOnWhatsappNew,
   PublishOnCtwaNew,
   ErrorInfo,
+  ErrorInfoComponent,
   EditMapping,
   ScannIcon,
   OrderIconBlack,

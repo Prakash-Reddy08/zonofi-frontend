@@ -112,6 +112,7 @@ interface CustomerListProps {
   selectedRows: CustomerData[];
   setSelectedRows: React.Dispatch<React.SetStateAction<CustomerData[]>>;
   customerOutstandingResponse?: OutstandingCustomersResponse[];
+  setCustomerContact?: (val: boolean) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -146,6 +147,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   selectedRows,
   setSelectedRows,
   customerOutstandingResponse,
+  setCustomerContact,
 }) => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const userData = useAppSelector(getUserData);
@@ -161,8 +163,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [shareInvite, shareInviteResponse] = useLazyGetShareInviteQuery();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
-  const [customerContact, setCustomerContact] = useState(false);
-  console.log(customerContact, 'return the customerContactS');
   const [editGroupModal, setEditGroupModal] = useState(false);
   console.log(editGroupModal, 'return the editGroupModal');
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
@@ -732,7 +732,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               })
             );
 
-            setCustomerContact(true);
+            setCustomerContact && setCustomerContact(true);
           },
           setData: (val: any) => setData(val),
           shareLinkHandler: () => {
@@ -1257,15 +1257,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             refreshCustomerScreen?.();
             setSelectedRows([]);
           }}
-        />
-      )}
-      {customerContact && (
-        <SearchSelectCustomersDrawer
-          drawerOpen={customerContact}
-          onClose={() => {
-            setCustomerContact(false);
-          }}
-          setSuccessModal={() => {}}
         />
       )}
     </>

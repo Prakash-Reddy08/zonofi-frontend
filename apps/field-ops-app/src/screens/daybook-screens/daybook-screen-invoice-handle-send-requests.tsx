@@ -11,8 +11,8 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
-  getSendInvoiceType,
-  updateSendInvoiceType,
+  getSendType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
@@ -20,7 +20,7 @@ import { ScreenWrapper } from '../layout';
 
 export const DaybookScreenInvoiceHandleSendRequests: React.FC = () => {
   const navigate = useNavigate();
-  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const sendInvoicesType = useAppSelector(getSendType);
 
   const {
     handleSendBulkInvoice,
@@ -43,7 +43,7 @@ export const DaybookScreenInvoiceHandleSendRequests: React.FC = () => {
   };
 
   const onCloseSuccessDrawer = () => {
-    dispatch(updateSendInvoiceType(''));
+    dispatch(updateSendType(''));
     setShowSendInvoiceSuccessModal(false);
     dispatch(clearSelectedItemsMap());
     dispatch(clearSelectedItemIds());
