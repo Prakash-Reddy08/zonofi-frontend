@@ -23,7 +23,7 @@ import {
 import {
   APP_TYPE,
   FilterRoute,
-  getAppState,
+  getAppType,
   getSelectedItemIds,
   getSendType,
   Payment,
@@ -56,7 +56,7 @@ export const AcceptPaymentScreenContent: React.FC<AccpetPaymentScreenProps> = ({
   } = usePaymentList();
 
   const navigate = useNavigate();
-  const appState = useAppSelector(getAppState);
+  const appState = useAppSelector(getAppType);
   const { scrollRef, handleTouchStart, handleTouchMove, handleTouchEnd } =
     useScroll();
   const sendType = useAppSelector(getSendType);

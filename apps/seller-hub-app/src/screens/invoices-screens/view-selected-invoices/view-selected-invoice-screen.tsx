@@ -13,7 +13,7 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
-  getAppState,
+  getAppType,
   getSelectedItemIds,
   getSendType,
   updateSendType,
@@ -25,7 +25,7 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const sendInvoicesType = useAppSelector(getSendType);
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
-  const appState = useAppSelector(getAppState);
+  const appState = useAppSelector(getAppType);
 
   const {
     handleSendBulkInvoice,
