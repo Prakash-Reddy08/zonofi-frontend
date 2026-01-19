@@ -391,7 +391,8 @@ const Customers: React.FC = () => {
       searchText.length === 0 &&
       // !getUserViewPreferenceResponse?.isUninitialized &&
       // !getUserViewPreferenceResponse?.isFetching &&
-      response?.data?.totalCount !== totalCount
+      response?.data?.totalCount !== totalCount &&
+      !customerContact
     ) {
       setIsSearchShow(false);
       buildData();
@@ -1158,7 +1159,8 @@ const Customers: React.FC = () => {
   React.useEffect(() => {
     if (
       !getUserViewPreferenceResponse.isUninitialized &&
-      !getUserViewPreferenceResponse?.isFetching
+      !getUserViewPreferenceResponse?.isFetching &&
+      !customerContact
     ) {
       setIsSearchShow(false);
       buildData();
@@ -1402,14 +1404,16 @@ const Customers: React.FC = () => {
                   : []
             }
           />
-          <AppliedSmartFilterView
-            extraJSXElements={{
-              left:
-                customerSearchListRes?.data?.customers?.length === 0
-                  ? null
-                  : [filterDownloadProduct()],
-            }}
-          />
+          {!customerContact && (
+            <AppliedSmartFilterView
+              extraJSXElements={{
+                left:
+                  customerSearchListRes?.data?.customers?.length === 0
+                    ? null
+                    : [filterDownloadProduct()],
+              }}
+            />
+          )}
         </div>
         {response?.isUninitialized ||
         response?.isFetching ||
