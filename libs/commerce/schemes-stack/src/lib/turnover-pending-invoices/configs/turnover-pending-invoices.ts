@@ -29,7 +29,7 @@ export const turnOverPendingConfig: Record<any, ColumnConfig> = {
     alignment: 'flex-end',
   },
   invoiceAmount: {
-    name: 'Invoices Amount',
+    name: 'Invoice Amount',
     alignment: 'flex-end',
   },
   taxableValue: {

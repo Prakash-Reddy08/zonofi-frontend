@@ -87,6 +87,7 @@ export const useDistributorRemapDrawer = ({
             },
             _set: {
               cfa_id: cfa.id,
+              sellername: cfa.supplierName,
             },
           },
           id: true,

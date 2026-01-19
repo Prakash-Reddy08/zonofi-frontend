@@ -50,7 +50,7 @@ const getInvoiceStatusClass = (status: TurnOverInvoiceStatus) => {
     case 'Pending':
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--warning';
     case 'Approved':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success';
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success approved-chip';
     case 'Rejected':
       return 'turnover-pending-invoices-status turnover-pending-invoices-status--danger';
     default:
