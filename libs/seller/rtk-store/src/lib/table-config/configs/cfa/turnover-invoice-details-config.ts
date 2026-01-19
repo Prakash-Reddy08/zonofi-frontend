@@ -33,7 +33,7 @@ export const turnoverInvoiceDetailsConfig: Record<
     isComponent: true,
   },
   totalAmount: {
-    name: 'Total Amount',
+    name: 'Total Amount (Incl. Tax)',
     isComponent: true,
   },
   parsingStatus: {

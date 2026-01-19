@@ -482,7 +482,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             pagination={{
               startRecord: pagination.startRecord,
               endRecord: pagination.endRecord,
-              lastPage: pagination.totalRecords / pageSize,
+              lastPage: Math.ceil(pagination.totalRecords / pageSize),
               pageNo: pageNo,
               setPageNo: setPageNo,
               totalRecords: pagination.totalRecords,

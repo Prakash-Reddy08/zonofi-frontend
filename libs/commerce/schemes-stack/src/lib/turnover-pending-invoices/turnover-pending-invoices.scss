@@ -76,6 +76,11 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+
+    &.approved-chip {
+      background-color: #ccefe0;
+      color: #135439;
+    }
   }
 
   &-status--warning {
