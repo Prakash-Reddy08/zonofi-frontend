@@ -1,12 +1,6 @@
 import {
-  clearAllMessageData,
-  clearAppliedFilter,
-  closeChatActionDrawer,
-  dispatch,
+  clearOnTabSwitch,
   getSelectedPrincipalAccount,
-  updateCurrentChannel,
-  updateSearchActive,
-  updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -32,12 +26,7 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
   ).spaceName;
 
   const onItemPress = ({ path }: PrimarySidebarItem) => {
-    dispatch(clearAppliedFilter());
-    dispatch(updateSearchKey(''));
-    dispatch(updateSearchActive(false));
-    dispatch(updateCurrentChannel(''));
-    dispatch(clearAllMessageData());
-    dispatch(closeChatActionDrawer());
+    clearOnTabSwitch();
     if (isString(path)) {
       navigate(path);
     } else {
