@@ -124,6 +124,10 @@ import UnLockIconNew from './svgs/Unlock-Icon.svg';
 import MapIconNew from './svgs/MapIcon.svg';
 import InvoiceNewIcon from './svgs/invoiceNewIcon.svg';
 import OrderNewIcon from './svgs/OrderNewIcon.svg';
+import OrderIconNew from './svgs/Order-Icon-New.svg';
+import PaymentIconNew from './svgs/payment-Icon-New.svg';
+import InvoiceIconNew from './svgs/invoice-Icon-New.svg';
+import MediaIconNew from './svgs/Media-Icon-New.svg';
 import MapIcon from './svgs/map-icon.svg';
 import LockNewIcon from './svgs/LockIcon_new.svg';
 import UnLockNewIcon from './svgs/UnlockIcon_new.svg';
@@ -1432,6 +1436,10 @@ export const SHARED_SVGS = {
   MapIconNew,
   InvoiceNewIcon,
   OrderNewIcon,
+  OrderIconNew,
+  PaymentIconNew,
+  InvoiceIconNew,
+  MediaIconNew,
   MapIcon,
   LockNewIcon,
   UnLockNewIcon,
