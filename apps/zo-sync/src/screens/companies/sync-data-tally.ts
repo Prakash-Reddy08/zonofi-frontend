@@ -16,7 +16,10 @@ import {
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
-import { callSyncWorkspace } from '../helper/utils';
+import {
+  callSyncWorkspace,
+  saveTaxMappingToPreferences,
+} from '../helper/utils';
 import { useNavigate } from 'react-router-dom';
 import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
 import { formatSyncDateForPreferences } from '@zonofi/sync-components';
@@ -193,9 +196,8 @@ export const useSyncData = () => {
         return;
       }
 
-      const finalSelectedCompany = await handleCompanySelection(
-        selectedCompany
-      );
+      const finalSelectedCompany =
+        await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
       const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
@@ -337,6 +339,16 @@ export const useSyncData = () => {
 
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
+      // @ts-ignore
+      const workspaceId = configOrder?.userData?.workspaceId;
+      const response = await getSyncWorkspace({
+        params: {
+          sellerWorkspaceId: sellerWorkspaceId,
+        },
+      }).unwrap();
+      const taxMapping = response?.tax_mapping;
+
+      saveTaxMappingToPreferences(taxMapping);
 
       if (!configOrder?.settings?.companyNamePrev && !isManual) {
         console.log('No connected company to auto sync orders');
@@ -355,9 +367,8 @@ export const useSyncData = () => {
 
       validateSalesOrderSettings(configOrder);
 
-      const finalSelectedCompany = await handleCompanySelection(
-        selectedCompany
-      );
+      const finalSelectedCompany =
+        await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
       const disconnectedCompanies =

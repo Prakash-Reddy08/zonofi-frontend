@@ -104,10 +104,10 @@ const TallyConfiguration: React.FC<Props> = ({
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
-            ? moment(value).format('YYYY-MM-DD')
-            : configKey === 'startDate'
-            ? moment(config.startDate, 'YYYYMMDD').format('YYYY-MM-DD')
-            : 'YYYY-MM-DD'}
+              ? moment(value).format('YYYY-MM-DD')
+              : configKey === 'startDate'
+                ? moment(config.startDate, 'YYYYMMDD').format('YYYY-MM-DD')
+                : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}
@@ -874,11 +874,7 @@ const TallyConfiguration: React.FC<Props> = ({
               >
                 Order Date:
               </label>
-              <div
-                className={`my-date-container ${
-                  salesOrderDate ? 'disabled-field' : ''
-                }`}
-              >
+              <div className="my-date-container">
                 <DatePicker
                   showMonthDropdown
                   showYearDropdown
@@ -886,9 +882,8 @@ const TallyConfiguration: React.FC<Props> = ({
                   minDate={lastYear}
                   dropdownMode="select"
                   selected={salesOrderDate}
-                  disabled={!!salesOrderDate}
                   onChange={(date: Date | null) => {
-                    if (date && !salesOrderDate) {
+                    if (date) {
                       const selectedDate = moment(date);
                       setSalesOrderDate(date);
                       onChangeVal(
@@ -899,7 +894,6 @@ const TallyConfiguration: React.FC<Props> = ({
                     }
                   }}
                   onChangeRaw={(e) => {
-                    if (salesOrderDate) return;
                     const inputValue = (e.target as HTMLInputElement).value;
 
                     const fullDateFormat = moment(
@@ -940,22 +934,17 @@ const TallyConfiguration: React.FC<Props> = ({
                   timeIntervals={1}
                   dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
                   placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-                  open={salesOrderDate ? false : openSalesOrder}
+                  open={openSalesOrder}
                   onInputClick={() => {
-                    if (!salesOrderDate) {
-                      setOpenSalesOrder(!openSalesOrder);
-                    }
+                    setOpenSalesOrder(!openSalesOrder);
                   }}
                   onClickOutside={() => setOpenSalesOrder(false)}
                 />
 
                 <div
                   onClick={() => {
-                    if (!salesOrderDate) {
-                      setOpenSalesOrder(!openSalesOrder);
-                    }
+                    setOpenSalesOrder(!openSalesOrder);
                   }}
-                  className={salesOrderDate ? 'disabled-field' : ''}
                 >
                   <img
                     src={ZO_SVGS.Calendar}
