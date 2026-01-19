@@ -1,5 +1,4 @@
 import {
-  getConfigByTableKey,
   InvoiceStatusEnum,
   useAppSelector,
   getWorkspaceId,
@@ -12,7 +11,6 @@ import {
   updateSearchKey,
   getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { InvoiceItem } from './interface';
 import {
@@ -176,6 +174,20 @@ export const useTurnoverInvoiceDetails = () => {
               status: true,
               total_amount: true,
               updated_at: true,
+              cgst: true,
+              sgst: true,
+              igst: true,
+              uom: true,
+              unit_price_with_tax: true,
+              secondary_discount: true,
+              cumulative_discount: true,
+              discount_amount: true,
+              gst_percentage: true,
+              gst_amount: true,
+              total_amount_with_tax: true,
+              taxable_value: true,
+              header_discount_percentage: true,
+              header_discount_amount: true,
               turnover_scheme: {
                 code: true,
                 name: true,
@@ -364,19 +376,6 @@ export const useTurnoverInvoiceDetails = () => {
     setRejectConfirmDialogOpen(false);
   }, []);
 
-  const columnConfig = useAppSelector(
-    getConfigByTableKey('turnoverInvoiceDetailsConfig')
-  );
-
-  const columns = useReactTableCell(
-    columnConfig,
-    () => {},
-    '',
-    () => {},
-    '',
-    () => {}
-  );
-
   useEffect(() => {
     refetchInvoiceDetails();
   }, [
@@ -419,6 +418,20 @@ export const useTurnoverInvoiceDetails = () => {
       totalAmount: toMajorCurrency(Number(line?.total_amount ?? 0)),
       parsingStatus: line?.status,
       remarks: line?.remark ?? '-',
+      cgst: line?.cgst ?? null,
+      sgst: line?.sgst ?? null,
+      igst: line?.igst ?? null,
+      uom: line?.uom ?? null,
+      unit_price_with_tax: line?.unit_price_with_tax ?? null,
+      secondary_discount: line?.secondary_discount ?? null,
+      cumulative_discount: line?.cumulative_discount ?? null,
+      discount_amount: line?.discount_amount ?? null,
+      gst_percentage: line?.gst_percentage ?? null,
+      gst_amount: line?.gst_amount ?? null,
+      total_amount_with_tax: line?.total_amount_with_tax ?? null,
+      taxable_value: line?.taxable_value ?? null,
+      header_discount_percentage: line?.header_discount_percentage ?? null,
+      header_discount_amount: line?.header_discount_amount ?? null,
     }));
 
     setInvoicedItems(mapped);
@@ -623,7 +636,6 @@ export const useTurnoverInvoiceDetails = () => {
   return {
     buyerDetails,
     closeRejectPopup,
-    columns,
     currentInvoicedItems,
     distributorDetails,
     invoicedItems,
