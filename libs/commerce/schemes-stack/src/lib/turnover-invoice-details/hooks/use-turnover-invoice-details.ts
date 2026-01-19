@@ -592,7 +592,7 @@ export const useTurnoverInvoiceDetails = () => {
 
     return {
       totalAmount: String(invoiceAmount),
-      productsAmount: String(productsAmount),
+      productsAmount: String(toMajorCurrency(productsAmount)),
       contributedAmount: String(contributedAmount),
     };
   }, [apiInvoice, apiLines]);

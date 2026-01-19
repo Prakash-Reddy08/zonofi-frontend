@@ -419,7 +419,7 @@ export const TurnoverSchemesList: React.FC<TurnoverSchemesListProps> = ({
   useEffect(() => {
     if (searchKey) return;
     fetchSchemesData();
-  }, [workspaceId, pageNo, pageSize, , searchKey]);
+  }, [workspaceId, pageNo, pageSize, searchKey]);
 
   // Re-fetch when filters change
   useEffect(() => {

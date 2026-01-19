@@ -10,11 +10,13 @@
 
 .fixActionColumn.order-data-table .generic-table.table tr td:last-child {
   background-color: #fff !important;
+  min-width: 60px !important;
 }
 
 .fixActionColumn.order-data-table .generic-table.table tr th {
   border-top: 1px solid #d9d9d9 !important;
   border-bottom: 1px solid #d9d9d9 !important;
+  min-width: 60px !important;
 }
 
 .fixActionColumn.order-data-table .generic-table.table tr th:first-child {
