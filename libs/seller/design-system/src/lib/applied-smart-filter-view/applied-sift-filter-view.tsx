@@ -14,6 +14,7 @@ import {
   InputItem,
   ListInputItemOptions,
   getAppliedFiltersByScreen,
+  getValidAppliedFiltersByScreen,
   clearAppliedFiltersByScreen,
   getSiftByScreen,
   SiftScreenEnum,
@@ -33,7 +34,7 @@ import moment from 'moment';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import './applied-smart-filter-view.scss';
 
@@ -71,6 +72,11 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     epochScreenType && useAppSelector(getEpochRangeWithScreen(epochScreenType));
 
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
+
+  const [params] = useSearchParams();
+
+  const allParams = Object.fromEntries(params.entries());
+
   const getSelectedListItemFilters = () => {
     const selectedValues = Object.keys(
       filterInputs.listInputItem as ListInputItem
@@ -512,7 +518,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
 
   const appliedFilterValuesForCurrentScreen = useAppSelector(
     currentScreenShiftKey
-      ? getAppliedFiltersByScreen(currentScreenShiftKey)
+      ? getValidAppliedFiltersByScreen(currentScreenShiftKey)
       : () => false
   );
   const isFilterAppliedForCurrentScreen = React.useMemo(() => {
@@ -528,11 +534,6 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       return value != null && value !== undefined;
     });
   }, [appliedFilterValuesForCurrentScreen]);
-  console.log(
-    isFilterAppliedForCurrentScreen,
-    currentScreenShiftKey,
-    'isFilterAppliedForCurrentScreen'
-  );
 
   const siftValue = useAppSelector(
     getSiftByScreen(currentScreenShiftKey as SiftScreenEnum)
@@ -851,11 +852,24 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           <TouchableOpacity
             onPress={() => {
               if (currentScreenShiftKey) {
+                const keys = Object.keys(appliedFilterValuesForCurrentScreen);
+                let excludedParams: Record<string, string> = {};
+                Object.keys(allParams)?.forEach((x) => {
+                  if (!keys?.includes(x)) {
+                    excludedParams = { ...excludedParams, [x]: allParams[x] };
+                  }
+                });
+
                 const currentPath = location.pathname;
+                const queryString = new URLSearchParams(
+                  excludedParams
+                ).toString();
+
                 navigate({
                   pathname: currentPath,
-                  search: '',
+                  search: queryString ? `?${queryString}` : '',
                 });
+
                 dispatch(
                   clearAppliedFiltersByScreen({
                     screen: currentScreenShiftKey,

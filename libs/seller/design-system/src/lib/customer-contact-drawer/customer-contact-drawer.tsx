@@ -2,9 +2,11 @@ import { Drawer } from '@mui/material';
 import { Check, ChevronLeft } from 'lucide-react';
 import React from 'react';
 import './customer-contact-drawer.scss';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { useCustomerContactDrawer } from './use-customer-contact-drawer';
 import {
+  AvatarSizeVariants,
+  ZoAvatar,
   ZoButton,
   ZoInputText,
   ZoSelect,
@@ -35,6 +37,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     options,
     searchText,
     setSearchText,
+    activecustomerContactDetails,
   } = useCustomerContactDrawer({ onClose, open, module });
   return (
     <Drawer
@@ -66,17 +69,54 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
               )}
             </div>
           </div>
-          <img
-            src={SHARED_SVGS.CloseIconSmall}
-            className="customer-contact-drawer-header-right"
-            width={20}
-            height={20}
-            onClick={() => {
-              onClose();
-            }}
-          />
+          <Tooltip title="Close" arrow>
+            <div className="create-campaign-drawer-header-coin-close-btn">
+              <img
+                src={SHARED_SVGS.CloseIconSmall}
+                className="customer-contact-drawer-header-right"
+                width={20}
+                height={20}
+                onClick={() => {
+                  onClose();
+                }}
+              />
+            </div>
+          </Tooltip>
         </div>
         <div className="customer-contact-drawer-body">
+          {module === 'CustomerasContact' && (
+            <div className="customer-contact-drawer-body-details">
+              <div className="customer-contact-drawer-body-details-init"></div>
+              <span className="customer-contact-drawer-body-details-init-title primary-font-semibold">
+                Adding to
+              </span>
+              <span
+                className="customer-contact-drawer-body-details-init-listSec primary-font-regular"
+                style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+              >
+                <ZoAvatar
+                  title={activecustomerContactDetails.companyName}
+                  variant={AvatarSizeVariants.LARGE}
+                  shape="round"
+                />
+                <span
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0px',
+                  }}
+                >
+                  <span style={{ color: '#000' }}>
+                    {activecustomerContactDetails?.companyName}
+                  </span>
+                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                    {activecustomerContactDetails?.customerName} •{' '}
+                    {activecustomerContactDetails?.mobileNo}
+                  </span>
+                </span>
+              </span>
+            </div>
+          )}
           <div className="customer-contact-drawer-body-details">
             <div className="customer-contact-drawer-body-details-init">
               <span className="customer-contact-drawer-body-details-init-title primary-font-semibold">
@@ -166,6 +206,10 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                       lineHeight: '20px',
                       fontFamily: 'Segoe-UI-VF',
                     }}
+                    disabled={
+                      each?.label === 'Mobile Number' &&
+                      module === 'CustomerasContact'
+                    }
                     onBlur={(value) => {
                       handleChange(index, value);
                     }}

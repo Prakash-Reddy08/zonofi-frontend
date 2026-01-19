@@ -9,7 +9,7 @@ import {
   getSelectedItems,
   Invoice,
   updateSelectedItemsMap,
-  updateSendInvoiceType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
@@ -59,7 +59,7 @@ export const CustomerProfileInvoiceDetails: React.FC = () => {
 
   const onCloseSuccessDrawer = () => {
     setShowSendInvoiceSuccessModal(false);
-    dispatch(updateSendInvoiceType(''));
+    dispatch(updateSendType(''));
     dispatch(clearSelectedItemsMap());
     dispatch(clearSelectedItemIds());
     navigate(-1);
@@ -74,7 +74,7 @@ export const CustomerProfileInvoiceDetails: React.FC = () => {
           onPress: () => {
             dispatch(clearSelectedItemsMap());
             dispatch(clearSelectedItemIds());
-            dispatch(updateSendInvoiceType(''));
+            dispatch(updateSendType(''));
             navigate(-1);
           },
         },

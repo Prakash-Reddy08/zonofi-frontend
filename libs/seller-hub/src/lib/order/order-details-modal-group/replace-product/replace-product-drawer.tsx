@@ -20,7 +20,7 @@ export const ReplaceProductDrawer: React.FC<{
         height: '90vh',
       }}
     >
-      <ReplaceProductScreenContent onClose={onClose} />
+      {open && <ReplaceProductScreenContent onClose={onClose} />}
     </BottomModal>
   );
 };

@@ -1264,9 +1264,24 @@ export type TurnoverInvoiceDetailsColumnKey =
   | 'appliedScheme'
   | 'price'
   | 'qty'
-  | 'discount'
+  | 'discountPercentage'
   | 'totalAmount'
-  | 'parsingStatus';
+  | 'remarks'
+  | 'parsingStatus'
+  | 'cgst'
+  | 'sgst'
+  | 'igst'
+  | 'uom'
+  | 'unit_price_with_tax'
+  | 'secondary_discount'
+  | 'cumulative_discount'
+  | 'discount_amount'
+  | 'gst_percentage'
+  | 'gst_amount'
+  | 'total_amount_with_tax'
+  | 'taxable_value'
+  | 'header_discount_percentage'
+  | 'header_discount_amount';
 
 export type TableKey =
   | 'priceProductListConfig'

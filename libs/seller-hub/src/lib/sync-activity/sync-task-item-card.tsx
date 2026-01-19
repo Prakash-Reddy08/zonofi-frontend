@@ -1,5 +1,6 @@
 import React, { Fragment } from 'react';
 import {
+  OfflineCurrentCustomerMetadata,
   OfflineTaskType,
   PersistedTask,
   TripCheckInLocation,
@@ -11,19 +12,19 @@ export type TaskItem = Omit<PersistedTask, 'customerMetadata'>;
 
 interface SyncTaskItemCardProps {
   task: TaskItem | TaskItem[];
-  customerId: string;
+  customer: OfflineCurrentCustomerMetadata;
 }
 
 export const SyncTaskItemCard: React.FC<SyncTaskItemCardProps> = ({
   task,
-  customerId,
+  customer,
 }) => {
   if (Array.isArray(task)) {
     return (
       <div className="transactions-list">
         {task.map((x, idx) => (
           <Fragment key={x.id}>
-            <SyncTaskItemCard task={x} customerId={customerId} />
+            <SyncTaskItemCard task={x} customer={customer} />
             {idx !== task.length - 1 && (
               <div className="transactions-list-divider" />
             )}
@@ -49,7 +50,7 @@ export const SyncTaskItemCard: React.FC<SyncTaskItemCardProps> = ({
       return (
         <SyncTransactionCard
           type={task.type}
-          customerId={customerId}
+          customer={customer}
           payload={task.payload}
         />
       );

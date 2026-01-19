@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import './parsing-status-chip.scss';
 
 interface ParsingStatusChipProps {
-  status: 'Existing Product' | 'Failed' | 'New Product';
+  status: 'MAPPED' | 'UNMAPPED';
 }
 
 export const ParsingStatusChip: React.FC<ParsingStatusChipProps> = ({
@@ -10,12 +10,12 @@ export const ParsingStatusChip: React.FC<ParsingStatusChipProps> = ({
 }) => {
   const chip = useMemo(() => {
     switch (status) {
-      case 'Failed':
-        return { text: 'Failed', class: 'failed-product' };
-      case 'Existing Product':
-        return { text: 'Existing Product', class: 'existing-product' };
+      case 'MAPPED':
+        return { text: 'Mapped', class: 'mapped' };
+      case 'UNMAPPED':
+        return { text: 'Unmapped', class: 'unmapped' };
       default:
-        return { text: 'Failed Product', class: 'failed-product' };
+        return { text: 'Unmapped', class: 'unmapped' };
     }
   }, [status]);
 

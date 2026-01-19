@@ -39,10 +39,8 @@ import { useInvoiceDownload } from './use-invoice-download';
 
 export const useInvoiceList = ({
   selectInvoice = false,
-  setSelectInvoice = () => {},
 }: {
   selectInvoice?: boolean;
-  setSelectInvoice?: (value: boolean) => void;
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();

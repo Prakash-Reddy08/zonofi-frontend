@@ -10,9 +10,17 @@ import React, {
 import { TripInfoTaskType, TripModalGroupRef } from '../types';
 import { ClockInModal } from './clock-in/clock-in-modal';
 import { TripInfoModal } from './trip-info/trip-info-modal';
-import { getCheckInInfo, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getCheckInInfo,
+  resetOrderCart,
+  updateCheckInInfo,
+  updateCustomerInfo,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FIELD_OPS_ROUTES } from '../constants';
+import { offlineQueue } from '../queue/offline';
 
 export const tripModalGroupRef = createRef<TripModalGroupRef>();
 
@@ -51,7 +59,7 @@ export const TripModalGroup = forwardRef(
       },
     }));
 
-    const onTripInfoModalPress = useCallback(() => {
+    const onPrimaryTripButtonPress = useCallback(() => {
       const isCustomerPage =
         location.pathname === FIELD_OPS_ROUTES.CUSTOMER_LIST;
       setTripInfoModalOpen(false);
@@ -79,6 +87,16 @@ export const TripModalGroup = forwardRef(
       }
     }, [customerId, tripInfoType]);
 
+    const onSecondaryTripButtonPress = async () => {
+      setTripInfoModalOpen(false);
+      if (tripInfoType === TripInfoTaskType.NOT_SYNCED) {
+        await offlineQueue.clearQueue();
+        dispatch(updateCheckInInfo(undefined));
+        dispatch(updateCustomerInfo(undefined));
+        dispatch(resetOrderCart());
+      }
+    };
+
     return (
       <React.Fragment>
         <ClockInModal
@@ -88,8 +106,9 @@ export const TripModalGroup = forwardRef(
         <TripInfoModal
           open={tripInfoModalOpen}
           onClose={() => setTripInfoModalOpen(false)}
-          onPress={onTripInfoModalPress}
+          onPrimaryPress={onPrimaryTripButtonPress}
           type={tripInfoType as TripInfoTaskType}
+          onSecondaryPress={onSecondaryTripButtonPress}
         />
       </React.Fragment>
     );

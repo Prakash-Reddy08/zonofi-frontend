@@ -98,10 +98,13 @@ import DownloadGrey from './downloadGrey.svg';
 import DownloadBlack from './download-black.svg';
 import DownloadBlackComponent from './download-black.svg?component';
 import ChatAvatarOrder from './chat-avatar-order.svg';
+import ChatAvatarOrderIcon from './chat-avatar-order-new.svg';
 import ChatAvatarDispatch from './chat-avatar-dispatch.svg';
 import ChatAvatarGeneral from './chat-avatar-general.svg';
 import ChatAvatarInvoice from './chat-avatar-invoice.svg';
+import ChatAvatarInvoiceIcon from './chat-avatar-invoice-new.svg';
 import ChatAvatarPayment from './chat-avatar-payment.svg';
+import ChatAvatarPaymentIcon from './chat-avatar-payment-new.svg';
 import MessageInfoSent from './message-info-sent.svg';
 import MessageInfoNotSent from './message-info-not-sent.svg';
 import MessageInfoDelivered from './message-info-delivered.svg';
@@ -234,10 +237,13 @@ export const COMMS_SVGS = {
   DownloadGrey,
   EmptyTable,
   ChatAvatarOrder,
+  ChatAvatarOrderIcon,
   ChatAvatarDispatch,
   ChatAvatarGeneral,
   ChatAvatarInvoice,
+  ChatAvatarInvoiceIcon,
   ChatAvatarPayment,
+  ChatAvatarPaymentIcon,
   MessageInfoSent,
   MessageInfoNotSent,
   MessageInfoDelivered,

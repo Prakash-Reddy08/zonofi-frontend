@@ -113,9 +113,9 @@ export enum ListInputItemOptions {
   botTypeList = 'Bot Name',
   accountStatus = 'Account Status',
   pendingInvoiceStatus = 'Pending Invoice Status',
-  turnoverInvoiceStatus = 'Status',
+  turnoverInvoiceStatus = 'Status    ',
   turnoverInvoiceValidationStatus = 'Validation Status',
-  turnoverInvoiceSeller = 'Seller',
+  turnoverInvoiceSeller = 'Distributor / CFA',
   turnoverInvoiceBuyer = 'Buyer',
 }
 
@@ -281,6 +281,7 @@ export enum EpochScreenType {
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
   CONSUMPTION_METRICS = 'CONSUMPTION_METRICS',
   GROW_CONVERSATION_LIST = 'GROW_CONVERSATION_LIST',
+  CUSTOMER_CONTACT_SELECTION = 'CUSTOMER_CONTACT_SELECTION',
 }
 
 export interface Epoch {
@@ -327,6 +328,7 @@ export enum SiftScreenEnum {
   TURNOVER_SCHEME_DETAILS = 'TURNOVER_SCHEME_DETAILS',
   TURNOVER_CUSTOMER_DETAILS = 'TURNOVER_CUSTOMER_DETAILS',
   TURNOVER_PENDING_INVOICES = 'TURNOVER_PENDING_INVOICES',
+  CUSTOEMER_CONTACT_SELECTION = 'CUSTOEMER_CONTACT_SELECTION',
 }
 
 type SiftScreenValueType = {

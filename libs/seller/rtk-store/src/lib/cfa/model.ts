@@ -106,11 +106,13 @@ export interface Location {
   numberOfCustomers?: number;
   numberOfDivisions?: number;
   phone?: any;
+  email?: any;
   isActive?: boolean;
   divisionData?: DivisionDaum[];
   city?: string;
   cityName?: string;
   minOrderQty?: number;
+  cfaAddress?: string;
 }
 export interface DivisionDaum {
   id: string;

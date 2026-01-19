@@ -1,6 +1,5 @@
-import * as zonoMoneyStore from '@zonofi/zono-money-store';
+import { useEffect, useMemo, useState } from 'react';
 import { isEmpty } from 'lodash';
-import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 import {
@@ -27,10 +26,37 @@ import './order-details-screen-content.scss';
 import { DiscountModal } from '../order-details-modal-group/discount-modal';
 import { OrderDetailsModalGroup } from '../order-details-modal-group/order-details-modal-group';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import {
+  PoOrderDetailsResponse,
+  useAppSelector,
+  getAppType,
+  getOrderStatus,
+  getOrderPricelist,
+  dispatch,
+  updateOrderPricelist,
+  OrderDataLine,
+  OrderDataSummary,
+  POLine,
+  UOM,
+  APP_TYPE,
+  updateSearchKey,
+} from '@zonofi/zono-money-store';
+
+const BOTTOM_ACTION_STATUS: Record<string, OrderStatusEnum[]> = {
+  [APP_TYPE.SELLER_HUB]: [
+    OrderStatusEnum.ADDING_ITEMS,
+    OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+    OrderStatusEnum.APPROVED,
+  ],
+  [APP_TYPE.FIELDS_OPS]: [
+    OrderStatusEnum.ADDING_ITEMS,
+    OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+  ],
+};
 
 interface OrderDetailsScreenContentProps {
   selectedTab?: number;
-  setOrderData?: (state: zonoMoneyStore.PoOrderDetailsResponse) => void;
+  setOrderData?: (state: PoOrderDetailsResponse) => void;
 }
 
 export const OrderDetailsScreenContent: React.FC<
@@ -38,24 +64,18 @@ export const OrderDetailsScreenContent: React.FC<
 > = ({ selectedTab = 0, setOrderData = () => {} }) => {
   const navigate = useNavigate();
   const { orderId } = useParams();
-  const appType = zonoMoneyStore.useAppSelector(zonoMoneyStore.getAppType);
+  const appType = useAppSelector(getAppType);
   const [searchParams] = useSearchParams();
   const orderNumId = searchParams.get('orderId');
-  const orderStatus = zonoMoneyStore.useAppSelector(
-    zonoMoneyStore.getOrderStatus
-  );
+  const orderStatus = useAppSelector(getOrderStatus);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [openReplaceProductDrawer, setOpenReplaceProductDrawer] =
     useState<boolean>(false);
   const [openPricelistDrawer, setOpenPriceListDrawer] =
     useState<boolean>(false);
-  const selectedPricelist = zonoMoneyStore.useAppSelector(
-    zonoMoneyStore.getOrderPricelist
-  );
+  const selectedPricelist = useAppSelector(getOrderPricelist);
   const onSelectPricelist = (pricelistId: string, pricelistName: string) => {
-    zonoMoneyStore.dispatch(
-      zonoMoneyStore.updateOrderPricelist({ pricelistId, pricelistName })
-    );
+    dispatch(updateOrderPricelist({ pricelistId, pricelistName }));
   };
 
   const {
@@ -74,27 +94,50 @@ export const OrderDetailsScreenContent: React.FC<
     isLoading,
     onNotifyBuyer,
     notifyBuyerApiResponse,
+    triggerRefetch,
   } = useOrderDetailsApi({
     orderId: orderId,
     setOpenReplaceProductDrawer,
   });
 
+  const canEditLine = useMemo(() => {
+    return (
+      orderStatus === OrderStatusEnum.ADDING_ITEMS ||
+      orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+    );
+  }, [orderStatus]);
+
+  useEffect(() => {
+    if (poDetailsData?.priceListId && poDetailsData?.priceListName) {
+      const { priceListId, priceListName } = poDetailsData;
+      dispatch(
+        updateOrderPricelist({
+          pricelistId: priceListId,
+          pricelistName: priceListName,
+        })
+      );
+    }
+  }, [poDetailsData?.priceListId, poDetailsData?.priceListName]);
+
+  const { orderRelatedInfo } = useOrderDetailsInfo(
+    poDetailsData as PoOrderDetailsResponse
+  );
+
   const [showOrderSummary, setShowOrderSummary] = useState(false);
-  const [lineDiscountData, setLineDiscountData] =
-    useState<zonoMoneyStore.OrderDataLine>();
+  const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
   const [orderLineDiscountData, setOrderLineDiscountData] =
-    useState<zonoMoneyStore.OrderDataSummary>();
+    useState<OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
   const [uomModalState, setUomModalState] = useState<{
     open: boolean;
-    line?: zonoMoneyStore.POLine;
+    line?: POLine;
   }>({
     open: false,
     line: undefined,
   });
 
-  const openUomModal = (line: zonoMoneyStore.POLine) => {
+  const openUomModal = (line: POLine) => {
     setUomModalState({ open: true, line });
   };
 
@@ -102,7 +145,7 @@ export const OrderDetailsScreenContent: React.FC<
     setUomModalState({ open: false, line: undefined });
   };
 
-  const onChangeUom = (uom: zonoMoneyStore.UOM) => {
+  const onChangeUom = (uom: UOM) => {
     const lineItem = uomModalState.line;
     if (lineItem) {
       handleUpdate(
@@ -116,13 +159,13 @@ export const OrderDetailsScreenContent: React.FC<
     closeUomModal();
   };
 
-  const { orderRelatedInfo } = useOrderDetailsInfo(
-    poDetailsData as zonoMoneyStore.PoOrderDetailsResponse
-  );
+  const onCloseReplace = () => {
+    triggerRefetch();
+    dispatch(updateSearchKey(''));
+    setOpenReplaceProductDrawer(false);
+  };
 
-  const getOrderSummaryData = ():
-    | zonoMoneyStore.OrderDataSummary
-    | undefined => {
+  const getOrderSummaryData = (): OrderDataSummary | undefined => {
     if (!poDetailsData) return;
 
     const validLines = poDetailsData.lines.filter(
@@ -137,7 +180,7 @@ export const OrderDetailsScreenContent: React.FC<
       totalWithTax: Number(poDetailsData.totalWithTax),
       discount: Number(poDetailsData.discount),
       lines: validLines.map(
-        (line): zonoMoneyStore.OrderDataLine => ({
+        (line): OrderDataLine => ({
           price: Number(line.unitPrice),
           newQty: Number(line.newQnty),
           quantity: Number(line.quantity),
@@ -176,6 +219,13 @@ export const OrderDetailsScreenContent: React.FC<
 
   const orderDiscount = poDetailsData?.orderDiscount;
 
+  const isBottomActionAllowed = useMemo(() => {
+    return (
+      BOTTOM_ACTION_STATUS[appType]?.includes(orderStatus as OrderStatusEnum) ??
+      false
+    );
+  }, [appType, orderStatus]);
+
   return (
     <>
       {selectedTab === 0 ? (
@@ -213,14 +263,16 @@ export const OrderDetailsScreenContent: React.FC<
                   {selectedPricelist?.pricelistName}
                 </span>
               )}
-              <span
-                onClick={() => {
-                  setOpenPriceListDrawer?.(true);
-                }}
-                className="font-semibold"
-              >
-                {selectedPricelist?.pricelistName ? 'Replace' : 'Select'}
-              </span>
+              {canEditLine && (
+                <span
+                  onClick={() => {
+                    setOpenPriceListDrawer?.(true);
+                  }}
+                  className="font-semibold"
+                >
+                  {selectedPricelist?.pricelistName ? 'Replace' : 'Select'}
+                </span>
+              )}
             </div>
           </div>
 
@@ -271,111 +323,110 @@ export const OrderDetailsScreenContent: React.FC<
           shippingAddress={poDetailsData?.shippingAddress}
         />
       )}
-      {selectedTab === 0 && !isEmpty(poDetailsData) && (
-        <div className="order-details-bottom-container">
-          <div className="order-details-bottom-container-view">
-            {orderDiscount && (
-              <span className="order-details-bottom-container-discount font-medium">
-                <img src={SVGS.DiscountIcon} />
-                {orderDiscount.discountType === 'percent'
-                  ? `${orderDiscount.discount}% Discount Applied of ${getFormattedAmount(Number(poDetailsData.discount))}`
-                  : `${getFormattedAmount(orderDiscount.discount)} Discount Applied`}
-              </span>
-            )}
-            {(
-              [
-                OrderStatusEnum.ADDING_ITEMS,
-                OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-              ] as string[]
-            ).includes(orderStatus) && (
-              <>
-                <div className="order-details-bottom-container-border" />
+      {selectedTab === 0 &&
+        !isEmpty(poDetailsData) &&
+        isBottomActionAllowed && (
+          <div className="order-details-bottom-container">
+            <div className="order-details-bottom-container-view">
+              {orderDiscount?.discountType && (
+                <>
+                  <span className="order-details-bottom-container-discount font-medium">
+                    <img src={SVGS.DiscountIcon} />
+                    {orderDiscount.discountType === 'percent'
+                      ? `${orderDiscount.discount}% Discount Applied of ${getFormattedAmount(Number(poDetailsData.discount))}`
+                      : `${getFormattedAmount(orderDiscount.discount)} Discount Applied`}
+                  </span>
+                  <div className="order-details-bottom-container-border" />
+                </>
+              )}
+              {canEditLine && (
                 <TouchableOpacity onPress={onAddOrderLevelDiscount}>
                   <span className="order-details-bottom-container-text font-medium">
-                    {orderDiscount ? 'Edit Discount' : '+ Add Discount'}
+                    {orderDiscount?.discountType
+                      ? 'Edit Discount'
+                      : '+ Add Discount'}
                   </span>
                 </TouchableOpacity>
-              </>
-            )}
-          </div>
-          <div
-            className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
-          >
-            {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
-              <>
-                <CommonButton
-                  text="Cancel Order"
-                  buttonStyle="cancel-button-view"
-                  onPress={onCancelOrder}
-                  spinnerColor={'white'}
-                  endIcon={SVGS.CloseWhite}
-                  spinnerStyle="cancel-button-view-spinner"
-                  loading={cancelOrderRes.isLoading}
-                  spinnerSize={20}
-                />
-                <CommonButton
-                  text="Accept Order"
-                  buttonStyle="accept-button-view"
-                  onPress={onAcceptOrder}
-                  endIcon={<ArrowRight color="#ffffff" />}
-                  spinnerStyle="accept-button-view-spinner"
-                  spinnerColor={'white'}
-                  spinnerSize={20}
-                  loading={approvePoResponse.isLoading}
-                />
-              </>
-            )}
-
-            {orderStatus === OrderStatusEnum.ADDING_ITEMS && (
-              <>
-                <CommonButton
-                  text="Ask Confirmation"
-                  onPress={onNotifyBuyer}
-                  spinnerColor={'white'}
-                  endIcon={<ArrowRight color="#ffffff" />}
-                  spinnerStyle="accept-button-view-spinner"
-                  loading={notifyBuyerApiResponse.isLoading}
-                  spinnerSize={20}
-                />
-                <CommonButton
-                  text="Checkout"
-                  buttonStyle="accept-button-view"
-                  onPress={onPlaceOrder}
-                  endIcon={<ArrowRight color="#ffffff" />}
-                  spinnerStyle="accept-button-view-spinner"
-                  spinnerColor={'white'}
-                  spinnerSize={20}
-                  loading={checkoutApiResponse.isLoading}
-                />
-              </>
-            )}
-            {appType === zonoMoneyStore.APP_TYPE.SELLER_HUB &&
-              orderStatus === OrderStatusEnum.APPROVED && (
-                <CommonButton
-                  text="Upload Invoice"
-                  onPress={() => {
-                    navigate(
-                      `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
-                        poDetailsData?.pofileId
-                      }?customerName=${
-                        poDetailsData?.customerName || 'N/A'
-                      }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
-                        poDetailsData?.customerId
-                      }&refOrderNo=${
-                        poDetailsData?.refOrderNumber
-                      }&orderNumId=${orderNumId}`
-                    );
-                  }}
-                />
               )}
+            </div>
+            <div
+              className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
+            >
+              {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
+                <>
+                  <CommonButton
+                    text="Cancel Order"
+                    buttonStyle="cancel-button-view"
+                    onPress={onCancelOrder}
+                    spinnerColor={'white'}
+                    endIcon={SVGS.CloseWhite}
+                    spinnerStyle="cancel-button-view-spinner"
+                    loading={cancelOrderRes.isLoading}
+                    spinnerSize={20}
+                  />
+                  <CommonButton
+                    text="Accept Order"
+                    buttonStyle="accept-button-view"
+                    onPress={onAcceptOrder}
+                    endIcon={<ArrowRight color="#ffffff" />}
+                    spinnerStyle="accept-button-view-spinner"
+                    spinnerColor={'white'}
+                    spinnerSize={20}
+                    loading={approvePoResponse.isLoading}
+                  />
+                </>
+              )}
+
+              {orderStatus === OrderStatusEnum.ADDING_ITEMS && (
+                <>
+                  <CommonButton
+                    text="Ask Confirmation"
+                    onPress={onNotifyBuyer}
+                    spinnerColor={'white'}
+                    endIcon={<ArrowRight color="#ffffff" />}
+                    spinnerStyle="accept-button-view-spinner"
+                    loading={notifyBuyerApiResponse.isLoading}
+                    spinnerSize={20}
+                  />
+                  <CommonButton
+                    text="Checkout"
+                    buttonStyle="accept-button-view"
+                    onPress={onPlaceOrder}
+                    endIcon={<ArrowRight color="#ffffff" />}
+                    spinnerStyle="accept-button-view-spinner"
+                    spinnerColor={'white'}
+                    spinnerSize={20}
+                    loading={checkoutApiResponse.isLoading}
+                  />
+                </>
+              )}
+              {appType === APP_TYPE.SELLER_HUB &&
+                orderStatus === OrderStatusEnum.APPROVED && (
+                  <CommonButton
+                    text="Upload Invoice"
+                    onPress={() => {
+                      navigate(
+                        `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
+                          poDetailsData?.pofileId
+                        }?customerName=${
+                          poDetailsData?.customerName || 'N/A'
+                        }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
+                          poDetailsData?.customerId
+                        }&refOrderNo=${
+                          poDetailsData?.refOrderNumber
+                        }&orderNumId=${orderNumId}`
+                      );
+                    }}
+                  />
+                )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
       <DiscountModal
         open={showDiscountModal}
         onClose={() => setShowDiscountModal(false)}
         onApply={onApplyDiscount}
-        data={lineDiscountData as zonoMoneyStore.OrderDataLine}
+        data={lineDiscountData as OrderDataLine}
         orderDiscountType={orderDiscountType as OrderDiscountLevel}
         orderSummary={orderLineDiscountData}
         orderLevelDiscount={poDetailsData?.orderDiscount}
@@ -386,7 +437,7 @@ export const OrderDetailsScreenContent: React.FC<
           open: showDiscountModal,
           onClose: () => setShowDiscountModal(false),
           onApply: onApplyDiscount,
-          data: lineDiscountData as zonoMoneyStore.OrderDataLine,
+          data: lineDiscountData as OrderDataLine,
           orderDiscountType: orderDiscountType as OrderDiscountLevel,
           orderSummary: orderLineDiscountData,
           orderLevelDiscount: poDetailsData?.orderDiscount,
@@ -394,13 +445,12 @@ export const OrderDetailsScreenContent: React.FC<
         }}
         replaceProduct={{
           open: openReplaceProductDrawer,
-          onClose: () => setOpenReplaceProductDrawer(false),
+          onClose: onCloseReplace,
         }}
         pricelist={{
           open: openPricelistDrawer,
           onClose: () => setOpenPriceListDrawer(false),
           onSelectPricelist: onSelectPricelist,
-          selectedPriceList: selectedPricelist,
         }}
         uom={{
           open: uomModalState.open,

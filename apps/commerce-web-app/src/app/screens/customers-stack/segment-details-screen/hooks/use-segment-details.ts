@@ -341,6 +341,7 @@ export const useSegmentDetails = () => {
         isActive: true,
         isDefaultLifeCycle: false,
         isAutomatic: true,
+        automationType: 'RULE',
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         customerGroupType: 'DYNAMIC_SEGMENT',

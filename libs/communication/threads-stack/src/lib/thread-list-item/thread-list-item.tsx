@@ -382,16 +382,24 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           }}
         />
         <div style={{ ...globalStyles.mL4, ...globalStyles.mR4 }}>
-          <AvatarNew
+          {/* <AvatarNew
             title={teamMember?.name}
             cfa={true}
             profileUrl={teamMember?.profilePic}
             size={28}
+          /> */}
+          <ZoAvatar
+            title={teamMember?.name}
+            shape="round"
+            variant={AvatarSizeVariants.LARGE}
           />
         </div>
 
         <div
-          style={theme.fontConfig.regular}
+          style={{
+            ...theme.fontConfig.regular,
+            textTransform: 'capitalize',
+          }}
           className="comms-font-size-regular"
         >
           {`${teamMember?.name ?? '-'} • ${teamMember?.mobile ?? '-'} • ${
@@ -804,7 +812,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             ...globalStyles.displayFlex,
           }}
         >
-          <img src={icon} alt="*" style={{ marginRight: 16 }} />
+          <img src={icon} alt="*" style={{ marginRight: 16, width: 20 }} />
           <p
             style={theme.fontConfig.regular}
             className="comms-font-size-regular"
@@ -1076,21 +1084,21 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const topListItems = [
     {
-      icon: SHARED_SVGS.Order,
+      icon: SHARED_SVGS.OrderIconNew,
       name: 'Order',
       action: () => {
         setSelectedTab(SelectedTabEnum.ORDERS);
       },
     },
     {
-      icon: SHARED_SVGS.Invoice,
+      icon: SHARED_SVGS.InvoiceIconNew,
       name: 'Invoices',
       action: () => {
         setSelectedTab(SelectedTabEnum.INVOICES);
       },
     },
     {
-      icon: SHARED_SVGS.Payment,
+      icon: SHARED_SVGS.PaymentIconNew,
       name: 'Payments',
       action: () => {
         setSelectedTab(SelectedTabEnum.PAYMENTS);
@@ -1100,7 +1108,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const bottomListItems = [
     {
-      icon: SHARED_SVGS.Media,
+      icon: SHARED_SVGS.MediaIconNew,
       name: 'Media, Links & Docs',
       action: () => {
         setSelectedTab(SelectedTabEnum.MEDIA_LINKS_DOCS);
@@ -1180,7 +1188,8 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexColAlCenterJcCenter,
-            ...globalStyles.mB20,
+            // ...globalStyles.mB20,
+            marginBottom: 12,
             width: '100%',
           }}
         >

@@ -25,6 +25,15 @@ export interface Turnoverinvoice {
   };
   updated_at: string;
   validationStatus?: string | null;
+  taxableValue?: number | null;
+  gst_percentage?: number | null;
+  gst_amount?: number | null;
+  discount?: number | null;
+  secondary_discount?: number | null;
+  cumulative_discount?: number | null;
+  discount_amount?: number | null;
+  cess?: number | null;
+  approved_rejected_by?: string | null;
 }
 
 export type TurnoverInvoicesResponse = {
@@ -67,12 +76,28 @@ export interface TurnoverInvoiceLine {
   unit_price: number;
   product_name: string;
   quantity: number;
-  reason: string;
+  remark: string | null;
+  issues: Array<{ field: string; description: string }> | null;
+  lastUpdatedBy: string | null;
   sku_code: string;
   scheme_id: string | null;
-  status: 'Pending' | 'Approved' | 'Rejected';
+  status: 'MAPPED' | 'UNMAPPED';
   total_amount: number;
   updated_at: string; // ISO string
+  cgst?: number | null;
+  sgst?: number | null;
+  igst?: number | null;
+  uom?: string | null;
+  unit_price_with_tax?: number | null;
+  secondary_discount?: number | null;
+  cumulative_discount?: number | null;
+  discount_amount?: number | null;
+  gst_percentage?: number | null;
+  gst_amount?: number | null;
+  total_amount_with_tax?: number | null;
+  taxable_value?: number | null;
+  header_discount_percentage?: number | null;
+  header_discount_amount?: number | null;
   turnover_scheme: {
     code: string;
     name: string;
@@ -93,8 +118,12 @@ export interface TurnoverInvoiceDetail {
     invoice_date: string; // YYYY-MM-DD
     invoice_number: string;
     sellername: string;
-    status: 'Pending' | 'Approved' | 'Rejected';
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
     submittedby: string;
+    remark: string | null;
+    remarks?: string | null;
+    issues: Array<{ field: string; description: string }> | null;
+    lastUpdatedBy: string | null;
     turnoverinvoice_lines: TurnoverInvoiceLine[];
     invoice_file?: string | null;
     turnoverinvoice_lines_aggregate: {

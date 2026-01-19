@@ -11,6 +11,10 @@
   padding: 12px;
   background-color: var(--white);
   border-radius: 8px 8px 0 0;
+
+  &.product-line-card-radius {
+    border-radius: 8px;
+  }
 }
 
 .order-details-image {

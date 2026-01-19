@@ -20,7 +20,7 @@ import {
   clearSelectedItemsMap,
   dispatch,
   getSelectedItems,
-  updateSendInvoiceType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
@@ -29,7 +29,6 @@ export const InvoiceDetailsScreen: React.FC = () => {
   const { invoiceId } = useParams();
 
   const {
-    invoiceDocBlob,
     handleInvoiceDownload,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
@@ -131,7 +130,7 @@ export const InvoiceDetailsScreen: React.FC = () => {
         children={<SendInvoiceSuccessDrawer />}
         isVisible={showSendInvoiceSuccessModal}
         onLeftAction={() => {
-          dispatch(updateSendInvoiceType(''));
+          dispatch(updateSendType(''));
           dispatch(clearSelectedItemsMap());
           dispatch(clearSelectedItemIds());
           setShowSendInvoiceSuccessModal(false);

@@ -248,7 +248,14 @@ export const ChatActionCreateOrderFooter: React.FC<
                   className={`discount ${
                     orderSummary?.totalSKUCount === 0 ? 'discount-disabled' : ''
                   } primary-font-semibold`}
-                  onClick={() => setIsPopupOpen(true)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    setIsPopupOpen(true);
+                    setTriggerFooterKeyboardEvents(false);
+                    setFooterFocusedAction(null);
+                    e.currentTarget.blur();
+                  }}
                   onKeyDown={(e) => {
                     if (e.key !== 'Escape') {
                       e.stopPropagation();
@@ -367,6 +374,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                             e.preventDefault();
                           if (e.key === 'Escape') {
                             setIsPopupOpen(false);
+                            setTriggerFooterKeyboardEvents(true);
                             setFooterFocusedAction(
                               FooterFocusedAction.DISCOUNT
                             );
@@ -393,6 +401,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                           }
                           if (e.key === 'Escape') {
                             setIsPopupOpen(false);
+                            setTriggerFooterKeyboardEvents(true);
                             setFooterFocusedAction(
                               FooterFocusedAction.DISCOUNT
                             );
