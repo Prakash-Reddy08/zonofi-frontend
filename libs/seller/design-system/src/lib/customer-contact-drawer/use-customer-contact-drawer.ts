@@ -19,6 +19,7 @@ import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
 import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
 import { isEmpty } from 'lodash';
+import { triggerToastMessage } from '../trigger-toast-msg/triggr-toast-msg';
 
 interface UseCustomerContactDrawerProps {
   onClose: () => void;
@@ -247,10 +248,17 @@ export const useCustomerContactDrawer = ({
 
   useEffect(() => {
     if (addCustomerContactResponse?.isSuccess) {
-      toast.success('Added Successfully');
+      triggerToastMessage({
+        message: `Added Successfully`,
+        type: 'success',
+      });
+
       onClose();
     } else if (addCustomerContactResponse?.isError) {
-      toast.error('Failed to add as contact');
+      triggerToastMessage({
+        message: `Added Successfully`,
+        type: 'success',
+      });
     }
   }, [addCustomerContactResponse]);
   const handleSuccess = async () => {
@@ -415,11 +423,16 @@ export const useCustomerContactDrawer = ({
             sellerWorkspaceId: workspaceId,
           },
         });
-
-        toast.success('Successfully Updated');
+        triggerToastMessage({
+          message: `${activecustomerContactDetails?.profileName} added as contact`,
+          type: 'success',
+        });
         onClose();
       } catch {
-        toast.error('Failed to add as contact');
+        triggerToastMessage({
+          message: `${activecustomerContactDetails?.profileName}Failed to added as contact`,
+          type: 'error',
+        });
       }
     } else {
       try {

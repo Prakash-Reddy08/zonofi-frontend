@@ -1691,12 +1691,14 @@ const Customers: React.FC = () => {
           drawerOpen={customerContact}
           onClose={() => {
             setCustomerContact(false);
+
             dispatch(
               clearAppliedFiltersByScreen({
                 screen: SiftScreenEnum.CUSTOEMER_CONTACT_SELECTION,
               })
             );
             dispatch(clearAppliedFilter());
+            buildData();
           }}
           setSuccessModal={() => {}}
         />
