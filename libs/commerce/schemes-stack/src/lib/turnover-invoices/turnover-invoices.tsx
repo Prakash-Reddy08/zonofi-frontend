@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import './turnover-invoices.scss';
 
 import {
@@ -14,7 +14,11 @@ import {
 } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { SiftScreenEnum, ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  SiftScreenEnum,
+  ListInputItemOptions,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
 
 import { TurnoverChipFilters } from '../turnover-chip-filters/turnover-chip-filters';
@@ -25,6 +29,12 @@ import {
   TurnOverInvoiceValidationStatus,
   useTurnoverPendingInvoices,
 } from '../turnover-pending-invoices/hooks/use-turnover-pending-invoices';
+import {
+  useAppSelector,
+  dispatch,
+  updateColumnToggleState,
+  getConfigByTableKey,
+} from '@zonofi/seller-rtk-store';
 
 type ChipFilterType = 'pending-invoices' | 'invoices' | 'schemes' | 'customers';
 
@@ -96,7 +106,77 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
     statusFilter: ['Pending', 'Approved', 'Rejected'],
   });
 
-  const columns = useReactTableCell(turnOverPendingConfig as any);
+  // Get table config from Redux for column visibility state
+  const tableConfig = useAppSelector(
+    getConfigByTableKey('turnoverInvoiceDetailsConfig')
+  );
+
+  // Extract available columns from config (non-additional columns)
+  const availableColumns = useMemo(() => {
+    return Object.entries(turnOverPendingConfig)
+      .filter(([key, config]) => !config.isAdditional)
+      .map(([key, config]) => ({
+        id: key as ColumnKey,
+        name: config.name || key,
+        isVisible: tableConfig?.[key]?.isVisible ?? config.isVisible !== false,
+      }));
+  }, [tableConfig]);
+
+  // Extract additional columns from config
+  const additionalColumns = useMemo(() => {
+    return Object.keys(turnOverPendingConfig)
+      .filter((key) => turnOverPendingConfig[key].isAdditional)
+      .map((filteredKey) => ({
+        ...turnOverPendingConfig[filteredKey],
+        id: filteredKey as ColumnKey,
+        key: filteredKey as ColumnKey,
+        isVisible: tableConfig?.[filteredKey]?.isVisible ?? false,
+      }));
+  }, [tableConfig]);
+
+  // Handle column visibility changes for additional columns
+  const handleSetColumns = useCallback(
+    (val: { key: ColumnKey; value: boolean }) => {
+      dispatch(
+        updateColumnToggleState({
+          key: 'turnoverInvoiceDetailsConfig',
+          toggleColumn: val.key,
+        })
+      );
+    },
+    []
+  );
+
+  // Filter config based on column visibility (including additional columns)
+  const filteredColumnConfig = useMemo(() => {
+    const filtered: Record<string, any> = {};
+
+    // Add regular columns
+    Object.entries(turnOverPendingConfig).forEach(([key, config]) => {
+      if (!config.isAdditional) {
+        const isVisible =
+          tableConfig?.[key]?.isVisible ?? config.isVisible !== false;
+        if (isVisible) {
+          filtered[key] = config;
+        }
+      }
+    });
+
+    // Add visible additional columns
+    additionalColumns.forEach((col) => {
+      if (col.isVisible) {
+        filtered[col.key] = {
+          name: col.name,
+          isAdditional: true,
+          alignment: col.alignment || 'flex-start',
+        };
+      }
+    });
+
+    return filtered;
+  }, [tableConfig, additionalColumns]);
+
+  const columns = useReactTableCell(filteredColumnConfig as any);
 
   const AddSchemeButton = () => (
     <div
@@ -193,6 +273,30 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
         buyerName: inv.buyerName,
         invoiceSkus: String(inv.invoiceSkus),
         invoiceAmount: getFormattedAmount(inv.invoiceAmount),
+        taxableValue:
+          inv.taxableValue !== null
+            ? getFormattedAmount(inv.taxableValue)
+            : '-',
+        gst_percentage:
+          inv.gst_percentage !== null ? `${inv.gst_percentage}%` : '-',
+        gst_amount:
+          inv.gst_amount !== null ? getFormattedAmount(inv.gst_amount) : '-',
+        discount:
+          inv.discount !== null ? getFormattedAmount(inv.discount) : '-',
+        secondary_discount:
+          inv.secondary_discount !== null
+            ? getFormattedAmount(inv.secondary_discount)
+            : '-',
+        cumulative_discount:
+          inv.cumulative_discount !== null
+            ? getFormattedAmount(inv.cumulative_discount)
+            : '-',
+        discount_amount:
+          inv.discount_amount !== null
+            ? getFormattedAmount(inv.discount_amount)
+            : '-',
+        cess: inv.cess !== null ? String(inv.cess) : '-',
+        approved_rejected_by: inv.approved_rejected_by || '-',
       };
     });
   }, [invoices, navigate]);
@@ -206,6 +310,7 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
             right={[
               'search',
               'filter',
+              'columns',
               'calendar',
               'customComponent',
               'break',
@@ -231,8 +336,8 @@ export const TurnoverInvoices: React.FC<TurnoverInvoicesProps> = ({
               showInvoiceDateFilter: true,
             }}
             columnsFilter={{
-              columns: [],
-              setColumns: () => {},
+              columns: additionalColumns,
+              setColumns: handleSetColumns,
             }}
             customComponents={[<AddSchemeButton key="add-scheme" />]}
             extraJSXElements={[
