@@ -114,9 +114,9 @@ export const TurnoverSchemesScreen: React.FC = () => {
         flex: 1,
       }}
     >
-      <div className="invoice-header">
+      <div className="schemes-header">
         <div
-          className="invoice-tab"
+          className="schemes-tab"
           onClick={() => handleTabChange(0)}
           style={{ cursor: 'pointer' }}
         >
@@ -131,7 +131,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
           </span>
         </div>
         <div
-          className="invoice-tab"
+          className="schemes-tab"
           style={{
             borderBottom: '2px solid #2C9AD9',
             cursor: 'pointer',
