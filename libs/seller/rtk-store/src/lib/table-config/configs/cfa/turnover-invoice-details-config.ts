@@ -33,7 +33,7 @@ export const turnoverInvoiceDetailsConfig: Record<
     isComponent: true,
   },
   totalAmount: {
-    name: 'Total Amount (Incl. Tax)',
+    name: 'Total Amount (Excl. Tax)',
     isComponent: true,
   },
   parsingStatus: {
@@ -103,7 +103,7 @@ export const turnoverInvoiceDetailsConfig: Record<
     isAdditional: true,
   },
   total_amount_with_tax: {
-    name: 'Total Amount with Tax',
+    name: 'Total Amount (Incl. Tax)',
     alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
