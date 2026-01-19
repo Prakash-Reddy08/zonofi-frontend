@@ -85,6 +85,7 @@ export const campaignInitialState: CampaignDataProps = {
     headerText: '',
     dataUrl: '',
   },
+  customerLevelSchedulingEnable: false,
   selectedTab: 0,
   footerText: '',
   audienceType: 'static',

@@ -979,6 +979,7 @@ export interface CampaignDataProps {
   postId?: string;
   templateDescription?: string;
   scheduleEnable?: boolean;
+  customerLevelSchedulingEnable?: boolean;
   startDate?: any;
   endDate?: any;
   startTime?: any;

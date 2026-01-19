@@ -17,6 +17,10 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
   },
+  flexColumnJcSpaceBetn: {
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+  },
   flexColumnAlFlexStart: {
     flexDirection: 'column',
     alignItems: 'flex-start',
@@ -55,6 +59,11 @@ const styles = {
   flexRowAlCenterJcSpaceBetn: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  flexRowAlCenterJcFlexEnd: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
     alignItems: 'center',
   },
   flexRowAlFlexStartJcSpaceBetn: {
@@ -123,6 +132,7 @@ const styles = {
   mT30: { marginTop: 30 },
   mT40: { marginTop: 40 },
   /*  ---  Paddings --- */
+  p2: { padding: 2 },
   p6: { padding: 6 },
   p8: { padding: 8 },
   p10: { padding: 10 },
