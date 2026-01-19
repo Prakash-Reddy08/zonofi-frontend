@@ -3,7 +3,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import React, { useMemo } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTurnoverInvoiceDetails } from './hooks';
 import {
@@ -14,7 +14,16 @@ import {
 } from '@zonofi/zo-components';
 import './turnover-invoice-details.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { InvoiceStatusEnum } from '@zonofi/seller-rtk-store';
+import {
+  InvoiceStatusEnum,
+  useAppSelector,
+  getConfigByTableKey,
+  dispatch,
+  updateColumnToggleState,
+  ColumnKey,
+} from '@zonofi/seller-rtk-store';
+import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   EditableCell,
   InvoiceStatusChip,
@@ -44,7 +53,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
   const {
     buyerDetails,
     closeRejectPopup,
-    columns,
     currentInvoicedItems,
     distributorDetails,
     invoiceObj,
@@ -84,6 +92,82 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     setToastObj,
     toastObj,
   } = useTurnoverInvoiceDetails();
+
+  // Get table config from Redux for column visibility state
+  const tableConfig = useAppSelector(
+    getConfigByTableKey('turnoverInvoiceDetailsConfig')
+  );
+
+  // Extract additional columns from config
+  const additionalColumns = useMemo(() => {
+    if (
+      !turnoverInvoiceDetailsConfig ||
+      typeof turnoverInvoiceDetailsConfig !== 'object'
+    ) {
+      return [];
+    }
+    return Object.keys(turnoverInvoiceDetailsConfig)
+      .filter((key) => turnoverInvoiceDetailsConfig[key]?.isAdditional)
+      .map((filteredKey) => ({
+        ...turnoverInvoiceDetailsConfig[filteredKey],
+        id: filteredKey as ColumnKey,
+        key: filteredKey as ColumnKey,
+        isVisible: tableConfig?.[filteredKey]?.isVisible ?? false,
+      }));
+  }, [tableConfig]);
+
+  // Handle column visibility changes for additional columns
+  const handleSetColumns = useCallback(
+    (val: { key: ColumnKey; value: boolean }) => {
+      dispatch(
+        updateColumnToggleState({
+          key: 'turnoverInvoiceDetailsConfig',
+          toggleColumn: val.key,
+        })
+      );
+    },
+    []
+  );
+
+  // Filter config based on column visibility (including additional columns)
+  const filteredColumnConfig = useMemo(() => {
+    const filtered: Record<string, any> = {};
+
+    if (
+      !turnoverInvoiceDetailsConfig ||
+      typeof turnoverInvoiceDetailsConfig !== 'object'
+    ) {
+      return filtered;
+    }
+
+    // Add regular columns
+    Object.entries(turnoverInvoiceDetailsConfig).forEach(
+      ([key, config]: [string, any]) => {
+        if (!config.isAdditional) {
+          const isVisible =
+            tableConfig?.[key]?.isVisible ?? config.isVisible !== false;
+          if (isVisible) {
+            filtered[key] = config;
+          }
+        }
+      }
+    );
+
+    // Add visible additional columns
+    additionalColumns.forEach((col) => {
+      if (col.isVisible) {
+        filtered[col.key] = {
+          name: col.name,
+          isAdditional: true,
+          alignment: col.alignment || 'flex-start',
+        };
+      }
+    });
+
+    return filtered;
+  }, [tableConfig, additionalColumns]);
+
+  const columns = useReactTableCell(filteredColumnConfig as any);
 
   const handleBack = () => {
     navigate(-1);
@@ -160,9 +244,68 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         totalAmount: item?.totalAmount,
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
+        cgst:
+          item?.cgst !== null && item?.cgst !== undefined
+            ? getFormattedAmount(item.cgst)
+            : '-',
+        sgst:
+          item?.sgst !== null && item?.sgst !== undefined
+            ? getFormattedAmount(item.sgst)
+            : '-',
+        igst:
+          item?.igst !== null && item?.igst !== undefined
+            ? getFormattedAmount(item.igst)
+            : '-',
+        uom: item?.uom || '-',
+        unit_price_with_tax:
+          item?.unit_price_with_tax !== null &&
+          item?.unit_price_with_tax !== undefined
+            ? getFormattedAmount(item.unit_price_with_tax)
+            : '-',
+        secondary_discount:
+          item?.secondary_discount !== null &&
+          item?.secondary_discount !== undefined
+            ? getFormattedAmount(item.secondary_discount)
+            : '-',
+        cumulative_discount:
+          item?.cumulative_discount !== null &&
+          item?.cumulative_discount !== undefined
+            ? getFormattedAmount(item.cumulative_discount)
+            : '-',
+        discount_amount:
+          item?.discount_amount !== null && item?.discount_amount !== undefined
+            ? getFormattedAmount(item.discount_amount)
+            : '-',
+        gst_percentage:
+          item?.gst_percentage !== null && item?.gst_percentage !== undefined
+            ? `${item.gst_percentage}%`
+            : '-',
+        gst_amount:
+          item?.gst_amount !== null && item?.gst_amount !== undefined
+            ? getFormattedAmount(item.gst_amount)
+            : '-',
+        total_amount_with_tax:
+          item?.total_amount_with_tax !== null &&
+          item?.total_amount_with_tax !== undefined
+            ? getFormattedAmount(item.total_amount_with_tax)
+            : '-',
+        taxable_value:
+          item?.taxable_value !== null && item?.taxable_value !== undefined
+            ? getFormattedAmount(item.taxable_value)
+            : '-',
+        header_discount_percentage:
+          item?.header_discount_percentage !== null &&
+          item?.header_discount_percentage !== undefined
+            ? `${item.header_discount_percentage}%`
+            : '-',
+        header_discount_amount:
+          item?.header_discount_amount !== null &&
+          item?.header_discount_amount !== undefined
+            ? getFormattedAmount(item.header_discount_amount)
+            : '-',
       };
     });
-  }, [currentInvoicedItems]);
+  }, [currentInvoicedItems, isEditable, updateItem]);
 
   return (
     <div className="turnover-invoice-details">
@@ -495,7 +638,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               showEnterIcon: true,
             }}
             filter={{}}
-            columnsFilter={{ columns: [] }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: handleSetColumns,
+            }}
           />
         </div>
         <AllInclusiveTable columns={columns} data={getColumnData} />
