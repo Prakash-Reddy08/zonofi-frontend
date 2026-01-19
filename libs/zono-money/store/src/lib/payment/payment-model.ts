@@ -145,6 +145,7 @@ export interface PaymentDetailsByiIdResponse {
 }
 
 export interface PaymentInvoiceMap {
+  docNumber?: string;
   id: string;
   createdDate: string;
   updatedDate: string;

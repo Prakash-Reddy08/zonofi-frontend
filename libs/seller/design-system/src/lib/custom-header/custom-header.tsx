@@ -498,6 +498,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.TURNOVER_SCHEMES,
                   SiftScreenEnum.TURNOVER_SCHEME_DETAILS,
                   SiftScreenEnum.TURNOVER_CUSTOMER_DETAILS,
+                  SiftScreenEnum.CUSTOEMER_CONTACT_SELECTION,
                   SiftScreenEnum.TURNOVER_PENDING_INVOICES,
                 ].includes(SiftScreenType!) ? (
                   <SmartFilter

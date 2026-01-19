@@ -6,6 +6,8 @@ import {
   Avatar,
   SHARED_SVGS,
   CFA_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
+  EmptyViewNew,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { GetString } from '@zonofi/zo-components';
@@ -34,13 +36,13 @@ import { TurnoverSchemeDetailsDrawer } from '../turnover-scheme-details-drawer/t
 
 const getStatusTagClass = (status: TurnOverSchemeInvoiceStatus) => {
   switch (status) {
-    case 'Approved':
+    case 'APPROVED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--approved';
-    case 'Rejected':
+    case 'REJECTED':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--rejected';
     case 'Pending (Duplicate)':
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending-duplicate';
-    case 'Pending':
+    case 'PENDING':
     default:
       return 'turnover-scheme-details-invoice-status turnover-scheme-details-invoice-status--pending';
   }
@@ -516,37 +518,19 @@ export const TurnoverSchemeDetails: React.FC = () => {
       </div>
 
       <div className="turnover-scheme-details-table-card">
-        {SHOW_EMPTY_STATE ? (
-          <div
-            className="turnover-scheme-details-empty-state"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '80px 24px',
-              minHeight: '400px',
-            }}
-          >
-            <GetString
-              text={
-                selectedTab === 'customers'
-                  ? 'No customers found'
-                  : 'No invoices found'
-              }
-              fontSize="16px"
-              fontStyle="semibold"
-              fontColor="#595959"
-            />
-            <div style={{ marginTop: '8px' }}>
-              {/* <GetString
-                text="Data will be displayed here once the backend is ready."
-                fontSize="14px"
-                fontStyle="regular"
-                fontColor="#8C8C8C"
-              /> */}
-            </div>
-          </div>
+        {!SHOW_EMPTY_STATE ? (
+          <EmptyViewNew
+            imageUrl={
+              selectedTab === 'customers'
+                ? SHARED_PNGS.NoCustomersImage
+                : SHARED_PNGS.NoSchemesImage
+            }
+            text={
+              selectedTab === 'customers'
+                ? 'No Customers Found'
+                : 'No Schemes Found'
+            }
+          />
         ) : (
           <>
             <div className="turnover-scheme-details-table-header">

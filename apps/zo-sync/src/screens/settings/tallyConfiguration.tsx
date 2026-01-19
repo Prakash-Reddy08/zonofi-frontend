@@ -104,10 +104,10 @@ const TallyConfiguration: React.FC<Props> = ({
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
-            ? moment(value).format('YYYY-MM-DD')
-            : configKey === 'startDate'
-            ? moment(config.startDate, 'YYYYMMDD').format('YYYY-MM-DD')
-            : 'YYYY-MM-DD'}
+              ? moment(value).format('YYYY-MM-DD')
+              : configKey === 'startDate'
+                ? moment(config.startDate, 'YYYYMMDD').format('YYYY-MM-DD')
+                : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}

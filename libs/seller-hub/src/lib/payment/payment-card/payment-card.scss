@@ -22,6 +22,12 @@
     align-items: center;
     gap: 16px;
   }
+
+  &--checkbox {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
 }
 
 .payment-card-text {

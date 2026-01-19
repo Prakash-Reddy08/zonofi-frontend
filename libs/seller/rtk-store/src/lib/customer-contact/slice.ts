@@ -8,14 +8,18 @@ export const CUSTOMER_CONTACT = 'customercontact';
 ======================= */
 
 export interface CustomerContactDetailsProps {
-  id: string;
-  mobile: string;
-  email: string;
-  displayName: string;
-  profileName: string;
-  communicationPreferences: string[];
+  id?: string;
+  mobile?: string;
+  email?: string;
+  displayName?: string;
+  profileName?: string;
+  communicationPreferences?: string[];
   isPlatForm?: boolean;
   new?: boolean;
+  customerId?: string;
+  customerName?: string;
+  companyName?: string;
+  mobileNo?: string;
 }
 
 interface customerContactState {
@@ -37,6 +41,10 @@ const initialState: customerContactState = {
     profileName: '',
     communicationPreferences: [],
     isPlatForm: false,
+    customerId: '',
+    customerName: '',
+    companyName: '',
+    mobileNo: '',
   },
   triggerSave: {
     shouldSave: false,
@@ -82,6 +90,7 @@ export const customerContactSlice = createSlice({
         profileName: '',
         communicationPreferences: [],
         isPlatForm: false,
+        customerId: '',
       };
     },
     updateEditCustomersContact(

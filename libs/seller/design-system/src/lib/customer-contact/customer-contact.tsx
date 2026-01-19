@@ -10,6 +10,7 @@ import {
   dispatch,
   updateEditCustomersContact,
 } from '@zonofi/seller-rtk-store';
+import { splitPhoneNumber } from '@zonofi/common';
 
 export const CustomerContact: React.FC = () => {
   const {
@@ -89,7 +90,8 @@ export const CustomerContact: React.FC = () => {
                     {each?.displayName}
                   </span>
                   <span className="customer-contact-list-each-left-details-mobile primary-font-regular">
-                    {each?.mobile}
+                    {splitPhoneNumber(each?.mobile ?? '')?.dialCode}{' '}
+                    {splitPhoneNumber(each?.mobile ?? '')?.phone}
                   </span>
                 </div>
               </div>
@@ -175,7 +177,7 @@ export const CustomerContact: React.FC = () => {
                           fontWeight: '600',
                         }}
                       >
-                        Delete
+                        Remove
                       </button>
                     </div>
                   </div>

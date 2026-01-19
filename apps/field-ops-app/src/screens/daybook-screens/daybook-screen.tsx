@@ -4,9 +4,9 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
-  getSendInvoiceType,
+  getSendType,
   getWorkspace,
-  updateSendInvoiceType,
+  updateSendType,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../layout';
@@ -17,6 +17,7 @@ import {
   DateRangeFilter,
   InvoiceActions,
   NetworkStatus,
+  PaymentActions,
 } from '@zonofi/seller-hub';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 import { useDaybookScreen } from './use-daybook-screen';
@@ -26,7 +27,7 @@ export const DaybookScreen: React.FC = () => {
   const { pathname: path } = useLocation();
 
   const workspace = useAppSelector(getWorkspace);
-  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const sendType = useAppSelector(getSendType);
 
   const {
     filterPage,
@@ -42,6 +43,7 @@ export const DaybookScreen: React.FC = () => {
     appliedDateRange,
     applyNewDateRange,
     filterProps,
+    onSendPayment,
   } = useDaybookScreen();
 
   return (
@@ -53,17 +55,17 @@ export const DaybookScreen: React.FC = () => {
           leftIcon: {
             icon: <ArrowLeft color="#ffffff" />,
             onPress:
-              sendInvoicesType?.length !== 0
+              sendType?.length !== 0
                 ? () => {
                     setSelectInvoice(false);
-                    dispatch(updateSendInvoiceType(''));
+                    dispatch(updateSendType(''));
                     dispatch(clearSelectedItemIds());
                     dispatch(clearSelectedItemsMap());
                   }
                 : undefined,
           },
           layout: {
-            usingBaseLayout: sendInvoicesType?.length === 0,
+            usingBaseLayout: sendType?.length === 0,
           },
           rightIcons: [
             {
@@ -92,6 +94,9 @@ export const DaybookScreen: React.FC = () => {
                   onPaymentRequest={onPaymentRequest}
                 />
               ),
+            },
+            path === FIELD_OPS_ROUTES.PAYMENT && {
+              icon: <PaymentActions onSendPayment={onSendPayment} />,
             },
           ],
         }}

@@ -129,6 +129,7 @@ export interface CreateGroupsRequest {
     description?: string;
     isActive?: boolean;
     emojiId?: string;
+    automationType?: 'ALGO' | 'RULE';
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;

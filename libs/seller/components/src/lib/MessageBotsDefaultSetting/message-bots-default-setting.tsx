@@ -14,6 +14,7 @@ import {
   ALL_ROUTES,
   globalStyles,
   SHARED_SVGS,
+  ToastNew,
   useOuterClick,
 } from '@zonofi/shared';
 
@@ -31,6 +32,7 @@ import {
   FrequencyWeekDay,
   FrequencyWeekDays,
   RateUnit,
+  updateActionToastDataVisibility,
   updateSearchActive,
   updateSearchKey,
   WeekDayTriggerOn,
@@ -119,6 +121,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     agentSettings,
     setAgentSettings,
     isValidIntent,
+    actionToastData,
   } = useMessageBotsDefaultSettings({ isPlatFormBot });
 
   const sensors = useSensors(
@@ -1333,6 +1336,14 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             }}
           />
         </DrawerWrapperNew>
+      )}
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
       )}
 
       {addedAudienceToastState.displayToast && (

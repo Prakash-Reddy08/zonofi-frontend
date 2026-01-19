@@ -16,7 +16,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { MessageType } from '@zonofi/common';
 import JSZip from 'jszip';
-import set from 'date-fns/esm/fp/set/index.js';
 
 export const useInvoiceDownload = (id?: string) => {
   const selectedInvoicesMap = useAppSelector(getSelectedItems);
@@ -59,10 +58,7 @@ export const useInvoiceDownload = (id?: string) => {
   };
 
   const handleSendBulkInvoice = async () => {
-    console.log('handleSendBulkInvoice called', selectedInvoicesMap);
     if (selectedInvoicesMap?.length === 0) return;
-    console.log('selectedInvoicesMap : ', selectedInvoicesMap);
-
     const payload: PublishMessagePayload[] = selectedInvoicesMap.map(
       (invoice: Invoice) => {
         const messageId = uuidv4();

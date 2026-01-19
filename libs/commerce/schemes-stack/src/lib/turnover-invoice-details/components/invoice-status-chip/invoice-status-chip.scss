@@ -8,4 +8,14 @@
     background-color: #ffebc2;
     color: #734d00;
   }
+
+  &.rejected-chip {
+    background-color: #f7cfc5;
+    color: #631805;
+  }
+
+  &.approved-chip {
+    background-color: #ccefe0;
+    color: #135439;
+  }
 }

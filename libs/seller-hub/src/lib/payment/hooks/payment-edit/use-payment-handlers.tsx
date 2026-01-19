@@ -102,17 +102,17 @@ export const usePaymentEditHandlers = ({
         const updated = { ...prev, [key]: value };
         if (key === PaymentFieldKeys.PAYMENT_MODE) {
           const mode = value as PaymentModeType;
-
           const newModeFields = paymentTypeFields[mode] || [];
           const updatedDetails: PaymentDetailsMap = {};
-
           [...defaultPaymentDetails, ...newModeFields].forEach((field) => {
             updatedDetails[field.key] = updated[field.key] ?? '';
           });
 
-          return updatedDetails;
+          return {
+            ...updatedDetails,
+            tempId: prev.tempId,
+          };
         }
-
         return updated;
       });
 
