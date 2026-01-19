@@ -376,14 +376,18 @@ const getTaxLedgerEntriesXml = (
   const escape = escapeXml || ((str: string) => str);
   const taxMap = new Map<string, number>();
 
-  if ((order as any).taxRates) {
-    Object.values((order as any).taxRates).forEach((taxRate: any) => {
-      const categoryCode = taxRate?.categoryCode;
-      if (categoryCode && taxMapping[categoryCode]) {
-        const ledgerName = taxMapping[categoryCode];
-        const taxAmount = Number(taxRate?.tax_amount || 0);
-        taxMap.set(ledgerName, (taxMap.get(ledgerName) || 0) + taxAmount);
-      }
+  if ((order as any)?.taxRates) {
+    console.log('taxRates', (order as any).taxRates);
+    Object.values((order as any).taxRates).forEach((taxCategory: any) => {
+      Object.values(taxCategory).forEach((taxRate: any) => {
+        const categoryCode = taxRate?.categoryCode;
+        console.log('categoryCode', categoryCode);
+        if (categoryCode && taxMapping[categoryCode]) {
+          const ledgerName = taxMapping[categoryCode];
+          const taxAmount = Number(taxRate?.tax_amount || 0);
+          taxMap.set(ledgerName, (taxMap.get(ledgerName) || 0) + taxAmount);
+        }
+      });
     });
   }
 
@@ -455,7 +459,7 @@ export const getTallySalesOrderInsert = (
                                       order?.refOrderNumber
                                     }</REFERENCE>
                                     <PRICELEVEL>${order?.priceListCode}</PRICELEVEL>
-                                    <COUNTRYOFRESIDENCE>${order?.country}</COUNTRYOFRESIDENCE>
+                                    <COUNTRYOFRESIDENCE>${order?.country || 'India'}</COUNTRYOFRESIDENCE>
                                     <PLACEOFSUPPLY>${order?.shippingAddress?.state || ''}</PLACEOFSUPPLY>
                                     ${order.lines
                                       .map(
