@@ -518,7 +518,7 @@ export const TurnoverSchemeDetails: React.FC = () => {
       </div>
 
       <div className="turnover-scheme-details-table-card">
-        {!SHOW_EMPTY_STATE ? (
+        {SHOW_EMPTY_STATE ? (
           <EmptyViewNew
             imageUrl={
               selectedTab === 'customers'
