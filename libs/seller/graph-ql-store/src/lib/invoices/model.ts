@@ -25,6 +25,15 @@ export interface Turnoverinvoice {
   };
   updated_at: string;
   validationStatus?: string | null;
+  taxableValue?: number | null;
+  gst_percentage?: number | null;
+  gst_amount?: number | null;
+  discount?: number | null;
+  secondary_discount?: number | null;
+  cumulative_discount?: number | null;
+  discount_amount?: number | null;
+  cess?: number | null;
+  approved_rejected_by?: string | null;
 }
 
 export type TurnoverInvoicesResponse = {
