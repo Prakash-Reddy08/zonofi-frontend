@@ -66,7 +66,7 @@ const getValidationStatusClass = (
   }
   switch (validationStatus) {
     case 'Successful':
-      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success';
+      return 'turnover-pending-invoices-status turnover-pending-invoices-status--success approved-chip';
     case 'Parsing Failed':
     case 'Distributor Not Found':
     case 'Buyer Not Found':
