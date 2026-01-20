@@ -35,7 +35,7 @@ const AcceptPaymentsScreen = lazy(() =>
 );
 const ActiveCustomersScreen = lazy(() =>
   import(
-    '../screens/customer-screens/customers-list/active-customers-screen'
+    '../screens/customer-screens/active-customer/active-customers-screen'
   ).then((m) => ({
     default: m.ActiveCustomersScreen,
   }))
