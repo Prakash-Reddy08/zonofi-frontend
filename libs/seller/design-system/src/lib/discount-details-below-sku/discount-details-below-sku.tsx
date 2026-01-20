@@ -149,11 +149,14 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           >
             {discountValue}
           </span>
-          <div ref={props?.discountRef}>
-            <SHARED_SVGS.EditIcon
+          <div
+            ref={props?.discountRef}
+            style={{ display: 'flex', alignItems: 'center' }}
+          >
+            <SHARED_SVGS.EditIconNew
               color={'#0067FF'}
-              height={20}
-              width={20}
+              height={18}
+              width={18}
               onClick={handleOpen}
             />
           </div>
