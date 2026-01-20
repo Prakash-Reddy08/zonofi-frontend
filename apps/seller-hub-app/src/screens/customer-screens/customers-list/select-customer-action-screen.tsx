@@ -1,29 +1,26 @@
 import { useState } from 'react';
 import './select-customer-action-screen.scss';
-import { BaseLayout, ScreenWrapper } from '../../layout';
+import { BaseLayout } from '../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
-  CustomerSkeleton,
   CustomersList,
   HeaderCard,
-  SELLER_WEBAPP_ROUTES,
   useScroll,
   useSelectCustomerList,
 } from '@zonofi/seller-hub';
-import { useNavigate } from 'react-router-dom';
-import {
-  CustomerData,
-  dispatch,
-  updateExtraDetails,
-} from '@zonofi/zono-money-store';
+import { CustomerData } from '@zonofi/zono-money-store';
 
-export const SelectCustomerListActionScreen: React.FC<{
+export type SelectCustomerListAction = 'null' | 'send-ledger';
+
+interface SelectCustomerListActionScreenProps {
   title?: string;
-  sendLedger?: boolean;
+  type?: SelectCustomerListAction;
   onSelectCustomer?: (customer: any) => void;
-}> = ({ title = 'Select Customers', sendLedger = false, onSelectCustomer }) => {
-  const navigate = useNavigate();
+}
 
+export const SelectCustomerListActionScreen: React.FC<
+  SelectCustomerListActionScreenProps
+> = ({ title = 'Select Customers', type = 'null', onSelectCustomer }) => {
   const [showSearch, setShowSearch] = useState(false);
   const [selectedItems, setSelectedItems] = useState<any>();
 
@@ -34,18 +31,7 @@ export const SelectCustomerListActionScreen: React.FC<{
     useScroll();
 
   const onCustomerSelect = (item: CustomerData) => {
-    if (sendLedger) {
-      dispatch(
-        updateExtraDetails({
-          customerId: item?.id,
-          customerName: item?.name ?? item?.companyName ?? '',
-          mobile: item?.mobile ?? '',
-        })
-      );
-      navigate(
-        SELLER_WEBAPP_ROUTES.LEDGER_LIST.replace(':customerId', item?.id)
-      );
-    } else if (onSelectCustomer) onSelectCustomer;
+    if (onSelectCustomer) onSelectCustomer(item);
     else {
       setSelectedItems(item);
     }
@@ -83,13 +69,13 @@ export const SelectCustomerListActionScreen: React.FC<{
       >
         <HeaderCard
           title={'SELECT A CUSTOMER'}
-          subtitle={'Select a customer to view ledger'}
+          subtitle={`Select a customer to ${type.split('-').join(' ')}`}
         />
         <CustomersList
           customerData={customerData}
           onCheckboxToggle={setSelectedItems}
           onCustomerSelect={onCustomerSelect}
-          selectionMode={sendLedger ? 'null' : 'single'}
+          selectionMode={['send-ledger'].includes(type) ? 'null' : 'single'}
           selectedItem={selectedItems}
           lastItemRef={lastItemRef}
           isEndOfList={isEndOfList}
