@@ -12,6 +12,8 @@ export enum TransitionRuleType {
   PREVENT_ALL_FROM = 'PREVENT_ALL_FROM', // Prevent movement from toGroup to all other groups
 }
 
+export type AlgorithmType = 'NEXT_ORDER_DATE' | 'NEXT_ORDER_DATE_FOR_PRODUCT';
+
 export interface CustomerGroupRules {
   id: string;
   createdDate: string;
@@ -120,8 +122,6 @@ export interface SegmentRule {
   valueFrom?: string;
   groupOperator: string;
 }
-
-export type AlgorithmType = 'NEXT_ORDER_DATE' | 'NEXT_ORDER_DATE_FOR_PRODUCT';
 export interface CreateGroupsRequest {
   sellerWorkspaceId: string;
   body: {
@@ -378,6 +378,7 @@ export interface GetGroupByIdResponse {
   isActive: boolean;
   isAutomatic: boolean;
   automationType: 'ALGO' | 'RULE';
+  algorithmType?: AlgorithmType;
   isDefaultLifeCycle: boolean;
   customerGroupRules: CustomerGroupRules[];
 }

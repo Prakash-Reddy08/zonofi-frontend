@@ -220,8 +220,17 @@ export const useSegmentDetails = () => {
       );
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
-      goToSegmentList();
-      setSegmentDetailsState(segmentDetailsInitialState);
+      // goToSegmentList();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Failed To Create Segment',
+          //@ts-ignore
+          description: createSegmentResponse?.error?.data?.message ?? '',
+          type: MultiToastType.ERROR,
+        })
+      );
+      // setSegmentDetailsState(segmentDetailsInitialState);
     }
   }, [createSegmentResponse]);
 
@@ -238,8 +247,17 @@ export const useSegmentDetails = () => {
       );
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
-      goToSegmentList();
-      setSegmentDetailsState(segmentDetailsInitialState);
+      // goToSegmentList();
+      // setSegmentDetailsState(segmentDetailsInitialState);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Failed To Update Segment',
+          //@ts-ignore
+          description: updateSegmentResponse?.error?.data?.message ?? '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [updateSegmentResponse]);
 
@@ -465,6 +483,10 @@ export const useSegmentDetails = () => {
             ? 'Create Rule'
             : 'Algorithm'
         );
+      }
+
+      if (getSegmentByIdReponse?.data?.algorithmType) {
+        setSelectedAlgoType(getSegmentByIdReponse?.data?.algorithmType);
       }
 
       setSegmentDetailsState({
