@@ -343,36 +343,38 @@ export const useSyncData = () => {
       const workspaceId = configOrder?.userData?.workspaceId;
       const response = await getSyncWorkspace({
         params: {
-          sellerWorkspaceId: sellerWorkspaceId,
+          sellerWorkspaceId: workspaceId || sellerWorkspaceId,
         },
       }).unwrap();
       const taxMapping = response?.tax_mapping;
 
       saveTaxMappingToPreferences(taxMapping);
 
-      if (!configOrder?.settings?.companyNamePrev && !isManual) {
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+
+      if (!pref?.settings?.companyNamePrev && !isManual) {
         console.log('No connected company to auto sync orders');
         setIsSyncing(false);
         return;
       }
 
       // For manual sync, show dialog if no previous company GUID
-      if (!configOrder?.settings?.companyNamePrev && fromButton) {
-        const companyName = configOrder?.settings?.companyName;
+      if (!pref?.settings?.companyNamePrev && fromButton) {
+        const companyName = pref?.settings?.companyName;
         setCompanyNameFromPref(companyName);
         setShowCompanyGuidDialog(true);
         setIsSyncing(false);
         return;
       }
 
-      validateSalesOrderSettings(configOrder);
+      validateSalesOrderSettings(pref);
 
       const finalSelectedCompany =
         await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
-      const disconnectedCompanies =
-        configOrder?.settings?.disconnectedCompanies || [];
+      const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
       const isDisconnectedCompany =
         finalSelectedCompany &&
         disconnectedCompanies.some(
@@ -388,15 +390,15 @@ export const useSyncData = () => {
       }
 
       const { name: activeCompanyName, guid: activeCompanyGUID } =
-        await getActiveCompanyInfo(configOrder);
+        await getActiveCompanyInfo(pref);
       console.log('Active Company GUID syncData:', activeCompanyGUID);
 
       // Set current company info
       // @ts-ignore
       await window.electron?.setPreferences({
-        ...configOrder,
+        ...pref,
         settings: {
-          ...configOrder?.settings,
+          ...pref?.settings,
           companyName: finalSelectedCompany?.name,
         },
       });
