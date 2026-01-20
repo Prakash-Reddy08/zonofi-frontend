@@ -38,6 +38,8 @@ export const SELLER_WEBAPP_ROUTES = {
   SEND_LEDGER: '/customers/send-ledger',
   LEDGER_LIST: '/customers/:customerId/ledger',
   PREVIEW_LEDGER_PDF: '/customers/:customerId/ledger/pdf',
+  DISPATCH_NOTES: '/dispatch-notes',
+  DISPATCH_NOTE_DETAILS: '/dispatch-notes/:dispatchNoteId',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {

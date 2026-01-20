@@ -220,6 +220,22 @@ const LedgerListViewScreen = lazy(() =>
   }))
 );
 
+const DispatchNotesScreen = lazy(() =>
+  import(
+    '../screens/dispatch-notes/dispatch-notes-list/dispatch-notes-screen'
+  ).then((m) => ({
+    default: m.DispatchNotesScreen,
+  }))
+);
+
+const DispatchNoteDetailsScreen = lazy(() =>
+  import(
+    '../screens/dispatch-notes/dispatch-note-details/dispatch-note-details-screen'
+  ).then((m) => ({
+    default: m.DispatchNoteDetailsScreen,
+  }))
+);
+
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
   SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
@@ -446,6 +462,20 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.PREVIEW_LEDGER_PDF}
               element={<LedgerPreviewScreen />}
             />
+
+            <Route
+              path={SELLER_WEBAPP_ROUTES.DISPATCH_NOTES}
+              element={<DispatchNotesScreen />}
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.DISPATCH_NOTE_DETAILS}
+              element={<DispatchNoteDetailsScreen />}
+            >
+              <Route
+                path=":dispatchNoteId"
+                element={<DispatchNoteDetailsScreen />}
+              />
+            </Route>
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
