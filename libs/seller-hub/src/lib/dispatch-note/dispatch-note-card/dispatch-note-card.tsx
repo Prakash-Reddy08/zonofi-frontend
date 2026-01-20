@@ -98,13 +98,13 @@ export const DispatchNoteCard: React.FC<DispatchNoteCardProps> = ({
           <span className="dispatch-note-card-content-data-key font-semibold">
             Transporter:{' '}
             <span className="dispatch-note-card-content-data-key-value font-regular">
-              {dispatchNoteItem?.transporterName}
+              {dispatchNoteItem?.transporterName || 'N/A'}
             </span>
           </span>
           <span className="dispatch-note-card-content-data-key font-semibold">
             Phone Number:{' '}
             <span className="dispatch-note-card-content-data-key-value font-regular">
-              {dispatchNoteItem?.driverPhone}
+              {dispatchNoteItem?.driverPhone || 'N/A'}
             </span>
           </span>
           <span className="dispatch-note-card-content-data-key font-semibold">
