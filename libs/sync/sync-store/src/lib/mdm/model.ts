@@ -796,6 +796,8 @@ export interface Line {
   discountPercent?: string;
   uom: string;
   discountedLinePrice?: string;
+  unitPrice?: string;
+  unitePrice?: string;
 }
 
 export interface GetErpColumnMappingResponse {

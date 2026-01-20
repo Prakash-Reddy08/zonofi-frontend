@@ -469,7 +469,9 @@ export const getTallySalesOrderInsert = (
                                           item?.name || ''
                                         )}</STOCKITEMNAME>
                                         <RATE>${toMajorCurrency(
-                                          Number(item?.discountedUnitPrice)
+                                          Number(
+                                            item?.unitPrice || item?.unitePrice
+                                          )
                                         )}${item?.uom || ''}</RATE>
                                         <AMOUNT>-${toMajorCurrency(
                                           Number(item?.discountedLinePrice)
