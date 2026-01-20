@@ -227,7 +227,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             />
           ),
         },
-
         segments:
           segmentsChips.length > 0 ? <Chips tags={segmentsChips} /> : '-',
 
@@ -238,13 +237,24 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             label={''}
             error={false}
             onChange={(val) => {
-              // const newData = campaignData?.customerLevelCampaignFrequency?.find((x) => x?.index === index)
-              // onChange('customerLevelCampaignFrequency', val);
+              const newData =
+                campaignData?.customerLevelCampaignFrequency?.map((x) => {
+                  if (x?.inviteId === item?.inviteId) {
+                    return { ...x, startDate: val };
+                  } else {
+                    return x;
+                  }
+                }) ?? [];
+              onChange('customerLevelCampaignFrequency', newData);
             }}
             containerFieldProps={{
               backgroundColor: '#fff',
             }}
-            value={campaignData?.startDate ?? ''}
+            value={
+              campaignData?.customerLevelCampaignFrequency?.find(
+                (x) => x?.inviteId === item?.inviteId
+              )?.startDate ?? ''
+            }
             placeholder="Select"
             disablePast={true}
             isRequired
