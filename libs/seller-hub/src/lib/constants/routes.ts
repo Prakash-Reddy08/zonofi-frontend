@@ -10,6 +10,7 @@ export const SELLER_WEBAPP_ROUTES = {
   FULFILLED_ORDERS_LIST: '/orders/accepted',
   ORDER_DETAILS: '/order/details',
   READY_TO_DISPATCH: '/order/dispatch',
+  CREATE_ORDER: '/order/create',
   CREATE_INVOICE_SUCCESS: '/success',
   ADD_PRODUCT: '/product/add',
   PRODUCT_AVAILABILITY: '/product/availability',
