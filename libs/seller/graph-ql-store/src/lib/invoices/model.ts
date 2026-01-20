@@ -129,6 +129,9 @@ export interface TurnoverInvoiceDetail {
     turnoverinvoice_lines_aggregate: {
       aggregate: {
         count: number;
+        sum?: {
+          total_amount?: number | null;
+        };
       };
     };
   };

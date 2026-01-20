@@ -220,11 +220,6 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
           <div className="sequence-sort-order-modal-header-text-title primary-font-semibold">
             Sort Order (Sequence)
           </div>
-          <div className="sequence-sort-order-modal-header-text-sub-title  primary-font-regular">
-            {schemes.length > 0
-              ? `for ${schemes[0]?.schemeCode || schemes[0]?.name || 'Schemes'}`
-              : 'for Schemes'}
-          </div>
         </div>
         <div className="sequence-sort-order-modal-header-right">
           {!isEditMode && (
@@ -255,84 +250,89 @@ export const SequenceSortOrderModal: React.FC<Props> = ({
             No schemes found
           </div>
         ) : (
-          <div className="sequence-table">
-            <div className="sequence-table-header primary-font-semibold seller-font-size-regular">
-              <span>Scheme Name</span>
-              <span>Validity</span>
-              <span>Status</span>
-            </div>
+          <>
+            <span className="sequence-sort-order-modal-body-text primary-font-regular">
+              Define the sort order(sequence) of the turnover schemes.
+            </span>
+            <div className="sequence-table">
+              <div className="sequence-table-header primary-font-semibold seller-font-size-regular">
+                <span>Scheme Name</span>
+                <span>Validity</span>
+                <span>Status</span>
+              </div>
 
-            <DragDropContext onDragEnd={onDragEnd}>
-              <Droppable droppableId="schemes">
-                {(provided) => (
-                  <div
-                    ref={provided.innerRef}
-                    {...provided.droppableProps}
-                    style={{
-                      background: '#fff',
-                      borderRadius: '0 0 8px 8px',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {schemes.map((scheme, index) => {
-                      const isLast = index === schemes.length - 1;
-                      return (
-                        <Draggable
-                          key={scheme.id}
-                          draggableId={scheme.id}
-                          index={index}
-                          isDragDisabled={!isEditMode}
-                        >
-                          {(provided, snapshot) => (
-                            <div
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              className={`sequence-row ${snapshot.isDragging ? 'dragging' : ''}`}
-                              // style={{
-                              //   ...({
-                              //     borderRadius: isLast ? '0 0 8px 8px' : '',
-                              //   } as any),
-                              // }}
-                            >
-                              <div className="sequence-row-name primary-font-regular seller-font-size-regular">
-                                {isEditMode && (
-                                  <img
-                                    {...provided.dragHandleProps}
-                                    className="drag-handle"
-                                    src={SHARED_SVGS.GroupIcon}
-                                  />
-                                )}
-                                {scheme.name}
+              <DragDropContext onDragEnd={onDragEnd}>
+                <Droppable droppableId="schemes">
+                  {(provided) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      style={{
+                        background: '#fff',
+                        borderRadius: '0 0 8px 8px',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {schemes.map((scheme, index) => {
+                        const isLast = index === schemes.length - 1;
+                        return (
+                          <Draggable
+                            key={scheme.id}
+                            draggableId={scheme.id}
+                            index={index}
+                            isDragDisabled={!isEditMode}
+                          >
+                            {(provided, snapshot) => (
+                              <div
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                className={`sequence-row ${snapshot.isDragging ? 'dragging' : ''}`}
+                                // style={{
+                                //   ...({
+                                //     borderRadius: isLast ? '0 0 8px 8px' : '',
+                                //   } as any),
+                                // }}
+                              >
+                                <div className="sequence-row-name primary-font-regular seller-font-size-regular">
+                                  {isEditMode && (
+                                    <img
+                                      {...provided.dragHandleProps}
+                                      className="drag-handle"
+                                      src={SHARED_SVGS.GroupIcon}
+                                    />
+                                  )}
+                                  {scheme.name}
+                                </div>
+                                <div className="primary-font-regular seller-font-size-regular">
+                                  {scheme.validity}
+                                </div>
+                                <div>
+                                  <span
+                                    className={`status-pill primary-font-regular seller-font-size-regular ${
+                                      scheme.status === 'Active'
+                                        ? 'active'
+                                        : scheme.status === 'Upcoming'
+                                          ? 'coming'
+                                          : scheme.status === 'Expired'
+                                            ? 'expired'
+                                            : 'coming'
+                                    }`}
+                                  >
+                                    {scheme.status}
+                                  </span>
+                                </div>
                               </div>
-                              <div className="primary-font-regular seller-font-size-regular">
-                                {scheme.validity}
-                              </div>
-                              <div>
-                                <span
-                                  className={`status-pill primary-font-regular seller-font-size-regular ${
-                                    scheme.status === 'Active'
-                                      ? 'active'
-                                      : scheme.status === 'Upcoming'
-                                        ? 'coming'
-                                        : scheme.status === 'Expired'
-                                          ? 'expired'
-                                          : 'coming'
-                                  }`}
-                                >
-                                  {scheme.status}
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                        </Draggable>
-                      );
-                    })}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </DragDropContext>
-          </div>
+                            )}
+                          </Draggable>
+                        );
+                      })}
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </DragDropContext>
+            </div>
+          </>
         )}
       </div>
 

@@ -164,6 +164,16 @@
           font-size: 14px;
           line-height: 20px;
           color: #262626;
+
+          &-key {
+            text-wrap: nowrap;
+          }
+
+          &-value {
+            &.capitalize {
+              text-transform: capitalize;
+            }
+          }
         }
       }
 

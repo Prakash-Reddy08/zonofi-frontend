@@ -227,9 +227,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             field={'price'}
             value={item?.price}
             updateItem={updateItem}
+            startAdornment={<span className="primary-font-regular">₹</span>}
           />
         ) : (
-          item?.price
+          `₹ ${item?.price}`
         ),
         discountPercentage: isEditable ? (
           <EditableCell
@@ -237,11 +238,12 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             field={'discount'}
             value={item?.discount}
             updateItem={updateItem}
+            endAdornment={<span className="primary-font-regular">%</span>}
           />
         ) : (
-          item?.discount
+          `${item?.discount} %`
         ),
-        totalAmount: item?.totalAmount,
+        totalAmount: `${item?.totalAmount}`,
         remarks: item?.remarks,
         parsingStatus: <ParsingStatusChip status={item?.parsingStatus} />,
         cgst:
@@ -333,7 +335,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                   ✅ Approved by:
                 </span>
                 <span className="approved-by-name primary-font-regular">
-                  {invoiceObj?.submittedBy ?? '-'};{' '}
+                  {invoiceObj?.submittedBy ?? '-'},{' '}
                   {invoiceObj?.submittedDate
                     ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                     : '-'}
@@ -349,7 +351,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                     ❌ Rejected by:
                   </span>
                   <span className="rejected-by-name primary-font-regular">
-                    {invoiceObj?.submittedBy ?? '-'};{' '}
+                    {invoiceObj?.submittedBy ?? '-'},{' '}
                     {invoiceObj?.submittedDate
                       ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                       : '-'}
@@ -364,7 +366,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               Submitted by:
             </span>
             <span className="submitted-by-name primary-font-regular">
-              {invoiceObj?.submittedBy ?? '-'};{' '}
+              {invoiceObj?.submittedBy ?? '-'},{' '}
               {invoiceObj?.submittedDate
                 ? moment(invoiceObj?.submittedDate).format('DD/MM/YY')
                 : '-'}
@@ -423,20 +425,20 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 Firm Name:
               </span>
               <button
-                className="summary-card-body-item-value summary-card-firm-link primary-font-regular"
+                className="summary-card-body-item-value capitalize summary-card-firm-link primary-font-regular"
                 onClick={() =>
                   handleFirmClick(distributorDetails?.name, 'distributor')
                 }
               >
-                {distributorDetails?.name}
+                {distributorDetails?.name?.toLowerCase()}
               </button>
             </div>
             <div className="summary-card-body-item">
               <span className="summary-card-body-item-key primary-font-semibold">
                 Address:
               </span>
-              <span className="summary-card-body-item-value primary-font-regular">
-                {distributorDetails?.address}
+              <span className="summary-card-body-item-value capitalize primary-font-regular">
+                {distributorDetails?.address?.toLowerCase()}
               </span>
             </div>
             <div className="summary-card-body-item">
@@ -476,7 +478,10 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 Invoice Date:
               </span>
               <span className="summary-card-body-item-value primary-font-regular">
-                {distributorDetails?.invoiceDate}
+                {distributorDetails?.invoiceDate
+                  ?.split('-')
+                  .reverse()
+                  .join('-')}
               </span>
             </div>
           </div>
@@ -501,18 +506,18 @@ export const TurnoverInvoiceDetails: React.FC = () => {
                 Firm Name:
               </span>
               <button
-                className="summary-card-body-item-value summary-card-firm-link primary-font-regular"
+                className="summary-card-body-item-value summary-card-firm-link capitalize primary-font-regular"
                 onClick={() => handleFirmClick(buyerDetails?.name, 'buyer')}
               >
-                {buyerDetails?.name}
+                {buyerDetails?.name?.toLowerCase()}
               </button>
             </div>
             <div className="summary-card-body-item">
               <span className="summary-card-body-item-key primary-font-semibold">
                 Address:
               </span>
-              <span className="summary-card-body-item-value primary-font-regular">
-                {buyerDetails?.address}
+              <span className="summary-card-body-item-value capitalize primary-font-regular">
+                {buyerDetails?.address?.toLowerCase()}
               </span>
             </div>
             <div className="summary-card-body-item">
@@ -537,14 +542,6 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               </span>
               <span className="summary-card-body-item-value primary-font-regular">
                 {buyerDetails?.gstNumber}
-              </span>
-            </div>
-            <div className="summary-card-body-item">
-              <span className="summary-card-body-item-key primary-font-semibold">
-                Ordered Date:
-              </span>
-              <span className="summary-card-body-item-value primary-font-regular">
-                {buyerDetails?.invoiceDate}
               </span>
             </div>
           </div>
@@ -613,11 +610,11 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         </div>
       </div>
       <div className="turnover-invoice-details-table">
-        <div className="turnover-invoice-details-table-title">
+        {/* <div className="turnover-invoice-details-table-title">
           <span className="table-section-title primary-font-bold">
             Invoice Details
           </span>
-        </div>
+        </div> */}
         <div className="turnover-invoice-details-table-header">
           <CustomHeader
             left={['heading']}
@@ -637,10 +634,13 @@ export const TurnoverInvoiceDetails: React.FC = () => {
               handleKeyEnter: () => {},
               showEnterIcon: true,
             }}
-            filter={{}}
             columnsFilter={{
               columns: additionalColumns,
               setColumns: handleSetColumns,
+            }}
+            heading={{
+              text: `Invoice Items (${pagination.totalRecords})`,
+              fontSize: 12,
             }}
           />
         </div>
