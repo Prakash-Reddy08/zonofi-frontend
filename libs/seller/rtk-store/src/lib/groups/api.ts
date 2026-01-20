@@ -32,6 +32,7 @@ import {
   UpdateGroupTransitionsRequest,
   MoveGroupMembersResponse,
   MoveGroupMembersRequest,
+  GetAlgorithmTypesRequest,
 } from './model';
 import { mapDataToInputItems } from '../filter/helpers';
 import { addListInputItems } from '../filter/slice';
@@ -326,6 +327,16 @@ export const groupsApi = Api.injectEndpoints({
         },
       }
     ),
+
+    getAlgorithmTypes: builder.query<string[], GetAlgorithmTypesRequest>({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/customer-group/algorithm-types`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -346,4 +357,5 @@ export const {
   useLazyGetGroupTransitionsQuery,
   useUpdateGroupTransitionsMutation,
   useMoveGroupMembersMutation,
+  useLazyGetAlgorithmTypesQuery,
 } = groupsApi;

@@ -496,6 +496,7 @@ export function ZoSelect(props: SingleSelectProps) {
                       fontSize: '12px',
                       lineHeight: '16px',
                       color: '#595959',
+                      whiteSpace: 'normal',
                     }}
                   >
                     {option?.subValue}

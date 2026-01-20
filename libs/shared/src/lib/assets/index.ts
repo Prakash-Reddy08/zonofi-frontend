@@ -150,6 +150,7 @@ import OrderOperatorIcon from './svgs/OrderOperatorIcon.svg';
 import CatalogueManagerIcon from './svgs/CatalogueManagerIcon.svg';
 import FinanceManagerIcon from './svgs/FinanceManagerIcon.svg';
 import CRMUserIcon from './svgs/CRMUserIcon.svg';
+import AlgorithmIcon from './svgs/Algorithm-icon.svg';
 
 import ArrowUp from './svgs/arrow-down.svg';
 import SelectArrowDown from './svgs/select_arrow_down.svg';
@@ -1430,6 +1431,7 @@ export const SHARED_SVGS = {
   InfoIconButton: InfoIconButton,
   InputInfo,
   InputInfoError,
+  AlgorithmIcon,
   Spinner,
   LockIconNew,
   UnLockIconNew,
