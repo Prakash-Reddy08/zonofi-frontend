@@ -2,3 +2,18 @@
   background-color: rgba(255, 255, 255, 0.15);
   padding: 6px 7px;
 }
+
+.product-last-item {
+  margin-top: 10px;
+}
+
+.product-list-search-text {
+  font-size: 14px;
+  color: #000;
+}
+
+.customer-products-list-view {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+}
