@@ -24,9 +24,7 @@ import moment from 'moment';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 
 const DEFAULT_PAGE_SIZE = 20;
-export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
-  sendLedger = false,
-}) => {
+export const ActiveCustomersScreen: React.FC = () => {
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
 
   const {
@@ -55,7 +53,6 @@ export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
     refetchCustomers: () =>
       fetchActiveCustomers({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
-    sendLedger,
   });
 
   const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
@@ -68,9 +65,7 @@ export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
           title:
             excludedCustomerIds?.length > 0
               ? `${excludedCustomerIds.length} Selected`
-              : sendLedger
-                ? 'Send Ledger'
-                : 'Active Customers',
+              : 'Active Customers',
           ...(selectedActiveCustomers?.length > 0 && {
             leftIcon: {
               icon: <BackArrow color="#ffffff" />,
@@ -98,7 +93,7 @@ export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
           lastItemRef={lastItemRef}
           onCheckboxToggle={onCustomerCheckBox}
           onCustomerSelect={onCustomerItemPress}
-          selectionMode={sendLedger ? 'null' : 'multiple'}
+          selectionMode={'multiple'}
           isEndOfList={isEndOfList}
         />
       </BaseLayout>
