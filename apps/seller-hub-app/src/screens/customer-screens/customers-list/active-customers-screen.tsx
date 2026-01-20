@@ -27,7 +27,6 @@ const DEFAULT_PAGE_SIZE = 20;
 export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
   sendLedger = false,
 }) => {
-  console.log('sendLedger : ', sendLedger);
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
 
   const {
@@ -38,11 +37,9 @@ export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
     applyNewDateRange,
     activeCustomer,
     lastItemRef,
-    isPageLoading,
     onScroll,
     fetchActiveCustomers,
     setDateRangeSelection,
-    isLoading,
     isEndOfList,
   } = useActiveCustomersList();
 

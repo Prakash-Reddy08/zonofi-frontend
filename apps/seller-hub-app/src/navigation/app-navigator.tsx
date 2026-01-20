@@ -238,6 +238,12 @@ const DispatchNoteDetailsScreen = lazy(() =>
   }))
 );
 
+const CreateOrderCustomerScreen = lazy(() =>
+  import('../screens/create-order/order-customer-list-screen').then((m) => ({
+    default: m.OrderCustomerListScreen,
+  }))
+);
+
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
   SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
@@ -500,6 +506,11 @@ export const AppNavigator: React.FC = () => {
                 element={<DispatchNoteDetailsScreen />}
               />
             </Route>
+
+            <Route
+              path={SELLER_WEBAPP_ROUTES.CREATE_ORDER}
+              element={<CreateOrderCustomerScreen />}
+            />
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />
