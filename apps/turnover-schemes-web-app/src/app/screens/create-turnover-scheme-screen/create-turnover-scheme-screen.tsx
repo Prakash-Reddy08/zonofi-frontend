@@ -398,7 +398,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         ) {
           return {
             fact: 'categories',
-            operator: 'in',
+            operator: 'intersects',
             value: rule.selectedCategories.map((id: any) => String(id)),
           };
         } else if (
@@ -407,7 +407,7 @@ export const CreateTurnoverSchemeScreen: React.FC = () => {
         ) {
           return {
             fact: 'customerSegmentIds',
-            operator: 'in',
+            operator: 'intersects',
             value: rule.selectedSegments.map((id: any) => String(id)),
           };
         } else if (
