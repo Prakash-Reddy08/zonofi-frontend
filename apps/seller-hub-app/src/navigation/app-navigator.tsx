@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import {
+  CustomerListActionType,
   LoadingScreen,
   NotificationToast,
   SELLER_WEBAPP_ROUTES,
@@ -24,7 +25,6 @@ import {
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
 import { LedgerPreviewScreen } from '../screens/ledger-screen/ledger-preview-screen';
-import { SelectCustomerListAction } from '../screens/customer-screens/customers-list/select-customer-action-screen';
 
 const AcceptPaymentsScreen = lazy(() =>
   import(
@@ -238,12 +238,6 @@ const DispatchNoteDetailsScreen = lazy(() =>
   }))
 );
 
-const CreateOrderCustomerScreen = lazy(() =>
-  import('../screens/create-order/order-customer-list-screen').then((m) => ({
-    default: m.OrderCustomerListScreen,
-  }))
-);
-
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
   SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
@@ -293,9 +287,9 @@ export const AppNavigator: React.FC = () => {
     }
   }, [isAppAuthenticated, originalUrlPath]);
 
-  const onCustomerSelect = (type: SelectCustomerListAction, item: any) => {
+  const onCustomerSelect = (type: CustomerListActionType, item: any) => {
     switch (type) {
-      case 'send-ledger':
+      case CustomerListActionType.SEND_LEDGER:
         dispatch(
           updateExtraDetails({
             customerId: item?.id,
@@ -306,6 +300,8 @@ export const AppNavigator: React.FC = () => {
         navigate(
           SELLER_WEBAPP_ROUTES.LEDGER_LIST.replace(':customerId', item?.id)
         );
+        break;
+      case CustomerListActionType.CREATE_ORDER:
         break;
       default:
         break;
@@ -347,9 +343,9 @@ export const AppNavigator: React.FC = () => {
               element={
                 <SelectCustomerListActionScreen
                   title="Send Ledger"
-                  type="send-ledger"
+                  type={CustomerListActionType.SEND_LEDGER}
                   onSelectCustomer={(item) =>
-                    onCustomerSelect('send-ledger', item)
+                    onCustomerSelect(CustomerListActionType.SEND_LEDGER, item)
                   }
                 />
               }
@@ -509,7 +505,15 @@ export const AppNavigator: React.FC = () => {
 
             <Route
               path={SELLER_WEBAPP_ROUTES.CREATE_ORDER}
-              element={<CreateOrderCustomerScreen />}
+              element={
+                <SelectCustomerListActionScreen
+                  title="Create Order"
+                  type={CustomerListActionType.CREATE_ORDER}
+                  onSelectCustomer={(item) =>
+                    onCustomerSelect(CustomerListActionType.CREATE_ORDER, item)
+                  }
+                />
+              }
             />
 
             {/* Catch-all for authenticated users with workspace */}
