@@ -508,7 +508,7 @@ export const getTallySalesOrderInsert = (
                                         )}</LEDGERNAME>
                                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                         <AMOUNT>-${toMajorCurrency(
-                                          Number(order?.total)
+                                          Number(order?.subTotalWithTax)
                                         )}</AMOUNT>
                                     </LEDGERENTRIES.LIST>
                                     ${getTaxLedgerEntriesXml(order, taxMapping, escapeXml)}

@@ -105,7 +105,10 @@ export const processSyncSettingsAndUpdatePreferences = (
   const updatedPreferences = {
     ...preferences,
     userData: preferences?.userData,
-    settings: settingsToUpdate,
+    settings: {
+      ...preferences?.settings,
+      ...settingsToUpdate,
+    },
     ...alterIdUpdates,
   };
 
