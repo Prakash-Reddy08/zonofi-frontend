@@ -6,17 +6,12 @@ import {
   BottomModal,
   DateRangeSelector,
   CommonButton,
-  CustomerCard,
-  SpinnerLoader,
   getTextFromRange,
-  EmptyStateView,
   useActiveCustomersList,
   useExcludeCustomers,
   useUrlDateRange,
-  CustomerSkeleton,
-  EndListView,
+  CustomersList,
 } from '@zonofi/seller-hub';
-import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
@@ -101,40 +96,14 @@ export const ActiveCustomersScreen: React.FC<{ sendLedger?: boolean }> = ({
         }}
         screenProps={{ onScroll }}
       >
-        {isLoading ? (
-          <CustomerSkeleton />
-        ) : (
-          <View
-            className={`active-customers-content
-            ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
-          >
-            {isEmpty(activeCustomer) ? (
-              <EmptyStateView
-                imageSrc={SVGS.NoCustomer}
-                message="No Active Customers Found"
-              />
-            ) : (
-              <>
-                {activeCustomer.map((customer, index) => (
-                  <CustomerCard
-                    key={customer.inviteId}
-                    customer={customer}
-                    onCheckboxToggle={onCustomerCheckBox}
-                    onCustomerSelect={onCustomerItemPress}
-                    isFirst={index === 0}
-                    isLast={index === activeCustomer.length - 1}
-                    selectionMode={sendLedger ? 'null' : 'multiple'}
-                    titleKey="customerName"
-                    fallbackKeys={['companyName']}
-                  />
-                ))}
-                <div ref={lastItemRef} className="customer-last-item" />
-                {!isEndOfList && <SpinnerLoader />}
-                {isEndOfList && <EndListView />}
-              </>
-            )}
-          </View>
-        )}
+        <CustomersList
+          customerData={activeCustomer}
+          lastItemRef={lastItemRef}
+          onCheckboxToggle={onCustomerCheckBox}
+          onCustomerSelect={onCustomerItemPress}
+          selectionMode={sendLedger ? 'null' : 'multiple'}
+          isEndOfList={isEndOfList}
+        />
       </BaseLayout>
       {excludedCustomerIds?.length > 0 && (
         <View className="active-customers-button-view">
