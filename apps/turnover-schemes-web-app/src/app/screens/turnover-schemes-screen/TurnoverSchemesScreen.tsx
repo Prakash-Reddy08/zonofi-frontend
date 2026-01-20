@@ -37,7 +37,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
     } else if (path.includes('/customers')) {
       return 'customers';
     }
-    return 'schemes';
+    return 'pending-invoices';
   }, [location.pathname, location.search]);
 
   const handleFilterChange = (filter: ChipFilterType) => {
@@ -97,7 +97,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
         );
       default:
         return (
-          <TurnoverSchemesList
+          <TurnoverPendingInvoices
             selectedFilter={selectedChipFilter}
             onFilterChange={handleFilterChange}
           />
