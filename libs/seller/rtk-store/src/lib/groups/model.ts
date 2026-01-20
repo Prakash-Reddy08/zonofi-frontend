@@ -121,6 +121,7 @@ export interface SegmentRule {
   groupOperator: string;
 }
 
+export type AlgorithmType = 'NEXT_ORDER_DATE' | 'NEXT_ORDER_DATE_FOR_PRODUCT';
 export interface CreateGroupsRequest {
   sellerWorkspaceId: string;
   body: {
@@ -131,6 +132,7 @@ export interface CreateGroupsRequest {
     emojiId?: string;
     automationType?: 'ALGO' | 'RULE';
     customerGroupType: CustomerGroupType;
+    algorithmType?: AlgorithmType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;
     customerGroupRules?: SegmentRule[];
@@ -148,6 +150,8 @@ export interface UpdateGroupsRequest {
     description?: string;
     parentId?: string | null;
     isActive?: boolean;
+    automationType?: 'ALGO' | 'RULE';
+    algorithmType?: AlgorithmType;
     emojiId?: string;
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
@@ -373,6 +377,7 @@ export interface GetGroupByIdResponse {
   emojiId: string;
   isActive: boolean;
   isAutomatic: boolean;
+  automationType: 'ALGO' | 'RULE';
   isDefaultLifeCycle: boolean;
   customerGroupRules: CustomerGroupRules[];
 }
@@ -445,4 +450,8 @@ export interface MoveGroupMembersRequest {
     toGroupId: string;
     customerIds: string[];
   };
+}
+
+export interface GetAlgorithmTypesRequest {
+  sellerWorkspaceId: string;
 }

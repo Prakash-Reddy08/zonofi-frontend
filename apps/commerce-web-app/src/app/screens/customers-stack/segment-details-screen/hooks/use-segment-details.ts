@@ -17,6 +17,8 @@ import {
   updateActionToastData,
   MultiToastType,
   useLazyGetGroupMembersQuery,
+  useLazyGetAlgorithmTypesQuery,
+  AlgorithmType,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
@@ -47,8 +49,13 @@ interface MetricOptions {
 export const useSegmentDetails = () => {
   const [getSegmentById, getSegmentByIdReponse] = useLazyGetGroupByIdQuery();
   const [getAllMetrics, getAllMetricsReponse] = useLazyGetAllMetricsQuery();
+  const [getAlgorithmTypes, getAlgorithmTypesResponse] =
+    useLazyGetAlgorithmTypesQuery();
   const [segmentDetailsState, setSegmentDetailsState] =
     useState<DynamicSegmentState>(segmentDetailsInitialState);
+  const tabs = ['Create Rule', 'Algorithm'];
+  const [selectedTab, setSelectedTab] = useState('Create Rule');
+  const [selectedAlgoType, setSelectedAlgoType] = useState<string>();
 
   const [createSegment, createSegmentResponse] = useCreateGroupMutation();
   const [updateSegment, updateSegmentResponse] = useUpdateGroupMutation();
@@ -103,6 +110,12 @@ export const useSegmentDetails = () => {
       ...(searchKey ? { searchKey } : {}),
     });
   };
+
+  useEffect(() => {
+    getAlgorithmTypes({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
 
   const fetchFilteredSegmentCustomers = (searchKey?: string) => {
     const segments = appliedSiftFilters?.segments;
@@ -341,34 +354,39 @@ export const useSegmentDetails = () => {
         isActive: true,
         isDefaultLifeCycle: false,
         isAutomatic: true,
-        automationType: 'RULE',
+        automationType: selectedTab === 'Create Rule' ? 'RULE' : 'ALGO',
+        ...(selectedTab === 'Algorithm'
+          ? { algorithmType: selectedAlgoType as AlgorithmType }
+          : {}),
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         customerGroupType: 'DYNAMIC_SEGMENT',
-        customerGroupRules: segmentDetailsState?.segmentRules?.map(
-          (item, index) => ({
-            // id: item.id,
-            metricId: item.metricId,
-            metricPeriod:
-              metricOptions?.metrics &&
-              metricOptions?.metrics[item.metricId]?.requiresTimePeriod
-                ? item?.metricPeriod
-                : null,
-            operator: item.operator,
-            metricValue:
-              item?.metricValue && !_.isEmpty(item?.metricValue)
-                ? item?.metricValue
-                : `${item?.valueFrom},${item?.valueTo}`,
-            ...(item.operator === 'BETWEEN'
-              ? { valueFrom: item?.metricValue }
-              : { metricValue: item?.metricValue }),
-            sequence: index + 1,
-            groupOperator:
-              segmentDetailsState?.segmentRules?.length === index + 1
-                ? segmentDetailsState?.segmentRules[index - 1]?.groupOperator
-                : item?.groupOperator,
-          })
-        ),
+        customerGroupRules:
+          selectedTab === 'Create Rule'
+            ? segmentDetailsState?.segmentRules?.map((item, index) => ({
+                // id: item.id,
+                metricId: item.metricId,
+                metricPeriod:
+                  metricOptions?.metrics &&
+                  metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+                    ? item?.metricPeriod
+                    : null,
+                operator: item.operator,
+                metricValue:
+                  item?.metricValue && !_.isEmpty(item?.metricValue)
+                    ? item?.metricValue
+                    : `${item?.valueFrom},${item?.valueTo}`,
+                ...(item.operator === 'BETWEEN'
+                  ? { valueFrom: item?.metricValue }
+                  : { metricValue: item?.metricValue }),
+                sequence: index + 1,
+                groupOperator:
+                  segmentDetailsState?.segmentRules?.length === index + 1
+                    ? segmentDetailsState?.segmentRules[index - 1]
+                        ?.groupOperator
+                    : item?.groupOperator,
+              }))
+            : [],
       },
     });
   };
@@ -383,32 +401,38 @@ export const useSegmentDetails = () => {
         isActive: true,
         isDefaultLifeCycle: false,
         isAutomatic: true,
+        automationType: selectedTab === 'Create Rule' ? 'RULE' : 'ALGO',
+        ...(selectedTab === 'Algorithm'
+          ? { algorithmType: selectedAlgoType as AlgorithmType }
+          : {}),
         customerGroupType: 'DYNAMIC_SEGMENT',
-        customerGroupRules: segmentDetailsState?.segmentRules?.map(
-          (item, index) => ({
-            ...(getSegmentByIdReponse?.data?.customerGroupRules
-              ?.map((x) => x?.id)
-              .includes(item?.id)
-              ? { id: item?.id }
-              : {}),
-            segmentId,
-            metricPeriod: metricOptions?.metrics[item.metricId]
-              ?.requiresTimePeriod
-              ? item?.metricPeriod
-              : null,
-            operator: item?.operator,
-            metricValue:
-              item?.metricValue && !_.isEmpty(item?.metricValue)
-                ? item?.metricValue
-                : `${item?.valueFrom},${item?.valueTo}`,
-            sequence: index + 1,
-            groupOperator:
-              segmentDetailsState?.segmentRules?.length === index + 1
-                ? segmentDetailsState?.segmentRules[index - 1]?.groupOperator
-                : item?.groupOperator,
-            metricId: item?.metricId,
-          })
-        ),
+        customerGroupRules:
+          selectedTab === 'Create Rule'
+            ? segmentDetailsState?.segmentRules?.map((item, index) => ({
+                ...(getSegmentByIdReponse?.data?.customerGroupRules
+                  ?.map((x) => x?.id)
+                  .includes(item?.id)
+                  ? { id: item?.id }
+                  : {}),
+                segmentId,
+                metricPeriod: metricOptions?.metrics[item.metricId]
+                  ?.requiresTimePeriod
+                  ? item?.metricPeriod
+                  : null,
+                operator: item?.operator,
+                metricValue:
+                  item?.metricValue && !_.isEmpty(item?.metricValue)
+                    ? item?.metricValue
+                    : `${item?.valueFrom},${item?.valueTo}`,
+                sequence: index + 1,
+                groupOperator:
+                  segmentDetailsState?.segmentRules?.length === index + 1
+                    ? segmentDetailsState?.segmentRules[index - 1]
+                        ?.groupOperator
+                    : item?.groupOperator,
+                metricId: item?.metricId,
+              }))
+            : [],
       },
     });
   };
@@ -435,12 +459,20 @@ export const useSegmentDetails = () => {
           groupOperator: item?.groupOperator ?? 'AND',
         })
       );
+      if (getSegmentByIdReponse?.data?.automationType) {
+        setSelectedAlgoType(
+          getSegmentByIdReponse?.data?.automationType === 'RULE'
+            ? 'Create Rule'
+            : 'Algorithm'
+        );
+      }
 
       setSegmentDetailsState({
         name: getSegmentByIdReponse?.data?.name,
         description: getSegmentByIdReponse?.data?.description,
         segmentRules: segmentRules,
       });
+
       fetchSegmentCustomers();
       // getSegmentFilterdCustomers({
       //   sellerWorkspaceId: workspaceId,
@@ -511,15 +543,17 @@ export const useSegmentDetails = () => {
     return (
       !_.isEmpty(segmentDetailsState?.name) &&
       !_.isEmpty(segmentDetailsState?.description) &&
-      segmentDetailsState?.segmentRules?.every(
-        (item) =>
-          !_.isEmpty(item?.metricId) &&
-          (!_.isEmpty(item?.metricPeriod) ||
-            !metricOptions?.metrics[item.metricId]?.requiresTimePeriod) &&
-          (!_.isEmpty(item?.metricValue) ||
-            (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
-          !_.isEmpty(item?.operator)
-      )
+      ((selectedTab === 'Create Rule' &&
+        segmentDetailsState?.segmentRules?.every(
+          (item) =>
+            !_.isEmpty(item?.metricId) &&
+            (!_.isEmpty(item?.metricPeriod) ||
+              !metricOptions?.metrics[item.metricId]?.requiresTimePeriod) &&
+            (!_.isEmpty(item?.metricValue) ||
+              (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
+            !_.isEmpty(item?.operator)
+        )) ||
+        (selectedTab === 'Algorithm' && !_.isEmpty(selectedAlgoType)))
     );
   };
 
@@ -581,6 +615,17 @@ export const useSegmentDetails = () => {
     onChange('segmentRules', updatedRules);
   };
 
+  const getAlgoDescription = (algoType: string) => {
+    switch (algoType) {
+      case 'NEXT_ORDER_DATE':
+        return 'AI analyses past order behavior and buying cycles to intelligently estimate each customer’s next order date.';
+      case 'NEXT_ORDER_DATE_FOR_PRODUCT':
+        return 'AI learns from previous purchases to predict which product the customer may order next.';
+      default:
+        return '';
+    }
+  };
+
   return {
     fromSegmentCreation,
     onChange,
@@ -609,5 +654,12 @@ export const useSegmentDetails = () => {
     segmentFilterdCustomerData,
     applyFilterButttonStatus,
     handleDragEnd,
+    selectedTab,
+    setSelectedTab,
+    tabs,
+    algoOptions: getAlgorithmTypesResponse?.data ?? [],
+    getAlgoDescription,
+    selectedAlgoType,
+    setSelectedAlgoType,
   };
 };
