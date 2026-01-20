@@ -37,7 +37,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
     } else if (path.includes('/customers')) {
       return 'customers';
     }
-    return 'pending-invoices';
+    return 'schemes';
   }, [location.pathname, location.search]);
 
   const handleFilterChange = (filter: ChipFilterType) => {

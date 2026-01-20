@@ -19,7 +19,7 @@ import {
 } from '@zonofi/graph-ql-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
-import { toMajorCurrency } from '@zonofi/common';
+import { getFormattedAmount, toMajorCurrency } from '@zonofi/common';
 
 type UiInvoiceObj = {
   name: string;
@@ -67,6 +67,10 @@ export const useTurnoverInvoiceDetails = () => {
   const type = params.get('type');
   const [popupAnchor, setPopupAnchor] = useState<null | HTMLElement>(null);
   const [getTurnoverInvoicesDetails, getTurnoverInvoicesDetailsResponse] =
+    useLazyGetTurnoverInvoicesDetailsQuery();
+  const [getProductsAmountReq, getProductsAmountRes] =
+    useLazyGetTurnoverInvoicesDetailsQuery();
+  const [getContributionAmountReq, getContributionAmountRes] =
     useLazyGetTurnoverInvoicesDetailsQuery();
   const [updateTurnoverInvoice, updateTurnoverInvoiceResponse] =
     useUpdateTurnoverInvoiceMutation();
@@ -213,6 +217,9 @@ export const useTurnoverInvoiceDetails = () => {
             turnoverinvoice_lines_aggregate: {
               aggregate: {
                 count: true,
+                sum: {
+                  total_amount: true,
+                },
               },
             },
           },
@@ -245,6 +252,99 @@ export const useTurnoverInvoiceDetails = () => {
     };
   }, [invoiceId, searchText, pageNo, pageSize]);
 
+  const totalAmountQuery = useCallback(() => {
+    return {
+      turnoverinvoice: {
+        turnoverinvoice_detail: {
+          id: true,
+          turnoverinvoice: {
+            id: true,
+            turnoverinvoice_lines_aggregate: {
+              aggregate: {
+                count: true,
+                sum: {
+                  total_amount: true,
+                },
+              },
+              __args: {
+                where: {
+                  status: {
+                    _eq: 'MAPPED',
+                  },
+                },
+              },
+            },
+          },
+        },
+        __args: {
+          where: {
+            id: {
+              _eq: invoiceId,
+            },
+          },
+        },
+      },
+      turnoverinvoice_details: {
+        id: true,
+        __args: {
+          where: {
+            invoice_id: {
+              _eq: invoiceId,
+            },
+          },
+          limit: 1,
+        },
+      },
+    };
+  }, [invoiceId]);
+
+  const contributionAmountQquery = useCallback(() => {
+    return {
+      turnoverinvoice: {
+        turnoverinvoice_detail: {
+          id: true,
+          turnoverinvoice: {
+            id: true,
+            turnoverinvoice_lines_aggregate: {
+              aggregate: {
+                count: true,
+                sum: {
+                  total_amount: true,
+                },
+              },
+              __args: {
+                where: {
+                  status: {
+                    _eq: 'MAPPED',
+                  },
+                  scheme_id: { _is_null: false },
+                },
+              },
+            },
+          },
+        },
+        __args: {
+          where: {
+            id: {
+              _eq: invoiceId,
+            },
+          },
+        },
+      },
+      turnoverinvoice_details: {
+        id: true,
+        __args: {
+          where: {
+            invoice_id: {
+              _eq: invoiceId,
+            },
+          },
+          limit: 1,
+        },
+      },
+    };
+  }, [invoiceId]);
+
   // Helper function to refetch invoice details
   const refetchInvoiceDetails = useCallback(() => {
     if (!workspaceId || !invoiceId) return;
@@ -258,6 +358,22 @@ export const useTurnoverInvoiceDetails = () => {
     getTurnoverInvoicesDetails,
     buildInvoiceDetailsQuery,
   ]);
+
+  const getProductsAmount = useCallback(() => {
+    if (!workspaceId || !invoiceId) return;
+    getProductsAmountReq({
+      sellerWorkspaceId: workspaceId,
+      query: totalAmountQuery(),
+    });
+  }, [invoiceId, workspaceId]);
+
+  const getContributionAmount = useCallback(() => {
+    if (!workspaceId || !invoiceId) return;
+    getContributionAmountReq({
+      sellerWorkspaceId: workspaceId,
+      query: contributionAmountQquery(),
+    });
+  }, [invoiceId, workspaceId]);
 
   const openRejectPopup = (event: React.MouseEvent<HTMLElement>) => {
     setPopupAnchor(event.currentTarget);
@@ -378,6 +494,8 @@ export const useTurnoverInvoiceDetails = () => {
 
   useEffect(() => {
     refetchInvoiceDetails();
+    getProductsAmount();
+    getContributionAmount();
   }, [
     refetchInvoiceDetails,
     invoiceId,
@@ -415,7 +533,7 @@ export const useTurnoverInvoiceDetails = () => {
       price: toMajorCurrency(Number(line?.unit_price ?? 0)),
       qty: Number(line?.quantity ?? 0),
       discount: Number(line?.discount ?? 0),
-      totalAmount: toMajorCurrency(Number(line?.total_amount ?? 0)),
+      totalAmount: getFormattedAmount(Number(line?.total_amount ?? 0)),
       parsingStatus: line?.status,
       remarks: line?.remark ?? '-',
       cgst: line?.cgst ?? null,
@@ -583,19 +701,21 @@ export const useTurnoverInvoiceDetails = () => {
 
   const summary: UiSummary = useMemo(() => {
     const invoiceAmount = Number(apiInvoice?.invoice_amount ?? 0);
-    const productsAmount = apiLines
-      .filter((line) => line.status === 'MAPPED')
-      .reduce((sum, line) => sum + Number(line?.total_amount ?? 0), 0);
-    const contributedAmount = apiLines
-      ?.filter((line) => line.status === 'MAPPED' && line.scheme_id)
-      .reduce((sum, line) => sum + Number(line?.discount ?? 0), 0);
+    const productsAmount =
+      getProductsAmountRes?.data?.turnoverinvoice?.[0]?.turnoverinvoice_detail
+        ?.turnoverinvoice?.turnoverinvoice_lines_aggregate?.aggregate?.sum
+        ?.total_amount ?? 0;
+    const contributedAmount =
+      getContributionAmountRes?.data?.turnoverinvoice?.[0]
+        ?.turnoverinvoice_detail?.turnoverinvoice
+        ?.turnoverinvoice_lines_aggregate?.aggregate?.sum?.total_amount ?? 0;
 
     return {
       totalAmount: String(invoiceAmount),
       productsAmount: String(toMajorCurrency(productsAmount)),
-      contributedAmount: String(contributedAmount),
+      contributedAmount: String(toMajorCurrency(contributedAmount)),
     };
-  }, [apiInvoice, apiLines]);
+  }, [apiInvoice, apiLines, getProductsAmountRes, getContributionAmountRes]);
 
   const currentInvoicedItems = useMemo(() => {
     return invoicedItems?.map((item) => ({
