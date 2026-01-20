@@ -10,7 +10,7 @@
       "outputs": ["{options.outputPath}"],
       "options": {
         "main": "apps/support-web-app/src/main.ts",
-        "outputPath": "dist/apps/support-web-app",
+        "outputPath": "dist/apps/support",
         "webpackConfig": "apps/support-web-app/webpack.config.js",
         "tsConfig": "apps/support-web-app/tsconfig.app.json",
         "mode": "development"

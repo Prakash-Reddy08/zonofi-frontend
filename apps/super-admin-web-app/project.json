@@ -10,7 +10,7 @@
       "outputs": ["{options.outputPath}"],
       "options": {
         "main": "apps/super-admin-web-app/src/main.ts",
-        "outputPath": "dist/apps/super-admin-web-app",
+        "outputPath": "dist/apps/super_admin",
         "webpackConfig": "apps/super-admin-web-app/webpack.config.js",
         "tsConfig": "apps/super-admin-web-app/tsconfig.app.json",
         "mode": "development"

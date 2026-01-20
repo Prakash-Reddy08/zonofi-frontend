@@ -10,7 +10,7 @@
       "outputs": ["{options.outputPath}"],
       "options": {
         "main": "apps/commerce-web-app/src/main.ts",
-        "outputPath": "dist/apps/commerce-web-app",
+        "outputPath": "dist/apps/commerce",
         "webpackConfig": "apps/commerce-web-app/webpack.config.js",
         "tsConfig": "apps/commerce-web-app/tsconfig.app.json",
         "mode": "development"
