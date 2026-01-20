@@ -41,6 +41,7 @@ export const SELLER_WEBAPP_ROUTES = {
   PREVIEW_LEDGER_PDF: '/customers/:customerId/ledger/pdf',
   DISPATCH_NOTES: '/dispatch-notes',
   DISPATCH_NOTE_DETAILS: '/dispatch-notes/:dispatchNoteId',
+  PRODUCTS_LIST: '/products/:customerId',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {

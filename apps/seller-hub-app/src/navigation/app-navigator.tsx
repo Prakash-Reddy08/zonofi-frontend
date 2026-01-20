@@ -21,6 +21,7 @@ import {
   updateAppType,
   APP_TYPE,
   updateExtraDetails,
+  removeSearchKey,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
@@ -238,6 +239,14 @@ const DispatchNoteDetailsScreen = lazy(() =>
   }))
 );
 
+const CustomerProductsListScreen = lazy(() =>
+  import(
+    '../screens/product-screens/customer-products/customer-products-list-screen'
+  ).then((m) => ({
+    default: m.CustomerProductsListScreen,
+  }))
+);
+
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
   SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
@@ -288,20 +297,24 @@ export const AppNavigator: React.FC = () => {
   }, [isAppAuthenticated, originalUrlPath]);
 
   const onCustomerSelect = (type: CustomerListActionType, item: any) => {
+    dispatch(removeSearchKey());
+    dispatch(
+      updateExtraDetails({
+        customerId: item?.id,
+        customerName: item?.name ?? item?.companyName ?? '',
+        mobile: item?.mobile ?? '',
+      })
+    );
     switch (type) {
       case CustomerListActionType.SEND_LEDGER:
-        dispatch(
-          updateExtraDetails({
-            customerId: item?.id,
-            customerName: item?.name ?? item?.companyName ?? '',
-            mobile: item?.mobile ?? '',
-          })
-        );
         navigate(
           SELLER_WEBAPP_ROUTES.LEDGER_LIST.replace(':customerId', item?.id)
         );
         break;
       case CustomerListActionType.CREATE_ORDER:
+        navigate(
+          SELLER_WEBAPP_ROUTES.PRODUCTS_LIST.replace(':customerId', item?.id)
+        );
         break;
       default:
         break;
@@ -514,6 +527,10 @@ export const AppNavigator: React.FC = () => {
                   }
                 />
               }
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.PRODUCTS_LIST}
+              element={<CustomerProductsListScreen />}
             />
 
             {/* Catch-all for authenticated users with workspace */}
