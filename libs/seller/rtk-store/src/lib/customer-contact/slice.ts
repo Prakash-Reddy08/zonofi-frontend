@@ -56,7 +56,7 @@ export const customerContactSlice = createSlice({
   name: CUSTOMER_CONTACT,
   initialState,
   reducers: {
-    addCustomersContact(
+    addCustomerContacts(
       state,
       action: PayloadAction<CustomerContactDetailsProps>
     ) {
@@ -65,7 +65,7 @@ export const customerContactSlice = createSlice({
         action.payload,
       ];
     },
-    editCustomersContact(
+    editCustomerContacts(
       state,
       action: PayloadAction<CustomerContactDetailsProps>
     ) {
@@ -93,7 +93,7 @@ export const customerContactSlice = createSlice({
         customerId: '',
       };
     },
-    updateEditCustomersContact(
+    updateActiveCustomerContact(
       state,
       action: PayloadAction<CustomerContactDetailsProps>
     ) {
@@ -134,9 +134,9 @@ export const customerContactSlice = createSlice({
 ======================= */
 
 export const {
-  editCustomersContact,
-  addCustomersContact,
-  updateEditCustomersContact,
+  editCustomerContacts,
+  addCustomerContacts,
+  updateActiveCustomerContact,
   clearActiveCustomerContact,
   clearCustomerContacts,
   addAllCustomerContacts,

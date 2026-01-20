@@ -1,6 +1,6 @@
 import { Drawer } from '@mui/material';
 import { Check, ChevronLeft } from 'lucide-react';
-import React from 'react';
+import React, { useMemo } from 'react';
 import './customer-contact-drawer.scss';
 import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { useCustomerContactDrawer } from './use-customer-contact-drawer';
@@ -39,6 +39,16 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
     setSearchText,
     activecustomerContactDetails,
   } = useCustomerContactDrawer({ onClose, open, module });
+
+  const customerOptions = useMemo(
+    () =>
+      options.map((customer) => ({
+        label: customer.title,
+        value: customer.title,
+        subValue: customer.mobile,
+      })),
+    [options]
+  );
   return (
     <Drawer
       open={open?.isOpen}
@@ -144,11 +154,7 @@ export const CustomerContactDrawer: React.FC<CustomerContactDrawerProps> = ({
                   customMenuStyles={{
                     maxHeight: '324px',
                   }}
-                  options={options.map((category) => ({
-                    label: category.title,
-                    value: category.title,
-                    subValue: category.mobile,
-                  }))}
+                  options={customerOptions}
                   isSearch={true}
                   callBackSearch={(e) => {
                     setSearchText(e);

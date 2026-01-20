@@ -5,7 +5,7 @@ import _ from 'lodash';
 import {
   dispatch,
   getActiveCustomerContactDetails,
-  updateEditCustomersContact,
+  updateActiveCustomerContact,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -77,7 +77,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
               companyName: selectedCustomer.companyName,
               mobileNo: selectedCustomer?.mobile,
             };
-            dispatch(updateEditCustomersContact(updateObjCustomer));
+            dispatch(updateActiveCustomerContact(updateObjCustomer));
             setCustomerContactDrawer({
               isOpen: true,
               status: 'edit',

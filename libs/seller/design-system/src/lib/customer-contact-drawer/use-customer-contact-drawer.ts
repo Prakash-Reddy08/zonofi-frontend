@@ -7,17 +7,16 @@ import {
   getWorkspaceId,
   useLazyGetCustomerListSearchQuery,
   useCreateCustomerContactMutation,
-  addCustomersContact,
-  editCustomersContact,
+  addCustomerContacts,
+  editCustomerContacts,
   triggerCustomerSave,
   useCustomerAsContactMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
-import { i18nService } from '@zonofi/i18n';
 import { v4 as uuidv4 } from 'uuid';
-import { getPhoneMaxLength, splitPhoneNumber } from '@zonofi/common';
+import { getPhoneMaxLength } from '@zonofi/common';
 import { isEmpty } from 'lodash';
 import { triggerToastMessage } from '../trigger-toast-msg/triggr-toast-msg';
 
@@ -30,7 +29,7 @@ interface UseCustomerContactDrawerProps {
   module: string;
 }
 
-interface customersOptions {
+interface CustomersOptions {
   id: string;
   companyName: string;
   mobile: string;
@@ -41,6 +40,89 @@ interface ValidationResult {
   error: boolean;
   message: string;
 }
+
+interface InputField {
+  label: string;
+  required: boolean;
+  value: string;
+  error: boolean;
+  message: string;
+  helperText: string;
+  inputVariant: 'default' | 'phone';
+  inputType: 'string' | 'number';
+}
+
+interface CommunicationTag {
+  text: string;
+  icon: string;
+  status: boolean;
+  para: string;
+}
+
+// Initial state kept outside the hook to avoid re-creating on every render
+const INPUT_FIELDS_INITIAL_STATE: InputField[] = [
+  {
+    label: 'Display Name',
+    required: true,
+    value: '',
+    error: false,
+    message: 'Display Name is required',
+    helperText: 'Shown across lists, invoices, and WhatsApp.',
+    inputVariant: 'default',
+    inputType: 'string',
+  },
+  {
+    label: 'Profile Name',
+    required: true,
+    value: '',
+    error: false,
+    message: 'Profile Name is required',
+    helperText: 'Internal label for search and tagging.',
+    inputVariant: 'default',
+    inputType: 'string',
+  },
+  {
+    label: 'Mobile Number',
+    required: true,
+    value: '',
+    error: false,
+    message: 'Mobile Number is required',
+    helperText: '',
+    inputVariant: 'phone',
+    inputType: 'number',
+  },
+  {
+    label: 'Email ID',
+    required: false,
+    value: '',
+    error: false,
+    message: 'Email is required',
+    helperText: '',
+    inputVariant: 'default',
+    inputType: 'string',
+  },
+];
+
+const COMMUNICATION_TAGS_INITIAL_STATE: CommunicationTag[] = [
+  {
+    text: 'Order',
+    icon: SHARED_SVGS?.Order,
+    status: false,
+    para: 'If enabled, the contact will receive order messages (confirmation, status, delivery updates).',
+  },
+  {
+    text: 'Campaign',
+    icon: SHARED_SVGS?.CampaignNewIcon,
+    status: false,
+    para: 'If enabled, the contact will receive catalogue messages (products, prices, offers, new stock).',
+  },
+  {
+    text: 'Finance',
+    icon: SHARED_SVGS?.FinanaceNewIcon,
+    status: false,
+    para: 'If enabled, the contact will receive finance messages (invoices, payment links, receipts, dues reminders).',
+  },
+];
 
 export const useCustomerContactDrawer = ({
   onClose,
@@ -71,88 +153,24 @@ export const useCustomerContactDrawer = ({
   const hasProcessedResponse = useRef(false);
 
   const [searchText, setSearchText] = useState<string>('');
-
-  //inital inputFiledState
-  const inputFiledsList = [
-    {
-      label: 'Display Name',
-      required: true,
-      value: '',
-      error: false,
-      message: 'Display Name is required',
-      helperText: 'Shown across lists, invoices, and WhatsApp.',
-      inputVariant: 'default',
-      inputType: 'string',
-    },
-    {
-      label: 'Profile Name',
-      required: true,
-      value: '',
-      error: false,
-      message: 'Profile Name is required',
-      helperText: 'Internal label for search and tagging.',
-      inputVariant: 'default',
-      inputType: 'string',
-    },
-    {
-      label: 'Mobile Number',
-      required: true,
-      value: '',
-      error: false,
-      message: 'Mobile Number is required',
-      helperText: '',
-      inputVariant: 'phone',
-      inputType: 'number',
-    },
-    {
-      label: 'Email ID',
-      required: false,
-      value: '',
-      error: false,
-      message: 'Email is required',
-      helperText: '',
-      inputVariant: 'default',
-      inputType: 'string',
-    },
-  ];
-
-  //initalCommunicationState
-  const communicationTagList = [
-    {
-      text: 'Order',
-      icon: SHARED_SVGS?.Order,
-      status: false,
-      para: 'If enabled, the contact will receive order messages (confirmation, status, delivery updates).',
-    },
-    {
-      text: 'Campaign',
-      icon: SHARED_SVGS?.CampaignNewIcon,
-      status: false,
-      para: 'If enabled, the contact will receive catalogue messages (products, prices, offers, new stock).',
-    },
-    {
-      text: 'Finance',
-      icon: SHARED_SVGS?.FinanaceNewIcon,
-      status: false,
-      para: 'If enabled, the contact will receive finance messages (invoices, payment links, receipts, dues reminders).',
-    },
-  ];
-
-  const [inputFields, setInputFields] = useState<any[]>(inputFiledsList);
-  const [communicationTags, setCommunicationTags] =
-    useState(communicationTagList);
+  const [inputFields, setInputFields] = useState<InputField[]>(
+    INPUT_FIELDS_INITIAL_STATE
+  );
+  const [communicationTags, setCommunicationTags] = useState<
+    CommunicationTag[]
+  >(COMMUNICATION_TAGS_INITIAL_STATE);
 
   const [findCustomerContact, findCustomerContactResponse] =
     useLazyFindCustomerContactQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [options, setOptions] = useState<customersOptions[]>([]);
+  const [options, setOptions] = useState<CustomersOptions[]>([]);
 
   useEffect(() => {
     //if drawer is add new contact
     if (open?.status === 'new') {
-      setInputFields(inputFiledsList);
-      setCommunicationTags(communicationTagList);
+      setInputFields(INPUT_FIELDS_INITIAL_STATE);
+      setCommunicationTags(COMMUNICATION_TAGS_INITIAL_STATE);
       setActiveId('');
       return;
     }
@@ -160,51 +178,54 @@ export const useCustomerContactDrawer = ({
     //else drawer from edit contact
 
     // ✅ Update input fields
-    const updatedInputFields = inputFiledsList.map((field) => {
-      switch (field.label) {
-        case 'Display Name':
-          return {
-            ...field,
-            value: activecustomerContactDetails.displayName || '',
-            error: false,
-          };
-        case 'Profile Name':
-          return {
-            ...field,
-            value: activecustomerContactDetails.profileName || '',
-            error: false,
-          };
-        case 'Mobile Number':
-          return {
-            ...field,
-            value: activecustomerContactDetails.mobile || '',
-            error: false,
-          };
-        case 'Email ID':
-          return {
-            ...field,
-            value: activecustomerContactDetails.email || '',
-            error: false,
-          };
-        default:
-          return field;
+    const updatedInputFields: InputField[] = INPUT_FIELDS_INITIAL_STATE.map(
+      (field) => {
+        switch (field.label) {
+          case 'Display Name':
+            return {
+              ...field,
+              value: activecustomerContactDetails.displayName || '',
+              error: false,
+            };
+          case 'Profile Name':
+            return {
+              ...field,
+              value: activecustomerContactDetails.profileName || '',
+              error: false,
+            };
+          case 'Mobile Number':
+            return {
+              ...field,
+              value: activecustomerContactDetails.mobile || '',
+              error: false,
+            };
+          case 'Email ID':
+            return {
+              ...field,
+              value: activecustomerContactDetails.email || '',
+              error: false,
+            };
+          default:
+            return field;
+        }
       }
-    });
+    );
 
-    setInputFields((prev) => [...updatedInputFields]);
+    setInputFields(updatedInputFields);
     setActiveId(activecustomerContactDetails?.id ?? '');
 
     // ✅ Update communication tags
-    const updatedCommunicationTags = communicationTagList.map((tag) => ({
-      ...tag,
-      status: activecustomerContactDetails.communicationPreferences
-        ? activecustomerContactDetails.communicationPreferences.includes(
-            tag.text
-          )
-        : false,
-    }));
-    setCommunicationTags((prev) => [...updatedCommunicationTags]);
-  }, [open]);
+    const updatedCommunicationTags: CommunicationTag[] =
+      COMMUNICATION_TAGS_INITIAL_STATE.map((tag) => ({
+        ...tag,
+        status: activecustomerContactDetails.communicationPreferences
+          ? activecustomerContactDetails.communicationPreferences.includes(
+              tag.text
+            )
+          : false,
+      }));
+    setCommunicationTags(updatedCommunicationTags);
+  }, [open, activecustomerContactDetails]);
 
   //Thread add contact (search for customers invite - useEffect)
   useEffect(() => {
@@ -223,7 +244,7 @@ export const useCustomerContactDrawer = ({
     return () => {
       clearTimeout(handler);
     };
-  }, [searchText]);
+  }, [searchText, fetchCustomerSearchList, workspaceId]);
 
   useEffect(() => {
     hasProcessedResponse.current = false;
@@ -256,8 +277,11 @@ export const useCustomerContactDrawer = ({
       onClose();
     } else if (addCustomerContactResponse?.isError) {
       triggerToastMessage({
-        message: `Added Successfully`,
-        type: 'success',
+        message:
+          // @ts-expect-error: API error shape is not strictly typed here
+          addCustomerContactResponse?.error?.data?.message ||
+          'Failed to add contact',
+        type: 'error',
       });
     }
   }, [addCustomerContactResponse]);
@@ -281,7 +305,7 @@ export const useCustomerContactDrawer = ({
     if (module !== 'comms') {
       // For Customer drawer and Grow
       if (open?.status !== 'new' && !isEmpty(customerContact?.displayName)) {
-        await dispatch(editCustomersContact(customerContact));
+        await dispatch(editCustomerContacts(customerContact));
         toast.success('Updated Successfully');
         if (module === 'customerDetails') {
           await dispatch(triggerCustomerSave());
@@ -289,7 +313,7 @@ export const useCustomerContactDrawer = ({
         onClose();
       } else if (!isEmpty(customerContact?.displayName)) {
         // update the new customer to rtk store
-        await dispatch(addCustomersContact(customerContact));
+        await dispatch(addCustomerContacts(customerContact));
 
         // directly calling onSave fn from useGrowCustomer-details-screen.ts
         if (module === 'grow' || module === 'customerDetails') {
@@ -304,13 +328,13 @@ export const useCustomerContactDrawer = ({
       // For Comms
       addCustomerContact({
         body: {
-          mobile: customerContact?.mobile,
+          mobile: customerContact?.mobile ?? '',
           workspaceId: workspaceId,
           ...(customerContact?.email ? { email: customerContact?.email } : {}),
-          displayName: customerContact?.displayName,
-          profileName: customerContact?.profileName,
+          displayName: customerContact?.displayName ?? '',
+          profileName: customerContact?.profileName ?? '',
           communicationPreferences: communicationPreferences,
-          inviteId: customerSelection?.id,
+          inviteId: customerSelection?.id ?? '',
         },
         params: {
           sellerWorkspaceId: workspaceId,
@@ -380,7 +404,7 @@ export const useCustomerContactDrawer = ({
   );
 
   // ✅ Toggle communication tag status
-  const toggleCommunicationTag = useCallback((index) => {
+  const toggleCommunicationTag = useCallback((index: number) => {
     setCommunicationTags((prev) =>
       prev.map((tag, i) =>
         i === index ? { ...tag, status: !tag.status } : tag
