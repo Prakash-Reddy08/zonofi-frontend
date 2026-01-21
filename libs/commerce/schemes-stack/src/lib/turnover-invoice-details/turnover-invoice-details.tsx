@@ -205,7 +205,7 @@ export const TurnoverInvoiceDetails: React.FC = () => {
         hsn: isEditable ? (
           <EditableCell
             rowId={item?.rowId}
-            field={'qty'}
+            field={'hsn'}
             value={item?.hsn}
             updateItem={updateItem}
           />
