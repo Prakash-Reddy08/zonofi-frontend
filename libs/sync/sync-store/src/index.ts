@@ -8,3 +8,7 @@ export {
   useGetAllLocationsQuery,
   useLazyGetAllLocationsQuery,
 } from './lib/cfa/api';
+export {
+  useGetAllDivisionsQuery,
+  useLazyGetAllDivisionsQuery,
+} from './lib/divisions/api';

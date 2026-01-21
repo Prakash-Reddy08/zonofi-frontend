@@ -183,9 +183,10 @@ export const useSyncData = () => {
       const pref = await window.electron?.getPreferences();
 
       const selectedCompaniesMap =
-        (pref?.settings?.selectedCompanies as
-          | Record<string, string>
-          | Record<string, { cfa: string; cfaCode: string }>) || {};
+        (pref?.settings?.selectedCompanies as Record<
+          string,
+          { division: string; divisionCode: string }
+        >) || {};
       const selectedCompanyNames = Object.keys(selectedCompaniesMap);
 
       if (!batchMode && !selectedCompany && selectedCompanyNames.length > 0) {

@@ -185,15 +185,16 @@ export const TallyVoucherAPI = async ({
             if (vouchersResponse) {
               vouchersResponse =
                 await replaceXmlSpecialCharacters(vouchersResponse);
-              const cfaName =
-                pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfa;
-              const cfaCode =
+              const divisionName =
                 pref?.settings?.selectedCompanies?.[resolvedCompanyName]
-                  ?.cfaCode;
+                  ?.division;
+              const divisionCode =
+                pref?.settings?.selectedCompanies?.[resolvedCompanyName]
+                  ?.divisionCode;
               vouchersResponse = addVoucherTags(
                 vouchersResponse,
-                cfaName,
-                cfaCode
+                divisionName,
+                divisionCode
               );
             }
             console.log('vouchersResponse: ', vouchersResponse);
@@ -453,11 +454,15 @@ export const TallyVoucherAPI = async ({
 
     if (vouchersResponse) {
       vouchersResponse = await replaceXmlSpecialCharacters(vouchersResponse);
-      const cfaName =
-        pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfa;
-      const cfaCode =
-        pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.cfaCode;
-      vouchersResponse = addVoucherTags(vouchersResponse, cfaName, cfaCode);
+      const divisionName =
+        pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.division;
+      const divisionCode =
+        pref?.settings?.selectedCompanies?.[resolvedCompanyName]?.divisionCode;
+      vouchersResponse = addVoucherTags(
+        vouchersResponse,
+        divisionName,
+        divisionCode
+      );
       console.log('vouchersResponseAfterReplacement', vouchersResponse);
     }
 

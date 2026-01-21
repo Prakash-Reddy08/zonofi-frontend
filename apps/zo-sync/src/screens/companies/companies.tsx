@@ -9,7 +9,9 @@ import { ToolTip } from '../helper/toolTip';
 import {
   getWorkspaceId,
   useAppSelector,
-  useGetAllLocationsQuery,
+  useGetAllDivisionsQuery,
+  dispatch,
+  updatePreferences,
 } from '@zonofi/sync-store';
 
 export const Companies: React.FC = () => {
@@ -60,66 +62,55 @@ export const Companies: React.FC = () => {
     Record<string, boolean>
   >({});
   const [companyDropdownSelection, setCompanyDropdownSelection] = useState<
-    Record<string, { cfa: string; cfaCode: string }>
+    Record<string, { division: string; divisionCode: string }>
   >({});
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { data: cfaData, isFetching: isFetchingCfas } = useGetAllLocationsQuery(
+  const {
+    data: divisionData,
+    isFetching: isFetchingDivisions,
+    error: divisionError,
+  } = useGetAllDivisionsQuery(
     {
       workspaceId,
       isNoCache: true,
     },
     { skip: !workspaceId }
   );
-  const cfaOptions = useMemo(() => cfaData?.cfas ?? [], [cfaData]);
-  const fulfillmentLocationCodes = useMemo(
-    () => cfaData?.cfas?.map((cfa) => cfa.fulfillmentLocationCode) ?? [],
-    [cfaData]
+  const divisionOptions = useMemo(() => {
+    const divisions = divisionData?.divisions ?? [];
+    return divisions;
+  }, [divisionData, divisionError, isFetchingDivisions, workspaceId]);
+  const divisionCodes = useMemo(
+    () => divisionData?.divisions?.map((division) => division.code) ?? [],
+    [divisionData]
   );
+  const [showDeletedCompaniesDrawer, setShowDeletedCompaniesDrawer] =
+    useState(false);
+  const [closedCompanies, setClosedCompanies] = useState<
+    Array<{ guid: string; name: string }>
+  >([]);
 
   const loadSelectedCompanies = useCallback(async () => {
     try {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
       const stored =
-        (preferences?.settings?.selectedCompanies as
-          | Record<string, string>
-          | Record<string, { cfa: string; cfaCode: string }>) || {};
+        (preferences?.settings?.selectedCompanies as Record<
+          string,
+          { division: string; divisionCode: string }
+        >) || {};
 
-      // Handle backward compatibility: convert old format (string) to new format (object)
-      const normalizedSelection: Record<
-        string,
-        { cfa: string; cfaCode: string }
-      > = {};
-      Object.keys(stored).forEach((companyName) => {
-        const value = stored[companyName];
-        if (typeof value === 'string') {
-          // Old format: just the CFA supplier name
-          // Find the CFA to get the fulfillmentLocationCode
-          const cfa = cfaOptions.find((c) => c.supplierName === value);
-          normalizedSelection[companyName] = {
-            cfa: value,
-            cfaCode: cfa?.fulfillmentLocationCode || '',
-          };
-        } else {
-          // New format: object with cfa and cfaCode
-          normalizedSelection[companyName] = value;
-        }
-      });
-
-      setCompanyDropdownSelection(normalizedSelection);
+      setCompanyDropdownSelection(stored);
       setSelectedCompanies(
-        Object.keys(normalizedSelection).reduce<Record<string, boolean>>(
-          (acc, key) => {
-            acc[key] = true;
-            return acc;
-          },
-          {}
-        )
+        Object.keys(stored).reduce<Record<string, boolean>>((acc, key) => {
+          acc[key] = true;
+          return acc;
+        }, {})
       );
     } catch (error) {
       console.error('Error loading selected companies:', error);
     }
-  }, [cfaOptions]);
+  }, []);
 
   useEffect(() => {
     loadSelectedCompanies();
@@ -130,7 +121,7 @@ export const Companies: React.FC = () => {
   }, [companiesList.length, loadSelectedCompanies]);
 
   const persistSelections = async (
-    nextSelection: Record<string, { cfa: string; cfaCode: string }>
+    nextSelection: Record<string, { division: string; divisionCode: string }>
   ) => {
     try {
       // @ts-ignore
@@ -171,6 +162,64 @@ export const Companies: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
   console.log('companies list', companiesList);
+
+  const loadClosedCompanies = useCallback(async () => {
+    try {
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+      const closed = preferences?.settings?.closedCompanies || [];
+      setClosedCompanies(closed);
+    } catch (error) {
+      console.error('Error loading closed companies:', error);
+    }
+  }, []);
+
+  const handleOpenDeletedCompaniesDrawer = useCallback(async () => {
+    await loadClosedCompanies();
+    setShowDeletedCompaniesDrawer(true);
+  }, [loadClosedCompanies]);
+
+  const handleRestoreCompany = useCallback(
+    async (companyGuid: string, companyName: string) => {
+      try {
+        // @ts-ignore
+        const pref = await window.electron?.getPreferences();
+        const closedCompanies = pref?.settings?.closedCompanies || [];
+
+        // Remove from closed companies
+        const updatedClosedCompanies = closedCompanies.filter(
+          (closed: { guid: string; name: string }) =>
+            !(closed.guid === companyGuid && closed.name === companyName)
+        );
+
+        // Update preferences
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            closedCompanies: updatedClosedCompanies,
+          },
+        });
+
+        dispatch(
+          updatePreferences({
+            ...pref?.settings,
+            closedCompanies: updatedClosedCompanies,
+          })
+        );
+
+        // Update local state
+        setClosedCompanies(updatedClosedCompanies);
+
+        // Refresh companies list
+        await fetchCompaniesData();
+      } catch (error) {
+        console.error('Error restoring company:', error);
+      }
+    },
+    [fetchCompaniesData]
+  );
 
   return (
     <div className="companies">
@@ -225,75 +274,46 @@ export const Companies: React.FC = () => {
           <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
         </div>
         <div className="tallyconnect_online">
-          <ul>
-            <li>
-              <a>
-                <span
-                  className={
-                    config?.isTallyConnected ? 'connecticon' : 'offconnection'
-                  }
-                ></span>
-                <span>
-                  {config?.isTallyConnected
-                    ? 'Tally Connected'
-                    : 'Tally Disconnected'}
-                </span>
-              </a>
-              <span className="pipeline">|</span>
-            </li>
-            <li>
-              <a>
-                <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
-                  <img
-                    src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
-                    alt={isOnline ? 'Online Icon' : 'Offline Icon'}
-                  />
-                </span>
-                {isOnline ? 'Online' : 'Offline'}
-              </a>
-            </li>
-          </ul>
           <div className="head_right">
             <ul>
-              <li className="syncnow">
-                <ToolTip
-                  title={
-                    Syncing
-                      ? 'Syncing in progress, please wait...'
-                      : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
-                  }
-                >
-                  <button
-                    onClick={() => SyncData(true, false, null, true)}
-                    disabled={Syncing || orderLoading}
-                  >
-                    {Syncing ? 'Syncing...' : 'Import Data'}
-                  </button>
-                </ToolTip>
+              <li>
+                <a>
+                  <span
+                    className={
+                      config?.isTallyConnected ? 'connecticon' : 'offconnection'
+                    }
+                  ></span>
+                  <span>
+                    {config?.isTallyConnected
+                      ? 'Tally Connected'
+                      : 'Tally Disconnected'}
+                  </span>
+                </a>
               </li>
-              <li className="syncOrders">
-                <ToolTip
-                  title={
-                    orderLoading
-                      ? 'Exporting in progress, please wait...'
-                      : 'Click to Export Sales Orders'
-                  }
-                >
-                  <button
-                    onClick={() => SyncOrder(true, false, null, true)}
-                    disabled={Syncing || orderLoading}
-                  >
-                    {orderLoading ? 'Exporting...' : 'Export Orders'}
-                  </button>
-                </ToolTip>
+              <li>
+                <a>
+                  <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
+                    <img
+                      src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
+                      alt={isOnline ? 'Online Icon' : 'Offline Icon'}
+                    />
+                  </span>
+                  {isOnline ? 'Online' : 'Offline'}
+                </a>
               </li>
-
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
                 <ToolTip title="Click to get available company">
-                  <button onClick={onRefresh}>
-                    {Refreshing ? 'Refreshing...' : 'Refresh'}
-                  </button>
+                  <span className="refresh-content" onClick={onRefresh}>
+                    <img
+                      src={ZO_SVGS.refreshIcon}
+                      alt="Refresh"
+                      className="refresh-icon"
+                    />
+                    <span className="refresh-text">
+                      {Refreshing ? 'Refreshing...' : 'Refresh'}
+                    </span>
+                  </span>
                 </ToolTip>
               </li>
             </ul>
@@ -302,10 +322,56 @@ export const Companies: React.FC = () => {
       </div>
 
       <div className="head_left">
-        <p>
-          The following companies are fetched from Tally. You can sync them to
-          keep updated.
-        </p>
+        <div className="head_left_content">
+          <h3>Companies</h3>
+          <p>
+            The following companies are fetched from Tally. Select one or more
+            companies to sync and keep them updated
+          </p>
+        </div>
+        <div className="head_left_actions">
+          <ul>
+            <li className="syncnow">
+              <ToolTip
+                title={
+                  Syncing
+                    ? 'Syncing in progress, please wait...'
+                    : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
+                }
+              >
+                <button
+                  onClick={() => SyncData(true, false, null, true)}
+                  disabled={Syncing || orderLoading}
+                >
+                  {Syncing ? 'Syncing...' : 'Import Data'}
+                </button>
+              </ToolTip>
+            </li>
+            <li className="syncOrders">
+              <ToolTip
+                title={
+                  orderLoading
+                    ? 'Exporting in progress, please wait...'
+                    : 'Click to Export Sales Orders'
+                }
+              >
+                <button
+                  onClick={() => SyncOrder(true, false, null, true)}
+                  disabled={Syncing || orderLoading}
+                >
+                  {orderLoading ? 'Exporting...' : 'Export Orders'}
+                </button>
+              </ToolTip>
+            </li>
+          </ul>
+          <span className="pipeline">|</span>
+          <img
+            src={ZO_SVGS.deletedSettings}
+            alt="Deleted Settings"
+            className="deleted-settings-icon"
+            onClick={handleOpenDeletedCompaniesDrawer}
+          />
+        </div>
       </div>
 
       {/* Companies List */}
@@ -369,17 +435,45 @@ export const Companies: React.FC = () => {
                         </span>
                       </div>
                       <div className="title">
-                        <h2
-                          className={
-                            company.name === companyNamePrev
-                              ? 'last-synced-company'
-                              : ''
-                          }
-                        >
-                          {typeof company?.name === 'string'
-                            ? company?.name
-                            : ''}
-                        </h2>
+                        <div className="title-with-status">
+                          <h2
+                            className={
+                              company.name === companyNamePrev
+                                ? 'last-synced-company'
+                                : ''
+                            }
+                            title={
+                              typeof company?.name === 'string'
+                                ? company?.name
+                                : ''
+                            }
+                          >
+                            {typeof company?.name === 'string'
+                              ? company?.name
+                              : ''}
+                          </h2>
+                          <div
+                            className={`status_sec ${
+                              company.status === 'Connected'
+                                ? 'connected'
+                                : company.status === 'Active'
+                                  ? 'active'
+                                  : company.status === 'Inactive'
+                                    ? 'inactive'
+                                    : 'disconnected'
+                            }`}
+                          >
+                            <span className="status-text">
+                              {company.status === 'Connected'
+                                ? 'Connected'
+                                : company.status === 'Active'
+                                  ? 'Active in Tally'
+                                  : company.status === 'Inactive'
+                                    ? 'Inactive'
+                                    : 'Disconnected'}
+                            </span>
+                          </div>
+                        </div>
                         {company.name === companyNamePrev && (
                           <div className="sync-warning">
                             <h3 className="infoCompany">
@@ -389,69 +483,34 @@ export const Companies: React.FC = () => {
                             </h3>
                           </div>
                         )}
-
-                        {/* <h3 className="infoCompany">
-                          {companyInfo && isActive && (
-                            <>
-                              <img
-                                src={ZO_SVGS.warningVector}
-                                alt="Company Info"
-                              />
-
-                              <ToolTip title="This company is not currently connected to ZoTok. Syncing it may result in overwriting & merging the current ZoTok dataset.">
-                                <div className="textOverflow">
-                                  This company is not currently connected to
-                                  ZoTok. Syncing it may result in overwriting &
-                                  merging the current ZoTok dataset.
-                                </div>
-                              </ToolTip>
-                            </>
-                          )}
-
-                          {companyInfo && isActive && (
-                            <ToolTip
-                              title={`To connect switch company to ${
-                                matchedCompanyName ||
-                                config?.companyNamePrev ||
-                                config?.companyName
-                              } in Tally`}
-                            >
-                              <img
-                                src={ZO_SVGS.infoCompanies}
-                                alt="Company Info"
-                                style={{ cursor: 'pointer' }}
-                              />
-                            </ToolTip>
-                          )}
-                        </h3> */}
                       </div>
+
                       {selectedCompanies[companyKey] && (
                         <div className="company-dropdown">
                           <label
-                            htmlFor={`${checkboxId}-dropdown`}
+                            htmlFor={`${checkboxId}-division-dropdown`}
                             className="sr-only"
                           >
-                            CFA
+                            Division
                           </label>
                           <select
-                            id={`${checkboxId}-dropdown`}
+                            id={`${checkboxId}-division-dropdown`}
                             value={
-                              companyDropdownSelection[companyKey]?.cfa || ''
+                              companyDropdownSelection[companyKey]?.division ||
+                              ''
                             }
                             onChange={(e) => {
-                              const selectedSupplierName = e.target.value;
-                              const selectedCfa = cfaOptions.find(
-                                (c) => c.supplierName === selectedSupplierName
+                              const selectedDivisionName = e.target.value;
+                              const selectedDivision = divisionOptions.find(
+                                (d) => d.name === selectedDivisionName
                               );
-                              if (selectedCfa) {
+                              if (selectedDivision) {
                                 setCompanyDropdownSelection((prev) => {
                                   const next = {
                                     ...prev,
                                     [companyKey]: {
-                                      cfa: selectedCfa.supplierName || '',
-                                      cfaCode:
-                                        selectedCfa.fulfillmentLocationCode ||
-                                        '',
+                                      division: selectedDivision.name || '',
+                                      divisionCode: selectedDivision.code || '',
                                     },
                                   };
                                   persistSelections(next);
@@ -465,30 +524,55 @@ export const Companies: React.FC = () => {
                               disabled
                               style={{ fontWeight: 600 }}
                             >
-                              Select a CFA
+                              Select a Division
                             </option>
-                            {isFetchingCfas && (
+                            {isFetchingDivisions && (
                               <option value="" disabled>
-                                Loading CFAs...
+                                Loading divisions...
                               </option>
                             )}
-                            {!isFetchingCfas &&
-                              cfaOptions.map((cfa) => (
+                            {divisionError && (
+                              <option value="" disabled>
+                                Error loading divisions
+                              </option>
+                            )}
+                            {!isFetchingDivisions &&
+                              !divisionError &&
+                              divisionOptions.map((division) => (
                                 <option
-                                  key={cfa.id}
-                                  value={cfa.supplierName || ''}
+                                  key={division.id}
+                                  value={division.name || ''}
                                 >
-                                  {cfa.supplierName || 'Unnamed CFA'}
+                                  {division.name || 'Unnamed Division'}
                                 </option>
                               ))}
-                            {!isFetchingCfas && cfaOptions.length === 0 && (
-                              <option value="" disabled>
-                                No CFAs available
-                              </option>
-                            )}
+                            {!isFetchingDivisions &&
+                              !divisionError &&
+                              divisionOptions.length === 0 && (
+                                <option value="" disabled>
+                                  No divisions available
+                                </option>
+                              )}
                           </select>
                         </div>
                       )}
+
+                      <span className="pipeline">|</span>
+                      <button
+                        className="close-company-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCompanyToClose({
+                            guid: company.guid,
+                            name: company.name,
+                          });
+                          setShowCloseConfirmation(true);
+                        }}
+                        title="Close company"
+                        aria-label="Close company"
+                      >
+                        <img src={ZO_SVGS.close} alt="Close" />
+                      </button>
                     </div>
 
                     {isActive && uploadedBatches < totalBatches && (
@@ -508,158 +592,6 @@ export const Companies: React.FC = () => {
                         </div>
                       </div>
                     )}
-
-                    <div className="status-arrows">
-                      <ToolTip
-                        title={
-                          company.status === 'Disconnected'
-                            ? 'Company is disconnected'
-                            : Syncing || orderLoading
-                              ? 'Sync operation in progress, please wait...'
-                              : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
-                        }
-                      >
-                        <span
-                          className="arrow down"
-                          onClick={() => {
-                            if (
-                              company.status !== 'Disconnected' &&
-                              !Syncing &&
-                              !orderLoading
-                            ) {
-                              setSelectedCompany(company);
-                              SyncData(true, false, company);
-                            }
-                          }}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            backgroundColor:
-                              company.status === 'Disconnected' ||
-                              Syncing ||
-                              orderLoading
-                                ? '#e0e0e0'
-                                : '#f5f5f5',
-                            cursor:
-                              company.status === 'Disconnected' ||
-                              Syncing ||
-                              orderLoading
-                                ? 'not-allowed'
-                                : 'pointer',
-                            transition: 'background-color 0.2s',
-                            opacity:
-                              company.status === 'Disconnected' ||
-                              Syncing ||
-                              orderLoading
-                                ? '0.5'
-                                : '1',
-                          }}
-                        >
-                          <img
-                            src={ZO_SVGS.rightDown}
-                            alt="Up Arrow"
-                            style={{ height: '14px', width: '14px' }}
-                          />
-                        </span>
-                      </ToolTip>
-                      <ToolTip
-                        title={
-                          company.status === 'Disconnected'
-                            ? 'Company is disconnected'
-                            : Syncing || orderLoading
-                              ? 'Sync operation in progress, please wait...'
-                              : 'Click to Export Sales Orders'
-                        }
-                      >
-                        <span
-                          className="arrow up"
-                          onClick={() => {
-                            if (
-                              company.status !== 'Disconnected' &&
-                              !Syncing &&
-                              !orderLoading
-                            ) {
-                              setSelectedCompany(company);
-                              SyncOrder(true, false, company);
-                            }
-                          }}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            backgroundColor:
-                              company.status === 'Disconnected' ||
-                              Syncing ||
-                              orderLoading
-                                ? '#e0e0e0'
-                                : '#f5f5f5',
-                            cursor:
-                              company.status === 'Disconnected' ||
-                              Syncing ||
-                              orderLoading
-                                ? 'not-allowed'
-                                : 'pointer',
-                            transition: 'background-color 0.2s',
-                            opacity:
-                              company.status === 'Disconnected' ||
-                              Syncing ||
-                              orderLoading
-                                ? '0.5'
-                                : '1',
-                          }}
-                        >
-                          <img
-                            src={ZO_SVGS.leftUp}
-                            alt="Up Arrow"
-                            style={{ height: '14px', width: '14px' }}
-                          />
-                        </span>
-                      </ToolTip>
-                    </div>
-                    <div
-                      className={`status_sec ${
-                        company.status === 'Connected'
-                          ? 'connected'
-                          : company.status === 'Active'
-                            ? 'active'
-                            : company.status === 'Inactive'
-                              ? 'inactive'
-                              : 'disconnected'
-                      }`}
-                    >
-                      <span className="statusicon">.</span>
-                      <span className="status-text">
-                        {company.status === 'Connected'
-                          ? 'Connected'
-                          : company.status === 'Active'
-                            ? 'Active in Tally'
-                            : company.status === 'Inactive'
-                              ? 'Inactive'
-                              : 'Disconnected'}
-                      </span>
-                    </div>
-                    <button
-                      className="close-company-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setCompanyToClose({
-                          guid: company.guid,
-                          name: company.name,
-                        });
-                        setShowCloseConfirmation(true);
-                      }}
-                      title="Close company"
-                      aria-label="Close company"
-                    >
-                      ×
-                    </button>
                   </li>
                 );
               })
@@ -677,6 +609,57 @@ export const Companies: React.FC = () => {
           )}
         </ul>
       </div>
+
+      {showDeletedCompaniesDrawer && (
+        <>
+          <div
+            className="deleted-companies-overlay"
+            onClick={() => setShowDeletedCompaniesDrawer(false)}
+          />
+          <div className="deleted-companies-drawer">
+            <div className="deleted-companies-header">
+              <h3>Deleted Companies</h3>
+              <button
+                className="close-drawer-btn"
+                onClick={() => setShowDeletedCompaniesDrawer(false)}
+                aria-label="Close drawer"
+              >
+                <img src={ZO_SVGS.close} alt="Close" />
+              </button>
+            </div>
+            <div className="deleted-companies-content">
+              {closedCompanies.length > 0 ? (
+                <ul className="deleted-companies-list">
+                  {closedCompanies.map((company) => (
+                    <li
+                      key={`${company.name}-${company.guid}`}
+                      className="deleted-company-item"
+                    >
+                      <div className="deleted-company-avatar">
+                        <span>
+                          {company.name?.charAt(0)?.toUpperCase() || ''}
+                        </span>
+                      </div>
+                      <div className="deleted-company-name">{company.name}</div>
+                      <button
+                        className="restore-company-btn"
+                        onClick={() =>
+                          handleRestoreCompany(company.guid, company.name)
+                        }
+                      >
+                        <span className="restore-icon">+</span>
+                        <span>Add</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="no-deleted-companies">No deleted companies</div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };
