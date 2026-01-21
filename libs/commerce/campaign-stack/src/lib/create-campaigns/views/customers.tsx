@@ -9,9 +9,12 @@ import {
   Avatar,
   CustomFooter,
   CustomSvg,
+  HoverToolTip,
+  Hoverable,
   SHARED_SVGS,
   TableSkeleton,
   TexWithTruncate,
+  Tooltip,
   globalStyles,
 } from '@zonofi/shared';
 import Popup from 'reactjs-popup';
@@ -232,35 +235,61 @@ export const CustomersList: React.FC<CustomersListProps> = ({
 
         routes: routesChips.length > 0 ? <Chips tags={routesChips} /> : '-',
         sendAt: (
-          <ZoDateTimePicker
-            title={''}
-            label={''}
-            error={false}
-            onChange={(val) => {
-              const newData =
-                campaignData?.customerLevelCampaignFrequency?.map((x) => {
-                  if (x?.inviteId === item?.inviteId) {
-                    return { ...x, startDate: val };
-                  } else {
-                    return x;
-                  }
-                }) ?? [];
-              onChange('customerLevelCampaignFrequency', newData);
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '4px',
             }}
-            containerFieldProps={{
-              backgroundColor: '#fff',
-            }}
-            value={
-              campaignData?.customerLevelCampaignFrequency?.find(
-                (x) => x?.inviteId === item?.inviteId
-              )?.startDate ?? ''
-            }
-            placeholder="Select"
-            disablePast={true}
-            isRequired
-            inputFieldProps={{ padding: '8px 10px' }}
-            dateFeildStyleProps={{ padding: '8px 10px' }}
-          />
+          >
+            <ZoDateTimePicker
+              title={''}
+              label={''}
+              error={false}
+              onChange={(val) => {
+                const newData =
+                  campaignData?.customerLevelCampaignFrequency?.map((x) => {
+                    if (x?.inviteId === item?.inviteId) {
+                      return { ...x, startDate: val };
+                    } else {
+                      return x;
+                    }
+                  }) ?? [];
+                onChange('customerLevelCampaignFrequency', newData);
+              }}
+              containerFieldProps={{
+                backgroundColor: '#fff',
+              }}
+              value={
+                campaignData?.customerLevelCampaignFrequency?.find(
+                  (x) => x?.inviteId === item?.inviteId
+                )?.startDate ?? ''
+              }
+              placeholder="Select"
+              disablePast={true}
+              isRequired
+              inputFieldProps={{ padding: '8px 10px' }}
+              dateFeildStyleProps={{ padding: '8px 10px' }}
+            />
+            <div style={{ width: 1, height: 12, background: '#D9D9D9' }} />
+            <HoverToolTip
+              icon={
+                <Hoverable>
+                  {(hovered) => (
+                    <CustomSvg
+                      svg={SHARED_SVGS.CalendarIconComponent}
+                      colors={{
+                        fill: hovered ? '#32A7E8' : '#262626',
+                      }}
+                    />
+                  )}
+                </Hoverable>
+              }
+              bgColor={'#595959'}
+              color={'#fff'}
+              content={'Schedule Recurrence'}
+            />
+          </div>
         ),
         action: (
           <div
