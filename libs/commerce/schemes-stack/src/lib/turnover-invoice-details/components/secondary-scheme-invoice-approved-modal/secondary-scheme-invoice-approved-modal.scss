@@ -13,12 +13,18 @@
   border-radius: 8px;
   min-width: 400px;
 
-  .success-icon-container {
+  .success-icon-container,
+  .error-icon-container {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 80px;
     height: 80px;
+
+    &.error-icon-container {
+      width: 88px;
+      height: 88px;
+    }
   }
 
   .modal-text {
@@ -47,7 +53,7 @@
     border: 1px solid #ccefe0;
     border-radius: 6px;
     padding: 8px 16px;
-    width: 100%;
+    width: auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -61,6 +67,23 @@
         font-size: 12px;
         line-height: 16px;
       }
+    }
+  }
+
+  .rejection-reason-banner {
+    background-color: #fcebe7;
+    border: 1px solid #f7cfc5;
+    border-radius: 6px;
+    padding: 8px 16px;
+    width: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .rejection-reason-text {
+      font-size: 12px;
+      line-height: 16px;
+      color: #000000;
     }
   }
 
@@ -82,6 +105,8 @@
     }
   }
 }
+
+
 
 
 

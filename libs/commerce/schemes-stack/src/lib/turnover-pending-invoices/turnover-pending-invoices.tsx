@@ -432,17 +432,23 @@ export const TurnoverPendingInvoices: React.FC<
               isOpen: false,
               invoiceNumber: undefined,
               contributionValue: undefined,
+              status: undefined,
+              rejectionReason: undefined,
             })
           );
         }}
         invoiceNumber={successModal.invoiceNumber || '-'}
-        contributionValue={successModal.contributionValue || '-'}
+        contributionValue={successModal.contributionValue}
+        rejectionReason={successModal.rejectionReason}
+        status={successModal.status}
         onNextInvoice={() => {
           dispatch(
             updateTurnoverInvoiceSuccessModal({
               isOpen: false,
               invoiceNumber: undefined,
               contributionValue: undefined,
+              status: undefined,
+              rejectionReason: undefined,
             })
           );
 
