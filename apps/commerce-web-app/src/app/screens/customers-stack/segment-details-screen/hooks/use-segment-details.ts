@@ -19,6 +19,7 @@ import {
   useLazyGetGroupMembersQuery,
   useLazyGetAlgorithmTypesQuery,
   AlgorithmType,
+  getActionToastData,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
@@ -59,7 +60,7 @@ export const useSegmentDetails = () => {
 
   const [createSegment, createSegmentResponse] = useCreateGroupMutation();
   const [updateSegment, updateSegmentResponse] = useUpdateGroupMutation();
-
+  const actionToastData = useAppSelector(getActionToastData);
   const [getSegmentCustomer, getSegmentCustomerResponse] =
     useGetSegmentCustomersMutation();
 
@@ -218,6 +219,7 @@ export const useSegmentDetails = () => {
           type: MultiToastType.SUCCESS,
         })
       );
+      console.log('triggered');
       goToSegmentList();
     } else if (createSegmentResponse?.isError) {
       // goToSegmentList();
@@ -685,5 +687,6 @@ export const useSegmentDetails = () => {
     getAlgoDescription,
     selectedAlgoType,
     setSelectedAlgoType,
+    actionToastData,
   };
 };

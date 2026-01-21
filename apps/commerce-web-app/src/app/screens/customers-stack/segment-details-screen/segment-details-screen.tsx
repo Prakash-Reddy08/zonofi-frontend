@@ -7,7 +7,12 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { v4 as uuidv4 } from 'uuid';
-import { ListInputItemOptions, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  SiftScreenEnum,
+  updateActionToastDataVisibility,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   Chips,
@@ -16,6 +21,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
+  ToastNew,
   globalStyles,
 } from '@zonofi/shared';
 import {
@@ -66,6 +72,7 @@ export const SegmentDetailsScreen: React.FC = () => {
     selectedAlgoType,
     setSelectedAlgoType,
     getAlgoDescription,
+    actionToastData,
   } = useSegmentDetails();
 
   const toReadableText = (str) => {
@@ -1194,6 +1201,14 @@ export const SegmentDetailsScreen: React.FC = () => {
           </div>
         </div>
       </div>
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
     </div>
   );
 };
