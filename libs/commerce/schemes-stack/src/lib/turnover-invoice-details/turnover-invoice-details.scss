@@ -79,6 +79,36 @@
         background-color: #d9d9d9;
       }
 
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .activity-log-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 4px;
+        cursor: pointer;
+        color: #101828;
+        font-size: 14px;
+        line-height: 20px;
+
+        img {
+          width: 16px;
+          height: 16px;
+        }
+
+        &:hover {
+          background-color: #ebf6fd;
+          border-color: #32a7e8;
+        }
+      }
+
       .view-invoice-btn {
         @include flexGap(row, 8px);
         padding: 8px 12px;

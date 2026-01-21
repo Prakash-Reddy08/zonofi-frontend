@@ -3,8 +3,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import React, { useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useMemo, useCallback, useState } from 'react';
 import { useTurnoverInvoiceDetails } from './hooks';
 import {
   ZoButton,
@@ -25,6 +24,7 @@ import {
 import { turnoverInvoiceDetailsConfig } from './configs/turnover-invoice-details';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  ActivityLogDrawer,
   EditableCell,
   InvoiceStatusChip,
   ParsingStatusChip,
@@ -92,6 +92,8 @@ export const TurnoverInvoiceDetails: React.FC = () => {
     setToastObj,
     toastObj,
   } = useTurnoverInvoiceDetails();
+
+  const [openActivityLogDrawer, setOpenActivityLogDrawer] = useState(false);
 
   // Get table config from Redux for column visibility state
   const tableConfig = useAppSelector(
@@ -371,35 +373,44 @@ export const TurnoverInvoiceDetails: React.FC = () => {
             </span>
           </div>
           <div className="header-right-separator" />
-          <ZoTooltip
-            title={
-              <ul className="view-invoice-tooltip-list">
-                <li className="primary-font-regular">
-                  Opens in a new tab with a click.
-                </li>
-                <li className="primary-font-regular">
-                  Right-click and choose Split view to see pages side by side.
-                </li>
-              </ul>
-            }
-            hideIcon={true}
-            arrowDirection="bottom"
-            theme="light"
-            tooltipStyle={{ maxWidth: '320px' }}
-          >
-            <a
-              className="view-invoice-btn"
-              href={
-                getWorkspaceDocumentAPIResponse?.data?.data?.[0]?.presignedUrl
-              }
-              target="_blank"
+          <div className="header-actions">
+            <button
+              className="activity-log-btn"
+              onClick={() => setOpenActivityLogDrawer(true)}
             >
-              <span className="view-invoice-btn-text primary-font-regular">
-                View Invoice
-              </span>
-              <img src={SHARED_SVGS.Navigation} alt="" />
-            </a>
-          </ZoTooltip>
+              <img src={SHARED_SVGS.ClockBlackIcon} alt="" />
+              <span className="primary-font-semibold">Activity Log</span>
+            </button>
+            <ZoTooltip
+              title={
+                <ul className="view-invoice-tooltip-list">
+                  <li className="primary-font-regular">
+                    Opens in a new tab with a click.
+                  </li>
+                  <li className="primary-font-regular">
+                    Right-click and choose Split view to see pages side by side.
+                  </li>
+                </ul>
+              }
+              hideIcon={true}
+              arrowDirection="bottom"
+              theme="light"
+              tooltipStyle={{ maxWidth: '320px' }}
+            >
+              <a
+                className="view-invoice-btn"
+                href={
+                  getWorkspaceDocumentAPIResponse?.data?.data?.[0]?.presignedUrl
+                }
+                target="_blank"
+              >
+                <span className="view-invoice-btn-text primary-font-regular">
+                  View Invoice
+                </span>
+                <img src={SHARED_SVGS.Navigation} alt="" />
+              </a>
+            </ZoTooltip>
+          </div>
         </div>
       </div>
       <div className="turnover-invoice-details-summary">
@@ -923,6 +934,20 @@ export const TurnoverInvoiceDetails: React.FC = () => {
           refetchInvoiceDetails();
         }}
         setToastObj={setToastObj}
+      />
+      <ActivityLogDrawer
+        open={openActivityLogDrawer}
+        onClose={() => setOpenActivityLogDrawer(false)}
+        invoiceName={invoiceObj?.name || '-'}
+        invoiceStatus={
+          invoiceObj?.status as 'APPROVED' | 'REJECTED' | 'PENDING'
+        }
+        submittedBy={invoiceObj?.submittedBy}
+        submittedDate={
+          invoiceObj?.submittedDate
+            ? moment(invoiceObj?.submittedDate).format('DD/MM/YY, hh:mm A')
+            : '-'
+        }
       />
       <ZoToast
         displayToast={toastObj.displayToast}
