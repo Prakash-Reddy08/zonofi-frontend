@@ -348,33 +348,34 @@ export const useSyncData = () => {
       }).unwrap();
       const taxMapping = response?.tax_mapping;
 
-      saveTaxMappingToPreferences(taxMapping);
+      await saveTaxMappingToPreferences(taxMapping);
 
       // @ts-ignore
-      const pref = await window.electron?.getPreferences();
+      const orderpref = await window.electron?.getPreferences();
 
-      if (!pref?.settings?.companyNamePrev && !isManual) {
+      if (!orderpref?.settings?.companyNamePrev && !isManual) {
         console.log('No connected company to auto sync orders');
         setIsSyncing(false);
         return;
       }
 
       // For manual sync, show dialog if no previous company GUID
-      if (!pref?.settings?.companyNamePrev && fromButton) {
-        const companyName = pref?.settings?.companyName;
+      if (!orderpref?.settings?.companyNamePrev && fromButton) {
+        const companyName = orderpref?.settings?.companyName;
         setCompanyNameFromPref(companyName);
         setShowCompanyGuidDialog(true);
         setIsSyncing(false);
         return;
       }
 
-      validateSalesOrderSettings(pref);
+      validateSalesOrderSettings(orderpref);
 
       const finalSelectedCompany =
         await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
-      const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
+      const disconnectedCompanies =
+        orderpref?.settings?.disconnectedCompanies || [];
       const isDisconnectedCompany =
         finalSelectedCompany &&
         disconnectedCompanies.some(
@@ -390,15 +391,15 @@ export const useSyncData = () => {
       }
 
       const { name: activeCompanyName, guid: activeCompanyGUID } =
-        await getActiveCompanyInfo(pref);
+        await getActiveCompanyInfo(orderpref);
       console.log('Active Company GUID syncData:', activeCompanyGUID);
 
       // Set current company info
       // @ts-ignore
       await window.electron?.setPreferences({
-        ...pref,
+        ...orderpref,
         settings: {
-          ...pref?.settings,
+          ...orderpref?.settings,
           companyName: finalSelectedCompany?.name,
         },
       });
@@ -432,8 +433,8 @@ export const useSyncData = () => {
       setOrderLoading(true);
 
       const hostname = buildHostname(
-        configOrder?.settings?.ipAddress,
-        configOrder?.settings?.port
+        preferences?.settings?.ipAddress,
+        preferences?.settings?.port
       );
 
       // Fetch sales orders
@@ -442,7 +443,7 @@ export const useSyncData = () => {
       const epochTime = latestAuditLogDate || salesOrderDate;
 
       const ordersArray = await fetchSalesOrders(
-        configOrder,
+        preferences,
         prefs,
         epochTime,
         salesOrderApi,

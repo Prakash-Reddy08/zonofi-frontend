@@ -399,30 +399,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   }, [appliedFilters]);
 
   useEffect(() => {
-    console.log('appliedFilters : ', appliedFilters);
-    const getSelectedStatus = getSelectedIds(
-      ListInputItemOptions.TemplateStatus
-    );
-    const getSelectedCategory = getSelectedIds(
-      ListInputItemOptions.TemplateCategory
-    );
-    const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
-    console.log('getSelectedStatus : ', getSelectedStatus);
-    console.log('getSelectedCategory : ', getSelectedCategory);
-    console.log('getSelectedCategory : ', getSelectedLanguage);
-
-    const filters = {
-      status: getSelectedStatus as TemplateStatus[],
-      language: getSelectedLanguage as Languages[],
-      category: getSelectedCategory as TemplateCategory[],
-    };
-
-    handleGetTemplateList(filters);
-
-    // if (appliedFilters?.)
-  }, [appliedFilters]);
-
-  useEffect(() => {
     return () => {
       resetTemplateStates();
     };

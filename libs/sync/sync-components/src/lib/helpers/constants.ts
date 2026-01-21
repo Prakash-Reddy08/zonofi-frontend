@@ -504,16 +504,30 @@ export const getTallySalesOrderInsert = (
                                     `
                                       )
                                       .join('')}
+                                    ${(() => {
+                                      const taxLedgerEntriesXml =
+                                        getTaxLedgerEntriesXml(
+                                          order,
+                                          taxMapping,
+                                          escapeXml
+                                        );
+                                      const hasTaxLedgers =
+                                        taxLedgerEntriesXml.trim().length > 0;
+                                      const amount = hasTaxLedgers
+                                        ? order?.subTotalWithTax
+                                        : order?.subTotal;
+                                      return `
                                         <LEDGERENTRIES.LIST>
                                         <LEDGERNAME>${escapeXml(
                                           order?.customerFirmName || ''
                                         )}</LEDGERNAME>
                                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                         <AMOUNT>-${toMajorCurrency(
-                                          Number(order?.subTotalWithTax)
+                                          Number(amount)
                                         )}</AMOUNT>
                                     </LEDGERENTRIES.LIST>
-                                    ${getTaxLedgerEntriesXml(order, taxMapping, escapeXml)}
+                                    ${taxLedgerEntriesXml}`;
+                                    })()}
                                 </VOUCHER>
                             </TALLYMESSAGE>
                             `
