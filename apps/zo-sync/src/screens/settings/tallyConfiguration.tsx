@@ -874,26 +874,32 @@ const TallyConfiguration: React.FC<Props> = ({
               >
                 Order Date:
               </label>
-              <div className="my-date-container">
+              <div
+                className={`my-date-container ${
+                  salesOrderDate ? 'disabled-field' : ''
+                }`}
+              >
                 <DatePicker
                   showMonthDropdown
                   showYearDropdown
                   maxDate={new Date()}
                   minDate={lastYear}
                   dropdownMode="select"
-                  selected={salesOrderDate}
+                  selected={
+                    latestAuditLogDate
+                      ? new Date(latestAuditLogDate)
+                      : salesOrderDate
+                  }
+                  disabled={!!salesOrderDate}
                   onChange={(date: Date | null) => {
-                    if (date) {
-                      const selectedDate = moment(date);
+                    if (date && !salesOrderDate) {
                       setSalesOrderDate(date);
-                      onChangeVal(
-                        'salesOrderDate',
-                        selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
-                      );
+                      onChangeVal('latestAuditLogDate', date.getTime());
                       setOpenSalesOrder(false);
                     }
                   }}
                   onChangeRaw={(e) => {
+                    if (salesOrderDate) return;
                     const inputValue = (e.target as HTMLInputElement).value;
 
                     const fullDateFormat = moment(
@@ -912,18 +918,15 @@ const TallyConfiguration: React.FC<Props> = ({
                     if (fullDateFormat.isValid()) {
                       setSalesOrderDate(fullDateFormat.toDate());
                       onChangeVal(
-                        'salesOrderDate',
-                        fullDateFormat.format('YYYY-MM-DD HH:mm:ss.SSS')
+                        'latestAuditLogDate',
+                        fullDateFormat.valueOf()
                       );
                     } else {
                       for (const format of partialFormats) {
                         const parsed = moment(inputValue, format, true);
                         if (parsed.isValid()) {
                           setSalesOrderDate(parsed.toDate());
-                          onChangeVal(
-                            'salesOrderDate',
-                            parsed.format('YYYY-MM-DD HH:mm:ss.SSS')
-                          );
+                          onChangeVal('latestAuditLogDate', parsed.valueOf());
                           break;
                         }
                       }
@@ -934,16 +937,20 @@ const TallyConfiguration: React.FC<Props> = ({
                   timeIntervals={1}
                   dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
                   placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-                  open={openSalesOrder}
+                  open={salesOrderDate ? false : openSalesOrder}
                   onInputClick={() => {
-                    setOpenSalesOrder(!openSalesOrder);
+                    if (!salesOrderDate) {
+                      setOpenSalesOrder(!openSalesOrder);
+                    }
                   }}
                   onClickOutside={() => setOpenSalesOrder(false)}
                 />
 
                 <div
                   onClick={() => {
-                    setOpenSalesOrder(!openSalesOrder);
+                    if (!salesOrderDate) {
+                      setOpenSalesOrder(!openSalesOrder);
+                    }
                   }}
                 >
                   <img
