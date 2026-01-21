@@ -11,6 +11,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
 } from '@zonofi/shared';
+import { SecondarySchemeInvoiceApprovedModal } from '../turnover-invoice-details/components';
 import {
   CustomHeader,
   AppliedSmartFilterView,
@@ -28,6 +29,8 @@ import {
   dispatch,
   updateColumnToggleState,
   getConfigByTableKey,
+  getTurnoverInvoiceSuccessModal,
+  updateTurnoverInvoiceSuccessModal,
 } from '@zonofi/seller-rtk-store';
 
 import { TurnoverChipFilters } from '../turnover-chip-filters/turnover-chip-filters';
@@ -105,6 +108,8 @@ export const TurnoverPendingInvoices: React.FC<
     openCalender,
     setOpenCalender,
   } = useTurnoverPendingInvoices({ statusFilter: ['Pending'] });
+
+  const successModal = useAppSelector(getTurnoverInvoiceSuccessModal);
 
   // Get table config from Redux for column visibility state
   const tableConfig = useAppSelector(
@@ -419,6 +424,38 @@ export const TurnoverPendingInvoices: React.FC<
           )}
         </div>
       </div>
+      <SecondarySchemeInvoiceApprovedModal
+        open={successModal.isOpen}
+        onClose={() => {
+          dispatch(
+            updateTurnoverInvoiceSuccessModal({
+              isOpen: false,
+              invoiceNumber: undefined,
+              contributionValue: undefined,
+            })
+          );
+        }}
+        invoiceNumber={successModal.invoiceNumber || '-'}
+        contributionValue={successModal.contributionValue || '-'}
+        onNextInvoice={() => {
+          dispatch(
+            updateTurnoverInvoiceSuccessModal({
+              isOpen: false,
+              invoiceNumber: undefined,
+              contributionValue: undefined,
+            })
+          );
+
+          // Navigate to first invoice from the already loaded invoices list
+          if (invoices.length > 0 && invoices[0]?.id) {
+            navigate(
+              PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TURNOVER_SCHEMES_INVOICE_DETAILS(
+                invoices[0].id
+              )
+            );
+          }
+        }}
+      />
     </div>
   );
 };
