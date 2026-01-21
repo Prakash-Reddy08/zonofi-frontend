@@ -581,7 +581,11 @@ export const useSegmentDetails = () => {
               (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
             !_.isEmpty(item?.operator)
         )) ||
-        (selectedTab === 'Algorithm' && !_.isEmpty(selectedAlgoType)))
+        (selectedTab === 'Algorithm' &&
+          ((fromSegmentCreation && !_.isEmpty(selectedAlgoType)) ||
+            (!fromSegmentCreation &&
+              selectedAlgoType !==
+                getSegmentByIdReponse?.data?.algorithmType))))
     );
   };
 

@@ -94,8 +94,8 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
             width: '194px',
             height: '44px',
             borderRadius: '4px',
-            disabled: !getPrimaryButtonStatus(),
-            backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '#32A7E8',
+            disabled: false,
+            backgroundColor: '#32A7E8',
           }}
         />
       ) : (

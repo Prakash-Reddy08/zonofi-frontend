@@ -345,7 +345,11 @@ export const SegmentDetailsScreen: React.FC = () => {
 
         <div className="dynamic-segment-rules">
           <GetString
-            text={'Create Dynamic Segments'}
+            text={
+              fromSegmentCreation
+                ? 'Create Dynamic Segments'
+                : 'Edit dynamic Segments'
+            }
             fontSize="16px"
             fontStyle="semibold"
             style={{
@@ -453,21 +457,23 @@ export const SegmentDetailsScreen: React.FC = () => {
               className="dynamic-segment-rules-card"
               style={{ height: 'inherit' }}
             >
-              <div>
-                <GetString
-                  text={'Filter'}
-                  fontSize="14px"
-                  fontStyle="semibold"
-                  style={{ lineHeight: '20px' }}
-                />
+              {selectedTab === 'Create Rule' && (
+                <div>
+                  <GetString
+                    text={'Filter'}
+                    fontSize="14px"
+                    fontStyle="semibold"
+                    style={{ lineHeight: '20px' }}
+                  />
 
-                <GetString
-                  text={'Add Segment filters to get the report'}
-                  fontSize="12px"
-                  fontColor="#8C8C8C"
-                  style={{ lineHeight: '16px' }}
-                />
-              </div>
+                  <GetString
+                    text={'Add Segment filters to get the report'}
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                    style={{ lineHeight: '16px' }}
+                  />
+                </div>
+              )}
 
               {isEdit || fromSegmentCreation ? (
                 <>
@@ -1118,24 +1124,48 @@ export const SegmentDetailsScreen: React.FC = () => {
                       </Button>
                     </>
                   ) : (
-                    <ZoSelect
-                      title=""
-                      options={algoOptions?.map((x) => ({
-                        label: toReadableText(x),
-                        value: toReadableText(x),
-                        subValue: getAlgoDescription(x),
-                      }))}
-                      required={true}
-                      value={toReadableText(selectedAlgoType)}
-                      onSelectValue={(value) => {
-                        setSelectedAlgoType(toConstantCase(value));
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexColumn,
                       }}
-                      customMenuItemStyles={{
-                        maxWidth: '423px',
-                      }}
-                      placeholder={'Select Algorithm'}
-                      disabled={false}
-                    />
+                    >
+                      <ZoSelect
+                        title=""
+                        options={algoOptions?.map((x) => ({
+                          label: toReadableText(x),
+                          value: toReadableText(x),
+                          subValue: getAlgoDescription(x),
+                        }))}
+                        required={true}
+                        value={toReadableText(selectedAlgoType)}
+                        onSelectValue={(value) => {
+                          setSelectedAlgoType(toConstantCase(value));
+                        }}
+                        customMenuItemStyles={{
+                          maxWidth: '423px',
+                        }}
+                        placeholder={'Select Algorithm'}
+                        disabled={false}
+                      />
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenter,
+                          gap: '4px',
+                        }}
+                      >
+                        <img
+                          src={SHARED_SVGS.InfoGrey}
+                          style={{ width: 12, height: 12 }}
+                        />
+                        <GetString
+                          text="Predictions improve automatically as more orders are recorded."
+                          fontColor="#8C8C8C"
+                          fontSize="12px"
+                        />
+                      </div>
+                    </div>
                   )}
                 </>
               ) : (
