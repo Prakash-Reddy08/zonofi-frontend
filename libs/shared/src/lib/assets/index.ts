@@ -948,6 +948,9 @@ import LibraryImagePreview from './pngs/library-image.png';
 import CampaignLogoBlackIcon from './svgs/campaign-logo-black.svg';
 import ReplaceBlueIcon from './svgs/replace-blue-icon.svg';
 import SequenceChangeIconComponent from './svgs/sequence-change.svg?component';
+import UnavailableIcon from './svgs/unavailable-icon.svg';
+import Unavailable from './pngs/unavailable.png';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1116,6 +1119,7 @@ export const SHARED_PNGS = {
   NoInternalNotesImage,
   EmptyApiKeys,
   CalendarNew,
+  Unavailable,
 };
 
 export const SHARED_SVGS = {
@@ -1886,6 +1890,7 @@ export const SHARED_SVGS = {
   CampaignLogoBlackIcon,
   ReplaceBlueIcon,
   SequenceChangeIconComponent,
+  UnavailableIcon,
 };
 
 export * from './svgs/sidebar-icons';
