@@ -133,9 +133,9 @@ export const AcceptPaymentsScreen: React.FC = () => {
               ),
               allowCustomStyle: true,
             },
-            {
-              icon: <PaymentActions onSendPayment={onSendPayment} />,
-            },
+            // {
+            //   icon: <PaymentActions onSendPayment={onSendPayment} />,
+            // },
           ],
           search: {
             enabled: showSearch,
