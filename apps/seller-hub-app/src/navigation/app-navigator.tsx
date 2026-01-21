@@ -19,10 +19,12 @@ import {
   dispatch,
   updateAppType,
   APP_TYPE,
+  updateExtraDetails,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { useAppInitialization } from './hooks/app-initialization';
 import { LedgerPreviewScreen } from '../screens/ledger-screen/ledger-preview-screen';
+import { SelectCustomerListAction } from '../screens/customer-screens/customers-list/select-customer-action-screen';
 
 const AcceptPaymentsScreen = lazy(() =>
   import(
@@ -220,6 +222,22 @@ const LedgerListViewScreen = lazy(() =>
   }))
 );
 
+const DispatchNotesScreen = lazy(() =>
+  import(
+    '../screens/dispatch-notes/dispatch-notes-list/dispatch-notes-screen'
+  ).then((m) => ({
+    default: m.DispatchNotesScreen,
+  }))
+);
+
+const DispatchNoteDetailsScreen = lazy(() =>
+  import(
+    '../screens/dispatch-notes/dispatch-note-details/dispatch-note-details-screen'
+  ).then((m) => ({
+    default: m.DispatchNoteDetailsScreen,
+  }))
+);
+
 const ORDER_ROUTES = [
   SELLER_WEBAPP_ROUTES.ORDERS_LIST,
   SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
@@ -269,6 +287,25 @@ export const AppNavigator: React.FC = () => {
     }
   }, [isAppAuthenticated, originalUrlPath]);
 
+  const onCustomerSelect = (type: SelectCustomerListAction, item: any) => {
+    switch (type) {
+      case 'send-ledger':
+        dispatch(
+          updateExtraDetails({
+            customerId: item?.id,
+            customerName: item?.name ?? item?.companyName ?? '',
+            mobile: item?.mobile ?? '',
+          })
+        );
+        navigate(
+          SELLER_WEBAPP_ROUTES.LEDGER_LIST.replace(':customerId', item?.id)
+        );
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
@@ -303,8 +340,11 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.SEND_LEDGER}
               element={
                 <SelectCustomerListActionScreen
-                  sendLedger={true}
                   title="Send Ledger"
+                  type="send-ledger"
+                  onSelectCustomer={(item) =>
+                    onCustomerSelect('send-ledger', item)
+                  }
                 />
               }
             />
@@ -446,6 +486,20 @@ export const AppNavigator: React.FC = () => {
               path={SELLER_WEBAPP_ROUTES.PREVIEW_LEDGER_PDF}
               element={<LedgerPreviewScreen />}
             />
+
+            <Route
+              path={SELLER_WEBAPP_ROUTES.DISPATCH_NOTES}
+              element={<DispatchNotesScreen />}
+            />
+            <Route
+              path={SELLER_WEBAPP_ROUTES.DISPATCH_NOTE_DETAILS}
+              element={<DispatchNoteDetailsScreen />}
+            >
+              <Route
+                path=":dispatchNoteId"
+                element={<DispatchNoteDetailsScreen />}
+              />
+            </Route>
 
             {/* Catch-all for authenticated users with workspace */}
             <Route path="*" element={<UnauthorizedScreen />} />

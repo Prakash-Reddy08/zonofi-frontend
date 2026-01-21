@@ -97,7 +97,7 @@ export const TurnoverSchemesScreen: React.FC = () => {
         );
       default:
         return (
-          <TurnoverSchemesList
+          <TurnoverPendingInvoices
             selectedFilter={selectedChipFilter}
             onFilterChange={handleFilterChange}
           />

@@ -10,18 +10,12 @@ import {
   updatePaymentCustomerInfo,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { isEmpty } from 'lodash';
 import {
   CommonButton,
-  CustomerCard,
-  CustomerSkeleton,
-  EmptyStateView,
-  EndListView,
+  CustomersList,
   HeaderCard,
   SELLER_WEBAPP_ROUTES,
-  SpinnerLoader,
   SuccessModal,
-  SVGS,
   useCustomerList,
   View,
 } from '@zonofi/seller-hub';
@@ -85,35 +79,16 @@ export const CollectPaymentsScreen: React.FC = () => {
             subtitle={'Select a customer to collect payment'}
           />
 
-          {isloading ? (
-            <CustomerSkeleton className="collect-skeleton-view" />
-          ) : (
-            <View className="collect-payment-customer-container">
-              {isEmpty(customerData) ? (
-                <EmptyStateView imageSrc={SVGS.NoCustomer} message={''} />
-              ) : (
-                <>
-                  {customerData.map((item, index) => (
-                    <CustomerCard
-                      key={item.id}
-                      customer={item}
-                      onCheckboxToggle={() => setSelectedItems(item)}
-                      onCustomerSelect={() => setSelectedItems(item)}
-                      isFirst={index === 0}
-                      isLast={index === customerData.length - 1}
-                      selectionMode="single"
-                      selectedItem={selectedItems?.id === item.id}
-                      titleKey="companyName"
-                      fallbackKeys={['supplierName']}
-                    />
-                  ))}
-                  <div ref={lastItemRef} className="payment-last-item" />
-                  {!isEndOfList && <SpinnerLoader />}
-                  {isEndOfList && <EndListView />}
-                </>
-              )}
-            </View>
-          )}
+          <CustomersList
+            customerData={customerData}
+            selectedItem={selectedItems}
+            lastItemRef={lastItemRef}
+            onCheckboxToggle={setSelectedItems}
+            onCustomerSelect={setSelectedItems}
+            isloading={isloading}
+            isEndOfList={isEndOfList}
+            selectionMode="single"
+          />
         </View>
       </BaseLayout>
 

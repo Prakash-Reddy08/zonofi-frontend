@@ -62,7 +62,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           isLast ? 'last-card-margin' : ''
         }`}
       >
-        {needCheckBoxSelection ? (
+        {selectionMode !== 'null' ? (
           <TouchableOpacity
             className="customer-selection"
             onPress={() => onCheckboxToggle?.(customer)}
